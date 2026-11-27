@@ -16,6 +16,7 @@ import {
   type CorCaminho,
   type DirecaoCores,
 } from "./caminho-cores";
+import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
 
 /**
@@ -101,6 +102,7 @@ export function TabuleiroCores({
       </Text>
       <div
         className={estilos.mapa}
+        data-variante="cores"
         style={{ gridTemplateColumns: `repeat(${conteudo.mapa[0].length}, minmax(0, 1fr))` }}
         aria-hidden="true"
       >
@@ -117,7 +119,15 @@ export function TabuleiroCores({
                 data-cor={aqui ? undefined : (corCasa ?? undefined)}
                 data-troca={(!aqui && ehTroca(casa)) || undefined}
               >
-                {aqui ? "☺" : casa === "F" ? "⚑" : corCasa ? `${ehTroca(casa) ? "↻" : ""}${CORES_CAMINHO[corCasa].simbolo}` : ""}
+                {aqui ? (
+                  <Figura simbolo="🚶" />
+                ) : casa === "F" ? (
+                  "⚑"
+                ) : corCasa ? (
+                  `${ehTroca(casa) ? "↻" : ""}${CORES_CAMINHO[corCasa].simbolo}`
+                ) : (
+                  ""
+                )}
               </span>
             );
           }),

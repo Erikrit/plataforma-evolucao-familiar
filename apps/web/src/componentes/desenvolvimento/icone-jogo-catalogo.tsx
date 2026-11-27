@@ -20,7 +20,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "letra-inicial": { fundo: "#E6F7F5", traço: "#0F6E66" },
   "adivinha-pista": { fundo: "#FFF0F6", traço: "#A61E4D" },
   "barquinho-rio": { fundo: "#E6F4FB", traço: "#1B5E8A" },
-  "caminho-cores": { fundo: "#F3EEFF", traço: "#5B3A8C" },
+  "caminho-cores": { fundo: "#FFE8F0", traço: "#B91C5C" },
 };
 
 type Props = {

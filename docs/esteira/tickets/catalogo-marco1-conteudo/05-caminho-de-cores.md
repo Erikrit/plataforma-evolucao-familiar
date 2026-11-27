@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** PENDING_HUMAN — parte automática concluída; falta E5-HOM no celular
+**Status:** COMPLETED — E5-HOM PASS pelo responsável em 2026-11-27 (após correção visual)
 
 **Costura:** régua de jogos, check:cat-03, carga oficial e smoke:e5
 
@@ -14,7 +14,7 @@
 
 - [x] DEV-CAT-P01 — regra distinta de Caminhos e labirintos e de Entrega no jardim
 - [x] Régua (Solução) — toda fase tem rota válida pela cor
-- [ ] E5-ACE-10 — toque, teclado e cores identificadas também por símbolo (código verificado; falta conferir no aparelho)
+- [x] E5-ACE-10 — toque, teclado e cores identificadas também por símbolo (E5-HOM PASS em 2026-11-27)
 
 ## Conclusão técnica (2026-11-27)
 
@@ -42,19 +42,18 @@
   - TDD: os testes da régua foram vistos vermelhos. As regras da web no check-e5 foram escritas depois do módulo.
 - **Fingerprint:** `sha256:784402287c4dffc3e40265bdd708dfff8741bbbe1ea78cf46de49e1ac6ad8788`.
 - **Julgamento a confirmar:** motor separado em vez de estender o `labirinto` ("reaproveitando o motor de labirinto").
-- **Pendente (humano):** E5-HOM no celular. Pontos a olhar:
-  - se dá para distinguir os fundos pastel;
-  - o tamanho dos símbolos (cerca de 11 px em 320 px);
-  - o ritmo dos Pequenos.
+- **Correção visual (2026-11-27, pós E5-HOM FAIL):**
+  - placa do catálogo: `#FFE8F0` / `#B91C5C` (antes igual ao roxo do Robô);
+  - personagem: Twemoji `🚶` em célula magenta (antes `☺` cinza);
+  - tabuleiro `data-variante="cores"`: piso quente, parede marrom, chegada verde escuro.
+  - QG-1/QG-2 e verificador PASS; fingerprint `sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a`.
+- **Homologação humana:** PASS — responsável pelo Produto em 2026-11-27, após a correção visual (placa rosa, andante Twemoji, tabuleiro quente).
 
 **mensagemCommit:**
 
 ```
-feat(jogos): Caminho de cores
+fix(jogos): distinguir Caminho de cores do Robô e do labirinto
 
-Jogo de grade em que só se pisa na cor indicada; casas de troca mudam
-a cor no percurso. 15 fases em três trilhas (2, 3 e 4 cores; caminhos
-de 6 a 28 passos; até 4 trocas), aprovadas pela régua com rota por
-casa e cor. Cada cor tem nome e símbolo, com toque, teclado e dica
-que leva à chegada em todos os mapas.
+Placa rosa no catálogo, personagem Twemoji colorido e tabuleiro com
+piso quente, para o caminho e o andante não se confundirem no celular.
 ```

@@ -73,44 +73,34 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Responsável: E5-HOM do Caminho de cores no celular e commit. Depois, ticket 06 (motor contagem).",
+    "proximaAcao": "Commit do ticket 05 (texto abaixo). Depois /implementar ticket 06 (motor contagem).",
     "ticketAtivo": {
       "ticket": "05-caminho-de-cores",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "branch": "develop",
-      "base": "ac641ef",
+      "base": "0fdd460",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-cores-e5.mjs",
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/caminho-cores.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-cores.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
-        "apps/web/src/lib/api.ts",
         "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/lib/catalogo-visual-jogos.ts"
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-cores.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css"
       ],
-      "qg1": "PASS — lint, typecheck, authz, check-e4, check-e5, regua-jogos 44/44",
-      "qg2": "PASS — build, authz, carga-trilhas, smoke-historico-resumo, smoke-e4, smoke-e5",
-      "fingerprint": "sha256:784402287c4dffc3e40265bdd708dfff8741bbbe1ea78cf46de49e1ac6ad8788",
-      "verificador": "PASS (inclui delta pós-revisão)",
-      "revisao": "Padrões: termo único 'casa de troca' (glossário PROPOSTA), lerMapaCores, tipos derivados, destaque do jogador; direções duplicadas ao ticket 13. Especificação: 15 fases validadas pelo servidor; motor separado como julgamento",
-      "homologacao": "PENDING_HUMAN — E5-HOM no celular",
-      "mensagemCommit": "feat(jogos): Caminho de cores\n\nJogo de grade em que só se pisa na cor indicada; casas de troca mudam\na cor no percurso. 15 fases em três trilhas (2, 3 e 4 cores; caminhos\nde 6 a 28 passos; até 4 trocas), aprovadas pela régua com rota por\ncasa e cor. Cada cor tem nome e símbolo, com toque, teclado e dica\nque leva à chegada em todos os mapas."
+      "qg1": "PASS — lint, typecheck, check-e4, check-e5",
+      "qg2": "PASS — build, smoke-e5",
+      "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
+      "verificador": "PASS — correção visual atende FAIL; E5-HOM reaberto",
+      "revisao": "Padrões: sem violação. Especificação: 5/5 PASS (só identidade visual).",
+      "homologacao": "PASS — responsável 2026-11-27 (E5-HOM após correção visual)",
+      "correcao": "UX pós-E5-HOM FAIL: placa #FFE8F0/#B91C5C; Figura 🚶; data-variante=cores (piso quente, jogador magenta)",
+      "mensagemCommit": "fix(jogos): distinguir Caminho de cores do Robô e do labirinto\n\nPlaca rosa no catálogo, personagem Twemoji colorido e tabuleiro com\npiso quente, para o caminho e o andante não se confundirem no celular."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T19:08:06.973Z",
-        "base": "ac641efe684f2ec66a6a0c71cf0bb2fdbec61dcf",
-        "head": "ac641efe684f2ec66a6a0c71cf0bb2fdbec61dcf",
-        "fingerprint": "sha256:784402287c4dffc3e40265bdd708dfff8741bbbe1ea78cf46de49e1ac6ad8788",
+        "em": "2026-11-27T19:53:21.182Z",
+        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
+        "head": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
+        "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
         "checagens": [
           {
             "nome": "lint",
@@ -132,12 +122,6 @@
             "motivo": "script ainda não existe"
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -148,23 +132,17 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-27T19-08-06-973Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-27T19-53-21-182Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T19:10:51.761Z",
-        "base": "ac641efe684f2ec66a6a0c71cf0bb2fdbec61dcf",
-        "head": "ac641efe684f2ec66a6a0c71cf0bb2fdbec61dcf",
-        "fingerprint": "sha256:784402287c4dffc3e40265bdd708dfff8741bbbe1ea78cf46de49e1ac6ad8788",
+        "em": "2026-11-27T19:56:44.101Z",
+        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
+        "head": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
+        "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
         "checagens": [
           {
             "nome": "build",
@@ -180,40 +158,16 @@
             "motivo": "script ainda não existe"
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "carga-trilhas",
-            "status": "PASS",
-            "comando": "npm run qg:cat-trilhas -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-historico-resumo",
-            "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e4-atividades",
-            "status": "PASS",
-            "comando": "npm run smoke:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "smoke-e5-jogos",
             "status": "PASS",
             "comando": "npm run smoke:e5 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-27T19-10-51-761Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-27T19-56-44-101Z.json"
       }
     },
-    "fingerprint": "sha256:784402287c4dffc3e40265bdd708dfff8741bbbe1ea78cf46de49e1ac6ad8788",
+    "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
     "pendenciasDocumentais": [
       "Texto de E4-ACE-01 (M03 §12, linhas 221 e 321) ainda diz 24; teto de 60 aprovado em 2026-11-27. M03 §15 (Marco 1) diz 'cerca de 20 por faixa'; leitura aprovada no ticket 03 (mínimo 20, 3 por faixa × área, diferença até 10). Atualizar na conversa de planejamento.",
       "Marco 1 (M03 §15) lista Mãe e filhote e Metades entre os 12 jogos novos; retirados do ticket 04 em 2026-11-27 pelo responsável, a substituir depois do Marco 1 (Marco 1 com 18 jogos ativos até lá).",

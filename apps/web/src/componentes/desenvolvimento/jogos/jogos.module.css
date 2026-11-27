@@ -198,7 +198,33 @@
 .celula[data-tipo="entrega"] { background: #fff4d6; color: #725000; }
 .celula[data-tipo="entregaFeita"] { background: #e7f5ec; color: #3e785b; }
 
-/* Caminho de cores (ticket 05): cor de fundo e símbolo com contraste; a troca leva ↻. */
+/* Caminho de cores (ticket 05): piso quente e personagem contrastante (≠ Robô/labirinto). */
+.mapa[data-variante="cores"] {
+  background: #fff7f0;
+  border-color: #f0c4a8;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="parede"] {
+  background: #7a3b2e;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="caminho"] {
+  background: #ffe8d6;
+  border: 1px solid #f0c4a8;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="jogador"] {
+  background: #b91c5c;
+  color: #fff7f0;
+  box-shadow: inset 0 0 0 2px #ffe8f0;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="chegada"] {
+  background: #1f7a4c;
+  color: #e8fff2;
+}
+
+/* Cores de casa e símbolo com contraste; a troca leva ↻. */
 .celula[data-cor="a"] { background: #cfe0ff; color: #12366e; }
 .celula[data-cor="v"] { background: #cdeed6; color: #135c2c; }
 .celula[data-cor="m"] { background: #fff1b8; color: #5c4600; }
