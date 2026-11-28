@@ -16,7 +16,7 @@
 - [x] LAN-APR-02 — Pular ou Começar gravam a data na conta; novo login em outro navegador vai direto à página inicial; reenvio é idempotente
 - [x] LAN-APR-03 — falha ao gravar não bloqueia a entrada; a apresentação volta no próximo login
 - [x] LAN-APR-04 — Configurações → Como funciona reabre a apresentação sem alterar o registro
-- [x] LAN-APR-05 — teclado e toque, posição anunciada em texto ("2 de 4"), foco na abertura, movimento reduzido e 320 px sem rolagem horizontal — implementação ok; prova visual PENDING_HUMAN (homologação)
+- [x] LAN-APR-05 — teclado e toque, posição anunciada em texto ("2 de 4"), foco na abertura, movimento reduzido e 320 px sem rolagem horizontal — implementação ok; prova visual PENDING_HUMAN (homologação adiada até o ticket 02 / tela de sugestão)
 - [x] Textos curtos, sem jargão e sem prometer recurso inexistente (por exemplo notificações); o Administrador recebe a mensagem de que não vê automaticamente dados de saúde e das crianças
 - [x] Migração da coluna na conta coerente numa instalação do zero; smokes `e1-*` e `authz` sem regressão
 
@@ -29,8 +29,10 @@
 - **Verificador:** PASS (LAN-APR-05 PENDING_HUMAN)
 - **QG-2:** PASS — build, authz, carga-trilhas, smoke-ff-nasc, smoke-e1-ent, smoke-lan-apr, smoke-e1-03, smoke-e2
 - **Revisão:** Padrões 0 violações (julgamentos leves); Especificação ok com LAN-APR-05 parcial até homologação
+- **Commit:** `7c63575` (2026-11-28)
 - **mensagemCommit:** |
   feat(fundacao): apresentar a plataforma no primeiro acesso por perfil
 
   Grava na conta quando a pessoa conclui ou pula a apresentação, reabre
   em Configurações → Como funciona e cobre Admin, Responsável e Integrante.
+- **Homologação:** adiada pelo responsável até a finalização da tela de sugestão (ticket 02); apresentação e sugestão entram antes do fechamento documental do Marco 1.

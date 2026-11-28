@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** READY
+**Status:** READY — liberado para implementação em 2026-11-28, antes do fechamento documental do Marco 1 (antecipação do responsável; homologação de LAN fica após este ticket)
 
 **Costura:** API de sugestões (`smoke:lan-sug`, novo) e interface
 

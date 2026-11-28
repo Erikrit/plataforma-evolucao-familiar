@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01 a 04
 
-**Status:** READY
+**Status:** READY — homologação humana da demanda (incl. LAN-APR-05) permanece pendente até a finalização da tela de sugestão (ticket 02) e dos bloqueios 01–04; apresentação e sugestão antecipadas antes do Marco 1
 
 **Costura:** QG-3 e homologação humana
 

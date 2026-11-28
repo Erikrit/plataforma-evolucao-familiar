@@ -2,7 +2,7 @@
 
 **Demanda:** `LAN-PREPARACAO` · **Tipo:** nova funcionalidade (Módulo 01) e revisão de segurança · **Origem:** humano · **Status:** READY — decisões aprovadas pelo responsável pelo Produto em 2026-11-27.
 
-**Base:** a `develop` no início do ticket 01. **Antecipação (2026-11-28):** o responsável liberou o **ticket 01** (apresentação / tutorial breve) **antes do fechamento documental do Marco 1**, com a homologação humana do ticket 12 já feita; o encerramento formal de `DEV-CAT-M1-CONTEUDO` (STATUS, QG-3, nota de publicação) não bloqueia o 01. Tickets 02–05 seguem a coluna “Depende de” e podem rodar em paralelo a esse encerramento. **Fonte funcional:** [Módulo 01 §17 v1.11](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md). **Fonte técnica:** ADR-019 (operação) e ADR-015 (autenticação) em `docs/arquitetura/DECISOES.md`.
+**Base:** a `develop` no início do ticket 01. **Antecipação (2026-11-28):** o responsável liberou o **ticket 01** (apresentação) e o **ticket 02** (enviar sugestão) **antes do fechamento documental do Marco 1**, com a homologação humana do ticket 12 do Marco 1 já feita; o encerramento formal de `DEV-CAT-M1-CONTEUDO` não bloqueia 01/02. **Homologação de `LAN-PREPARACAO` (ticket 05, incl. LAN-APR-05)** fica pendente até a finalização da tela de sugestão (02) e dos demais bloqueios. Tickets 03–04 seguem a coluna “Depende de”. **Fonte funcional:** [Módulo 01 §17 v1.11](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md). **Fonte técnica:** ADR-019 (operação) e ADR-015 (autenticação) em `docs/arquitetura/DECISOES.md`.
 
 ## Problema
 
@@ -54,15 +54,15 @@ Tour com balões sobre a interface, conteúdo novo na tela pública de boas-vind
 
 ## Execução no Claude Code
 
-Cada ticket começa em sessão nova, na `develop` atualizada. O ticket 01 está liberado já (antecipação de 2026-11-28). Todos os tickets estão `READY`; respeite a coluna "Depende de".
+Cada ticket começa em sessão nova, na `develop` atualizada. Tickets **01** (COMPLETED em `7c63575`) e **02** liberados antes do fechamento documental do Marco 1. Homologação (05) só após 02 e demais bloqueios. Respeite a coluna "Depende de".
 
 | Ticket | Comando | Depende de |
 |---|---|---|
-| 01 | `/implementar docs/esteira/tickets/preparacao-lancamento/01-apresentacao-primeiro-acesso.md` | — |
-| 02 | `/implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md` | — |
+| 01 | `/implementar docs/esteira/tickets/preparacao-lancamento/01-apresentacao-primeiro-acesso.md` | — (COMPLETED) |
+| 02 | `/implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md` | — (próximo) |
 | 03 | `/implementar docs/esteira/tickets/preparacao-lancamento/03-operacao-ler-sugestoes.md` | 02 |
 | 04 | `/implementar docs/esteira/tickets/preparacao-lancamento/04-revisao-seguranca.md` | 01 a 03 |
-| 05 | `/homologar LAN-PREPARACAO` | 01 a 04 |
+| 05 | `/homologar LAN-PREPARACAO` | 01 a 04 (homologação adiada até o 02) |
 
 Verificação com banco e API locais, a cada ticket que toque API ou smokes (`<BASE>` = commit da `develop` no início do ticket 01):
 
