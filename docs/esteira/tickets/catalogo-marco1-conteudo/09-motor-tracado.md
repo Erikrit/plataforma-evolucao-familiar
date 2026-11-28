@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** PENDING_HUMAN — E5-HOM no celular
+**Status:** COMPLETED — E5-HOM aprovada em 2026-11-28; commit `3315486`
 
 **Costura:** régua de jogos, carga oficial e smoke:e5
 
@@ -14,7 +14,7 @@
 
 - [x] Régua (Solução) — sequência sem pontos sobrepostos e figura reconhecível (distância mínima, contorno simples, tamanho e nome × figura; reconhecimento visual confirmado na E5-HOM)
 - [x] E5-ACE-10 — funciona por toque ponto a ponto e por teclado (confirmação no aparelho na E5-HOM)
-- [ ] E5-HOM — homologação no celular
+- [x] E5-HOM — homologação no celular (aprovada pelo responsável em 2026-11-28)
 
 ## Conclusão técnica (2026-11-28)
 

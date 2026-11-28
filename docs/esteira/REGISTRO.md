@@ -74,3 +74,5 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, tickets 07 e 08 COMPLETED:** E5-HOM dos quatro jogos (Separar o lixo, Animais por habitat, Encontre as diferenças, Ache o objeto escondido) aprovada pelo responsável; commit `3d8e326` na `develop`. Segue o ticket 09.
 
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 PENDING_HUMAN:** Ligue os pontos (motor `tracado`, 15 fases de 5 a 30 pontos, de 2 em 2 nos Grandes) na `develop` sobre `3d8e326`, sem commit. QG-1/QG-2 PASS, verificador PASS, revisão sem violação; fingerprint `sha256:e2f08c47…`. Catálogo com 18 jogos ativos. `PENDING_HUMAN`: E5-HOM.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 COMPLETED:** E5-HOM de Ligue os pontos aprovada pelo responsável; commit `3315486` na `develop`. Segue o ticket 12.

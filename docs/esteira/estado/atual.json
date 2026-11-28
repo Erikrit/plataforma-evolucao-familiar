@@ -73,10 +73,10 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "E5-HOM no celular do ticket 09 (/homologar); depois, commit pelo responsável e ticket 12 (10 concluído; 11 bloqueado).",
+    "proximaAcao": "Ticket 12 (homologação do Marco 1); ticket 13 (refatoração) depois.",
     "ticketAtivo": {
       "ticket": "09-motor-tracado",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "branch": "develop",
       "base": "3d8e326",
       "arquivos": [
@@ -100,8 +100,9 @@
       "qg2": "PASS — build, authz, carga-trilhas, smoke-historico, smoke-e4, smoke-e5 55/55 (carga oficial aplicada no banco local)",
       "verificador": "PASS — critérios automáticos do 09; E5-HOM pendente",
       "revisao": "Padrões: sem violação (julgamentos ao ticket 13). Especificação: sem requisito ausente; comentário da distância corrigido; perguntas levadas à E5-HOM.",
-      "homologacao": "PENDING_HUMAN — E5-HOM no celular do 09",
-      "mensagemCommit": "feat(jogos): motor de traçado com Ligue os pontos\n\nLigar números em ordem revela uma figura Twemoji, de 5 a 30 pontos e\nde 2 em 2 nos Grandes, por toque ponto a ponto ou teclado. A régua\nreprova pontos sobrepostos e traço que se cruza; registra também a\nE5-HOM aprovada dos tickets 07 e 08."
+      "homologacao": "PASS — E5-HOM do 09 aprovada pelo responsável em 2026-11-28",
+      "mensagemCommit": "feat(jogos): motor de traçado com Ligue os pontos\n\nLigar números em ordem revela uma figura Twemoji, de 5 a 30 pontos e\nde 2 em 2 nos Grandes, por toque ponto a ponto ou teclado. A régua\nreprova pontos sobrepostos e traço que se cruza; registra também a\nE5-HOM aprovada dos tickets 07 e 08.",
+      "commit": "3315486"
     },
     "verificacao": {
       "qg1": {
