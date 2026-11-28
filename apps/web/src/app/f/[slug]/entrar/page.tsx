@@ -23,9 +23,10 @@ import {
 import {
   entrar,
   obterContextoFamilia,
+  obterMe,
   type FamiliaContexto,
 } from "@/lib/api";
-import { ehSlugReservadoNaUi } from "@/lib/rotas-familia";
+import { ehSlugReservadoNaUi, rotaFamilia } from "@/lib/rotas-familia";
 
 export default function PaginaEntrarFamilia() {
   const params = useParams<{ slug: string }>();
@@ -78,19 +79,23 @@ export default function PaginaEntrarFamilia() {
     setErro(null);
     try {
       const nova = await entrar(email, senha, familia.slug);
+      const me = await obterMe();
+      const baseUsuario = me ?? nova.usuario;
       const usuarioComFamilia = {
-        ...nova.usuario,
-        familia: nova.familia ?? {
-          id: nova.usuario.pessoa.familiaId,
+        ...baseUsuario,
+        familia: nova.familia ?? me?.familia ?? {
+          id: baseUsuario.pessoa.familiaId,
           nome: familia.nome,
           slug: familia.slug,
         },
       };
       const inicio = await entrarNaSessao(usuarioComFamilia);
-      if (inicio.destinoEntrada) {
+      if (usuarioComFamilia.apresentacaoPendente) {
+        router.replace(rotaFamilia(familia.slug, "/como-funciona"));
+      } else if (inicio.destinoEntrada) {
         router.replace(inicio.destinoEntrada);
       } else {
-        router.replace(`/f/${familia.slug}`);
+        router.replace(rotaFamilia(familia.slug));
       }
     } catch (e) {
       setErro(mensagemErroAmigavel(e, "Não foi possível entrar"));

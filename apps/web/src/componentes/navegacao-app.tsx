@@ -469,7 +469,9 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
     itemNavAtivo(pathname, a),
   );
   const configAtiva =
-    pathname.includes("/gerenciar-familia") || pathname.includes("/perfil");
+    pathname.includes("/gerenciar-familia") ||
+    pathname.includes("/perfil") ||
+    pathname.includes("/como-funciona");
 
   return (
     <Stack gap="md" p="md">
@@ -555,6 +557,14 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
           label="Meu perfil"
           description={`${usuario.pessoa.nome} · ${usuario.email}`}
           leftSection={iconePerfil}
+        />
+        <NavLink
+          component={Link}
+          href={rotaFamilia(slug, "/como-funciona")}
+          label="Como funciona"
+          leftSection={iconeInicio}
+          active={ativoPorHref(pathname, rotaFamilia(slug, "/como-funciona"))}
+          onClick={onNavegar}
         />
         {podeGerenciarFamilia ? (
           <NavLink

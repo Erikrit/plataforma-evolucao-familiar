@@ -7,6 +7,7 @@ const SLUGS_RESERVADOS = new Set([
   "convites",
   "pessoas",
   "gerenciar-familia",
+  "como-funciona",
 ]);
 
 /** Aceita identificador digitado ou trecho de URL /f/{slug}. */

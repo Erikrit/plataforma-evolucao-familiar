@@ -53,55 +53,83 @@
     "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
   },
   "demanda": {
-    "id": "DEV-CAT-M1-CONTEUDO",
+    "id": "LAN-PREPARACAO",
     "tipo": "nova_funcionalidade",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "Módulo 03 §15 v1.9 (Marcos): 12 jogos novos, 60 atividades e Barquinho no rio, aprovados pelo responsável em 2026-11-26; divisão em tickets aprovada em 2026-11-26"
+      "referencia": "M01 §17 v1.11 aprovada 2026-11-27; ticket 01 antecipado pelo responsável em 2026-11-28"
     },
     "fluxo": [
-      "docs/esteira/tickets/catalogo-marco1-conteudo/spec.md"
+      "docs/esteira/tickets/preparacao-lancamento/spec.md"
     ],
-    "escopo": "Ficha padrão e régua de atividades; 40 atividades novas (60 ativas); 12 jogos novos com quatro motores novos; teste técnico 2D e Barquinho no rio; encerramento do Marco 1.",
+    "escopo": "Apresentação no primeiro acesso (FUN-10 / LAN-APR-01..05).",
     "criteriosAceite": [
-      "Critérios nos tickets 01 a 12 da spec"
+      "LAN-APR-01",
+      "LAN-APR-02",
+      "LAN-APR-03",
+      "LAN-APR-04",
+      "LAN-APR-05"
     ],
     "arquivos": [
-      "docs/esteira/tickets/catalogo-marco1-conteudo/"
+      "apps/api/prisma/schema.prisma",
+      "apps/api/prisma/migrations/20261128200000_apresentacao_vista/",
+      "apps/api/src/auth/",
+      "apps/api/src/autorizacoes/responsabilidades.ts",
+      "apps/api/src/comum/slug-familia.ts",
+      "apps/api/scripts/smoke-lan-apr.mjs",
+      "apps/web/src/app/f/[slug]/como-funciona/",
+      "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
+      "apps/web/src/lib/conteudo-apresentacao.ts",
+      "apps/web/src/lib/api.ts",
+      "apps/web/src/lib/rotas-familia.ts",
+      "apps/web/src/app/f/[slug]/entrar/page.tsx",
+      "apps/web/src/componentes/navegacao-app.tsx",
+      "apps/web/src/componentes/contexto-sessao.tsx"
     ],
-    "risco": "alto",
-    "proximaAcao": "Commit do ticket 14; concluir homologação humana do ticket 12 (M1-H1..H7); ticket 13 já COMPLETED em b99de2a — ambos antes da publicação na VPS.",
+    "risco": "medio",
+    "proximaAcao": "Ticket 01 COMPLETED aguardando commit humano. Próximos: 02 enviar sugestão, 03 operação, 04 revisão segurança, 05 homologar. LAN-APR-05 PENDING_HUMAN.",
     "ticketAtivo": {
-      "ticket": "14-carga-desativa-jogo-removido",
+      "ticket": "01-apresentacao-primeiro-acesso",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "b99de2a",
+      "base": "3b63368",
       "arquivos": [
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/scripts/qg-cat-trilhas.mjs",
-        "apps/api/scripts/carga-oficial.test.mjs"
+        "apps/api/prisma/schema.prisma",
+        "apps/api/prisma/migrations/20261128200000_apresentacao_vista/",
+        "apps/api/src/auth/",
+        "apps/api/src/autorizacoes/responsabilidades.ts",
+        "apps/api/src/comum/slug-familia.ts",
+        "apps/api/scripts/smoke-lan-apr.mjs",
+        "apps/web/src/app/f/[slug]/como-funciona/",
+        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
+        "apps/web/src/lib/conteudo-apresentacao.ts",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/rotas-familia.ts",
+        "apps/web/src/app/f/[slug]/entrar/page.tsx",
+        "apps/web/src/componentes/navegacao-app.tsx",
+        "apps/web/src/componentes/contexto-sessao.tsx"
       ],
       "decisoes": [
-        "2026-11-28: responsável aprovou o ticket proposto da carga desativar jogo removido"
+        "2026-11-28: responsável antecipou LAN-01 antes do fechamento documental do Marco 1"
       ],
-      "qg1": "PASS — fingerprint sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-      "qg2": "PASS — build, authz, carga-trilhas (legado desativado), smokes",
-      "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-      "verificador": "PASS",
-      "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
-      "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
+      "qg1": "PASS — sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+      "qg2": "PASS — build, authz, carga-trilhas, smokes e1/e2/ff-nasc/lan-apr",
+      "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+      "verificador": "PASS (LAN-APR-05 PENDING_HUMAN)",
+      "revisao": "Padrões: 0 violações (julgamentos leves). Especificação: critérios ok; LAN-APR-05 parcial até homologação.",
+      "mensagemCommit": "feat(fundacao): apresentar a plataforma no primeiro acesso por perfil\n\nGrava na conta quando a pessoa conclui ou pula a apresentação, reabre\nem Configurações → Como funciona e cobre Admin, Responsável e Integrante."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-28T21:33:43.848Z",
-        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "b99de2ac0e48c98a0c32a69b0189d4873ec95e00",
-        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+        "em": "2026-11-28T22:29:01.621Z",
+        "base": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
+        "head": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
+        "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
         "checagens": [
           {
             "nome": "lint",
@@ -135,51 +163,27 @@
             "exit": 0
           },
           {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e2",
             "status": "PASS",
             "comando": "npm run check:e2 -w @pef/api",
             "exit": 0
           },
           {
-            "nome": "check-e3",
+            "nome": "smoke-lan-apr",
             "status": "PASS",
-            "comando": "npm run check:e3 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-atividades",
-            "status": "PASS",
-            "comando": "npm run test:regua-atividades -w @pef/api",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T21-33-43-848Z.json"
+        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg1-2026-11-28T22-29-01-621Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-28T21:49:23.141Z",
-        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "b99de2ac0e48c98a0c32a69b0189d4873ec95e00",
-        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+        "em": "2026-11-28T22:40:57.950Z",
+        "base": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
+        "head": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
+        "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
         "checagens": [
           {
             "nome": "build",
@@ -191,7 +195,8 @@
             "nome": "testes",
             "status": "NOT_APPLICABLE",
             "comando": "npm run test",
-            "exit": null
+            "exit": null,
+            "motivo": "script ainda não existe"
           },
           {
             "nome": "authz",
@@ -212,9 +217,21 @@
             "exit": 0
           },
           {
-            "nome": "smoke-historico-resumo",
+            "nome": "smoke-e1-entrada",
             "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
             "exit": 0
           },
           {
@@ -222,41 +239,53 @@
             "status": "PASS",
             "comando": "npm run smoke:e2 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "smoke-e3-cuidados",
-            "status": "PASS",
-            "comando": "npm run smoke:e3 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e4-atividades",
-            "status": "PASS",
-            "comando": "npm run smoke:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e5-jogos",
-            "status": "PASS",
-            "comando": "npm run smoke:e5 -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T21-49-23-141Z.json"
+        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg2-2026-11-28T22-40-57-950Z.json"
       }
     },
-    "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-    "ticketsPendentesValidacao": [],
+    "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+    "ticketsPendentesValidacao": [
+      "LAN-APR-05"
+    ],
     "atualizadoEm": "2026-11-28",
-    "homologacaoTicket12": {
-      "estado": "APROVADA_PARCIAL",
-      "cargaDoZero": "PASS — 18 jogos ativos, 270 fases, 60 atividades (banco descartável, carga ×2)",
-      "humano": "PASS — M1-H1..H7 aprovados pelo responsável em 2026-11-28; aparelho não informado",
-      "qg3": "PENDING — bloqueado por API local antiga; rodar na homologação final",
-      "pendente": "Ticket 14, depois homologação final: QG-3 integral e atualização de STATUS, REGISTRO e M03 §15"
-    }
+    "decisoes": []
   },
   "demandasConcluidas": [
+    {
+      "id": "DEV-CAT-M1-CONTEUDO",
+      "status": "IN_PROGRESS",
+      "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+      "nota": "Pausada em antecipação do LAN-01 (2026-11-28). Ticket 14 COMPLETED; ticket 12 homologação humana PASS; QG-3 e fechamento documental pendentes.",
+      "homologacaoTicket12": {
+        "estado": "APROVADA_PARCIAL",
+        "cargaDoZero": "PASS — 18 jogos ativos, 270 fases, 60 atividades (banco descartável, carga ×2)",
+        "humano": "PASS — M1-H1..H7 aprovados pelo responsável em 2026-11-28; aparelho não informado",
+        "qg3": "PENDING — bloqueado por API local antiga; rodar na homologação final",
+        "pendente": "Ticket 14, depois homologação final: QG-3 integral e atualização de STATUS, REGISTRO e M03 §15"
+      },
+      "ticketAtivo": {
+        "ticket": "14-carga-desativa-jogo-removido",
+        "estado": "COMPLETED",
+        "branch": "develop",
+        "base": "b99de2a",
+        "arquivos": [
+          "apps/api/prisma/carga-oficial.mjs",
+          "apps/api/scripts/qg-cat-trilhas.mjs",
+          "apps/api/scripts/carga-oficial.test.mjs"
+        ],
+        "decisoes": [
+          "2026-11-28: responsável aprovou o ticket proposto da carga desativar jogo removido",
+          "2026-11-28: responsável antecipou LAN-01 (apresentação) antes do fechamento documental do Marco 1"
+        ],
+        "qg1": "PASS — fingerprint sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+        "qg2": "PASS — build, authz, carga-trilhas (legado desativado), smokes",
+        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+        "verificador": "PASS",
+        "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
+        "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
+      }
+    },
     {
       "id": "EST-V2-CLAUDE-CODE",
       "status": "IN_VALIDATION",

@@ -115,21 +115,23 @@ model FaseJogoDigital {
 }
 
 model Usuario {
-  id              String             @id @default(cuid())
-  pessoaId        String             @unique @map("pessoa_id")
-  email           String             @unique
-  senhaHash       String             @map("senha_hash")
-  criadoEm        DateTime           @default(now()) @map("criado_em")
-  pessoa          Pessoa             @relation(fields: [pessoaId], references: [id])
-  sessoes         SessaoProvisoria[]
-  autorizacoes    Autorizacao[]
-  convitesCriados Convite[]          @relation("ConviteCriador")
-  anexosCriados   Anexo[]            @relation("AnexoCriador")
-  desafiosCriados Desafio[]          @relation("DesafioCriador")
+  id                   String             @id @default(cuid())
+  pessoaId             String             @unique @map("pessoa_id")
+  email                String             @unique
+  senhaHash            String             @map("senha_hash")
+  /// Quando a conta concluiu ou pulou a apresentação do primeiro acesso (M01 §17.1).
+  apresentacaoVistaEm  DateTime?          @map("apresentacao_vista_em")
+  criadoEm             DateTime           @default(now()) @map("criado_em")
+  pessoa               Pessoa             @relation(fields: [pessoaId], references: [id])
+  sessoes              SessaoProvisoria[]
+  autorizacoes         Autorizacao[]
+  convitesCriados      Convite[]          @relation("ConviteCriador")
+  anexosCriados        Anexo[]            @relation("AnexoCriador")
+  desafiosCriados      Desafio[]          @relation("DesafioCriador")
   sugestoesDesafioAtualizadas SugestaoDesafioPessoa[] @relation("SugestaoDesafioAutor")
   disponibilidadesDesafioAtualizadas DisponibilidadeDesafio[] @relation("DisponibilidadeDesafioAutor")
   participacoesRegistradas ParticipacaoDesafio[] @relation("ParticipacaoAutor")
-  resgatesFeitos  ResgateRecompensa[] @relation("ResgateAutor")
+  resgatesFeitos       ResgateRecompensa[] @relation("ResgateAutor")
 
   @@map("usuario")
 }

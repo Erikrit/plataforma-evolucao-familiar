@@ -62,9 +62,10 @@ export class ControladorSessao {
   @UseGuards(GuardaSessao)
   async eu(@Req() requisicao: Request & RequisicaoComUsuario) {
     const usuario = requisicao.usuario!;
-    const familia = await this.sessoes.obterFamiliaPorId(
-      usuario.pessoa.familiaId,
-    );
+    const [familia, apresentacao] = await Promise.all([
+      this.sessoes.obterFamiliaPorId(usuario.pessoa.familiaId),
+      this.sessoes.obterApresentacaoDaConta(usuario.id),
+    ]);
     return {
       id: usuario.id,
       email: usuario.email,
@@ -79,7 +80,18 @@ export class ControladorSessao {
         slug: familia.slug,
       },
       autenticacao: "sessao_mvp",
+      apresentacaoPendente: apresentacao.apresentacaoPendente,
+      perfilExperiencia: apresentacao.perfilExperiencia,
     };
+  }
+
+  @Post("me/apresentacao")
+  @UseGuards(GuardaSessao)
+  async registrarApresentacao(
+    @Req() requisicao: Request & RequisicaoComUsuario,
+  ) {
+    const usuario = requisicao.usuario!;
+    return this.sessoes.registrarApresentacaoVista(usuario.id);
   }
 
   private opcoesCookieSessao(): {

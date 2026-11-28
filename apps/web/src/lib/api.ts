@@ -237,11 +237,15 @@ export type FamiliaCriada = {
   caminhoEntrada: string;
 };
 
+export type PerfilExperiencia = "Administrador" | "Responsável" | "Integrante";
+
 export type UsuarioSessao = {
   id: string;
   email: string;
   pessoa: { id: string; nome: string; familiaId: string };
   familia?: FamiliaContexto;
+  apresentacaoPendente?: boolean;
+  perfilExperiencia?: PerfilExperiencia;
 };
 
 export type SessaoResposta = {
@@ -426,6 +430,18 @@ export async function obterMe(): Promise<UsuarioSessao | null> {
   if (resposta.status === 401) return null;
   if (!resposta.ok) throw new Error(await lerErro(resposta));
   return (await resposta.json()) as UsuarioSessao;
+}
+
+export async function registrarApresentacaoVista(): Promise<{
+  apresentacaoPendente: boolean;
+  apresentacaoVistaEm: string;
+}> {
+  const resposta = await fetchApi("/me/apresentacao", { method: "POST" });
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return (await resposta.json()) as {
+    apresentacaoPendente: boolean;
+    apresentacaoVistaEm: string;
+  };
 }
 
 export async function obterInicio(

@@ -2,7 +2,7 @@
 
 **Demanda:** `LAN-PREPARACAO` · **Tipo:** nova funcionalidade (Módulo 01) e revisão de segurança · **Origem:** humano · **Status:** READY — decisões aprovadas pelo responsável pelo Produto em 2026-11-27.
 
-**Base:** a `develop` no início do ticket 01. **Começar depois do ticket 12 de `DEV-CAT-M1-CONTEUDO`** (Marco 1 homologado), para não disputar o estado ativo da esteira. **Fonte funcional:** [Módulo 01 §17 v1.11](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md). **Fonte técnica:** ADR-019 (operação) e ADR-015 (autenticação) em `docs/arquitetura/DECISOES.md`.
+**Base:** a `develop` no início do ticket 01. **Antecipação (2026-11-28):** o responsável liberou o **ticket 01** (apresentação / tutorial breve) **antes do fechamento documental do Marco 1**, com a homologação humana do ticket 12 já feita; o encerramento formal de `DEV-CAT-M1-CONTEUDO` (STATUS, QG-3, nota de publicação) não bloqueia o 01. Tickets 02–05 seguem a coluna “Depende de” e podem rodar em paralelo a esse encerramento. **Fonte funcional:** [Módulo 01 §17 v1.11](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md). **Fonte técnica:** ADR-019 (operação) e ADR-015 (autenticação) em `docs/arquitetura/DECISOES.md`.
 
 ## Problema
 
@@ -54,7 +54,7 @@ Tour com balões sobre a interface, conteúdo novo na tela pública de boas-vind
 
 ## Execução no Claude Code
 
-Cada ticket começa em sessão nova, na `develop` atualizada, depois do encerramento de `DEV-CAT-M1-CONTEUDO`. Todos os tickets estão `READY`; respeite a coluna "Depende de".
+Cada ticket começa em sessão nova, na `develop` atualizada. O ticket 01 está liberado já (antecipação de 2026-11-28). Todos os tickets estão `READY`; respeite a coluna "Depende de".
 
 | Ticket | Comando | Depende de |
 |---|---|---|
