@@ -73,45 +73,37 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Ticket 12 (homologação do Marco 1); ticket 13 (refatoração) depois.",
+    "proximaAcao": "Commit do ticket 13 pelo responsável; depois /homologar DEV-CAT-M1-CONTEUDO (ticket 12) com 18 jogos ativos, 270 fases e 60 atividades (decisão do responsável em 2026-11-28). Ticket proposto: a carga desativar jogo removido do catálogo.",
     "ticketAtivo": {
-      "ticket": "09-motor-tracado",
+      "ticket": "13-refatoracao-geral",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "3d8e326",
+      "base": "5481171",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-tracado-e5.mjs",
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-tracado.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css"
+        "apps/api/",
+        "apps/web/",
+        "scripts/"
       ],
-      "qg1": "PASS — lint, typecheck, authz, check-e4, check-e5, regua-jogos 65/65",
-      "fingerprint": "sha256:e2f08c47059d9f47329a886eceafcdfaec12d0e7bf6364ab70b0200c457d8c5e",
-      "qg2": "PASS — build, authz, carga-trilhas, smoke-historico, smoke-e4, smoke-e5 55/55 (carga oficial aplicada no banco local)",
-      "verificador": "PASS — critérios automáticos do 09; E5-HOM pendente",
-      "revisao": "Padrões: sem violação (julgamentos ao ticket 13). Especificação: sem requisito ausente; comentário da distância corrigido; perguntas levadas à E5-HOM.",
-      "homologacao": "PASS — E5-HOM do 09 aprovada pelo responsável em 2026-11-28",
-      "mensagemCommit": "feat(jogos): motor de traçado com Ligue os pontos\n\nLigar números em ordem revela uma figura Twemoji, de 5 a 30 pontos e\nde 2 em 2 nos Grandes, por toque ponto a ponto ou teclado. A régua\nreprova pontos sobrepostos e traço que se cruza; registra também a\nE5-HOM aprovada dos tickets 07 e 08.",
-      "commit": "3315486"
+      "decisoes": [
+        "2026-11-28: 11 (BLOCKED, desativado) não bloqueia 13 e 12; 13 antes do 12",
+        "2026-11-28: faixas de duração da matriz mantidas (≤10, ≤20, >20 min)",
+        "2026-11-28: carga continua sem desativar jogo removido do catálogo (ticket proposto)"
+      ],
+      "qg1": "PASS integral — lint, typecheck, authz, check-e1/e2/e3/e4/e5, régua jogos 65/65 e atividades 21/21",
+      "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
+      "qg2": "PASS integral — build, authz, carga-trilhas (60/4, 23 jogos, 345 fases), smokes ff-nasc, e1, e2, e3, histórico, e4 24, e5 55",
+      "verificador": "PASS (duas rodadas; a segunda sobre as correções da revisão)",
+      "revisao": "Padrões: sem violação, julgamentos aplicados. Especificação: smoke-e4 com ficha própria e where do catálogo repetido corrigidos.",
+      "mensagemCommit": "refactor: remove código sem uso e unifica catálogos e faixas\n\nUma só composição dos catálogos, faixas etárias e filtro do catálogo\nglobal; scripts leem limites do servidor. Sai o qg-cat-01, quebrado\ndesde o Marco 1. Comportamento preservado: QG-1 e QG-2 com os mesmos\ntotais."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
-        "integral": false,
-        "em": "2026-11-28T13:04:08.444Z",
+        "integral": true,
+        "em": "2026-11-28T16:11:23.515Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "3d8e326415af2104821210164a0108f58509ac1f",
-        "fingerprint": "sha256:e2f08c47059d9f47329a886eceafcdfaec12d0e7bf6364ab70b0200c457d8c5e",
+        "head": "5481171a1b56850a16cab0cf3df46d27a846cba4",
+        "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
         "checagens": [
           {
             "nome": "lint",
@@ -139,9 +131,27 @@
             "exit": 0
           },
           {
+            "nome": "check-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run check:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e2",
+            "status": "PASS",
+            "comando": "npm run check:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e3",
+            "status": "PASS",
+            "comando": "npm run check:e3 -w @pef/api",
             "exit": 0
           },
           {
@@ -155,17 +165,23 @@
             "status": "PASS",
             "comando": "npm run test:regua -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-atividades",
+            "status": "PASS",
+            "comando": "npm run test:regua-atividades -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T13-04-08-444Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T16-11-23-515Z.json"
       },
       "qg2": {
         "status": "PASS",
-        "integral": false,
-        "em": "2026-11-28T13:06:34.388Z",
+        "integral": true,
+        "em": "2026-11-28T16:17:40.848Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "3d8e326415af2104821210164a0108f58509ac1f",
-        "fingerprint": "sha256:e2f08c47059d9f47329a886eceafcdfaec12d0e7bf6364ab70b0200c457d8c5e",
+        "head": "5481171a1b56850a16cab0cf3df46d27a846cba4",
+        "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
         "checagens": [
           {
             "nome": "build",
@@ -193,9 +209,39 @@
             "exit": 0
           },
           {
+            "nome": "smoke-ff-nasc",
+            "status": "PASS",
+            "comando": "npm run smoke:ff-nasc -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-entrada",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "smoke-historico-resumo",
             "status": "PASS",
             "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e2-acessos",
+            "status": "PASS",
+            "comando": "npm run smoke:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e3-cuidados",
+            "status": "PASS",
+            "comando": "npm run smoke:e3 -w @pef/api",
             "exit": 0
           },
           {
@@ -211,10 +257,10 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T13-06-34-388Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T16-17-40-848Z.json"
       }
     },
-    "fingerprint": "sha256:e2f08c47059d9f47329a886eceafcdfaec12d0e7bf6364ab70b0200c457d8c5e",
+    "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
     "ticketsPendentesValidacao": [],
     "atualizadoEm": "2026-11-28"
   },

@@ -48,12 +48,6 @@ export const RESPONSABILIDADES_CONCEDIVEIS = COMBINACOES_CONCEDIVEIS.map(
   (c) => c.responsabilidade,
 ) as ResponsabilidadeConcedivel[];
 
-export function ehResponsabilidade(
-  valor: string,
-): valor is Responsabilidade {
-  return (RESPONSABILIDADES as readonly string[]).includes(valor);
-}
-
 export function ehResponsabilidadeConcedivel(
   valor: string,
 ): valor is ResponsabilidadeConcedivel {
@@ -93,6 +87,3 @@ export function areaApresentacao(
   return null;
 }
 
-export function combinacoesPorArea(area: AreaApresentacao) {
-  return COMBINACOES_CONCEDIVEIS.filter((c) => c.area === area);
-}

@@ -7,10 +7,11 @@
  *
  * O modo relatório é o padrão até os 8 jogos atuais serem refeitos (ticket 09).
  */
-import { avaliarCatalogo, CATALOGO_CARREGADO } from "./lib-regua-jogos.mjs";
+import { CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
+import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
 const args = new Set(process.argv.slice(2));
-const relatorio = avaliarCatalogo(CATALOGO_CARREGADO);
+const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
 
 if (args.has("--json")) {
   console.log(JSON.stringify(relatorio, null, 2));

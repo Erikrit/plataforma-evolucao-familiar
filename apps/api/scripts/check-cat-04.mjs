@@ -2,36 +2,31 @@
  * CAT-04 — Histórias em cenas: curadoria, variantes e motor de ordenação.
  */
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fonteApi } from "./lib-fonte-api.mjs";
 import { CATALOGO_JOGOS_HISTORIAS_E5 } from "../prisma/catalogo-jogos-historias-e5.mjs";
 import { CATALOGO_JOGOS_PILOTO_E5 } from "../prisma/catalogo-jogos-piloto-e5.mjs";
 import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../prisma/catalogo-jogos-expansao-e5.mjs";
 
-const require = createRequire(import.meta.url);
-require("ts-node").register({
-  project: fileURLToPath(new URL("../tsconfig.json", import.meta.url)),
-  transpileOnly: true,
-});
-const { montarConteudoMotor, obterMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
-const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
+const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+const { CATEGORIAS_BIBLIOTECA } = fonteApi("desenvolvimento/constantes-desenvolvimento");
 
 assert.equal(CATALOGO_JOGOS_HISTORIAS_E5.length, 1);
 assert.equal(CATALOGO_JOGOS_HISTORIAS_E5[0].id, "historias-cenas");
 assert.equal(CATALOGO_JOGOS_HISTORIAS_E5[0].tipoMecanica, "ordenacao");
 assert.equal(CATALOGO_JOGOS_HISTORIAS_E5[0].fases.length, 15);
 
-const oficial = [
+// Base até o CAT-04 (piloto, CAT-03 e Histórias); o catálogo inteiro fica com a régua e o check-e5.
+const ateCat04 = [
   ...CATALOGO_JOGOS_PILOTO_E5,
   ...CATALOGO_JOGOS_EXPANSAO_E5,
   ...CATALOGO_JOGOS_HISTORIAS_E5,
 ];
-assert.equal(oficial.length, 8);
+assert.equal(ateCat04.length, 8);
 // Sem total fixo (DEV-CAT-M1, ticket 03): cada jogo tem trilhas completas de cinco fases.
-assert.ok(oficial.every((jogo) => [5, 10, 15].includes(jogo.fases.length)));
-const totalFasesOficial = oficial.reduce((acc, jogo) => acc + jogo.fases.length, 0);
+assert.ok(ateCat04.every((jogo) => [5, 10, 15].includes(jogo.fases.length)));
+const totalFasesAteCat04 = ateCat04.reduce((acc, jogo) => acc + jogo.fases.length, 0);
 assert.deepEqual(
-  [...oficial.map((jogo) => jogo.id)].sort(),
+  [...ateCat04.map((jogo) => jogo.id)].sort(),
   [
     "ache-intruso",
     "entrega-jardim",
@@ -44,11 +39,11 @@ assert.deepEqual(
   ],
 );
 assert.equal(
-  oficial.find((jogo) => jogo.id === "historias-cenas").ordemEditorial,
+  ateCat04.find((jogo) => jogo.id === "historias-cenas").ordemEditorial,
   7,
 );
 assert.equal(
-  oficial.find((jogo) => jogo.id === "entrega-jardim").ordemEditorial,
+  ateCat04.find((jogo) => jogo.id === "entrega-jardim").ordemEditorial,
   8,
 );
 
@@ -97,4 +92,4 @@ for (const jogo of CATALOGO_JOGOS_HISTORIAS_E5) {
   }
 }
 
-console.log(`check-cat-04: Histórias em cenas, 15 fases, variantes e ordenação validados; oficial 8/${totalFasesOficial}`);
+console.log(`check-cat-04: Histórias em cenas, 15 fases, variantes e ordenação validados; base até o CAT-04 8/${totalFasesAteCat04}`);

@@ -1,12 +1,8 @@
 import { List, Stack, Text } from "@mantine/core";
 import type { DesafioResumo, FichaPadraoAtividade } from "@/lib/api";
+import { FAIXAS_ETARIAS } from "@/lib/faixas-etarias";
 
-/** Ordem e nomes das faixas (D1): iguais às trilhas dos jogos. */
-const FAIXAS: { id: keyof NonNullable<FichaPadraoAtividade["seguranca"]>; nome: string }[] = [
-  { id: "pequenos", nome: "Pequenos (5–6)" },
-  { id: "medios", nome: "Médios (7–9)" },
-  { id: "grandes", nome: "Grandes (10–12)" },
-];
+const FAIXAS = FAIXAS_ETARIAS.map(({ id, nome, min, max }) => ({ id, nome: `${nome} (${min}–${max})` }));
 
 const ROTULOS_LUGAR: Record<NonNullable<FichaPadraoAtividade["lugar"]>, string> = {
   dentro_de_casa: "Dentro de casa",

@@ -52,23 +52,6 @@ export function podeVerAnexosCuidados(
   return podeGerenciarProgramacaoCuidados(pessoaId, autorizacoes);
 }
 
-/**
- * Espelha `podeVerDesenvolvimento` do backend (própria pessoa ou
- * responsavel_desenvolvimento).
- */
-export function podeAcompanharDesenvolvimento(
-  pessoaId: string,
-  usuarioPessoaId: string | null | undefined,
-  autorizacoes: AutorizacaoResumo[],
-): boolean {
-  if (usuarioPessoaId && usuarioPessoaId === pessoaId) return true;
-  return autorizacoes.some(
-    (a) =>
-      a.responsabilidade === "responsavel_desenvolvimento" &&
-      (a.pessoaAlvoId === pessoaId || a.pessoaAlvoId == null),
-  );
-}
-
 /** Códigos de `CATEGORIAS_BIBLIOTECA` da API com rótulos de experiência. */
 export const ROTULOS_CATEGORIA_DESENVOLVIMENTO: Record<string, string> = {
   raciocinio: "Raciocínio lógico",

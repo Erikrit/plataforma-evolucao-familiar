@@ -4,12 +4,13 @@
  * Requer API em API_URL e banco local. Homologação humana (E4-HOM) é separada.
  */
 import { PrismaClient } from "@prisma/client";
-import { CATALOGO_BIBLIOTECA_E4 } from "../prisma/catalogo-biblioteca-e4.mjs";
+import { ativos, CATALOGO_BIBLIOTECA_E4, estaAtivo } from "../prisma/catalogos-oficiais.mjs";
 import { dadosDesafioCatalogo } from "../prisma/carga-oficial.mjs";
+import { fonteApi } from "./lib-fonte-api.mjs";
+import { avaliarFicha } from "./lib-regua-atividades.mjs";
 import { provisionarFamiliaComAdmin } from "./lib-provisionar-familia.mjs";
 
-/** Espelho de LIMITE_CATALOGO_ATIVO (constantes-desenvolvimento.ts): 60 do Marco 1. */
-const LIMITE_CATALOGO_ATIVO = 60;
+const { LIMITE_CATALOGO_ATIVO, ONDE_CATALOGO_GLOBAL } = fonteApi("desenvolvimento/constantes-desenvolvimento");
 
 const base = process.env.API_URL ?? "http://localhost:3001";
 const prisma = new PrismaClient();
@@ -44,7 +45,7 @@ function headers(token) {
 }
 
 async function garantirCatalogo() {
-  if (CATALOGO_BIBLIOTECA_E4.filter((item) => item.ativo !== false).length > LIMITE_CATALOGO_ATIVO) {
+  if (ativos(CATALOGO_BIBLIOTECA_E4).length > LIMITE_CATALOGO_ATIVO) {
     throw new Error(`Catálogo E4 excede ${LIMITE_CATALOGO_ATIVO} ativas.`);
   }
   for (const item of CATALOGO_BIBLIOTECA_E4) {
@@ -56,7 +57,7 @@ async function garantirCatalogo() {
     });
   }
   return prisma.desafio.count({
-    where: { origem: "catalogo", familiaId: null, ativo: true },
+    where: { ...ONDE_CATALOGO_GLOBAL, ativo: true },
   });
 }
 
@@ -207,22 +208,9 @@ try {
     { status: sugerir.status, total: sugerir.corpo?.total, trocadas: sugerir.corpo?.trocadas },
   );
 
-  // DEV-CAT-M1-CONTEUDO, ticket 01: cada sugestão do catálogo traz a ficha padrão.
+  // DEV-CAT-M1-CONTEUDO, ticket 01: cada sugestão do catálogo traz a ficha padrão, pela mesma régua do catálogo.
   const fichasIncompletas = (sugerir.corpo?.sugestoes ?? []).filter(
-    (s) =>
-      !Array.isArray(s.passos) ||
-      s.passos.length < 1 ||
-      s.passos.length > 3 ||
-      !s.variacaoFacil ||
-      !s.variacaoDificil ||
-      !s.adaptacaoSentado ||
-      !s.seguranca ||
-      Object.keys(s.seguranca).length === 0 ||
-      !s.lugar ||
-      !s.pessoasMin ||
-      !s.pessoasMax ||
-      "adaptacoes" in s ||
-      "supervisao" in s,
+    (s) => avaliarFicha(s).length > 0 || "adaptacoes" in s || "supervisao" in s,
   );
   reg(
     "REGUA-ATIVIDADE-REAL-ficha-nas-sugestoes",
@@ -441,7 +429,7 @@ try {
   // Limite 10: nove ativas + duas concorrentes → só a décima.
   const memoriaIds = CATALOGO_BIBLIOTECA_E4.filter(
     // D2: arquivadas não podem ser escolhidas.
-    (d) => d.categoria === "memoria_atencao" && d.id !== alvoEscolha.id && d.ativo !== false,
+    (d) => d.categoria === "memoria_atencao" && d.id !== alvoEscolha.id && estaAtivo(d),
   ).map((d) => d.id);
   // Criar personalizadas categorizadas para completar 9 se catálogo insuficiente.
   const personalizadas = [];

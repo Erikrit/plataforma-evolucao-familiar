@@ -3,7 +3,7 @@
  * 1) Migra até a versão anterior às trilhas e grava labirinto 1–5 e progresso fictício.
  * 2) Aplica a migração de trilhas: fases antigas recebem a trilha pelo número.
  * 3) Carga oficial ×2: contagens vêm do catálogo, sem duplicar; progresso preservado;
- *    60 Atividades Reais ativas e 4 arquivadas (DEV-CAT-M1-CONTEUDO, ticket 03).
+ *    Atividades Reais ativas e arquivadas conforme TOTAIS_ATIVIDADES (DEV-CAT-M1-CONTEUDO, ticket 03).
  * Só cria e apaga o banco descartável abaixo; nunca toca `pef` nem a VPS.
  */
 import { spawnSync } from "node:child_process";
@@ -12,7 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
-import { CATALOGO_CARREGADO } from "./lib-regua-jogos.mjs";
+import { CATALOGO_JOGOS_E5, TOTAIS_ATIVIDADES } from "../prisma/catalogos-oficiais.mjs";
+import { fonteApi } from "./lib-fonte-api.mjs";
 
 const MIGRACAO_TRILHAS = "20261126120000_trilha_fase_jogo";
 const raizApi = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -104,21 +105,25 @@ async function main() {
     const [c1, c2] = [carga(), carga()];
     conferir("carga oficial executada duas vezes", c1.status === 0 && c2.status === 0, c1.status || c2.status ? (c1.stderr || c2.stderr).slice(-400) : undefined);
 
-    const esperadoFases = CATALOGO_CARREGADO.reduce((total, jogo) => total + jogo.fases.length, 0);
+    const esperadoFases = CATALOGO_JOGOS_E5.reduce((total, jogo) => total + jogo.fases.length, 0);
     const [jogos, fases] = await Promise.all([prisma.jogoDigital.count(), prisma.faseJogoDigital.findMany()]);
-    conferir("contagens vêm do catálogo, sem duplicar", jogos === CATALOGO_CARREGADO.length && fases.length === esperadoFases, { jogos, fases: fases.length, esperadoFases });
+    conferir("contagens vêm do catálogo, sem duplicar", jogos === CATALOGO_JOGOS_E5.length && fases.length === esperadoFases, { jogos, fases: fases.length, esperadoFases });
     // Oráculo independente de propósito: não reusa trilhaDaFase, que é o código sob teste.
     const trilhaEsperada = (n) => (n <= 5 ? "pequenos" : n <= 10 ? "medios" : "grandes");
     conferir("trilha coerente com o número da fase", fases.every((f) => f.trilha === trilhaEsperada(f.numero)));
     conferir("Caminhos e labirintos com 15 fases", fases.filter((f) => f.jogoId === "labirinto").length === 15);
     conferir("conclusões anteriores preservadas", JSON.stringify(await progresso(prisma)) === JSON.stringify(progressoAntes));
-    // DEV-CAT-M1-CONTEUDO, ticket 03: Marco 1 com 60 Atividades Reais ativas; as 4 arquivadas (D2) ficam.
-    const doCatalogo = { familiaId: null, origem: "catalogo" };
+    // DEV-CAT-M1-CONTEUDO, ticket 03: Atividades Reais do Marco 1 ativas; as arquivadas (D2) ficam.
+    const doCatalogo = fonteApi("desenvolvimento/constantes-desenvolvimento").ONDE_CATALOGO_GLOBAL;
     const [ativas, arquivadas] = await Promise.all([
       prisma.desafio.count({ where: { ...doCatalogo, ativo: true } }),
       prisma.desafio.count({ where: { ...doCatalogo, ativo: false } }),
     ]);
-    conferir("Atividades Reais após carga ×2: 60 ativas e 4 arquivadas", ativas === 60 && arquivadas === 4, { ativas, arquivadas });
+    conferir(
+      `Atividades Reais após carga ×2: ${TOTAIS_ATIVIDADES.ativas} ativas e ${TOTAIS_ATIVIDADES.arquivadas} arquivadas`,
+      ativas === TOTAIS_ATIVIDADES.ativas && arquivadas === TOTAIS_ATIVIDADES.arquivadas,
+      { ativas, arquivadas },
+    );
   } finally {
     await prisma.$disconnect();
     psql(`DROP DATABASE IF EXISTS ${banco};`);

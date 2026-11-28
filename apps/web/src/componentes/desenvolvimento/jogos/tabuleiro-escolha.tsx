@@ -7,6 +7,7 @@ import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaEscolha } from "./dicas-jogos";
 import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
+import { rotuloOpcaoEscolha } from "./rotulos-escolha";
 
 export function TabuleiroEscolha({
   conteudo,
@@ -65,7 +66,7 @@ export function TabuleiroEscolha({
             key={figura.id}
             className={estilos.pecaAcao}
             onClick={() => escolher(figura)}
-            aria-label={mostrarNomes ? figura.nome : `Figura ${indice + 1}: ${figura.nome}`}
+            aria-label={rotuloOpcaoEscolha(figura.nome, indice, mostrarNomes)}
             data-dica={destacada === figura.id}
           >
             <span className={estilos.figura} aria-hidden="true">

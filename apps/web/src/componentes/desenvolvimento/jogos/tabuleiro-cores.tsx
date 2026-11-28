@@ -6,16 +6,14 @@ import type { ConteudoCores } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import {
   CORES_CAMINHO,
-  DIRECOES_CORES,
-  andar,
   corDaCasa,
   descreverArredores,
   dicaCores,
   ehTroca,
   pisar,
   type CorCaminho,
-  type DirecaoCores,
 } from "./caminho-cores";
+import { andar, DIRECOES_GRADE, type DirecaoGrade } from "./direcoes-grade";
 import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
 
@@ -33,7 +31,7 @@ export function TabuleiroCores({
   const [posicao, setPosicao] = useState(conteudo.inicio);
   const [cor, setCor] = useState<CorCaminho>(conteudo.cor);
   const [mensagem, setMensagem] = useState("");
-  const [dica, setDica] = useState<DirecaoCores["id"] | null>(null);
+  const [dica, setDica] = useState<DirecaoGrade["id"] | null>(null);
   const foco = useRef<HTMLDivElement>(null);
   const estado = useRef({ posicao, cor });
   estado.current = { posicao, cor };
@@ -55,7 +53,7 @@ export function TabuleiroCores({
     return () => registrarObterDica(null);
   }, [conteudo, registrarObterDica]);
 
-  function mover(direcao: DirecaoCores) {
+  function mover(direcao: DirecaoGrade) {
     const destino = andar(posicao, direcao);
     setDica(null);
     const casa = conteudo.mapa[destino.linha]?.[destino.coluna];
@@ -81,7 +79,7 @@ export function TabuleiroCores({
 
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
     if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
-    const direcao = DIRECOES_CORES.find((item) => item.tecla === evento.key);
+    const direcao = DIRECOES_GRADE.find((item) => item.tecla === evento.key);
     if (!direcao) return;
     evento.preventDefault();
     mover(direcao);
@@ -134,7 +132,7 @@ export function TabuleiroCores({
         )}
       </div>
       <div className={estilos.direcoes} role="group" aria-label="Andar">
-        {DIRECOES_CORES.map((direcao) => (
+        {DIRECOES_GRADE.map((direcao) => (
           <Button
             key={direcao.id}
             className={estilos.seta}

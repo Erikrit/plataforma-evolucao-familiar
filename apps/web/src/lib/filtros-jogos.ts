@@ -41,8 +41,3 @@ export function consultaCatalogoJogos(opcoes: {
   const texto = parametros.toString();
   return texto ? `?${texto}` : "";
 }
-
-/** @deprecated Preferir consultaCatalogoJogos — mantido para links legados. */
-export function consultaCategoriaJogos(entrada: string | null) {
-  return consultaCatalogoJogos({ categoria: entrada });
-}

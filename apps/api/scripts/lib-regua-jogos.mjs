@@ -6,33 +6,7 @@
  * a resposta e variantes repetidas. Devolve métricas por fase e as falhas;
  * qualquer falha reprova o catálogo.
  */
-import { CATALOGO_JOGOS_PILOTO_E5 } from "../prisma/catalogo-jogos-piloto-e5.mjs";
-import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../prisma/catalogo-jogos-expansao-e5.mjs";
-import { CATALOGO_JOGOS_HISTORIAS_E5 } from "../prisma/catalogo-jogos-historias-e5.mjs";
-import { CATALOGO_JOGOS_MARCO1_E5 } from "../prisma/catalogo-jogos-marco1-e5.mjs";
-import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../prisma/catalogo-jogos-memoria-escolha-e5.mjs";
-import { CATALOGO_JOGO_BARQUINHO_E5 } from "../prisma/catalogo-jogos-barquinho-e5.mjs";
-import { CATALOGO_JOGOS_CORES_E5 } from "../prisma/catalogo-jogos-cores-e5.mjs";
-import { CATALOGO_JOGOS_CONTAGEM_E5 } from "../prisma/catalogo-jogos-contagem-e5.mjs";
-import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "../prisma/catalogo-jogos-classificar-e5.mjs";
-import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "../prisma/catalogo-jogos-diferencas-e5.mjs";
-import { CATALOGO_JOGOS_TRACADO_E5 } from "../prisma/catalogo-jogos-tracado-e5.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
-
-/** Mesma composição que a carga oficial publica (`prisma/carga-oficial.mjs`). */
-export const CATALOGO_CARREGADO = [
-  ...CATALOGO_JOGOS_PILOTO_E5,
-  ...CATALOGO_JOGOS_EXPANSAO_E5,
-  ...CATALOGO_JOGOS_HISTORIAS_E5,
-  ...CATALOGO_JOGOS_MARCO1_E5,
-  ...CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5,
-  ...CATALOGO_JOGO_BARQUINHO_E5,
-  ...CATALOGO_JOGOS_CORES_E5,
-  ...CATALOGO_JOGOS_CONTAGEM_E5,
-  ...CATALOGO_JOGOS_CLASSIFICAR_E5,
-  ...CATALOGO_JOGOS_DIFERENCAS_E5,
-  ...CATALOGO_JOGOS_TRACADO_E5,
-];
 
 /**
  * Vocabulário revisado: o que cada figura mostra. Um nome corresponde à figura se
@@ -288,6 +262,13 @@ const grupoDe = (simbolo) =>
 /** Letras de som vizinho, que a criança confunde ao falar o nome (Letra inicial). L/R ficam de fora: o R inicial não soa como L. */
 const SONS_VIZINHOS = { b: "p", p: "b", f: "v", v: "f", t: "d", d: "t", m: "n", n: "m", c: "g", g: "c", s: "z", z: "s" };
 
+/** Regra de um conjunto de escolha (ticket 04): letra ou sílaba inicial, pista, ou nenhuma. */
+function regraDaEscolha(conjunto) {
+  if (conjunto.inicio) return { tipo: "inicio", inicio: normalizar(conjunto.inicio) };
+  if (conjunto.pista) return { tipo: "pista" };
+  return null;
+}
+
 /**
  * Distrações parecidas com a resposta (homologação de 2026-11-27):
  * - letra (`inicio` de uma letra): a distração começa com a letra de som vizinho;
@@ -295,13 +276,14 @@ const SONS_VIZINHOS = { b: "p", p: "b", f: "v", v: "f", t: "d", d: "t", m: "n", 
  * - pista: a distração é do mesmo grupo de figuras da resposta.
  */
 function distracoesParecidas(conjunto, correta, distratores) {
-  if (conjunto.inicio) {
-    const inicio = normalizar(conjunto.inicio);
+  const regra = regraDaEscolha(conjunto);
+  if (regra?.tipo === "inicio") {
+    const { inicio } = regra;
     const primeira = (opcao) => normalizar(opcao.nome)[0];
     const alvo = inicio.length > 1 ? inicio[0] : SONS_VIZINHOS[inicio];
     return distratores.filter((d) => primeira(d) === alvo).length;
   }
-  if (conjunto.pista) {
+  if (regra?.tipo === "pista") {
     const grupo = grupoDe(correta.simbolo);
     return grupo ? distratores.filter((d) => grupoDe(d.simbolo) === grupo).length : 0;
   }
@@ -1117,18 +1099,19 @@ const MOTORES = {
           motivos.push(`só a resposta tem nome diferente (“${correta.nome}”)`);
         }
         // Adivinha pela pista (ticket 04): a pista não diz o nome da resposta, nem em palavra derivada.
-        if (conjunto.pista && citaNome(conjunto.enunciado, correta.nome)) {
+        const regra = regraDaEscolha(conjunto);
+        if (regra?.tipo === "pista" && citaNome(conjunto.enunciado, correta.nome)) {
           motivos.push(`a pista diz o nome da resposta (“${correta.nome}”)`);
         }
         if (motivos.length) falhas.push(["rotulo", motivos.join("; ")]);
         // Dica de primeiro nível não pode dizer o nome da resposta.
-        const dicaCita = conjunto.pista
+        const dicaCita = regra?.tipo === "pista"
           ? citaNome(conjunto.dica ?? "", correta.nome)
           : conjunto.dica && ` ${palavras(conjunto.dica).join(" ")} `.includes(` ${palavras(correta.nome).join(" ")} `);
         if (dicaCita) falhas.push(["dica", `a dica entrega a resposta (“${correta.nome}”)`]);
         // Letra inicial (ticket 04): a resposta começa com a letra ou sílaba pedida, e só ela.
-        if (conjunto.inicio) {
-          const inicio = normalizar(conjunto.inicio);
+        if (regra?.tipo === "inicio") {
+          const { inicio } = regra;
           const comeca = (opcao) => normalizar(opcao.nome).startsWith(inicio);
           const outras = opcoes.filter((opcao) => opcao !== correta && comeca(opcao));
           if (!comeca(correta)) {
@@ -1243,7 +1226,7 @@ function avaliarVariedade(motor, variantes) {
  */
 function avaliarDificuldadePorTrilha(jogo, fases) {
   if (jogo.tipoMecanica !== "escolha") return [];
-  const regrada = jogo.fases.some((fase) => (fase.configuracao?.conjuntos ?? []).some((c) => c.inicio || c.pista));
+  const regrada = jogo.fases.some((fase) => (fase.configuracao?.conjuntos ?? []).some((c) => regraDaEscolha(c) !== null));
   if (!regrada) return [];
   const trilhaDe = (fase) => fase.trilha ?? trilhaDaFase(fase.numero);
   const porTrilha = new Map();

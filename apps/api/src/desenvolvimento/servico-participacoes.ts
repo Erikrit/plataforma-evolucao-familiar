@@ -13,6 +13,7 @@ import {
   ehDificuldade,
   ehResultadoParticipacao,
   estrelasPara,
+  ONDE_CATALOGO_GLOBAL,
   type Dificuldade,
   type ResultadoParticipacao,
 } from "./constantes-desenvolvimento";
@@ -60,7 +61,7 @@ export class ServicoParticipacoes {
         id: desafioId,
         ativo: true,
         OR: [
-          { origem: "catalogo", familiaId: null },
+          ONDE_CATALOGO_GLOBAL,
           { familiaId: pessoa.familiaId },
         ],
       },

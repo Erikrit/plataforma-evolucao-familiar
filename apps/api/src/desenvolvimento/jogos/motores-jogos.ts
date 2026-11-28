@@ -541,7 +541,9 @@ const motorRobo: MotorJogo<ConfigLabirinto> = {
 export type ConfigCores = Readonly<{ mapas: readonly Readonly<{ cor: string; linhas: readonly string[] }>[] }>;
 
 const CORES_CAMINHO = ["a", "v", "m", "r"] as const;
-const ALFABETO_CORES = /^[#IFavmrAVMR]+$/;
+/** Parede, partida, chegada, as cores e as casas de troca (cor em maiúscula). */
+const CASAS_CORES = new Set(["#", "I", "F", ...CORES_CAMINHO, ...CORES_CAMINHO.map((cor) => cor.toUpperCase())]);
+const casasValidas = (linha: string) => linha.length > 0 && [...linha].every((casa) => CASAS_CORES.has(casa));
 
 function lerMapaCores(item: unknown): { cor: string; linhas: string[] } {
   const mapa = exigirObjeto(item, "cores");
@@ -550,7 +552,7 @@ function lerMapaCores(item: unknown): { cor: string; linhas: string[] } {
     throw new BadRequestException("Mapa do caminho de cores inválido.");
   }
   const linhas = bruto as string[];
-  if (linhas.some((linha) => linha.length !== linhas[0].length || !ALFABETO_CORES.test(linha))) {
+  if (linhas.some((linha) => linha.length !== linhas[0].length || !casasValidas(linha))) {
     throw new BadRequestException("Mapa do caminho de cores inválido.");
   }
   if (localizarTodos(linhas, "I").length !== 1 || localizarTodos(linhas, "F").length !== 1) {

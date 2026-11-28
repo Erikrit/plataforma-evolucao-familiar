@@ -5,15 +5,6 @@ export const SITUACOES_DOSE = [
 
 export type SituacaoDose = (typeof SITUACOES_DOSE)[number];
 
-export const STATUS_MEDICAMENTO = [
-  "rascunho",
-  "ativo",
-  "suspenso",
-  "encerrado",
-] as const;
-
-export type StatusMedicamento = (typeof STATUS_MEDICAMENTO)[number];
-
 export function ehSituacaoDose(valor: string): valor is SituacaoDose {
   return (SITUACOES_DOSE as readonly string[]).includes(valor);
 }

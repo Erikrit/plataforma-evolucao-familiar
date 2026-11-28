@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { fileURLToPath } from "node:url";
 import { CATALOGO_JOGOS_PILOTO_E5 } from "../prisma/catalogo-jogos-piloto-e5.mjs";
 
-const require = createRequire(import.meta.url);
-require("ts-node").register({
-  project: fileURLToPath(new URL("../tsconfig.json", import.meta.url)),
-  transpileOnly: true,
-});
-const { montarConteudoMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
-const { selecionarDestaquesJogos } = require("../src/desenvolvimento/jogos/destaques-jogos");
-const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
-const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaClassificar, dicaDiferencas, dicaTracado, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
+const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+const { selecionarDestaquesJogos } = fonteApi("desenvolvimento/jogos/destaques-jogos");
+const { CATEGORIAS_BIBLIOTECA } = fonteApi("desenvolvimento/constantes-desenvolvimento");
+const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaClassificar, dicaDiferencas, dicaTracado, dicaSudoku, dicaRobo, comandosDoCaminho } = fonteWeb("componentes/desenvolvimento/jogos/dicas-jogos");
 
 // Valida o catálogo que a carga oficial publica (DEV-CAT-M1, ticket 01).
 const CATALOGO_JOGOS = CATALOGO_JOGOS_PILOTO_E5.map((jogo) => ({
@@ -233,13 +228,10 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
 // Ticket 10 (D3, 2026-11-26): toda figura de jogo ativo tem SVG Twemoji local e origem registrada.
 {
   const { readFileSync, existsSync } = await import("node:fs");
-  const { CATALOGO_CARREGADO } = await import("./lib-regua-jogos.mjs");
+  const { ativos, CATALOGO_JOGOS_E5 } = await import("../prisma/catalogos-oficiais.mjs");
   const pasta = fileURLToPath(new URL("../../web/public/figuras/twemoji/", import.meta.url));
   const segmentador = new Intl.Segmenter("pt", { granularity: "grapheme" });
-  const codigo = (g) => {
-    const pontos = [...g].map((c) => c.codePointAt(0).toString(16));
-    return (pontos.includes("200d") ? pontos : pontos.filter((p) => p !== "fe0f")).join("-");
-  };
+  const { codigoTwemoji, caminhoFigura } = fonteWeb("lib/figuras-twemoji");
   const figuras = new Set();
   const visitar = (x) => {
     if (Array.isArray(x)) x.forEach(visitar);
@@ -248,14 +240,13 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
       for (const { segment } of segmentador.segment(x)) if (/\p{Extended_Pictographic}/u.test(segment)) figuras.add(segment);
     }
   };
-  visitar(CATALOGO_CARREGADO.filter((jogo) => jogo.ativo !== false));
+  visitar(ativos(CATALOGO_JOGOS_E5));
   ["🤖", "🔒"].forEach((g) => figuras.add(g));
-  const faltando = [...figuras].filter((g) => !existsSync(`${pasta}${codigo(g)}.svg`));
+  const faltando = [...figuras].filter((g) => !existsSync(`${pasta}${codigoTwemoji(g)}.svg`));
   assert.deepEqual(faltando, [], `Figuras sem SVG local: ${faltando.join(" ")}`);
   const origem = readFileSync(`${pasta}ORIGEM.md`, "utf8");
   assert.ok(/CC-BY 4\.0/.test(origem) && /17\.0\.3/.test(origem) && existsSync(`${pasta}LICENSE-GRAPHICS.txt`));
-  const modulo = readFileSync(fileURLToPath(new URL("../../web/src/lib/figuras-twemoji.ts", import.meta.url)), "utf8");
-  assert.ok([...figuras].every((g) => modulo.includes(`"${codigo(g)}"`)), "lista de figuras do web desatualizada");
+  assert.ok([...figuras].every((g) => caminhoFigura(g) !== null), "lista de figuras do web desatualizada");
 }
 
 // Ticket 14: com nomes ocultos, toda cena (e intrusa) de Histórias tem objeto para o leitor de tela,
@@ -284,8 +275,8 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
 // DEV-CAT-M1-CONTEUDO, ticket 10: simulação do Barquinho no rio, sem biblioteca 2D.
 // Sem tempo, sem vidas e sem perder: a pedra só desvia o barco; caminho fechado só para o barco.
 {
-  const sim = require("../../web/src/componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho");
-  const { criarControladorBarquinho } = require("../../web/src/componentes/desenvolvimento/jogos/barquinho/controlador-barquinho");
+  const sim = fonteWeb("componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho");
+  const { criarControladorBarquinho } = fonteWeb("componentes/desenvolvimento/jogos/barquinho/controlador-barquinho");
   const rio = {
     correnteza: 1,
     rio: ["#..B..#", "#.....#", "#..o..#", "#..f..#", "#.ooo.#", "#.....#", "#.....#"],
@@ -353,7 +344,7 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
   for (let i = 0; i < 60; i += 1) fluido.passo(250);
   assert.equal(concluidas, 1, "o aviso de conclusão sai uma vez");
 
-  const { FASE_PROTOTIPO_BARQUINHO: prototipo } = require("../../web/src/componentes/desenvolvimento/jogos/barquinho/fase-prototipo-barquinho");
+  const { FASE_PROTOTIPO_BARQUINHO: prototipo } = fonteWeb("componentes/desenvolvimento/jogos/barquinho/fase-prototipo-barquinho");
   assert.ok(prototipo.rio.every((linha) => linha.length === prototipo.rio[0].length), "rio retangular");
   assert.equal(sim.existeRotaBarquinho(prototipo), true, "a fase do protótipo tem rota até a margem");
   const semToque = sim.avancarBarco(sim.criarPartidaBarquinho(prototipo), prototipo, 120);
@@ -381,7 +372,10 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
 {
   const { readFileSync } = await import("node:fs");
   const escolha = readFileSync(fileURLToPath(new URL("../../web/src/componentes/desenvolvimento/jogos/tabuleiro-escolha.tsx", import.meta.url)), "utf8");
-  assert.ok(escolha.includes("aria-label={mostrarNomes ? figura.nome : `Figura ${indice + 1}: ${figura.nome}`}"), "escolha com nomes ocultos anuncia o nome da figura ao leitor de tela");
+  const { rotuloOpcaoEscolha } = fonteWeb("componentes/desenvolvimento/jogos/rotulos-escolha");
+  assert.equal(rotuloOpcaoEscolha("gato", 1, false), "Figura 2: gato", "escolha com nomes ocultos anuncia o nome da figura ao leitor de tela");
+  assert.equal(rotuloOpcaoEscolha("gato", 1, true), "gato");
+  assert.ok(escolha.includes("aria-label={rotuloOpcaoEscolha("), "a escolha usa o rótulo conferido");
 }
 
 // DEV-CAT-M1-CONTEUDO, ticket 11: motor do Barquinho no rio no servidor.
@@ -404,7 +398,7 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
 // DEV-CAT-M1-CONTEUDO, ticket 11 (E5-F04): em todos os rios do catálogo, seguir só a dica leva
 // o barco à margem final, e a dica nunca falta antes da chegada (simulação da web, sem 2D).
 {
-  const sim = require("../../web/src/componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho");
+  const sim = fonteWeb("componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho");
   const { CATALOGO_JOGO_BARQUINHO_E5 } = await import("../prisma/catalogo-jogos-barquinho-e5.mjs");
   const [barquinho] = CATALOGO_JOGO_BARQUINHO_E5;
   assert.equal(barquinho.fases.length, 15);
@@ -441,7 +435,8 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
 // Seguir só a dica leva à chegada em todos os mapas; a cor indicada é respeitada; cada cor tem
 // nome e símbolo distintos.
 {
-  const cc = require("../../web/src/componentes/desenvolvimento/jogos/caminho-cores");
+  const cc = fonteWeb("componentes/desenvolvimento/jogos/caminho-cores");
+  const { andar } = fonteWeb("componentes/desenvolvimento/jogos/direcoes-grade");
   const mapa = ["IaaV", "mmmv", "Fvvv"];
   assert.equal(cc.pisar(mapa, { linha: 1, coluna: 0 }, "a"), null, "casa amarela com azul indicado");
   assert.equal(cc.pisar(mapa, { linha: 0, coluna: 3 }, "a"), "v", "a casa de troca muda a cor");
@@ -461,7 +456,7 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
       for (let passo = 0; passo < 200 && linhas[posicao.linha][posicao.coluna] !== "F"; passo += 1) {
         const direcao = cc.dicaCores(linhas, posicao, cor);
         assert.ok(direcao, `fase ${fase.numero}: sem dica antes da chegada`);
-        const destino = cc.andar(posicao, direcao);
+        const destino = andar(posicao, direcao);
         cor = cc.pisar(linhas, destino, cor);
         assert.ok(cor, `fase ${fase.numero}: a dica mandou pisar fora da cor`);
         posicao = destino;

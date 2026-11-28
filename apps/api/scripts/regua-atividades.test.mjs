@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { CATALOGO_BIBLIOTECA_E4 } from "../prisma/catalogo-biblioteca-e4.mjs";
+import { ativos, CATALOGO_BIBLIOTECA_E4 } from "../prisma/catalogos-oficiais.mjs";
 import { AREAS, FAIXAS, avaliarAtividades, faixasDaAtividade } from "./lib-regua-atividades.mjs";
 
 function ficha(extra = {}) {
@@ -231,6 +231,6 @@ test("matriz de cobertura sem buraco nas áreas: toda faixa tem atividade em cad
 });
 
 test("DEV-CAT-P08: pelo menos 6 atividades ativas de Números", () => {
-  const numeros = CATALOGO_BIBLIOTECA_E4.filter((a) => a.ativo !== false && a.categoria === "numeros");
+  const numeros = ativos(CATALOGO_BIBLIOTECA_E4).filter((a) => a.categoria === "numeros");
   assert.ok(numeros.length >= 6, `${numeros.length} atividades de Números`);
 });

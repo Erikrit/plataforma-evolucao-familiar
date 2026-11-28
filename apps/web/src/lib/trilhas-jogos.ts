@@ -1,11 +1,5 @@
 import type { FaseJogoResumo } from "./api";
-
-/** Trilhas dos jogos (DEV-CAT-P03), na ordem em que aparecem em Escolher fase. */
-const NOMES_TRILHA: Record<FaseJogoResumo["trilha"], string> = {
-  pequenos: "Pequenos",
-  medios: "Médios",
-  grandes: "Grandes",
-};
+import { nomeDaFaixa } from "./faixas-etarias";
 
 export type GrupoTrilha<T extends Pick<FaseJogoResumo, "trilha">> = {
   trilha: FaseJogoResumo["trilha"];
@@ -21,7 +15,7 @@ export function agruparPorTrilha<T extends Pick<FaseJogoResumo, "trilha">>(
   for (const fase of fases) {
     let grupo = grupos.find((item) => item.trilha === fase.trilha);
     if (!grupo) {
-      grupo = { trilha: fase.trilha, nome: NOMES_TRILHA[fase.trilha], fases: [] };
+      grupo = { trilha: fase.trilha, nome: nomeDaFaixa(fase.trilha), fases: [] };
       grupos.push(grupo);
     }
     grupo.fases.push(fase);

@@ -2,17 +2,11 @@
  * CAT-03 — curadoria das 20 fases novas e validação pelos motores.
  */
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fonteApi } from "./lib-fonte-api.mjs";
 import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../prisma/catalogo-jogos-expansao-e5.mjs";
 
-const require = createRequire(import.meta.url);
-require("ts-node").register({
-  project: fileURLToPath(new URL("../tsconfig.json", import.meta.url)),
-  transpileOnly: true,
-});
-const { montarConteudoMotor, obterMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
-const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
+const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+const { CATEGORIAS_BIBLIOTECA } = fonteApi("desenvolvimento/constantes-desenvolvimento");
 
 assert.equal(CATALOGO_JOGOS_EXPANSAO_E5.length, 4);
 assert.deepEqual(

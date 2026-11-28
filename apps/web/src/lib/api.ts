@@ -1,3 +1,5 @@
+import type { FaixaEtaria } from "./faixas-etarias";
+
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 /** Chave legada (token em localStorage) — removida na migração cookie-only. */
@@ -546,12 +548,6 @@ export async function concederAutorizacao(
   return resposta.json();
 }
 
-export async function obterAcessos(familiaId: string) {
-  const resposta = await fetchApi(`/familias/${familiaId}/acessos`);
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
-  return (await resposta.json()) as AcessosResposta;
-}
-
 export async function revogarAutorizacao(
   familiaId: string,
   autorizacaoId: string,
@@ -669,33 +665,6 @@ export async function cadastrarMedicamento(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
-  return resposta.json();
-}
-
-export type AlteracaoProgramacaoMedicamento = {
-  horarios: string[];
-  frequencia?: string;
-  primeiroHorario?: string;
-  dosesPorDia?: number;
-  duracaoTipo?: "continua" | "dias";
-  duracaoDias?: number | null;
-  horariosConferidos?: boolean;
-  intervaloHoras?: number | null;
-};
-
-export async function alterarProgramacaoMedicamento(
-  medicamentoId: string,
-  corpo: AlteracaoProgramacaoMedicamento,
-) {
-  const resposta = await fetchApi(
-    `/medicamentos/${medicamentoId}/programacao`,
-    {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(corpo),
-    },
-  );
   if (!resposta.ok) throw new Error(await lerErro(resposta));
   return resposta.json();
 }
@@ -915,7 +884,7 @@ export type FichaPadraoAtividade = {
   variacaoFacil: string | null;
   variacaoDificil: string | null;
   adaptacaoSentado: string | null;
-  seguranca: Partial<Record<"pequenos" | "medios" | "grandes", string[]>> | null;
+  seguranca: Partial<Record<FaixaEtaria, string[]>> | null;
   lugar: "dentro_de_casa" | "area_externa" | "ambos" | null;
   pessoasMin: number | null;
   pessoasMax: number | null;
@@ -1218,29 +1187,6 @@ export type RelatorioPdf = {
   paginas?: number;
 };
 
-export async function obterResumoPrevia(
-  pessoaId: string,
-  periodo: { de: string; ate: string },
-): Promise<ResumoPrevia> {
-  const params = new URLSearchParams({
-    de: periodo.de,
-    ate: periodo.ate,
-  });
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/resumo-previa?${params}`,
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      resposta.status === 403
-        ? "Acesso negado ao resumo."
-        : resposta.status === 401
-          ? "Faça login na página inicial."
-          : await lerErro(resposta),
-    );
-  }
-  return (await resposta.json()) as ResumoPrevia;
-}
-
 export async function obterRelatorioPdf(
   pessoaId: string,
   periodo: { de: string; ate: string },
@@ -1419,35 +1365,6 @@ export async function disponibilizarDesafio(
   return resposta.json();
 }
 
-export async function guardarDesafio(pessoaId: string, desafioId: string) {
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/desafios/${desafioId}/guardar`,
-    { method: "POST" },
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
-    );
-  }
-  return resposta.json();
-}
-
-export async function retirarDesafioGuardado(
-  pessoaId: string,
-  desafioId: string,
-) {
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/desafios/${desafioId}/guardar`,
-    { method: "DELETE" },
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
-    );
-  }
-  return resposta.json();
-}
-
 export async function registrarParticipacaoDesafio(
   pessoaId: string,
   corpo: {
@@ -1540,7 +1457,7 @@ export type FaseJogoResumo = {
   numero: number;
   /** Ticket 15: só a próxima fase pendente abre até a trilha terminar. */
   liberada: boolean;
-  trilha: "pequenos" | "medios" | "grandes";
+  trilha: FaixaEtaria;
   titulo: string;
   objetivo: string;
   estado: "nao_explorada" | "experimentada" | "concluida";

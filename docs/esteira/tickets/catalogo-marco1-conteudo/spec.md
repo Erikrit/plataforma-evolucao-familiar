@@ -37,7 +37,7 @@ A fundação do catálogo está pronta, mas a Biblioteca tem só 8 jogos ativos 
 |---|---|---|---|
 | Régua de jogos (sem banco) | Fase sem solução, mais de uma resposta, progressão que não cresce, rótulo que entrega a resposta, figura e nome divergentes | Diversão percebida | `regua:jogos`, `test:regua`, `check:e5`, `check:cat-03`, `check:cat-04` |
 | Régua de atividades (sem banco) | Ficha incompleta, mais de três passos, segurança faltando por faixa, matriz de cobertura com buracos, nomes repetidos | Qualidade do texto | `check:e4` |
-| Carga oficial em banco descartável | Totais (20 jogos ativos, 300 fases, 60 atividades ativas), idempotência | Tela | carga oficial executada duas vezes |
+| Carga oficial em banco descartável | Totais (18 jogos ativos e 270 fases, ajustados em 2026-11-28; 60 atividades ativas), idempotência | Tela | carga oficial executada duas vezes |
 | API (smokes) | Partida, conclusão, sugestões pela faixa, isolamento, autorização | Leiaute | `smoke:e5`, `smoke:e4`, `smoke:authz` |
 | 2D no celular | Fluidez, toque, teclado, movimento reduzido, saída visível | — | roteiro de homologação |
 

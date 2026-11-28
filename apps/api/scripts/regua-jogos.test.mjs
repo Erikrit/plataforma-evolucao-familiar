@@ -4,7 +4,8 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { avaliarCatalogo, CATALOGO_CARREGADO } from "./lib-regua-jogos.mjs";
+import { ativos, CATALOGO_JOGOS_E5, estaAtivo } from "../prisma/catalogos-oficiais.mjs";
+import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
 const fig = (id, nome, simbolo) => ({ id, nome, simbolo });
 
@@ -302,7 +303,7 @@ test("robô com setas: curvas no caminho medem a dificuldade e passos não caem"
 });
 
 test("DEV-CAT-P03: Caminhos e labirintos tem 15 fases em três trilhas aprovadas pela régua", () => {
-  const labirinto = CATALOGO_CARREGADO.find((j) => j.id === "labirinto");
+  const labirinto = CATALOGO_JOGOS_E5.find((j) => j.id === "labirinto");
   const relatorio = avaliarCatalogo([labirinto]);
   assert.deepEqual(relatorio.falhas, []);
   assert.deepEqual(labirinto.fases.map((f) => f.numero), Array.from({ length: 15 }, (_, i) => i + 1));
@@ -562,12 +563,12 @@ test("barquinho: a dificuldade não pode cair de uma fase para a outra (pedras, 
 // serão substituídos depois do Marco 1.
 test("DEV-CAT-P01 e P03: Letra inicial e Adivinha pela pista com 15 fases aprovadas", () => {
   const ids = ["letra-inicial", "adivinha-pista"];
-  const novos = ids.map((id) => CATALOGO_CARREGADO.find((j) => j.id === id));
+  const novos = ids.map((id) => CATALOGO_JOGOS_E5.find((j) => j.id === id));
   assert.ok(novos.every(Boolean), "os dois jogos estão na carga");
   assert.deepEqual(avaliarCatalogo(novos).falhas, []);
-  assert.ok(novos.every((j) => j.ativo !== false && j.fases.length === 15));
+  assert.ok(novos.every((j) => estaAtivo(j) && j.fases.length === 15));
   const [letra, pista] = novos;
-  for (const id of ["mae-filhote", "metades"]) assert.equal(CATALOGO_CARREGADO.some((j) => j.id === id), false, `${id} fora da carga`);
+  for (const id of ["mae-filhote", "metades"]) assert.equal(CATALOGO_JOGOS_E5.some((j) => j.id === id), false, `${id} fora da carga`);
   // Escolha sem rótulo que entregue: nomes ocultos, regra declarada e dica de 1º nível curada.
   for (const [j, campo] of [[letra, "inicio"], [pista, "pista"]]) {
     assert.ok(j.fases.every((f) => f.configuracao.conjuntos.every((c) => c.ocultarNomes === true && c[campo] && c.dica)));
@@ -913,19 +914,19 @@ test("tracado: os pontos crescem; o passo desempata e não cai", () => {
 // Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO: 18 jogos ativos com 15 fases cada
 // (Barquinho no rio, ticket 11, está desativado), todos aprovados pela régua (modo estrito).
 test("DEV-CAT-P01 e P03: catálogo carregado com 18 jogos ativos de 15 fases aprovado pela régua", () => {
-  const relatorio = avaliarCatalogo(CATALOGO_CARREGADO);
+  const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
-  const ativos = CATALOGO_CARREGADO.filter((jogo) => jogo.ativo !== false);
-  assert.deepEqual(ativos.map((j) => j.id).sort(), [
+  const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
+  assert.deepEqual(jogosAtivos.map((j) => j.id).sort(), [
     "ache-escondido", "adivinha-pista", "animais-habitat", "caminho-cores", "conte-toque", "encontre-diferencas", "entrega-jardim",
     "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
     "separar-lixo", "sudoku-figuras",
   ]);
-  assert.ok(ativos.every((jogo) => jogo.fases.length === 15));
-  assert.deepEqual(CATALOGO_CARREGADO.filter((j) => j.ativo === false).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia"]);
-  assert.ok(CATALOGO_CARREGADO.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
+  assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
+  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia"]);
+  assert.ok(CATALOGO_JOGOS_E5.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
   // Ticket 13: Histórias com nome até a fase 5, só figuras a partir da 6 e intrusas a partir da 11.
-  const historias = CATALOGO_CARREGADO.find((j) => j.id === "historias-cenas");
+  const historias = CATALOGO_JOGOS_E5.find((j) => j.id === "historias-cenas");
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => Boolean(c.ocultarNomes) === f.numero >= 6)));
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => ((c.intrusas ?? []).length > 0) === f.numero >= 11)));
 });

@@ -10,37 +10,16 @@ import { ServicoAutorizacoes } from "../autorizacoes/servico-autorizacoes";
 import type { UsuarioAutenticado } from "../comum/tipos-requisicao";
 import {
   CATEGORIAS_BIBLIOTECA,
+  FAIXAS_ETARIAS,
   LIMITE_ATIVAS_POR_CATEGORIA,
   LIMITE_CATALOGO_ATIVO,
   LIMITE_RENOVAR_SUGESTOES,
   LIMITE_SUGESTOES_PESSOA,
   MENSAGEM_LIMITE_ATIVAS,
   MENSAGEM_SEM_NOVAS_SUGESTOES,
+  ONDE_CATALOGO_GLOBAL,
 } from "./constantes-desenvolvimento";
 import { fichaPadrao, SELECT_FICHA_PADRAO } from "./ficha-padrao";
-
-type DesafioCatalogo = {
-  id: string;
-  nome: string;
-  instrucao: string | null;
-  categoria: string | null;
-  dificuldade: string;
-  materiais: string | null;
-  duracaoMinutos: number | null;
-  faixaEtariaMin: number | null;
-  faixaEtariaMax: number | null;
-  origemConteudo: string | null;
-  versaoConteudo: number;
-  passos: string[];
-  variacaoFacil: string | null;
-  variacaoDificil: string | null;
-  adaptacaoSentado: string | null;
-  seguranca: Prisma.JsonValue | null;
-  lugar: string | null;
-  pessoasMin: number | null;
-  pessoasMax: number | null;
-  origem: string;
-};
 
 const SELECT_DESAFIO = {
   id: true,
@@ -59,6 +38,8 @@ const SELECT_DESAFIO = {
   ativo: true,
 } as const;
 
+type DesafioCatalogo = Omit<Prisma.DesafioGetPayload<{ select: typeof SELECT_DESAFIO }>, "ativo">;
+
 @Injectable()
 export class ServicoSugestoes {
   constructor(
@@ -69,7 +50,7 @@ export class ServicoSugestoes {
   /** E4-ACE-01 — teto de modelos ativos do catálogo global. */
   async contarCatalogoAtivo(): Promise<number> {
     return this.prisma.desafio.count({
-      where: { origem: "catalogo", familiaId: null, ativo: true },
+      where: { ...ONDE_CATALOGO_GLOBAL, ativo: true },
     });
   }
 
@@ -238,7 +219,7 @@ export class ServicoSugestoes {
               id,
               ativo: true,
               OR: [
-                { origem: "catalogo", familiaId: null },
+                ONDE_CATALOGO_GLOBAL,
                 { familiaId: pessoa.familiaId },
               ],
             },
@@ -407,7 +388,7 @@ export class ServicoSugestoes {
           ativo: true,
           categoria,
           OR: [
-            { origem: "catalogo", familiaId: null },
+            ONDE_CATALOGO_GLOBAL,
             { familiaId },
           ],
         },
@@ -484,8 +465,7 @@ export class ServicoSugestoes {
 
     const catalogo = await tx.desafio.findMany({
       where: {
-        origem: "catalogo",
-        familiaId: null,
+        ...ONDE_CATALOGO_GLOBAL,
         ativo: true,
         ...(opts.categoriaFiltro ? { categoria: opts.categoriaFiltro } : {}),
         ...(opts.excluirIds.size || idsEscolhidos.size
@@ -641,13 +621,12 @@ export class ServicoSugestoes {
     return min <= faixa[1] && max >= faixa[0];
   }
 
-  /** D1 (2026-11-26): Pequenos 5–6, Médios 7–9, Grandes 10–12; sem data, sem prioridade. */
+  /** D1 (2026-11-26): abaixo de 5 conta como Pequenos, acima de 12 como Grandes; sem data, sem prioridade. */
   private faixaDaPessoa(dataNascimento: Date | null): readonly [number, number] | null {
     const idade = this.idadeEmAnos(dataNascimento);
     if (idade === null) return null;
-    if (idade <= 6) return [5, 6];
-    if (idade <= 9) return [7, 9];
-    return [10, 12];
+    const faixa = FAIXAS_ETARIAS.find((f) => idade <= f.max) ?? FAIXAS_ETARIAS[FAIXAS_ETARIAS.length - 1];
+    return [faixa.min, faixa.max];
   }
 
   private idadeEmAnos(dataNascimento: Date | null): number | null {

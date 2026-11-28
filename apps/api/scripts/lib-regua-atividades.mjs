@@ -8,27 +8,19 @@
  * (faixa × área e área) saem também em `buracosDeArea`, que o catálogo zera desde o ticket 02.
  * Qualidade do texto continua com a revisão humana.
  */
+import { ativos } from "../prisma/catalogos-oficiais.mjs";
+import { fonteApi } from "./lib-fonte-api.mjs";
 
-/** D1 (2026-11-26): Pequenos 5–6, Médios 7–9, Grandes 10–12. Ids iguais aos das trilhas. */
-export const FAIXAS = [
-  { id: "pequenos", min: 5, max: 6 },
-  { id: "medios", min: 7, max: 9 },
-  { id: "grandes", min: 10, max: 12 },
-];
+const constantes = fonteApi("desenvolvimento/constantes-desenvolvimento");
 
-/** Espelho de CATEGORIAS_BIBLIOTECA (constantes-desenvolvimento.ts), com Números (DEV-CAT-P08). */
-export const AREAS = [
-  "memoria_atencao",
-  "raciocinio",
-  "linguagem",
-  "criatividade",
-  "coordenacao",
-  "autonomia",
-  "numeros",
-];
+/** D1 (2026-11-26): Pequenos 5–6, Médios 7–9, Grandes 10–12, as faixas do servidor. */
+export const FAIXAS = constantes.FAIXAS_ETARIAS;
 
-/** "ambos" conta para dentro de casa e para área externa na matriz. */
-export const LUGARES = ["dentro_de_casa", "area_externa", "ambos"];
+/** As áreas são as CATEGORIAS_BIBLIOTECA do servidor, com Números (DEV-CAT-P08). */
+export const AREAS = constantes.CATEGORIAS_BIBLIOTECA;
+
+/** Os lugares aceitos pelo servidor; "ambos" conta para dentro de casa e para área externa na matriz. */
+const LUGARES = fonteApi("desenvolvimento/ficha-padrao").LUGARES_FICHA;
 
 export const LIMITE_PASSOS = 3;
 
@@ -190,7 +182,7 @@ function buracosDa(matriz) {
  * `aprovado` depende só das fichas; a matriz conta apenas fichas sem falha de faixa/área.
  */
 export function avaliarAtividades(catalogo) {
-  const atividades = catalogo.filter((item) => item.ativo !== false);
+  const atividades = ativos(catalogo);
   const falhas = [];
   const matriz = matrizVazia();
   const combinacoes = new Map();

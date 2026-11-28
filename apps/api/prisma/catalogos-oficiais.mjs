@@ -1,0 +1,42 @@
+/**
+ * Composição única dos catálogos oficiais: o que a carga publica é o que a régua,
+ * os checks e os smokes conferem (ticket 13 do DEV-CAT-M1-CONTEUDO).
+ */
+import { CATALOGO_BIBLIOTECA_E4 } from "./catalogo-biblioteca-e4.mjs";
+import { CATALOGO_JOGOS_PILOTO_E5 } from "./catalogo-jogos-piloto-e5.mjs";
+import { CATALOGO_JOGOS_EXPANSAO_E5 } from "./catalogo-jogos-expansao-e5.mjs";
+import { CATALOGO_JOGOS_HISTORIAS_E5 } from "./catalogo-jogos-historias-e5.mjs";
+import { CATALOGO_JOGOS_MARCO1_E5 } from "./catalogo-jogos-marco1-e5.mjs";
+import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "./catalogo-jogos-memoria-escolha-e5.mjs";
+import { CATALOGO_JOGO_BARQUINHO_E5 } from "./catalogo-jogos-barquinho-e5.mjs";
+import { CATALOGO_JOGOS_CORES_E5 } from "./catalogo-jogos-cores-e5.mjs";
+import { CATALOGO_JOGOS_CONTAGEM_E5 } from "./catalogo-jogos-contagem-e5.mjs";
+import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "./catalogo-jogos-classificar-e5.mjs";
+import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "./catalogo-jogos-diferencas-e5.mjs";
+import { CATALOGO_JOGOS_TRACADO_E5 } from "./catalogo-jogos-tracado-e5.mjs";
+
+export { CATALOGO_BIBLIOTECA_E4 };
+
+export const CATALOGO_JOGOS_E5 = [
+  ...CATALOGO_JOGOS_PILOTO_E5,
+  ...CATALOGO_JOGOS_EXPANSAO_E5,
+  ...CATALOGO_JOGOS_HISTORIAS_E5,
+  ...CATALOGO_JOGOS_MARCO1_E5,
+  ...CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5,
+  ...CATALOGO_JOGO_BARQUINHO_E5,
+  ...CATALOGO_JOGOS_CORES_E5,
+  ...CATALOGO_JOGOS_CONTAGEM_E5,
+  ...CATALOGO_JOGOS_CLASSIFICAR_E5,
+  ...CATALOGO_JOGOS_DIFERENCAS_E5,
+  ...CATALOGO_JOGOS_TRACADO_E5,
+];
+
+/**
+ * Atividades Reais do Marco 1 (M03 §15): 60 ativas, igual a LIMITE_CATALOGO_ATIVO
+ * (constantes-desenvolvimento.ts), e as 4 arquivadas pela D2.
+ */
+export const TOTAIS_ATIVIDADES = { ativas: 60, arquivadas: 4 };
+
+/** Item de catálogo sem `ativo: false` é publicado ativo. */
+export const estaAtivo = (item) => item.ativo !== false;
+export const ativos = (lista) => lista.filter(estaAtivo);

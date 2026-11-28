@@ -13,6 +13,7 @@ import {
   ehDificuldade,
   LIMITE_ATIVAS_POR_CATEGORIA,
   MENSAGEM_LIMITE_ATIVAS,
+  ONDE_CATALOGO_GLOBAL,
   type Dificuldade,
 } from "./constantes-desenvolvimento";
 import { fichaPadrao, SELECT_FICHA_PADRAO } from "./ficha-padrao";
@@ -112,7 +113,7 @@ export class ServicoDesafios {
         AND: [
           {
             OR: [
-              { origem: "catalogo", familiaId: null },
+              ONDE_CATALOGO_GLOBAL,
               { familiaId: pessoa.familiaId },
             ],
           },
@@ -387,7 +388,7 @@ export class ServicoDesafios {
             ativo: true,
             categoria: novaCategoria,
             OR: [
-              { origem: "catalogo", familiaId: null },
+              ONDE_CATALOGO_GLOBAL,
               { familiaId },
             ],
           },
@@ -560,7 +561,7 @@ export class ServicoDesafios {
         id: desafioId,
         ativo: true,
         OR: [
-          { origem: "catalogo", familiaId: null },
+          ONDE_CATALOGO_GLOBAL,
           { familiaId },
         ],
       },

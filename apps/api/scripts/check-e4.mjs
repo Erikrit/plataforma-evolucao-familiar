@@ -18,7 +18,7 @@ const catalogo = readFileSync(
   join(raiz, "apps/api/prisma/catalogo-biblioteca-e4.mjs"),
   "utf8",
 );
-const constantes = readFileSync(
+const textoConstantes = readFileSync(
   join(raiz, "apps/api/src/desenvolvimento/constantes-desenvolvimento.ts"),
   "utf8",
 );
@@ -53,8 +53,11 @@ const acompanhamento = readFileSync(
 
 const idsCatalogo = [...catalogo.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]);
 const idsUnicos = new Set(idsCatalogo);
-const { CATALOGO_BIBLIOTECA_E4 } = await import("../prisma/catalogo-biblioteca-e4.mjs");
-const ativosCatalogo = CATALOGO_BIBLIOTECA_E4.filter((a) => a.ativo !== false).length;
+const { ativos, CATALOGO_BIBLIOTECA_E4, estaAtivo, TOTAIS_ATIVIDADES } = await import("../prisma/catalogos-oficiais.mjs");
+const { fonteApi, fonteWeb } = await import("./lib-fonte-api.mjs");
+const constantes = fonteApi("desenvolvimento/constantes-desenvolvimento");
+const ativosCatalogo = ativos(CATALOGO_BIBLIOTECA_E4).length;
+const totalCatalogo = TOTAIS_ATIVIDADES.ativas + TOTAIS_ATIVIDADES.arquivadas;
 const fichasCuradoria = [
   "O que sumiu?",
   "Mapa do tesouro",
@@ -66,11 +69,10 @@ const fichasCuradoria = [
 
 reg(
   "E4-ACE-01-limite-constante",
-  constantes.includes("LIMITE_CATALOGO_ATIVO = 60") &&
-    catalogo.includes("CATALOGO_BIBLIOTECA_E4") &&
-    ativosCatalogo <= 60 &&
+  constantes.LIMITE_CATALOGO_ATIVO === TOTAIS_ATIVIDADES.ativas &&
+    ativosCatalogo <= TOTAIS_ATIVIDADES.ativas &&
     idsCatalogo.length === idsUnicos.size,
-  `Catálogo com ${idsCatalogo.length} ids únicos; ativos ≤ 60 (Marco 1)`,
+  `Catálogo com ${idsCatalogo.length} ids únicos; ativos ≤ ${TOTAIS_ATIVIDADES.ativas} (Marco 1)`,
 );
 reg(
   "E4-ACE-01-metadados-schema",
@@ -86,21 +88,21 @@ reg(
 reg(
   "DEV-JOG-P01-curadoria",
   fichasCuradoria.every((nome) => catalogo.includes(nome)) &&
-    idsCatalogo.length === 64,
-  "Seis fichas aprovadas no catálogo de 64 (60 ativas + 4 arquivadas)",
+    idsCatalogo.length === totalCatalogo,
+  `Seis fichas aprovadas no catálogo de ${totalCatalogo} (${TOTAIS_ATIVIDADES.ativas} ativas + ${TOTAIS_ATIVIDADES.arquivadas} arquivadas)`,
 );
 // D2 (2026-11-26): atividades de adultos e idosos arquivadas; as demais ficam em 5 a 12 anos.
 const ARQUIVADAS_D2 = ["desafio_cat_fotos_lembranca", "desafio_cat_alongar_ombro", "desafio_cat_lista_compras_mental", "desafio_cat_calendario_semana"];
 reg(
   "D2-catalogo-5-a-12",
-  CATALOGO_BIBLIOTECA_E4.filter((a) => a.ativo === false).map((a) => a.id).sort().join() === [...ARQUIVADAS_D2].sort().join() &&
-    CATALOGO_BIBLIOTECA_E4.filter((a) => a.ativo !== false).every((a) => a.faixaEtariaMin >= 5 && a.faixaEtariaMax <= 12) &&
+  CATALOGO_BIBLIOTECA_E4.filter((a) => !estaAtivo(a)).map((a) => a.id).sort().join() === [...ARQUIVADAS_D2].sort().join() &&
+    ativos(CATALOGO_BIBLIOTECA_E4).every((a) => a.faixaEtariaMin >= 5 && a.faixaEtariaMax <= 12) &&
     sugestoes.includes("faixaDaPessoa"),
   "Quatro atividades de adultos e idosos arquivadas; ativas em 5 a 12 anos; sugestões priorizam a faixa",
 );
 reg(
   "E4-ACE-02-sugestoes",
-  constantes.includes("LIMITE_SUGESTOES_PESSOA = 5") &&
+  constantes.LIMITE_SUGESTOES_PESSOA === 5 &&
     sugestoes.includes("LIMITE_SUGESTOES_PESSOA") &&
     !sugestoes.includes("gerarSelecaoInicial") &&
     sugestoes.includes("diversificarPorCategoria") &&
@@ -109,9 +111,9 @@ reg(
 );
 reg(
   "E4-ACE-03-renovar",
-  constantes.includes("LIMITE_RENOVAR_SUGESTOES = 5") &&
+  constantes.LIMITE_RENOVAR_SUGESTOES === 5 &&
     (sugestoes.includes("Não há novas sugestões disponíveis por agora") ||
-      constantes.includes("MENSAGEM_SEM_NOVAS_SUGESTOES")) &&
+      textoConstantes.includes("MENSAGEM_SEM_NOVAS_SUGESTOES")) &&
     sugestoes.includes("retiradaSemParticipacao") &&
     controlador.includes("sugestoes/renovar"),
   "Renovar até 5 com prioridade a inéditas e retiradas",
@@ -141,8 +143,8 @@ reg(
 );
 reg(
   "E4-ACE-08-limite-dez",
-  constantes.includes("LIMITE_ATIVAS_POR_CATEGORIA = 10") &&
-    constantes.includes("MENSAGEM_LIMITE_ATIVAS") &&
+  constantes.LIMITE_ATIVAS_POR_CATEGORIA === 10 &&
+    textoConstantes.includes("MENSAGEM_LIMITE_ATIVAS") &&
     sugestoes.includes("LIMITE_ATIVAS_CATEGORIA") &&
     controlador.includes("sugestoes/:desafioId/retirar"),
   "Limite de 10 ativas por categoria com retirada autorizada",
@@ -170,7 +172,7 @@ const resumoWeb = readFileSync(join(raiz, "apps/web/src/app/f/[slug]/pessoas/[pe
 const historicoWeb = readFileSync(join(raiz, "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/historico/page.tsx"), "utf8");
 reg(
   "DEV-CAT-P08-numeros",
-  /CATEGORIAS_BIBLIOTECA = \[[^\]]*"numeros"/.test(constantes) &&
+  /CATEGORIAS_BIBLIOTECA = \[[^\]]*"numeros"/.test(textoConstantes) &&
     /numeros: "Números"/.test(rotulosWeb) &&
     !/"criatividade",\s*"coordenacao"/.test(sugestoes) &&
     sugestoes.includes("CATEGORIAS_BIBLIOTECA") &&
@@ -184,7 +186,7 @@ const { avaliarAtividades } = await import("./lib-regua-atividades.mjs");
 const reguaAtividades = avaliarAtividades(CATALOGO_BIBLIOTECA_E4);
 reg(
   "REGUA-ATIVIDADE-REAL-ficha-padrao",
-  reguaAtividades.catalogoAprovado && reguaAtividades.atividades.length === 60,
+  reguaAtividades.catalogoAprovado && reguaAtividades.atividades.length === TOTAIS_ATIVIDADES.ativas,
   `${reguaAtividades.atividades.length} ativas, ${reguaAtividades.falhas.length} falhas na ficha, ${reguaAtividades.buracosDeArea.length} buracos de área, ${reguaAtividades.pendenciasDeFaixa.length} pendências de faixa (npm run regua:atividades)`,
 );
 const fichaWeb = readFileSync(join(raiz, "apps/web/src/componentes/desenvolvimento/ficha-atividade.tsx"), "utf8");
@@ -193,11 +195,14 @@ reg(
   "REGUA-ATIVIDADE-REAL-ficha-na-api-e-tela",
   camposFicha.every((campo) => schema.includes(`  ${campo} `) && api.includes(`${campo}`)) &&
     !/^\s+(adaptacoes|supervisao)\s/m.test(schema) &&
+    // Faixas da web (ficha e trilhas) iguais às do servidor.
+    JSON.stringify(fonteWeb("lib/faixas-etarias").FAIXAS_ETARIAS.map(({ id, min, max }) => ({ id, min, max }))) ===
+      JSON.stringify(constantes.FAIXAS_ETARIAS) &&
     sugestoes.includes("SELECT_FICHA_PADRAO") &&
     readFileSync(join(raiz, "apps/api/src/desenvolvimento/servico-desafios.ts"), "utf8").includes("SELECT_FICHA_PADRAO") &&
     biblioteca.includes("<FichaAtividade") &&
     ["Como brincar", "Mais fácil:", "Mais difícil:", "Sentado:", "Segurança"].every((rotulo) => fichaWeb.includes(rotulo)),
-  "Campos da ficha no schema, nas respostas de sugestões e listagem e na ficha da atividade",
+  "Campos da ficha no schema, nas respostas de sugestões e listagem e na ficha da atividade; faixas da web iguais às do servidor",
 );
 
 const falhas = resultados.filter((r) => !r.ok);

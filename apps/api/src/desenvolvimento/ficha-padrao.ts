@@ -1,12 +1,11 @@
 import type { Prisma } from "@prisma/client";
+import { FAIXAS_ETARIAS, type FaixaEtaria } from "./constantes-desenvolvimento";
 
 /**
  * Ficha padrão das Atividades Reais (M03 §15; DEV-CAT-M1-CONTEUDO, ticket 01).
  * Conteúdo editorial vindo só da carga oficial; personalizadas ficam sem ficha.
  */
-export const FAIXAS_FICHA = ["pequenos", "medios", "grandes"] as const;
-export type FaixaFicha = (typeof FAIXAS_FICHA)[number];
-export type SegurancaPorFaixa = Partial<Record<FaixaFicha, string[]>>;
+type SegurancaPorFaixa = Partial<Record<FaixaEtaria, string[]>>;
 
 export const SELECT_FICHA_PADRAO = {
   passos: true,
@@ -19,22 +18,13 @@ export const SELECT_FICHA_PADRAO = {
   pessoasMax: true,
 } as const;
 
-type LinhaFicha = {
-  passos: string[];
-  variacaoFacil: string | null;
-  variacaoDificil: string | null;
-  adaptacaoSentado: string | null;
-  seguranca: Prisma.JsonValue | null;
-  lugar: string | null;
-  pessoasMin: number | null;
-  pessoasMax: number | null;
-};
+type LinhaFicha = Prisma.DesafioGetPayload<{ select: typeof SELECT_FICHA_PADRAO }>;
 
 /** Lê o JSON de segurança aceitando só faixas conhecidas e listas de texto. */
 function lerSeguranca(valor: Prisma.JsonValue | null): SegurancaPorFaixa | null {
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) return null;
   const seguranca: SegurancaPorFaixa = {};
-  for (const faixa of FAIXAS_FICHA) {
+  for (const { id: faixa } of FAIXAS_ETARIAS) {
     const itens = valor[faixa];
     if (Array.isArray(itens)) {
       const textos = itens.filter((item): item is string => typeof item === "string");
