@@ -13,6 +13,7 @@ import { CATALOGO_JOGOS_MARCO1_E5 } from "../prisma/catalogo-jogos-marco1-e5.mjs
 import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../prisma/catalogo-jogos-memoria-escolha-e5.mjs";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGOS_CORES_E5 } from "../prisma/catalogo-jogos-cores-e5.mjs";
+import { CATALOGO_JOGOS_CONTAGEM_E5 } from "../prisma/catalogo-jogos-contagem-e5.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /** Mesma composição que a carga oficial publica (`prisma/carga-oficial.mjs`). */
@@ -24,6 +25,7 @@ export const CATALOGO_CARREGADO = [
   ...CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5,
   ...CATALOGO_JOGO_BARQUINHO_E5,
   ...CATALOGO_JOGOS_CORES_E5,
+  ...CATALOGO_JOGOS_CONTAGEM_E5,
 ];
 
 /**
@@ -258,6 +260,10 @@ const METRICAS = {
   cores: { principal: "passos", secundarias: ["decisoes"], naoCaem: ["cores", "trocas"] },
   // DEV-CAT-M1-CONTEUDO, ticket 11: rio mais longo; canal, pedras, curvas e correnteza não aliviam.
   barquinho: { principal: "comprimento", secundarias: [], naoCaem: ["estreitamento", "pedras", "curvas", "correnteza"] },
+  // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
+  // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
+  // aproximação não caem, senão a fase seguinte volta a ser "tocar todas" ou "ver de longe".
+  contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
 const normalizar = (texto) =>
@@ -625,6 +631,88 @@ const MOTORES = {
     paredes: (mapa) => {
       const semMarcos = mapa.map((linha) => linha.replace(/[IFP]/g, "."));
       return [semMarcos, espelhoHorizontal(semMarcos), espelhoVertical(semMarcos)].map((m) => m.join("/"));
+    },
+  },
+  // Ticket 06: Conte e toque (marcar conta:true) e Qual tem mais?/menos (um grupo vencedor).
+  contagem: {
+    variantes: (config) => config.conjuntos ?? [],
+    avaliar(conjunto) {
+      const falhas = [];
+      const metricas = { quantidade: 0, sobra: 0, variedade: 0, aproximacao: 0 };
+      if (conjunto.modo === "tocar") {
+        const figuras = conjunto.figuras ?? [];
+        const alvo = conjunto.alvo;
+        const corretas = figuras.filter((f) => f.conta === true);
+        const distratores = figuras.filter((f) => f.conta === false);
+        if (!Number.isInteger(alvo) || alvo < 1) falhas.push(["solucao", "alvo deve ser ao menos 1"]);
+        else if (alvo > corretas.length) {
+          falhas.push(["solucao", `alvo ${alvo} maior que as ${corretas.length} figura(s) que contam`]);
+        } else if (alvo === corretas.length) {
+          falhas.push(["contar", `o pedido é tocar todas as ${alvo} figuras do tipo: sem sobra, não é preciso contar`]);
+        }
+        if (figuras.some((f) => f.conta !== true && f.conta !== false)) {
+          falhas.push(["solucao", "cada figura precisa de conta true ou false"]);
+        }
+        if (distratores.length === 0 && figuras.length > 0) {
+          falhas.push(["solucao", "tocar precisa de ao menos um distrator"]);
+        }
+        const ids = figuras.map((f) => f.id);
+        if (new Set(ids).size !== ids.length) falhas.push(["solucao", "figuras com ids duplicados"]);
+        for (const figura of figuras) {
+          const erro = conferirFigura(figura);
+          if (erro) falhas.push(["nome-figura", erro]);
+        }
+        metricas.quantidade = Number.isInteger(alvo) ? alvo : 0;
+        metricas.sobra = Math.max(0, corretas.length - metricas.quantidade);
+        metricas.variedade = new Set(figuras.map((f) => f.simbolo)).size;
+        metricas.aproximacao = distratores.length;
+        if (conjunto.dica && Number.isInteger(alvo) && new RegExp(`\\b${alvo}\\b`).test(conjunto.dica)) {
+          falhas.push(["dica", `a dica entrega o alvo (${alvo})`]);
+        }
+        return { metricas, falhas };
+      }
+      if (conjunto.modo === "comparar") {
+        const grupos = conjunto.grupos ?? [];
+        const criterio = conjunto.criterio;
+        if (criterio !== "mais" && criterio !== "menos") falhas.push(["solucao", "critério deve ser mais ou menos"]);
+        if (grupos.length < 2) falhas.push(["solucao", "comparar precisa de ao menos dois grupos"]);
+        const ids = grupos.map((g) => g.id);
+        if (new Set(ids).size !== ids.length) falhas.push(["solucao", "grupos com ids duplicados"]);
+        for (const item of grupos) {
+          if (!Number.isInteger(item.quantidade) || item.quantidade < 1) {
+            falhas.push(["solucao", `quantidade inválida em “${item.id}”`]);
+          }
+          const erro = conferirFigura(item);
+          if (erro) falhas.push(["nome-figura", erro]);
+        }
+        const quantidades = grupos.map((g) => g.quantidade);
+        const extremo = criterio === "mais" ? Math.max(...quantidades) : Math.min(...quantidades);
+        const vencedores = grupos.filter((g) => g.quantidade === extremo);
+        if (vencedores.length !== 1) {
+          falhas.push(["resposta-unica", `${vencedores.length} grupos empatam no critério “${criterio}”`]);
+        } else if (conjunto.resposta !== vencedores[0].id) {
+          falhas.push(["solucao", `resposta “${conjunto.resposta}” não é o grupo com ${criterio}`]);
+        }
+        if (conjunto.dica && vencedores[0] && citaNome(conjunto.dica, vencedores[0].nome)) {
+          falhas.push(["dica", `a dica entrega a resposta (“${vencedores[0].nome}”)`]);
+        }
+        metricas.quantidade = Math.max(...quantidades);
+        metricas.variedade = new Set(grupos.map((g) => g.simbolo)).size;
+        // Vencedor mais perto do segundo colocado → aproximação maior (20 − diferença).
+        // Homologação de 2026-11-27: maior − menor deixava a disputa real longe e fácil de ver.
+        const ordem = [...quantidades].sort((a, b) => (criterio === "mais" ? b - a : a - b));
+        metricas.aproximacao = ordem.length >= 2 ? 20 - Math.abs(ordem[0] - ordem[1]) : 0;
+        return { metricas, falhas };
+      }
+      falhas.push(["solucao", `modo “${conjunto.modo}” desconhecido`]);
+      return { metricas, falhas };
+    },
+    chave: (conjunto) => {
+      if (conjunto.modo === "tocar") {
+        const corretas = (conjunto.figuras ?? []).filter((f) => f.conta).map((f) => f.id).sort().join(",");
+        return `tocar:${conjunto.alvo}:${corretas}:${(conjunto.figuras ?? []).map((f) => f.id).sort().join(",")}`;
+      }
+      return `comparar:${conjunto.criterio}:${conjunto.resposta}:${(conjunto.grupos ?? []).map((g) => `${g.id}=${g.quantidade}`).sort().join(",")}`;
     },
   },
   sudoku: {

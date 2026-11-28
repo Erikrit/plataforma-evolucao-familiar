@@ -13,6 +13,7 @@ import { CATALOGO_JOGOS_MARCO1_E5 } from "./catalogo-jogos-marco1-e5.mjs";
 import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "./catalogo-jogos-memoria-escolha-e5.mjs";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "./catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGOS_CORES_E5 } from "./catalogo-jogos-cores-e5.mjs";
+import { CATALOGO_JOGOS_CONTAGEM_E5 } from "./catalogo-jogos-contagem-e5.mjs";
 import { trilhaDaFase } from "./trilhas-jogos.mjs";
 
 const PUBLICADO_EM = new Date("2026-11-22T00:00:00.000Z");
@@ -24,6 +25,7 @@ const CATALOGO_JOGOS_E5 = [
   ...CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5,
   ...CATALOGO_JOGO_BARQUINHO_E5,
   ...CATALOGO_JOGOS_CORES_E5,
+  ...CATALOGO_JOGOS_CONTAGEM_E5,
 ];
 
 /**
@@ -94,6 +96,9 @@ export async function carregarCatalogosOficiais(prisma) {
     "adivinha-pista",
     // DEV-CAT-M1-CONTEUDO, ticket 05.
     "caminho-cores",
+    // DEV-CAT-M1-CONTEUDO, ticket 06.
+    "conte-toque",
+    "qual-tem-mais",
   ];
   for (const id of idsEsperados) {
     if (!CATALOGO_JOGOS_E5.some((jogo) => jogo.id === id && jogo.ativo !== false)) {
@@ -101,6 +106,7 @@ export async function carregarCatalogosOficiais(prisma) {
     }
   }
 
+  // Catálogo ampliado (Marco 1): 60 atividades + ~20 jogos × 15 fases — timeout padrão de 5s não basta.
   await prisma.$transaction(async (tx) => {
     for (const item of CATALOGO_BIBLIOTECA_E4) {
       const dados = dadosDesafioCatalogo(item);
@@ -171,7 +177,7 @@ export async function carregarCatalogosOficiais(prisma) {
         });
       }
     }
-  });
+  }, { maxWait: 20_000, timeout: 120_000 });
 
   const [
     desafiosCatalogo,

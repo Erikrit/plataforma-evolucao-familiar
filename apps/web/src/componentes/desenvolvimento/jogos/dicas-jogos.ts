@@ -146,6 +146,32 @@ export function dicaOrdenacao(
     : `${prefixo}A próxima cena é ${proxima.nome.toLowerCase()}.`;
 }
 
+/** Conte e toque / Qual tem mais?: 1º nível orienta; 2º aponta o grupo ou a quantidade. */
+export function dicaContagem(
+  conteudo: Readonly<
+    | {
+        modo: "comparar";
+        grupos: readonly Readonly<{ id: string; nome: string }>[];
+        resposta: string;
+        dica?: string;
+      }
+    | { modo: "tocar"; alvo: number; dica?: string }
+  >,
+  nivel: number,
+): string {
+  if (conteudo.modo === "comparar") {
+    if (nivel <= 1) {
+      return conteudo.dica ?? "Conte as figuras de cada grupo com calma e compare.";
+    }
+    const grupo = conteudo.grupos.find((item) => item.id === conteudo.resposta);
+    return grupo ? `A resposta é o grupo ${grupo.nome}.` : "Olhe de novo os grupos.";
+  }
+  if (nivel <= 1) {
+    return conteudo.dica ?? "Conte com o dedo só as figuras do pedido.";
+  }
+  return `Marque só ${conteudo.alvo} figuras do tipo pedido, nem uma a mais, e confirme.`;
+}
+
 // ---------- Sudoku de figuras (ticket 12) ----------
 
 export type DicaSudoku = Readonly<{ texto: string; celula?: readonly [number, number] | null }>;

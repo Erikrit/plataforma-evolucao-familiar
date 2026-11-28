@@ -73,34 +73,44 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Commit do ticket 05 (texto abaixo). Depois /implementar ticket 06 (motor contagem).",
+    "proximaAcao": "Responsável: nova E5-HOM de Conte e toque e Qual tem mais? no celular (dificuldade subindo de fase); aprovada, commit com a mensagem do ticket 06.",
     "ticketAtivo": {
-      "ticket": "05-caminho-de-cores",
-      "estado": "COMPLETED",
+      "ticket": "06-motor-contagem",
+      "estado": "PENDING_HUMAN",
       "branch": "develop",
-      "base": "0fdd460",
+      "base": "e5ffb5e",
       "arquivos": [
+        "apps/api/prisma/catalogo-jogos-contagem-e5.mjs",
+        "apps/api/prisma/carga-oficial.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/smoke-e5.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/catalogo-visual-jogos.ts",
         "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-cores.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-contagem.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
         "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css"
       ],
-      "qg1": "PASS — lint, typecheck, check-e4, check-e5",
-      "qg2": "PASS — build, smoke-e5",
-      "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
-      "verificador": "PASS — correção visual atende FAIL; E5-HOM reaberto",
-      "revisao": "Padrões: sem violação. Especificação: 5/5 PASS (só identidade visual).",
-      "homologacao": "PASS — responsável 2026-11-27 (E5-HOM após correção visual)",
-      "correcao": "UX pós-E5-HOM FAIL: placa #FFE8F0/#B91C5C; Figura 🚶; data-variante=cores (piso quente, jogador magenta)",
-      "mensagemCommit": "fix(jogos): distinguir Caminho de cores do Robô e do labirinto\n\nPlaca rosa no catálogo, personagem Twemoji colorido e tabuleiro com\npiso quente, para o caminho e o andante não se confundirem no celular."
+      "qg1": "PASS — lint, typecheck, authz, check-e4, check-e5, regua-jogos",
+      "qg2": "PASS — build, authz, carga-trilhas, smoke-historico, smoke-e4, smoke-e5",
+      "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
+      "verificador": "PASS — progressão corrigida (sobra e aproximação); riscos levados à E5-HOM: 320 px na fase 15",
+      "revisao": "Padrões: sem violação; trilhaDaFase reaproveitado. Especificação: dica, título e mensagem que entregavam a contagem corrigidos.",
+      "homologacao": "FAIL — responsável 2026-11-27: não há aumento de dificuldade ao passar de fase. Corrigido; aguarda nova E5-HOM.",
+      "mensagemCommit": "feat(jogos): motor de contagem Conte e toque e Qual tem mais?\n\nDois jogos de Números do Marco 1, com 15 fases em três trilhas.\nConte e toque pede N de um tipo que tem mais figuras que N, sem\ncontador na tela; Qual tem mais? aproxima o vencedor do segundo.\nA régua mede quantidade, sobra, variedade e aproximação, e sobra\ne aproximação não caem entre fases; a carga oficial ganha timeout\nmaior para o catálogo ampliado."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T19:53:21.182Z",
+        "em": "2026-11-27T23:29:58.822Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
+        "head": "e5ffb5e8b7666ffbf68cc3e4c5db48de0a7cf58d",
+        "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
         "checagens": [
           {
             "nome": "lint",
@@ -122,6 +132,12 @@
             "motivo": "script ainda não existe"
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -132,17 +148,23 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-27T19-53-21-182Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-27T23-29-58-822Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T19:56:44.101Z",
+        "em": "2026-11-27T23:33:02.092Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
+        "head": "e5ffb5e8b7666ffbf68cc3e4c5db48de0a7cf58d",
+        "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
         "checagens": [
           {
             "nome": "build",
@@ -158,21 +180,46 @@
             "motivo": "script ainda não existe"
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e4-atividades",
+            "status": "PASS",
+            "comando": "npm run smoke:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "smoke-e5-jogos",
             "status": "PASS",
             "comando": "npm run smoke:e5 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-27T19-56-44-101Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-27T23-33-02-092Z.json"
       }
     },
-    "fingerprint": "sha256:ae821b1e0b546ff348ea1400d5e838a79952607dc216f4dcf4246cb273676c9a",
+    "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
     "pendenciasDocumentais": [
       "Texto de E4-ACE-01 (M03 §12, linhas 221 e 321) ainda diz 24; teto de 60 aprovado em 2026-11-27. M03 §15 (Marco 1) diz 'cerca de 20 por faixa'; leitura aprovada no ticket 03 (mínimo 20, 3 por faixa × área, diferença até 10). Atualizar na conversa de planejamento.",
       "Marco 1 (M03 §15) lista Mãe e filhote e Metades entre os 12 jogos novos; retirados do ticket 04 em 2026-11-27 pelo responsável, a substituir depois do Marco 1 (Marco 1 com 18 jogos ativos até lá).",
       "M03 §15 (Barquinho no rio) não cita a correnteza leve que o ticket 11 aprovou (1,0/1,2/1,4 linhas por segundo por trilha).",
-      "Barquinho no rio (jogo 2D que fecha o Marco 1 em M03 §15) foi reprovado na homologação e desativado; revisão depois de completar o Marco 1."
+      "Barquinho no rio (jogo 2D que fecha o Marco 1 em M03 §15) foi reprovado na homologação e desativado; revisão depois de completar o Marco 1.",
+      "Conte e toque e Qual tem mais? (ticket 06): E5-HOM PASS com ressalva — dificuldade percebida não sobe de fase; retomar progressão depois do Marco 1."
     ]
   },
   "demandasConcluidas": [

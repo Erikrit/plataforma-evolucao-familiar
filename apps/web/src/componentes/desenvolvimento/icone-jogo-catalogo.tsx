@@ -21,6 +21,8 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "adivinha-pista": { fundo: "#FFF0F6", traço: "#A61E4D" },
   "barquinho-rio": { fundo: "#E6F4FB", traço: "#1B5E8A" },
   "caminho-cores": { fundo: "#FFE8F0", traço: "#B91C5C" },
+  "conte-toque": { fundo: "#FFF4E5", traço: "#9A5B00" },
+  "qual-tem-mais": { fundo: "#E8F5EE", traço: "#1F6B45" },
 };
 
 type Props = {
@@ -45,6 +47,8 @@ const FIGURA_JOGO: Record<string, string> = {
   "adivinha-pista": "🦉",
   "barquinho-rio": "⛵",
   "caminho-cores": "🌈",
+  "conte-toque": "🔢",
+  "qual-tem-mais": "📊",
 };
 
 /** Ícone quadrado editorial por jogo (sem depender de capaRef). */

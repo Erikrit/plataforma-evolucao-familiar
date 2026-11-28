@@ -11,7 +11,7 @@ require("ts-node").register({
 const { montarConteudoMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
 const { selecionarDestaquesJogos } = require("../src/desenvolvimento/jogos/destaques-jogos");
 const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
-const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
+const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
 
 // Valida o catálogo que a carga oficial publica (DEV-CAT-M1, ticket 01).
 const CATALOGO_JOGOS = CATALOGO_JOGOS_PILOTO_E5.map((jogo) => ({
@@ -471,4 +471,44 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   }
 }
 
-console.log("check-e5: três jogos, 45 fases em três trilhas, dicas em dois níveis, variantes e destaques determinísticos validados");
+// DEV-CAT-M1-CONTEUDO, ticket 06: Conte e toque e Qual tem mais? (motor contagem).
+{
+  const { CATALOGO_JOGOS_CONTAGEM_E5 } = await import("../prisma/catalogo-jogos-contagem-e5.mjs");
+  assert.deepEqual(CATALOGO_JOGOS_CONTAGEM_E5.map((j) => j.id), ["conte-toque", "qual-tem-mais"]);
+  for (const jogo of CATALOGO_JOGOS_CONTAGEM_E5) {
+    assert.equal(jogo.fases.length, 15);
+    assert.equal(jogo.categoria, "numeros");
+    assert.equal(jogo.tipoMecanica, "contagem");
+    for (const fase of jogo.fases) {
+      assert.doesNotThrow(() => montarConteudoMotor("contagem", fase.configuracao, () => 0), `${jogo.id} fase ${fase.numero}`);
+    }
+  }
+  const tocar = montarConteudoMotor("contagem", CATALOGO_JOGOS_CONTAGEM_E5[0].fases[0].configuracao, () => 0);
+  assert.equal(tocar.modo, "tocar");
+  // Homologação de 2026-11-27: sobram figuras do tipo pedido em toda fase; é preciso contar e parar.
+  for (const fase of CATALOGO_JOGOS_CONTAGEM_E5[0].fases) {
+    const c = montarConteudoMotor("contagem", fase.configuracao, () => 0);
+    assert.ok(c.corretas.length > c.alvo, `conte-toque fase ${fase.numero}: o tipo pedido precisa ter mais figuras que o alvo`);
+  }
+  assert.throws(
+    () => montarConteudoMotor("contagem", { conjuntos: [{ modo: "tocar", enunciado: "Toque em 3.", alvo: 3, figuras: [
+      { id: "a1", nome: "Maçã", simbolo: "🍎", conta: true },
+      { id: "a2", nome: "Maçã", simbolo: "🍎", conta: true },
+      { id: "p1", nome: "Pera", simbolo: "🍐", conta: false },
+    ] }] }, () => 0),
+    /Alvo maior/,
+  );
+  assert.ok(tocar.figuras.every((f) => !("conta" in f)), "partida não revela quais figuras contam");
+  const dicaTocar1 = dicaContagem(tocar, 1);
+  assert.ok(!new RegExp(String(tocar.alvo)).test(dicaTocar1), "1º nível tocar não entrega a quantidade");
+  assert.match(dicaContagem(tocar, 2), new RegExp(String(tocar.alvo)));
+  assert.equal(dicaContagem({ ...tocar, dica: "Conte só as maçãs." }, 1), "Conte só as maçãs.");
+  const comparar = montarConteudoMotor("contagem", CATALOGO_JOGOS_CONTAGEM_E5[1].fases[0].configuracao, () => 0);
+  assert.equal(comparar.modo, "comparar");
+  assert.ok(comparar.grupos.some((g) => g.id === comparar.resposta));
+  const grupoCerto = comparar.grupos.find((g) => g.id === comparar.resposta);
+  assert.ok(grupoCerto && !new RegExp(grupoCerto.nome, "i").test(dicaContagem(comparar, 1)), "1º nível comparar não entrega o grupo");
+  assert.match(dicaContagem(comparar, 2), new RegExp(grupoCerto.nome, "i"));
+}
+
+console.log("check-e5: jogos piloto, dicas em dois níveis, variantes, destaques e motores do Marco 1 (contagem) validados");

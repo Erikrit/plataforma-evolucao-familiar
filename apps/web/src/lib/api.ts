@@ -1618,6 +1618,26 @@ export type ConteudoCores = {
   inicio: PosicaoLabirinto;
   chegada: PosicaoLabirinto;
 };
+/** DEV-CAT-M1-CONTEUDO, ticket 06: Conte e toque / Qual tem mais? */
+export type ConteudoContagem =
+  | {
+      tipo: "contagem";
+      modo: "tocar";
+      enunciado: string;
+      alvo: number;
+      figuras: FiguraEscolha[];
+      corretas: string[];
+      dica?: string;
+    }
+  | {
+      tipo: "contagem";
+      modo: "comparar";
+      criterio: "mais" | "menos";
+      enunciado: string;
+      grupos: (FiguraEscolha & { quantidade: number })[];
+      resposta: string;
+      dica?: string;
+    };
 /** DEV-CAT-M1-CONTEUDO, ticket 11: Barquinho no rio (2D, PixiJS pela ADR-018). */
 export type ConteudoBarquinho = {
   tipo: "barquinho";
@@ -1649,7 +1669,8 @@ export type ConteudoPartida =
   | ConteudoSudoku
   | ConteudoRobo
   | ConteudoBarquinho
-  | ConteudoCores;
+  | ConteudoCores
+  | ConteudoContagem;
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;

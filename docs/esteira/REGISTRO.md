@@ -18,6 +18,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 06:** COMPLETED. E5-HOM PASS com ressalva (dificuldade não sobe de fase; retomar pós-Marco 1). Fingerprint `sha256:0d843fed…`. Próximo: commit e ticket 07 (motor classificar).
+
 **2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 05:** COMPLETED. E5-HOM PASS pelo responsável após correção visual (placa rosa, `🚶`, tabuleiro quente). Fingerprint `sha256:ae821b1e…`. Próximo: commit e ticket 06 (motor contagem).
 
 **2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 01:** COMPLETED. Ficha padrão e régua de atividades na `develop` (base `4a5bfc5`), reaproveitando a execução paralela descartada. QG-1, QG-2 e verificador PASS (`sha256:0cf06943…`); revisão em dois eixos aplicada; E5-HOM (320 px) homologado pelo responsável. Decisões: DROP das colunas antigas confirmado, termos no glossário, ticket 13 (refatoração geral) criado antes do encerramento no 12.

@@ -574,15 +574,85 @@ test("DEV-CAT-P01 e P03: Letra inicial e Adivinha pela pista com 15 fases aprova
   }
 });
 
-// Tickets 09, 12 e 13, mais o ticket 04 de DEV-CAT-M1-CONTEUDO: 11 jogos ativos com 15 fases cada (com o Caminho de cores, ticket 05; o Barquinho no rio, ticket 11, está desativado),
-// todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03: catálogo carregado com 11 jogos ativos de 15 fases aprovado pela régua", () => {
+// ---- DEV-CAT-M1-CONTEUDO, ticket 06: motor contagem (Conte e toque / Qual tem mais?) ----
+// tocar: marcar N entre as figuras com conta:true, que precisam sobrar (homologação de 2026-11-27:
+// sem sobra a criança toca todas do tipo sem contar); comparar: um só grupo vence o critério.
+const figConta = (id, nome, simbolo, conta) => ({ id, nome, simbolo, conta });
+const tocar = (alvo, figuras, dica) => ({ conjuntos: [{ modo: "tocar", enunciado: "Toque", alvo, figuras, ...(dica ? { dica } : {}) }] });
+const comparar = (criterio, enunciado, grupos, resposta, dica) => ({
+  conjuntos: [{ modo: "comparar", criterio, enunciado, grupos, resposta, ...(dica ? { dica } : {}) }],
+});
+const grupo = (id, nome, simbolo, quantidade) => ({ id, nome, simbolo, quantidade });
+const macas = (n) => Array.from({ length: n }, (_, i) => figConta(`a${i + 1}`, "Maçã", "🍎", true));
+
+test("contagem tocar: alvo maior que as que contam, zero ou sem distrator reprova", () => {
+  const ok = [...macas(3), figConta("p1", "Pera", "🍐", false)];
+  const semDistrator = macas(3);
+  const relatorio = avaliarCatalogo([jogo("contagem", [
+    tocar(2, ok),
+    tocar(4, ok),
+    tocar(0, ok),
+    tocar(2, semDistrator),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [2, "alvo 4 maior que as 3 figura(s) que contam"],
+    [3, "alvo deve ser ao menos 1"],
+    [4, "tocar precisa de ao menos um distrator"],
+  ]);
+  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { quantidade: 2, sobra: 1, variedade: 2, aproximacao: 1 });
+});
+
+test("contagem tocar: pedir todas as figuras do tipo reprova, porque dispensa contar", () => {
+  const relatorio = avaliarCatalogo([jogo("contagem", [
+    tocar(3, [...macas(3), figConta("p1", "Pera", "🍐", false)]),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "contar").map((f) => [f.fase, f.detalhe]), [
+    [1, "o pedido é tocar todas as 3 figuras do tipo: sem sobra, não é preciso contar"],
+  ]);
+});
+
+test("contagem comparar: empate no critério reprova; um único grupo vencedor aprova", () => {
+  const empate = comparar("mais", "Qual tem mais?", [
+    grupo("g1", "Maçãs", "🍎", 3),
+    grupo("g2", "Peras", "🍐", 3),
+  ], "g1");
+  const ok = comparar("menos", "Qual tem menos?", [
+    grupo("g1", "Maçãs", "🍎", 6),
+    grupo("g2", "Peras", "🍐", 2),
+    grupo("g3", "Uvas", "🍇", 3),
+  ], "g2");
+  const relatorio = avaliarCatalogo([jogo("contagem", [empate, ok])]);
+  assert.deepEqual(falhasDe(relatorio, "resposta-unica").map((f) => f.fase), [1]);
+  assert.deepEqual(falhasDe(relatorio, "solucao"), []);
+  // Aproximação mede a disputa real: vencedor (2) contra o segundo colocado (3), não o maior contra o menor.
+  assert.deepEqual(relatorio.jogos[0].fases[1].metricas, { quantidade: 6, sobra: 0, variedade: 3, aproximacao: 19 });
+});
+
+test("contagem: a quantidade cresce; sobra, variedade e aproximação desempatam e não caem", () => {
+  const f1 = tocar(2, [...macas(3), figConta("p1", "Pera", "🍐", false)]);
+  const f2 = tocar(2, [...macas(4), figConta("p1", "Pera", "🍐", false), figConta("u1", "Uva", "🍇", false)]);
+  const f3 = tocar(3, [...macas(4), figConta("p1", "Pera", "🍐", false)]);
+  const relatorio = avaliarCatalogo([jogo("contagem", [f1, f2, f3])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => [f.metricas.quantidade, f.metricas.sobra, f.metricas.aproximacao]), [
+    [2, 1, 1],
+    [2, 2, 2],
+    [3, 1, 1],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "sobra 2 → 1: a dificuldade cai"],
+    [3, "aproximacao 2 → 1: a dificuldade cai"],
+  ]);
+});
+
+// Tickets 09, 12 e 13, mais tickets 04–06 de DEV-CAT-M1-CONTEUDO: 13 jogos ativos com 15 fases cada
+// (Barquinho no rio, ticket 11, está desativado), todos aprovados pela régua (modo estrito).
+test("DEV-CAT-P01 e P03: catálogo carregado com 13 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_CARREGADO);
   assert.deepEqual(relatorio.falhas, []);
   const ativos = CATALOGO_CARREGADO.filter((jogo) => jogo.ativo !== false);
   assert.deepEqual(ativos.map((j) => j.id).sort(), [
-    "adivinha-pista", "caminho-cores", "entrega-jardim", "forme-palavra", "historias-cenas", "labirinto", "letra-inicial",
-    "memoria", "menor-maior", "robo-setas", "sudoku-figuras",
+    "adivinha-pista", "caminho-cores", "conte-toque", "entrega-jardim", "forme-palavra", "historias-cenas", "labirinto",
+    "letra-inicial", "memoria", "menor-maior", "qual-tem-mais", "robo-setas", "sudoku-figuras",
   ]);
   assert.ok(ativos.every((jogo) => jogo.fases.length === 15));
   assert.deepEqual(CATALOGO_CARREGADO.filter((j) => j.ativo === false).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia"]);

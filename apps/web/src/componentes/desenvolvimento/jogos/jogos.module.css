@@ -125,6 +125,21 @@
   outline-offset: 2px;
 }
 
+.pecaAcao[data-marcada="true"] {
+  border-color: #1f6b45;
+  background: #e8f5ee;
+  box-shadow: inset 0 0 0 2px #1f6b45;
+}
+
+.grupoContagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  justify-content: center;
+  max-width: 7rem;
+  font-size: 1.1rem;
+}
+
 .ordenacao:focus-visible {
   outline: none;
 }

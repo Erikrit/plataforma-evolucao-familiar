@@ -577,6 +577,162 @@ const motorCores: MotorJogo<ConfigCores> = {
   },
 };
 
+// ---------- Contagem (DEV-CAT-M1-CONTEUDO, ticket 06): Conte e toque / Qual tem mais? ----------
+
+type FiguraContagem = Readonly<{ id: string; nome: string; simbolo: string; conta?: boolean }>;
+type GrupoContagem = Readonly<{ id: string; nome: string; simbolo: string; quantidade: number }>;
+type ConjuntoTocar = Readonly<{
+  modo: "tocar";
+  enunciado: string;
+  alvo: number;
+  figuras: readonly FiguraContagem[];
+  dica?: string;
+}>;
+type ConjuntoComparar = Readonly<{
+  modo: "comparar";
+  criterio: "mais" | "menos";
+  enunciado: string;
+  grupos: readonly GrupoContagem[];
+  resposta: string;
+  dica?: string;
+}>;
+export type ConfigContagem = Readonly<{ conjuntos: readonly (ConjuntoTocar | ConjuntoComparar)[] }>;
+
+function validarFiguraContagem(valor: unknown, comConta = false): FiguraContagem {
+  if (!valor || typeof valor !== "object") {
+    throw new BadRequestException("Figura de contagem inválida.");
+  }
+  const figura = valor as Record<string, unknown>;
+  if (typeof figura.id !== "string" || typeof figura.nome !== "string" || typeof figura.simbolo !== "string") {
+    throw new BadRequestException("Figura de contagem inválida.");
+  }
+  if (comConta && figura.conta !== true && figura.conta !== false) {
+    throw new BadRequestException("Figura de contagem precisa dizer se conta.");
+  }
+  return {
+    id: figura.id,
+    nome: figura.nome,
+    simbolo: figura.simbolo,
+    ...(comConta ? { conta: figura.conta as boolean } : {}),
+  };
+}
+
+function lerConjuntoContagem(valor: unknown): ConjuntoTocar | ConjuntoComparar {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de contagem inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (item.modo === "tocar") {
+    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
+      throw new BadRequestException("Enunciado de contagem inválido.");
+    }
+    if (!Number.isInteger(item.alvo) || (item.alvo as number) < 1) {
+      throw new BadRequestException("Alvo de contagem inválido.");
+    }
+    if (!Array.isArray(item.figuras) || item.figuras.length < (item.alvo as number)) {
+      throw new BadRequestException("Figuras de contagem insuficientes para o alvo.");
+    }
+    const figuras = item.figuras.map((f) => validarFiguraContagem(f, true));
+    const queContam = figuras.filter((f) => f.conta === true).length;
+    // Homologação de 2026-11-27: o tipo pedido pode ter mais figuras que o alvo (é preciso contar e parar).
+    if (queContam < (item.alvo as number)) {
+      throw new BadRequestException("Alvo maior que a quantidade de figuras que contam.");
+    }
+    if (!figuras.some((f) => f.conta === false)) {
+      throw new BadRequestException("Contagem ao toque precisa de distrator.");
+    }
+    if (new Set(figuras.map((f) => f.id)).size !== figuras.length) {
+      throw new BadRequestException("Figuras de contagem com ids duplicados.");
+    }
+    if (item.dica != null && typeof item.dica !== "string") {
+      throw new BadRequestException("Dica de contagem inválida.");
+    }
+    return {
+      modo: "tocar",
+      enunciado: item.enunciado,
+      alvo: item.alvo as number,
+      figuras,
+      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+    };
+  }
+  if (item.modo === "comparar") {
+    if (item.criterio !== "mais" && item.criterio !== "menos") {
+      throw new BadRequestException("Critério de contagem inválido.");
+    }
+    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
+      throw new BadRequestException("Enunciado de contagem inválido.");
+    }
+    if (!Array.isArray(item.grupos) || item.grupos.length < 2) {
+      throw new BadRequestException("Comparar precisa de ao menos dois grupos.");
+    }
+    const grupos = item.grupos.map((grupo) => {
+      const base = validarFiguraContagem(grupo);
+      const bruto = grupo as Record<string, unknown>;
+      if (!Number.isInteger(bruto.quantidade) || (bruto.quantidade as number) < 1) {
+        throw new BadRequestException("Quantidade de grupo inválida.");
+      }
+      return { ...base, quantidade: bruto.quantidade as number };
+    });
+    if (new Set(grupos.map((g) => g.id)).size !== grupos.length) {
+      throw new BadRequestException("Grupos de contagem com ids duplicados.");
+    }
+    if (typeof item.resposta !== "string" || !grupos.some((g) => g.id === item.resposta)) {
+      throw new BadRequestException("Resposta de contagem inválida.");
+    }
+    if (item.dica != null && typeof item.dica !== "string") {
+      throw new BadRequestException("Dica de contagem inválida.");
+    }
+    return {
+      modo: "comparar",
+      criterio: item.criterio,
+      enunciado: item.enunciado,
+      grupos,
+      resposta: item.resposta,
+      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+    };
+  }
+  throw new BadRequestException("Modo de contagem inválido.");
+}
+
+const motorContagem: MotorJogo<ConfigContagem> = {
+  id: "contagem",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "contagem");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de contagem sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoContagem) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
+    if (conjunto.modo === "tocar") {
+      return {
+        tipo: "contagem",
+        modo: "tocar",
+        enunciado: conjunto.enunciado,
+        alvo: conjunto.alvo,
+        // A partida não revela quais contam: a criança descobre tocando.
+        figuras: embaralhar(
+          conjunto.figuras.map(({ id, nome, simbolo }) => ({ id, nome, simbolo })),
+          sortear,
+        ),
+        // Todas as figuras do tipo pedido; acerta quem marca exatamente `alvo` delas.
+        corretas: conjunto.figuras.filter((f) => f.conta).map((f) => f.id),
+        ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+      };
+    }
+    return {
+      tipo: "contagem",
+      modo: "comparar",
+      criterio: conjunto.criterio,
+      enunciado: conjunto.enunciado,
+      grupos: embaralhar([...conjunto.grupos], sortear),
+      resposta: conjunto.resposta,
+      ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+    };
+  },
+};
+
 // ---------- Barquinho no rio (DEV-CAT-M1-CONTEUDO, ticket 11): jogo 2D, ADR-018 ----------
 
 /** Rio de cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
@@ -632,6 +788,7 @@ const MOTORES: Record<string, MotorJogo> = {
   robo: motorRobo as MotorJogo,
   barquinho: motorBarquinho as MotorJogo,
   cores: motorCores as MotorJogo,
+  contagem: motorContagem as MotorJogo,
 };
 
 export function obterMotor(tipoMecanica: string): MotorJogo {

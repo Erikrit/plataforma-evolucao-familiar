@@ -38,6 +38,7 @@ import { TabuleiroLabirinto } from "./tabuleiro-labirinto";
 import { TabuleiroSudoku } from "./tabuleiro-sudoku";
 import { TabuleiroRobo } from "./tabuleiro-robo";
 import { TabuleiroCores } from "./tabuleiro-cores";
+import { TabuleiroContagem } from "./tabuleiro-contagem";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import estilos from "./jogos.module.css";
@@ -129,6 +130,14 @@ function Tabuleiro({
     case "cores":
       return (
         <TabuleiroCores
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "contagem":
+      return (
+        <TabuleiroContagem
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
