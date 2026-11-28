@@ -587,3 +587,85 @@
   font-size: 2rem;
   line-height: 1;
 }
+
+/* Ligue os pontos (ticket 09): quadro quadrado que ocupa a largura no celular. */
+.quadroTracado {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  border: 2px solid #c9d3e0;
+  border-radius: 0.75rem;
+  background: #fbfcfe;
+  touch-action: manipulation;
+}
+
+.quadroTracado svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+.tracoTracado,
+.figuraTracado {
+  fill: none;
+  stroke: #1d4f91;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figuraTracado {
+  fill: #dce9fb;
+}
+
+.pontoTracado circle {
+  fill: #fff;
+  stroke: #23344f;
+  stroke-width: 0.8;
+}
+
+/* Ligado: preenchido (forma, não só cor). */
+.pontoTracado[data-ligado="true"] circle {
+  fill: #1d4f91;
+  stroke: #1d4f91;
+}
+
+.pontoTracado text {
+  fill: #1b2a40;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fbfcfe;
+  stroke-width: 1.2;
+  user-select: none;
+}
+
+.pontoTracado:focus {
+  outline: none;
+}
+
+.pontoTracado:focus-visible circle {
+  stroke: #b4410c;
+  stroke-width: 1.6;
+}
+
+.pontoTracado .anelDicaTracado {
+  fill: none;
+  stroke: #b4410c;
+  stroke-width: 0.9;
+  stroke-dasharray: 2 1.2;
+}
+
+.reveladoTracado {
+  justify-content: center;
+  font-size: 2.5rem;
+  line-height: 1;
+  animation: descoberta 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveladoTracado {
+    animation: none;
+  }
+}

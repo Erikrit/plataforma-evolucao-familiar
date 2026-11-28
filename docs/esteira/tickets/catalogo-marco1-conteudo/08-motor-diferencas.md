@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** PENDING_HUMAN — E5-HOM no celular
+**Status:** COMPLETED — E5-HOM aprovada em 2026-11-28 (com o ticket 07); commit `3d8e326`
 
 **Costura:** régua de jogos, carga oficial e smoke:e5
 
@@ -14,7 +14,7 @@
 
 - [x] Régua (Solução) — o número de diferenças declarado é o número real
 - [x] Celular — cenas legíveis em 320 px, alvos de toque com pelo menos 44 px (cálculo: 5 colunas = 252 px em 256 px úteis; confirmação visual na E5-HOM)
-- [ ] E5-HOM — homologação no celular
+- [x] E5-HOM — homologação no celular (aprovada pelo responsável em 2026-11-28)
 
 ## Conclusão técnica (2026-11-28)
 

@@ -27,6 +27,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "animais-habitat": { fundo: "#FFF6E0", traço: "#8A5A00" },
   "encontre-diferencas": { fundo: "#EEF0FF", traço: "#3B3FA0" },
   "ache-escondido": { fundo: "#FDEEE6", traço: "#9A3B12" },
+  "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
 };
 
 type Props = {
@@ -57,6 +58,7 @@ const FIGURA_JOGO: Record<string, string> = {
   "animais-habitat": "🦁",
   "encontre-diferencas": "🔍",
   "ache-escondido": "🔎",
+  "ligue-pontos": "✏️",
 };
 
 /** Ícone quadrado editorial por jogo (sem depender de capaRef). */

@@ -930,6 +930,77 @@ const motorDiferencas: MotorJogo<ConfigDiferencas> = {
   },
 };
 
+// ---------- Traçado (DEV-CAT-M1-CONTEUDO, ticket 09): Ligue os pontos ----------
+
+/** Quadro de 100 × 100 (y para baixo). O último ponto fecha a figura no primeiro. */
+const QUADRO_TRACADO = 100;
+type ConjuntoTracado = Readonly<{
+  enunciado: string;
+  /** Figura revelada ao fechar o contorno. */
+  nome: string;
+  simbolo: string;
+  /** Número do primeiro ponto e passo da contagem (2 em 2 nos Grandes). */
+  inicio: number;
+  passo: number;
+  pontos: readonly (readonly [number, number])[];
+  dica?: string;
+}>;
+export type ConfigTracado = Readonly<{ conjuntos: readonly ConjuntoTracado[] }>;
+
+function lerConjuntoTracado(valor: unknown): ConjuntoTracado {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de traçado inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (!texto(item.enunciado)) throw new BadRequestException("Enunciado de traçado inválido.");
+  if (!texto(item.nome) || !texto(item.simbolo)) throw new BadRequestException("Figura do traçado inválida.");
+  if (!Number.isInteger(item.inicio) || (item.inicio as number) < 0) throw new BadRequestException("Início do traçado inválido.");
+  if (!Number.isInteger(item.passo) || (item.passo as number) < 1 || (item.passo as number) > 10) {
+    throw new BadRequestException("Passo do traçado inválido.");
+  }
+  if (!Array.isArray(item.pontos) || item.pontos.length < 3) {
+    throw new BadRequestException("O traçado precisa de ao menos 3 pontos.");
+  }
+  const pontos = item.pontos.map((bruto) => {
+    if (!Array.isArray(bruto) || bruto.length !== 2 || !bruto.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      throw new BadRequestException("Ponto do traçado inválido.");
+    }
+    const [x, y] = bruto as [number, number];
+    if (x < 0 || y < 0 || x > QUADRO_TRACADO || y > QUADRO_TRACADO) {
+      throw new BadRequestException(`Ponto do traçado fora do quadro de ${QUADRO_TRACADO} × ${QUADRO_TRACADO}.`);
+    }
+    return [x, y] as const;
+  });
+  if (new Set(pontos.map(([x, y]) => `${x},${y}`)).size !== pontos.length) {
+    throw new BadRequestException("Ponto do traçado repetido.");
+  }
+  if (item.dica != null && typeof item.dica !== "string") throw new BadRequestException("Dica de traçado inválida.");
+  return {
+    enunciado: item.enunciado,
+    nome: item.nome,
+    simbolo: item.simbolo,
+    inicio: item.inicio as number,
+    passo: item.passo as number,
+    pontos,
+    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+  };
+}
+
+const motorTracado: MotorJogo<ConfigTracado> = {
+  id: "tracado",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "tracado");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de traçado sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoTracado) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    // Como nos demais motores, a partida confere no aparelho (a figura vai no conteúdo e aparece ao fechar).
+    return { tipo: "tracado", ...config.conjuntos[sortear(config.conjuntos.length)] };
+  },
+};
+
 // ---------- Barquinho no rio (DEV-CAT-M1-CONTEUDO, ticket 11): jogo 2D, ADR-018 ----------
 
 /** Rio de cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
@@ -988,6 +1059,7 @@ const MOTORES: Record<string, MotorJogo> = {
   contagem: motorContagem as MotorJogo,
   classificar: motorClassificar as MotorJogo,
   diferencas: motorDiferencas as MotorJogo,
+  tracado: motorTracado as MotorJogo,
 };
 
 export function obterMotor(tipoMecanica: string): MotorJogo {

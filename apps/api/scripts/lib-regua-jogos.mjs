@@ -16,6 +16,7 @@ import { CATALOGO_JOGOS_CORES_E5 } from "../prisma/catalogo-jogos-cores-e5.mjs";
 import { CATALOGO_JOGOS_CONTAGEM_E5 } from "../prisma/catalogo-jogos-contagem-e5.mjs";
 import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "../prisma/catalogo-jogos-classificar-e5.mjs";
 import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "../prisma/catalogo-jogos-diferencas-e5.mjs";
+import { CATALOGO_JOGOS_TRACADO_E5 } from "../prisma/catalogo-jogos-tracado-e5.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /** Mesma composição que a carga oficial publica (`prisma/carga-oficial.mjs`). */
@@ -30,6 +31,7 @@ export const CATALOGO_CARREGADO = [
   ...CATALOGO_JOGOS_CONTAGEM_E5,
   ...CATALOGO_JOGOS_CLASSIFICAR_E5,
   ...CATALOGO_JOGOS_DIFERENCAS_E5,
+  ...CATALOGO_JOGOS_TRACADO_E5,
 ];
 
 /**
@@ -328,6 +330,19 @@ const DIFERENCAS_MIN = 3;
 const DIFERENCAS_MAX = 7;
 
 /**
+ * Ligue os pontos (ticket 09): quadro de 100 × 100, desenhado com margem (116 unidades de lado).
+ * No celular de 320 px o desenho tem cerca de 270 px, então 9 de distância dão uns 21 px entre os
+ * centros (pontos e números não se encostam; o toque prioriza o ponto esperado num alvo de 44 px);
+ * um traço a menos de 5 de outro ponto parece passar por ele. A figura ocupa ao menos 60 do quadro.
+ */
+const QUADRO_TRACADO = 100;
+const PONTOS_MIN = 5;
+const PONTOS_MAX = 30;
+const DISTANCIA_MIN_PONTOS = 9;
+const DISTANCIA_MIN_TRACO = 5;
+const MEDIDA_MIN_FIGURA = 60;
+
+/**
  * Métrica principal (tem de crescer), secundárias (o empate passa se uma delas cresce)
  * e métricas que não podem cair. No labirinto, passos sozinhos não mediam dificuldade
  * (homologação H10, 2026-11-26): o que cresce são as decisões no caminho.
@@ -356,6 +371,8 @@ const METRICAS = {
   // DEV-CAT-M1-CONTEUDO, ticket 08: cena com mais figuras; alvos (diferenças a achar) e sutis (troca ou
   // distrator do mesmo grupo) desempatam e não caem.
   diferencas: { principal: "figuras", secundarias: ["alvos", "sutis"], naoCaem: ["alvos", "sutis"] },
+  // DEV-CAT-M1-CONTEUDO, ticket 09: mais pontos; a contagem de 2 em 2 desempata e não volta a 1 em 1.
+  tracado: { principal: "pontos", secundarias: ["passo"], naoCaem: ["passo"] },
   contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
@@ -629,6 +646,93 @@ function canalDa(linha) {
   const esquerda = [...linha].findIndex((c) => c !== "#");
   const direita = linha.length - 1 - [...linha].reverse().findIndex((c) => c !== "#");
   return { esquerda, direita, largura: esquerda < 0 ? 0 : direita - esquerda + 1 };
+}
+
+// ---------- Ligue os pontos (ticket 09) ----------
+
+const distancia = ([ax, ay], [bx, by]) => Math.hypot(bx - ax, by - ay);
+const orientacao = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+
+/** Os segmentos se cortam num ponto interno aos dois (encostar na ponta não conta). */
+function segmentosSeCruzam([a, b], [c, d]) {
+  const [o1, o2, o3, o4] = [orientacao(a, b, c), orientacao(a, b, d), orientacao(c, d, a), orientacao(c, d, b)];
+  return o1 * o2 < 0 && o3 * o4 < 0;
+}
+
+function distanciaAoSegmento(p, [a, b]) {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const tamanho2 = dx * dx + dy * dy;
+  const t = tamanho2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / tamanho2));
+  return distancia(p, [a[0] + t * dx, a[1] + t * dy]);
+}
+
+/**
+ * Figura reconhecível: o contorno (com o traço que volta ao primeiro ponto) não se cruza e não
+ * passa por cima de outro ponto. Devolve as falhas com os números que a criança vê.
+ */
+function conferirContorno(pontos, rotulos) {
+  const falhas = [];
+  const n = pontos.length;
+  const segmentos = pontos.map((p, i) => ({ ab: [p, pontos[(i + 1) % n]], de: rotulos[i], ate: rotulos[(i + 1) % n], i }));
+  const vizinhos = (s, t) => Math.abs(s.i - t.i) <= 1 || Math.abs(s.i - t.i) === n - 1;
+  segmentos.forEach((s) => {
+    pontos.forEach((p, k) => {
+      if (k !== s.i && k !== (s.i + 1) % n && distanciaAoSegmento(p, s.ab) < DISTANCIA_MIN_TRACO) {
+        falhas.push(["figura", `o traço do ${s.de} ao ${s.ate} passa por cima do ponto ${rotulos[k]}`]);
+      }
+    });
+    segmentos.forEach((t) => {
+      if (t.i > s.i && !vizinhos(s, t) && segmentosSeCruzam(s.ab, t.ab)) {
+        falhas.push(["figura", `o traço do ${s.de} ao ${s.ate} cruza o do ${t.de} ao ${t.ate}`]);
+      }
+    });
+  });
+  return falhas;
+}
+
+function avaliarTracado(conjunto) {
+  const falhas = [];
+  const pontos = conjunto.pontos ?? [];
+  const passo = conjunto.passo;
+  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0 };
+  if (!Array.isArray(pontos) || pontos.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite))) {
+    return { metricas, falhas: [["solucao", "pontos precisam ser pares [x, y]"]] };
+  }
+  if (pontos.length < PONTOS_MIN || pontos.length > PONTOS_MAX) {
+    falhas.push(["solucao", `${pontos.length} pontos: o jogo pede de ${PONTOS_MIN} a ${PONTOS_MAX}`]);
+  }
+  if (passo !== 1 && passo !== 2) falhas.push(["solucao", `passo ${passo}: a contagem vai de 1 em 1 ou de 2 em 2`]);
+  if (!Number.isInteger(conjunto.inicio) || conjunto.inicio < 1) falhas.push(["solucao", `início ${conjunto.inicio} inválido`]);
+  const rotulos = pontos.map((_, i) => (conjunto.inicio ?? 1) + i * (Number.isInteger(passo) ? passo : 1));
+  pontos.forEach(([x, y], i) => {
+    if (x < 0 || y < 0 || x > QUADRO_TRACADO || y > QUADRO_TRACADO) {
+      falhas.push(["solucao", `ponto ${rotulos[i]} fora do quadro de ${QUADRO_TRACADO} × ${QUADRO_TRACADO}`]);
+    }
+  });
+  pontos.forEach((p, i) => {
+    for (let j = i + 1; j < pontos.length; j += 1) {
+      const d = distancia(p, pontos[j]);
+      if (d < DISTANCIA_MIN_PONTOS) {
+        falhas.push(["solucao", `pontos ${rotulos[i]} e ${rotulos[j]} sobrepostos (distância ${Math.round(d)}; mínimo ${DISTANCIA_MIN_PONTOS})`]);
+      }
+    }
+  });
+  if (pontos.length >= 3) falhas.push(...conferirContorno(pontos, rotulos));
+  const medida = (eixo) => Math.max(...pontos.map((p) => p[eixo])) - Math.min(...pontos.map((p) => p[eixo]));
+  const [largura, altura] = [medida(0), medida(1)];
+  if (Math.max(largura, altura) < MEDIDA_MIN_FIGURA) {
+    falhas.push(["figura", `figura com ${largura} de largura e ${altura} de altura: a maior medida precisa de ao menos ${MEDIDA_MIN_FIGURA}`]);
+  }
+  const erro = conferirFigura({ nome: conjunto.nome ?? "", simbolo: conjunto.simbolo });
+  if (erro) falhas.push(["nome-figura", erro]);
+  // A figura é a surpresa: enunciado e dica não dizem o nome dela.
+  if (conjunto.nome && citaNome(conjunto.enunciado ?? "", conjunto.nome)) {
+    falhas.push(["rotulo", `o enunciado entrega a figura (“${conjunto.nome}”)`]);
+  }
+  if (conjunto.nome && conjunto.dica && citaNome(conjunto.dica, conjunto.nome)) {
+    falhas.push(["dica", `a dica entrega a figura (“${conjunto.nome}”)`]);
+  }
+  return { metricas, falhas };
 }
 
 const MOTORES = {
@@ -927,6 +1031,12 @@ const MOTORES = {
     chave: (conjunto) => conjunto.modo === "escondido"
       ? `escondido:${conjunto.colunas}:${conjunto.alvo}:${(conjunto.cena ?? []).map((s) => s ?? ".").join(",")}`
       : `diferencas:${conjunto.colunas}:${(conjunto.cenaA ?? []).map((s) => s ?? ".").join(",")}|${(conjunto.cenaB ?? []).map((s) => s ?? ".").join(",")}`,
+  },
+  // Ticket 09 de DEV-CAT-M1-CONTEUDO: Ligue os pontos.
+  tracado: {
+    variantes: (config) => config.conjuntos ?? [],
+    avaliar: avaliarTracado,
+    chave: (conjunto) => `${conjunto.simbolo}:${(conjunto.pontos ?? []).map((p) => p.join(",")).join(" ")}`,
   },
   sudoku: {
     variantes: (config) => (config.grades ?? []).map((grade) => ({ grade, config })),

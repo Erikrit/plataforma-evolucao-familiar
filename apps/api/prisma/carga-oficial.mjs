@@ -16,6 +16,7 @@ import { CATALOGO_JOGOS_CORES_E5 } from "./catalogo-jogos-cores-e5.mjs";
 import { CATALOGO_JOGOS_CONTAGEM_E5 } from "./catalogo-jogos-contagem-e5.mjs";
 import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "./catalogo-jogos-classificar-e5.mjs";
 import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "./catalogo-jogos-diferencas-e5.mjs";
+import { CATALOGO_JOGOS_TRACADO_E5 } from "./catalogo-jogos-tracado-e5.mjs";
 import { trilhaDaFase } from "./trilhas-jogos.mjs";
 
 const PUBLICADO_EM = new Date("2026-11-22T00:00:00.000Z");
@@ -30,6 +31,7 @@ const CATALOGO_JOGOS_E5 = [
   ...CATALOGO_JOGOS_CONTAGEM_E5,
   ...CATALOGO_JOGOS_CLASSIFICAR_E5,
   ...CATALOGO_JOGOS_DIFERENCAS_E5,
+  ...CATALOGO_JOGOS_TRACADO_E5,
 ];
 
 /**
@@ -109,6 +111,8 @@ export async function carregarCatalogosOficiais(prisma) {
     // DEV-CAT-M1-CONTEUDO, ticket 08.
     "encontre-diferencas",
     "ache-escondido",
+    // DEV-CAT-M1-CONTEUDO, ticket 09.
+    "ligue-pontos",
   ];
   for (const id of idsEsperados) {
     if (!CATALOGO_JOGOS_E5.some((jogo) => jogo.id === id && jogo.ativo !== false)) {

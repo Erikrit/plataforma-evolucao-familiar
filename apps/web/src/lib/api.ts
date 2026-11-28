@@ -1673,6 +1673,18 @@ export type ConteudoDiferencas =
       nomes: Record<string, string>;
       dica?: string;
     };
+/** DEV-CAT-M1-CONTEUDO, ticket 09: Ligue os pontos. Quadro de 100 × 100; o último ponto fecha a figura. */
+export type ConteudoTracado = {
+  tipo: "tracado";
+  enunciado: string;
+  /** Figura revelada ao fechar o contorno. */
+  nome: string;
+  simbolo: string;
+  inicio: number;
+  passo: number;
+  pontos: [number, number][];
+  dica?: string;
+};
 /** DEV-CAT-M1-CONTEUDO, ticket 11: Barquinho no rio (2D, PixiJS pela ADR-018). */
 export type ConteudoBarquinho = {
   tipo: "barquinho";
@@ -1707,7 +1719,8 @@ export type ConteudoPartida =
   | ConteudoCores
   | ConteudoContagem
   | ConteudoClassificar
-  | ConteudoDiferencas;
+  | ConteudoDiferencas
+  | ConteudoTracado;
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;

@@ -70,3 +70,7 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 07 IN_VALIDATION:** motor classificar (Separar o lixo e Animais por habitat) sem commit; QG-1 PASS, QG-2 FAIL (build e smoke-e5). Responsável decidiu seguir para o ticket 08, que roda QG-2 e verificador sobre 07+08. M03 v1.10 incorpora as decisões de 2026-11-27 (teto de 60, conta por faixa, Mãe e filhote/Metades, correnteza e desativação do Barquinho).
 
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, tickets 07 e 08 PENDING_HUMAN:** motor diferencas (Encontre as diferenças e Ache o objeto escondido) somado ao classificar, sem commit sobre `653b131`. QG-1/QG-2 PASS sobre 07+08 (a falha do QG-2 do 07 era de ambiente), verificador PASS, revisão sem violação; fingerprint `sha256:727ac0cd…`. Catálogo com 17 jogos ativos. `PENDING_HUMAN`: E5-HOM dos quatro jogos.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, tickets 07 e 08 COMPLETED:** E5-HOM dos quatro jogos (Separar o lixo, Animais por habitat, Encontre as diferenças, Ache o objeto escondido) aprovada pelo responsável; commit `3d8e326` na `develop`. Segue o ticket 09.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 PENDING_HUMAN:** Ligue os pontos (motor `tracado`, 15 fases de 5 a 30 pontos, de 2 em 2 nos Grandes) na `develop` sobre `3d8e326`, sem commit. QG-1/QG-2 PASS, verificador PASS, revisão sem violação; fingerprint `sha256:e2f08c47…`. Catálogo com 18 jogos ativos. `PENDING_HUMAN`: E5-HOM.

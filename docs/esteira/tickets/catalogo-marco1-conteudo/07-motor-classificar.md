@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** PENDING_HUMAN — E5-HOM no celular (validado junto com o ticket 08)
+**Status:** COMPLETED — E5-HOM aprovada em 2026-11-28 (com o ticket 08); commit `3d8e326`
 
 **Costura:** régua de jogos, carga oficial e smoke:e5
 
@@ -14,7 +14,7 @@
 
 - [x] Régua (Solução) — cada item tem uma só caixa correta, revisada pela curadoria (tabela `CLASSIFICACAO_REVISADA`; confirmação humana na E5-HOM)
 - [x] E5-ACE-10 — funciona sem arrastar (toque em dois passos e teclado)
-- [ ] E5-HOM — homologação no celular
+- [x] E5-HOM — homologação no celular (aprovada pelo responsável em 2026-11-28)
 
 ## Execução
 

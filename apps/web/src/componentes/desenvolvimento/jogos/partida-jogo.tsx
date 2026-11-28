@@ -41,6 +41,7 @@ import { TabuleiroCores } from "./tabuleiro-cores";
 import { TabuleiroContagem } from "./tabuleiro-contagem";
 import { TabuleiroClassificar } from "./tabuleiro-classificar";
 import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
+import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import estilos from "./jogos.module.css";
@@ -156,6 +157,14 @@ function Tabuleiro({
     case "diferencas":
       return (
         <TabuleiroDiferencas
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "tracado":
+      return (
+        <TabuleiroTracado
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}

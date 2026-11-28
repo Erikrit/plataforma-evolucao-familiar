@@ -827,15 +827,98 @@ test("diferencas: figuras crescem; alvos e casos sutis desempatam e não caem", 
   ]);
 });
 
-// Tickets 09, 12 e 13, mais tickets 04–08 de DEV-CAT-M1-CONTEUDO: 17 jogos ativos com 15 fases cada
+// ---- DEV-CAT-M1-CONTEUDO, ticket 09: motor tracado (Ligue os pontos) ----
+// Quadro de 100 × 100; o último ponto fecha a figura no primeiro (Régua, Solução).
+const QUADRADO = [[10, 10], [50, 10], [90, 10], [90, 50], [90, 90], [50, 90], [10, 90], [10, 50]];
+const tracado = (pontos, extra = {}) => ({
+  conjuntos: [{ enunciado: "Ligue os pontos do 1 ao fim.", nome: "Casa", simbolo: "🏠", inicio: 1, passo: 1, pontos, ...extra }],
+});
+
+test("tracado: contorno coerente aprova, com pontos e passo como métricas", () => {
+  const [casa] = tracado(QUADRADO).conjuntos;
+  const outra = { ...casa, nome: "Estrela", simbolo: "⭐", pontos: QUADRADO.toReversed() };
+  const relatorio = avaliarCatalogo([jogo("tracado", [{ conjuntos: [casa, outra] }])]);
+  assert.deepEqual(relatorio.falhas, []);
+  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1 });
+});
+
+test("tracado: pontos sobrepostos, fora do quadro, poucos ou demais e passo inválido reprovam", () => {
+  const colado = [[10, 10], [16, 12], [90, 10], [90, 90], [10, 90]];
+  const fora = [[10, 10], [90, 10], [105, 50], [90, 90], [10, 90]];
+  // 31 pontos num círculo de raio 48 (cerca de 9,7 entre vizinhos).
+  const muitos = Array.from({ length: 31 }, (_, i) => [50 + 48 * Math.cos((i * 2 * Math.PI) / 31), 50 + 48 * Math.sin((i * 2 * Math.PI) / 31)]);
+  const relatorio = avaliarCatalogo([jogo("tracado", [
+    tracado(colado),
+    tracado(fora),
+    tracado(QUADRADO.slice(0, 4)),
+    tracado(muitos),
+    tracado(QUADRADO, { passo: 3 }),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [1, "pontos 1 e 2 sobrepostos (distância 6; mínimo 9)"],
+    [2, "ponto 3 fora do quadro de 100 × 100"],
+    [3, "4 pontos: o jogo pede de 5 a 30"],
+    [4, "31 pontos: o jogo pede de 5 a 30"],
+    [5, "passo 3: a contagem vai de 1 em 1 ou de 2 em 2"],
+  ]);
+});
+
+test("tracado: traço que se cruza ou passa por cima de outro ponto reprova (figura reconhecível)", () => {
+  // Laço: o traço do 2 ao 3 corta o traço que fecha a figura (do 5 de volta ao 1).
+  const cruzado = [[10, 10], [90, 10], [10, 90], [90, 90], [90, 50]];
+  // O ponto 5 fica a 3 de distância do traço do 1 ao 2: a criança veria o traço passar por ele.
+  const porCima = [[10, 10], [50, 10], [90, 10], [90, 90], [30, 13], [10, 90]];
+  const relatorio = avaliarCatalogo([jogo("tracado", [tracado(cruzado), tracado(porCima), tracado(QUADRADO, { passo: 2, inicio: 2 })])]);
+  assert.deepEqual(falhasDe(relatorio, "figura").map((f) => [f.fase, f.detalhe]), [
+    [1, "o traço do 2 ao 3 cruza o do 5 ao 1"],
+    [2, "o traço do 1 ao 2 passa por cima do ponto 5"],
+  ]);
+});
+
+test("tracado: figura pequena, nome trocado e enunciado ou dica que entregam a figura reprovam", () => {
+  const pequeno = [[40, 40], [50, 40], [60, 40], [60, 60], [40, 60]];
+  const relatorio = avaliarCatalogo([jogo("tracado", [
+    tracado(pequeno),
+    tracado(QUADRADO, { nome: "Peixe" }),
+    tracado(QUADRADO, { enunciado: "Ligue os pontos e veja a casa." }),
+    tracado(QUADRADO, { dica: "É uma casinha." }),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "figura").map((f) => [f.fase, f.detalhe]), [
+    [1, "figura com 20 de largura e 20 de altura: a maior medida precisa de ao menos 60"],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "nome-figura").map((f) => [f.fase, f.detalhe]), [
+    [2, "“Peixe” não corresponde a 🏠 (casa)"],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "rotulo").map((f) => [f.fase, f.detalhe]), [
+    [3, "o enunciado entrega a figura (“Casa”)"],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "dica").map((f) => [f.fase, f.detalhe]), [
+    [4, "a dica entrega a figura (“Casa”)"],
+  ]);
+});
+
+test("tracado: os pontos crescem; o passo desempata e não cai", () => {
+  const nove = [...QUADRADO, [10, 30]];
+  const relatorio = avaliarCatalogo([jogo("tracado", [
+    tracado(QUADRADO),
+    tracado(QUADRADO, { passo: 2, inicio: 2 }),
+    tracado(nove),
+  ])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => [f.metricas.pontos, f.metricas.passo]), [[8, 1], [8, 2], [9, 1]]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "passo 2 → 1: a dificuldade cai"],
+  ]);
+});
+
+// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO: 18 jogos ativos com 15 fases cada
 // (Barquinho no rio, ticket 11, está desativado), todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03: catálogo carregado com 17 jogos ativos de 15 fases aprovado pela régua", () => {
+test("DEV-CAT-P01 e P03: catálogo carregado com 18 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_CARREGADO);
   assert.deepEqual(relatorio.falhas, []);
   const ativos = CATALOGO_CARREGADO.filter((jogo) => jogo.ativo !== false);
   assert.deepEqual(ativos.map((j) => j.id).sort(), [
     "ache-escondido", "adivinha-pista", "animais-habitat", "caminho-cores", "conte-toque", "encontre-diferencas", "entrega-jardim",
-    "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
+    "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
     "separar-lixo", "sudoku-figuras",
   ]);
   assert.ok(ativos.every((jogo) => jogo.fases.length === 15));

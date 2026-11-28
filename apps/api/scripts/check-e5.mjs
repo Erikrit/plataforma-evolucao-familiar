@@ -11,7 +11,7 @@ require("ts-node").register({
 const { montarConteudoMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
 const { selecionarDestaquesJogos } = require("../src/desenvolvimento/jogos/destaques-jogos");
 const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
-const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaClassificar, dicaDiferencas, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
+const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaClassificar, dicaDiferencas, dicaTracado, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
 
 // Valida o catálogo que a carga oficial publica (DEV-CAT-M1, ticket 01).
 const CATALOGO_JOGOS = CATALOGO_JOGOS_PILOTO_E5.map((jogo) => ({
@@ -600,4 +600,55 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.doesNotMatch(dicaDiferencas(esc, [], 1), /linha \d/, "1º nível não aponta a linha");
 }
 
-console.log("check-e5: jogos piloto, dicas em dois níveis, variantes, destaques e motores do Marco 1 (contagem, classificar e diferencas) validados");
+// DEV-CAT-M1-CONTEUDO, ticket 09: Ligue os pontos (motor tracado).
+{
+  const { CATALOGO_JOGOS_TRACADO_E5 } = await import("../prisma/catalogo-jogos-tracado-e5.mjs");
+  assert.deepEqual(CATALOGO_JOGOS_TRACADO_E5.map((j) => j.id), ["ligue-pontos"]);
+  const [ligue] = CATALOGO_JOGOS_TRACADO_E5;
+  assert.equal(ligue.fases.length, 15);
+  assert.equal(ligue.categoria, "coordenacao");
+  assert.equal(ligue.tipoMecanica, "tracado");
+  for (const fase of ligue.fases) {
+    assert.doesNotThrow(() => montarConteudoMotor("tracado", fase.configuracao, () => 0), `fase ${fase.numero}`);
+    // De 1 em 1 até os Médios; de 2 em 2 (começando no 2) nos Grandes.
+    const passo = fase.numero >= 11 ? 2 : 1;
+    assert.ok(fase.configuracao.conjuntos.every((c) => c.passo === passo && c.inicio === passo), `fase ${fase.numero}: passo`);
+  }
+  const quantidades = ligue.fases.map((f) => f.configuracao.conjuntos[0].pontos.length);
+  assert.equal(quantidades[0], 5);
+  assert.equal(quantidades[14], 30);
+  // Determinístico: o catálogo gera os mesmos pontos a cada carga.
+  const denovo = await import(`../prisma/catalogo-jogos-tracado-e5.mjs?denovo=${Date.now()}`);
+  assert.deepEqual(denovo.CATALOGO_JOGOS_TRACADO_E5, CATALOGO_JOGOS_TRACADO_E5);
+
+  const ultima = montarConteudoMotor("tracado", ligue.fases[14].configuracao, () => 1);
+  assert.equal(ultima.tipo, "tracado");
+  assert.equal(ultima.passo, 2);
+  assert.equal(ultima.pontos.length, 30);
+  assert.ok(ultima.nome && ultima.simbolo, "a figura revelada vai no conteúdo");
+  assert.doesNotMatch(ultima.enunciado, new RegExp(ultima.nome, "i"), "o enunciado não entrega a figura");
+
+  const base = { enunciado: "Ligue.", nome: "Casa", simbolo: "🏠", inicio: 1, passo: 1, pontos: [[10, 10], [90, 10], [90, 90], [10, 90]] };
+  assert.doesNotThrow(() => montarConteudoMotor("tracado", { conjuntos: [base] }, () => 0));
+  assert.throws(() => montarConteudoMotor("tracado", { conjuntos: [{ ...base, pontos: [[10, 10], [90, 10]] }] }, () => 0), /ao menos 3 pontos/);
+  assert.throws(() => montarConteudoMotor("tracado", { conjuntos: [{ ...base, pontos: [[10, 10], [90, 10], [120, 90]] }] }, () => 0), /fora do quadro/);
+  assert.throws(() => montarConteudoMotor("tracado", { conjuntos: [{ ...base, pontos: [[10, 10], [90, 10], [10, 10]] }] }, () => 0), /repetido/);
+  assert.throws(() => montarConteudoMotor("tracado", { conjuntos: [{ ...base, passo: 0 }] }, () => 0), /Passo/);
+  assert.throws(() => montarConteudoMotor("tracado", { conjuntos: [{ ...base, nome: "" }] }, () => 0), /Figura/);
+
+  // Dica: 1º nível orienta pelo número sem apontar o lugar; 2º diz para que lado fica o próximo ponto.
+  const pequena = montarConteudoMotor("tracado", { conjuntos: [base] }, () => 0);
+  assert.match(dicaTracado(pequena, 0, 1), /menor número|Comece/);
+  assert.match(dicaTracado(pequena, 0, 2), /1/);
+  assert.match(dicaTracado(pequena, 1, 1), /depois do 1/);
+  assert.doesNotMatch(dicaTracado(pequena, 1, 1), /direita|esquerda|acima|abaixo/, "1º nível não aponta o lugar");
+  assert.equal(dicaTracado(pequena, 1, 2), "O próximo é o 2: fica à direita do 1.");
+  assert.equal(dicaTracado(pequena, 2, 2), "O próximo é o 3: fica abaixo do 2.");
+  assert.match(dicaTracado(pequena, 4, 2), /completa/);
+  const deDois = { ...pequena, inicio: 2, passo: 2 };
+  assert.match(dicaTracado(deDois, 1, 1), /2 em 2/);
+  assert.equal(dicaTracado(deDois, 2, 2), "O próximo é o 6: fica abaixo do 4.");
+  assert.equal(dicaTracado(deDois, 3, 2), "O próximo é o 8: fica à esquerda do 6.");
+}
+
+console.log("check-e5: jogos piloto, dicas em dois níveis, variantes, destaques e motores do Marco 1 (contagem, classificar, diferencas e tracado) validados");

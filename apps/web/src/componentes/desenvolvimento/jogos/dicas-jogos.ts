@@ -216,6 +216,49 @@ export function dicaDiferencas(
   return `Olhe a linha ${Math.floor(casa / conteudo.colunas) + 1}, contando de cima.`;
 }
 
+/** Diferença menor que esta (no quadro de 100) não conta como "acima" ou "à direita". */
+const LIMIAR_DIRECAO = 8;
+
+/** Para que lado `para` fica de `de` (y para baixo): "acima e à direita", "abaixo"... */
+function direcaoEntre(de: readonly [number, number], para: readonly [number, number]): string {
+  const [dx, dy] = [para[0] - de[0], para[1] - de[1]];
+  const vertical = dy <= -LIMIAR_DIRECAO ? "acima" : dy >= LIMIAR_DIRECAO ? "abaixo" : "";
+  const horizontal = dx >= LIMIAR_DIRECAO ? "à direita" : dx <= -LIMIAR_DIRECAO ? "à esquerda" : "";
+  return [vertical, horizontal].filter(Boolean).join(" e ") || "bem perto";
+}
+
+/** Região do quadro de 100 × 100 em que o ponto fica: "no alto, à esquerda". */
+function regiaoDoQuadro([x, y]: readonly [number, number]): string {
+  const vertical = y < 34 ? "no alto" : y < 67 ? "no meio" : "embaixo";
+  const horizontal = x < 34 ? "à esquerda" : x < 67 ? "no centro" : "à direita";
+  return `${vertical}, ${horizontal}`;
+}
+
+/**
+ * Ligue os pontos (ticket 09): `ligados` é quantos pontos já foram ligados, em ordem.
+ * 1º nível diz qual número procurar, sem apontar o lugar; 2º diz para que lado ele fica.
+ */
+export function dicaTracado(
+  conteudo: Readonly<{ inicio: number; passo: number; pontos: readonly (readonly [number, number])[]; dica?: string }>,
+  ligados: number,
+  nivel: number,
+): string {
+  if (ligados >= conteudo.pontos.length) return "A figura já está completa.";
+  const numero = (i: number) => conteudo.inicio + i * conteudo.passo;
+  const proximo = numero(ligados);
+  if (ligados === 0) {
+    if (nivel <= 1) return conteudo.dica ?? "Comece pelo menor número.";
+    return `Comece pelo ${proximo}: fica ${regiaoDoQuadro(conteudo.pontos[0])}.`;
+  }
+  const ultimo = numero(ligados - 1);
+  if (nivel <= 1) {
+    return conteudo.passo === 2
+      ? `Conte de 2 em 2: qual número vem depois do ${ultimo}?`
+      : `Procure o número que vem depois do ${ultimo}.`;
+  }
+  return `O próximo é o ${proximo}: fica ${direcaoEntre(conteudo.pontos[ligados - 1], conteudo.pontos[ligados])} do ${ultimo}.`;
+}
+
 // ---------- Sudoku de figuras (ticket 12) ----------
 
 export type DicaSudoku = Readonly<{ texto: string; celula?: readonly [number, number] | null }>;
