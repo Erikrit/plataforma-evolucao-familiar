@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
-import { CATALOGO_JOGOS_E5, TOTAIS_ATIVIDADES } from "../prisma/catalogos-oficiais.mjs";
+import { ativos, CATALOGO_JOGOS_E5, TOTAIS_ATIVIDADES } from "../prisma/catalogos-oficiais.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
 
 const MIGRACAO_TRILHAS = "20261126120000_trilha_fase_jogo";
@@ -124,6 +124,29 @@ async function main() {
       ativas === TOTAIS_ATIVIDADES.ativas && arquivadas === TOTAIS_ATIVIDADES.arquivadas,
       { ativas, arquivadas },
     );
+
+    // Ticket 14: jogo legado fora do catálogo (ex.: Mãe e filhote) deve sair de ativo na carga.
+    await prisma.jogoDigital.create({
+      data: {
+        id: "mae-filhote",
+        nome: "Mãe e filhote (legado)",
+        descricao: "ensaio ticket 14",
+        categoria: "memoria_atencao",
+        instrucoes: "não joga",
+        tipoMecanica: "memoria",
+        ativo: true,
+      },
+    });
+    const c3 = carga();
+    conferir("carga após jogo legado", c3.status === 0, c3.status ? (c3.stderr || c3.stdout).slice(-400) : undefined);
+    const legado = await prisma.jogoDigital.findUnique({ where: { id: "mae-filhote" }, select: { ativo: true } });
+    conferir("jogo fora do catálogo fica desativado", legado?.ativo === false, legado);
+    const ativosApos = await prisma.jogoDigital.count({ where: { ativo: true } });
+    const ativosCatalogo = ativos(CATALOGO_JOGOS_E5).length;
+    conferir("ativos do catálogo preservados após desativar legado", ativosApos === ativosCatalogo, {
+      ativosApos,
+      ativosCatalogo,
+    });
   } finally {
     await prisma.$disconnect();
     psql(`DROP DATABASE IF EXISTS ${banco};`);

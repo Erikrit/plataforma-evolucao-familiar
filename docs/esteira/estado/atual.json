@@ -73,37 +73,35 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Commit do ticket 13 pelo responsável; depois /homologar DEV-CAT-M1-CONTEUDO (ticket 12) com 18 jogos ativos, 270 fases e 60 atividades (decisão do responsável em 2026-11-28). Ticket proposto: a carga desativar jogo removido do catálogo.",
+    "proximaAcao": "Commit do ticket 14; concluir homologação humana do ticket 12 (M1-H1..H7); ticket 13 já COMPLETED em b99de2a — ambos antes da publicação na VPS.",
     "ticketAtivo": {
-      "ticket": "13-refatoracao-geral",
+      "ticket": "14-carga-desativa-jogo-removido",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "5481171",
+      "base": "b99de2a",
       "arquivos": [
-        "apps/api/",
-        "apps/web/",
-        "scripts/"
+        "apps/api/prisma/carga-oficial.mjs",
+        "apps/api/scripts/qg-cat-trilhas.mjs",
+        "apps/api/scripts/carga-oficial.test.mjs"
       ],
       "decisoes": [
-        "2026-11-28: 11 (BLOCKED, desativado) não bloqueia 13 e 12; 13 antes do 12",
-        "2026-11-28: faixas de duração da matriz mantidas (≤10, ≤20, >20 min)",
-        "2026-11-28: carga continua sem desativar jogo removido do catálogo (ticket proposto)"
+        "2026-11-28: responsável aprovou o ticket proposto da carga desativar jogo removido"
       ],
-      "qg1": "PASS integral — lint, typecheck, authz, check-e1/e2/e3/e4/e5, régua jogos 65/65 e atividades 21/21",
-      "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
-      "qg2": "PASS integral — build, authz, carga-trilhas (60/4, 23 jogos, 345 fases), smokes ff-nasc, e1, e2, e3, histórico, e4 24, e5 55",
-      "verificador": "PASS (duas rodadas; a segunda sobre as correções da revisão)",
-      "revisao": "Padrões: sem violação, julgamentos aplicados. Especificação: smoke-e4 com ficha própria e where do catálogo repetido corrigidos.",
-      "mensagemCommit": "refactor: remove código sem uso e unifica catálogos e faixas\n\nUma só composição dos catálogos, faixas etárias e filtro do catálogo\nglobal; scripts leem limites do servidor. Sai o qg-cat-01, quebrado\ndesde o Marco 1. Comportamento preservado: QG-1 e QG-2 com os mesmos\ntotais."
+      "qg1": "PASS — fingerprint sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+      "qg2": "PASS — build, authz, carga-trilhas (legado desativado), smokes",
+      "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
+      "verificador": "PASS",
+      "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
+      "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
-        "integral": true,
-        "em": "2026-11-28T16:11:23.515Z",
+        "integral": false,
+        "em": "2026-11-28T21:33:43.848Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "5481171a1b56850a16cab0cf3df46d27a846cba4",
-        "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
+        "head": "b99de2ac0e48c98a0c32a69b0189d4873ec95e00",
+        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
         "checagens": [
           {
             "nome": "lint",
@@ -173,15 +171,15 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T16-11-23-515Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T21-33-43-848Z.json"
       },
       "qg2": {
         "status": "PASS",
-        "integral": true,
-        "em": "2026-11-28T16:17:40.848Z",
+        "integral": false,
+        "em": "2026-11-28T21:49:23.141Z",
         "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "5481171a1b56850a16cab0cf3df46d27a846cba4",
-        "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
+        "head": "b99de2ac0e48c98a0c32a69b0189d4873ec95e00",
+        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
         "checagens": [
           {
             "nome": "build",
@@ -193,8 +191,7 @@
             "nome": "testes",
             "status": "NOT_APPLICABLE",
             "comando": "npm run test",
-            "exit": null,
-            "motivo": "script ainda não existe"
+            "exit": null
           },
           {
             "nome": "authz",
@@ -215,21 +212,9 @@
             "exit": 0
           },
           {
-            "nome": "smoke-e1-entrada",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-ent -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "smoke-historico-resumo",
             "status": "PASS",
             "comando": "npm run smoke:est-03-docs -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-03 -w @pef/api",
             "exit": 0
           },
           {
@@ -257,12 +242,19 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T16-17-40-848Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T21-49-23-141Z.json"
       }
     },
-    "fingerprint": "sha256:ebfabc300244df248b67e9ca68228a32d217fb269f6632019decc3278a5ae1a4",
+    "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
     "ticketsPendentesValidacao": [],
-    "atualizadoEm": "2026-11-28"
+    "atualizadoEm": "2026-11-28",
+    "homologacaoTicket12": {
+      "estado": "APROVADA_PARCIAL",
+      "cargaDoZero": "PASS — 18 jogos ativos, 270 fases, 60 atividades (banco descartável, carga ×2)",
+      "humano": "PASS — M1-H1..H7 aprovados pelo responsável em 2026-11-28; aparelho não informado",
+      "qg3": "PENDING — bloqueado por API local antiga; rodar na homologação final",
+      "pendente": "Ticket 14, depois homologação final: QG-3 integral e atualização de STATUS, REGISTRO e M03 §15"
+    }
   },
   "demandasConcluidas": [
     {

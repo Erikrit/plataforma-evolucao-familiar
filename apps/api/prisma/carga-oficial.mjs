@@ -46,6 +46,21 @@ export function dadosDesafioCatalogo(item) {
   };
 }
 
+/**
+ * Ticket 14: jogo que saiu do catálogo composto fica inativo no banco.
+ * Não apaga linhas; só `ativo: false` nos ids ausentes que ainda estejam ativos.
+ */
+export async function desativarJogosAusentesDoCatalogo(tx, catalogo = CATALOGO_JOGOS_E5) {
+  const ids = catalogo.map((jogo) => jogo.id);
+  if (ids.length === 0) {
+    throw new Error("catálogo de jogos vazio");
+  }
+  return tx.jogoDigital.updateMany({
+    where: { id: { notIn: ids }, ativo: true },
+    data: { ativo: false },
+  });
+}
+
 export async function carregarCatalogosOficiais(prisma) {
   const totalAtividades = TOTAIS_ATIVIDADES.ativas + TOTAIS_ATIVIDADES.arquivadas;
   if (CATALOGO_BIBLIOTECA_E4.length !== totalAtividades) {
@@ -151,6 +166,8 @@ export async function carregarCatalogosOficiais(prisma) {
         });
       }
     }
+
+    await desativarJogosAusentesDoCatalogo(tx);
   }, { maxWait: 20_000, timeout: 120_000 });
 
   const [

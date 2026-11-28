@@ -18,6 +18,10 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 14 COMPLETED:** carga desativa jogo removido do catálogo (`desativarJogosAusentesDoCatalogo`); QG-1/QG-2 e verificador PASS; fingerprint `sha256:3e747386…`. Em paralelo à homologação do 12. Ticket 13 já COMPLETED em `b99de2a`. Pendente: commit do 14 pelo responsável.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 12:** roteiro M1-H1 a H7 aprovado pelo responsável; carga do zero PASS (18 jogos ativos, 270 fases, 60 atividades). QG-3 integral pendente (API local antiga travou o `prisma generate`). Próximo: concluir o ticket 14, depois homologação final e encerramento do Marco 1.
+
 **2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 06:** COMPLETED. E5-HOM PASS com ressalva (dificuldade não sobe de fase; retomar pós-Marco 1). Fingerprint `sha256:0d843fed…`. Próximo: commit e ticket 07 (motor classificar).
 
 **2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 05:** COMPLETED. E5-HOM PASS pelo responsável após correção visual (placa rosa, `🚶`, tabuleiro quente). Fingerprint `sha256:ae821b1e…`. Próximo: commit e ticket 06 (motor contagem).
