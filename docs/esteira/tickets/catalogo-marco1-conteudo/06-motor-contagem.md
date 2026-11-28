@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** PENDING_HUMAN — E5-HOM reprovada pelo responsável em 2026-11-27 ("não há aumento de dificuldade ao passar de fase"); progressão corrigida, automação PASS; falta nova E5-HOM no celular.
+**Status:** COMPLETED — E5-HOM aprovada pelo responsável em 2026-11-27 após a correção da progressão; commit `4bbc8d2`.
 
 **Costura:** régua de jogos, carga oficial e smoke:e5
 
@@ -15,7 +15,7 @@
 - [x] DEV-CAT-P08 — dois jogos de Números com 15 fases aprovadas pela régua
 - [x] Régua (Solução) — uma única resposta por fase
 - [x] Régua (Contar) — o tipo pedido tem mais figuras que o alvo; sobra e aproximação não caem entre fases
-- [ ] E5-HOM — nova homologação no celular, com foco na dificuldade subindo de fase
+- [x] E5-HOM — nova homologação no celular, com foco na dificuldade subindo de fase
 
 ## Conclusão técnica (2026-11-27)
 

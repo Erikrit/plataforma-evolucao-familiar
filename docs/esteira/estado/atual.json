@@ -73,10 +73,10 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Responsável: nova E5-HOM de Conte e toque e Qual tem mais? no celular (dificuldade subindo de fase); aprovada, commit com a mensagem do ticket 06.",
+    "proximaAcao": "Ticket 06 COMPLETED (4bbc8d2). Próximo: /implementar docs/esteira/tickets/catalogo-marco1-conteudo/07-motor-classificar.md em sessão nova.",
     "ticketAtivo": {
       "ticket": "06-motor-contagem",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "branch": "develop",
       "base": "e5ffb5e",
       "arquivos": [
@@ -100,8 +100,9 @@
       "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
       "verificador": "PASS — progressão corrigida (sobra e aproximação); riscos levados à E5-HOM: 320 px na fase 15",
       "revisao": "Padrões: sem violação; trilhaDaFase reaproveitado. Especificação: dica, título e mensagem que entregavam a contagem corrigidos.",
-      "homologacao": "FAIL — responsável 2026-11-27: não há aumento de dificuldade ao passar de fase. Corrigido; aguarda nova E5-HOM.",
-      "mensagemCommit": "feat(jogos): motor de contagem Conte e toque e Qual tem mais?\n\nDois jogos de Números do Marco 1, com 15 fases em três trilhas.\nConte e toque pede N de um tipo que tem mais figuras que N, sem\ncontador na tela; Qual tem mais? aproxima o vencedor do segundo.\nA régua mede quantidade, sobra, variedade e aproximação, e sobra\ne aproximação não caem entre fases; a carga oficial ganha timeout\nmaior para o catálogo ampliado."
+      "homologacao": "PASS — responsável 2026-11-27: nova E5-HOM no celular aprovada após a correção da progressão.",
+      "mensagemCommit": "feat(jogos): motor de contagem Conte e toque e Qual tem mais?\n\nDois jogos de Números do Marco 1, com 15 fases em três trilhas.\nConte e toque pede N de um tipo que tem mais figuras que N, sem\ncontador na tela; Qual tem mais? aproxima o vencedor do segundo.\nA régua mede quantidade, sobra, variedade e aproximação, e sobra\ne aproximação não caem entre fases; a carga oficial ganha timeout\nmaior para o catálogo ampliado.",
+      "commit": "4bbc8d21937562bde34328df870378b24c627985"
     },
     "verificacao": {
       "qg1": {
@@ -218,8 +219,7 @@
       "Texto de E4-ACE-01 (M03 §12, linhas 221 e 321) ainda diz 24; teto de 60 aprovado em 2026-11-27. M03 §15 (Marco 1) diz 'cerca de 20 por faixa'; leitura aprovada no ticket 03 (mínimo 20, 3 por faixa × área, diferença até 10). Atualizar na conversa de planejamento.",
       "Marco 1 (M03 §15) lista Mãe e filhote e Metades entre os 12 jogos novos; retirados do ticket 04 em 2026-11-27 pelo responsável, a substituir depois do Marco 1 (Marco 1 com 18 jogos ativos até lá).",
       "M03 §15 (Barquinho no rio) não cita a correnteza leve que o ticket 11 aprovou (1,0/1,2/1,4 linhas por segundo por trilha).",
-      "Barquinho no rio (jogo 2D que fecha o Marco 1 em M03 §15) foi reprovado na homologação e desativado; revisão depois de completar o Marco 1.",
-      "Conte e toque e Qual tem mais? (ticket 06): E5-HOM PASS com ressalva — dificuldade percebida não sobe de fase; retomar progressão depois do Marco 1."
+      "Barquinho no rio (jogo 2D que fecha o Marco 1 em M03 §15) foi reprovado na homologação e desativado; revisão depois de completar o Marco 1."
     ]
   },
   "demandasConcluidas": [
