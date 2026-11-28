@@ -1638,6 +1638,41 @@ export type ConteudoContagem =
       resposta: string;
       dica?: string;
     };
+/** DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo / Animais por habitat. */
+export type ConteudoClassificar = {
+  tipo: "classificar";
+  tema: string;
+  enunciado: string;
+  /** Lixeiras trazem a cor da coleta seletiva; habitats, um símbolo. */
+  caixas: { id: string; nome: string; cor?: string; simbolo?: string }[];
+  itens: { id: string; nome: string; simbolo: string; caixa: string }[];
+  dica?: string;
+};
+/** DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças / Ache o objeto escondido. Casa vazia = null. */
+export type ConteudoDiferencas =
+  | {
+      tipo: "diferencas";
+      modo: "diferencas";
+      enunciado: string;
+      colunas: number;
+      cenaA: (string | null)[];
+      cenaB: (string | null)[];
+      /** Casas que mudam de uma cena para a outra. */
+      diferencas: number[];
+      nomes: Record<string, string>;
+      dica?: string;
+    }
+  | {
+      tipo: "diferencas";
+      modo: "escondido";
+      enunciado: string;
+      colunas: number;
+      cena: (string | null)[];
+      alvo: string;
+      resposta: number;
+      nomes: Record<string, string>;
+      dica?: string;
+    };
 /** DEV-CAT-M1-CONTEUDO, ticket 11: Barquinho no rio (2D, PixiJS pela ADR-018). */
 export type ConteudoBarquinho = {
   tipo: "barquinho";
@@ -1670,7 +1705,9 @@ export type ConteudoPartida =
   | ConteudoRobo
   | ConteudoBarquinho
   | ConteudoCores
-  | ConteudoContagem;
+  | ConteudoContagem
+  | ConteudoClassificar
+  | ConteudoDiferencas;
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;

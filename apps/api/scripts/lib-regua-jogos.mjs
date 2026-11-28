@@ -14,6 +14,8 @@ import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../prisma/catalogo-jogos-memo
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGOS_CORES_E5 } from "../prisma/catalogo-jogos-cores-e5.mjs";
 import { CATALOGO_JOGOS_CONTAGEM_E5 } from "../prisma/catalogo-jogos-contagem-e5.mjs";
+import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "../prisma/catalogo-jogos-classificar-e5.mjs";
+import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "../prisma/catalogo-jogos-diferencas-e5.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /** Mesma composição que a carga oficial publica (`prisma/carga-oficial.mjs`). */
@@ -26,6 +28,8 @@ export const CATALOGO_CARREGADO = [
   ...CATALOGO_JOGO_BARQUINHO_E5,
   ...CATALOGO_JOGOS_CORES_E5,
   ...CATALOGO_JOGOS_CONTAGEM_E5,
+  ...CATALOGO_JOGOS_CLASSIFICAR_E5,
+  ...CATALOGO_JOGOS_DIFERENCAS_E5,
 ];
 
 /**
@@ -105,7 +109,86 @@ export const VOCABULARIO_FIGURAS = {
   "🖍️": ["giz", "cera"],
   "📏": ["regua"],
   "✂️": ["tesoura"],
+  // DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo e Animais por habitat.
+  "📰": ["jornal"], "✉️": ["envelope"], "📦": ["caixa", "papelao"], "🥤": ["copo"], "🧴": ["frasco"],
+  "🍾": ["garrafa"], "🫙": ["pote"], "🥫": ["lata"], "🔩": ["parafuso"], "📎": ["clipe"],
+  "🍂": ["folha"], "🧽": ["esponja"], "🩹": ["curativo"],
+  "🐬": ["golfinho"], "🦈": ["tubarao"], "🦜": ["papagaio"], "🐿️": ["esquilo"], "🦥": ["preguica"],
+  "🐻‍❄️": ["urso"], "🦓": ["zebra"], "🐐": ["cabra"],
   "🔵": ["circulo"], "🟢": ["circulo"], "🟥": ["quadrado"], "🔺": ["triangulo"], "🔻": ["triangulo"],
+};
+
+/**
+ * Classificar em caixas (DEV-CAT-M1-CONTEUDO, ticket 07). Curadoria: cada figura tem uma só caixa
+ * defensável; `evitarCom` lista caixas onde ela também caberia (não podem aparecer na mesma fase);
+ * `menosObvio` marca os casos que pedem pensar (mede a progressão). Figura fora da tabela reprova:
+ * figura nova entra aqui com revisão humana (E5-HOM).
+ * Lixo: cores da coleta seletiva (Resolução CONAMA 275/2001).
+ */
+export const CAIXAS_REVISADAS = {
+  lixo: {
+    papel: { nome: "Papel", cor: "azul" },
+    plastico: { nome: "Plástico", cor: "vermelho" },
+    vidro: { nome: "Vidro", cor: "verde" },
+    metal: { nome: "Metal", cor: "amarelo" },
+    organico: { nome: "Orgânico", cor: "marrom" },
+    rejeito: { nome: "Não reciclável", cor: "cinza" },
+  },
+  habitat: {
+    fazenda: { nome: "Fazenda", simbolo: "🚜" },
+    mar: { nome: "Mar", simbolo: "🌊" },
+    floresta: { nome: "Floresta", simbolo: "🌳" },
+    gelo: { nome: "Gelo", simbolo: "🧊" },
+    savana: { nome: "Savana", simbolo: "🌾" },
+  },
+};
+
+export const CLASSIFICACAO_REVISADA = {
+  lixo: {
+    "📰": { caixa: "papel" },
+    "📄": { caixa: "papel" },
+    "✉️": { caixa: "papel" },
+    "📦": { caixa: "papel", menosObvio: true },
+    "🥤": { caixa: "plastico" },
+    "🧴": { caixa: "plastico", menosObvio: true },
+    "🍾": { caixa: "vidro" },
+    "🫙": { caixa: "vidro", menosObvio: true },
+    "🥫": { caixa: "metal" },
+    "🔩": { caixa: "metal", menosObvio: true },
+    "📎": { caixa: "metal", menosObvio: true },
+    "🍌": { caixa: "organico" },
+    "🍎": { caixa: "organico" },
+    "🥕": { caixa: "organico" },
+    "🥚": { caixa: "organico", menosObvio: true },
+    "🍂": { caixa: "organico", menosObvio: true },
+    "🧽": { caixa: "rejeito", menosObvio: true },
+    "🩹": { caixa: "rejeito", menosObvio: true },
+  },
+  habitat: {
+    "🐄": { caixa: "fazenda" },
+    "🐖": { caixa: "fazenda" },
+    "🐑": { caixa: "fazenda" },
+    "🐔": { caixa: "fazenda" },
+    "🐴": { caixa: "fazenda" },
+    "🐐": { caixa: "fazenda" },
+    "🐙": { caixa: "mar" },
+    "🦈": { caixa: "mar" },
+    "🦀": { caixa: "mar" },
+    "🐳": { caixa: "mar", menosObvio: true },
+    "🐬": { caixa: "mar", menosObvio: true },
+    // Macaco: há macacos na savana (babuínos); esquilo, papagaio e preguiça são de floresta.
+    "🐒": { caixa: "floresta", evitarCom: ["savana"] },
+    "🦜": { caixa: "floresta" },
+    "🐿️": { caixa: "floresta" },
+    "🦥": { caixa: "floresta", menosObvio: true },
+    // Pinguim e urso-polar vivem no gelo, mas caçam no mar: nunca junto da caixa Mar.
+    "🐧": { caixa: "gelo", evitarCom: ["mar"], menosObvio: true },
+    "🐻‍❄️": { caixa: "gelo", evitarCom: ["mar"] },
+    // Leão é da savana, não da floresta ("rei da selva"): o caso menos óbvio do tema.
+    "🦁": { caixa: "savana", menosObvio: true },
+    "🦒": { caixa: "savana" },
+    "🦓": { caixa: "savana" },
+  },
 };
 
 /**
@@ -239,6 +322,11 @@ const ehAutodescritiva = (simbolo) => ehNumero(simbolo) || /^\p{Lu}$/u.test(simb
 
 const NOME_FORMA = { circulo: "circulo", quadrado: "quadrado", triangulo: "triangulo", losango: "losango" };
 
+/** Cenas do motor diferencas (ticket 08): 5 colunas de 44 px cabem em 320 px; de 3 a 7 diferenças. */
+const COLUNAS_CENA_MAX = 5;
+const DIFERENCAS_MIN = 3;
+const DIFERENCAS_MAX = 7;
+
 /**
  * Métrica principal (tem de crescer), secundárias (o empate passa se uma delas cresce)
  * e métricas que não podem cair. No labirinto, passos sozinhos não mediam dificuldade
@@ -263,6 +351,11 @@ const METRICAS = {
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
   // aproximação não caem, senão a fase seguinte volta a ser "tocar todas" ou "ver de longe".
+  // DEV-CAT-M1-CONTEUDO, ticket 07: mais itens; caixas e casos menos óbvios desempatam e não caem.
+  classificar: { principal: "itens", secundarias: ["caixas", "menosObvios"], naoCaem: ["caixas", "menosObvios"] },
+  // DEV-CAT-M1-CONTEUDO, ticket 08: cena com mais figuras; alvos (diferenças a achar) e sutis (troca ou
+  // distrator do mesmo grupo) desempatam e não caem.
+  diferencas: { principal: "figuras", secundarias: ["alvos", "sutis"], naoCaem: ["alvos", "sutis"] },
   contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
@@ -714,6 +807,126 @@ const MOTORES = {
       }
       return `comparar:${conjunto.criterio}:${conjunto.resposta}:${(conjunto.grupos ?? []).map((g) => `${g.id}=${g.quantidade}`).sort().join(",")}`;
     },
+  },
+  // Ticket 07 de DEV-CAT-M1-CONTEUDO: classificar em caixas. Cada item tem uma só caixa correta,
+  // conferida contra a classificação revisada (CLASSIFICACAO_REVISADA); caixas iguais às revisadas.
+  classificar: {
+    variantes: (config) => config.conjuntos ?? [],
+    avaliar(conjunto) {
+      const falhas = [];
+      const caixas = conjunto.caixas ?? [];
+      const itens = conjunto.itens ?? [];
+      const tema = conjunto.tema;
+      const revisadas = CAIXAS_REVISADAS[tema];
+      const curadoria = CLASSIFICACAO_REVISADA[tema];
+      if (!revisadas || !curadoria) falhas.push(["solucao", `tema “${tema}” sem curadoria`]);
+      if (caixas.length < 2) falhas.push(["solucao", "classificar precisa de ao menos duas caixas"]);
+      const idsCaixas = caixas.map((c) => c.id);
+      if (new Set(idsCaixas).size !== idsCaixas.length) falhas.push(["solucao", "caixas com ids duplicados"]);
+      const idsItens = itens.map((i) => i.id);
+      if (new Set(idsItens).size !== idsItens.length) falhas.push(["solucao", "itens com ids duplicados"]);
+      for (const caixa of caixas) {
+        const certa = revisadas?.[caixa.id];
+        if (!certa) {
+          falhas.push(["caixa", `caixa “${caixa.id}” fora das caixas revisadas de ${tema}`]);
+        } else if (caixa.nome !== certa.nome || (caixa.cor ?? null) !== (certa.cor ?? null) || (caixa.simbolo ?? null) !== (certa.simbolo ?? null)) {
+          falhas.push(["caixa", `caixa “${caixa.id}” precisa ser “${certa.nome}”, ${certa.cor ?? certa.simbolo}`]);
+        }
+        if (!itens.some((i) => i.caixa === caixa.id)) {
+          falhas.push(["solucao", `caixa “${caixa.id}” sem item: toda caixa recebe ao menos um`]);
+        }
+      }
+      let menosObvios = 0;
+      for (const item of itens) {
+        const erro = conferirFigura(item);
+        if (erro) falhas.push(["nome-figura", erro]);
+        const revisado = curadoria?.[item.simbolo];
+        if (!revisado) {
+          falhas.push(["classificacao", `${item.simbolo} sem classificação revisada em ${tema}`]);
+          continue;
+        }
+        if (revisado.caixa !== item.caixa) {
+          falhas.push(["classificacao", `“${item.nome}” vai em “${revisado.caixa}” pela curadoria, não em “${item.caixa}”`]);
+        } else if (!idsCaixas.includes(item.caixa)) {
+          falhas.push(["classificacao", `“${item.nome}” vai em “${item.caixa}”, caixa que não está na fase`]);
+        }
+        for (const outra of (revisado.evitarCom ?? []).filter((id) => idsCaixas.includes(id))) {
+          falhas.push(["classificacao", `“${item.nome}” também caberia em “${outra}”: tire a caixa ou o item`]);
+        }
+        if (revisado.menosObvio) menosObvios += 1;
+        for (const caixa of caixas.filter((c) => citaNome(item.nome, c.nome))) {
+          falhas.push(["rotulo", `“${item.nome}” cita a caixa “${caixa.nome}”`]);
+        }
+        if (conjunto.dica && citaNome(conjunto.dica, item.nome)) {
+          falhas.push(["dica", `a dica entrega a caixa de “${item.nome}”`]);
+        }
+      }
+      return { metricas: { itens: itens.length, caixas: caixas.length, menosObvios }, falhas };
+    },
+    chave: (conjunto) => `${conjunto.tema}:${(conjunto.itens ?? []).map((i) => `${i.simbolo}>${i.caixa}`).sort().join(",")}`,
+  },
+  // Ticket 08 de DEV-CAT-M1-CONTEUDO: cenas em grade com as figuras Twemoji locais.
+  // Encontre as diferenças: o número declarado é o número real, de 3 a 7. Ache o objeto escondido:
+  // o objeto aparece uma só vez, entre distratores do mesmo grupo de figuras.
+  diferencas: {
+    variantes: (config) => config.conjuntos ?? [],
+    avaliar(conjunto) {
+      const falhas = [];
+      const zero = { figuras: 0, alvos: 0, sutis: 0 };
+      const colunas = conjunto.colunas;
+      const escondido = conjunto.modo === "escondido";
+      const cenas = escondido ? [conjunto.cena] : [conjunto.cenaA, conjunto.cenaB];
+      if (!Number.isInteger(colunas) || colunas < 2) return { metricas: zero, falhas: [["solucao", "colunas inválidas"]] };
+      if (colunas > COLUNAS_CENA_MAX) {
+        falhas.push(["celular", `${colunas} colunas: no celular de 320 px a casa fica menor que 44 px (máximo ${COLUNAS_CENA_MAX})`]);
+      }
+      if (cenas.some((cena) => !Array.isArray(cena) || cena.length === 0 || cena.length % colunas !== 0)) {
+        return { metricas: zero, falhas: [...falhas, ["solucao", `a cena não fecha a grade de ${colunas} colunas`]] };
+      }
+      if (!escondido && cenas[0].length !== cenas[1].length) {
+        return { metricas: zero, falhas: [...falhas, ["solucao", "as duas cenas precisam ter o mesmo tamanho"]] };
+      }
+      // Toda figura da cena tem nome (leitor de tela e mensagens) e o nome corresponde à figura.
+      const nomes = conjunto.nomes ?? {};
+      for (const simbolo of new Set(cenas.flat().filter(Boolean))) {
+        if (!nomes[simbolo]) {
+          falhas.push(["nome-figura", `${simbolo} sem nome na cena`]);
+          continue;
+        }
+        const erro = conferirFigura({ nome: nomes[simbolo], simbolo });
+        if (erro) falhas.push(["nome-figura", erro]);
+      }
+      const figuras = cenas[0].filter(Boolean).length;
+      if (escondido) {
+        const vezes = conjunto.cena.filter((s) => s === conjunto.alvo).length;
+        if (vezes !== 1) falhas.push(["solucao", `o objeto aparece ${vezes} vezes: precisa aparecer uma só`]);
+        const grupo = grupoDe(conjunto.alvo);
+        const sutis = grupo ? conjunto.cena.filter((s) => s && s !== conjunto.alvo && grupoDe(s) === grupo).length : 0;
+        if (vezes === 1 && sutis === 0) falhas.push(["solucao", "sem distrator parecido com o objeto"]);
+        return { metricas: { figuras, alvos: 1, sutis }, falhas };
+      }
+      const [a, b] = cenas;
+      const indices = a.map((_, i) => i).filter((i) => (a[i] ?? null) !== (b[i] ?? null));
+      if (conjunto.diferencas !== indices.length) {
+        falhas.push(["solucao", `declara ${conjunto.diferencas} diferenças, mas as cenas têm ${indices.length}`]);
+      } else if (indices.length < DIFERENCAS_MIN || indices.length > DIFERENCAS_MAX) {
+        falhas.push(["solucao", `${indices.length} diferenças: o jogo pede de ${DIFERENCAS_MIN} a ${DIFERENCAS_MAX}`]);
+      }
+      // Sutil: a figura troca por outra do mesmo grupo (maçã → pera), em vez de sumir ou aparecer.
+      const sutis = indices.filter((i) => a[i] && b[i] && grupoDe(a[i]) && grupoDe(a[i]) === grupoDe(b[i])).length;
+      if (conjunto.dica) {
+        const envolvidas = new Set(indices.flatMap((i) => [a[i], b[i]]).filter(Boolean));
+        for (const simbolo of envolvidas) {
+          if (nomes[simbolo] && citaNome(conjunto.dica, nomes[simbolo])) {
+            falhas.push(["dica", `a dica entrega a diferença “${nomes[simbolo]}”`]);
+          }
+        }
+      }
+      return { metricas: { figuras, alvos: indices.length, sutis }, falhas };
+    },
+    chave: (conjunto) => conjunto.modo === "escondido"
+      ? `escondido:${conjunto.colunas}:${conjunto.alvo}:${(conjunto.cena ?? []).map((s) => s ?? ".").join(",")}`
+      : `diferencas:${conjunto.colunas}:${(conjunto.cenaA ?? []).map((s) => s ?? ".").join(",")}|${(conjunto.cenaB ?? []).map((s) => s ?? ".").join(",")}`,
   },
   sudoku: {
     variantes: (config) => (config.grades ?? []).map((grade) => ({ grade, config })),

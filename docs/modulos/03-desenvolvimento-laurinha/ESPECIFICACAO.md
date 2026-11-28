@@ -1,6 +1,6 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
-**Versão:** 1.9 — catálogo ampliado: decisões D1 a D3 e revisões de 2026-11-26 incorporadas; Marco 1 redefinido com 12 jogos novos, 60 atividades e um jogo 2D\
+**Versão:** 1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio\
 **Estado:** regras de atividades reais nas seções 1–12 e recorte E5 na seção 13. A seção 14 registra as decisões UX-03 a UX-05 e a aprovação do recorte de Atividades Reais. A seção 15 registra a direção aprovada para o catálogo ampliado; as regras das seções 12 e 13 continuam vigentes até a implementação de cada incremento. Implementação e homologação são registradas em [STATUS-E-ESCOPO.md](../../produto/STATUS-E-ESCOPO.md) e na esteira.\
 **Dependência:** Módulo 01 — Fundação Familiar.  
 **Fonte de histórico aprofundado e relatórios:** Módulo 04.
@@ -190,7 +190,7 @@ Modelos de catálogo são compartilhados e não contêm dados pessoais. Cada mod
 
 Usar categorias existentes, incluindo Todas e tratamento vigente de atividades personalizadas sem categoria. Publicar conteúdo curado e apropriado para crianças, adultos e idosos, com tratamento respeitoso e sem promessas clínicas. Idade orienta a escolha e não representa capacidade. Não exigir nascimento, interesses ou questionário para oferecer opções; se faltar idade, permitir explorar por faixa orientativa ou opções gerais sem inventar idade.
 
-O limite de 24 aplica-se aos modelos publicados ativos do catálogo global, não ao histórico, modelos arquivados nem atividades personalizadas da família. Alterar/arquivar modelo não reescreve instruções relevantes, dificuldade ou estrelas de execuções anteriores: preservar a versão executada.
+O teto editorial (24 até o Marco 1; 60 desde a decisão de 2026-11-27, ver seção 15) aplica-se aos modelos publicados ativos do catálogo global, não ao histórico, modelos arquivados nem atividades personalizadas da família. Alterar/arquivar modelo não reescreve instruções relevantes, dificuldade ou estrelas de execuções anteriores: preservar a versão executada.
 
 ### Sugestões e escolha (DEV-JOG-P02)
 
@@ -218,7 +218,7 @@ A primeira rodada de curadoria aprovada está na seção 14. Antes da publicaç�
 
 | ID | Critério |
 |---|---|
-| E4-ACE-01 | Catálogo contém no máximo 24 modelos ativos publicados, com metadados necessários e curadoria registrada; personalizadas/histórico não entram nesse limite. |
+| E4-ACE-01 | Catálogo contém no máximo 60 modelos ativos publicados (24 antes do Marco 1; teto de 60 aprovado em 2026-11-27), com metadados necessários e curadoria registrada; personalizadas/histórico não entram nesse limite. |
 | E4-ACE-02 | Pessoa recebe de zero a duas sugestões elegíveis, sem exigir novos dados pessoais. Escolher remove o cartão após confirmação e mantém a outra opção sem reposição automática. |
 | E4-ACE-03 | Renovar oferece até duas alternativas e preserva as escolhas. Testar troca parcial, esgotamento sem rotação repetitiva e exclusão de atividades ativas ou já executadas e retorno de retiradas nunca realizadas somente depois das inéditas. |
 | E4-ACE-04 | Seleção persiste por pessoa e respeita família/operação; responsáveis da mesma pessoa veem estado consistente, inclusive retry e concorrência. |
@@ -370,12 +370,12 @@ O conteúdo é produzido em formato versionado e pode ser rascunhado com apoio d
 | Marco | Conteúdo | Condição para avançar |
 |---|---|---|
 | 1 — fundação (concluída em 2026-11-26) | Régua, três trilhas, data de nascimento, área Números, cinco sugestões, ilustrações Twemoji e **8 jogos ativos** com 15 fases (4 refeitos e 4 novos: Sudoku de figuras, Forme a palavra, Do menor ao maior e Robô com setas) | Homologada (DEV-CAT-M1) |
-| 1 — conteúdo (em planejamento) | **12 jogos novos** (total de 20 ativos), **60 Atividades Reais** pela ficha padrão (cerca de 20 por faixa, todas as áreas, inclusive Números) e **um jogo 2D, Barquinho no rio**, que fecha o Marco 1 | Régua aprovada, desempenho e acessibilidade do 2D medidos e homologação humana no celular |
+| 1 — conteúdo (em planejamento) | **12 jogos novos** (total de 20 ativos; 18 até a substituição de Mãe e filhote e Metades), **60 Atividades Reais** pela ficha padrão (cada faixa com pelo menos 20 ativas e pelo menos 3 por área, diferença de no máximo 10 entre faixas; a atividade conta em todas as faixas que cobre) e **um jogo 2D, Barquinho no rio**, que fecha o Marco 1 | Régua aprovada, desempenho e acessibilidade do 2D medidos e homologação humana no celular |
 | 2 em diante | Lotes de cerca de 10 jogos e 40 atividades | Mesma régua e homologação por lote |
 
-**12 jogos novos do Marco 1 (escolha do responsável em 2026-11-26):** Conte e toque e Qual tem mais? (Números); Mãe e filhote e Metades (Memória e atenção); Letra inicial e Adivinha pela pista (Linguagem); Separar o lixo e Animais por habitat (Autonomia); Caminho de cores e Ligue os pontos (Coordenação); Encontre as diferenças e Ache o objeto escondido (Memória e atenção). Motores novos: contagem, classificar em caixas, diferenças (cenas montadas com as ilustrações) e traçado. Ache o intruso, Complete a sequência, Pares de sombras e Palavra e figura ficam arquivados por serem fáceis demais (ticket 12 de DEV-CAT-M1).
+**12 jogos novos do Marco 1 (escolha do responsável em 2026-11-26):** Conte e toque e Qual tem mais? (Números); Mãe e filhote e Metades (Memória e atenção); Letra inicial e Adivinha pela pista (Linguagem); Separar o lixo e Animais por habitat (Autonomia); Caminho de cores e Ligue os pontos (Coordenação); Encontre as diferenças e Ache o objeto escondido (Memória e atenção). Motores novos: contagem, classificar em caixas, diferenças (cenas montadas com as ilustrações) e traçado. Mãe e filhote e Metades saíram em 2026-11-27 (decisão do responsável no ticket 04: filhotes pouco distinguíveis e Metades parecido demais com a Memória) e serão substituídos depois do Marco 1. Ache o intruso, Complete a sequência, Pares de sombras e Palavra e figura ficam arquivados por serem fáceis demais (ticket 12 de DEV-CAT-M1).
 
-**Jogo 2D do Marco 1 — Barquinho no rio (escolha do responsável em 2026-11-26).** A criança guia um barco rio abaixo, desviando de pedras e pegando folhas, em ritmo lento, **sem tempo, sem vidas e sem perder**: bater numa pedra só desvia o barco. Toque simples ou teclado, 15 fases em três trilhas (rio mais longo, canal mais estreito, mais pedras e curvas), movimento reduzido respeitado e saída sempre visível. Mesmo contrato de servidor dos demais jogos (início, conclusão, versão) e mesma separação entre descobertas digitais e estrelas.
+**Jogo 2D do Marco 1 — Barquinho no rio (escolha do responsável em 2026-11-26).** A criança guia um barco rio abaixo, desviando de pedras e pegando folhas, em ritmo lento, **sem tempo, sem vidas e sem perder**: bater numa pedra só desvia o barco. Toque simples ou teclado, 15 fases em três trilhas (rio mais longo, canal mais estreito, mais pedras, curvas e correnteza leve de 1,0, 1,2 e 1,4 linhas por segundo por trilha), movimento reduzido respeitado e saída sempre visível. Mesmo contrato de servidor dos demais jogos (início, conclusão, versão) e mesma separação entre descobertas digitais e estrelas. **Homologação reprovada em 2026-11-27:** o jogo fica desativado (`ativo: false`), com código, conteúdo e régua preservados, e será revisto depois de completar o Marco 1.
 
 ### Fora deste recorte
 
@@ -385,3 +385,4 @@ Ranking, metas, notificações de retorno, avaliação cognitiva, IA durante o j
 
 - D1, D2 e D3 decididas em 2026-11-26 (ver P02, “Fora deste recorte” e a régua, linha Origem).
 - 2026-11-26: Marco 1 mantido em 20 jogos e 60 atividades, mais o jogo 2D Barquinho no rio; a lista de 12 jogos novos acima substitui a proposta anterior.
+- 2026-11-27: teto de 60 atividades ativas e conta por faixa (ticket 03); Mãe e filhote e Metades retirados para substituição depois do Marco 1 (ticket 04); correnteza leve aprovada e Barquinho no rio desativado após homologação reprovada, para revisão depois do Marco 1 (ticket 11).

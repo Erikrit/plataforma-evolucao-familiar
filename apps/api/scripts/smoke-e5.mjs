@@ -95,7 +95,7 @@ try {
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
   conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
     && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 13
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 17
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
   conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
@@ -173,7 +173,7 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 13
+    recente === "labirinto" && depois.dados.jogos.length === 17
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
   const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
@@ -260,8 +260,27 @@ try {
     // Homologação de 2026-11-27: sobram figuras do tipo pedido; é preciso contar e parar.
     && conte.conteudo.corretas.length > conte.conteudo.alvo
     && mais.conteudo.modo === "comparar" && mais.conteudo.grupos.some((g) => g.id === mais.conteudo.resposta));
-  const fimNovos = await Promise.all([letra, pista, cores, conte, mais].map(concluirFase1));
-  conferir("Os cinco jogos novos concluem com descoberta",
+  // DEV-CAT-M1-CONTEUDO, ticket 07: motor classificar.
+  const lixo = await abrirFase1("separar-lixo");
+  const habitat = await abrirFase1("animais-habitat");
+  conferir("Separar o lixo e Animais por habitat abrem classificar em Autonomia",
+    [lixo, habitat].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "autonomia"
+      && inicio.status === 201 && conteudo.tipo === "classificar" && conteudo.caixas.length >= 2
+      && conteudo.itens.every((item) => conteudo.caixas.some((caixa) => caixa.id === item.caixa)))
+    && lixo.conteudo.caixas.every((caixa) => typeof caixa.cor === "string")
+    && habitat.conteudo.caixas.every((caixa) => typeof caixa.simbolo === "string"));
+  // DEV-CAT-M1-CONTEUDO, ticket 08: motor diferencas.
+  const difs = await abrirFase1("encontre-diferencas");
+  const esc = await abrirFase1("ache-escondido");
+  conferir("Encontre as diferenças e Ache o objeto escondido abrem diferencas em Memória e atenção",
+    [difs, esc].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "memoria_atencao"
+      && inicio.status === 201 && conteudo.tipo === "diferencas" && conteudo.colunas <= 5)
+    && difs.conteudo.modo === "diferencas" && difs.conteudo.diferencas.length === 3
+    && difs.conteudo.diferencas.every((i) => difs.conteudo.cenaA[i] !== difs.conteudo.cenaB[i])
+    && esc.conteudo.modo === "escondido" && esc.conteudo.cena[esc.conteudo.resposta] === esc.conteudo.alvo
+    && esc.conteudo.cena.filter((s) => s === esc.conteudo.alvo).length === 1);
+  const fimNovos = await Promise.all([letra, pista, cores, conte, mais, lixo, habitat, difs, esc].map(concluirFase1));
+  conferir("Os nove jogos novos concluem com descoberta",
     fimNovos.every((fim) => fim.status === 201 && fim.dados.primeiraDescoberta));
 
   // Fixture de uma descoberta gravada com outra versão do catálogo.
@@ -283,7 +302,7 @@ try {
   const eventosResposta = await historico();
   const eventos = eventosResposta.dados.eventos.filter((item) => item.tipo === "conclusao_fase_jogo");
   conferir("Histórico deriva uma descoberta por fase com versão da origem", eventosResposta.status === 200
-    && eventos.length === 13 && eventos.some((item) => item.origemId === "labirinto/1")
+    && eventos.length === 17 && eventos.some((item) => item.origemId === "labirinto/1")
     && eventos.some((item) => item.origemId === "memoria/1"
       && item.resumo.includes("Memória de uma edição anterior") && item.detalhe.includes(String(versaoHistorica))));
   const resumoAtual = await resumo();
@@ -291,7 +310,7 @@ try {
     eventosResposta.cache === "private, no-store" && resumoAtual.cache === "private, no-store");
   const jogosResumo = resumoAtual.dados.jogos;
   conferir("Resumo deriva jogos e contagens sem misturar participações", resumoAtual.status === 200
-    && jogosResumo.length === 13
+    && jogosResumo.length === 17
     && jogosResumo.every((jogo) => jogo.totalFases === 15
       && jogo.concluidasAte === 1 && jogo.concluidasNoPeriodo === 1)
     && resumoAtual.dados.experiencias.length === 0);

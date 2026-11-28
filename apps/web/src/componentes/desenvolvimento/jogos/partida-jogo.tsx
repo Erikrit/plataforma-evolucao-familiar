@@ -39,6 +39,8 @@ import { TabuleiroSudoku } from "./tabuleiro-sudoku";
 import { TabuleiroRobo } from "./tabuleiro-robo";
 import { TabuleiroCores } from "./tabuleiro-cores";
 import { TabuleiroContagem } from "./tabuleiro-contagem";
+import { TabuleiroClassificar } from "./tabuleiro-classificar";
+import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import estilos from "./jogos.module.css";
@@ -138,6 +140,22 @@ function Tabuleiro({
     case "contagem":
       return (
         <TabuleiroContagem
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "classificar":
+      return (
+        <TabuleiroClassificar
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "diferencas":
+      return (
+        <TabuleiroDiferencas
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}

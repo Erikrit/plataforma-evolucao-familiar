@@ -172,6 +172,50 @@ export function dicaContagem(
   return `Marque só ${conteudo.alvo} figuras do tipo pedido, nem uma a mais, e confirme.`;
 }
 
+/**
+ * Separar o lixo / Animais por habitat (ticket 07): 1º nível orienta sem citar item nem caixa;
+ * 2º leva o primeiro item ainda solto à caixa dele.
+ */
+export function dicaClassificar(
+  conteudo: Readonly<{
+    caixas: readonly Readonly<{ id: string; nome: string }>[];
+    itens: readonly Readonly<{ id: string; nome: string; caixa: string }>[];
+    dica?: string;
+  }>,
+  soltos: readonly string[],
+  nivel: number,
+): string {
+  const item = conteudo.itens.find((i) => soltos.includes(i.id));
+  if (!item) return "Tudo já está no lugar certo.";
+  if (nivel <= 1) return conteudo.dica ?? "Olhe cada figura com calma e pense onde ela combina.";
+  const caixa = conteudo.caixas.find((c) => c.id === item.caixa);
+  return `${item.nome}: vai em ${caixa?.nome ?? "outra caixa"}.`;
+}
+
+/**
+ * Encontre as diferenças / Ache o objeto escondido (ticket 08): 1º nível orienta sem apontar;
+ * 2º aponta a linha de uma diferença ainda não achada, ou a linha do objeto.
+ */
+export function dicaDiferencas(
+  conteudo: Readonly<
+    | { modo: "diferencas"; colunas: number; diferencas: readonly number[]; dica?: string }
+    | { modo: "escondido"; colunas: number; resposta: number; dica?: string }
+  >,
+  achadas: readonly number[],
+  nivel: number,
+): string {
+  const casa = conteudo.modo === "escondido"
+    ? conteudo.resposta
+    : conteudo.diferencas.find((i) => !achadas.includes(i));
+  if (casa === undefined) return "Todas as diferenças já foram achadas.";
+  if (nivel <= 1) {
+    return conteudo.dica ?? (conteudo.modo === "escondido"
+      ? "Olhe a cena devagar, linha por linha."
+      : "Compare as duas cenas, uma linha de cada vez.");
+  }
+  return `Olhe a linha ${Math.floor(casa / conteudo.colunas) + 1}, contando de cima.`;
+}
+
 // ---------- Sudoku de figuras (ticket 12) ----------
 
 export type DicaSudoku = Readonly<{ texto: string; celula?: readonly [number, number] | null }>;

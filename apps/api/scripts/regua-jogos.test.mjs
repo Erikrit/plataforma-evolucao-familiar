@@ -644,15 +644,199 @@ test("contagem: a quantidade cresce; sobra, variedade e aproximação desempatam
   ]);
 });
 
-// Tickets 09, 12 e 13, mais tickets 04–06 de DEV-CAT-M1-CONTEUDO: 13 jogos ativos com 15 fases cada
+// ---- DEV-CAT-M1-CONTEUDO, ticket 07: motor classificar (Separar o lixo / Animais por habitat) ----
+// Cada item tem uma só caixa correta, conferida contra a classificação revisada pela curadoria.
+const caixaLixo = (id, nome, cor) => ({ id, nome, cor });
+const caixaHab = (id, nome, simbolo) => ({ id, nome, simbolo });
+const item = (id, nome, simbolo, caixa) => ({ id, nome, simbolo, caixa });
+const classificar = (tema, caixas, itens, dica) => ({
+  conjuntos: [{ tema, enunciado: "Separe.", caixas, itens, ...(dica ? { dica } : {}) }],
+});
+const PAPEL = caixaLixo("papel", "Papel", "azul");
+const ORGANICO = caixaLixo("organico", "Orgânico", "marrom");
+const FAZENDA = caixaHab("fazenda", "Fazenda", "🚜");
+const MAR = caixaHab("mar", "Mar", "🌊");
+const GELO = caixaHab("gelo", "Gelo", "🧊");
+
+test("classificar: item na caixa errada, fora da curadoria ou caixa ausente reprova", () => {
+  const relatorio = avaliarCatalogo([jogo("classificar", [
+    classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "organico"), item("b", "Casca de banana", "🍌", "organico")]),
+    classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("x", "Pera", "🍐", "organico")]),
+    classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("v", "Garrafa de vidro", "🍾", "vidro")]),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "classificacao").map((f) => [f.fase, f.detalhe]), [
+    [1, "“Jornal” vai em “papel” pela curadoria, não em “organico”"],
+    [2, "🍐 sem classificação revisada em lixo"],
+    [3, "“Garrafa de vidro” vai em “vidro”, caixa que não está na fase"],
+  ]);
+});
+
+test("classificar: caixa da coleta seletiva com cor ou rótulo trocados reprova", () => {
+  const relatorio = avaliarCatalogo([jogo("classificar", [
+    classificar("lixo", [caixaLixo("papel", "Papel", "verde"), ORGANICO], [item("j", "Jornal", "📰", "papel"), item("b", "Casca de banana", "🍌", "organico")]),
+    classificar("habitat", [caixaHab("fazenda", "Floresta", "🚜"), MAR], [item("v", "Vaca", "🐄", "fazenda"), item("p", "Polvo", "🐙", "mar")]),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "caixa").map((f) => [f.fase, f.detalhe]), [
+    [1, "caixa “papel” precisa ser “Papel”, azul"],
+    [2, "caixa “fazenda” precisa ser “Fazenda”, 🚜"],
+  ]);
+});
+
+test("classificar: item contestável ao lado da outra caixa plausível reprova (pinguim com mar)", () => {
+  const relatorio = avaliarCatalogo([jogo("classificar", [
+    classificar("habitat", [GELO, MAR], [item("g", "Pinguim", "🐧", "gelo"), item("p", "Polvo", "🐙", "mar")]),
+    classificar("habitat", [GELO, FAZENDA], [item("g", "Pinguim", "🐧", "gelo"), item("v", "Vaca", "🐄", "fazenda")]),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "classificacao").map((f) => [f.fase, f.detalhe]), [
+    [1, "“Pinguim” também caberia em “mar”: tire a caixa ou o item"],
+  ]);
+});
+
+test("classificar: caixa vazia, uma só caixa e dica que entrega a caixa reprovam", () => {
+  const relatorio = avaliarCatalogo([jogo("classificar", [
+    classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel")]),
+    classificar("lixo", [PAPEL], [item("j", "Jornal", "📰", "papel")]),
+    classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("b", "Casca de banana", "🍌", "organico")], "O jornal vai no papel."),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [1, "caixa “organico” sem item: toda caixa recebe ao menos um"],
+    [2, "classificar precisa de ao menos duas caixas"],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "dica").map((f) => f.fase), [3]);
+});
+
+test("classificar: nome do item que cita a caixa entrega a resposta e reprova", () => {
+  const relatorio = avaliarCatalogo([jogo("classificar", [
+    classificar("lixo", [PAPEL, ORGANICO], [item("f", "Folha de papel", "📄", "papel"), item("b", "Casca de banana", "🍌", "organico")]),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "rotulo").map((f) => [f.fase, f.detalhe]), [
+    [1, "“Folha de papel” cita a caixa “Papel”"],
+  ]);
+});
+
+test("classificar: itens crescem; caixas e casos menos óbvios desempatam e não caem", () => {
+  const f1 = classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("b", "Casca de banana", "🍌", "organico")]);
+  const f2 = classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("c", "Caixa de papelão", "📦", "papel")]
+    .concat(item("b", "Casca de banana", "🍌", "organico")));
+  const f3 = classificar("lixo", [PAPEL, ORGANICO], [item("j", "Jornal", "📰", "papel"), item("e", "Envelope", "✉️", "papel"), item("b", "Casca de banana", "🍌", "organico")]);
+  const relatorio = avaliarCatalogo([jogo("classificar", [f1, f2, f3])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => [f.metricas.itens, f.metricas.caixas, f.metricas.menosObvios]), [
+    [2, 2, 0],
+    [3, 2, 1],
+    [3, 2, 0],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "itens 3 → 3: a métrica do motor não cresce"],
+    [3, "menosObvios 1 → 0: a dificuldade cai"],
+  ]);
+});
+
+// ---- DEV-CAT-M1-CONTEUDO, ticket 08: motor diferencas (Encontre as diferenças / Ache o objeto escondido) ----
+// Cenas em grade (null = casa vazia). O número de diferenças declarado é o número real (Régua, Solução).
+const _ = null;
+const NOMES_CENA = { "🍎": "Maçã", "🍐": "Pera", "🍓": "Morango", "🐄": "Vaca", "🚗": "Carro", "⚽": "Bola", "🌳": "Árvore", "🏠": "Casa" };
+const difs = (colunas, cenaA, cenaB, diferencas, extra = {}) => ({
+  conjuntos: [{ modo: "diferencas", enunciado: "Encontre as diferenças.", colunas, cenaA, cenaB, diferencas, nomes: NOMES_CENA, ...extra }],
+});
+const escondido = (colunas, cena, alvo, extra = {}) => ({
+  conjuntos: [{ modo: "escondido", enunciado: "Ache o morango.", colunas, cena, alvo, nomes: NOMES_CENA, ...extra }],
+});
+// Três diferenças: maçã → pera (mesmo grupo, sutil), árvore aparece, bola some.
+const CENA_A = ["🍎", "🐄", _, "🚗", _, "⚽", "🌳", _, "🏠"];
+const CENA_B = ["🍐", "🐄", "🌳", "🚗", _, _, "🌳", _, "🏠"];
+
+test("diferencas: número declarado diferente do real ou fora de 3 a 7 reprova", () => {
+  const duas = ["🍐", "🐄", _, "🚗", _, _, "🌳", _, "🏠"];
+  const relatorio = avaliarCatalogo([jogo("diferencas", [
+    difs(3, CENA_A, CENA_B, 4),
+    difs(3, CENA_A, duas, 2),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [1, "declara 4 diferenças, mas as cenas têm 3"],
+    [2, "2 diferenças: o jogo pede de 3 a 7"],
+  ]);
+});
+
+test("diferencas: cenas que não fecham a grade ou de tamanhos diferentes reprovam", () => {
+  const relatorio = avaliarCatalogo([jogo("diferencas", [
+    difs(4, CENA_A, CENA_B, 3),
+    difs(3, CENA_A, CENA_B.slice(0, 6), 3),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [1, "a cena não fecha a grade de 4 colunas"],
+    [2, "as duas cenas precisam ter o mesmo tamanho"],
+  ]);
+});
+
+test("diferencas: mais de 5 colunas reprova no celular (casa menor que 44 px em 320 px)", () => {
+  const a = ["🍎", "🐄", "🚗", "⚽", "🌳", "🏠", _, _, _, _, _, _];
+  const b = ["🍐", "🐄", "🚗", _, "🌳", "🏠", _, _, _, "⚽", _, _];
+  const relatorio = avaliarCatalogo([jogo("diferencas", [difs(6, a, b, 3)])]);
+  assert.deepEqual(falhasDe(relatorio, "celular").map((f) => [f.fase, f.detalhe]), [
+    [1, "6 colunas: no celular de 320 px a casa fica menor que 44 px (máximo 5)"],
+  ]);
+});
+
+test("diferencas: objeto escondido ausente, repetido ou sem distrator parecido reprova", () => {
+  const relatorio = avaliarCatalogo([jogo("diferencas", [
+    escondido(3, ["🍎", "🐄", _, "🚗", _, "⚽", "🌳", _, "🏠"], "🍓"),
+    escondido(3, ["🍓", "🐄", _, "🚗", "🍓", "🍎", "🌳", _, "🏠"], "🍓"),
+    escondido(3, ["🍓", "🐄", _, "🚗", _, "⚽", "🌳", _, "🏠"], "🍓"),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.fase, f.detalhe]), [
+    [1, "o objeto aparece 0 vezes: precisa aparecer uma só"],
+    [2, "o objeto aparece 2 vezes: precisa aparecer uma só"],
+    [3, "sem distrator parecido com o objeto"],
+  ]);
+});
+
+test("diferencas: figura sem nome, nome trocado e dica que entrega a diferença reprovam", () => {
+  const relatorio = avaliarCatalogo([jogo("diferencas", [
+    difs(3, CENA_A, CENA_B, 3, { nomes: { ...NOMES_CENA, "🏠": undefined } }),
+    difs(3, CENA_A, CENA_B, 3, { nomes: { ...NOMES_CENA, "🍐": "Maçã" } }),
+    difs(3, CENA_A, CENA_B, 3, { dica: "Olhe bem a pera." }),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "nome-figura").map((f) => [f.fase, f.detalhe]), [
+    [1, "🏠 sem nome na cena"],
+    [2, "“Maçã” não corresponde a 🍐 (pera)"],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "dica").map((f) => [f.fase, f.detalhe]), [
+    [3, "a dica entrega a diferença “Pera”"],
+  ]);
+});
+
+test("diferencas: figuras crescem; alvos e casos sutis desempatam e não caem", () => {
+  const maior = ["🍎", "🐄", "🚗", "🚗", _, "⚽", "🌳", _, "🏠"];
+  const maiorB = ["🍐", "🐄", "🚗", "🏠", _, _, "🌳", _, "🍓"];
+  const relatorio = avaliarCatalogo([jogo("diferencas", [
+    difs(3, CENA_A, CENA_B, 3),
+    difs(3, maior, maiorB, 4),
+    difs(3, maior, ["🍐", "🐄", "🚗", "🚗", _, _, "🌳", _, "🍓"], 3),
+    escondido(3, ["🍓", "🍎", "🐄", "🚗", "🍐", "⚽", "🌳", _, "🏠"], "🍓"),
+  ])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => [f.metricas.figuras, f.metricas.alvos, f.metricas.sutis]), [
+    [6, 3, 1],
+    [7, 4, 1],
+    [7, 3, 1],
+    [8, 1, 2],
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "figuras 7 → 7: a métrica do motor não cresce"],
+    [3, "alvos 4 → 3: a dificuldade cai"],
+    [4, "alvos 3 → 1: a dificuldade cai"],
+  ]);
+});
+
+// Tickets 09, 12 e 13, mais tickets 04–08 de DEV-CAT-M1-CONTEUDO: 17 jogos ativos com 15 fases cada
 // (Barquinho no rio, ticket 11, está desativado), todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03: catálogo carregado com 13 jogos ativos de 15 fases aprovado pela régua", () => {
+test("DEV-CAT-P01 e P03: catálogo carregado com 17 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_CARREGADO);
   assert.deepEqual(relatorio.falhas, []);
   const ativos = CATALOGO_CARREGADO.filter((jogo) => jogo.ativo !== false);
   assert.deepEqual(ativos.map((j) => j.id).sort(), [
-    "adivinha-pista", "caminho-cores", "conte-toque", "entrega-jardim", "forme-palavra", "historias-cenas", "labirinto",
-    "letra-inicial", "memoria", "menor-maior", "qual-tem-mais", "robo-setas", "sudoku-figuras",
+    "ache-escondido", "adivinha-pista", "animais-habitat", "caminho-cores", "conte-toque", "encontre-diferencas", "entrega-jardim",
+    "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
+    "separar-lixo", "sudoku-figuras",
   ]);
   assert.ok(ativos.every((jogo) => jogo.fases.length === 15));
   assert.deepEqual(CATALOGO_CARREGADO.filter((j) => j.ativo === false).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia"]);

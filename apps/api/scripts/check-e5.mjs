@@ -11,7 +11,7 @@ require("ts-node").register({
 const { montarConteudoMotor } = require("../src/desenvolvimento/jogos/motores-jogos");
 const { selecionarDestaquesJogos } = require("../src/desenvolvimento/jogos/destaques-jogos");
 const { CATEGORIAS_BIBLIOTECA } = require("../src/desenvolvimento/constantes-desenvolvimento");
-const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
+const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaContagem, dicaClassificar, dicaDiferencas, dicaSudoku, dicaRobo, comandosDoCaminho } = require("../../web/src/componentes/desenvolvimento/jogos/dicas-jogos");
 
 // Valida o catálogo que a carga oficial publica (DEV-CAT-M1, ticket 01).
 const CATALOGO_JOGOS = CATALOGO_JOGOS_PILOTO_E5.map((jogo) => ({
@@ -511,4 +511,93 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.match(dicaContagem(comparar, 2), new RegExp(grupoCerto.nome, "i"));
 }
 
-console.log("check-e5: jogos piloto, dicas em dois níveis, variantes, destaques e motores do Marco 1 (contagem) validados");
+// DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo e Animais por habitat (motor classificar).
+{
+  const { CATALOGO_JOGOS_CLASSIFICAR_E5 } = await import("../prisma/catalogo-jogos-classificar-e5.mjs");
+  assert.deepEqual(CATALOGO_JOGOS_CLASSIFICAR_E5.map((j) => j.id), ["separar-lixo", "animais-habitat"]);
+  for (const jogo of CATALOGO_JOGOS_CLASSIFICAR_E5) {
+    assert.equal(jogo.fases.length, 15);
+    assert.equal(jogo.categoria, "autonomia");
+    assert.equal(jogo.tipoMecanica, "classificar");
+    for (const fase of jogo.fases) {
+      assert.doesNotThrow(() => montarConteudoMotor("classificar", fase.configuracao, () => 0), `${jogo.id} fase ${fase.numero}`);
+    }
+  }
+  const lixo = montarConteudoMotor("classificar", CATALOGO_JOGOS_CLASSIFICAR_E5[0].fases[14].configuracao, () => 0);
+  assert.equal(lixo.tipo, "classificar");
+  assert.equal(lixo.caixas.length, 6);
+  assert.ok(lixo.caixas.every((c) => typeof c.cor === "string"), "lixeiras com a cor da coleta seletiva");
+  assert.ok(lixo.itens.every((i) => lixo.caixas.some((c) => c.id === i.caixa)), "todo item tem caixa na fase");
+  const base = { tema: "lixo", enunciado: "Separe.", caixas: [{ id: "papel", nome: "Papel", cor: "azul" }, { id: "organico", nome: "Orgânico", cor: "marrom" }] };
+  assert.throws(
+    () => montarConteudoMotor("classificar", { conjuntos: [{ ...base, itens: [{ id: "j", nome: "Jornal", simbolo: "📰", caixa: "vidro" }] }] }, () => 0),
+    /caixa que não está/,
+  );
+  assert.throws(
+    () => montarConteudoMotor("classificar", { conjuntos: [{ ...base, caixas: [base.caixas[0]], itens: [{ id: "j", nome: "Jornal", simbolo: "📰", caixa: "papel" }] }] }, () => 0),
+    /duas caixas/,
+  );
+  // Dica: 1º nível não cita item nem caixa; 2º leva um item ainda solto à caixa dele.
+  const soltos = lixo.itens.map((i) => i.id);
+  const d1 = dicaClassificar(lixo, soltos, 1);
+  assert.ok(lixo.itens.every((i) => !d1.includes(i.nome)), "1º nível não entrega a caixa");
+  const d2 = dicaClassificar(lixo, soltos, 2);
+  const primeiro = lixo.itens[0];
+  assert.ok(d2.includes(primeiro.nome) && d2.includes(lixo.caixas.find((c) => c.id === primeiro.caixa).nome));
+  assert.match(dicaClassificar(lixo, [], 2), /Tudo/);
+}
+
+// DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças e Ache o objeto escondido (motor diferencas).
+{
+  const { CATALOGO_JOGOS_DIFERENCAS_E5 } = await import("../prisma/catalogo-jogos-diferencas-e5.mjs");
+  assert.deepEqual(CATALOGO_JOGOS_DIFERENCAS_E5.map((j) => j.id), ["encontre-diferencas", "ache-escondido"]);
+  for (const jogo of CATALOGO_JOGOS_DIFERENCAS_E5) {
+    assert.equal(jogo.fases.length, 15);
+    assert.equal(jogo.categoria, "memoria_atencao");
+    assert.equal(jogo.tipoMecanica, "diferencas");
+    for (const fase of jogo.fases) {
+      assert.doesNotThrow(() => montarConteudoMotor("diferencas", fase.configuracao, () => 0), `${jogo.id} fase ${fase.numero}`);
+      // Celular de 320 px: no máximo 5 colunas, para a casa ter ao menos 44 px.
+      assert.ok(fase.configuracao.conjuntos.every((c) => c.colunas <= 5), `${jogo.id} fase ${fase.numero}: colunas`);
+    }
+  }
+  // Determinístico por variante: o catálogo gera as mesmas cenas a cada carga.
+  const denovo = await import(`../prisma/catalogo-jogos-diferencas-e5.mjs?denovo=${Date.now()}`);
+  assert.deepEqual(denovo.CATALOGO_JOGOS_DIFERENCAS_E5, CATALOGO_JOGOS_DIFERENCAS_E5);
+
+  const difs = montarConteudoMotor("diferencas", CATALOGO_JOGOS_DIFERENCAS_E5[0].fases[14].configuracao, () => 0);
+  assert.equal(difs.tipo, "diferencas");
+  assert.equal(difs.modo, "diferencas");
+  assert.equal(difs.diferencas.length, 7, "o servidor entrega as casas que mudaram");
+  assert.ok(difs.diferencas.every((i) => difs.cenaA[i] !== difs.cenaB[i]));
+  assert.equal(difs.cenaA.filter((s, i) => s !== difs.cenaB[i]).length, 7);
+  const esc = montarConteudoMotor("diferencas", CATALOGO_JOGOS_DIFERENCAS_E5[1].fases[14].configuracao, () => 1);
+  assert.equal(esc.modo, "escondido");
+  assert.equal(esc.cena[esc.resposta], esc.alvo);
+  assert.equal(esc.cena.filter((s) => s === esc.alvo).length, 1);
+  assert.ok(esc.nomes[esc.alvo]);
+
+  const nomes = { "🍎": "Maçã", "🍐": "Pera", "🐄": "Vaca", "🚗": "Carro" };
+  const base = { modo: "diferencas", enunciado: "Ache.", colunas: 2, cenaA: ["🍎", "🐄", "🚗", null], cenaB: ["🍐", null, "🚗", "🐄"], diferencas: 3, nomes };
+  assert.doesNotThrow(() => montarConteudoMotor("diferencas", { conjuntos: [base] }, () => 0));
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, diferencas: 2 }] }, () => 0), /declara 2 diferenças/);
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, cenaB: ["🍐", "🐄"] }] }, () => 0), /mesmo tamanho/);
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, colunas: 3 }] }, () => 0), /grade/);
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, nomes: { "🍎": "Maçã" } }] }, () => 0), /sem nome/);
+  const escBase = { modo: "escondido", enunciado: "Ache.", colunas: 2, cena: ["🍎", "🍐", "🐄", null], alvo: "🍎", nomes };
+  assert.doesNotThrow(() => montarConteudoMotor("diferencas", { conjuntos: [escBase] }, () => 0));
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...escBase, cena: ["🍎", "🍎", "🐄", null] }] }, () => 0), /uma só vez/);
+  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...escBase, modo: "outro" }] }, () => 0), /Modo/);
+
+  // Dica: 1º nível orienta sem apontar; 2º aponta a linha de uma diferença ainda não achada (ou do objeto).
+  assert.equal(dicaDiferencas(difs, [], 1), CATALOGO_JOGOS_DIFERENCAS_E5[0].fases[14].configuracao.conjuntos[0].dica);
+  const linha = (casa, colunas) => `linha ${Math.floor(casa / colunas) + 1},`;
+  assert.ok(dicaDiferencas(difs, [], 2).includes(linha(difs.diferencas[0], difs.colunas)));
+  const quaseTodas = difs.diferencas.slice(0, -1);
+  assert.ok(dicaDiferencas(difs, quaseTodas, 2).includes(linha(difs.diferencas.at(-1), difs.colunas)));
+  assert.match(dicaDiferencas(difs, difs.diferencas, 2), /Todas/);
+  assert.ok(dicaDiferencas(esc, [], 2).includes(linha(esc.resposta, esc.colunas)));
+  assert.doesNotMatch(dicaDiferencas(esc, [], 1), /linha \d/, "1º nível não aponta a linha");
+}
+
+console.log("check-e5: jogos piloto, dicas em dois níveis, variantes, destaques e motores do Marco 1 (contagem, classificar e diferencas) validados");

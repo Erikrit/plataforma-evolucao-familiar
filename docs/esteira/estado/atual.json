@@ -46,7 +46,7 @@
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
   "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
-  "atualizadoEm": "2026-11-27",
+  "atualizadoEm": "2026-11-28",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -73,14 +73,14 @@
       "docs/esteira/tickets/catalogo-marco1-conteudo/"
     ],
     "risco": "alto",
-    "proximaAcao": "Ticket 06 COMPLETED (4bbc8d2). Próximo: /implementar docs/esteira/tickets/catalogo-marco1-conteudo/07-motor-classificar.md em sessão nova.",
+    "proximaAcao": "E5-HOM no celular dos tickets 07 e 08 (/homologar); depois, commit único pelo responsável e ticket 09.",
     "ticketAtivo": {
-      "ticket": "06-motor-contagem",
-      "estado": "COMPLETED",
+      "ticket": "08-motor-diferencas",
+      "estado": "PENDING_HUMAN",
       "branch": "develop",
-      "base": "e5ffb5e",
+      "base": "653b131",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-contagem-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-diferencas-e5.mjs",
         "apps/api/prisma/carga-oficial.mjs",
         "apps/api/scripts/lib-regua-jogos.mjs",
         "apps/api/scripts/regua-jogos.test.mjs",
@@ -88,30 +88,32 @@
         "apps/api/scripts/smoke-e5.mjs",
         "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
         "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/figuras-twemoji.ts",
+        "apps/web/public/figuras/twemoji/1f50d.svg",
+        "apps/web/public/figuras/twemoji/1f50e.svg",
         "apps/web/src/lib/catalogo-visual-jogos.ts",
         "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
         "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-contagem.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-diferencas.tsx",
         "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
         "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css"
       ],
-      "qg1": "PASS — lint, typecheck, authz, check-e4, check-e5, regua-jogos",
-      "qg2": "PASS — build, authz, carga-trilhas, smoke-historico, smoke-e4, smoke-e5",
-      "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
-      "verificador": "PASS — progressão corrigida (sobra e aproximação); riscos levados à E5-HOM: 320 px na fase 15",
-      "revisao": "Padrões: sem violação; trilhaDaFase reaproveitado. Especificação: dica, título e mensagem que entregavam a contagem corrigidos.",
-      "homologacao": "PASS — responsável 2026-11-27: nova E5-HOM no celular aprovada após a correção da progressão.",
-      "mensagemCommit": "feat(jogos): motor de contagem Conte e toque e Qual tem mais?\n\nDois jogos de Números do Marco 1, com 15 fases em três trilhas.\nConte e toque pede N de um tipo que tem mais figuras que N, sem\ncontador na tela; Qual tem mais? aproxima o vencedor do segundo.\nA régua mede quantidade, sobra, variedade e aproximação, e sobra\ne aproximação não caem entre fases; a carga oficial ganha timeout\nmaior para o catálogo ampliado.",
-      "commit": "4bbc8d21937562bde34328df870378b24c627985"
+      "qg1": "PASS — lint, typecheck, authz, check-e4, check-e5, regua-jogos 60/60 (07+08)",
+      "qg2": "PASS — build, authz, carga-trilhas, smoke-historico, smoke-e4, smoke-e5 (07+08)",
+      "fingerprint": "sha256:727ac0cddf672561c33918ccc45a26d7a5061ee844e90d925ee04064743dc035",
+      "verificador": "PASS — critérios automáticos de 07 e 08; E5-HOM pendente",
+      "revisao": "Padrões: sem violação (julgamentos ao ticket 13). Especificação: sem requisito ausente; perguntas levadas à E5-HOM.",
+      "homologacao": "PENDING_HUMAN — E5-HOM no celular de 07 e 08",
+      "mensagemCommit": "feat(jogos): motores classificar e diferencas com quatro jogos novos\n\nSeparar o lixo e Animais por habitat (classificar em caixas, sem\nprecisar arrastar) e Encontre as diferenças e Ache o objeto escondido\n(cenas Twemoji em grade determinística). A régua confere caixa única\nrevisada e diferenças declaradas iguais às reais; o M03 v1.10 registra\nas decisões de 2026-11-27 do Marco 1."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T23:29:58.822Z",
-        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "e5ffb5e8b7666ffbf68cc3e4c5db48de0a7cf58d",
-        "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
+        "em": "2026-11-28T11:50:28.587Z",
+        "base": "653b131bcb816ada62a7022767e45fb0472ed53e",
+        "head": "653b131bcb816ada62a7022767e45fb0472ed53e",
+        "fingerprint": "sha256:727ac0cddf672561c33918ccc45a26d7a5061ee844e90d925ee04064743dc035",
         "checagens": [
           {
             "nome": "lint",
@@ -157,15 +159,15 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-27T23-29-58-822Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg1-2026-11-28T11-50-28-587Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-27T23:33:02.092Z",
-        "base": "0fdd4605f220668dd9ac6c82b692ff2d93b0b6d2",
-        "head": "e5ffb5e8b7666ffbf68cc3e4c5db48de0a7cf58d",
-        "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
+        "em": "2026-11-28T11:53:14.884Z",
+        "base": "653b131bcb816ada62a7022767e45fb0472ed53e",
+        "head": "653b131bcb816ada62a7022767e45fb0472ed53e",
+        "fingerprint": "sha256:727ac0cddf672561c33918ccc45a26d7a5061ee844e90d925ee04064743dc035",
         "checagens": [
           {
             "nome": "build",
@@ -211,15 +213,16 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-27T23-33-02-092Z.json"
+        "evidencia": "docs/esteira/evidencias/DEV-CAT-M1-CONTEUDO/qg2-2026-11-28T11-53-14-884Z.json"
       }
     },
-    "fingerprint": "sha256:0262c81570ff1550aab1000c8007a956759f13d27b113a9e4526755096165b9d",
-    "pendenciasDocumentais": [
-      "Texto de E4-ACE-01 (M03 §12, linhas 221 e 321) ainda diz 24; teto de 60 aprovado em 2026-11-27. M03 §15 (Marco 1) diz 'cerca de 20 por faixa'; leitura aprovada no ticket 03 (mínimo 20, 3 por faixa × área, diferença até 10). Atualizar na conversa de planejamento.",
-      "Marco 1 (M03 §15) lista Mãe e filhote e Metades entre os 12 jogos novos; retirados do ticket 04 em 2026-11-27 pelo responsável, a substituir depois do Marco 1 (Marco 1 com 18 jogos ativos até lá).",
-      "M03 §15 (Barquinho no rio) não cita a correnteza leve que o ticket 11 aprovou (1,0/1,2/1,4 linhas por segundo por trilha).",
-      "Barquinho no rio (jogo 2D que fecha o Marco 1 em M03 §15) foi reprovado na homologação e desativado; revisão depois de completar o Marco 1."
+    "fingerprint": "sha256:727ac0cddf672561c33918ccc45a26d7a5061ee844e90d925ee04064743dc035",
+    "ticketsPendentesValidacao": [
+      {
+        "ticket": "07-motor-classificar",
+        "estado": "PENDING_HUMAN",
+        "nota": "Validado com o 08 (mesmo fingerprint e mensagemCommit); E5-HOM pendente."
+      }
     ]
   },
   "demandasConcluidas": [
