@@ -65,7 +65,7 @@
     "fluxo": [
       "docs/esteira/tickets/preparacao-lancamento/spec.md"
     ],
-    "escopo": "Apresentação (01 COMPLETED) e envio de sugestão (02 próximo), antecipados antes do fechamento documental do Marco 1; homologação LAN adiada até o 02 e bloqueios.",
+    "escopo": "Apresentação (01) e envio de sugestão (02) COMPLETED, antecipados antes do fechamento documental do Marco 1; homologação LAN adiada até 03–04 e ticket 05.",
     "criteriosAceite": [
       "LAN-APR-01",
       "LAN-APR-02",
@@ -80,63 +80,64 @@
     ],
     "arquivos": [
       "apps/api/prisma/schema.prisma",
-      "apps/api/prisma/migrations/20261128200000_apresentacao_vista/",
-      "apps/api/src/auth/",
-      "apps/api/src/autorizacoes/responsabilidades.ts",
+      "apps/api/prisma/migrations/20261128210000_sugestao_plataforma/",
+      "apps/api/src/sugestoes-plataforma/",
+      "apps/api/src/modulo-app.ts",
       "apps/api/src/comum/slug-familia.ts",
-      "apps/api/scripts/smoke-lan-apr.mjs",
-      "apps/web/src/app/f/[slug]/como-funciona/",
-      "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
-      "apps/web/src/lib/conteudo-apresentacao.ts",
+      "apps/api/scripts/smoke-lan-sug.mjs",
+      "apps/api/scripts/lib-provisionar-familia.mjs",
+      "apps/api/package.json",
+      "esteira.config.json",
+      "apps/web/src/app/f/[slug]/enviar-sugestao/",
+      "apps/web/src/componentes/formulario-sugestao-plataforma.tsx",
+      "apps/web/src/lib/telas-origem.ts",
       "apps/web/src/lib/api.ts",
       "apps/web/src/lib/rotas-familia.ts",
-      "apps/web/src/app/f/[slug]/entrar/page.tsx",
-      "apps/web/src/componentes/navegacao-app.tsx",
-      "apps/web/src/componentes/contexto-sessao.tsx"
+      "apps/web/src/componentes/navegacao-app.tsx"
     ],
-    "risco": "medio",
-    "proximaAcao": "Implementar ticket 02 (enviar sugestão). Homologação LAN (05 / LAN-APR-05) adiada até finalizar a tela de sugestão; 01 e 02 antes do fechamento documental do Marco 1. Comando: /implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md",
+    "risco": "alto",
+    "proximaAcao": "Commit do ticket 02 pelo humano; depois /implementar docs/esteira/tickets/preparacao-lancamento/03-operacao-ler-sugestoes.md. Homologação LAN (05) após 02–04.",
     "ticketAtivo": {
-      "ticket": "01-apresentacao-primeiro-acesso",
+      "ticket": "02-enviar-sugestao-plataforma",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "3b63368",
+      "base": "370017d",
       "arquivos": [
         "apps/api/prisma/schema.prisma",
-        "apps/api/prisma/migrations/20261128200000_apresentacao_vista/",
-        "apps/api/src/auth/",
-        "apps/api/src/autorizacoes/responsabilidades.ts",
+        "apps/api/prisma/migrations/20261128210000_sugestao_plataforma/",
+        "apps/api/src/sugestoes-plataforma/",
+        "apps/api/src/modulo-app.ts",
         "apps/api/src/comum/slug-familia.ts",
-        "apps/api/scripts/smoke-lan-apr.mjs",
-        "apps/web/src/app/f/[slug]/como-funciona/",
-        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
-        "apps/web/src/lib/conteudo-apresentacao.ts",
+        "apps/api/scripts/smoke-lan-sug.mjs",
+        "apps/api/scripts/lib-provisionar-familia.mjs",
+        "apps/api/package.json",
+        "esteira.config.json",
+        "apps/web/src/app/f/[slug]/enviar-sugestao/",
+        "apps/web/src/componentes/formulario-sugestao-plataforma.tsx",
+        "apps/web/src/lib/telas-origem.ts",
         "apps/web/src/lib/api.ts",
         "apps/web/src/lib/rotas-familia.ts",
-        "apps/web/src/app/f/[slug]/entrar/page.tsx",
-        "apps/web/src/componentes/navegacao-app.tsx",
-        "apps/web/src/componentes/contexto-sessao.tsx"
+        "apps/web/src/componentes/navegacao-app.tsx"
       ],
       "decisoes": [
-        "2026-11-28: responsável antecipou LAN-01 antes do fechamento documental do Marco 1",
-        "2026-11-28: commit 7c63575; homologação adiada até finalizar ticket 02 (sugestão); 01 e 02 entram antes do Marco 1"
+        "2026-11-28: responsável antecipou LAN-02 antes do fechamento documental do Marco 1",
+        "2026-11-28: limite diário contado em UTC (especificação não fixa fuso)"
       ],
-      "qg1": "PASS — sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
-      "qg2": "PASS — build, authz, carga-trilhas, smokes e1/e2/ff-nasc/lan-apr",
-      "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
-      "verificador": "PASS (LAN-APR-05 PENDING_HUMAN)",
-      "revisao": "Padrões: 0 violações (julgamentos leves). Especificação: critérios ok; LAN-APR-05 parcial até homologação.",
-      "mensagemCommit": "feat(fundacao): apresentar a plataforma no primeiro acesso por perfil\n\nGrava na conta quando a pessoa conclui ou pula a apresentação, reabre\nem Configurações → Como funciona e cobre Admin, Responsável e Integrante.",
-      "commit": "7c63575"
+      "qg1": "PASS — sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a",
+      "qg2": "PASS — build, authz, carga-trilhas, smoke:lan-sug",
+      "fingerprint": "sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a",
+      "verificador": "PASS",
+      "revisao": "Padrões: 0 violações (julgamentos leves de espelho). Especificação: LAN-SUG-01..05 ok.",
+      "mensagemCommit": "feat(fundacao): canal anônimo para enviar sugestão à plataforma\n\nEm Configurações → Enviar sugestão, grava tipo e texto com limite\ndiário e idempotência, sem expor caminho, slug ou identificadores."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-28T22:29:01.621Z",
-        "base": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
-        "head": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
-        "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+        "em": "2026-11-28T23:47:39.220Z",
+        "base": "370017d6e2ef5f4a3e8bb58b89e0836db86fb015",
+        "head": "370017d6e2ef5f4a3e8bb58b89e0836db86fb015",
+        "fingerprint": "sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a",
         "checagens": [
           {
             "nome": "lint",
@@ -170,27 +171,21 @@
             "exit": 0
           },
           {
-            "nome": "check-e2",
+            "nome": "smoke-lan-sug",
             "status": "PASS",
-            "comando": "npm run check:e2 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg1-2026-11-28T22-29-01-621Z.json"
+        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg1-2026-11-28T23-47-39-220Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-28T22:40:57.950Z",
-        "base": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
-        "head": "3b63368993f9fe19ed775f28fd4d89ce87326e90",
-        "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+        "em": "2026-11-28T23:50:53.142Z",
+        "base": "370017d6e2ef5f4a3e8bb58b89e0836db86fb015",
+        "head": "370017d6e2ef5f4a3e8bb58b89e0836db86fb015",
+        "fingerprint": "sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a",
         "checagens": [
           {
             "nome": "build",
@@ -218,40 +213,16 @@
             "exit": 0
           },
           {
-            "nome": "smoke-ff-nasc",
+            "nome": "smoke-lan-sug",
             "status": "PASS",
-            "comando": "npm run smoke:ff-nasc -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-entrada",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-ent -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-03 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e2-acessos",
-            "status": "PASS",
-            "comando": "npm run smoke:e2 -w @pef/api",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg2-2026-11-28T22-40-57-950Z.json"
+        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg2-2026-11-28T23-50-53-142Z.json"
       }
     },
-    "fingerprint": "sha256:1d7abb13250f50256d9e629763d660c0d95e91de755bb7e3d06edd09e085efde",
+    "fingerprint": "sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a",
     "ticketsPendentesValidacao": [
       "LAN-APR-05",
       "LAN-SUG"

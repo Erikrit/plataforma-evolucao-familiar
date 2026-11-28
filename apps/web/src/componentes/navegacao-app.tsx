@@ -30,6 +30,7 @@ import {
   rotaFamilia,
   rotaRetornoPartida,
 } from "@/lib/rotas-familia";
+import { rotuloTelaDePathname } from "@/lib/telas-origem";
 import {
   obterPessoa,
   sair,
@@ -471,7 +472,13 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
   const configAtiva =
     pathname.includes("/gerenciar-familia") ||
     pathname.includes("/perfil") ||
-    pathname.includes("/como-funciona");
+    pathname.includes("/como-funciona") ||
+    pathname.includes("/enviar-sugestao");
+  const hrefSugestao = (() => {
+    const tela = rotuloTelaDePathname(pathname);
+    const base = rotaFamilia(slug, "/enviar-sugestao");
+    return `${base}?de=${encodeURIComponent(tela)}`;
+  })();
 
   return (
     <Stack gap="md" p="md">
@@ -564,6 +571,14 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
           label="Como funciona"
           leftSection={iconeInicio}
           active={ativoPorHref(pathname, rotaFamilia(slug, "/como-funciona"))}
+          onClick={onNavegar}
+        />
+        <NavLink
+          component={Link}
+          href={hrefSugestao}
+          label="Enviar sugestão"
+          leftSection={iconeConfig}
+          active={pathname.includes("/enviar-sugestao")}
           onClick={onNavegar}
         />
         {podeGerenciarFamilia ? (

@@ -259,16 +259,23 @@ export class ErroApi extends Error {
   codigo?: string;
   alternativa?: string;
   status?: number;
+  campo?: string;
 
   constructor(
     mensagem: string,
-    extras?: { codigo?: string; alternativa?: string; status?: number },
+    extras?: {
+      codigo?: string;
+      alternativa?: string;
+      status?: number;
+      campo?: string;
+    },
   ) {
     super(mensagem);
     this.name = "ErroApi";
     this.codigo = extras?.codigo;
     this.alternativa = extras?.alternativa;
     this.status = extras?.status;
+    this.campo = extras?.campo;
   }
 }
 
@@ -279,6 +286,7 @@ async function erroComCodigo(resposta: Response): Promise<ErroApi> {
     codigo: detalhe.codigo,
     alternativa: detalhe.alternativa,
     status: resposta.status,
+    campo: detalhe.campo,
   });
 }
 
@@ -292,6 +300,7 @@ async function lerErroDetalhado(resposta: Response): Promise<{
   codigo?: string;
   alternativa?: string;
   categoria?: string;
+  campo?: string;
 }> {
   const texto = await resposta.text();
   try {
@@ -305,11 +314,13 @@ async function lerErroDetalhado(resposta: Response): Promise<{
             codigo?: string;
             alternativa?: string;
             categoria?: string;
+            campo?: string;
           };
       codigo?: string;
       alternativa?: string;
       categoria?: string;
       mensagem?: string;
+      campo?: string;
     };
     if (Array.isArray(json.message)) {
       return { mensagem: json.message.join("; ") };
@@ -321,6 +332,7 @@ async function lerErroDetalhado(resposta: Response): Promise<{
         codigo: json.message.codigo ?? json.codigo,
         alternativa: json.message.alternativa ?? json.alternativa,
         categoria: json.message.categoria ?? json.categoria,
+        campo: json.message.campo ?? json.campo,
       };
     }
     return {
@@ -329,6 +341,7 @@ async function lerErroDetalhado(resposta: Response): Promise<{
       codigo: json.codigo,
       alternativa: json.alternativa,
       categoria: json.categoria,
+      campo: json.campo,
     };
   } catch {
     return { mensagem: texto || `HTTP ${resposta.status}` };
@@ -442,6 +455,37 @@ export async function registrarApresentacaoVista(): Promise<{
     apresentacaoPendente: boolean;
     apresentacaoVistaEm: string;
   };
+}
+
+export type TipoSugestaoPlataforma = "ideia" | "problema" | "outro";
+
+export type SugestaoPlataformaEnviada = {
+  id: string;
+  tipo: TipoSugestaoPlataforma;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  contatoPermitido: boolean;
+  criadaEm: string;
+  idempotente: boolean;
+  mensagem: string;
+};
+
+export async function enviarSugestaoPlataforma(entrada: {
+  tipo: TipoSugestaoPlataforma;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  contatoPermitido: boolean;
+  chaveIdempotencia: string;
+}): Promise<SugestaoPlataformaEnviada> {
+  const resposta = await fetchApi("/sugestoes-plataforma", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(entrada),
+  });
+  if (!resposta.ok) throw await erroComCodigo(resposta);
+  return (await resposta.json()) as SugestaoPlataformaEnviada;
 }
 
 export async function obterInicio(

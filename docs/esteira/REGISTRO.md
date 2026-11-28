@@ -18,7 +18,9 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
-**2026-11-28 — LAN-PREPARACAO, ticket 01 commitido:** `7c63575` na `develop`. Homologação (LAN-APR-05 / ticket 05) **adiada** até a finalização da tela de sugestão (ticket 02); 01 e 02 entram antes do fechamento documental do Marco 1. Próximo: `/implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md`.
+**2026-11-28 — LAN-PREPARACAO, ticket 02 COMPLETED:** envio de sugestão para a plataforma (FUN-11 / LAN-SUG); QG-1/QG-2 e verificador PASS; fingerprint `sha256:859cd8de…`. Próximo: commit do 02; depois `/implementar …/03-operacao-ler-sugestoes.md`. Homologação LAN (05) após 02–04.
+
+**2026-11-28 — LAN-PREPARACAO, ticket 01 commitido:** `7c63575`/`370017d` na `develop`. Homologação (LAN-APR-05 / ticket 05) **adiada** até a finalização da tela de sugestão e demais bloqueios; 01 e 02 antecipados antes do fechamento documental do Marco 1.
 
 **2026-11-28 — LAN-PREPARACAO, ticket 01 COMPLETED:** apresentação no primeiro acesso por perfil (FUN-10 / LAN-APR); QG-1/QG-2 e verificador PASS; fingerprint `sha256:1d7abb13…`; LAN-APR-05 PENDING_HUMAN.
 

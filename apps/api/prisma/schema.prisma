@@ -132,6 +132,7 @@ model Usuario {
   disponibilidadesDesafioAtualizadas DisponibilidadeDesafio[] @relation("DisponibilidadeDesafioAutor")
   participacoesRegistradas ParticipacaoDesafio[] @relation("ParticipacaoAutor")
   resgatesFeitos       ResgateRecompensa[] @relation("ResgateAutor")
+  sugestoesPlataforma  SugestaoPlataforma[]
 
   @@map("usuario")
 }
@@ -525,4 +526,23 @@ model ResgateRecompensa {
   @@unique([recompensaId, geracaoDisponibilidade])
   @@index([pessoaId, resgatadoEm])
   @@map("resgate_recompensa")
+}
+
+/// Sugestão para a plataforma (FUN-11 / M01 §17.2). Não confundir com SugestaoDesafioPessoa.
+model SugestaoPlataforma {
+  id                String   @id @default(cuid())
+  tipo              String
+  texto             String
+  /// Rótulo legível do mapa fechado; nunca caminho, slug ou identificador.
+  telaOrigem        String   @map("tela_origem")
+  versaoAplicativo  String   @map("versao_aplicativo")
+  contatoPermitido  Boolean  @default(false) @map("contato_permitido")
+  chaveIdempotencia String   @map("chave_idempotencia")
+  usuarioId         String   @map("usuario_id")
+  criadaEm          DateTime @default(now()) @map("criada_em")
+  usuario           Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@unique([usuarioId, chaveIdempotencia])
+  @@index([usuarioId, criadaEm])
+  @@map("sugestao_plataforma")
 }

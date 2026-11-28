@@ -4,19 +4,35 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** READY — liberado para implementação em 2026-11-28, antes do fechamento documental do Marco 1 (antecipação do responsável; homologação de LAN fica após este ticket)
+**Status:** COMPLETED — 2026-11-28
 
 **Costura:** API de sugestões (`smoke:lan-sug`, novo) e interface
 
 **Risco:** alto (privacidade de texto livre)
 
+**Fingerprint:** `sha256:859cd8de7990bd6217e0587d00c07d05d869479041d5e66b14226cd18f3ef40a`
+
+**QG-1:** PASS — lint, typecheck, authz, check-e1-isolamento, smoke:lan-sug  
+**Verificador:** PASS  
+**QG-2:** PASS — build, authz, carga-trilhas, smoke:lan-sug  
+**Revisão:** Padrões 0 violações; Especificação critérios ok (limite diário em UTC — especificação não fixa fuso)
+
 ## Critérios
 
-- [ ] LAN-SUG-01 — envio válido grava e confirma após persistir; sem sessão, a API recusa
-- [ ] LAN-SUG-02 — tipo inválido ou texto fora de 10 a 1.000 caracteres é recusado no servidor, com mensagem junto ao campo
-- [ ] LAN-SUG-03 — grava só o rótulo da tela de origem (mapa fechado, validado no servidor) e a versão; nunca caminho completo, slug, identificador de família ou de pessoa
-- [ ] LAN-SUG-04 — contato desmarcado por padrão; o e-mail exibido no formulário é o da conta
-- [ ] LAN-SUG-05 — a 11ª sugestão do dia é recusada com mensagem clara; repetir o mesmo envio (mesma chave) não duplica
-- [ ] Em falha de rede, o texto continua preenchido e é possível tentar de novo
-- [ ] Modelo `SugestaoPlataforma` com migração coerente do zero; nome não colide com `SugestaoDesafioPessoa`
-- [ ] `smoke:lan-sug` registrado em `esteira.config.json` e PASS; `smoke:authz` sem regressão
+- [x] LAN-SUG-01 — envio válido grava e confirma após persistir; sem sessão, a API recusa
+- [x] LAN-SUG-02 — tipo inválido ou texto fora de 10 a 1.000 caracteres é recusado no servidor, com mensagem junto ao campo
+- [x] LAN-SUG-03 — grava só o rótulo da tela de origem (mapa fechado, validado no servidor) e a versão; nunca caminho completo, slug, identificador de família ou de pessoa
+- [x] LAN-SUG-04 — contato desmarcado por padrão; o e-mail exibido no formulário é o da conta
+- [x] LAN-SUG-05 — a 11ª sugestão do dia é recusada com mensagem clara; repetir o mesmo envio (mesma chave) não duplica
+- [x] Em falha de rede, o texto continua preenchido e é possível tentar de novo
+- [x] Modelo `SugestaoPlataforma` com migração coerente do zero; nome não colide com `SugestaoDesafioPessoa`
+- [x] `smoke:lan-sug` registrado em `esteira.config.json` e PASS; `smoke:authz` sem regressão
+
+## mensagemCommit
+
+```
+feat(fundacao): canal anônimo para enviar sugestão à plataforma
+
+Em Configurações → Enviar sugestão, grava tipo e texto com limite
+diário e idempotência, sem expor caminho, slug ou identificadores.
+```

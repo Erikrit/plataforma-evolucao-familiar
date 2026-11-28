@@ -59,7 +59,7 @@ Cada ticket começa em sessão nova, na `develop` atualizada. Tickets **01** (CO
 | Ticket | Comando | Depende de |
 |---|---|---|
 | 01 | `/implementar docs/esteira/tickets/preparacao-lancamento/01-apresentacao-primeiro-acesso.md` | — (COMPLETED) |
-| 02 | `/implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md` | — (próximo) |
+| 02 | `/implementar docs/esteira/tickets/preparacao-lancamento/02-enviar-sugestao-plataforma.md` | COMPLETED (aguardar commit) |
 | 03 | `/implementar docs/esteira/tickets/preparacao-lancamento/03-operacao-ler-sugestoes.md` | 02 |
 | 04 | `/implementar docs/esteira/tickets/preparacao-lancamento/04-revisao-seguranca.md` | 01 a 03 |
 | 05 | `/homologar LAN-PREPARACAO` | 01 a 04 (homologação adiada até o 02) |
