@@ -10,6 +10,7 @@ import { ModuloPessoas } from "./pessoas/modulo-pessoas";
 import { ModuloPrisma } from "./prisma/modulo-prisma";
 import { ModuloSaude } from "./saude/modulo-saude";
 import { ModuloSugestoesPlataforma } from "./sugestoes-plataforma/modulo-sugestoes-plataforma";
+import { ModuloOperacao } from "./operacao/modulo-operacao";
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ModuloSugestoesPlataforma } from "./sugestoes-plataforma/modulo-sugesto
     ModuloCuidados,
     ModuloDesenvolvimento,
     ModuloSugestoesPlataforma,
+    ModuloOperacao,
   ],
 })
 export class ModuloApp {}

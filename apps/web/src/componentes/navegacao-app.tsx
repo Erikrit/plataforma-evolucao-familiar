@@ -145,6 +145,11 @@ const iconeDesenvolvimento = (
     <path d="M16 7h6v6" />
   </SvgNav>
 );
+const iconeOperacao = (
+  <SvgNav>
+    <path d="M4 6h16M4 12h16M4 18h10" />
+  </SvgNav>
+);
 
 function areasDaPessoa(
   slug: string,
@@ -474,6 +479,7 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
     pathname.includes("/perfil") ||
     pathname.includes("/como-funciona") ||
     pathname.includes("/enviar-sugestao");
+  const operacaoAtiva = pathname.startsWith("/operacao/");
   const hrefSugestao = (() => {
     const tela = rotuloTelaDePathname(pathname);
     const base = rotaFamilia(slug, "/enviar-sugestao");
@@ -497,6 +503,24 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
         active={ativoPorHref(pathname, hrefInicio)}
         onClick={onNavegar}
       />
+
+      {usuario.operador === true ? (
+        <NavLink
+          label="Operação"
+          leftSection={iconeOperacao}
+          childrenOffset={28}
+          defaultOpened={operacaoAtiva}
+          active={operacaoAtiva}
+        >
+          <NavLink
+            component={Link}
+            href="/operacao/sugestoes"
+            label="Sugestões"
+            active={pathname.startsWith("/operacao/sugestoes")}
+            onClick={onNavegar}
+          />
+        </NavLink>
+      ) : null}
 
       {pessoaId ? (
         <Stack gap={4}>
@@ -626,11 +650,13 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
     ? (cartoes.find((c) => c.pessoaId === pessoaId)?.nome ?? null)
     : null;
 
-  const titulo = pathname.includes("/gerenciar-familia")
-    ? "Gerenciar família"
-    : pessoaId && nomePessoa
-      ? nomePessoa
-      : "Nossa família";
+  const titulo = pathname.startsWith("/operacao/sugestoes")
+    ? "Operação · Sugestões"
+    : pathname.includes("/gerenciar-familia")
+      ? "Gerenciar família"
+      : pessoaId && nomePessoa
+        ? nomePessoa
+        : "Nossa família";
 
   const retornoPartida = rotaRetornoPartida(pathname);
   if (retornoPartida) {

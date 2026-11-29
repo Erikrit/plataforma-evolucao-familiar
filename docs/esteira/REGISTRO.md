@@ -18,6 +18,10 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-11-28 — LAN-PREPARACAO, ticket 03 homologação humana PASS:** responsável confirmou LAN-OPE / Operação → Sugestões. Commit do 03 ainda pendente; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN integral (05) após 04.
+
+**2026-11-29 — LAN-PREPARACAO, ticket 03 COMPLETED:** Operação → Sugestões só leitura (ADR-019 / LAN-OPE); QG-1/QG-2 e verificador PASS; fingerprint `sha256:c2f12cdd…`. Próximo: commit do 03; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN (05) após 04.
+
 **2026-11-28 — LAN-PREPARACAO, ticket 02 COMPLETED:** envio de sugestão para a plataforma (FUN-11 / LAN-SUG); QG-1/QG-2 e verificador PASS; fingerprint `sha256:859cd8de…`. Próximo: commit do 02; depois `/implementar …/03-operacao-ler-sugestoes.md`. Homologação LAN (05) após 02–04.
 
 **2026-11-28 — LAN-PREPARACAO, ticket 01 commitido:** `7c63575`/`370017d` na `develop`. Homologação (LAN-APR-05 / ticket 05) **adiada** até a finalização da tela de sugestão e demais bloqueios; 01 e 02 antecipados antes do fechamento documental do Marco 1.

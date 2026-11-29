@@ -246,6 +246,8 @@ export type UsuarioSessao = {
   familia?: FamiliaContexto;
   apresentacaoPendente?: boolean;
   perfilExperiencia?: PerfilExperiencia;
+  /** Dica de menu (ADR-019); o servidor autoriza de fato. */
+  operador?: boolean;
 };
 
 export type SessaoResposta = {
@@ -486,6 +488,42 @@ export async function enviarSugestaoPlataforma(entrada: {
   });
   if (!resposta.ok) throw await erroComCodigo(resposta);
   return (await resposta.json()) as SugestaoPlataformaEnviada;
+}
+
+export type ItemSugestaoOperacao = {
+  id: string;
+  tipo: TipoSugestaoPlataforma | string;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  criadaEm: string;
+  email?: string;
+};
+
+export type ListaSugestoesOperacao = {
+  itens: ItemSugestaoOperacao[];
+  pagina: number;
+  porPagina: number;
+  total: number;
+};
+
+export async function listarSugestoesOperacao(consulta: {
+  tipo?: TipoSugestaoPlataforma | "";
+  pagina?: number;
+  porPagina?: number;
+}): Promise<ListaSugestoesOperacao> {
+  const params = new URLSearchParams();
+  if (consulta.tipo) params.set("tipo", consulta.tipo);
+  if (consulta.pagina != null) params.set("pagina", String(consulta.pagina));
+  if (consulta.porPagina != null) {
+    params.set("porPagina", String(consulta.porPagina));
+  }
+  const qs = params.toString();
+  const resposta = await fetchApi(
+    `/operacao/sugestoes-plataforma${qs ? `?${qs}` : ""}`,
+  );
+  if (!resposta.ok) throw await erroComCodigo(resposta);
+  return (await resposta.json()) as ListaSugestoesOperacao;
 }
 
 export async function obterInicio(

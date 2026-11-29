@@ -33,6 +33,8 @@
     "smoke:ff-nasc": "node scripts/smoke-ff-nasc.mjs",
     "smoke:lan-apr": "node scripts/smoke-lan-apr.mjs",
     "smoke:lan-sug": "node scripts/smoke-lan-sug.mjs",
+    "smoke:lan-ope": "node scripts/smoke-lan-ope.mjs",
+    "test:emails-operadores": "node --test scripts/emails-operadores.test.mjs",
     "check:e1-01": "node scripts/check-e1-01.mjs",
     "check:e1-02": "node scripts/check-e1-02.mjs",
     "check:e1-03": "node scripts/check-e1-03.mjs",
