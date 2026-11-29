@@ -79,7 +79,7 @@ Permitir iniciar pela raiz ou por `/f`, cadastrar uma nova família e sua primei
 
 ### FUN-10 — Apresentação no primeiro acesso
 
-Apresentar a plataforma antes do cadastro e orientar cada conta na primeira visita a cada área, conforme §17.1.
+No primeiro login de cada conta, apresentar em poucas telas o que é a plataforma, como funciona e, para o administrador, como configurar a família. A apresentação muda conforme o perfil de experiência, pode ser pulada e pode ser revista em **Configurações → Como funciona**. Regras e aceite na seção 17.
 
 ### FUN-11 — Sugestões
 
@@ -355,27 +355,18 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 
 ### 17.1 Apresentação no primeiro acesso (FUN-10)
 
-**Entrada pública.** Para visitantes, /criar e /f/criar apresentam a mesma sequência. Manter o redirecionamento de quem já tem sessão.
-
-1. **Boas-vindas à Plataforma Familiar.** “Aqui, sua família tem um espaço para acompanhar os cuidados e o desenvolvimento de quem você ama. Vocês podem organizar os cuidados do dia, descobrir brincadeiras e acompanhar cada nova conquista.” Botão **Conhecer o cadastro** e link **Já tenho acesso**.
-2. **Vamos preparar o espaço da sua família?** “Veja o que você vai preencher para criar seu acesso.” Mostrar captura real do formulário com dados fictícios, senha mascarada e legendas legíveis fora da imagem. **Nome da família / Seu nome** — “Escolha um nome para o espaço da família e conte como você quer ser chamado.” **E-mail / Senha** — “Você vai usá-los para voltar. Escolha uma senha com pelo menos 8 caracteres.” **Endereço de acesso** — “Sugerimos um endereço para sua família. Você pode ajustá-lo antes de continuar.” Ações **Ir para o cadastro** e **Voltar**.
-3. **Criar minha família.** Formulário real na ordem da captura. Preservar o preenchimento ao voltar à prévia, com senha apenas em memória. Manter confirmação, cópia do endereço e acesso à família.
-
-**Primeira visita por área.** Na própria tela, apresentar uma frase por aba ou destino visível, na ordem e com os rótulos reais. Usar as autorizações efetivas para a pessoa em contexto.
-
-| Área | Mensagem e conteúdo |
-|---|---|
-| Inicial | “O que sua família gostaria de acompanhar hoje?” Para Desenvolvimento, “Descubram brincadeiras e acompanhem cada nova conquista.” Para Cuidado, “Vejam os medicamentos e os cuidados do dia.” Com um único destino, usar “Seu espaço na família” e apresentar a área disponível. |
-| Configuração | “Cada família tem seu jeito. Veja o que você pode ajustar por aqui.” Explicar cada aba disponível. |
-| Cuidado | “Vamos acompanhar os cuidados de [nome]?” Para consulta, “Veja os medicamentos e os horários de [nome].” Com permissão para registrar, acrescentar “Quando uma dose for tomada, você pode registrar aqui.” Aplicar o mesmo princípio às demais abas. |
-| Desenvolvimento | Para o responsável, “Que tal descobrir uma brincadeira para fazer com [nome]?” Para a criança, “Vamos brincar, [nome]?” Explicar as opções disponíveis para escolher uma atividade presencial ou continuar um jogo. |
-| Sugestão | “Tem uma ideia para deixar este espaço melhor para sua família? A gente quer ouvir.” Orientar sobre Ideia, Problema e Outro no formulário existente. Manter aviso de privacidade e contato opcional. |
-
-**Entendi** ou **Pular** mantém a pessoa na área e registra a conclusão no servidor por conta e área, de modo idempotente. Falha ao gravar permite continuar e tentar novamente em outra visita. Contas que viram o passeio anterior recebem as novas orientações. **Como funciona** reabre as orientações autorizadas sem alterar o registro. Manter o acesso de revisão existente nas configurações.
-
-**Menu lateral:** Perfil → Configuração → Sugestão → Como funciona. Como funciona encerra a navegação no desktop e no celular. Respeitar essa ordem também no teclado e preservar as permissões e destinos existentes.
-
-**Acessibilidade:** foco no título da etapa, teclado e toque, texto equivalente à captura, movimento reduzido e legibilidade a 320 px sem rolagem horizontal.
+- **Quando:** depois do primeiro login bem-sucedido de cada conta, antes da página inicial. A tela pública de boas-vindas (seção 14) não muda.
+- **Formato:** uma sequência curta de telas, uma ideia por tela, com **Anterior**, **Próximo** e **Pular** sempre visíveis e indicação textual da posição ("2 de 4"). Arrastar para o lado é atalho, nunca o único meio. Sem avanço automático, sem balões sobre a interface e sem vídeo. Ícones da biblioteca vigente; nenhuma imagem é obrigatória para entender o texto.
+- **Conteúdo por perfil de experiência (FUN-04):** a versão segue o perfil mais amplo da conta: Administrador, depois Responsável, depois Integrante.
+  - **Administrador, até quatro telas:** o que a plataforma faz (lembrar, cuidar, organizar e acompanhar a evolução de cada pessoa); comece pelas pessoas em **Gestão da família**; convide quem ajuda e defina o que cada um acompanha, lembrando que o administrador organiza os acessos mas **não vê automaticamente** dados de saúde e das crianças; cada pessoa tem seu espaço (Cuidados, Desenvolvimento, Histórico e Resumo), que aparece conforme a autorização.
+  - **Responsável, até três telas:** o que a plataforma faz; você acompanha as pessoas que lhe foram confiadas, na área autorizada; os registros viram Histórico e Resumo sem digitar de novo.
+  - **Integrante, até duas telas:** o que a plataforma faz; você vê e registra só o que foi combinado com a família, sem obrigação de preencher tudo.
+  - Os textos finais são decisão de UX dentro destes limites: frases curtas, sem jargão, sem cobrança, sem prometer recurso inexistente (por exemplo, lembretes por notificação).
+- **Fim:** **Começar** (na última tela) ou **Pular** (em qualquer tela) registram a apresentação como vista e levam à página inicial da família.
+- **Registro:** a conta guarda **quando** a apresentação foi vista, no servidor, para não reaparecer em outro aparelho, navegador ou app instalado. Não registrar telas visitadas, tempo nem cliques. Se a gravação falhar, a pessoa segue para a página inicial e a apresentação volta a aparecer no próximo login.
+- **Rever:** **Configurações → Como funciona** abre a mesma apresentação do perfil atual, a qualquer momento, sem alterar o registro.
+- **Contas existentes:** veem a apresentação uma vez no primeiro login após a publicação.
+- **Acessibilidade:** foco na primeira tela ao abrir, título de cada tela anunciado, botões por teclado e toque, contraste do guia de UX, respeito a movimento reduzido e uso em 320 px sem rolagem horizontal.
 
 ### 17.2 Sugestões (FUN-11)
 

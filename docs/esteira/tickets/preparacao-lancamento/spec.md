@@ -10,7 +10,7 @@ Para o primeiro lançamento, quem entra pela primeira vez não recebe nenhuma or
 
 ## Solução
 
-- **Apresentação (FUN-10):** boas-vindas, prévia do cadastro e orientação na primeira visita a cada área. Revisão no último destino do menu lateral. Correção aprovada após reprovação humana, conforme M01 §17.1 e ticket 01.
+- **Apresentação no primeiro acesso (FUN-10):** de duas a quatro telas por perfil, com Pular, gravada na conta e revista em Configurações → Como funciona.
 - **Enviar sugestão (FUN-11):** formulário curto em Configurações, anônimo por padrão, com contato opcional.
 - **Operação → Sugestões (ADR-019):** página só de leitura para os e-mails da lista `PEF_OPERADORES_EMAILS`, sem dados das famílias.
 - **Revisão de segurança:** roteiro fechado sobre login, sessão, cookies, autorização, entradas e configuração, com correção apenas de falhas comprovadas.
@@ -25,7 +25,7 @@ Para o primeiro lançamento, quem entra pela primeira vez não recebe nenhuma or
 ## Decisões de implementação
 
 - **Nomes.** No domínio e no código: **sugestão para a plataforma** (`SugestaoPlataforma`), para não colidir com `SugestaoDesafioPessoa` e com o termo Sugestão do Módulo 03. **Tela de origem** é o rótulo legível da tela, não o termo Área do glossário. **Apresentação** e **Operador da plataforma** estão no `GLOSSARIO.md` como PROPOSTA.
-- **Apresentação vista.** Registro idempotente por conta e área no servidor. Orientações derivadas das autorizações efetivas.
+- **Apresentação vista.** Coluna anulável na conta (por exemplo `Usuario.apresentacaoVistaEm`) e uma operação idempotente na sessão atual (por exemplo `POST /me/apresentacao`). O `GET /me` informa se falta ver e qual perfil usar. O perfil vem das autorizações ativas: `administrador` → Administrador; `responsavel_cuidados` ou `responsavel_desenvolvimento` → Responsável; demais → Integrante.
 - **Rota da apresentação.** Uma página na família, por exemplo `/f/[slug]/como-funciona`, usada no primeiro acesso e em Configurações → Como funciona. Reservar o segmento se a regra de slugs exigir (M01 §14).
 - **Sugestão para a plataforma.** Tabela própria com tipo (`ideia`, `problema`, `outro`), texto, tela de origem, versão do aplicativo, `contatoPermitido`, autor e data. A tela de origem é calculada no cliente a partir da rota, com um mapa fechado de rótulos, e validada no servidor contra o mesmo conjunto. O servidor rejeita qualquer valor fora do mapa, e nunca grava caminho completo. Chave de idempotência no envio. Limite diário de 10 por conta, contado no servidor.
 - **Operação.** Guarda própria depois da `GuardaSessao`, que lê `PEF_OPERADORES_EMAILS` a cada requisição. Para quem não é operador, devolve 404. Projeção fechada no serviço, sem retornar entidades do Prisma. Na web, uma rota fora de `/f/[slug]` (por exemplo `/operacao/sugestoes`) que só mostra conteúdo se a API autorizar. O item de menu só aparece com `operador: true` no `GET /me`.
