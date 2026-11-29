@@ -37,7 +37,7 @@ function configBase(extra = {}) {
     estado: "estado.json",
     evidencias: "evidencias",
     fingerprint: { ignorar: ["^estado\\.json", "^evidencias/"] },
-    ambiente: { docker: { cmd: "node -e process.exit(1)" } },
+    ambiente: { docker: { cmd: 'node -e "process.exit(1)"' } },
     perfis: { qg1: [{ nome: "ok", cmd: "npm run ok" }], qg2: [], qg3: [] },
     criticos: [],
     smokesPorArea: [],
@@ -56,9 +56,9 @@ function repo(t, { config = configBase(), arquivos = {}, estado = {} } = {}) {
   gravar("package.json", {
     name: "x",
     scripts: {
-      ok: "node -e process.exit(0)",
-      falha: "node -e process.exit(3)",
-      acesso: "node -e process.exit(0)",
+      ok: 'node -e "process.exit(0)"',
+      falha: 'node -e "process.exit(3)"',
+      acesso: 'node -e "process.exit(0)"',
       muda: "node muda.cjs",
     },
   });
