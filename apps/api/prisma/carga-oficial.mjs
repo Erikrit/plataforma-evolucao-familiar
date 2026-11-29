@@ -1,169 +1,174 @@
 /**
- * Carga oficial de catálogos (E4 + E5 piloto, CAT-03 e CAT-04).
+ * Carga oficial de catálogos (E4 + E5 piloto, CAT-03 e CAT-04; trilhas do DEV-CAT-M1).
  * Idempotente por chaves estáveis; sem famílias, contas, cuidados ou progresso.
  * Separada do seed fictício de desenvolvimento.
  */
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { pathToFileURL } from "node:url";
-import { CATALOGO_BIBLIOTECA_E4 } from "./catalogo-biblioteca-e4.mjs";
-import { CATALOGO_JOGOS_PILOTO_E5 } from "./catalogo-jogos-piloto-e5.mjs";
-import { CATALOGO_JOGOS_EXPANSAO_E5 } from "./catalogo-jogos-expansao-e5.mjs";
-import { CATALOGO_JOGOS_HISTORIAS_E5 } from "./catalogo-jogos-historias-e5.mjs";
+import {
+  ativos,
+  CATALOGO_BIBLIOTECA_E4,
+  CATALOGO_JOGOS_E5,
+  estaAtivo,
+  TOTAIS_ATIVIDADES,
+} from "./catalogos-oficiais.mjs";
+import { trilhaDaFase } from "./trilhas-jogos.mjs";
 
 const PUBLICADO_EM = new Date("2026-11-22T00:00:00.000Z");
-const CATALOGO_JOGOS_E5 = [
-  ...CATALOGO_JOGOS_PILOTO_E5,
-  ...CATALOGO_JOGOS_EXPANSAO_E5,
-  ...CATALOGO_JOGOS_HISTORIAS_E5,
-];
+
+/**
+ * Campos gravados de uma Atividade Real do catálogo, com a ficha padrão (DEV-CAT-M1-CONTEUDO,
+ * ticket 01). Única tradução catálogo → banco: carga oficial e smoke:e4 usam esta.
+ */
+export function dadosDesafioCatalogo(item) {
+  return {
+    familiaId: null,
+    nome: item.nome,
+    instrucao: item.instrucao,
+    categoria: item.categoria,
+    dificuldade: item.dificuldade,
+    materiais: item.materiais,
+    duracaoMinutos: item.duracaoMinutos,
+    faixaEtariaMin: item.faixaEtariaMin,
+    faixaEtariaMax: item.faixaEtariaMax,
+    origemConteudo: "autoral_pef",
+    versaoConteudo: item.versaoConteudo ?? 1,
+    passos: item.passos ?? [],
+    variacaoFacil: item.variacaoFacil ?? null,
+    variacaoDificil: item.variacaoDificil ?? null,
+    adaptacaoSentado: item.adaptacaoSentado ?? null,
+    seguranca: item.seguranca ?? Prisma.DbNull,
+    lugar: item.lugar ?? null,
+    pessoasMin: item.pessoasMin ?? null,
+    pessoasMax: item.pessoasMax ?? null,
+    origem: "catalogo",
+    ativo: estaAtivo(item),
+  };
+}
+
+/**
+ * Ticket 14: jogo que saiu do catálogo composto fica inativo no banco.
+ * Não apaga linhas; só `ativo: false` nos ids ausentes que ainda estejam ativos.
+ */
+export async function desativarJogosAusentesDoCatalogo(tx, catalogo = CATALOGO_JOGOS_E5) {
+  const ids = catalogo.map((jogo) => jogo.id);
+  if (ids.length === 0) {
+    throw new Error("catálogo de jogos vazio");
+  }
+  return tx.jogoDigital.updateMany({
+    where: { id: { notIn: ids }, ativo: true },
+    data: { ativo: false },
+  });
+}
 
 export async function carregarCatalogosOficiais(prisma) {
-  if (CATALOGO_BIBLIOTECA_E4.length !== 24) {
+  const totalAtividades = TOTAIS_ATIVIDADES.ativas + TOTAIS_ATIVIDADES.arquivadas;
+  if (CATALOGO_BIBLIOTECA_E4.length !== totalAtividades) {
     throw new Error(
-      `Catálogo E4 deve ter 24 modelos; encontrado ${CATALOGO_BIBLIOTECA_E4.length}.`,
+      `Catálogo E4 deve ter ${totalAtividades} modelos; encontrado ${CATALOGO_BIBLIOTECA_E4.length}.`,
     );
   }
-  if (CATALOGO_JOGOS_PILOTO_E5.length !== 3) {
-    throw new Error(
-      `Piloto E5 deve ter 3 jogos; encontrado ${CATALOGO_JOGOS_PILOTO_E5.length}.`,
-    );
-  }
-  if (CATALOGO_JOGOS_EXPANSAO_E5.length !== 4) {
-    throw new Error(
-      `Expansão E5 CAT-03 deve ter 4 jogos; encontrado ${CATALOGO_JOGOS_EXPANSAO_E5.length}.`,
-    );
-  }
-  if (CATALOGO_JOGOS_HISTORIAS_E5.length !== 1) {
-    throw new Error(
-      `Histórias E5 CAT-04 deve ter 1 jogo; encontrado ${CATALOGO_JOGOS_HISTORIAS_E5.length}.`,
-    );
+  // As contagens vêm do catálogo (DEV-CAT-M1, ticket 03): cada jogo numera as fases
+  // de 1 a N, sem lacunas, e a trilha declarada confere com o número.
+  const fasesComTrilha = new Map();
+  for (const jogo of CATALOGO_JOGOS_E5) {
+    const numeros = jogo.fases.map((fase) => fase.numero);
+    if (numeros.length === 0 || numeros.some((numero, indice) => numero !== indice + 1)) {
+      throw new Error(`Jogo ${jogo.id}: fases devem ser numeradas de 1 a N; encontrado ${numeros.join(",")}.`);
+    }
+    for (const fase of jogo.fases) {
+      const trilha = trilhaDaFase(fase.numero);
+      if (fase.trilha != null && fase.trilha !== trilha) {
+        throw new Error(`Jogo ${jogo.id}, fase ${fase.numero}: trilha ${fase.trilha} não confere com ${trilha}.`);
+      }
+      fasesComTrilha.set(fase, trilha);
+    }
   }
 
-  const totalFases = CATALOGO_JOGOS_E5.reduce(
-    (acc, jogo) => acc + jogo.fases.length,
-    0,
-  );
-  if (totalFases !== 40) {
-    throw new Error(`E5 oficial (piloto+CAT-03+CAT-04) deve ter 40 fases; encontrado ${totalFases}.`);
-  }
-
+  // Ticket 12: jogos ativos do Marco 1; os arquivados seguem na carga com ativo: false.
   const idsEsperados = [
     "memoria",
-    "sequencia",
     "labirinto",
-    "pares-sombras",
-    "ache-intruso",
-    "palavra-figura",
     "historias-cenas",
     "entrega-jardim",
+    "sudoku-figuras",
+    "forme-palavra",
+    "menor-maior",
+    "robo-setas",
+    // DEV-CAT-M1-CONTEUDO, ticket 04.
+    "letra-inicial",
+    "adivinha-pista",
+    // DEV-CAT-M1-CONTEUDO, ticket 05.
+    "caminho-cores",
+    // DEV-CAT-M1-CONTEUDO, ticket 06.
+    "conte-toque",
+    "qual-tem-mais",
+    // DEV-CAT-M1-CONTEUDO, ticket 07.
+    "separar-lixo",
+    "animais-habitat",
+    // DEV-CAT-M1-CONTEUDO, ticket 08.
+    "encontre-diferencas",
+    "ache-escondido",
+    // DEV-CAT-M1-CONTEUDO, ticket 09.
+    "ligue-pontos",
   ];
   for (const id of idsEsperados) {
-    if (!CATALOGO_JOGOS_E5.some((jogo) => jogo.id === id)) {
+    if (!ativos(CATALOGO_JOGOS_E5).some((jogo) => jogo.id === id)) {
       throw new Error(`E5 oficial sem jogo obrigatório: ${id}`);
     }
   }
 
+  // Catálogo ampliado (Marco 1): 60 atividades + ~20 jogos × 15 fases — timeout padrão de 5s não basta.
   await prisma.$transaction(async (tx) => {
     for (const item of CATALOGO_BIBLIOTECA_E4) {
+      const dados = dadosDesafioCatalogo(item);
       await tx.desafio.upsert({
         where: { id: item.id },
-        create: {
-          id: item.id,
-          familiaId: null,
-          nome: item.nome,
-          instrucao: item.instrucao,
-          categoria: item.categoria,
-          dificuldade: item.dificuldade,
-          materiais: item.materiais,
-          duracaoMinutos: item.duracaoMinutos,
-          faixaEtariaMin: item.faixaEtariaMin,
-          faixaEtariaMax: item.faixaEtariaMax,
-          origemConteudo: "autoral_pef",
-          versaoConteudo: 1,
-          adaptacoes: item.adaptacoes,
-          supervisao: item.supervisao,
-          origem: "catalogo",
-          ativo: true,
-        },
-        update: {
-          nome: item.nome,
-          instrucao: item.instrucao,
-          categoria: item.categoria,
-          dificuldade: item.dificuldade,
-          materiais: item.materiais,
-          duracaoMinutos: item.duracaoMinutos,
-          faixaEtariaMin: item.faixaEtariaMin,
-          faixaEtariaMax: item.faixaEtariaMax,
-          origemConteudo: "autoral_pef",
-          versaoConteudo: 1,
-          adaptacoes: item.adaptacoes,
-          supervisao: item.supervisao,
-          origem: "catalogo",
-          ativo: true,
-          familiaId: null,
-        },
+        create: { id: item.id, ...dados },
+        update: dados,
       });
     }
 
     for (const jogo of CATALOGO_JOGOS_E5) {
+      const dadosJogo = {
+        nome: jogo.nome,
+        descricao: jogo.descricao,
+        categoria: jogo.categoria,
+        instrucoes: jogo.instrucoes,
+        tipoMecanica: jogo.tipoMecanica,
+        versao: jogo.versao,
+        faixaEtariaMin: jogo.faixaEtariaMin,
+        faixaEtariaMax: jogo.faixaEtariaMax,
+        ativo: estaAtivo(jogo),
+        publicadoEm: PUBLICADO_EM,
+        ordemEditorial: jogo.ordemEditorial,
+        capaRef: null,
+      };
       await tx.jogoDigital.upsert({
         where: { id: jogo.id },
-        create: {
-          id: jogo.id,
-          nome: jogo.nome,
-          descricao: jogo.descricao,
-          categoria: jogo.categoria,
-          instrucoes: jogo.instrucoes,
-          tipoMecanica: jogo.tipoMecanica,
-          versao: jogo.versao,
-          faixaEtariaMin: jogo.faixaEtariaMin,
-          faixaEtariaMax: jogo.faixaEtariaMax,
-          ativo: true,
-          publicadoEm: PUBLICADO_EM,
-          ordemEditorial: jogo.ordemEditorial,
-          capaRef: null,
-        },
-        update: {
-          nome: jogo.nome,
-          descricao: jogo.descricao,
-          categoria: jogo.categoria,
-          instrucoes: jogo.instrucoes,
-          tipoMecanica: jogo.tipoMecanica,
-          versao: jogo.versao,
-          faixaEtariaMin: jogo.faixaEtariaMin,
-          faixaEtariaMax: jogo.faixaEtariaMax,
-          ativo: true,
-          publicadoEm: PUBLICADO_EM,
-          ordemEditorial: jogo.ordemEditorial,
-          capaRef: null,
-        },
+        create: { id: jogo.id, ...dadosJogo },
+        update: dadosJogo,
       });
 
       for (const fase of jogo.fases) {
+        const dadosFase = {
+          trilha: fasesComTrilha.get(fase),
+          titulo: fase.titulo,
+          objetivo: fase.objetivo,
+          dificuldade: fase.dificuldade,
+          configuracao: fase.configuracao,
+          versao: jogo.versao,
+        };
         await tx.faseJogoDigital.upsert({
-          where: {
-            jogoId_numero: { jogoId: jogo.id, numero: fase.numero },
-          },
-          create: {
-            jogoId: jogo.id,
-            numero: fase.numero,
-            titulo: fase.titulo,
-            objetivo: fase.objetivo,
-            dificuldade: fase.dificuldade,
-            configuracao: fase.configuracao,
-            versao: jogo.versao,
-          },
-          update: {
-            titulo: fase.titulo,
-            objetivo: fase.objetivo,
-            dificuldade: fase.dificuldade,
-            configuracao: fase.configuracao,
-            versao: jogo.versao,
-          },
+          where: { jogoId_numero: { jogoId: jogo.id, numero: fase.numero } },
+          create: { jogoId: jogo.id, numero: fase.numero, ...dadosFase },
+          update: dadosFase,
         });
       }
     }
-  });
+
+    await desativarJogosAusentesDoCatalogo(tx);
+  }, { maxWait: 20_000, timeout: 120_000 });
 
   const [
     desafiosCatalogo,

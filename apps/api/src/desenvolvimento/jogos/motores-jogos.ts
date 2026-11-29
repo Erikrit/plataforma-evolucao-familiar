@@ -31,6 +31,8 @@ export type ConfigEscolha = Readonly<{
     opcoes: readonly FiguraEscolha[];
     resposta: string;
     dica?: string;
+    /** Palavra e figura (ticket 09): o nome da opção só aparece depois do acerto. */
+    ocultarNomes?: boolean;
   }>[];
 }>;
 export type CenaOrdenacao = Readonly<{ id: string; nome: string; simbolo: string }>;
@@ -39,6 +41,10 @@ export type ConfigOrdenacao = Readonly<{
     enunciado: string;
     cenas: readonly CenaOrdenacao[];
     dica?: string;
+    /** Ticket 13: Médios e Grandes mostram só a figura. */
+    ocultarNomes?: boolean;
+    /** Ticket 13: cenas que não fazem parte da resposta e devem ficar de fora. */
+    intrusas?: readonly CenaOrdenacao[];
   }>[];
 }>;
 
@@ -341,11 +347,15 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       if (item.dica != null && typeof item.dica !== "string") {
         throw new BadRequestException("Dica de escolha inválida.");
       }
+      if (item.ocultarNomes != null && typeof item.ocultarNomes !== "boolean") {
+        throw new BadRequestException("Configuração de nomes da escolha inválida.");
+      }
       return {
         enunciado: item.enunciado,
         opcoes,
         resposta: item.resposta,
         ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+        ...(item.ocultarNomes === true ? { ocultarNomes: true } : {}),
       };
     });
     return { conjuntos };
@@ -358,6 +368,7 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       opcoes: embaralhar([...conjunto.opcoes], sortear),
       resposta: conjunto.resposta,
       ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+      ...(conjunto.ocultarNomes ? { ocultarNomes: true } : {}),
     };
   },
 };
@@ -396,16 +407,26 @@ const motorOrdenacao: MotorJogo<ConfigOrdenacao> = {
         throw new BadRequestException("Ordenação precisa de ao menos duas cenas.");
       }
       const cenas = item.cenas.map(validarCenaOrdenacao);
-      if (new Set(cenas.map((cena) => cena.id)).size !== cenas.length) {
+      if (item.intrusas != null && !Array.isArray(item.intrusas)) {
+        throw new BadRequestException("Cenas intrusas inválidas.");
+      }
+      const intrusas = (item.intrusas ?? []).map(validarCenaOrdenacao);
+      const todas = [...cenas, ...intrusas];
+      if (new Set(todas.map((cena) => cena.id)).size !== todas.length) {
         throw new BadRequestException("Cenas de ordenação com ids duplicados.");
       }
       if (item.dica != null && typeof item.dica !== "string") {
         throw new BadRequestException("Dica de ordenação inválida.");
       }
+      if (item.ocultarNomes != null && typeof item.ocultarNomes !== "boolean") {
+        throw new BadRequestException("Configuração de nomes da ordenação inválida.");
+      }
       return {
         enunciado: item.enunciado,
         cenas,
         ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+        ...(item.ocultarNomes === true ? { ocultarNomes: true } : {}),
+        ...(intrusas.length ? { intrusas } : {}),
       };
     });
     return { conjuntos };
@@ -413,7 +434,7 @@ const motorOrdenacao: MotorJogo<ConfigOrdenacao> = {
   montarConteudo(config, sortear = randomInt) {
     const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
     const ordemCorreta = conjunto.cenas.map((cena) => cena.id);
-    let cenas = embaralhar([...conjunto.cenas], sortear);
+    let cenas = embaralhar([...conjunto.cenas, ...(conjunto.intrusas ?? [])], sortear);
     if (cenas.every((cena, indice) => cena.id === ordemCorreta[indice])) {
       cenas = [...cenas.slice(1), cenas[0]];
     }
@@ -423,7 +444,607 @@ const motorOrdenacao: MotorJogo<ConfigOrdenacao> = {
       cenas,
       ordemCorreta,
       ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+      ...(conjunto.ocultarNomes ? { ocultarNomes: true } : {}),
+      ...(conjunto.intrusas?.length ? { intrusas: conjunto.intrusas.length } : {}),
     };
+  },
+};
+
+// ---------- Sudoku de figuras (DEV-CAT-M1, ticket 12) ----------
+
+export type ConfigSudoku = Readonly<{
+  tamanho: 4 | 6;
+  simbolos: readonly FiguraEscolha[];
+  grades: readonly Readonly<{ inicial: readonly string[]; solucao: readonly string[] }>[];
+}>;
+
+const CAIXAS_SUDOKU: Record<number, readonly [number, number]> = { 4: [2, 2], 6: [2, 3] };
+
+function lerGradeSudoku(linhas: unknown, tamanho: number, permiteVazio: boolean): number[][] {
+  if (!Array.isArray(linhas) || linhas.length !== tamanho) {
+    throw new BadRequestException("Grade de sudoku inválida.");
+  }
+  return linhas.map((linha) => {
+    if (typeof linha !== "string" || linha.length !== tamanho) {
+      throw new BadRequestException("Grade de sudoku inválida.");
+    }
+    return [...linha].map((x) => {
+      if (x === "." && permiteVazio) return 0;
+      const v = Number(x);
+      if (!Number.isInteger(v) || v < 1 || v > tamanho) throw new BadRequestException("Grade de sudoku inválida.");
+      return v;
+    });
+  });
+}
+
+const motorSudoku: MotorJogo<ConfigSudoku> = {
+  id: "sudoku",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "sudoku");
+    const tamanho = bruto.tamanho;
+    if (tamanho !== 4 && tamanho !== 6) throw new BadRequestException("Tamanho de sudoku inválido.");
+    if (!Array.isArray(bruto.simbolos) || bruto.simbolos.length !== tamanho) {
+      throw new BadRequestException("Símbolos de sudoku inválidos.");
+    }
+    const simbolos = bruto.simbolos.map(validarFiguraEscolha);
+    if (!Array.isArray(bruto.grades) || bruto.grades.length === 0) {
+      throw new BadRequestException("Configuração de sudoku sem grades.");
+    }
+    const grades = bruto.grades.map((grade) => {
+      const item = exigirObjeto(grade, "sudoku");
+      const inicial = lerGradeSudoku(item.inicial, tamanho, true);
+      const solucao = lerGradeSudoku(item.solucao, tamanho, false);
+      if (inicial.some((linha, l) => linha.some((v, c) => v !== 0 && v !== solucao[l][c]))) {
+        throw new BadRequestException("Grade de sudoku incoerente com a solução.");
+      }
+      return { inicial: item.inicial as string[], solucao: item.solucao as string[] };
+    });
+    return { tamanho, simbolos, grades };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const grade = config.grades[sortear(config.grades.length)];
+    const [linhasCaixa, colunasCaixa] = CAIXAS_SUDOKU[config.tamanho];
+    return {
+      tipo: "sudoku",
+      tamanho: config.tamanho,
+      caixa: { linhas: linhasCaixa, colunas: colunasCaixa },
+      simbolos: config.simbolos,
+      inicial: lerGradeSudoku(grade.inicial, config.tamanho, true),
+      solucao: lerGradeSudoku(grade.solucao, config.tamanho, false),
+    };
+  },
+};
+
+// ---------- Robô com setas (DEV-CAT-M1, ticket 12): mapa do labirinto, sem pontos ----------
+
+const motorRobo: MotorJogo<ConfigLabirinto> = {
+  id: "robo",
+  validarConfiguracao(config) {
+    const validado = motorLabirinto.validarConfiguracao(config);
+    if (validado.mapas.some((mapa) => localizarTodos(mapa, "P").length > 0)) {
+      throw new BadRequestException("O robô não usa pontos de entrega.");
+    }
+    return validado;
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const mapa = config.mapas[sortear(config.mapas.length)];
+    return { tipo: "robo", mapa, inicio: localizar(mapa, "I"), chegada: localizar(mapa, "F") };
+  },
+};
+
+// ---------- Caminho de cores (DEV-CAT-M1-CONTEUDO, ticket 05): grade do labirinto com cor ----------
+
+/**
+ * Só se pisa na cor indicada (a azul, v verde, m amarelo, r vermelho). Letra maiúscula é
+ * casa de troca: sempre pode ser pisada e muda a cor indicada. I partida, F chegada, # parede.
+ */
+export type ConfigCores = Readonly<{ mapas: readonly Readonly<{ cor: string; linhas: readonly string[] }>[] }>;
+
+const CORES_CAMINHO = ["a", "v", "m", "r"] as const;
+/** Parede, partida, chegada, as cores e as casas de troca (cor em maiúscula). */
+const CASAS_CORES = new Set(["#", "I", "F", ...CORES_CAMINHO, ...CORES_CAMINHO.map((cor) => cor.toUpperCase())]);
+const casasValidas = (linha: string) => linha.length > 0 && [...linha].every((casa) => CASAS_CORES.has(casa));
+
+function lerMapaCores(item: unknown): { cor: string; linhas: string[] } {
+  const mapa = exigirObjeto(item, "cores");
+  const bruto = mapa.linhas;
+  if (!Array.isArray(bruto) || bruto.length === 0 || bruto.some((linha) => typeof linha !== "string")) {
+    throw new BadRequestException("Mapa do caminho de cores inválido.");
+  }
+  const linhas = bruto as string[];
+  if (linhas.some((linha) => linha.length !== linhas[0].length || !casasValidas(linha))) {
+    throw new BadRequestException("Mapa do caminho de cores inválido.");
+  }
+  if (localizarTodos(linhas, "I").length !== 1 || localizarTodos(linhas, "F").length !== 1) {
+    throw new BadRequestException("Mapa do caminho de cores precisa de uma partida e uma chegada.");
+  }
+  if (typeof mapa.cor !== "string" || !(CORES_CAMINHO as readonly string[]).includes(mapa.cor)) {
+    throw new BadRequestException("Cor inicial do caminho de cores inválida.");
+  }
+  return { cor: mapa.cor, linhas };
+}
+
+const motorCores: MotorJogo<ConfigCores> = {
+  id: "cores",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "cores");
+    if (!Array.isArray(bruto.mapas) || bruto.mapas.length === 0) {
+      throw new BadRequestException("Configuração do caminho de cores sem mapas.");
+    }
+    return { mapas: bruto.mapas.map(lerMapaCores) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const { cor, linhas } = config.mapas[sortear(config.mapas.length)];
+    return { tipo: "cores", mapa: linhas, cor, inicio: localizar(linhas, "I"), chegada: localizar(linhas, "F") };
+  },
+};
+
+// ---------- Contagem (DEV-CAT-M1-CONTEUDO, ticket 06): Conte e toque / Qual tem mais? ----------
+
+type FiguraContagem = Readonly<{ id: string; nome: string; simbolo: string; conta?: boolean }>;
+type GrupoContagem = Readonly<{ id: string; nome: string; simbolo: string; quantidade: number }>;
+type ConjuntoTocar = Readonly<{
+  modo: "tocar";
+  enunciado: string;
+  alvo: number;
+  figuras: readonly FiguraContagem[];
+  dica?: string;
+}>;
+type ConjuntoComparar = Readonly<{
+  modo: "comparar";
+  criterio: "mais" | "menos";
+  enunciado: string;
+  grupos: readonly GrupoContagem[];
+  resposta: string;
+  dica?: string;
+}>;
+export type ConfigContagem = Readonly<{ conjuntos: readonly (ConjuntoTocar | ConjuntoComparar)[] }>;
+
+function validarFiguraContagem(valor: unknown, comConta = false): FiguraContagem {
+  if (!valor || typeof valor !== "object") {
+    throw new BadRequestException("Figura de contagem inválida.");
+  }
+  const figura = valor as Record<string, unknown>;
+  if (typeof figura.id !== "string" || typeof figura.nome !== "string" || typeof figura.simbolo !== "string") {
+    throw new BadRequestException("Figura de contagem inválida.");
+  }
+  if (comConta && figura.conta !== true && figura.conta !== false) {
+    throw new BadRequestException("Figura de contagem precisa dizer se conta.");
+  }
+  return {
+    id: figura.id,
+    nome: figura.nome,
+    simbolo: figura.simbolo,
+    ...(comConta ? { conta: figura.conta as boolean } : {}),
+  };
+}
+
+function lerConjuntoContagem(valor: unknown): ConjuntoTocar | ConjuntoComparar {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de contagem inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (item.modo === "tocar") {
+    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
+      throw new BadRequestException("Enunciado de contagem inválido.");
+    }
+    if (!Number.isInteger(item.alvo) || (item.alvo as number) < 1) {
+      throw new BadRequestException("Alvo de contagem inválido.");
+    }
+    if (!Array.isArray(item.figuras) || item.figuras.length < (item.alvo as number)) {
+      throw new BadRequestException("Figuras de contagem insuficientes para o alvo.");
+    }
+    const figuras = item.figuras.map((f) => validarFiguraContagem(f, true));
+    const queContam = figuras.filter((f) => f.conta === true).length;
+    // Homologação de 2026-11-27: o tipo pedido pode ter mais figuras que o alvo (é preciso contar e parar).
+    if (queContam < (item.alvo as number)) {
+      throw new BadRequestException("Alvo maior que a quantidade de figuras que contam.");
+    }
+    if (!figuras.some((f) => f.conta === false)) {
+      throw new BadRequestException("Contagem ao toque precisa de distrator.");
+    }
+    if (new Set(figuras.map((f) => f.id)).size !== figuras.length) {
+      throw new BadRequestException("Figuras de contagem com ids duplicados.");
+    }
+    if (item.dica != null && typeof item.dica !== "string") {
+      throw new BadRequestException("Dica de contagem inválida.");
+    }
+    return {
+      modo: "tocar",
+      enunciado: item.enunciado,
+      alvo: item.alvo as number,
+      figuras,
+      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+    };
+  }
+  if (item.modo === "comparar") {
+    if (item.criterio !== "mais" && item.criterio !== "menos") {
+      throw new BadRequestException("Critério de contagem inválido.");
+    }
+    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
+      throw new BadRequestException("Enunciado de contagem inválido.");
+    }
+    if (!Array.isArray(item.grupos) || item.grupos.length < 2) {
+      throw new BadRequestException("Comparar precisa de ao menos dois grupos.");
+    }
+    const grupos = item.grupos.map((grupo) => {
+      const base = validarFiguraContagem(grupo);
+      const bruto = grupo as Record<string, unknown>;
+      if (!Number.isInteger(bruto.quantidade) || (bruto.quantidade as number) < 1) {
+        throw new BadRequestException("Quantidade de grupo inválida.");
+      }
+      return { ...base, quantidade: bruto.quantidade as number };
+    });
+    if (new Set(grupos.map((g) => g.id)).size !== grupos.length) {
+      throw new BadRequestException("Grupos de contagem com ids duplicados.");
+    }
+    if (typeof item.resposta !== "string" || !grupos.some((g) => g.id === item.resposta)) {
+      throw new BadRequestException("Resposta de contagem inválida.");
+    }
+    if (item.dica != null && typeof item.dica !== "string") {
+      throw new BadRequestException("Dica de contagem inválida.");
+    }
+    return {
+      modo: "comparar",
+      criterio: item.criterio,
+      enunciado: item.enunciado,
+      grupos,
+      resposta: item.resposta,
+      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+    };
+  }
+  throw new BadRequestException("Modo de contagem inválido.");
+}
+
+const motorContagem: MotorJogo<ConfigContagem> = {
+  id: "contagem",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "contagem");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de contagem sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoContagem) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
+    if (conjunto.modo === "tocar") {
+      return {
+        tipo: "contagem",
+        modo: "tocar",
+        enunciado: conjunto.enunciado,
+        alvo: conjunto.alvo,
+        // A partida não revela quais contam: a criança descobre tocando.
+        figuras: embaralhar(
+          conjunto.figuras.map(({ id, nome, simbolo }) => ({ id, nome, simbolo })),
+          sortear,
+        ),
+        // Todas as figuras do tipo pedido; acerta quem marca exatamente `alvo` delas.
+        corretas: conjunto.figuras.filter((f) => f.conta).map((f) => f.id),
+        ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+      };
+    }
+    return {
+      tipo: "contagem",
+      modo: "comparar",
+      criterio: conjunto.criterio,
+      enunciado: conjunto.enunciado,
+      grupos: embaralhar([...conjunto.grupos], sortear),
+      resposta: conjunto.resposta,
+      ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+    };
+  },
+};
+
+// ---------- Classificar em caixas (DEV-CAT-M1-CONTEUDO, ticket 07): Separar o lixo / Animais por habitat ----------
+
+type CaixaClassificar = Readonly<{ id: string; nome: string; cor?: string; simbolo?: string }>;
+type ItemClassificar = Readonly<{ id: string; nome: string; simbolo: string; caixa: string }>;
+type ConjuntoClassificar = Readonly<{
+  tema: string;
+  enunciado: string;
+  caixas: readonly CaixaClassificar[];
+  itens: readonly ItemClassificar[];
+  dica?: string;
+}>;
+export type ConfigClassificar = Readonly<{ conjuntos: readonly ConjuntoClassificar[] }>;
+
+const texto = (valor: unknown): valor is string => typeof valor === "string" && valor.length > 0;
+
+function lerConjuntoClassificar(valor: unknown): ConjuntoClassificar {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de classificar inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (!texto(item.tema) || !texto(item.enunciado)) {
+    throw new BadRequestException("Tema ou enunciado de classificar inválido.");
+  }
+  if (!Array.isArray(item.caixas) || item.caixas.length < 2) {
+    throw new BadRequestException("Classificar precisa de ao menos duas caixas.");
+  }
+  const caixas = item.caixas.map((bruta) => {
+    const caixa = (bruta ?? {}) as Record<string, unknown>;
+    if (!texto(caixa.id) || !texto(caixa.nome)) throw new BadRequestException("Caixa de classificar inválida.");
+    if (caixa.cor != null && !texto(caixa.cor)) throw new BadRequestException("Cor de caixa inválida.");
+    if (caixa.simbolo != null && !texto(caixa.simbolo)) throw new BadRequestException("Símbolo de caixa inválido.");
+    // Além do nome, a caixa se reconhece pela cor (lixeiras) ou pelo símbolo (habitats).
+    if (!texto(caixa.cor) && !texto(caixa.simbolo)) throw new BadRequestException("Caixa sem cor nem símbolo.");
+    return {
+      id: caixa.id,
+      nome: caixa.nome,
+      ...(texto(caixa.cor) ? { cor: caixa.cor } : {}),
+      ...(texto(caixa.simbolo) ? { simbolo: caixa.simbolo } : {}),
+    };
+  });
+  const idsCaixas = new Set(caixas.map((c) => c.id));
+  if (idsCaixas.size !== caixas.length) throw new BadRequestException("Caixas de classificar com ids duplicados.");
+  if (!Array.isArray(item.itens) || item.itens.length === 0) {
+    throw new BadRequestException("Classificar precisa de itens.");
+  }
+  const itens = item.itens.map((bruto) => {
+    const figura = (bruto ?? {}) as Record<string, unknown>;
+    if (!texto(figura.id) || !texto(figura.nome) || !texto(figura.simbolo) || !texto(figura.caixa)) {
+      throw new BadRequestException("Item de classificar inválido.");
+    }
+    if (!idsCaixas.has(figura.caixa)) {
+      throw new BadRequestException("Item aponta para caixa que não está na fase.");
+    }
+    return { id: figura.id, nome: figura.nome, simbolo: figura.simbolo, caixa: figura.caixa };
+  });
+  if (new Set(itens.map((i) => i.id)).size !== itens.length) {
+    throw new BadRequestException("Itens de classificar com ids duplicados.");
+  }
+  if (item.dica != null && typeof item.dica !== "string") {
+    throw new BadRequestException("Dica de classificar inválida.");
+  }
+  return {
+    tema: item.tema,
+    enunciado: item.enunciado,
+    caixas,
+    itens,
+    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+  };
+}
+
+const motorClassificar: MotorJogo<ConfigClassificar> = {
+  id: "classificar",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "classificar");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de classificar sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoClassificar) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
+    return {
+      tipo: "classificar",
+      tema: conjunto.tema,
+      enunciado: conjunto.enunciado,
+      caixas: conjunto.caixas,
+      // Como nos demais motores, a partida confere no aparelho: cada item leva a caixa certa.
+      itens: embaralhar([...conjunto.itens], sortear),
+      ...(conjunto.dica ? { dica: conjunto.dica } : {}),
+    };
+  },
+};
+
+// ---------- Diferenças (DEV-CAT-M1-CONTEUDO, ticket 08): Encontre as diferenças / Ache o objeto escondido ----------
+
+/** Casa da cena: figura Twemoji ou vazia (null). */
+type CenaDiferencas = readonly (string | null)[];
+type ConjuntoDiferencas =
+  | Readonly<{
+      modo: "diferencas";
+      enunciado: string;
+      colunas: number;
+      cenaA: CenaDiferencas;
+      cenaB: CenaDiferencas;
+      /** Casas que mudam de uma cena para a outra, conferidas contra o número declarado. */
+      diferencas: readonly number[];
+      nomes: Readonly<Record<string, string>>;
+      dica?: string;
+    }>
+  | Readonly<{
+      modo: "escondido";
+      enunciado: string;
+      colunas: number;
+      cena: CenaDiferencas;
+      alvo: string;
+      resposta: number;
+      nomes: Readonly<Record<string, string>>;
+      dica?: string;
+    }>;
+export type ConfigDiferencas = Readonly<{ conjuntos: readonly ConjuntoDiferencas[] }>;
+
+function lerCena(valor: unknown, colunas: number): CenaDiferencas {
+  if (!Array.isArray(valor) || valor.length === 0 || valor.length % colunas !== 0) {
+    throw new BadRequestException(`A cena não fecha a grade de ${colunas} colunas.`);
+  }
+  return valor.map((casa) => {
+    if (casa === null) return null;
+    if (!texto(casa)) throw new BadRequestException("Casa de cena inválida.");
+    return casa;
+  });
+}
+
+function lerNomes(valor: unknown, cenas: readonly CenaDiferencas[]): Readonly<Record<string, string>> {
+  const brutos = (valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {}) as Record<string, unknown>;
+  const nomes: Record<string, string> = {};
+  for (const simbolo of new Set(cenas.flat().filter((s): s is string => s !== null))) {
+    const nome = brutos[simbolo];
+    if (!texto(nome)) throw new BadRequestException(`Figura ${simbolo} sem nome na cena.`);
+    nomes[simbolo] = nome;
+  }
+  return nomes;
+}
+
+function lerConjuntoDiferencas(valor: unknown): ConjuntoDiferencas {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de diferenças inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (!texto(item.enunciado)) throw new BadRequestException("Enunciado de diferenças inválido.");
+  const colunas = item.colunas;
+  if (!Number.isInteger(colunas) || (colunas as number) < 2 || (colunas as number) > 5) {
+    throw new BadRequestException("Colunas da cena inválidas (2 a 5).");
+  }
+  if (item.dica != null && typeof item.dica !== "string") throw new BadRequestException("Dica de diferenças inválida.");
+  const comum = {
+    enunciado: item.enunciado,
+    colunas: colunas as number,
+    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+  };
+  if (item.modo === "diferencas") {
+    const cenaA = lerCena(item.cenaA, comum.colunas);
+    const cenaB = lerCena(item.cenaB, comum.colunas);
+    if (cenaA.length !== cenaB.length) throw new BadRequestException("As duas cenas precisam ter o mesmo tamanho.");
+    const diferencas = cenaA.map((_, i) => i).filter((i) => cenaA[i] !== cenaB[i]);
+    if (item.diferencas !== diferencas.length) {
+      throw new BadRequestException(`A fase declara ${String(item.diferencas)} diferenças, mas as cenas têm ${diferencas.length}.`);
+    }
+    if (diferencas.length === 0) throw new BadRequestException("As cenas precisam ter ao menos uma diferença.");
+    return { modo: "diferencas", ...comum, cenaA, cenaB, diferencas, nomes: lerNomes(item.nomes, [cenaA, cenaB]) };
+  }
+  if (item.modo === "escondido") {
+    const cena = lerCena(item.cena, comum.colunas);
+    if (!texto(item.alvo)) throw new BadRequestException("Objeto escondido inválido.");
+    const alvo = item.alvo;
+    const vezes = cena.filter((casa) => casa === alvo).length;
+    if (vezes !== 1) throw new BadRequestException("O objeto escondido precisa aparecer uma só vez.");
+    return { modo: "escondido", ...comum, cena, alvo, resposta: cena.indexOf(alvo), nomes: lerNomes(item.nomes, [cena]) };
+  }
+  throw new BadRequestException("Modo de diferenças inválido.");
+}
+
+const motorDiferencas: MotorJogo<ConfigDiferencas> = {
+  id: "diferencas",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "diferencas");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de diferenças sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoDiferencas) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    // As cenas já vêm sorteadas de forma determinística no catálogo; a partida só escolhe a variante.
+    // Como nos demais motores, a partida confere no aparelho (diferenças e resposta vão no conteúdo).
+    return { tipo: "diferencas", ...config.conjuntos[sortear(config.conjuntos.length)] };
+  },
+};
+
+// ---------- Traçado (DEV-CAT-M1-CONTEUDO, ticket 09): Ligue os pontos ----------
+
+/** Quadro de 100 × 100 (y para baixo). O último ponto fecha a figura no primeiro. */
+const QUADRO_TRACADO = 100;
+type ConjuntoTracado = Readonly<{
+  enunciado: string;
+  /** Figura revelada ao fechar o contorno. */
+  nome: string;
+  simbolo: string;
+  /** Número do primeiro ponto e passo da contagem (2 em 2 nos Grandes). */
+  inicio: number;
+  passo: number;
+  pontos: readonly (readonly [number, number])[];
+  dica?: string;
+}>;
+export type ConfigTracado = Readonly<{ conjuntos: readonly ConjuntoTracado[] }>;
+
+function lerConjuntoTracado(valor: unknown): ConjuntoTracado {
+  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
+    throw new BadRequestException("Conjunto de traçado inválido.");
+  }
+  const item = valor as Record<string, unknown>;
+  if (!texto(item.enunciado)) throw new BadRequestException("Enunciado de traçado inválido.");
+  if (!texto(item.nome) || !texto(item.simbolo)) throw new BadRequestException("Figura do traçado inválida.");
+  if (!Number.isInteger(item.inicio) || (item.inicio as number) < 0) throw new BadRequestException("Início do traçado inválido.");
+  if (!Number.isInteger(item.passo) || (item.passo as number) < 1 || (item.passo as number) > 10) {
+    throw new BadRequestException("Passo do traçado inválido.");
+  }
+  if (!Array.isArray(item.pontos) || item.pontos.length < 3) {
+    throw new BadRequestException("O traçado precisa de ao menos 3 pontos.");
+  }
+  const pontos = item.pontos.map((bruto) => {
+    if (!Array.isArray(bruto) || bruto.length !== 2 || !bruto.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      throw new BadRequestException("Ponto do traçado inválido.");
+    }
+    const [x, y] = bruto as [number, number];
+    if (x < 0 || y < 0 || x > QUADRO_TRACADO || y > QUADRO_TRACADO) {
+      throw new BadRequestException(`Ponto do traçado fora do quadro de ${QUADRO_TRACADO} × ${QUADRO_TRACADO}.`);
+    }
+    return [x, y] as const;
+  });
+  if (new Set(pontos.map(([x, y]) => `${x},${y}`)).size !== pontos.length) {
+    throw new BadRequestException("Ponto do traçado repetido.");
+  }
+  if (item.dica != null && typeof item.dica !== "string") throw new BadRequestException("Dica de traçado inválida.");
+  return {
+    enunciado: item.enunciado,
+    nome: item.nome,
+    simbolo: item.simbolo,
+    inicio: item.inicio as number,
+    passo: item.passo as number,
+    pontos,
+    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
+  };
+}
+
+const motorTracado: MotorJogo<ConfigTracado> = {
+  id: "tracado",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "tracado");
+    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
+      throw new BadRequestException("Configuração de traçado sem conjuntos.");
+    }
+    return { conjuntos: bruto.conjuntos.map(lerConjuntoTracado) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    // Como nos demais motores, a partida confere no aparelho (a figura vai no conteúdo e aparece ao fechar).
+    return { tipo: "tracado", ...config.conjuntos[sortear(config.conjuntos.length)] };
+  },
+};
+
+// ---------- Barquinho no rio (DEV-CAT-M1-CONTEUDO, ticket 11): jogo 2D, ADR-018 ----------
+
+/** Rio de cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
+export type ConfigBarquinho = Readonly<{ correnteza: number; rios: readonly (readonly string[])[] }>;
+
+const CORRENTEZA_BARQUINHO = { minima: 0.5, maxima: 2 } as const;
+
+function lerRioBarquinho(valor: unknown): string[] {
+  if (!Array.isArray(valor) || valor.length < 2 || valor.some((linha) => typeof linha !== "string")) {
+    throw new BadRequestException("Rio do barquinho inválido.");
+  }
+  const rio = valor as string[];
+  const colunas = rio[0].length;
+  if (colunas < 3 || rio.some((linha) => linha.length !== colunas || !/^[#.ofB]+$/.test(linha))) {
+    throw new BadRequestException("Rio do barquinho inválido.");
+  }
+  const barcos = [...rio.join("")].filter((casa) => casa === "B").length;
+  if (barcos !== 1 || !rio[0].includes("B")) {
+    throw new BadRequestException("O rio precisa de um barco na primeira linha.");
+  }
+  return rio;
+}
+
+const motorBarquinho: MotorJogo<ConfigBarquinho> = {
+  id: "barquinho",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "barquinho");
+    const correnteza = bruto.correnteza;
+    if (
+      typeof correnteza !== "number" ||
+      correnteza < CORRENTEZA_BARQUINHO.minima ||
+      correnteza > CORRENTEZA_BARQUINHO.maxima
+    ) {
+      throw new BadRequestException("Correnteza do barquinho inválida.");
+    }
+    if (!Array.isArray(bruto.rios) || bruto.rios.length === 0) {
+      throw new BadRequestException("Configuração do barquinho sem rios.");
+    }
+    return { correnteza, rios: bruto.rios.map(lerRioBarquinho) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    return { tipo: "barquinho", correnteza: config.correnteza, rio: config.rios[sortear(config.rios.length)] };
   },
 };
 
@@ -433,6 +1054,14 @@ const MOTORES: Record<string, MotorJogo> = {
   labirinto: motorLabirinto as MotorJogo,
   escolha: motorEscolha as MotorJogo,
   ordenacao: motorOrdenacao as MotorJogo,
+  sudoku: motorSudoku as MotorJogo,
+  robo: motorRobo as MotorJogo,
+  barquinho: motorBarquinho as MotorJogo,
+  cores: motorCores as MotorJogo,
+  contagem: motorContagem as MotorJogo,
+  classificar: motorClassificar as MotorJogo,
+  diferencas: motorDiferencas as MotorJogo,
+  tracado: motorTracado as MotorJogo,
 };
 
 export function obterMotor(tipoMecanica: string): MotorJogo {

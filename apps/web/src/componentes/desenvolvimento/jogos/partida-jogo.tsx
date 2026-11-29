@@ -1,17 +1,21 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Button,
+  Drawer,
   Group,
   Modal,
   Stack,
   Text,
   Title,
+  UnstyledButton,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { EstadoCarregando, mensagemErroAmigavel } from "@/componentes/feedback";
 import {
@@ -25,12 +29,33 @@ import {
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
+import { agruparPorTrilha } from "@/lib/trilhas-jogos";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
 import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
 import { TabuleiroOrdenacao } from "./tabuleiro-ordenacao";
 import { TabuleiroLabirinto } from "./tabuleiro-labirinto";
+import { TabuleiroSudoku } from "./tabuleiro-sudoku";
+import { TabuleiroRobo } from "./tabuleiro-robo";
+import { TabuleiroCores } from "./tabuleiro-cores";
+import { TabuleiroContagem } from "./tabuleiro-contagem";
+import { TabuleiroClassificar } from "./tabuleiro-classificar";
+import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
+import { TabuleiroTracado } from "./tabuleiro-tracado";
+import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
+import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import estilos from "./jogos.module.css";
+
+// Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
+const TabuleiroBarquinho = lazy(() =>
+  import("./barquinho/tabuleiro-barquinho").then((m) => ({ default: m.TabuleiroBarquinho })),
+);
+
+const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
+  nao_explorada: "Não explorada",
+  experimentada: "Experimentada",
+  concluida: "Concluída",
+};
 
 type Mesa = InicioPartida & { chave: string };
 type Etapa =
@@ -41,17 +66,13 @@ type Etapa =
   | { tipo: "salva"; descoberta: boolean }
   | { tipo: "indisponivel" };
 
-type ObterDicaPartida = () => string | null;
-
 function Tabuleiro({
   conteudo,
   aoConcluir,
   registrarObterDica,
 }: {
   conteudo: ConteudoPartida;
-  aoConcluir: () => void;
-  registrarObterDica: (obter: ObterDicaPartida | null) => void;
-}) {
+} & ContratoTabuleiro) {
   switch (conteudo.tipo) {
     case "memoria":
       return (
@@ -93,6 +114,72 @@ function Tabuleiro({
           registrarObterDica={registrarObterDica}
         />
       );
+    case "sudoku":
+      return (
+        <TabuleiroSudoku
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "robo":
+      return (
+        <TabuleiroRobo
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "cores":
+      return (
+        <TabuleiroCores
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "contagem":
+      return (
+        <TabuleiroContagem
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "classificar":
+      return (
+        <TabuleiroClassificar
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "diferencas":
+      return (
+        <TabuleiroDiferencas
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "tracado":
+      return (
+        <TabuleiroTracado
+          conteudo={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "barquinho":
+      return (
+        <Suspense fallback={<EstadoCarregando rotulo="Preparando o rio…" />}>
+          <TabuleiroBarquinho
+            fase={conteudo}
+            aoConcluir={aoConcluir}
+            registrarObterDica={registrarObterDica}
+          />
+        </Suspense>
+      );
   }
 }
 
@@ -107,12 +194,14 @@ export function PartidaJogo({
 }) {
   const { pessoaId, caminho } = useDesenvolvimento();
   const busca = useSearchParams();
+  const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
   const [modalDicaAberto, setModalDicaAberto] = useState(false);
+  const [escolhaFaseAberta, setEscolhaFaseAberta] = useState(false);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);
   const [dicaPronta, setDicaPronta] = useState(false);
   const requisicao = useRef<AbortController | null>(null);
-  const obterDicaRef = useRef<ObterDicaPartida | null>(null);
+  const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const focoEstado = useRef<HTMLHeadingElement>(null);
   const focoCelebracao = useRef<HTMLHeadingElement>(null);
@@ -128,8 +217,23 @@ export function PartidaJogo({
   const hrefProximaFase = proximaFase
     ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
+  /** Celebra conclusão do jogo só quando todas as fases estão confirmadas (E5-ACE-13). */
+  const jogoCompletoAposEstaFase = useMemo(
+    () =>
+      jogo.fases.length > 0 &&
+      jogo.fases.every(
+        (item) =>
+          item.numero === fase.numero || item.estado === "concluida",
+      ),
+    [jogo.fases, fase.numero],
+  );
 
-  const registrarObterDica = useCallback((obter: ObterDicaPartida | null) => {
+  const [alvoAcoes, setAlvoAcoes] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setAlvoAcoes(document.getElementById(ID_ACOES_PARTIDA));
+  }, []);
+
+  const registrarObterDica = useCallback((obter: ObterDica | null) => {
     obterDicaRef.current = obter;
     setDicaPronta(obter != null);
   }, []);
@@ -244,11 +348,14 @@ export function PartidaJogo({
   }
 
   function abrirDica() {
-    if (dicaDaPartida == null) {
-      if (etapa.tipo !== "jogando" || !obterDicaRef.current) return;
+    // Recalcula a cada pedido: no labirinto, na entrega e na memória a dica
+    // depende da posição atual (E5-F04). Sem dica nova, mantém a anterior.
+    if (etapa.tipo === "jogando" && obterDicaRef.current) {
       const gerada = obterDicaRef.current();
-      if (!gerada) return;
-      setDicaDaPartida(gerada);
+      if (gerada) setDicaDaPartida(gerada);
+      else if (dicaDaPartida == null) return;
+    } else if (dicaDaPartida == null) {
+      return;
     }
     setModalDicaAberto(true);
   }
@@ -256,25 +363,126 @@ export function PartidaJogo({
   const podeAbrirDica =
     dicaDaPartida != null || (etapa.tipo === "jogando" && dicaPronta);
 
+  const botaoDica = (
+    <Button
+      variant="default"
+      onClick={abrirDica}
+      disabled={!podeAbrirDica}
+      style={{ minHeight: 44 }}
+    >
+      Dica
+    </Button>
+  );
+
   return (
     <Stack gap="lg">
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
-          <Title order={1} ref={titulo} tabIndex={-1} size="h2">
-            {jogo.nome} · Fase {fase.numero}
-          </Title>
-          <Text size="sm" c="dimmed">
-            {fase.titulo}
-          </Text>
+      {/* Ticket 15: Dica sobe para a barra, ao lado de Sair; o título fica com a largura toda. */}
+      {alvoAcoes ? createPortal(botaoDica, alvoAcoes) : null}
+      <Stack gap={4}>
+        <Title order={1} ref={titulo} tabIndex={-1} size="h2">
+          {jogo.nome} · Fase {fase.numero}
+        </Title>
+        <Text size="sm" c="dimmed">
+          {fase.titulo}
+        </Text>
+        <Group gap="xs" wrap="wrap">
+          {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
+          {jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida") ? (
+            <Button
+              variant="light"
+              onClick={() => setEscolhaFaseAberta(true)}
+              style={{ minHeight: 44 }}
+            >
+              Escolher fase
+            </Button>
+          ) : null}
+          {alvoAcoes ? null : botaoDica}
+        </Group>
+      </Stack>
+
+      <Drawer
+        opened={escolhaFaseAberta}
+        onClose={() => setEscolhaFaseAberta(false)}
+        position={ehCelular ? "bottom" : "right"}
+        title="Escolher fase"
+        padding="md"
+        size={ehCelular ? "auto" : "md"}
+      >
+        <Stack gap="md">
+          {agruparPorTrilha(jogo.fases).map((grupo, _indice, grupos) => (
+            <Stack key={grupo.trilha} gap="xs">
+              {grupos.length > 1 ? (
+                <Title order={3} size="sm">
+                  {grupo.nome}
+                </Title>
+              ) : null}
+              {grupo.fases.map((item) => {
+                const atual = item.numero === fase.numero;
+                const href = `${caminho}/biblioteca/jogos/${jogo.id}/fases/${item.numero}/jogar${consultaCatalogo}`;
+                const conteudo = (
+                  <>
+                    <Text fw={600} size="sm">
+                      Fase {item.numero} · {item.titulo}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {ROTULOS_ESTADO_FASE[item.estado]}
+                      {atual ? " · atual" : ""}
+                    </Text>
+                  </>
+                );
+                const estilo = {
+                  display: "block" as const,
+                  minHeight: 44,
+                  padding: "0.65rem 0.75rem",
+                  borderRadius: 8,
+                  border: "1px solid #C9D8F2",
+                  opacity: atual ? 0.7 : 1,
+                };
+                if (!atual && !item.liberada) {
+                  return (
+                    <div
+                      key={item.numero}
+                      aria-disabled="true"
+                      aria-label={`Fase ${item.numero}, ${item.titulo}, bloqueada até concluir as anteriores`}
+                      style={{ ...estilo, opacity: 0.5 }}
+                    >
+                      {conteudo}
+                      <Text size="xs" c="dimmed">
+                        Bloqueada: siga a trilha
+                      </Text>
+                    </div>
+                  );
+                }
+                if (atual) {
+                  return (
+                    <div
+                      key={item.numero}
+                      aria-current="page"
+                      aria-label={`Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}`}
+                      style={estilo}
+                    >
+                      {conteudo}
+                    </div>
+                  );
+                }
+                return (
+                  <UnstyledButton
+                    key={item.numero}
+                    type="button"
+                    component={Link}
+                    href={href}
+                    aria-label={`Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}`}
+                    onClick={() => setEscolhaFaseAberta(false)}
+                    style={estilo}
+                  >
+                    {conteudo}
+                  </UnstyledButton>
+                );
+              })}
+            </Stack>
+          ))}
         </Stack>
-        <Button
-          variant="default"
-          onClick={abrirDica}
-          disabled={!podeAbrirDica}
-        >
-          Dica
-        </Button>
-      </Group>
+      </Drawer>
 
       <Modal
         opened={modalDicaAberto}
@@ -375,18 +583,18 @@ export function PartidaJogo({
               ref={focoCelebracao}
               tabIndex={-1}
             >
-              {hrefProximaFase
-                ? "Fase concluída!"
-                : "Parabéns — todas as fases!"}
+              {jogoCompletoAposEstaFase
+                ? "Parabéns — todas as fases!"
+                : "Fase concluída!"}
             </Title>
             <Text id="texto-celebracao-fase" role="status">
-              {hrefProximaFase
+              {jogoCompletoAposEstaFase
                 ? etapa.descoberta
-                  ? "Primeira descoberta registrada. Que tal a próxima fase?"
-                  : "Progresso confirmado. Você pode seguir ou escolher outra fase."
+                  ? "Você concluiu todas as fases deste jogo. Primeira descoberta registrada!"
+                  : "Você concluiu todas as fases deste jogo. Progresso confirmado."
                 : etapa.descoberta
-                  ? "Você concluiu a última fase deste jogo. Primeira descoberta registrada!"
-                  : "Você concluiu a última fase deste jogo. Progresso confirmado."}
+                  ? "Primeira descoberta registrada. Que tal outra fase?"
+                  : "Progresso confirmado. Você pode seguir ou escolher outra fase."}
             </Text>
             <Stack gap="sm">
               {hrefProximaFase ? (

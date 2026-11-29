@@ -1,5 +1,6 @@
 "use client";
 
+import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -29,6 +30,7 @@ import {
   rotaFamilia,
   rotaRetornoPartida,
 } from "@/lib/rotas-familia";
+import { rotuloTelaDePathname } from "@/lib/telas-origem";
 import {
   obterPessoa,
   sair,
@@ -141,6 +143,11 @@ const iconeDesenvolvimento = (
   <SvgNav>
     <path d="M22 7 13.5 15.5 8.5 10.5 2 17" />
     <path d="M16 7h6v6" />
+  </SvgNav>
+);
+const iconeOperacao = (
+  <SvgNav>
+    <path d="M4 6h16M4 12h16M4 18h10" />
   </SvgNav>
 );
 
@@ -468,7 +475,16 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
     itemNavAtivo(pathname, a),
   );
   const configAtiva =
-    pathname.includes("/gerenciar-familia") || pathname.includes("/perfil");
+    pathname.includes("/gerenciar-familia") ||
+    pathname.includes("/perfil") ||
+    pathname.includes("/como-funciona") ||
+    pathname.includes("/enviar-sugestao");
+  const operacaoAtiva = pathname.startsWith("/operacao/");
+  const hrefSugestao = (() => {
+    const tela = rotuloTelaDePathname(pathname);
+    const base = rotaFamilia(slug, "/enviar-sugestao");
+    return `${base}?de=${encodeURIComponent(tela)}`;
+  })();
 
   return (
     <Stack gap="md" p="md">
@@ -487,6 +503,24 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
         active={ativoPorHref(pathname, hrefInicio)}
         onClick={onNavegar}
       />
+
+      {usuario.operador === true ? (
+        <NavLink
+          label="Operação"
+          leftSection={iconeOperacao}
+          childrenOffset={28}
+          defaultOpened={operacaoAtiva}
+          active={operacaoAtiva}
+        >
+          <NavLink
+            component={Link}
+            href="/operacao/sugestoes"
+            label="Sugestões"
+            active={pathname.startsWith("/operacao/sugestoes")}
+            onClick={onNavegar}
+          />
+        </NavLink>
+      ) : null}
 
       {pessoaId ? (
         <Stack gap={4}>
@@ -555,6 +589,22 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
           description={`${usuario.pessoa.nome} · ${usuario.email}`}
           leftSection={iconePerfil}
         />
+        <NavLink
+          component={Link}
+          href={rotaFamilia(slug, "/como-funciona")}
+          label="Como funciona"
+          leftSection={iconeInicio}
+          active={ativoPorHref(pathname, rotaFamilia(slug, "/como-funciona"))}
+          onClick={onNavegar}
+        />
+        <NavLink
+          component={Link}
+          href={hrefSugestao}
+          label="Enviar sugestão"
+          leftSection={iconeConfig}
+          active={pathname.includes("/enviar-sugestao")}
+          onClick={onNavegar}
+        />
         {podeGerenciarFamilia ? (
           <NavLink
             component={Link}
@@ -600,18 +650,22 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
     ? (cartoes.find((c) => c.pessoaId === pessoaId)?.nome ?? null)
     : null;
 
-  const titulo = pathname.includes("/gerenciar-familia")
-    ? "Gerenciar família"
-    : pessoaId && nomePessoa
-      ? nomePessoa
-      : "Nossa família";
+  const titulo = pathname.startsWith("/operacao/sugestoes")
+    ? "Operação · Sugestões"
+    : pathname.includes("/gerenciar-familia")
+      ? "Gerenciar família"
+      : pessoaId && nomePessoa
+        ? nomePessoa
+        : "Nossa família";
 
   const retornoPartida = rotaRetornoPartida(pathname);
   if (retornoPartida) {
     return (
       <main style={{ background: coresPef.fundo, minHeight: "100vh" }}>
         <Container size="sm" pt="md">
-          <Group justify="flex-end">
+          <Group justify="flex-end" gap="xs">
+            {/* Ticket 15: a partida coloca o botão Dica aqui, ao lado de Sair. */}
+            <div id={ID_ACOES_PARTIDA} style={{ display: "contents" }} />
             <Suspense
               fallback={
                 <Button

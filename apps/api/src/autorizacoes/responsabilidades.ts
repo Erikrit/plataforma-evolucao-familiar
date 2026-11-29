@@ -48,12 +48,6 @@ export const RESPONSABILIDADES_CONCEDIVEIS = COMBINACOES_CONCEDIVEIS.map(
   (c) => c.responsabilidade,
 ) as ResponsabilidadeConcedivel[];
 
-export function ehResponsabilidade(
-  valor: string,
-): valor is Responsabilidade {
-  return (RESPONSABILIDADES as readonly string[]).includes(valor);
-}
-
 export function ehResponsabilidadeConcedivel(
   valor: string,
 ): valor is ResponsabilidadeConcedivel {
@@ -77,6 +71,34 @@ export function papelApresentacao(
   return "Colaborador";
 }
 
+/** Perfis da apresentação no primeiro acesso (FUN-10 / M01 §17.1). */
+export const PERFIS_EXPERIENCIA = [
+  "Administrador",
+  "Responsável",
+  "Integrante",
+] as const;
+
+export type PerfilExperiencia = (typeof PERFIS_EXPERIENCIA)[number];
+
+/**
+ * Perfil mais amplo da conta a partir das autorizações ativas:
+ * Administrador > Responsável > Integrante.
+ */
+export function perfilExperienciaDaConta(
+  responsabilidadesAtivas: readonly string[],
+): PerfilExperiencia {
+  if (responsabilidadesAtivas.includes("administrador")) {
+    return "Administrador";
+  }
+  if (
+    responsabilidadesAtivas.includes("responsavel_cuidados") ||
+    responsabilidadesAtivas.includes("responsavel_desenvolvimento")
+  ) {
+    return "Responsável";
+  }
+  return "Integrante";
+}
+
 /** Área de apresentação derivada da responsabilidade técnica (ADR-014). */
 export function areaApresentacao(
   responsabilidade: string,
@@ -93,6 +115,3 @@ export function areaApresentacao(
   return null;
 }
 
-export function combinacoesPorArea(area: AreaApresentacao) {
-  return COMBINACOES_CONCEDIVEIS.filter((c) => c.area === area);
-}

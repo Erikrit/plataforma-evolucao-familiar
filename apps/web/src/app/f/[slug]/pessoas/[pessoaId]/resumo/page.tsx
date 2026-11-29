@@ -31,6 +31,8 @@ import {
   EstadoVazio,
   MensagemFeedback,
 } from "@/componentes/feedback";
+import { tituloConsulta, tituloExame } from "@/lib/categorias-compromissos";
+import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 
 function CartaoMetrica({ rotulo, valor }: { rotulo: string; valor: number }) {
@@ -103,7 +105,7 @@ function formatarQuando(iso: string) {
 
 function rotuloCategoria(categoria: string) {
   if (categoria === "nao_classificada") return "Não classificada";
-  return categoria.replaceAll("_", " ");
+  return ROTULOS_CATEGORIA_DESENVOLVIMENTO[categoria] ?? categoria.replaceAll("_", " ");
 }
 
 function rotuloResultado(resultado: string) {
@@ -436,7 +438,7 @@ export default function PaginaResumo() {
                           resumoCuidados.consultas.map((c) => (
                             <Card key={c.id} withBorder padding="sm" radius="md">
                               <Text size="sm" fw={600}>
-                                {c.especialidadeOuDescricao}
+                                {c.titulo ?? tituloConsulta(c)}
                               </Text>
                               <Text size="xs" c="dimmed">
                                 {formatarQuando(c.dataHora)} · {c.status}
@@ -454,7 +456,7 @@ export default function PaginaResumo() {
                             return (
                               <Card key={e.id} withBorder padding="sm" radius="md">
                                 <Text size="sm" fw={600}>
-                                  {e.descricao}
+                                  {e.titulo ?? tituloExame(e)}
                                 </Text>
                                 <Text size="xs" c="dimmed">
                                   {dataConhecida

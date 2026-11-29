@@ -1,13 +1,13 @@
 # Registro de decisões arquiteturais
 
-Decisões abaixo são direções preliminares aprovadas conceitualmente, não prova de implementação.
+Registro histórico de decisões arquiteturais. **A V1 já possui arquitetura implementada e está em testes restritos na VPS**, mas algumas ADRs permanecem direcionamentos ou foram supersedidas. Este registro não comprova sozinho a implementação: confirmar código, revisões e estado vigente em `docs/produto/STATUS-E-ESCOPO.md`.
 
 | ID | Decisão | Justificativa |
 |---|---|---|
 | ADR-001 | Monólito modular | Menor operação e acoplamento distribuído |
 | ADR-002 | Um PostgreSQL | Modelo relacional e histórico consistente |
-| ADR-003 | Next.js + NestJS + Prisma, preliminares | Aderência à experiência tecnológica existente |
-| ADR-004 | Arquivos privados compatíveis com S3 | Proteger exames/receitas e não depender de arquivos locais |
+| ADR-003 | Next.js + NestJS + Prisma, adotados na V1 | Monólito modular implementado; verificar contratos no código |
+| ADR-004 | Direção futura: arquivos privados compatíveis com S3 | A V1 de homologação persiste anexos no PostgreSQL; migração para S3 não está implementada |
 | ADR-005 | Pessoas separadas de contas | Pessoas acompanhadas não precisam de login |
 | ADR-006 | Autorizações por pessoa/contexto | Restringir colaboradora a dados da Vovó |
 | ADR-007 | Prescrição como anexo + horários estruturados | Mínimo preenchimento e lembretes úteis |
@@ -19,6 +19,90 @@ Decisões abaixo são direções preliminares aprovadas conceitualmente, não pr
 | ADR-013 | Disponibilidade atual de brincadeiras/recompensas separada do histórico | Atende CT-20261119-001/002 (DEV-F03/F04/F06 v1.2) com menor adaptação segura sobre o modelo vigente |
 | ADR-014 | Gestão de acessos reutiliza as três responsabilidades contextuais | Atende CT-20261119-003 sem matriz nova, sem papel inédito e com fechamento dos controles de administrador |
 | ADR-015 | Autenticação enxuta por sessão/cookie (uso familiar privado) | Fecha a lacuna de “auth definitiva” sem JWT nem arquitetura empresarial; corrige só falhas comprovadas |
+| ADR-016 | **PROPOSTA** — Esteira v2 no Claude Code com skills componíveis (estende ADR-012) | Separar núcleo reutilizável do adaptador e gerar evidência por script |
+| ADR-018 | Jogos 2D com PixiJS, carregado só ao abrir o jogo | Um terço do peso do Phaser; mesma experiência no teste técnico do Barquinho no rio (ADR-017 está em proposta na spec de DEV-CAT-M1) |
+| ADR-019 | Acesso de operação por lista de e-mails, só leitura das sugestões | Ouvir quem usa sem criar papel global nem abrir o isolamento entre famílias |
+
+## ADR-019 — Acesso de operação por lista de e-mails, só leitura das sugestões
+
+**Status:** APROVADA pelo responsável pelo Produto em 2026-11-27 (decisão de produto: operador só leitura e sem dados das famílias). Regra funcional no [Módulo 01 §17](../modulos/01-fundacao-familiar/ESPECIFICACAO.md). Execução em `docs/esteira/tickets/preparacao-lancamento/`.
+
+### Contexto
+
+A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a plataforma enviadas pelas famílias (FUN-11). Todo o modelo de acesso é contextual por família e pessoa (ADR-006, ADR-014), e nem o administrador da família vê dados de saúde ou de crianças. Um "super-administrador" com visão de todas as famílias quebraria esse princípio.
+
+### Decisão
+
+1. **Operador da plataforma** é uma conta comum cujo e-mail consta em `PEF_OPERADORES_EMAILS`, variável de ambiente **da API** (lista separada por vírgulas, comparação sem diferenciar maiúsculas e sem espaços). Ausente ou vazia: nenhum operador.
+2. Não há tabela, coluna, responsabilidade ou `Autorizacao` nova para o operador. A condição é calculada a cada requisição a partir da sessão válida e da lista; mudar a lista vale sem migração.
+3. O operador acessa **apenas** a leitura das sugestões para a plataforma (`GET /operacao/sugestoes-plataforma`), protegida por guarda própria depois da `GuardaSessao`. Para quem não é operador, a rota responde **404**, como inexistente.
+4. A resposta é uma **projeção fechada**: tipo, texto, tela de origem, versão do aplicativo, data e e-mail somente quando a pessoa autorizou o contato. Nunca família, slug, pessoa, identificador de conta ou perfil.
+5. A sugestão guarda o autor apenas para o limite diário e para mostrar o e-mail autorizado. A tela de origem é gravada como rótulo legível, sem endereço completo, slug ou identificadores.
+6. O `GET /me` pode informar `operador: true|false` para a interface mostrar o item de menu; a decisão de acesso é sempre do servidor.
+7. Ser operador não altera nenhuma verificação contextual existente.
+
+### Alternativas
+
+- **Papel global de super-administrador no banco:** rejeitado. Cria um caminho de acesso transversal às famílias, exige tela de gestão de papéis e aumenta a superfície de ataque sem necessidade da primeira versão.
+- **Ler as sugestões por consulta direta ao banco ou script:** mais simples, mas exige acesso ao servidor para cada leitura e não atende ao pedido de uma tela.
+- **Enviar por e-mail:** não há envio de e-mail no sistema (Módulo 01 §14).
+
+### Consequências
+
+- Quem tem acesso ao banco ou aos logs da VPS consegue, tecnicamente, relacionar uma sugestão ao autor. A garantia de anonimato é da interface e da API, não do banco; por isso o formulário avisa para não escrever dados de saúde, de crianças ou senhas.
+- Trocar o operador exige alterar a variável e reiniciar a API.
+- Responder sugestões, mudar status, novas telas de operação ou qualquer leitura de dados de família exigem nova decisão de Produto e revisão desta ADR.
+
+## ADR-018 — Jogos 2D com PixiJS, carregado só ao abrir o jogo
+
+**Status:** APROVADA pelo responsável pelo Produto em 2026-11-27. Teste técnico em DEV-CAT-M1-CONTEUDO, ticket 10.
+
+### Decisão
+
+1. O primeiro jogo 2D (Barquinho no rio) e os seguintes usam **PixiJS** (pixi.js 8, licença MIT) como biblioteca de desenho.
+2. A biblioteca entra só por `import()` ao abrir o jogo. Nenhuma outra tela a baixa (`apps/web/scripts/check-peso-2d.mjs`).
+3. O jogo 2D implementa o contrato único de tabuleiro (`contrato-tabuleiro.ts`): montar, dica sob demanda e aviso de conclusão. Os contratos de servidor de início, conclusão e versão não mudam.
+4. A regra do jogo fica numa simulação sem biblioteca (`simulacao-barquinho.ts`), testada no `check-e5`. A biblioteca só desenha.
+5. Movimento reduzido: o barco anda por linhas inteiras, sem deslizar. Toque e teclado são obrigatórios. A saída fica sempre visível na tela da partida.
+
+### Medições comparadas (protótipo de uma fase, build de produção)
+
+| | PixiJS | Phaser |
+|---|---|---|
+| Peso sob demanda (gzip) | cerca de 112 kB (133 kB somando todos os pedaços) | cerca de 347 kB |
+| Telas existentes | no máximo +1,13 kB gzip no protótipo (ticket 10); com o jogo completo, +1,58 kB na tela de jogar (ticket 11). Origem: mapa de pedaços sob demanda do webpack. Folga de 1,5 kB aprovada pelo responsável e ampliada para 2 kB no ticket 11 | igual |
+| Fluidez, toque e movimento reduzido em Android | aprovados **provisoriamente** pelo responsável, sem números registrados | idem |
+
+### Alternativas
+
+**Phaser** (motor de jogo completo: física, cenas, áudio). Fica descartado: tem três vezes o peso, e o Barquinho não usa física nem áudio. **Canvas sem biblioteca**: mais código próprio de desenho e de escala de tela, sem ganho de peso relevante sobre o PixiJS.
+
+### Consequências
+
+- O Phaser saiu do `package.json` e do código com a aprovação (2026-11-27).
+- A fluidez em Android simples ainda não tem medição numérica. O responsável decidiu seguir com o ticket 11 sem ela; a página `/laboratorio/barquinho` (só com `PEF_LABORATORIO_2D=1`) continua disponível para medir.
+- Pela página de laboratório, os pedaços JS do protótipo ficam em `/_next/static` mesmo com a página desligada. Não contêm dados.
+
+## ADR-016 — Esteira v2 no Claude Code com skills componíveis
+
+**Status:** PROPOSTA (2026-11-25); aguarda aprovação do responsável pelo Produto.  
+**Estende** a ADR-012. Não altera requisitos funcionais nem a arquitetura da aplicação.
+
+### Decisão proposta
+
+1. `.claude/` é a fonte única de skills, subagentes e hooks; os espelhos de Codex e Cursor são gerados.
+2. O núcleo é genérico; o que é do projeto fica em `docs/agents/*` e `esteira.config.json`, com separação verificada por script.
+3. `scripts/esteira/qg.mjs` gera status e fingerprint (SHA-256, finais de linha LF); o agente só interpreta.
+4. Uma política única bloqueia commit, publicação e operações destrutivas nos três ambientes.
+5. A revisão usa dois subagentes novos, além do verificador, todos instruídos a somente ler.
+
+### Alternativas
+
+Instalar o plugin externo (gatilhos duplicados, sem governança L1–L3) ou manter duas cópias manuais das skills (divergência).
+
+### Consequências
+
+A política é heurística textual e não garante segurança absoluta. O uso em Codex e Cursor depende de conferência humana nesses produtos.
 
 ## ADR-015 — Autenticação enxuta por sessão/cookie (pré-uso / uso familiar privado)
 

@@ -3,43 +3,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Stack, Text } from "@mantine/core";
 import type { ConteudoLabirinto, PosicaoLabirinto } from "@/lib/api";
+import type { ContratoTabuleiro } from "./contrato-tabuleiro";
+import { andar, DIRECOES_GRADE, type DirecaoGrade } from "./direcoes-grade";
 import estilos from "./jogos.module.css";
-
-const DIRECOES = [
-  {
-    id: "cima",
-    tecla: "ArrowUp",
-    nome: "cima",
-    icone: "↑",
-    linha: -1,
-    coluna: 0,
-  },
-  {
-    id: "esquerda",
-    tecla: "ArrowLeft",
-    nome: "a esquerda",
-    icone: "←",
-    linha: 0,
-    coluna: -1,
-  },
-  {
-    id: "baixo",
-    tecla: "ArrowDown",
-    nome: "baixo",
-    icone: "↓",
-    linha: 1,
-    coluna: 0,
-  },
-  {
-    id: "direita",
-    tecla: "ArrowRight",
-    nome: "a direita",
-    icone: "→",
-    linha: 0,
-    coluna: 1,
-  },
-] as const;
-type Direcao = (typeof DIRECOES)[number];
 
 function mesmaPosicao(a: PosicaoLabirinto, b: PosicaoLabirinto) {
   return a.linha === b.linha && a.coluna === b.coluna;
@@ -47,13 +13,6 @@ function mesmaPosicao(a: PosicaoLabirinto, b: PosicaoLabirinto) {
 
 function chavePosicao(posicao: PosicaoLabirinto) {
   return `${posicao.linha}/${posicao.coluna}`;
-}
-
-function proximaPosicao(posicao: PosicaoLabirinto, direcao: Direcao) {
-  return {
-    linha: posicao.linha + direcao.linha,
-    coluna: posicao.coluna + direcao.coluna,
-  };
 }
 
 function podeAndar(mapa: readonly string[], posicao: PosicaoLabirinto) {
@@ -66,15 +25,15 @@ function caminhoSugerido(
   origem: PosicaoLabirinto,
   alvo: PosicaoLabirinto,
 ) {
-  const fila: { posicao: PosicaoLabirinto; primeira?: Direcao }[] = [
+  const fila: { posicao: PosicaoLabirinto; primeira?: DirecaoGrade }[] = [
     { posicao: origem },
   ];
   const visitadas = new Set([chavePosicao(origem)]);
   for (let i = 0; i < fila.length; i += 1) {
     const { posicao, primeira } = fila[i];
     if (mesmaPosicao(posicao, alvo)) return primeira;
-    for (const direcao of DIRECOES) {
-      const proxima = proximaPosicao(posicao, direcao);
+    for (const direcao of DIRECOES_GRADE) {
+      const proxima = andar(posicao, direcao);
       const chave = chavePosicao(proxima);
       if (!podeAndar(conteudo.mapa, proxima) || visitadas.has(chave)) continue;
       visitadas.add(chave);
@@ -89,14 +48,12 @@ export function TabuleiroLabirinto({
   registrarObterDica,
 }: {
   conteudo: ConteudoLabirinto;
-  aoConcluir: () => void;
-  registrarObterDica: (obter: (() => string | null) | null) => void;
-}) {
+} & ContratoTabuleiro) {
   const pontos = conteudo.pontos ?? [];
   const [posicao, setPosicao] = useState(conteudo.inicio);
   const [coletados, setColetados] = useState<string[]>([]);
   const [mensagem, setMensagem] = useState("");
-  const [dica, setDica] = useState<Direcao["id"] | null>(null);
+  const [dica, setDica] = useState<DirecaoGrade["id"] | null>(null);
   const foco = useRef<HTMLDivElement>(null);
   const estado = useRef({ posicao, coletados });
   estado.current = { posicao, coletados };
@@ -124,8 +81,8 @@ export function TabuleiroLabirinto({
     return () => registrarObterDica(null);
   }, [conteudo, pontos, registrarObterDica]);
 
-  function mover(direcao: Direcao) {
-    const destino = proximaPosicao(posicao, direcao);
+  function mover(direcao: DirecaoGrade) {
+    const destino = andar(posicao, direcao);
     setDica(null);
     if (!podeAndar(conteudo.mapa, destino)) {
       setMensagem("Há uma parede nessa direção. Procure outra passagem.");
@@ -160,14 +117,14 @@ export function TabuleiroLabirinto({
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
     if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey)
       return;
-    const direcao = DIRECOES.find((item) => item.tecla === evento.key);
+    const direcao = DIRECOES_GRADE.find((item) => item.tecla === evento.key);
     if (!direcao) return;
     evento.preventDefault();
     mover(direcao);
   }
 
-  const abertas = DIRECOES.filter((direcao) =>
-    podeAndar(conteudo.mapa, proximaPosicao(posicao, direcao)),
+  const abertas = DIRECOES_GRADE.filter((direcao) =>
+    podeAndar(conteudo.mapa, andar(posicao, direcao)),
   );
 
   return (
@@ -226,7 +183,7 @@ export function TabuleiroLabirinto({
         )}
       </div>
       <div className={estilos.direcoes} role="group" aria-label="Mover a peça">
-        {DIRECOES.map((direcao) => (
+        {DIRECOES_GRADE.map((direcao) => (
           <Button
             key={direcao.id}
             className={estilos.seta}

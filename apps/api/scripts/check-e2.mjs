@@ -105,9 +105,23 @@ reg(
 );
 reg(
   "boas_vindas_sem_envio",
-  boasVindas.includes("link compartilhado pela família") &&
-    !boasVindas.includes("link enviado pela família"),
+  // Verifica o sentido (link compartilhado, sem promessa de envio), não a frase exata.
+  /link[^"<]*compartilh/i.test(boasVindas) &&
+    !/link[^"<]*enviad|e-?mail (?:enviado|com o convite)|enviaremos/i.test(boasVindas),
   "Boas-vindas sem expectativa de e-mail",
+);
+
+// Ticket 11 (pedido do H1): área, data de nascimento e, por último, a responsabilidade.
+const ordemCampos = (data, responsabilidade) => {
+  const i = painel.indexOf(data);
+  const j = painel.indexOf(responsabilidade);
+  return i > 0 && j > 0 && i < j;
+};
+reg(
+  "ticket-11-ordem-dos-campos",
+  ordemCampos("{pedeDataConcessao ? (", "combinacoesAreaConcessao,") &&
+    ordemCampos("{pedeDataConvite ? (", "combinacoesAreaConvite,"),
+  "Data logo depois da área e responsabilidade por último, na concessão e no convite",
 );
 
 const falhas = resultados.filter((r) => !r.ok);

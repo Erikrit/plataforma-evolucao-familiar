@@ -1,68 +1,42 @@
 # Agentes — Plataforma de Evolução Familiar
 
-Esteira inteligente de desenvolvimento contínuo (ADR-012). Não altera requisitos funcionais aprovados.
+## Estado vigente
 
-## Fontes oficiais (não duplicar)
+**V1 aprovada e homologada funcionalmente; testes restritos à equipe em VPS HTTPS, conforme o responsável pelo Produto.** Não significa liberação pública, segurança auditada ou autorização para usar dados reais de saúde/crianças. Fonte de estado **sempre atualizável**: `docs/produto/STATUS-E-ESCOPO.md`. Não fixar aqui SHAs, etapas antigas ou conclusões técnicas transitórias.
 
-| Papel | Caminho |
-|---|---|
-| Documento Mestre | `docs/produto/DOCUMENTO-MESTRE.md` |
-| Status e escopo | `docs/produto/STATUS-E-ESCOPO.md` |
-| Governança | `docs/produto/GOVERNANCA.md` |
-| Arquitetura | `docs/arquitetura/ARQUITETURA.md` |
-| Decisões (ADRs) | `docs/arquitetura/DECISOES.md` |
-| Módulo (quando aplicável) | `docs/modulos/<id>/ESPECIFICACAO.md` |
-| UX | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` |
-| Segurança do repositório | `.github/SECURITY.md` |
-| Registro da esteira | `docs/esteira/REGISTRO.md` |
-| Estado persistido | `docs/esteira/estado/atual.json` |
+Branches: `develop` é a referência de desenvolvimento; `master` é a branch padrão de publicação/homologação. **Conferir refs e commit reais antes de agir**; não assumir sincronia entre elas.
 
-## Agente principal (este chat)
+## Fontes canônicas — carregar só o necessário
 
-Orquestra evolução contínua: **triagem** → (planejar se necessário) → implementar → QG-1 → verificador → QG-2 → corrigir (máx. 3 tentativas/causa) → QG-3 ao fechar módulo/conjunto → homologação quando solicitada.
+A tabela de fontes, a governança L1–L3/CT, os estados e as proibições estão em `docs/agents/projeto.md`. Ler status e governança só na **triagem de demanda nova**; ticket `READY` com aprovação registrada não os relê. Depois, só o trecho da demanda: requisito localizado pelo ID com `grep -n` e lido por faixa de linhas.
 
-Skills: `task-routing`, `module-planning`, `implementation-workflow`, `quality-gate`.
+O histórico fechado está no [snapshot Git da V1](https://github.com/Erikrit/plataforma-evolucao-familiar/tree/f58d029658499bdfc3807c0488662c0bc4557dae/docs), **não** na árvore atual; consultar somente para auditoria pontual.
 
-## Subagente
+O `atual.json` é **compacto**. Ler o checkpoint e a `demanda` ativa, sem trazer de volta demandas antigas. Ao gravar, preservar os campos correntes e registrar apenas conclusões novas e resumidas. Não copiar documentos inteiros para prompts.
 
-- **verifier** (`.cursor/agents/verifier.md`): validação independente, somente leitura. Acionar após QG-1 e antes de declarar demanda/incremento COMPLETED.
+## Esteira v2
 
-## Especialistas consultivos (não são agentes permanentes)
+Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cursor/agents` são **gerados** por `npm run esteira:sincronizar`. O Cursor lê `.claude/skills` diretamente. Guia: `docs/esteira/COMO-USAR.md`.
 
-Acionar sob demanda, via leitura das fontes oficiais + resumo estruturado:
+Fluxo: `triagem` → `sabatina` e `planejar` quando necessário → `implementar` → `homologar` conforme impacto.
 
-1. **Produto** — ambiguidade funcional, critérios de aceite, escopo MVP, aprovações L3.
-2. **Arquitetura** — ADRs, monólito modular, contratos preliminares vs. aprovados.
-3. **UX/UI** — mobile-first, esforço mínimo, organização sem cobrança.
+- **Implementar:** `tdd` nas costuras → QG-1 → `verificador` → QG-2 → `revisao-codigo` → conclusão com fingerprint e `mensagemCommit`.
+- **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
+- **Subagentes, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`.
+- **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.
 
-## Context Engineering (4 camadas)
+Estados: `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`.
 
-1. Este arquivo + `.cursor/rules/engineering.mdc` (permanente).
-2. Governança + especificação/ADR/UX do assunto (sob demanda).
-3. Código/testes da demanda ou incremento (quando existirem).
-4. Skills e referências técnicas (sob demanda).
+Se uma decisão já consta aprovada na fonte canônica, não solicitar nova aprovação sem conflito material. Nomes anteriores (`task-routing` etc.): tabela em `docs/agents/projeto.md`.
 
-Não copiar o Documento Mestre para prompts. Referenciar o caminho e ler só o necessário.
+## Evidências, limpeza e retomada
 
-## Fase vigente e dados de desenvolvimento
+- Uma demanda concluída precisa de critério verificável, resultado real e fingerprint; **manter no estado somente as últimas demandas resumidas relevantes ao ciclo aberto (máximo 10)**. O histórico permanente é o Git, não arquivos de log.
+- Registrar no estado somente caminhos e resumos curtos; preferir saídas detalhadas **locais e ignoradas pelo Git**. Não versionar logs repetitivos ou capturas temporárias por padrão.
+- Roteiros de homologação, evidências estruturadas e logs explicitamente referenciados por um aceite devem continuar acessíveis; limpar apenas após checagem de referências.
+- Retomada: ler o estado ativo; conferir `git status`, branch/commit, alterações locais e fingerprints; revalidar se divergirem.
+- Banco da VPS de testes **não pode ser apagado ou recriado automaticamente**; dispensa de migrações de dados legados em desenvolvimento não é autorização para operação destrutiva.
 
-Consultar `docs/produto/STATUS-E-ESCOPO.md` para a baseline V1 homologada e a fase de evolução pré-uso. Aplicar `docs/produto/DOCUMENTO-MESTRE.md` §13 nas próximas demandas: cadastros atuais de desenvolvimento podem ser recriados, com dispensa de migrações de preservação/compatibilidade desses dados. Regras funcionais, testes e autorização continuam regidos pelas especificações.
+## Segurança e autorização
 
-## Fluxo de entrada
-
-1. `task-routing` — classificar, verificar aprovação, escolher fluxo mínimo.
-2. `module-planning` — só novo módulo ou mudança complexa que exija decomposição.
-3. `implementation-workflow` — incremento planejado **ou** demanda delimitada aprovada.
-4. `quality-gate` — QG-1/QG-2/QG-3 e perfil de homologação, por impacto/risco.
-
-## Proibições absolutas
-
-Sem `git commit`, `git push`, tags, releases, PRs, deploy ou publicação. Sem credenciais ou dados pessoais reais. Hooks em `.cursor/hooks.json` reforçam isso; não contornar via scripts/MCP.
-
-## Estados
-
-`PENDING` → `READY` → `IN_PROGRESS` → `IN_VALIDATION` → `COMPLETED` | `BLOCKED`
-
-Demanda ativa vive em `atual.json` → `demanda` (histórico de módulos e `demandasConcluidas` preservados).
-
-Retomada: comparar `docs/esteira/estado/atual.json` com o workspace real (incluindo não rastreados) e recalcular fingerprint dos arquivos afetados. Não confiar só no histórico do chat. Evidência antiga não valida código alterado.
+Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. **Agentes não executam automaticamente `git commit`, `git push`, merge, PR, deploy, tags, releases nem operações destrutivas.** Não contornar hooks/restrições. Operações explícitas do responsável fora da esteira exigem autorização específica; o agente não deve generalizá-las.

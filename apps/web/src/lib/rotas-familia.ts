@@ -7,6 +7,8 @@ const SLUGS_RESERVADOS = new Set([
   "convites",
   "pessoas",
   "gerenciar-familia",
+  "como-funciona",
+  "enviar-sugestao",
 ]);
 
 /** Aceita identificador digitado ou trecho de URL /f/{slug}. */
@@ -72,12 +74,6 @@ export function caminhoAtivacaoConvite(
 export function extrairSlugDaUrl(pathname: string): string | null {
   const m = pathname.match(/^\/f\/([^/]+)/);
   return m?.[1] ? decodeURIComponent(m[1]) : null;
-}
-
-export function caminhoAposSlug(pathname: string): string {
-  const m = pathname.match(/^\/f\/[^/]+(\/.*)?$/);
-  if (!m) return pathname;
-  return m[1] && m[1].length > 0 ? m[1] : "/";
 }
 
 export function pessoaIdDaUrl(pathname: string): string | null {

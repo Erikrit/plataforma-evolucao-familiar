@@ -43,6 +43,7 @@ type EstadoSessao = {
   limparSessaoLocal: () => void;
   limparDadosContexto: () => void;
   marcarSlugUrl: (slug: string | null) => void;
+  marcarApresentacaoVistaLocal: () => void;
 };
 
 const ContextoSessao = createContext<EstadoSessao | null>(null);
@@ -81,6 +82,12 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   const marcarSlugUrl = useCallback((slug: string | null) => {
     setSlugUrl(slug);
+  }, []);
+
+  const marcarApresentacaoVistaLocal = useCallback(() => {
+    setUsuario((atual) =>
+      atual ? { ...atual, apresentacaoPendente: false } : atual,
+    );
   }, []);
 
   const aplicarInicio = useCallback(async (atual: UsuarioSessao) => {
@@ -216,6 +223,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       limparSessaoLocal,
       limparDadosContexto,
       marcarSlugUrl,
+      marcarApresentacaoVistaLocal,
     }),
     [
       pronto,
@@ -236,6 +244,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       limparSessaoLocal,
       limparDadosContexto,
       marcarSlugUrl,
+      marcarApresentacaoVistaLocal,
     ],
   );
 

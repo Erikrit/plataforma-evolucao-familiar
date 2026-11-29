@@ -53,7 +53,11 @@ async function criarFamilia(rotulo) {
 async function autorizar(familia, pessoaId, responsabilidade) {
   const resposta = await chamar(`/familias/${familia.familiaId}/autorizacoes`, {
     metodo: "POST", token: familia.token,
-    corpo: { usuarioId: familia.usuarioId, pessoaAlvoId: pessoaId, responsabilidade },
+    corpo: {
+      usuarioId: familia.usuarioId, pessoaAlvoId: pessoaId, responsabilidade,
+      // M01 §16: data fictícia exigida para Desenvolvimento.
+      ...(responsabilidade === "responsavel_desenvolvimento" ? { dataNascimentoAlvo: "2018-05-10" } : {}),
+    },
   });
   assert.equal(resposta.status, 201);
   return resposta.dados.id;
@@ -68,7 +72,8 @@ try {
   const pessoaId = criarPessoa.dados.id;
   assert.equal(criarPessoa.status, 201);
   const catalogo = `/pessoas/${pessoaId}/jogos`;
-  const fase = `${catalogo}/memoria/fases/5`;
+  // Ticket 15: trilha em ordem — antes de concluir a trilha, só a próxima fase pendente abre.
+  const fase = `${catalogo}/memoria/fases/1`;
   const iniciar = (token = familia.token, caminho = fase) =>
     chamar(caminho + "/iniciar", { metodo: "POST", token });
   const concluir = (chave, versao, token = familia.token, caminho = fase) =>
@@ -83,26 +88,28 @@ try {
   conferir("Outra família sem leitura ou escrita direta", (await lerCatalogo(outra.token)).status === 404
     && (await iniciar(outra.token)).status === 404 && (await concluir(novaChave(), 1, outra.token)).status === 404);
   const acesso = await autorizar(familia, pessoaId, "responsavel_desenvolvimento");
+  // E5-ACE-08 segue vigente até o ticket 05: simula pessoa anterior à regra do M01 §16, sem data.
+  await prisma.pessoa.update({ where: { id: pessoaId }, data: { dataNascimento: null } });
 
   const antes = await lerCatalogo();
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
-  conferir("Catálogo privado e cinco fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
-    && memoria?.fases.length === 5 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 8
+  conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
+    && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 18
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
-  conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/6`)).status === 404);
+  conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
   const antesSaldo = (await saldo()).dados.saldoDisponivel;
 
   const sessoes = await entrar(familia);
   const iniciadas = await Promise.all([iniciar(), iniciar(sessoes.token), iniciar()]);
   const primeira = iniciadas[0];
-  conferir("Início concorrente da fase 5 fornece rodada íntegra", iniciadas.every((r) => r.status === 201)
-    && primeira.dados.conteudo.tipo === "memoria" && primeira.dados.conteudo.cartas.length === 12);
-  const linha = { familiaId: familia.familiaId, pessoaId, jogoId: "memoria", fase: 5 };
+  conferir("Início concorrente da fase 1 fornece rodada íntegra", iniciadas.every((r) => r.status === 201)
+    && primeira.dados.conteudo.tipo === "memoria" && primeira.dados.conteudo.cartas.length === 4);
+  const linha = { familiaId: familia.familiaId, pessoaId, jogoId: "memoria", fase: 1 };
   conferir("Aberturas simultâneas geram um progresso experimentado",
     await prisma.progressoFaseJogo.count({ where: linha }) === 1
-    && (await lerCatalogo()).dados.jogos.find((item) => item.id === "memoria").fases[4].estado === "experimentada");
+    && (await lerCatalogo()).dados.jogos.find((item) => item.id === "memoria").fases[0].estado === "experimentada");
   conferir("Validação de versão e confirmação", (await concluir(novaChave(), memoria.versao + 1)).status === 409
     && (await concluir("invalida", memoria.versao)).status === 400);
 
@@ -119,29 +126,44 @@ try {
   const retry = await concluir(chaves[indicePrimeira], memoria.versao);
   conferir("Reenvio recupera a confirmação original", retry.status === 201 && retry.dados.primeiraDescoberta
     && retry.dados.concluidaEm === dataPrimeira);
-  await iniciar();
+  // Ticket 15: fase concluída não reabre antes do fim da trilha; a confirmação original continua.
+  const reabertura = await iniciar();
   const repetida = await concluir(novaChave(), memoria.versao);
-  conferir("Reabertura e repetição preservam conclusão", repetida.status === 201 && !repetida.dados.primeiraDescoberta
+  conferir("Fase concluída não reabre antes do fim da trilha e preserva a conclusão",
+    reabertura.status === 409 && reabertura.dados?.codigo === "FASE_BLOQUEADA"
+    && repetida.status === 201 && !repetida.dados.primeiraDescoberta
     && repetida.dados.concluidaEm === dataPrimeira
-    && (await lerCatalogo()).dados.jogos.find((item) => item.id === "memoria").fases[4].estado === "concluida");
-  const sequencia = antes.dados.jogos.find((jogo) => jogo.id === "sequencia");
-  const faseSequencia = `${catalogo}/sequencia/fases/4`;
-  const inicioSequencia = await iniciar(familia.token, faseSequencia);
-  const conteudoSequencia = inicioSequencia.dados.conteudo;
-  conferir("Sequência abre fase 4 no primeiro acesso", sequencia?.fases.length === 5
-    && inicioSequencia.status === 201 && conteudoSequencia.tipo === "sequencia"
-    && conteudoSequencia.sequencia.filter((peca) => peca === null).length === 1
-    && conteudoSequencia.alternativas.filter((peca) => peca.id === conteudoSequencia.resposta).length === 1);
-  const fimSequencia = await concluir(novaChave(), sequencia.versao, familia.token, faseSequencia);
-  conferir("Conclusão de Sequência usa progresso separado da Memória",
-    fimSequencia.status === 201 && fimSequencia.dados.primeiraDescoberta
+    && (await lerCatalogo()).dados.jogos.find((item) => item.id === "memoria").fases[0].estado === "concluida");
+  // Ticket 12: Sudoku de figuras no lugar de Complete a sequência (arquivado).
+  const sudoku = antes.dados.jogos.find((jogo) => jogo.id === "sudoku-figuras");
+  const faseSudoku = `${catalogo}/sudoku-figuras/fases/1`;
+  const inicioSudoku = await iniciar(familia.token, faseSudoku);
+  const gradeSudoku = inicioSudoku.dados.conteudo;
+  conferir("Sudoku abre a fase 1 com grade, casas vazias e solução coerente", sudoku?.fases.length === 15
+    && inicioSudoku.status === 201 && gradeSudoku.tipo === "sudoku" && gradeSudoku.tamanho === 4
+    && gradeSudoku.inicial.flat().filter((v) => v === 0).length === 4
+    && gradeSudoku.inicial.every((linha, l) => linha.every((v, c) => v === 0 || v === gradeSudoku.solucao[l][c])));
+  const fimSudoku = await concluir(novaChave(), sudoku.versao, familia.token, faseSudoku);
+  conferir("Conclusão do Sudoku usa progresso separado da Memória",
+    fimSudoku.status === 201 && fimSudoku.dados.primeiraDescoberta
     && await prisma.progressoFaseJogo.count({ where: { pessoaId, concluidaEm: { not: null } } }) === 2);
+  conferir("Jogo arquivado sai do catálogo e não abre",
+    !antes.dados.jogos.some((jogo) => ["sequencia", "pares-sombras", "ache-intruso", "palavra-figura"].includes(jogo.id))
+    && (await iniciar(familia.token, `${catalogo}/sequencia/fases/1`)).status === 404);
   const labirinto = antes.dados.jogos.find((jogo) => jogo.id === "labirinto");
-  const faseLabirinto = `${catalogo}/labirinto/fases/5`;
+  // DEV-CAT-P03: 15 fases em três trilhas; a última abre já na primeira visita.
+  const trilhas = labirinto?.fases.map((fase) => fase.trilha).join(",");
+  conferir("Labirinto devolve 15 fases com a trilha de cada uma",
+    labirinto?.fases.length === 15
+    && trilhas === [...Array(5).fill("pequenos"), ...Array(5).fill("medios"), ...Array(5).fill("grandes")].join(",")
+    && antes.dados.jogos.every((jogo) => jogo.fases.every((fase) => typeof fase.trilha === "string")));
+  conferir("Trilha em ordem: a fase 15 não abre antes das anteriores",
+    (await iniciar(familia.token, `${catalogo}/labirinto/fases/15`)).status === 409);
+  const faseLabirinto = `${catalogo}/labirinto/fases/1`;
   const inicioLabirinto = await iniciar(familia.token, faseLabirinto);
   const grade = inicioLabirinto.dados.conteudo;
-  conferir("Labirinto abre fase avançada com início e chegada válidos",
-    labirinto?.fases.length === 5 && inicioLabirinto.status === 201 && grade.tipo === "labirinto"
+  conferir("Labirinto abre a fase 1 com início e chegada válidos",
+    inicioLabirinto.status === 201 && grade.tipo === "labirinto"
     && grade.mapa[grade.inicio.linha][grade.inicio.coluna] === "I"
     && grade.mapa[grade.chegada.linha][grade.chegada.coluna] === "F");
   const fimLabirinto = await concluir(novaChave(), labirinto.versao, familia.token, faseLabirinto);
@@ -151,64 +173,122 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 8
+    recente === "labirinto" && depois.dados.jogos.length === 18
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
-  const sombra = antes.dados.jogos.find((jogo) => jogo.id === "pares-sombras");
-  const inicioSombra = await iniciar(familia.token, `${catalogo}/pares-sombras/fases/1`);
-  conferir("Pares de sombras abre com faces e chaves de par",
-    sombra?.fases.length === 5 && inicioSombra.status === 201
-    && inicioSombra.dados.conteudo.tipo === "memoria"
-    && inicioSombra.dados.conteudo.cartas.length === 4
-    && inicioSombra.dados.conteudo.cartas.some((carta) => carta.face === "sombra")
-    && inicioSombra.dados.conteudo.cartas.some((carta) => carta.face === "objeto"));
-  const fimSombra = await concluir(novaChave(), sombra.versao, familia.token, `${catalogo}/pares-sombras/fases/1`);
-  conferir("Pares de sombras conclui em progresso próprio",
-    fimSombra.status === 201 && fimSombra.dados.primeiraDescoberta);
+  const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
+  const inicioForme = await iniciar(familia.token, `${catalogo}/forme-palavra/fases/1`);
+  const letras = inicioForme.dados.conteudo;
+  conferir("Forme a palavra abre letras embaralhadas da palavra",
+    forme?.fases.length === 15 && inicioForme.status === 201 && letras.tipo === "ordenacao"
+    && letras.cenas.length === 3 && letras.cenas.every((peca) => peca.nome === peca.simbolo));
+  const fimForme = await concluir(novaChave(), forme.versao, familia.token, `${catalogo}/forme-palavra/fases/1`);
+  conferir("Forme a palavra conclui em progresso próprio", fimForme.status === 201 && fimForme.dados.primeiraDescoberta);
 
-  const intruso = antes.dados.jogos.find((jogo) => jogo.id === "ache-intruso");
-  const inicioIntruso = await iniciar(familia.token, `${catalogo}/ache-intruso/fases/3`);
-  conferir("Ache o intruso abre escolha única",
-    intruso?.fases.length === 5 && inicioIntruso.status === 201
-    && inicioIntruso.dados.conteudo.tipo === "escolha"
-    && inicioIntruso.dados.conteudo.opcoes.length >= 3
-    && inicioIntruso.dados.conteudo.opcoes.some((opcao) => opcao.id === inicioIntruso.dados.conteudo.resposta));
-  const fimIntruso = await concluir(novaChave(), intruso.versao, familia.token, `${catalogo}/ache-intruso/fases/3`);
-  conferir("Ache o intruso conclui com descoberta",
-    fimIntruso.status === 201 && fimIntruso.dados.primeiraDescoberta);
+  const menor = antes.dados.jogos.find((jogo) => jogo.id === "menor-maior");
+  const inicioMenor = await iniciar(familia.token, `${catalogo}/menor-maior/fases/1`);
+  const numeros = inicioMenor.dados.conteudo;
+  const ordem = numeros.ordemCorreta.map((id) => Number(numeros.cenas.find((c) => c.id === id).simbolo));
+  conferir("Do menor ao maior abre números com ordem crescente",
+    menor?.fases.length === 15 && menor.categoria === "numeros" && inicioMenor.status === 201
+    && numeros.cenas.length === 3 && ordem.every((v, i) => i === 0 || v > ordem[i - 1]));
+  const fimMenor = await concluir(novaChave(), menor.versao, familia.token, `${catalogo}/menor-maior/fases/1`);
+  conferir("Do menor ao maior conclui com descoberta", fimMenor.status === 201 && fimMenor.dados.primeiraDescoberta);
 
-  const palavra = antes.dados.jogos.find((jogo) => jogo.id === "palavra-figura");
-  const inicioPalavra = await iniciar(familia.token, `${catalogo}/palavra-figura/fases/2`);
-  conferir("Palavra e figura abre enunciado com opções",
-    palavra?.fases.length === 5 && inicioPalavra.status === 201
-    && inicioPalavra.dados.conteudo.tipo === "escolha"
-    && typeof inicioPalavra.dados.conteudo.enunciado === "string"
-    && inicioPalavra.dados.conteudo.enunciado.length > 0);
-  const fimPalavra = await concluir(novaChave(), palavra.versao, familia.token, `${catalogo}/palavra-figura/fases/2`);
-  conferir("Palavra e figura conclui com descoberta",
-    fimPalavra.status === 201 && fimPalavra.dados.primeiraDescoberta);
+  const robo = antes.dados.jogos.find((jogo) => jogo.id === "robo-setas");
+  const inicioRobo = await iniciar(familia.token, `${catalogo}/robo-setas/fases/1`);
+  const mapaRobo = inicioRobo.dados.conteudo;
+  conferir("Robô com setas abre mapa com início e chegada",
+    robo?.fases.length === 15 && inicioRobo.status === 201 && mapaRobo.tipo === "robo"
+    && mapaRobo.mapa[mapaRobo.inicio.linha][mapaRobo.inicio.coluna] === "I"
+    && mapaRobo.mapa[mapaRobo.chegada.linha][mapaRobo.chegada.coluna] === "F");
+  const fimRobo = await concluir(novaChave(), robo.versao, familia.token, `${catalogo}/robo-setas/fases/1`);
+  conferir("Robô com setas conclui com descoberta", fimRobo.status === 201 && fimRobo.dados.primeiraDescoberta);
 
   const jardim = antes.dados.jogos.find((jogo) => jogo.id === "entrega-jardim");
-  const inicioJardim = await iniciar(familia.token, `${catalogo}/entrega-jardim/fases/5`);
+  const inicioJardim = await iniciar(familia.token, `${catalogo}/entrega-jardim/fases/1`);
   const gradeJardim = inicioJardim.dados.conteudo;
   conferir("Entrega no jardim abre com pontos de passagem",
-    jardim?.fases.length === 5 && inicioJardim.status === 201 && gradeJardim.tipo === "labirinto"
-    && Array.isArray(gradeJardim.pontos) && gradeJardim.pontos.length === 3
+    jardim?.fases.length === 15 && inicioJardim.status === 201 && gradeJardim.tipo === "labirinto"
+    && Array.isArray(gradeJardim.pontos) && gradeJardim.pontos.length === 1
     && gradeJardim.mapa.join("").includes("P"));
-  const fimJardim = await concluir(novaChave(), jardim.versao, familia.token, `${catalogo}/entrega-jardim/fases/5`);
+  const fimJardim = await concluir(novaChave(), jardim.versao, familia.token, `${catalogo}/entrega-jardim/fases/1`);
   conferir("Entrega no jardim conclui com descoberta",
     fimJardim.status === 201 && fimJardim.dados.primeiraDescoberta);
 
   const historias = antes.dados.jogos.find((jogo) => jogo.id === "historias-cenas");
-  const inicioHistorias = await iniciar(familia.token, `${catalogo}/historias-cenas/fases/4`);
+  const inicioHistorias = await iniciar(familia.token, `${catalogo}/historias-cenas/fases/1`);
   const cenas = inicioHistorias.dados.conteudo;
   conferir("Histórias em cenas abre ordenação embaralhada",
-    historias?.fases.length === 5 && inicioHistorias.status === 201 && cenas.tipo === "ordenacao"
-    && cenas.cenas.length === 4 && cenas.ordemCorreta.length === 4
+    historias?.fases.length === 15 && inicioHistorias.status === 201 && cenas.tipo === "ordenacao"
+    && cenas.cenas.length === 2 && cenas.ordemCorreta.length === 2
     && !cenas.cenas.every((cena, indice) => cena.id === cenas.ordemCorreta[indice]));
-  const fimHistorias = await concluir(novaChave(), historias.versao, familia.token, `${catalogo}/historias-cenas/fases/4`);
+  const fimHistorias = await concluir(novaChave(), historias.versao, familia.token, `${catalogo}/historias-cenas/fases/1`);
   conferir("Histórias em cenas conclui com descoberta",
     fimHistorias.status === 201 && fimHistorias.dados.primeiraDescoberta);
+
+  // DEV-CAT-M1-CONTEUDO, ticket 04: escolha sem rótulo que entregue.
+  const abrirFase1 = async (id) => {
+    const jogo = antes.dados.jogos.find((item) => item.id === id);
+    const inicio = await iniciar(familia.token, `${catalogo}/${id}/fases/1`);
+    return { jogo, inicio, conteudo: inicio.dados.conteudo };
+  };
+  const concluirFase1 = async ({ jogo }) => concluir(novaChave(), jogo.versao, familia.token, `${catalogo}/${jogo.id}/fases/1`);
+  const letra = await abrirFase1("letra-inicial");
+  const pista = await abrirFase1("adivinha-pista");
+  conferir("Letra inicial e Adivinha pela pista abrem escolha com nomes ocultos e dica",
+    [letra, pista].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "linguagem"
+      && inicio.status === 201 && conteudo.tipo === "escolha" && conteudo.ocultarNomes === true
+      && typeof conteudo.dica === "string" && conteudo.opcoes.some((opcao) => opcao.id === conteudo.resposta)));
+  // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
+  conferir("Barquinho no rio desativado fica fora do catálogo da família",
+    !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
+  // DEV-CAT-M1-CONTEUDO, ticket 05: Caminho de cores abre a grade, a cor indicada, a partida e a chegada.
+  const cores = await abrirFase1("caminho-cores");
+  conferir("Caminho de cores abre a grade com cor indicada, partida e chegada",
+    cores.jogo?.fases.length === 15 && cores.inicio.status === 201 && cores.conteudo.tipo === "cores"
+    && ["a", "v", "m", "r"].includes(cores.conteudo.cor)
+    && cores.conteudo.mapa[cores.conteudo.inicio.linha][cores.conteudo.inicio.coluna] === "I"
+    && cores.conteudo.mapa[cores.conteudo.chegada.linha][cores.conteudo.chegada.coluna] === "F");
+  // DEV-CAT-M1-CONTEUDO, ticket 06: motor contagem.
+  const conte = await abrirFase1("conte-toque");
+  const mais = await abrirFase1("qual-tem-mais");
+  conferir("Conte e toque e Qual tem mais? abrem contagem em Números",
+    [conte, mais].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "numeros"
+      && inicio.status === 201 && conteudo.tipo === "contagem")
+    && conte.conteudo.modo === "tocar" && Array.isArray(conte.conteudo.corretas)
+    // Homologação de 2026-11-27: sobram figuras do tipo pedido; é preciso contar e parar.
+    && conte.conteudo.corretas.length > conte.conteudo.alvo
+    && mais.conteudo.modo === "comparar" && mais.conteudo.grupos.some((g) => g.id === mais.conteudo.resposta));
+  // DEV-CAT-M1-CONTEUDO, ticket 07: motor classificar.
+  const lixo = await abrirFase1("separar-lixo");
+  const habitat = await abrirFase1("animais-habitat");
+  conferir("Separar o lixo e Animais por habitat abrem classificar em Autonomia",
+    [lixo, habitat].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "autonomia"
+      && inicio.status === 201 && conteudo.tipo === "classificar" && conteudo.caixas.length >= 2
+      && conteudo.itens.every((item) => conteudo.caixas.some((caixa) => caixa.id === item.caixa)))
+    && lixo.conteudo.caixas.every((caixa) => typeof caixa.cor === "string")
+    && habitat.conteudo.caixas.every((caixa) => typeof caixa.simbolo === "string"));
+  // DEV-CAT-M1-CONTEUDO, ticket 08: motor diferencas.
+  const difs = await abrirFase1("encontre-diferencas");
+  const esc = await abrirFase1("ache-escondido");
+  conferir("Encontre as diferenças e Ache o objeto escondido abrem diferencas em Memória e atenção",
+    [difs, esc].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "memoria_atencao"
+      && inicio.status === 201 && conteudo.tipo === "diferencas" && conteudo.colunas <= 5)
+    && difs.conteudo.modo === "diferencas" && difs.conteudo.diferencas.length === 3
+    && difs.conteudo.diferencas.every((i) => difs.conteudo.cenaA[i] !== difs.conteudo.cenaB[i])
+    && esc.conteudo.modo === "escondido" && esc.conteudo.cena[esc.conteudo.resposta] === esc.conteudo.alvo
+    && esc.conteudo.cena.filter((s) => s === esc.conteudo.alvo).length === 1);
+  // DEV-CAT-M1-CONTEUDO, ticket 09: motor tracado.
+  const ligue = await abrirFase1("ligue-pontos");
+  conferir("Ligue os pontos abre tracado em Coordenação, de 1 em 1, com a figura escondida no enunciado",
+    ligue.jogo?.fases.length === 15 && ligue.jogo.categoria === "coordenacao" && ligue.inicio.status === 201
+    && ligue.conteudo.tipo === "tracado" && ligue.conteudo.pontos.length === 5
+    && ligue.conteudo.inicio === 1 && ligue.conteudo.passo === 1
+    && !ligue.conteudo.enunciado.toLowerCase().includes(ligue.conteudo.nome.toLowerCase()));
+  const fimNovos = await Promise.all([letra, pista, cores, conte, mais, lixo, habitat, difs, esc, ligue].map(concluirFase1));
+  conferir("Os dez jogos novos concluem com descoberta",
+    fimNovos.every((fim) => fim.status === 201 && fim.dados.primeiraDescoberta));
 
   // Fixture de uma descoberta gravada com outra versão do catálogo.
   const versaoHistorica = memoria.versao + 1;
@@ -229,14 +309,16 @@ try {
   const eventosResposta = await historico();
   const eventos = eventosResposta.dados.eventos.filter((item) => item.tipo === "conclusao_fase_jogo");
   conferir("Histórico deriva uma descoberta por fase com versão da origem", eventosResposta.status === 200
-    && eventos.length === 8 && eventos.some((item) => item.origemId === "memoria/5"
+    && eventos.length === 18 && eventos.some((item) => item.origemId === "labirinto/1")
+    && eventos.some((item) => item.origemId === "memoria/1"
       && item.resumo.includes("Memória de uma edição anterior") && item.detalhe.includes(String(versaoHistorica))));
   const resumoAtual = await resumo();
   conferir("Histórico e Resumo proíbem cache de dados privados",
     eventosResposta.cache === "private, no-store" && resumoAtual.cache === "private, no-store");
   const jogosResumo = resumoAtual.dados.jogos;
   conferir("Resumo deriva jogos e contagens sem misturar participações", resumoAtual.status === 200
-    && jogosResumo.length === 8 && jogosResumo.every((jogo) => jogo.totalFases === 5
+    && jogosResumo.length === 18
+    && jogosResumo.every((jogo) => jogo.totalFases === 15
       && jogo.concluidasAte === 1 && jogo.concluidasNoPeriodo === 1)
     && resumoAtual.dados.experiencias.length === 0);
   const passado = "de=2000-01-01&ate=2000-01-02";
@@ -251,6 +333,49 @@ try {
 
   conferir("Jogo não movimenta estrelas", antesSaldo === (await saldo()).dados.saldoDisponivel
     && await prisma.movimentoEstrelas.count({ where: { pessoaId } }) === 0);
+
+  // Ticket 15: concluída a fase 1 da Memória, a fase 2 abre e a 3 não; com a trilha toda concluída, qualquer fase abre.
+  const catalogoTrava = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "memoria");
+  conferir("Catálogo marca só a próxima fase pendente como liberada",
+    catalogoTrava.fases[0].liberada === false && catalogoTrava.fases[1].liberada === true
+    && catalogoTrava.fases.slice(2).every((f) => f.liberada === false));
+  conferir("Concluída a fase 1, a fase 2 abre e a fase 3 continua bloqueada",
+    (await iniciar(familia.token, `${catalogo}/memoria/fases/2`)).status === 201
+    && (await iniciar(familia.token, `${catalogo}/memoria/fases/3`)).status === 409);
+  const momento = new Date();
+  await prisma.progressoFaseJogo.createMany({
+    data: Array.from({ length: 15 }, (_, i) => ({
+      familiaId: familia.familiaId, pessoaId, jogoId: "robo-setas", fase: i + 1,
+      primeiraExploracaoEm: momento, versaoPrimeiraExploracao: 1, ultimaAberturaEm: momento, versaoUltimaAbertura: 1,
+      concluidaEm: momento, versaoConclusao: 1, chaveConclusao: String(i).padStart(32, "b"),
+      nomeNaConclusao: "Robô com setas", categoriaNaConclusao: "raciocinio",
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.progressoFaseJogo.updateMany({
+    where: { familiaId: familia.familiaId, pessoaId, jogoId: "robo-setas" },
+    data: { concluidaEm: momento },
+  });
+  const roboCompleto = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "robo-setas");
+  conferir("Com a trilha concluída, qualquer fase abre para repetir",
+    roboCompleto.fases.every((f) => f.liberada === true)
+    && (await iniciar(familia.token, `${catalogo}/robo-setas/fases/9`)).status === 201);
+
+  // E5-ACE-12 (ticket 12): conquista de jogo arquivado continua no Histórico e no Resumo.
+  const quando = new Date();
+  await prisma.progressoFaseJogo.create({
+    data: {
+      familiaId: familia.familiaId, pessoaId, jogoId: "pares-sombras", fase: 1,
+      primeiraExploracaoEm: quando, versaoPrimeiraExploracao: 1, ultimaAberturaEm: quando, versaoUltimaAbertura: 1,
+      concluidaEm: quando, versaoConclusao: 1, chaveConclusao: "a".repeat(32),
+      nomeNaConclusao: "Pares de sombras", categoriaNaConclusao: "memoria_atencao",
+    },
+  });
+  const historicoArquivado = await historico();
+  const resumoArquivado = await resumo();
+  conferir("Conquista de jogo arquivado continua no Histórico e no Resumo",
+    historicoArquivado.dados.eventos.some((e) => e.origemId === "pares-sombras/1" && e.resumo.includes("Pares de sombras"))
+    && resumoArquivado.dados.jogos.some((jogo) => jogo.id === "pares-sombras" && jogo.concluidasAte === 1));
 
   const revogacao = await chamar(`/familias/${familia.familiaId}/autorizacoes/${acesso}`, {
     metodo: "DELETE", token: familia.token,

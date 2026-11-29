@@ -1,3 +1,5 @@
+import type { FaixaEtaria } from "./faixas-etarias";
+
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 /** Chave legada (token em localStorage) — removida na migração cookie-only. */
@@ -32,6 +34,8 @@ export type CartaoInicio = {
   usuarioId?: string;
   /** Metadado administrativo de conta/convite (E2-ACE-05). */
   estadoConta?: EstadoContaPessoa;
+  /** Só para administrador: se a pessoa já tem data de nascimento (M01 §16). */
+  possuiDataNascimento?: boolean;
   resumo: string;
   areasAutorizadas?: AreasAutorizadasCartao;
 };
@@ -233,11 +237,17 @@ export type FamiliaCriada = {
   caminhoEntrada: string;
 };
 
+export type PerfilExperiencia = "Administrador" | "Responsável" | "Integrante";
+
 export type UsuarioSessao = {
   id: string;
   email: string;
   pessoa: { id: string; nome: string; familiaId: string };
   familia?: FamiliaContexto;
+  apresentacaoPendente?: boolean;
+  perfilExperiencia?: PerfilExperiencia;
+  /** Dica de menu (ADR-019); o servidor autoriza de fato. */
+  operador?: boolean;
 };
 
 export type SessaoResposta = {
@@ -251,17 +261,35 @@ export class ErroApi extends Error {
   codigo?: string;
   alternativa?: string;
   status?: number;
+  campo?: string;
 
   constructor(
     mensagem: string,
-    extras?: { codigo?: string; alternativa?: string; status?: number },
+    extras?: {
+      codigo?: string;
+      alternativa?: string;
+      status?: number;
+      campo?: string;
+    },
   ) {
     super(mensagem);
     this.name = "ErroApi";
     this.codigo = extras?.codigo;
     this.alternativa = extras?.alternativa;
     this.status = extras?.status;
+    this.campo = extras?.campo;
   }
+}
+
+/** Erro com código estável da API, para a tela reagir (ex.: pedir a data de nascimento). */
+async function erroComCodigo(resposta: Response): Promise<ErroApi> {
+  const detalhe = await lerErroDetalhado(resposta);
+  return new ErroApi(detalhe.mensagem, {
+    codigo: detalhe.codigo,
+    alternativa: detalhe.alternativa,
+    status: resposta.status,
+    campo: detalhe.campo,
+  });
 }
 
 async function lerErro(resposta: Response): Promise<string> {
@@ -273,28 +301,49 @@ async function lerErroDetalhado(resposta: Response): Promise<{
   mensagem: string;
   codigo?: string;
   alternativa?: string;
+  categoria?: string;
+  campo?: string;
 }> {
   const texto = await resposta.text();
   try {
     const json = JSON.parse(texto) as {
-      message?: string | string[] | { message?: string; codigo?: string; alternativa?: string };
+      message?:
+        | string
+        | string[]
+        | {
+            message?: string;
+            mensagem?: string;
+            codigo?: string;
+            alternativa?: string;
+            categoria?: string;
+            campo?: string;
+          };
       codigo?: string;
       alternativa?: string;
+      categoria?: string;
+      mensagem?: string;
+      campo?: string;
     };
     if (Array.isArray(json.message)) {
       return { mensagem: json.message.join("; ") };
     }
     if (json.message && typeof json.message === "object") {
       return {
-        mensagem: json.message.message ?? texto,
+        mensagem:
+          json.message.mensagem ?? json.message.message ?? texto,
         codigo: json.message.codigo ?? json.codigo,
         alternativa: json.message.alternativa ?? json.alternativa,
+        categoria: json.message.categoria ?? json.categoria,
+        campo: json.message.campo ?? json.campo,
       };
     }
     return {
-      mensagem: (json.message as string | undefined) ?? texto,
+      mensagem:
+        (json.message as string | undefined) ?? json.mensagem ?? texto,
       codigo: json.codigo,
       alternativa: json.alternativa,
+      categoria: json.categoria,
+      campo: json.campo,
     };
   } catch {
     return { mensagem: texto || `HTTP ${resposta.status}` };
@@ -398,6 +447,85 @@ export async function obterMe(): Promise<UsuarioSessao | null> {
   return (await resposta.json()) as UsuarioSessao;
 }
 
+export async function registrarApresentacaoVista(): Promise<{
+  apresentacaoPendente: boolean;
+  apresentacaoVistaEm: string;
+}> {
+  const resposta = await fetchApi("/me/apresentacao", { method: "POST" });
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return (await resposta.json()) as {
+    apresentacaoPendente: boolean;
+    apresentacaoVistaEm: string;
+  };
+}
+
+export type TipoSugestaoPlataforma = "ideia" | "problema" | "outro";
+
+export type SugestaoPlataformaEnviada = {
+  id: string;
+  tipo: TipoSugestaoPlataforma;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  contatoPermitido: boolean;
+  criadaEm: string;
+  idempotente: boolean;
+  mensagem: string;
+};
+
+export async function enviarSugestaoPlataforma(entrada: {
+  tipo: TipoSugestaoPlataforma;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  contatoPermitido: boolean;
+  chaveIdempotencia: string;
+}): Promise<SugestaoPlataformaEnviada> {
+  const resposta = await fetchApi("/sugestoes-plataforma", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(entrada),
+  });
+  if (!resposta.ok) throw await erroComCodigo(resposta);
+  return (await resposta.json()) as SugestaoPlataformaEnviada;
+}
+
+export type ItemSugestaoOperacao = {
+  id: string;
+  tipo: TipoSugestaoPlataforma | string;
+  texto: string;
+  telaOrigem: string;
+  versaoAplicativo: string;
+  criadaEm: string;
+  email?: string;
+};
+
+export type ListaSugestoesOperacao = {
+  itens: ItemSugestaoOperacao[];
+  pagina: number;
+  porPagina: number;
+  total: number;
+};
+
+export async function listarSugestoesOperacao(consulta: {
+  tipo?: TipoSugestaoPlataforma | "";
+  pagina?: number;
+  porPagina?: number;
+}): Promise<ListaSugestoesOperacao> {
+  const params = new URLSearchParams();
+  if (consulta.tipo) params.set("tipo", consulta.tipo);
+  if (consulta.pagina != null) params.set("pagina", String(consulta.pagina));
+  if (consulta.porPagina != null) {
+    params.set("porPagina", String(consulta.porPagina));
+  }
+  const qs = params.toString();
+  const resposta = await fetchApi(
+    `/operacao/sugestoes-plataforma${qs ? `?${qs}` : ""}`,
+  );
+  if (!resposta.ok) throw await erroComCodigo(resposta);
+  return (await resposta.json()) as ListaSugestoesOperacao;
+}
+
 export async function obterInicio(
   familiaId: string,
 ): Promise<InicioResposta> {
@@ -438,7 +566,7 @@ export async function obterPessoa(familiaId: string, pessoaId: string) {
 export async function atualizarPessoa(
   familiaId: string,
   pessoaId: string,
-  corpo: { vinculo?: string },
+  corpo: { vinculo?: string; dataNascimento?: string | null },
 ) {
   const resposta = await fetchApi(
     `/familias/${familiaId}/pessoas/${pessoaId}`,
@@ -448,7 +576,7 @@ export async function atualizarPessoa(
       body: JSON.stringify(corpo),
     },
   );
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) throw await erroComCodigo(resposta);
   return resposta.json();
 }
 
@@ -467,6 +595,8 @@ export async function criarConvite(
     pessoaAlvoId?: string;
     /** Habilita conta na pessoa já cadastrada (sem criar segunda pessoa). */
     pessoaContaId?: string;
+    /** M01 §16: data da pessoa acompanhada, pedida quando falta. */
+    dataNascimentoAlvo?: string;
   },
 ): Promise<ConviteCriado> {
   const resposta = await fetchApi(`/familias/${familiaId}/convites`, {
@@ -474,7 +604,7 @@ export async function criarConvite(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) throw await erroComCodigo(resposta);
   return (await resposta.json()) as ConviteCriado;
 }
 
@@ -503,6 +633,8 @@ export async function concederAutorizacao(
     usuarioId: string;
     responsabilidade: string;
     pessoaAlvoId?: string | null;
+    /** M01 §16: data da pessoa acompanhada, pedida quando falta. */
+    dataNascimentoAlvo?: string;
   },
 ) {
   const resposta = await fetchApi(`/familias/${familiaId}/autorizacoes`, {
@@ -510,14 +642,8 @@ export async function concederAutorizacao(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) throw await erroComCodigo(resposta);
   return resposta.json();
-}
-
-export async function obterAcessos(familiaId: string) {
-  const resposta = await fetchApi(`/familias/${familiaId}/acessos`);
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
-  return (await resposta.json()) as AcessosResposta;
 }
 
 export async function revogarAutorizacao(
@@ -572,6 +698,7 @@ export async function listarMedicamentos(pessoaId: string) {
 
 export type ConsultaLista = {
   id: string;
+  categoria?: string | null;
   especialidadeOuDescricao: string;
   dataHora: string;
   status: string;
@@ -594,6 +721,7 @@ export async function listarConsultas(pessoaId: string) {
 
 export type ExameLista = {
   id: string;
+  categoria?: string | null;
   descricao: string;
   data: string | null;
   consultaId?: string | null;
@@ -635,33 +763,6 @@ export async function cadastrarMedicamento(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
-  return resposta.json();
-}
-
-export type AlteracaoProgramacaoMedicamento = {
-  horarios: string[];
-  frequencia?: string;
-  primeiroHorario?: string;
-  dosesPorDia?: number;
-  duracaoTipo?: "continua" | "dias";
-  duracaoDias?: number | null;
-  horariosConferidos?: boolean;
-  intervaloHoras?: number | null;
-};
-
-export async function alterarProgramacaoMedicamento(
-  medicamentoId: string,
-  corpo: AlteracaoProgramacaoMedicamento,
-) {
-  const resposta = await fetchApi(
-    `/medicamentos/${medicamentoId}/programacao`,
-    {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(corpo),
-    },
-  );
   if (!resposta.ok) throw new Error(await lerErro(resposta));
   return resposta.json();
 }
@@ -713,7 +814,11 @@ export async function registrarAtividadeApoio(
 
 export async function criarConsulta(
   pessoaId: string,
-  corpo: { especialidadeOuDescricao: string; dataHora: string },
+  corpo: {
+    categoria: string;
+    especialidadeOuDescricao?: string;
+    dataHora: string;
+  },
 ) {
   const resposta = await fetchApi(`/pessoas/${pessoaId}/consultas`, {
     method: "POST",
@@ -744,7 +849,8 @@ export async function atualizarConsulta(
 export async function criarExame(
   pessoaId: string,
   corpo: {
-    descricao: string;
+    categoria: string;
+    descricao?: string;
     data?: string | null;
     consultaId?: string | null;
     anexoId?: string | null;
@@ -870,7 +976,19 @@ export async function obterHistorico(
   return (await resposta.json()) as HistoricoResposta;
 }
 
-export type DesafioResumo = {
+/** Ficha padrão das Atividades Reais (M03 §15); personalizadas vêm sem ficha. */
+export type FichaPadraoAtividade = {
+  passos: string[];
+  variacaoFacil: string | null;
+  variacaoDificil: string | null;
+  adaptacaoSentado: string | null;
+  seguranca: Partial<Record<FaixaEtaria, string[]>> | null;
+  lugar: "dentro_de_casa" | "area_externa" | "ambos" | null;
+  pessoasMin: number | null;
+  pessoasMax: number | null;
+};
+
+export type DesafioResumo = Partial<FichaPadraoAtividade> & {
   id: string;
   nome: string;
   instrucao: string | null;
@@ -882,11 +1000,10 @@ export type DesafioResumo = {
   faixaEtariaMax?: number | null;
   origemConteudo?: string | null;
   versaoConteudo?: number;
-  adaptacoes?: string | null;
-  supervisao?: string | null;
   origem: string;
   familiaId: string | null;
   guardado: boolean;
+  escolhida?: boolean;
   disponivelParaNovaParticipacao?: boolean;
   estadoDisponibilidade?: "explorar" | "executadas";
   ultimaParticipacao?: {
@@ -897,7 +1014,18 @@ export type DesafioResumo = {
   } | null;
 };
 
-export type SugestaoDesafio = {
+export class ErroLimiteAtivas extends Error {
+  codigo = "LIMITE_ATIVAS_CATEGORIA";
+  categoria: string | null;
+
+  constructor(mensagem: string, categoria: string | null) {
+    super(mensagem);
+    this.name = "ErroLimiteAtivas";
+    this.categoria = categoria;
+  }
+}
+
+export type SugestaoDesafio = FichaPadraoAtividade & {
   id: string;
   nome: string;
   instrucao: string | null;
@@ -909,8 +1037,6 @@ export type SugestaoDesafio = {
   faixaEtariaMax: number | null;
   origemConteudo: string | null;
   versaoConteudo: number;
-  adaptacoes: string | null;
-  supervisao: string | null;
   origem: string;
   escolhida: boolean;
   atualizadoEm: string;
@@ -1009,13 +1135,17 @@ export type ResumoCuidados = {
   esclarecimento: string;
   consultas: {
     id: string;
+    categoria?: string | null;
     especialidadeOuDescricao: string;
+    titulo?: string;
     dataHora: string;
     status: string;
   }[];
   exames: {
     id: string;
+    categoria?: string | null;
     descricao: string;
+    titulo?: string;
     data?: string | null;
     criadoEm: string;
     temDocumento?: boolean;
@@ -1155,29 +1285,6 @@ export type RelatorioPdf = {
   paginas?: number;
 };
 
-export async function obterResumoPrevia(
-  pessoaId: string,
-  periodo: { de: string; ate: string },
-): Promise<ResumoPrevia> {
-  const params = new URLSearchParams({
-    de: periodo.de,
-    ate: periodo.ate,
-  });
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/resumo-previa?${params}`,
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      resposta.status === 403
-        ? "Acesso negado ao resumo."
-        : resposta.status === 401
-          ? "Faça login na página inicial."
-          : await lerErro(resposta),
-    );
-  }
-  return (await resposta.json()) as ResumoPrevia;
-}
-
 export async function obterRelatorioPdf(
   pessoaId: string,
   periodo: { de: string; ate: string },
@@ -1222,20 +1329,41 @@ export async function escolherSugestaoDesafio(
     { method: "POST" },
   );
   if (!resposta.ok) {
+    const detalhe = await lerErroDetalhado(resposta);
+    if (
+      resposta.status === 409 &&
+      detalhe.codigo === "LIMITE_ATIVAS_CATEGORIA"
+    ) {
+      throw new ErroLimiteAtivas(
+        detalhe.mensagem,
+        detalhe.categoria ?? null,
+      );
+    }
     throw new Error(
-      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
+      erroDesenvolvimento(resposta.status, detalhe.mensagem),
     );
   }
   return resposta.json() as Promise<{
     escolhida: boolean;
     jaEstavaEscolhida?: boolean;
+    categoria?: string | null;
     sugestoes: SugestaoDesafio[];
   }>;
 }
 
-export async function renovarSugestoesDesafio(pessoaId: string) {
+export async function renovarSugestoesDesafio(
+  pessoaId: string,
+  filtro?: { categoria?: string },
+) {
   const resposta = await fetchApi(`/pessoas/${pessoaId}/sugestoes/renovar`, {
     method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      categoria:
+        filtro?.categoria && filtro.categoria !== "todas"
+          ? filtro.categoria
+          : undefined,
+    }),
   });
   if (!resposta.ok) {
     throw new Error(
@@ -1246,6 +1374,26 @@ export async function renovarSugestoesDesafio(pessoaId: string) {
     trocadas: number;
     mensagem: string | null;
     preservadas: number;
+    sugestoes: SugestaoDesafio[];
+  }>;
+}
+
+export async function retirarAtividadeAtiva(
+  pessoaId: string,
+  desafioId: string,
+) {
+  const resposta = await fetchApi(
+    `/pessoas/${pessoaId}/sugestoes/${desafioId}/retirar`,
+    { method: "POST" },
+  );
+  if (!resposta.ok) {
+    throw new Error(
+      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
+    );
+  }
+  return resposta.json() as Promise<{
+    escolhida: boolean;
+    jaEstavaRetirada?: boolean;
     sugestoes: SugestaoDesafio[];
   }>;
 }
@@ -1306,35 +1454,6 @@ export async function disponibilizarDesafio(
   const resposta = await fetchApi(
     `/pessoas/${pessoaId}/desafios/${desafioId}/disponibilizar`,
     { method: "POST" },
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
-    );
-  }
-  return resposta.json();
-}
-
-export async function guardarDesafio(pessoaId: string, desafioId: string) {
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/desafios/${desafioId}/guardar`,
-    { method: "POST" },
-  );
-  if (!resposta.ok) {
-    throw new Error(
-      erroDesenvolvimento(resposta.status, await lerErro(resposta)),
-    );
-  }
-  return resposta.json();
-}
-
-export async function retirarDesafioGuardado(
-  pessoaId: string,
-  desafioId: string,
-) {
-  const resposta = await fetchApi(
-    `/pessoas/${pessoaId}/desafios/${desafioId}/guardar`,
-    { method: "DELETE" },
   );
   if (!resposta.ok) {
     throw new Error(
@@ -1434,6 +1553,9 @@ export async function criarRecompensa(
 
 export type FaseJogoResumo = {
   numero: number;
+  /** Ticket 15: só a próxima fase pendente abre até a trilha terminar. */
+  liberada: boolean;
+  trilha: FaixaEtaria;
   titulo: string;
   objetivo: string;
   estado: "nao_explorada" | "experimentada" | "concluida";
@@ -1478,6 +1600,8 @@ export type ConteudoEscolha = {
   opcoes: FiguraEscolha[];
   resposta: string;
   dica?: string;
+  /** Ticket 09: nomes só aparecem depois do acerto. */
+  ocultarNomes?: boolean;
 };
 export type ConteudoOrdenacao = {
   tipo: "ordenacao";
@@ -1485,8 +1609,112 @@ export type ConteudoOrdenacao = {
   cenas: CenaOrdenacao[];
   ordemCorreta: string[];
   dica?: string;
+  /** Ticket 13: só a figura, sem o nome. */
+  ocultarNomes?: boolean;
+  /** Ticket 13: quantas peças ficam de fora. */
+  intrusas?: number;
 };
 export type PosicaoLabirinto = { linha: number; coluna: number };
+/** Ticket 12: Sudoku de figuras. */
+export type ConteudoSudoku = {
+  tipo: "sudoku";
+  tamanho: 4 | 6;
+  caixa: { linhas: number; colunas: number };
+  simbolos: FiguraEscolha[];
+  inicial: number[][];
+  solucao: number[][];
+};
+/** DEV-CAT-M1-CONTEUDO, ticket 05: Caminho de cores (só pise na cor indicada). */
+export type ConteudoCores = {
+  tipo: "cores";
+  /** a azul, v verde, m amarelo, r vermelho; maiúscula = casa de troca; I, F e #. */
+  mapa: string[];
+  cor: "a" | "v" | "m" | "r";
+  inicio: PosicaoLabirinto;
+  chegada: PosicaoLabirinto;
+};
+/** DEV-CAT-M1-CONTEUDO, ticket 06: Conte e toque / Qual tem mais? */
+export type ConteudoContagem =
+  | {
+      tipo: "contagem";
+      modo: "tocar";
+      enunciado: string;
+      alvo: number;
+      figuras: FiguraEscolha[];
+      corretas: string[];
+      dica?: string;
+    }
+  | {
+      tipo: "contagem";
+      modo: "comparar";
+      criterio: "mais" | "menos";
+      enunciado: string;
+      grupos: (FiguraEscolha & { quantidade: number })[];
+      resposta: string;
+      dica?: string;
+    };
+/** DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo / Animais por habitat. */
+export type ConteudoClassificar = {
+  tipo: "classificar";
+  tema: string;
+  enunciado: string;
+  /** Lixeiras trazem a cor da coleta seletiva; habitats, um símbolo. */
+  caixas: { id: string; nome: string; cor?: string; simbolo?: string }[];
+  itens: { id: string; nome: string; simbolo: string; caixa: string }[];
+  dica?: string;
+};
+/** DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças / Ache o objeto escondido. Casa vazia = null. */
+export type ConteudoDiferencas =
+  | {
+      tipo: "diferencas";
+      modo: "diferencas";
+      enunciado: string;
+      colunas: number;
+      cenaA: (string | null)[];
+      cenaB: (string | null)[];
+      /** Casas que mudam de uma cena para a outra. */
+      diferencas: number[];
+      nomes: Record<string, string>;
+      dica?: string;
+    }
+  | {
+      tipo: "diferencas";
+      modo: "escondido";
+      enunciado: string;
+      colunas: number;
+      cena: (string | null)[];
+      alvo: string;
+      resposta: number;
+      nomes: Record<string, string>;
+      dica?: string;
+    };
+/** DEV-CAT-M1-CONTEUDO, ticket 09: Ligue os pontos. Quadro de 100 × 100; o último ponto fecha a figura. */
+export type ConteudoTracado = {
+  tipo: "tracado";
+  enunciado: string;
+  /** Figura revelada ao fechar o contorno. */
+  nome: string;
+  simbolo: string;
+  inicio: number;
+  passo: number;
+  pontos: [number, number][];
+  dica?: string;
+};
+/** DEV-CAT-M1-CONTEUDO, ticket 11: Barquinho no rio (2D, PixiJS pela ADR-018). */
+export type ConteudoBarquinho = {
+  tipo: "barquinho";
+  /** De cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
+  rio: string[];
+  /** Linhas por segundo. */
+  correnteza: number;
+};
+/** Ticket 12: Robô com setas. */
+export type ConteudoRobo = {
+  tipo: "robo";
+  mapa: string[];
+  inicio: PosicaoLabirinto;
+  chegada: PosicaoLabirinto;
+};
 export type ConteudoLabirinto = {
   tipo: "labirinto";
   mapa: string[];
@@ -1499,7 +1727,15 @@ export type ConteudoPartida =
   | ConteudoSequencia
   | ConteudoEscolha
   | ConteudoOrdenacao
-  | ConteudoLabirinto;
+  | ConteudoLabirinto
+  | ConteudoSudoku
+  | ConteudoRobo
+  | ConteudoBarquinho
+  | ConteudoCores
+  | ConteudoContagem
+  | ConteudoClassificar
+  | ConteudoDiferencas
+  | ConteudoTracado;
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;

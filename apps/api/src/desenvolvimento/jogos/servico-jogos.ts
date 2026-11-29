@@ -12,6 +12,15 @@ import { ServicoPrisma } from "../../prisma/servico-prisma";
 import { selecionarDestaquesJogos } from "./destaques-jogos";
 import { obterMotor } from "./motores-jogos";
 
+/**
+ * Trilha em ordem (ticket 15): antes de concluir todas as fases, só a primeira
+ * pendente abre; com a trilha concluída, qualquer fase abre para repetir.
+ */
+export function faseLiberada(numero: number, numeros: readonly number[], concluidas: ReadonlySet<number>) {
+  const pendente = [...numeros].sort((a, b) => a - b).find((n) => !concluidas.has(n));
+  return pendente === undefined || numero === pendente;
+}
+
 @Injectable()
 export class ServicoJogos {
   constructor(
@@ -47,8 +56,13 @@ export class ServicoJogos {
         tipoMecanica: jogo.tipoMecanica,
         fases: jogo.fases.map((fase) => {
           const progressoFase = porFase.get(`${jogo.id}/${fase.numero}`);
+          const concluidas = new Set(
+            jogo.fases.filter((f) => porFase.get(`${jogo.id}/${f.numero}`)?.concluidaEm).map((f) => f.numero),
+          );
           return {
+            liberada: faseLiberada(fase.numero, jogo.fases.map((f) => f.numero), concluidas),
             numero: fase.numero,
+            trilha: fase.trilha,
             titulo: fase.titulo,
             objetivo: fase.objetivo,
             estado: progressoFase?.concluidaEm
@@ -65,6 +79,7 @@ export class ServicoJogos {
   async iniciar(pessoaId: string, jogoId: string, numero: number, usuario: UsuarioAutenticado) {
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
     const { jogo, fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: true });
+    await this.exigirFaseLiberada(escopo, jogoId, numero);
     const motor = obterMotor(jogo.tipoMecanica);
     const configuracao = motor.validarConfiguracao(fase.configuracao);
     const identidade = { ...escopo, jogoId, fase: numero };
@@ -137,6 +152,30 @@ export class ServicoJogos {
       }
       return this.confirmacao(salvo, chave, versao);
     });
+  }
+
+  private async exigirFaseLiberada(
+    escopo: { familiaId: string; pessoaId: string },
+    jogoId: string,
+    numero: number,
+  ) {
+    const [fases, concluidas] = await Promise.all([
+      this.prisma.faseJogoDigital.findMany({ where: { jogoId }, select: { numero: true } }),
+      this.prisma.progressoFaseJogo.findMany({
+        where: { ...escopo, jogoId, concluidaEm: { not: null } },
+        select: { fase: true },
+      }),
+    ]);
+    const numeros = fases.map((f) => f.numero);
+    const feitas = new Set(concluidas.map((c) => c.fase));
+    if (!faseLiberada(numero, numeros, feitas)) {
+      const pendente = [...numeros].sort((a, b) => a - b).find((n) => !feitas.has(n));
+      throw new ConflictException({
+        statusCode: 409,
+        message: `Siga a trilha: conclua a fase ${pendente} antes desta.`,
+        codigo: "FASE_BLOQUEADA",
+      });
+    }
   }
 
   private confirmacao(registro: ProgressoFaseJogo, chave: string, versao: number) {

@@ -14,6 +14,8 @@ const SLUGS_RESERVADOS = new Set([
   "convites",
   "pessoas",
   "gerenciar-familia",
+  "como-funciona",
+  "enviar-sugestao",
 ]);
 
 export function normalizarSlugFamilia(valor) {

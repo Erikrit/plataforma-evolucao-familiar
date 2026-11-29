@@ -56,8 +56,9 @@
 }
 
 .figura {
-  font-size: clamp(1.2rem, 5.5vw, 2.35rem);
-  line-height: 1.15;
+  /* Ticket 16: figuras maiores e nítidas (SVG), sem depender da fonte do aparelho. */
+  font-size: clamp(1.9rem, 8vw, 2.75rem);
+  line-height: 1;
 }
 
 .figura[data-face="sombra"] {
@@ -90,8 +91,9 @@
 .peca,
 .pecaAcao {
   display: flex;
-  min-height: 4.5rem;
-  min-width: 0;
+  min-height: 4.75rem;
+  min-width: 4.5rem;
+  padding: 0.5rem 0.4rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -121,6 +123,21 @@
 .pecaAcao[data-foco="true"] {
   outline: 3px solid #244e95;
   outline-offset: 2px;
+}
+
+.pecaAcao[data-marcada="true"] {
+  border-color: #1f6b45;
+  background: #e8f5ee;
+  box-shadow: inset 0 0 0 2px #1f6b45;
+}
+
+.grupoContagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  justify-content: center;
+  max-width: 7rem;
+  font-size: 1.1rem;
 }
 
 .ordenacao:focus-visible {
@@ -195,6 +212,43 @@
 .celula[data-tipo="chegada"] { background: #dcf3e5; color: #206342; }
 .celula[data-tipo="entrega"] { background: #fff4d6; color: #725000; }
 .celula[data-tipo="entregaFeita"] { background: #e7f5ec; color: #3e785b; }
+
+/* Caminho de cores (ticket 05): piso quente e personagem contrastante (≠ Robô/labirinto). */
+.mapa[data-variante="cores"] {
+  background: #fff7f0;
+  border-color: #f0c4a8;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="parede"] {
+  background: #7a3b2e;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="caminho"] {
+  background: #ffe8d6;
+  border: 1px solid #f0c4a8;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="jogador"] {
+  background: #b91c5c;
+  color: #fff7f0;
+  box-shadow: inset 0 0 0 2px #ffe8f0;
+}
+
+.mapa[data-variante="cores"] .celula[data-tipo="chegada"] {
+  background: #1f7a4c;
+  color: #e8fff2;
+}
+
+/* Cores de casa e símbolo com contraste; a troca leva ↻. */
+.celula[data-cor="a"] { background: #cfe0ff; color: #12366e; }
+.celula[data-cor="v"] { background: #cdeed6; color: #135c2c; }
+.celula[data-cor="m"] { background: #fff1b8; color: #5c4600; }
+.celula[data-cor="r"] { background: #ffd2d2; color: #7a1414; }
+.celula[data-troca="true"] { box-shadow: inset 0 0 0 3px currentColor; font-weight: 700; }
+.corIndicada[data-cor="a"] { color: #12366e; }
+.corIndicada[data-cor="v"] { color: #135c2c; }
+.corIndicada[data-cor="m"] { color: #5c4600; }
+.corIndicada[data-cor="r"] { color: #7a1414; }
 
 .direcoes {
   display: grid;
@@ -309,4 +363,309 @@
 
 .barraProgressoJogo :global(.mantine-Progress-section) {
   background: var(--barra-preenchimento);
+}
+
+.gradeCatalogo {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.itemCatalogo {
+  min-width: 0;
+}
+
+.miniaturaJogo {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.miniaturaJogo:focus-visible {
+  outline: 3px solid #244e95;
+  outline-offset: 2px;
+}
+
+.miniaturaIcone {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 4.5rem;
+}
+
+.miniaturaNome {
+  width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+/* Dica de 2º nível (ticket 09): destaca a opção certa. */
+.pecaAcao[data-dica="true"] {
+  outline: 3px dashed #725000;
+  outline-offset: 2px;
+}
+
+/* Sudoku de figuras (ticket 12). */
+.sudoku {
+  display: grid;
+  max-width: 26rem;
+  border: 3px solid #304470;
+}
+.casaSudoku {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #c9d4e6;
+  font-size: clamp(1.35rem, 6.5vw, 2rem);
+  min-height: 2.75rem;
+}
+.casaSudoku[data-dada="true"] { background: #eef2f7; cursor: default; }
+.casaSudoku[aria-pressed="true"] { outline: 3px solid #244e95; outline-offset: -3px; }
+.casaSudoku[data-dica="true"] { outline: 3px dashed #725000; outline-offset: -5px; }
+.casaSudoku[data-borda-direita="true"] { border-right: 3px solid #304470; }
+.casaSudoku[data-borda-baixo="true"] { border-bottom: 3px solid #304470; }
+
+/* Ticket 15: fase bloqueada até concluir as anteriores. */
+.opcaoFase[data-estado="bloqueada"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* Ticket 16: peças de seleção em grade com tamanho mínimo — quebram linha em vez de espremer. */
+.gradePecas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.5rem;
+}
+
+/* Ticket 16: cartão da Biblioteca com figura grande sobre placa colorida. */
+.placaJogo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 22%;
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 8%), 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.creditoLicenca {
+  font-size: 0.625rem;
+  line-height: 1.3;
+  opacity: 0.85;
+}
+
+/* DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo / Animais por habitat. */
+.itemClassificar {
+  touch-action: none;
+  user-select: none;
+}
+
+.itemClassificar[data-arrastando="true"] {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
+}
+
+.caixasClassificar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.caixaClassificar {
+  display: flex;
+  min-height: 6rem;
+  padding: 0.4rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 3px solid #5b6b80;
+  border-radius: 0.75rem;
+  background: #f6f8fb;
+  color: #1d2a3a;
+}
+
+.caixaClassificar:focus-visible {
+  outline: 3px solid #244e95;
+  outline-offset: 2px;
+}
+
+.tampaCaixa {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.nomeCaixa {
+  font-weight: 700;
+  font-size: clamp(0.75rem, 3vw, 0.95rem);
+  text-align: center;
+}
+
+.dentroCaixa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem;
+  font-size: 1rem;
+}
+
+/* Cores da coleta seletiva (CONAMA 275/2001), com texto escuro sobre fundo claro (contraste AA). */
+.caixaClassificar[data-cor="azul"] { border-color: #1e5bb8; background: #e3edfb; }
+.caixaClassificar[data-cor="azul"] .tampaCaixa { color: #1e5bb8; }
+.caixaClassificar[data-cor="vermelho"] { border-color: #c62828; background: #fde6e6; }
+.caixaClassificar[data-cor="vermelho"] .tampaCaixa { color: #c62828; }
+.caixaClassificar[data-cor="verde"] { border-color: #2e7d32; background: #e3f4e4; }
+.caixaClassificar[data-cor="verde"] .tampaCaixa { color: #2e7d32; }
+.caixaClassificar[data-cor="amarelo"] { border-color: #a07a00; background: #fff6cc; }
+.caixaClassificar[data-cor="amarelo"] .tampaCaixa { color: #8a6a00; }
+.caixaClassificar[data-cor="marrom"] { border-color: #6d4c2f; background: #f1e8df; }
+.caixaClassificar[data-cor="marrom"] .tampaCaixa { color: #6d4c2f; }
+.caixaClassificar[data-cor="cinza"] { border-color: #6b6b6b; background: #ececec; }
+.caixaClassificar[data-cor="cinza"] .tampaCaixa { color: #4a4a4a; }
+
+/* DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças / Ache o objeto escondido.
+   Até 5 colunas de 44 px cabem em 320 px; sem espaço para as duas lado a lado, uma fica sobre a outra. */
+.cenasDiferencas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.cenaDiferencas {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(44px, 3.5rem));
+  gap: 4px;
+  padding: 6px;
+  border: 2px solid #c9d3e0;
+  border-radius: 0.75rem;
+  background: #f3f6fa;
+}
+
+.casaCena {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid transparent;
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  line-height: 1;
+}
+
+.casaCena[data-vazia="true"] {
+  background: #fbfcfe;
+}
+
+.casaCena:focus-visible {
+  outline: 3px solid #244e95;
+  outline-offset: 1px;
+}
+
+/* Diferença achada: círculo nas duas cenas, sem depender só da cor (borda grossa e forma). */
+.casaCena[data-achada="true"] {
+  border-color: #b4410c;
+  border-radius: 50%;
+  background: #fff1e6;
+}
+
+.alvoEscondido {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* Ligue os pontos (ticket 09): quadro quadrado que ocupa a largura no celular. */
+.quadroTracado {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  border: 2px solid #c9d3e0;
+  border-radius: 0.75rem;
+  background: #fbfcfe;
+  touch-action: manipulation;
+}
+
+.quadroTracado svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+.tracoTracado,
+.figuraTracado {
+  fill: none;
+  stroke: #1d4f91;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figuraTracado {
+  fill: #dce9fb;
+}
+
+.pontoTracado circle {
+  fill: #fff;
+  stroke: #23344f;
+  stroke-width: 0.8;
+}
+
+/* Ligado: preenchido (forma, não só cor). */
+.pontoTracado[data-ligado="true"] circle {
+  fill: #1d4f91;
+  stroke: #1d4f91;
+}
+
+.pontoTracado text {
+  fill: #1b2a40;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fbfcfe;
+  stroke-width: 1.2;
+  user-select: none;
+}
+
+.pontoTracado:focus {
+  outline: none;
+}
+
+.pontoTracado:focus-visible circle {
+  stroke: #b4410c;
+  stroke-width: 1.6;
+}
+
+.pontoTracado .anelDicaTracado {
+  fill: none;
+  stroke: #b4410c;
+  stroke-width: 0.9;
+  stroke-dasharray: 2 1.2;
+}
+
+.reveladoTracado {
+  justify-content: center;
+  font-size: 2.5rem;
+  line-height: 1;
+  animation: descoberta 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveladoTracado {
+    animation: none;
+  }
 }

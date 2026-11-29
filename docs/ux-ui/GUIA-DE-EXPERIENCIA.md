@@ -2,13 +2,13 @@
 
 **Versão:** 2.4 — fluxo de reconhecimento, estrelas e recompensas do Desenvolvimento aprovado em 2026-11-18  
 **Referência:** `develop`; decisões de UX validadas em conversa.  
-**Status:** diretrizes para implementação; NÃO é evidência de tela implementada, teste de acessibilidade ou homologação.  
-**Revisão integrada de Cuidados para entrega à esteira:** `docs/ux-ui/REVISAO-INTEGRADA-CUIDADOS.md` (evidências, divergências e proposta incremental, sem alterar regras canônicas).  
+**Status:** referência de UX/UI para os quatro módulos existentes da V1; não é, isoladamente, evidência de implementação ou homologação. Consultar `docs/produto/STATUS-E-ESCOPO.md` para o estado de testes vigente.  
+**Diretrizes atuais de Cuidados:** nesta fonte e no Módulo 02; revisões corretivas anteriores foram homologadas ou supersedidas e permanecem apenas no histórico Git.  
 **Fontes funcionais:** `docs/produto/DOCUMENTO-MESTRE.md`, `docs/produto/STATUS-E-ESCOPO.md` e `docs/modulos/*/ESPECIFICACAO.md`.
 
 ## 1. Objetivo e limites
 
-Entregar experiência familiar moderna, acolhedora, simples e mobile-first, com **pessoas antes de funcionalidades**, **mínimo esforço de registro** e **organização sem cobrança**. Aplica-se aos módulos 01, 02 e futuros 03 e 04.
+Entregar experiência familiar moderna, acolhedora, simples e mobile-first, com **pessoas antes de funcionalidades**, **mínimo esforço de registro** e **organização sem cobrança**. Aplica-se aos módulos 01, 02, 03 e 04 da V1.
 
 Este guia regula apresentação, navegação, microcopy, interação, componentes e acessibilidade. **Não substitui especificações funcionais**. Uma alteração puramente visual ou interação compatível com as regras aprovadas pode ser decidida em UX; novas regras de negócio, permissões, comportamentos clínicos, obrigações ou tratamento de dados devem ser encaminhados à conversa de Produto por prompt contextualizado. Privacidade e segurança são obrigatórias.
 
@@ -52,7 +52,7 @@ Padrão para cada componente: texto legível, feedback em andamento, estado desa
 - Área administrativa com navegação local clara: **Pessoas** (consultar/adicionar), **Acessos e permissões** (entender quem acompanha quem e em qual responsabilidade) e **Convites** (convidar/ativação conforme fluxo existente).
 - Não colocar todas as funções em um único `Accordion` extenso, nem misturá-las com cartões familiares. Usar seções, telas ou subnavegação proporcionais à complexidade real; não introduzir telas vazias ou formulários duplicados.
 - **Acessos:** distinguir pessoa acompanhada, usuário com acesso, responsabilidade e escopo. Identificadores técnicos só para diagnóstico, jamais como principal rótulo. Não prometer listar, editar ou revogar autorizações até confirmar contratos e políticas vigentes.
-- **Dependência transversal:** `CT-20261116-001` na revisão de UX, status `PROPOSTA` para Arquitetura. Refere-se à capacidade de montar visão administrativa segura de acessos; não autoriza nova operação de permissão.
+- **Decisão transversal concluída:** `CT-20261116-001` está **APROVADA e DOCUMENTADA** no Módulo 01 (FUN-04/FUN-07). A gestão mostra quem acompanha quem por pessoa, área/papel e acesso autorizado; não cria matriz granular nem concede novas permissões. O status `PROPOSTA` nos registros antigos pertence à rodada histórica.
 
 ### 4.3 Hierarquia de ações e subnavegação contextual — decisão UX aprovada em 2026-11-16
 
@@ -92,13 +92,13 @@ Padrão para cada componente: texto legível, feedback em andamento, estado desa
 
 - **Uma única área no menu lateral contextual:** `Consultas e exames`, com itens visualmente distinguíveis por ícone, rótulo, data e estado. Não criar vários menus para recursos pequenos nem exibir cadastros permanentes na Rotina.
 - **Listar antes de cadastrar:** mostrar compromissos e exames autorizados de modo conciso; tocar um item abre detalhes. Ações de agendar/editar/cancelar/concluir ficam disponíveis no contexto de **Responsável** legitimamente autorizado, não repetidas em cada cartão.
-- **Agendamento mínimo:** descrição ou especialidade, data e horário; demais detalhes opcionais. Escolha fácil de hora cheia como padrão visual, com possibilidade de horário exato sem arredondamento caso a consulta esteja marcada em minutos específicos. Não duplicar informações nem pedir dados clínicos desnecessários.
-- **Exame:** descrição obrigatória; data e arquivo opcionais conforme CUI-F06, vínculo à consulta se disponível. Exibir arquivos apenas quando autorizados; não interpretar resultados nem tratá-los como orientação clínica.
+- **Agendamento mínimo:** seguir os campos de CUI-F05 na especificação do Módulo 02. Escolha fácil de hora cheia como padrão visual, com possibilidade de horário exato sem arredondamento caso a consulta esteja marcada em minutos específicos. Não duplicar informações nem pedir dados clínicos desnecessários.
+- **Exame:** seguir os campos de CUI-F06 na especificação do Módulo 02, com vínculo à consulta se disponível. Exibir arquivos apenas quando autorizados; não interpretar resultados nem tratá-los como orientação clínica.
 - **Integrante:** ver somente compromissos pertinentes à pessoa acompanhada e ações de registro/anexo **se já previstas e autorizadas**, sem controlar agendamentos nem acessar documentos sensíveis por presunção. Envio de exames/observações por esse perfil exige confirmação de operação autorizada e contrato existente; este aceite de UX não concede uma nova permissão.
 - **Administrador:** não recebe automaticamente acesso a consultas, exames ou anexos pelo papel administrativo.
 - **Estados de persistência:** nunca exibir conclusão de upload/agendamento sem confirmação do servidor; oferecer erro compreensível, sem duplicar registro ao tentar novamente.
 
-**Fluxos validados como direção UX em 2026-11-17:** para o **Responsável autorizado**, agendamento solicita inicialmente apenas descrição/especialidade, data e horário; revisão simples antes de salvar, sem exigir médico, endereço, telefone ou observações. O horário apresenta horas cheias selecionáveis com opção de horário exato quando necessário. Para **registro de exame**, apresentar descrição como único campo obrigatório, data e anexo opcionais; um **Integrante** somente vê a opção de registrar/anexar se a autorização e a operação já existirem. Não exigir texto após anexar, não obrigar data desconhecida e não ampliar acesso ao documento. Em ambos os casos, confirmar sucesso apenas após persistência real, sem duplicar gravações. Os protótipos não representam prova de contrato, capacidade ou permissão efetiva.
+**Fluxos validados como direção UX em 2026-11-17:** para o **Responsável autorizado**, agendamento solicita os campos mínimos definidos em CUI-F05; revisão simples antes de salvar, sem exigir médico, endereço, telefone ou observações. O horário apresenta horas cheias selecionáveis com opção de horário exato quando necessário. Para **registro de exame**, seguir a obrigatoriedade definida em CUI-F06; um **Integrante** somente vê a opção de registrar/anexar se a autorização e a operação já existirem. Não exigir texto após anexar, não obrigar data desconhecida e não ampliar acesso ao documento. Em ambos os casos, confirmar sucesso apenas após persistência real, sem duplicar gravações. Os protótipos não representam prova de contrato, capacidade ou permissão efetiva.
 
 **Próximo desenho:** Apoio e companhia (CUI-F07) com registro rápido, observação opcional e nenhum relatório de turno, comparando Integrante e Responsável.
 
@@ -167,7 +167,7 @@ Padrão para cada componente: texto legível, feedback em andamento, estado desa
 - **Autorização e privacidade:** não exibir ações nem dados infantis não autorizados; o rótulo visual Integrante ou o papel Administrador não concede autorização. Colaboradora externa da Vovó não recebe acesso por presunção. A experiência única **não altera o contrato de perfis**, vínculos ou permissões.
 - **Resultado e reconhecimento aprovados em 2026-11-18:** depois da confirmação efetiva do registro de `Concluiu` ou `Participou`, apresentar feedback alegre e discreto com nome da brincadeira, resultado e quantidade **real** de estrelas concedidas pelo servidor. Não inventar pontos antes de persistir, não fazer a animação mascarar erro, não gerar confirmação extra para visualizar estrelas. Diferenciar iconografia de `Concluiu` e `Participou`, sem julgamento de desempenho.
 - **Saldo e recompensas aprovados em 2026-11-18:** saldo visível mas compacto, próximo à experiência de brincadeiras; recompensas acessadas em destino secundário simples, sem sugestão de resgate obrigatório nem bloqueio de brincadeiras. Distinguir **ver/escolher/resgatar** de **cadastrar/gerenciar**; só exibir cada ação se efetivamente autorizada. Resgate pede confirmação proporcional e atualiza saldo após persistência; nunca permitir saldo negativo nem cobrança sobre criança. Não expor matriz de permissões ou trocar perfil para organizar.
-- **Limites de validação:** esta direção de UX foi aprovada, mas **não** é homologação da tela implementada, nem mudança de pontuação, requisitos, autorização ou contrato. As regras funcionais de DEV-F04..F06 continuam prevalecendo. Ver `docs/ux-ui/REVISAO-MODULO-03.md`.
+- **Limites de validação:** esta direção de UX foi aprovada, mas **não** é homologação da tela implementada, nem mudança de pontuação, requisitos, autorização ou contrato. As regras funcionais de DEV-F04..F06 continuam prevalecendo. O estado corrente da V1 é mantido em `docs/produto/STATUS-E-ESCOPO.md`.
 
 ## 8. Governança de decisões
 

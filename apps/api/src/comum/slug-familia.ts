@@ -12,6 +12,8 @@ export const SLUGS_RESERVADOS = new Set([
   "convites",
   "pessoas",
   "gerenciar-familia",
+  "como-funciona",
+  "enviar-sugestao",
 ]);
 
 export function ehSlugReservado(slug: string): boolean {

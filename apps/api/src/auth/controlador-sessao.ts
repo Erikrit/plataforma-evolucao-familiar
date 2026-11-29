@@ -14,6 +14,7 @@ import type { Request, Response } from "express";
 import { NOME_COOKIE_SESSAO, ServicoSessao } from "./servico-sessao";
 import { extrairToken, GuardaSessao } from "./guarda-sessao";
 import type { RequisicaoComUsuario } from "../comum/tipos-requisicao";
+import { ehEmailOperador } from "../operacao/emails-operadores";
 
 type CorpoEntrada = {
   email?: string;
@@ -62,9 +63,10 @@ export class ControladorSessao {
   @UseGuards(GuardaSessao)
   async eu(@Req() requisicao: Request & RequisicaoComUsuario) {
     const usuario = requisicao.usuario!;
-    const familia = await this.sessoes.obterFamiliaPorId(
-      usuario.pessoa.familiaId,
-    );
+    const [familia, apresentacao] = await Promise.all([
+      this.sessoes.obterFamiliaPorId(usuario.pessoa.familiaId),
+      this.sessoes.obterApresentacaoDaConta(usuario.id),
+    ]);
     return {
       id: usuario.id,
       email: usuario.email,
@@ -79,7 +81,20 @@ export class ControladorSessao {
         slug: familia.slug,
       },
       autenticacao: "sessao_mvp",
+      apresentacaoPendente: apresentacao.apresentacaoPendente,
+      perfilExperiencia: apresentacao.perfilExperiencia,
+      /** Dica de interface (ADR-019); a guarda do servidor decide o acesso. */
+      operador: ehEmailOperador(usuario.email),
     };
+  }
+
+  @Post("me/apresentacao")
+  @UseGuards(GuardaSessao)
+  async registrarApresentacao(
+    @Req() requisicao: Request & RequisicaoComUsuario,
+  ) {
+    const usuario = requisicao.usuario!;
+    return this.sessoes.registrarApresentacaoVista(usuario.id);
   }
 
   private opcoesCookieSessao(): {
