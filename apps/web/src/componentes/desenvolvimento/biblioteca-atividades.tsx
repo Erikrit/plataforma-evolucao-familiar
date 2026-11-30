@@ -17,7 +17,10 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
+import {
+  InformarNascimentoParaFaixa,
+  useDesenvolvimento,
+} from "@/componentes/contexto-desenvolvimento";
 import {
   EsqueletoLista,
   EstadoVazio,
@@ -79,7 +82,14 @@ export function BibliotecaAtividades({
 }: {
   aoSaldoAlterado?: () => void;
 } = {}) {
-  const { pessoaId, caminho, podeOrganizar } = useDesenvolvimento();
+  const {
+    pessoaId,
+    caminho,
+    podeOrganizar,
+    nomePessoa,
+    possuiDataNascimento,
+    registrarDataNascimento,
+  } = useDesenvolvimento();
   const router = useRouter();
   const parametros = useSearchParams();
   const filtro: FiltroBrincadeira =
@@ -94,6 +104,8 @@ export function BibliotecaAtividades({
   const desafios = lista?.chave === chaveLista ? lista.dados : null;
   const erroDesafios = erroLista?.chave === chaveLista ? erroLista.mensagem : null;
   const [sugestoesAbertas, setSugestoesAbertas] = useState(false);
+  /** M01 §16: pede data só quando a faixa importa (sugerir). */
+  const [aguardandoNascimento, setAguardandoNascimento] = useState(false);
   const [sugestoes, setSugestoes] = useState<SugestaoDesafio[] | null>(null);
   const [mensagemSugestoes, setMensagemSugestoes] = useState<string | null>(null);
   const [erroSugestoes, setErroSugestoes] = useState<string | null>(null);
@@ -191,6 +203,7 @@ export function BibliotecaAtividades({
     if (pessoaAnterior.current !== pessoaId) {
       pessoaAnterior.current = pessoaId;
       setSugestoesAbertas(false);
+      setAguardandoNascimento(false);
       setSugestoes(null);
       setMensagemSugestoes(null);
       setStatusRenovacao(null);
@@ -217,6 +230,7 @@ export function BibliotecaAtividades({
     });
     if (fecharSugestoes) {
       setSugestoesAbertas(false);
+      setAguardandoNascimento(false);
       setSugestoes(null);
       setMensagemSugestoes(null);
       setStatusRenovacao(null);
@@ -228,12 +242,19 @@ export function BibliotecaAtividades({
   const tituloLista =
     filtro === "executadas" ? "Executadas" : "Atividades ativas";
 
-  async function pedirSugestoes(renovar: boolean) {
+  async function pedirSugestoes(renovar: boolean, jaTemData = false) {
     if (!podeOrganizar) {
       setErro(
         "É necessário ser responsável de desenvolvimento para sugerir brincadeiras.",
       );
       anunciarFeedback();
+      return;
+    }
+    if (!possuiDataNascimento && !jaTemData) {
+      setAguardandoNascimento(true);
+      setSugestoesAbertas(true);
+      setErro(null);
+      setErroSugestoes(null);
       return;
     }
     if (sugerindoTrava.current || escolhendoId) return;
@@ -589,6 +610,17 @@ export function BibliotecaAtividades({
 
       {filtro === "explorar" && sugestoesAbertas ? (
         <Stack gap="sm" id="sugestoes-pessoa">
+          {aguardandoNascimento ? (
+            <InformarNascimentoParaFaixa
+              nome={nomePessoa}
+              aoSalvar={async (data) => {
+                await registrarDataNascimento(data);
+                setAguardandoNascimento(false);
+                await pedirSugestoes(false, true);
+              }}
+            />
+          ) : (
+            <>
           <Group justify="space-between" align="center" gap="xs">
             <Title order={2}>Sugestões</Title>
             {podeOrganizar ? (
@@ -682,6 +714,8 @@ export function BibliotecaAtividades({
                 </Stack>
               </Card>
             ))
+          )}
+            </>
           )}
         </Stack>
       ) : null}

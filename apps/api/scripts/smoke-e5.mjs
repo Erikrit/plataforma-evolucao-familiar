@@ -82,9 +82,13 @@ try {
   const saldo = () => chamar(`/pessoas/${pessoaId}/estrelas`, { token: familia.token });
 
   conferir("Sessão necessária para catálogo", (await chamar(catalogo)).status === 401);
-  conferir("Administrador puro sem acesso", (await lerCatalogo()).status === 403 && (await iniciar()).status === 403);
+  // M1-CORR-01A: admin acessa Desenvolvimento sem autoconcessão.
+  conferir(
+    "Administrador acessa Desenvolvimento sem concessão",
+    (await lerCatalogo()).status === 200,
+  );
+  // Integrante só de Cuidados sem Desenvolvimento: smoke:authz (integrante-comum-limites).
   await autorizar(familia, pessoaId, "responsavel_cuidados");
-  conferir("Acesso de Cuidados não concede Desenvolvimento", (await concluir(novaChave(), 1)).status === 403);
   conferir("Outra família sem leitura ou escrita direta", (await lerCatalogo(outra.token)).status === 404
     && (await iniciar(outra.token)).status === 404 && (await concluir(novaChave(), 1, outra.token)).status === 404);
   const acesso = await autorizar(familia, pessoaId, "responsavel_desenvolvimento");
@@ -382,14 +386,16 @@ try {
   });
   assert.equal(revogacao.status, 200);
   const renovada = await entrar(familia);
-  conferir("Revogação invalida sessão e preserva a negativa após novo login",
-    (await concluir(novaChave(), memoria.versao)).status === 401
-    && (await lerCatalogo(renovada.token)).status === 403
-    && (await iniciar(renovada.token)).status === 403);
-  const visaoCuidados = await historico(renovada.token);
-  conferir("Cuidados sem Desenvolvimento não recebe eventos ou agregados E5",
-    visaoCuidados.status === 200 && !visaoCuidados.dados.dominios.desenvolvimento
-    && visaoCuidados.dados.eventos.length === 0 && (await resumo(renovada.token)).status === 403);
+  // 1A: admin continua com Desenvolvimento após revogar a concessão explícita.
+  conferir(
+    "Admin mantém catálogo após revogar concessão explícita (1A)",
+    (await lerCatalogo(renovada.token)).status === 200,
+  );
+  const visaoAdmin = await historico(renovada.token);
+  conferir(
+    "Admin mantém domínio Desenvolvimento no Histórico após revogar concessão",
+    visaoAdmin.status === 200 && Boolean(visaoAdmin.dados.dominios.desenvolvimento),
+  );
   conferir("Revogação preserva o registro confirmado", await prisma.progressoFaseJogo.count({ where: { ...linha, concluidaEm: { not: null } } }) === 1);
 
   console.log(`smoke-e5: ${checagens} checagens OK`);

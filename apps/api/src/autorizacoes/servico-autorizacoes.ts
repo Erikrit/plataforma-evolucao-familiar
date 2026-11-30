@@ -338,8 +338,8 @@ export class ServicoAutorizacoes {
   }
 
   /**
-   * Rotina/cuidados: responsabilidade clínica contextual ou a própria pessoa.
-   * Administrador sozinho NÃO herda acesso clínico.
+   * Rotina/cuidados: responsabilidade clínica contextual, a própria pessoa
+   * ou administrador da família (M1-CORR-01A / 29/11/2026).
    */
   async podeVerCuidados(
     familiaId: string,
@@ -352,8 +352,8 @@ export class ServicoAutorizacoes {
   }
 
   /**
-   * Desenvolvimento da criança: só responsável de desenvolvimento (ou a própria pessoa).
-   * Admin puro e colaboradora de cuidados NÃO acessam (DEV / FAM-R03/R06).
+   * Desenvolvimento: responsável de desenvolvimento, a própria pessoa
+   * ou administrador da família (M1-CORR-01A). Colaboradora de cuidados não acessa.
    */
   async podeVerDesenvolvimento(
     familiaId: string,
@@ -367,7 +367,22 @@ export class ServicoAutorizacoes {
     ]);
   }
 
-  /** Documentos/anexos sensíveis: responsável de cuidados ou a própria pessoa. */
+  /**
+   * Organizar Desenvolvimento (sugerir/escolher/retirar/disponibilizar):
+   * responsável de desenvolvimento ou administrador da família (1A).
+   * A própria pessoa sem responsabilidade não organiza.
+   */
+  async podeOrganizarDesenvolvimento(
+    familiaId: string,
+    pessoaId: string,
+    usuario: UsuarioAutenticado,
+  ): Promise<boolean> {
+    return this.temResponsabilidadeSobrePessoa(familiaId, pessoaId, usuario, [
+      "responsavel_desenvolvimento",
+    ]);
+  }
+
+  /** Documentos/anexos sensíveis: responsável de cuidados, admin da família ou a própria pessoa. */
   async podeConsultarAnexosCuidados(
     familiaId: string,
     pessoaId: string,
@@ -393,7 +408,7 @@ export class ServicoAutorizacoes {
     ]);
   }
 
-  /** Cadastrar/alterar programação — colaboradora e admin puro NÃO (CUI-F04). */
+  /** Cadastrar/alterar programação — exige responsável de cuidados (ou admin da família). */
   async podeAlterarProgramacaoCuidados(
     familiaId: string,
     pessoaId: string,
@@ -421,8 +436,8 @@ export class ServicoAutorizacoes {
   }
 
   /**
-   * PDF completo: responsável de cuidados ou de desenvolvimento.
-   * Colaboradora e admin puro não exportam (EVO-R05 / CUI).
+   * PDF completo: responsável de cuidados ou de desenvolvimento,
+   * inclusive via administrador da família (M1-CORR-01A).
    */
   async podeExportarRelatorio(
     familiaId: string,
@@ -445,6 +460,15 @@ export class ServicoAutorizacoes {
     permitidas: Responsabilidade[],
   ): Promise<boolean> {
     if (usuario.pessoa.familiaId !== familiaId) return false;
+    // Administrador da família atua como responsável nas áreas das pessoas
+    // da própria família, atuais e futuras, sem autoconcessão (1A).
+    if (await this.ehAdministradorFamilia(familiaId, usuario)) {
+      const pessoaNaFamilia = await this.prisma.pessoa.findFirst({
+        where: { id: pessoaId, familiaId },
+        select: { id: true },
+      });
+      return Boolean(pessoaNaFamilia);
+    }
     const autorizacoes = await this.prisma.autorizacao.findMany({
       where: { familiaId, usuarioId: usuario.id, ativa: true },
     });
@@ -530,8 +554,12 @@ export class ServicoAutorizacoes {
     }
     for (const p of pessoas) {
       const propriaPessoa = p.id === usuario.pessoa.id;
-      const cuidados = propriaPessoa || alvosCuidados.has(p.id);
-      const desenvolvimento = propriaPessoa || alvosDesenvolvimento.has(p.id);
+      // Admin: responsável efetivo em Cuidados e Desenvolvimento de todas
+      // as pessoas da família, sem linhas de concessão por alvo (1A).
+      const cuidados =
+        visao.adminFamilia || propriaPessoa || alvosCuidados.has(p.id);
+      const desenvolvimento =
+        visao.adminFamilia || propriaPessoa || alvosDesenvolvimento.has(p.id);
       if (cuidados) idsCuidados.push(p.id);
       if (desenvolvimento) idsDesenvolvimento.push(p.id);
       const estadoConta = visao.adminFamilia
@@ -609,7 +637,7 @@ export class ServicoAutorizacoes {
       contextos,
       destinoEntrada,
       filtradoPorAutorizacao: visao.ids !== "todas",
-      adminSemAcessoClinicoAutomatico: true,
+      adminSemAcessoClinicoAutomatico: false,
     };
   }
 

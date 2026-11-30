@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -22,9 +23,13 @@ import { podeOrganizarDesenvolvimento } from "@/lib/rotulos-experiencia";
 
 type Desenvolvimento = {
   pessoaId: string;
+  familiaId: string;
   nomePessoa: string;
   caminho: string;
   podeOrganizar: boolean;
+  /** M01 §16: false até a faixa ser necessária (ex.: sugerir). */
+  possuiDataNascimento: boolean;
+  registrarDataNascimento: (data: string) => Promise<void>;
 };
 
 type Perfil = {
@@ -37,8 +42,11 @@ type Consulta =
   | { estado: "carregando" }
   | { estado: "negado" }
   | { estado: "erro"; mensagem: string }
-  | { estado: "liberado"; nome: string }
-  | { estado: "semNascimento"; nome: string };
+  | {
+      estado: "liberado";
+      nome: string;
+      possuiDataNascimento: boolean;
+    };
 
 const Contexto = createContext<Desenvolvimento | null>(null);
 
@@ -83,8 +91,7 @@ function DesenvolvimentoAutorizado({
   caminho,
   podeOrganizar,
   children,
-}: Omit<Desenvolvimento, "nomePessoa"> & {
-  familiaId: string;
+}: Omit<Desenvolvimento, "nomePessoa" | "possuiDataNascimento" | "registrarDataNascimento"> & {
   children: ReactNode;
 }) {
   const [consulta, setConsulta] = useState<Consulta>({ estado: "carregando" });
@@ -101,9 +108,11 @@ function DesenvolvimentoAutorizado({
         setConsulta(
           !permitido
             ? { estado: "negado" }
-            : perfil.dataNascimento
-              ? { estado: "liberado", nome: perfil.nome }
-              : { estado: "semNascimento", nome: perfil.nome },
+            : {
+                estado: "liberado",
+                nome: perfil.nome,
+                possuiDataNascimento: Boolean(perfil.dataNascimento),
+              },
         );
       })
       .catch((erro: unknown) => {
@@ -118,22 +127,33 @@ function DesenvolvimentoAutorizado({
     };
   }, [familiaId, pessoaId, tentativa]);
 
+  const registrarDataNascimento = useCallback(
+    async (data: string) => {
+      await atualizarPessoa(familiaId, pessoaId, { dataNascimento: data });
+      setConsulta((atual) =>
+        atual.estado === "liberado"
+          ? { ...atual, possuiDataNascimento: true }
+          : atual,
+      );
+    },
+    [familiaId, pessoaId],
+  );
+
   if (consulta.estado === "liberado") {
     return (
-      <Contexto.Provider value={{ pessoaId, nomePessoa: consulta.nome, caminho, podeOrganizar }}>
+      <Contexto.Provider
+        value={{
+          pessoaId,
+          familiaId,
+          nomePessoa: consulta.nome,
+          caminho,
+          podeOrganizar,
+          possuiDataNascimento: consulta.possuiDataNascimento,
+          registrarDataNascimento,
+        }}
+      >
         {children}
       </Contexto.Provider>
-    );
-  }
-
-  if (consulta.estado === "semNascimento") {
-    return (
-      <InformarNascimento
-        familiaId={familiaId}
-        pessoaId={pessoaId}
-        nome={consulta.nome}
-        aoSalvar={() => setConsulta({ estado: "liberado", nome: consulta.nome })}
-      />
     );
   }
 
@@ -158,17 +178,15 @@ function DesenvolvimentoAutorizado({
   );
 }
 
-/** M01 §16: Desenvolvimento abre depois que a data de nascimento é informada. */
-function InformarNascimento({
-  familiaId,
-  pessoaId,
+/** M01 §16: pedida quando a faixa etária importa (ex.: sugerir brincadeiras). */
+export function InformarNascimentoParaFaixa({
   nome,
   aoSalvar,
+  rotuloBotao = "Salvar e sugerir",
 }: {
-  familiaId: string;
-  pessoaId: string;
   nome: string;
-  aoSalvar: () => void;
+  aoSalvar: (data: string) => Promise<void>;
+  rotuloBotao?: string;
 }) {
   const [data, setData] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -180,8 +198,7 @@ function InformarNascimento({
     setSalvando(true);
     setErro(null);
     try {
-      await atualizarPessoa(familiaId, pessoaId, { dataNascimento: data });
-      aoSalvar();
+      await aoSalvar(data);
     } catch (falha) {
       setErro(mensagemErroAmigavel(falha, "Não foi possível salvar a data."));
     } finally {
@@ -190,27 +207,25 @@ function InformarNascimento({
   }
 
   return (
-    <Container size="sm" py="md">
-      <form onSubmit={(evento) => void salvar(evento)}>
-        <Stack align="flex-start">
-          <Title order={1} size="h3">
-            Antes de continuar
-          </Title>
-          <Text size="sm">
-            Informe a data de nascimento de {nome}. Ela organiza os jogos e as brincadeiras pela faixa
-            de idade. Nada do que já foi registrado muda.
+    <form onSubmit={(evento) => void salvar(evento)}>
+      <Stack align="flex-start">
+        <Title order={2} size="h4">
+          Para priorizar pela idade
+        </Title>
+        <Text size="sm">
+          Informe a data de nascimento de {nome}. Ela organiza as sugestões pela faixa de idade.
+          Nada do que já foi registrado muda.
+        </Text>
+        <CampoDataNascimento nomePessoa={nome} valor={data} aoMudar={setData} disabled={salvando} />
+        {erro ? (
+          <Text size="sm" c="red.8" role="alert">
+            {erro}
           </Text>
-          <CampoDataNascimento nomePessoa={nome} valor={data} aoMudar={setData} disabled={salvando} />
-          {erro ? (
-            <Text size="sm" c="red.8" role="alert">
-              {erro}
-            </Text>
-          ) : null}
-          <Button type="submit" loading={salvando} disabled={!data}>
-            Salvar e abrir Desenvolvimento
-          </Button>
-        </Stack>
-      </form>
-    </Container>
+        ) : null}
+        <Button type="submit" loading={salvando} disabled={!data}>
+          {rotuloBotao}
+        </Button>
+      </Stack>
+    </form>
   );
 }

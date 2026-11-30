@@ -18,6 +18,14 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-11-29 — M1-CORRECOES-2911 ticket 01b COMPLETED técnico:** opção 1 (abrir Dev sem data; pedir na faixa). QG-1/QG-2 PASS; fingerprint `sha256:23f82bb8…`; smoke-ff-nasc 20/20, authz (admin sugerir), e5. Homologação humana da Entrega 1 (01+01b) PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 homologação:** achado humano — dispensar data de nascimento ao abrir Desenvolvimento (admin) conflita com M01 §16 / FF-NASC-ACE-03 → `NEEDS_DECISION` antes de fechar PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 COMPLETED técnico:** ticket `01-acesso-admin-e-status`; QG-1/QG-2 e verificador PASS; fingerprint `sha256:7d57b964…`; homologação humana PENDING_HUMAN. Próximas: Entrega 2 (renovação Atividades Reais), Entrega 3 (remoção/criador), fechamento QG-3 + aceite na VPS.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 IN_PROGRESS:** triagem em `develop` @ `2e99f97` (L3 APROVADA 1A–5A). Ticket `01-acesso-admin-e-status`: admin com acesso de responsável sem autoconcessão + “Estado”→“Status”. LAN-PREPARACAO pausada (01–03 ok; 04–05 depois).
+
 **2026-11-28 — LAN-PREPARACAO, ticket 03 homologação humana PASS:** responsável confirmou LAN-OPE / Operação → Sugestões. Commit do 03 ainda pendente; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN integral (05) após 04.
 
 **2026-11-29 — LAN-PREPARACAO, ticket 03 COMPLETED:** Operação → Sugestões só leitura (ADR-019 / LAN-OPE); QG-1/QG-2 e verificador PASS; fingerprint `sha256:c2f12cdd…`. Próximo: commit do 03; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN (05) após 04.

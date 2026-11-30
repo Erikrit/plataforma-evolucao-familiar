@@ -195,7 +195,7 @@ export function formatarValidadeConvite(expiraEm?: string | null): string {
 }
 
 export const TEXTO_ADMINISTRACAO_FAMILIA =
-  "Gerencia pessoas, convites e acessos da família. O acesso a Cuidados e Desenvolvimento depende das responsabilidades de cada pessoa.";
+  "Gerencia pessoas, convites e acessos da família. Quem administra já acompanha Cuidados e Desenvolvimento das pessoas da família; demais participantes seguem as responsabilidades concedidas.";
 
 export type AcessosResposta = {
   modo: "administracao" | "proprios_dados";

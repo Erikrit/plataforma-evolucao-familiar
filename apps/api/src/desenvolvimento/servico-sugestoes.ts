@@ -688,16 +688,12 @@ export class ServicoSugestoes {
     usuario: UsuarioAutenticado,
   ) {
     const pessoa = await this.exigirDesenvolvimento(pessoaId, usuario);
-    const auth = await this.prisma.autorizacao.findFirst({
-      where: {
-        familiaId: pessoa.familiaId,
-        usuarioId: usuario.id,
-        ativa: true,
-        responsabilidade: "responsavel_desenvolvimento",
-        OR: [{ pessoaAlvoId: pessoa.id }, { pessoaAlvoId: null }],
-      },
-    });
-    if (!auth) {
+    const pode = await this.autorizacoes.podeOrganizarDesenvolvimento(
+      pessoa.familiaId,
+      pessoa.id,
+      usuario,
+    );
+    if (!pode) {
       throw new ForbiddenException(
         "É necessário ser responsável de desenvolvimento para escolher ou renovar sugestões.",
       );

@@ -1340,7 +1340,7 @@ export function PainelGerenciarFamilia() {
             <Stack gap="sm">
               <Title order={2}>Convites da família</Title>
               <Text size="sm" c="dimmed">
-                Estados reais da própria família. O token não é listado aqui.
+                Status reais da própria família. O token não é listado aqui.
               </Text>
               {carregandoConvites ? (
                 <EstadoCarregando rotulo="Carregando convites…" />

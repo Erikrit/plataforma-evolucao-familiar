@@ -33,11 +33,11 @@ Somente administrador inicial convida no MVP. Vincular conta a pessoa existente 
 
 **Experiência do MVP:** a família gerencia **pessoas, responsabilidades simples e quem acompanha quem**, utilizando três perfis apresentados na interface: **Administrador**, **Responsável** e **Integrante** (rótulo aprovado em 2026-11-16, substitui **Colaborador** apenas na experiência). O sistema reutiliza internamente as autorizações contextualizadas por pessoa, domínio e operação já existentes; os três perfis são uma **simplificação de apresentação**, não novos papéis ou novas concessões automáticas. **Integrante (perfil de experiência)** não é sinônimo de **integrante familiar (vínculo)**: inclui também colaborador externo legitimamente autorizado, sem alterar seu vínculo, contratos ou direitos.
 
-- **Administrador:** organiza pessoas, convites e vínculos de acompanhamento. Pode consultar **metadados mínimos das autorizações que administra** (nome/identificação compreensível do participante, pessoa acompanhada, papel e situação ativa), mas **não recebe acesso automático** a dados clínicos ou infantis.
+- **Administrador:** organiza pessoas, convites e vínculos de acompanhamento. Pode consultar **metadados mínimos das autorizações que administra** (nome/identificação compreensível do participante, pessoa acompanhada, papel e situação ativa). **Desde 29/11/2026 (decisão 1A):** todo administrador da família atua como **responsável** nas áreas habilitadas de **todas** as pessoas dessa família — atuais e futuras — desde o primeiro acesso, sem precisar conceder permissão a si mesmo. O alcance permanece restrito à própria família.
 - **Responsável:** acompanha e organiza as atividades da **pessoa para a qual possui autorização**, dentro do domínio permitido (por exemplo, cuidados ou desenvolvimento), sem herdar acesso a outras pessoas.
 - **Integrante:** consulta a rotina e registra ocorrências **somente onde autorizado**; em contexto permitido, pode registrar apoio/observações simples e enviar arquivos/exames quando a operação estiver prevista e autorizada. Não administra pessoas, cria programações nem altera prescrições por padrão. Não é obrigado a registrar relatórios de turno ou justificar ausência de marcações.
 
-A interface **não** oferece no MVP matriz por operação, perfis personalizados, exceções avançadas por campo/documento ou painel de auditoria. Ações seguras continuam controladas pelas verificações contextuais existentes; nenhuma função de administração amplia permissões de conteúdo sensível. Responsabilidades técnicas podem acumular quando legitimamente concedidas; a interface permanece simples.
+A interface **não** oferece no MVP matriz por operação, perfis personalizados, exceções avançadas por campo/documento ou painel de auditoria. Ações seguras continuam controladas pelas verificações contextuais existentes. O papel de administrador concede acesso de responsável na própria família (decisão 1A); não cria matriz livre nem acesso entre famílias. Responsabilidades técnicas podem acumular quando legitimamente concedidas; a interface permanece simples.
 
 O administrador pode **adicionar ou retirar um participante** do acompanhamento permitido usando os mecanismos existentes de convite, autorização e revogação. Revogação bloqueia novas operações e sessões afetadas, preservando histórico e autoria.
 
@@ -57,7 +57,7 @@ A estrutura básica de navegação permanece consistente para todos; **conteúdo
 
 ### FUN-07 — Privacidade compreensível, sem excesso de configuração
 
-- Distinguir **vínculo familiar**, **responsabilidade** e **autorização**. Um vínculo ou o papel de administrador não concede acesso geral a dados médicos ou infantis.
+- Distinguir **vínculo familiar**, **responsabilidade** e **autorização**. O papel de administrador concede acesso de responsável às áreas habilitadas das pessoas da **própria** família (decisão 1A, 29/11/2026); não amplia acesso a outras famílias nem altera os limites dos demais perfis.
 - Exibir **três perfis simples** (Administrador, Responsável, Integrante) e o vínculo de acompanhamento. Não oferecer configuração granular por operação no MVP; manter a autorização contextual internamente, sem inventar concessões.
 - A Vovó, sendo adulta independente, deve **compreender quem acompanha seus cuidados**. Quando possuir conta e acesso próprio, pode consultar em modo **somente leitura** os nomes e papéis dos participantes com autorização ativa relacionada aos seus próprios dados. Se não tiver conta, não é obrigada a criá-la apenas para isso; a informação pode ser explicada por responsável legitimamente autorizado. Essa consulta não concede poderes de administração; escolhas de compartilhamento respeitam as autorizações e condições legítimas. Seu histórico clínico não se torna público aos familiares por presunção.
 - A colaboradora acessa somente o necessário para a rotina autorizada da Vovó; não recebe dados da Laurinha nem todos os documentos médicos por padrão.
@@ -112,7 +112,7 @@ Qualquer pessoa com conta pode enviar uma ideia ou relatar um problema em **Conf
 
 ## 6. Permissões de referência
 
-- Administrador: pessoas, convites e visão simples de quem acompanha quem; acesso ao conteúdo sensível sujeito às autorizações existentes, nunca automático.
+- Administrador: pessoas, convites e visão simples de quem acompanha quem; atua como responsável nas áreas habilitadas de todas as pessoas da própria família (decisão 1A, 29/11/2026), sem ampliar acesso a outras famílias.
 - Mikaela: desenvolvimento da Laurinha, conforme autorização.
 - Colaboradora externa (perfil de experiência **Integrante**): somente rotina autorizada da Vovó; não acessar Laurinha, nem modificar prescrição. O vínculo continua **externo/contratado**, não familiar.
 - Laurinha: não precisa possuir conta.
@@ -134,7 +134,7 @@ Convite expirado ou já utilizado; nomes parecidos; conta revogada durante sess�
 - [ ] Funcionar em telas de celular e computador, com navegação principal centrada nas pessoas, leitura confortável e ações rápidas.
 - [ ] Aplicar a mesma navegação básica, restringindo conteúdos e operações a cada autorização.
 - [ ] Apresentar somente Administrador, Responsável e Integrante na experiência de gestão, associados a pessoas acompanhadas; nenhuma matriz de permissões por operação ou perfis personalizados no MVP.
-- [ ] Administrador autorizado identifica quem acompanha cada pessoa, papel e situação ativa, sem acesso automático a dados clínicos ou infantis.
+- [ ] Administrador autorizado identifica quem acompanha cada pessoa, papel e situação ativa, e atua como responsável nas áreas habilitadas das pessoas da própria família (decisão 1A), sem acesso a outras famílias.
 - [ ] Pessoa acompanhada com conta pode entender quem possui acesso ativo aos seus próprios dados, sem adquirir administração.
 - [ ] Convites pendentes não aparecem como acesso ativo; revogação mantém isolamento e histórico.
 - [ ] Permitir compreender claramente quem pode acessar os cuidados da Vovó, preservando sua autonomia.
@@ -180,7 +180,7 @@ Fornece identidade, família, pessoa, conta, autorizações e dados resumidos pa
 ### Limites e compatibilidade
 
 - A especificação v1.3 de cadastro progressivo permanece: **não** tornar e-mail, senha, data de nascimento ou tipo operacional obrigatórios para criar pessoa.
-- **Não** tornar Ator/Integrante funções exclusivas, não criar quarto papel, não converter checboxes de funcionalidades em autorizações livres, não liberar permissões do administrador a conteúdo clínico/infantil.
+- **Não** tornar Ator/Integrante funções exclusivas, não criar quarto papel, não converter checboxes de funcionalidades em autorizações livres. O administrador recebe acesso de responsável na própria família conforme decisão 1A (29/11/2026); demais perfis continuam só com concessão explícita.
 - A decisão anterior de mostrar cartões por pessoa em FUN-05/FUN-06 passa a ser **fallback para múltiplos contextos**, não uma etapa obrigatória quando houver apenas um contexto; UX define a transição minimizando toques.
 - Não alterar Módulos 02/03/04 nem migrar usuários existentes sem plano e testes; não duplicar dados nem permitir tomada indevida de contas.
 
@@ -315,7 +315,7 @@ Manter três destinos administrativos: Pessoas; Acessos e responsabilidades; Con
 
 Permitir conceder somente combinações já suportadas: Cuidados com Responsável ou Integrante; Desenvolvimento com Responsável. Quem já possui conta recebe concessão; quem ainda não possui segue para convite. Revisar em frase compreensível, como “Mikaela acompanhará Laurinha em Desenvolvimento como Responsável”. Não pré-conceder acesso só por parentesco ou por cadastrar pessoa.
 
-Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme regra vigente, preservando autoria e histórico. Acesso próprio continua conforme seção 11; administrador não recebe conteúdo clínico/infantil por presunção. Não introduzir matriz técnica na interface, papéis personalizados ou Integrante em Desenvolvimento.
+Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme regra vigente, preservando autoria e histórico. Acesso próprio continua conforme seção 11. Administrador mantém acesso de responsável às pessoas da própria família (decisão 1A); revogar uma concessão isolada de outro participante não remove esse alcance do administrador. Não introduzir matriz técnica na interface, papéis personalizados ou Integrante em Desenvolvimento.
 
 ### Critérios de aceite E2
 
@@ -332,13 +332,13 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 
 **Fora:** envio automático de mensagens, recuperação de senha, papéis novos, ampliação de autorizações, alteração de estrelas/IA e publicação. Implementação E2 homologada na V1; histórico técnico recuperável no Git.
 
-## 16. Data de nascimento para Desenvolvimento (aprovada em 2026-11-25)
+## 16. Data de nascimento para Desenvolvimento (aprovada em 2026-11-25; entrada revisada em 2026-11-29)
 
-**Decisão L3 aprovada pelo responsável do Produto em 2026-11-25**, ligada ao catálogo ampliado do [Módulo 03, seção 15](../03-desenvolvimento-laurinha/ESPECIFICACAO.md) (DEV-CAT-P05). Vigora a partir da implementação homologada.
+**Decisão L3 aprovada pelo responsável do Produto em 2026-11-25**, ligada ao catálogo ampliado do [Módulo 03, seção 15](../03-desenvolvimento-laurinha/ESPECIFICACAO.md) (DEV-CAT-P05). **Revisão L3 em 2026-11-29 (homologação M1-CORRECOES-2911):** Desenvolvimento **abre sem** exigir a data; a data é pedida quando a faixa etária for necessária (ex.: sugerir brincadeiras). Vigora a partir da implementação homologada.
 
 - O cadastro de pessoa continua exigindo somente o nome (seções 3 e 11). A data de nascimento continua opcional para quem não usa Desenvolvimento.
 - Conceder acompanhamento em Desenvolvimento exige que a pessoa acompanhada tenha data de nascimento. Se faltar, a concessão pede a data no mesmo fluxo, sem criar etapa separada.
-- Pessoa que já tem Desenvolvimento e não tem data de nascimento: ao abrir Desenvolvimento, o responsável autorizado informa a data antes de continuar. Nenhum dado existente é apagado.
+- Pessoa com acesso a Desenvolvimento e sem data de nascimento: **abre a área normalmente** (jogos e navegação). Ao iniciar uma ação que prioriza pela faixa (ex.: **Sugerir brincadeiras**), o responsável autorizado informa a data antes de concluir essa ação. Nenhum dado existente é apagado.
 - A data é dado pessoal da família: segue o isolamento por família e não aparece para quem não tem acesso à pessoa. Corrigir a data recalcula a faixa padrão sem alterar descobertas ou participações já registradas.
 - Cuidados não muda.
 
@@ -346,7 +346,7 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 |---|---|
 | FF-NASC-ACE-01 | Criar pessoa só com nome continua possível. |
 | FF-NASC-ACE-02 | Conceder Desenvolvimento sem data de nascimento pede a data e só conclui após persistir; API direta aplica a mesma regra. |
-| FF-NASC-ACE-03 | Pessoa com Desenvolvimento e sem data é orientada a informar a data; progresso e histórico continuam preservados. |
+| FF-NASC-ACE-03 | Pessoa com Desenvolvimento e sem data **abre a área**; ao sugerir brincadeiras (faixa), é orientada a informar a data; progresso e histórico continuam preservados. |
 | FF-NASC-ACE-04 | Corrigir a data muda a faixa padrão do Módulo 03 sem reescrever registros anteriores. |
 
 ## 17. Preparação para o lançamento: apresentação, sugestões e operação (aprovada em 2026-11-27)
@@ -358,7 +358,7 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 - **Quando:** depois do primeiro login bem-sucedido de cada conta, antes da página inicial. A tela pública de boas-vindas (seção 14) não muda.
 - **Formato:** uma sequência curta de telas, uma ideia por tela, com **Anterior**, **Próximo** e **Pular** sempre visíveis e indicação textual da posição ("2 de 4"). Arrastar para o lado é atalho, nunca o único meio. Sem avanço automático, sem balões sobre a interface e sem vídeo. Ícones da biblioteca vigente; nenhuma imagem é obrigatória para entender o texto.
 - **Conteúdo por perfil de experiência (FUN-04):** a versão segue o perfil mais amplo da conta: Administrador, depois Responsável, depois Integrante.
-  - **Administrador, até quatro telas:** o que a plataforma faz (lembrar, cuidar, organizar e acompanhar a evolução de cada pessoa); comece pelas pessoas em **Gestão da família**; convide quem ajuda e defina o que cada um acompanha, lembrando que o administrador organiza os acessos mas **não vê automaticamente** dados de saúde e das crianças; cada pessoa tem seu espaço (Cuidados, Desenvolvimento, Histórico e Resumo), que aparece conforme a autorização.
+  - **Administrador, até quatro telas:** o que a plataforma faz (lembrar, cuidar, organizar e acompanhar a evolução de cada pessoa); comece pelas pessoas em **Gestão da família**; convide quem ajuda e defina o que cada um acompanha; cada pessoa tem seu espaço (Cuidados, Desenvolvimento, Histórico e Resumo). **Nota 29/11/2026:** a decisão 1A concede ao administrador acesso de responsável na própria família; a decisão 5A manteve a experiência de entrada/ajuda/menu nesta bateria — o texto exibido no tour pode ainda refletir a redação anterior até uma revisão explícita do conteúdo.
   - **Responsável, até três telas:** o que a plataforma faz; você acompanha as pessoas que lhe foram confiadas, na área autorizada; os registros viram Histórico e Resumo sem digitar de novo.
   - **Integrante, até duas telas:** o que a plataforma faz; você vê e registra só o que foi combinado com a família, sem obrigação de preencher tudo.
   - Os textos finais são decisão de UX dentro destes limites: frases curtas, sem jargão, sem cobrança, sem prometer recurso inexistente (por exemplo, lembretes por notificação).

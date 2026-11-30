@@ -538,16 +538,12 @@ export class ServicoDesafios {
     usuario: UsuarioAutenticado,
   ) {
     const pessoa = await this.exigirDesenvolvimento(pessoaId, usuario);
-    const auth = await this.prisma.autorizacao.findFirst({
-      where: {
-        familiaId: pessoa.familiaId,
-        usuarioId: usuario.id,
-        ativa: true,
-        responsabilidade: "responsavel_desenvolvimento",
-        OR: [{ pessoaAlvoId: pessoa.id }, { pessoaAlvoId: null }],
-      },
-    });
-    if (!auth) {
+    const pode = await this.autorizacoes.podeOrganizarDesenvolvimento(
+      pessoa.familiaId,
+      pessoa.id,
+      usuario,
+    );
+    if (!pode) {
       throw new ForbiddenException(
         "É necessário ser responsável de desenvolvimento para disponibilizar novamente.",
       );
@@ -578,6 +574,9 @@ export class ServicoDesafios {
   ) {
     if (usuario.pessoa.familiaId !== familiaId) {
       throw new ForbiddenException("Família fora da sessão.");
+    }
+    if (await this.autorizacoes.ehAdministradorFamilia(familiaId, usuario)) {
+      return;
     }
     const autorizacoes = await this.prisma.autorizacao.findMany({
       where: {
