@@ -19,6 +19,16 @@ Em retomada, seguir [retomada.md](retomada.md) antes do ciclo.
 
 1. **Assumir.** Dizer o título do ticket; gravar `IN_PROGRESS` e os arquivos previstos. Ticket `READY` com aprovação registrada dispensa reler status e governança. Localizar cada requisito e ADR pelo ID com `grep -n` e ler só o trecho (offset e limite); guardar os trechos como ID + `arquivo:linha`. Glossário só para termo novo. Arquivos de dados grandes (catálogos) são inspecionados pelos scripts que o adaptador indica, nunca lidos inteiros.
 2. **Construir.** Chamar `tdd` nas **costuras** acordadas, uma **fatia vertical** por vez. Bug de causa desconhecida: chamar `diagnosticar` antes. Concluído quando todo critério de aceite tem teste verde ou justificativa escrita para não ter.
+   - **Alcance primeiro.** Antes de escrever, listar o que a mudança precisa alcançar: chamadores, testes, fixtures, configuração. Item da lista não tocado precisa de motivo.
+   - **Menor mudança completa.** Subir a escada e parar no primeiro degrau que resolve:
+     1. Precisa existir? Se o critério não pede, não fazer.
+     2. Já existe no código? Reusar.
+     3. A biblioteca ou a plataforma já fazem? Usar.
+     4. Uma dependência já instalada faz? Usar; dependência nova é decisão do humano.
+     5. Uma linha legível resolve? Escrever a linha.
+     6. Só então, o código mínimo que fecha o critério.
+   - **Nunca cortar:** validação, tratamento de erro que evita perda de dados, segurança, acessibilidade e o que a especificação pede.
+   - **Atalho com limite conhecido** leva comentário no código: `atalho: <limite>, <quando evoluir>`.
 3. **QG-1.** Chamar `portao-qualidade`. Falha: corrigir a causa e repetir, contando tentativas **por causa raiz**; esgotado o limite do adaptador, `BLOCKED` com diagnóstico.
 4. **Revisar.** Chamar `revisao-codigo`. Corrigir violação objetiva e requisito ausente; levar julgamentos ao humano. Código mudou: QG-1 de novo; senão, seguir.
 5. **QG-2**, e QG-3 se fechar módulo ou a triagem pedir.
@@ -46,6 +56,7 @@ Concluída quando o estado gravado, o ticket e o fingerprint conferem com a árv
 - fingerprint:
 - qg1 / revisão / qg2 / verificador:
 - evidencias: []
+- Não verificado / riscos: (o que nenhum teste ou portão cobriu, atalhos deixados e o risco que resta; "nenhum" só se for verdade)
 - mensagemCommit: |
 - proximaAcao: (rodar /clear antes do próximo ticket)
 ```
