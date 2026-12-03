@@ -23,6 +23,8 @@ const NUCLEO = [
   "scripts/esteira/validar-esteira.test.mjs",
   "scripts/esteira/sincronizar-agentes.mjs",
   "scripts/esteira/testar-hooks.mjs",
+  "scripts/esteira/verificar-tela.mjs",
+  "scripts/esteira/verificar-tela.test.mjs",
   "scripts/esteira/exportar-kit.mjs",
 ];
 

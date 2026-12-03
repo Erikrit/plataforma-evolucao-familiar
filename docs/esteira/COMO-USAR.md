@@ -35,6 +35,7 @@ npm run esteira:validar       # skills, adaptador, espelhos e estado
 npm run esteira:sincronizar   # regenera os espelhos de Codex e Cursor
 npm run esteira:testar        # hooks, QG e validador
 bash scripts/verificar-local.sh <id> <base> [qg1 qg2 qg3]  # sobe banco e API locais e roda os portões
+npm run esteira:tela -- --rotas /f/oliveira --perfil admin  # capturas, console, axe, toque e movimento
 ```
 
 | Resultado | O que fazer |
@@ -46,11 +47,15 @@ bash scripts/verificar-local.sh <id> <base> [qg1 qg2 qg3]  # sobe banco e API lo
 
 Smokes gravam no banco local. Dentro do QG, só rodam se API e banco forem locais.
 
+`verificar-tela` entra no QG-2 quando o diff toca a web e alguma rota de `telasPorArea` casa. Uma vez por máquina: `npx playwright install chromium` e `npm run db:seed -w @pef/api` (perfis fictícios). Capturas e `resumo.json` ficam em `docs/esteira/evidencias/<id>/telas/`, locais.
+
 ## Editar a esteira
 
 1. Skills e subagentes: só em `.claude/`. Os espelhos são gerados.
 2. O que é deste projeto: `docs/agents/*.md` e `esteira.config.json`.
 3. `npm run esteira:sincronizar && npm run esteira:validar && npm run esteira:testar`.
+
+Depois de 2 ou 3 tickets, repita a medição de consumo: [MEDIR-CONSUMO.md](MEDIR-CONSUMO.md).
 
 Operação bloqueada pelo hook: execute você mesmo no terminal, se for o caso. Um comando que apenas cita a operação também é bloqueado.
 

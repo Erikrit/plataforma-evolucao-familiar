@@ -26,7 +26,7 @@ O script gera o status; você executa e interpreta.
    ```
 
 3. Ler o resumo que o script imprime (status, checagens com exit, fingerprint, caminho da evidência). Cada status relatado é copiado dele. Abrir o JSON de evidência só quando houver `FAIL` ou `BLOCKED`, e só a checagem afetada.
-4. Interpretar: para `FAIL`, apontar a causa na saída capturada; para `BLOCKED`, o requisito ausente e quem pode supri-lo.
+4. Interpretar: para `FAIL`, apontar a causa na saída capturada; para `BLOCKED`, o requisito ausente e quem pode supri-lo. A checagem `verificar-tela` rodou: chamar a skill `verificar-tela` para ler o resumo e as capturas.
 5. Decidir se bloqueia a conclusão.
 
 Concluído quando toda checagem do resumo aparece no relatório com status, comando e exit code, e o fingerprint registrado confere com a árvore.

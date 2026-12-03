@@ -28,5 +28,7 @@
   },
   "criticos": [],
   "smokesPorArea": [],
+  "limiteCapturasVistas": 6,
+  "telasPorArea": [],
   "termosDoProjeto": []
 }

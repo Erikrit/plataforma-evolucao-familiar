@@ -90,6 +90,15 @@ test("acusa comando inexistente, crítico opcional e requisito indefinido", (t) 
   for (const m of ["comando inexistente", "não aceita seExistir", "regex inválida", 'requer "z"']) acusa(m);
 });
 
+test("acusa telasPorArea sem rota, com regex inválida ou perfil indefinido", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.limiteCapturasVistas = 0;
+    c.telasPorArea = [{ padroes: ["["], rotas: ["sem-barra"], perfil: "fantasma" }];
+  });
+  for (const m of ["regex inválida em telasPorArea/0", "rotas começando por /", 'perfil "fantasma"', "limiteCapturasVistas"]) acusa(m);
+});
+
 test("acusa espelho divergente e arquivo sem fonte", (t) => {
   const { raiz, editar, acusa } = kit(t);
   editar(".agents/skills/tdd/SKILL.md", (x) => `${x}mudou`);

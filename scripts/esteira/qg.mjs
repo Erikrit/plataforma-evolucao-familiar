@@ -229,7 +229,8 @@ export function ocultar(texto) {
 const ultimasLinhas = (t) =>
   ocultar(t.replace(/\x1b\[[0-9;]*m/g, "")).trimEnd().split(/\r?\n/).slice(-LINHAS_SAIDA);
 
-export async function executarChecagem(raiz, item, ambiente) {
+/** `contexto` (demanda, base) chega à checagem como ESTEIRA_DEMANDA e ESTEIRA_BASE. */
+export async function executarChecagem(raiz, item, ambiente, contexto = {}) {
   const base = { nome: item.nome, origem: item.origem, comando: item.cmd, exit: null, duracaoMs: 0 };
   if (!comandoExiste(raiz, item.cmd)) {
     return item.seExistir
@@ -248,6 +249,11 @@ export async function executarChecagem(raiz, item, ambiente) {
     cwd: raiz,
     shell: true,
     encoding: "utf8",
+    env: {
+      ...process.env,
+      ...(contexto.demanda ? { ESTEIRA_DEMANDA: contexto.demanda } : {}),
+      ...(contexto.base ? { ESTEIRA_BASE: contexto.base } : {}),
+    },
     timeout: item.tempoLimiteMs ?? TEMPO_LIMITE_MS,
     maxBuffer: 256 * 1024 * 1024,
   });
@@ -296,7 +302,7 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
   const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
   const checagens = [];
   for (const item of selecionarChecagens(config, perfil, arquivos, integral)) {
-    checagens.push(await executarChecagem(raiz, item, config.ambiente));
+    checagens.push(await executarChecagem(raiz, item, config.ambiente, { demanda, base: baseSha }));
   }
 
   const depois = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);

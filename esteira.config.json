@@ -20,6 +20,38 @@
     "api-local": { "urlEnv": "API_URL", "padrao": "http://localhost:3001", "caminho": "/saude" },
     "banco-local": { "urlEnv": "DATABASE_URL", "arquivos": ["apps/api/.env", "apps/api/prisma/.env", ".env"] }
   },
+  "limiteCapturasVistas": 6,
+  "ambienteTela": {
+    "urlWeb": "http://localhost:3000",
+    "dirWeb": "apps/web",
+    "buildWeb": ".next/BUILD_ID",
+    "iniciarWeb": { "modulo": "next/dist/bin/next", "args": ["start", "--port", "{porta}"] },
+    "dirApi": "apps/api",
+    "buildApi": "dist/main.js",
+    "portaApiEnv": "API_PORT",
+    "bancoPadrao": "postgresql://pef:pef_dev_local@localhost:5433/pef?schema=public",
+    "subirBanco": "docker compose up -d postgres",
+    "bancoPronto": "docker compose exec -T postgres pg_isready -U pef -d pef",
+    "prepararBanco": ["npm run -s prisma:generate -w @pef/api", "npm run -s prisma:migrate:deploy -w @pef/api", "npm run -s db:carga-oficial -w @pef/api"]
+  },
+  "loginTela": { "caminho": "/sessoes", "aposLogin": ["/me/apresentacao"], "semear": "npm run db:seed -w @pef/api" },
+  "perfisTela": {
+    "admin": {
+      "emailEnv": "PEF_ADMIN_EMAIL", "emailPadrao": "admin@pef.local",
+      "senhaEnv": "PEF_ADMIN_SENHA", "senhaPadrao": "admin-local",
+      "familia": "oliveira", "crianca": "pessoa_laurinha_seed", "idosa": "pessoa_vovo_seed"
+    }
+  },
+  "telasPorArea": [
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/desenvolvimento|componentes/(desenvolvimento|contexto-desenvolvimento))"], "rotas": ["/f/{familia}/pessoas/{crianca}/desenvolvimento", "/f/{familia}/pessoas/{crianca}/desenvolvimento/biblioteca"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/cuidados"], "rotas": ["/f/{familia}/pessoas/{idosa}/cuidados", "/f/{familia}/pessoas/{idosa}/cuidados/medicamentos"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/(historico|resumo|page)"], "rotas": ["/f/{familia}/pessoas/{crianca}", "/f/{familia}/pessoas/{crianca}/historico"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/(gerenciar-familia|convites)|componentes/painel-gerenciar-familia)"], "rotas": ["/f/{familia}/gerenciar-familia"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/como-funciona|componentes/apresentacao)"], "rotas": ["/f/{familia}/como-funciona"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/enviar-sugestao|componentes/formulario-sugestao)"], "rotas": ["/f/{familia}/enviar-sugestao"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/(layout|globals)|app/f/\\[slug\\]/(layout|page)|componentes/(navegacao-app|painel-fundacao|boas-vindas|provedores-app|feedback|icones-experiencia))"], "rotas": ["/f/{familia}", "/f/{familia}/pessoas/{crianca}"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/entrar|app/page|app/f/criar)"], "rotas": ["/f/{familia}/entrar"] }
+  ],
   "perfis": {
     "qg1": [
       { "nome": "lint", "cmd": "npm run lint" },
@@ -71,6 +103,7 @@
     { "nome": "smoke-e3-cuidados", "padroes": ["^apps/api/src/(cuidados|anexos)/"], "cmd": "npm run smoke:e3 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
     { "nome": "smoke-e4-atividades", "padroes": ["^apps/api/src/desenvolvimento/", "^apps/api/prisma/catalogo-"], "cmd": "npm run smoke:e4 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
     { "nome": "smoke-e5-jogos", "padroes": ["^apps/api/src/desenvolvimento/", "^apps/web/src/componentes/desenvolvimento/jogos/", "^apps/api/prisma/catalogo-jogos-", "^apps/api/scripts/smoke-e5"], "cmd": "npm run smoke:e5 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
+    { "nome": "verificar-tela", "padroes": ["^apps/web/"], "cmd": "npm run -s esteira:tela", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2"] },
     { "nome": "regressao-e1", "padroes": ["^apps/"], "cmd": "npm run smoke:e1-04 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg3"] }
   ],
   "termosDoProjeto": ["apps/", "docs/produto", "docs/modulos", "docs/arquitetura", "docs/ux-ui", "@pef/", "smoke:", "PEF", "Laurinha", "Vovó", "Plataforma de Evolução"]

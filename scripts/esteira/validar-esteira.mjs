@@ -180,6 +180,18 @@ export function validar(raiz = RAIZ_PADRAO) {
       }
     }
 
+    for (const [n, area] of lista(config.telasPorArea ?? [], "telasPorArea").entries()) {
+      const onde = `telasPorArea/${n}`;
+      if (!area.padroes?.length) erro(`esteira.config.json: ${onde} sem padroes`);
+      for (const p of area.padroes ?? []) regex(p, onde);
+      if (!area.rotas?.length || area.rotas.some((r) => typeof r !== "string" || !r.startsWith("/"))) {
+        erro(`esteira.config.json: ${onde} precisa de rotas começando por /`);
+      }
+      if (area.perfil && !config.perfisTela?.[area.perfil]) erro(`esteira.config.json: ${onde} perfil "${area.perfil}" sem perfisTela`);
+    }
+    const limite = config.limiteCapturasVistas;
+    if (limite !== undefined && !(Number.isInteger(limite) && limite > 0)) erro("esteira.config.json: limiteCapturasVistas deve ser inteiro positivo");
+
     const termos = lista(config.termosDoProjeto ?? [], "termosDoProjeto");
     for (const arquivo of NUCLEO.flatMap((d) => listar(join(raiz, d)))) {
       const texto = ler(arquivo);
