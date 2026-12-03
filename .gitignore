@@ -28,6 +28,7 @@ docs/esteira/evidencias/
 /docs/esteira/estado/*.local.png
 .cursor/esteira/tmp/
 .cursor/hooks/state/
+.claude/hooks/state/
 *.ndjson
 reports/
 tmp/

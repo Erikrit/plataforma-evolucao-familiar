@@ -12,7 +12,7 @@ O script gera o status; você executa e interpreta.
 | Perfil | Quando | Cobre |
 |---|---|---|
 | `qg1` | A cada fatia pronta | Verificação rápida e testes afetados |
-| `qg2` | Demanda ou ticket, depois do verificador | Build, testes e áreas tocadas |
+| `qg2` | Demanda ou ticket, depois da revisão e antes do verificador | Build, testes e áreas tocadas |
 | `qg3` | Fechamento de módulo ou transversal | Regressão integrada |
 | homologação | Validação, com ou sem código | [homologacao.md](homologacao.md) |
 
@@ -25,11 +25,11 @@ O script gera o status; você executa e interpreta.
    node scripts/esteira/qg.mjs --perfil <qg1|qg2|qg3> --demanda <id>
    ```
 
-3. Ler o JSON de evidência indicado na saída. Cada status relatado é copiado dele.
+3. Ler o resumo que o script imprime (status, checagens com exit, fingerprint, caminho da evidência). Cada status relatado é copiado dele. Abrir o JSON de evidência só quando houver `FAIL` ou `BLOCKED`, e só a checagem afetada.
 4. Interpretar: para `FAIL`, apontar a causa na saída capturada; para `BLOCKED`, o requisito ausente e quem pode supri-lo.
 5. Decidir se bloqueia a conclusão.
 
-Concluído quando toda checagem do JSON aparece no relatório com status, comando e exit code, e o fingerprint registrado confere com a árvore.
+Concluído quando toda checagem do resumo aparece no relatório com status, comando e exit code, e o fingerprint registrado confere com a árvore.
 
 ## Política de evidência
 

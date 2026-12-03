@@ -15,7 +15,9 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 | Fim de sessão | `/passagem` e, se houve tropeço, `/retro` |
 | Outro repositório | `exportar-kit.mjs` → `/configurar-esteira` |
 
-Da sabatina aos tickets, fique na mesma sessão. Cada ticket começa em sessão nova.
+Da sabatina aos tickets, fique na mesma sessão. Cada ticket começa em sessão nova: rode `/clear` ao fim do `/implementar`. Um segundo `/implementar` na mesma sessão é bloqueado pelo hook `um-ticket-por-sessao`.
+
+Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → QG-2 → `verificador`, uma vez → conclusão.
 
 ## O que você decide
 

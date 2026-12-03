@@ -19,7 +19,11 @@ const SKILLS_USUARIO = [
   "melhorar-arquitetura", "retro", "passagem", "configurar-esteira",
 ];
 const AGENTES = ["verificador", "revisor-padroes", "revisor-especificacao"];
-const HOOKS = { PreToolUse: "bloquear-ferramenta.mjs", SessionStart: "contexto-sessao.mjs" };
+const HOOKS = {
+  PreToolUse: "bloquear-ferramenta.mjs",
+  SessionStart: "contexto-sessao.mjs",
+  UserPromptSubmit: "um-ticket-por-sessao.mjs",
+};
 export const SEM_ADAPTADOR = "adaptador ausente — rode /configurar-esteira";
 
 const ler = (c) => readFileSync(c, "utf8").replace(/\r\n/g, "\n");

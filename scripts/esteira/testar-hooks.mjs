@@ -4,7 +4,8 @@
  * Nenhum comando dos casos é executado.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { avaliarComandoShell, avaliarMcp } from "./politica/politica-proibida.mjs";
@@ -14,11 +15,12 @@ const resultados = [];
 const registrar = (nome, esperado, obtido) =>
   resultados.push({ nome, passou: esperado === obtido, esperado, obtido });
 
-function executar(scriptRel, entrada) {
+function executar(scriptRel, entrada, env = {}) {
   return spawnSync(process.execPath, [join(raiz, scriptRel)], {
     input: typeof entrada === "string" ? entrada : JSON.stringify(entrada),
     encoding: "utf8",
     cwd: raiz,
+    env: { ...process.env, ...env },
   });
 }
 
@@ -231,6 +233,28 @@ for (const hook of [".claude/hooks/bloquear-ferramenta.mjs", ".codex/hooks/bloqu
 const sessao = executar(".claude/hooks/contexto-sessao.mjs", { hook_event_name: "SessionStart" });
 registrar("contexto-sessao: exit 0", 0, sessao.status);
 registrar("contexto-sessao: até 15 linhas", true, sessao.stdout.trim().split("\n").length <= 15);
+
+// --- Um ticket por sessão (UserPromptSubmit), estado em diretório temporário ---
+const dirEstado = mkdtempSync(join(tmpdir(), "esteira-hooks-"));
+try {
+  const hook = ".claude/hooks/um-ticket-por-sessao.mjs";
+  const env = { ESTEIRA_ESTADO_HOOKS: dirEstado };
+  const prompt = (session_id, texto) => executar(hook, { hook_event_name: "UserPromptSubmit", session_id, prompt: texto }, env);
+  registrar("um-ticket: primeiro /implementar passa", 0, prompt("s1", "/implementar ticket 01").status);
+  registrar("um-ticket: outro prompt na mesma sessão passa", 0, prompt("s1", "continue").status);
+  const segundo = prompt("s1", "  /implementar ticket 02");
+  registrar("um-ticket: segundo /implementar na mesma sessão bloqueia", 2, segundo.status);
+  registrar("um-ticket: mensagem pede /clear", true, segundo.stderr.includes("Rode /clear ou abra uma sessão nova."));
+  registrar("um-ticket: sessão nova passa", 0, prompt("s2", "/implementar ticket 02").status);
+  registrar("um-ticket: /implementarx não conta", 0, prompt("s3", "/implementarx").status);
+  registrar("um-ticket: /implementarx não grava marcador", 0, prompt("s3", "/implementar").status);
+  const ilegivel = executar(hook, "{inválido", env);
+  registrar("um-ticket: JSON ilegível passa", 0, ilegivel.status);
+  registrar("um-ticket: JSON ilegível avisa", true, ilegivel.stderr.length > 0);
+  registrar("um-ticket: sem session_id passa", 0, executar(hook, { prompt: "/implementar" }, env).status);
+} finally {
+  rmSync(dirEstado, { recursive: true, force: true });
+}
 
 const falhas = resultados.filter((r) => !r.passou);
 console.log(

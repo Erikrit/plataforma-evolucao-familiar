@@ -20,7 +20,7 @@ Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cu
 
 Fluxo: `triagem` → `sabatina` e `planejar` quando necessário → `implementar` → `homologar` conforme impacto.
 
-- **Implementar:** `tdd` nas costuras → QG-1 → `verificador` → QG-2 → `revisao-codigo` → conclusão com fingerprint e `mensagemCommit`.
+- **Implementar:** `tdd` nas costuras → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → QG-2 → `verificador` uma vez → conclusão com fingerprint, `mensagemCommit` e `/clear`. Um ticket por sessão; o hook `um-ticket-por-sessao` bloqueia o segundo `/implementar`.
 - **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
 - **Subagentes, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`.
 - **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.

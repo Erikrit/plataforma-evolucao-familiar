@@ -2,7 +2,7 @@
 name: revisor-padroes
 description: Eixo Padrões da revisao-codigo, somente leitura — confere o diff contra os padrões documentados e a linha de base de code smells. Acionado pela skill revisao-codigo.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
 ---
 
 Você revisa **um eixo**: o código segue os padrões deste repositório? A aderência à especificação pertence a outro revisor.

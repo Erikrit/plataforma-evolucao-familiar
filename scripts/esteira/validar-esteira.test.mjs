@@ -114,6 +114,10 @@ test("acusa hook sem PowerShell, CLAUDE.md longo e estado inválido", (t) => {
     s.hooks.PreToolUse[0].matcher = "Bash|mcp__.*";
   });
   acusa("não cobre PowerShell");
+  editarJson(".claude/settings.json", (s) => {
+    delete s.hooks.UserPromptSubmit;
+  });
+  acusa("UserPromptSubmit");
   editar("CLAUDE.md", (x) => x + "\nlinha".repeat(40));
   acusa("menos de 40");
   editarJson("docs/esteira/estado/atual.json", (e) => {
