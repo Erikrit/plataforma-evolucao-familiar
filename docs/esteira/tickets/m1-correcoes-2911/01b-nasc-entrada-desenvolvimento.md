@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum (achado da homologação humana da Entrega 1)
 
-**Status:** COMPLETED (técnico) — homologação humana PENDING_HUMAN (junto com Entrega 1)
+**Status:** COMPLETED — homologação humana PASS em 2026-12-04, junto com Entrega 1 e Entrega 3
 
 **Costura:** `npm run smoke:ff-nasc -w @pef/api` (FF-NASC-ACE-03 revisado) + `smoke:authz` (admin sugerir) + `smoke:e5`
 

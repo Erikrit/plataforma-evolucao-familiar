@@ -6,7 +6,7 @@
 
 **Bloqueado por:** 01 (homologação humana da Entrega 1)
 
-**Status:** COMPLETED (técnico) — 2026-12-04; homologação humana PENDING_HUMAN, junto com a Entrega 1
+**Status:** COMPLETED — 2026-12-04; homologação humana PASS em 2026-12-04, junto com a Entrega 1 e 01b
 
 **Costura:** API de pessoas/autorizações + UI de Gestão da família; `smoke:authz` e smoke novo de desativação
 

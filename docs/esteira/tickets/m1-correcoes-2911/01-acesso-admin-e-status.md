@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** COMPLETED (técnico) — homologação humana PENDING_HUMAN
+**Status:** COMPLETED — homologação humana PASS em 2026-12-04, junto com 01b e Entrega 3
 
 **Costura:** `npm run smoke:authz -w @pef/api` (API) e checagem estática do rótulo na UI de convites/boas-vindas identificada
 

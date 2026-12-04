@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01, 03 (02 cancelado)
 
-**Status:** READY
+**Status:** MOVIDO em 2026-12-04 para o ticket 07 da V2 ([`v2-experiencia/07-homologacao`](../v2-experiencia/07-homologacao.md)), por decisão do responsável: o QG-3 integral e o aceite na VPS saem junto com a homologação da V2. A homologação humana das Entregas 1, 01b e 3 já foi aprovada em 2026-12-04.
 
 **Costura:** `node scripts/esteira/qg.mjs` perfil qg3 + roteiro humano
 

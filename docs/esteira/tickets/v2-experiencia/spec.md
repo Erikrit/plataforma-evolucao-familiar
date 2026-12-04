@@ -8,7 +8,7 @@
 - [Módulo 02 §12](../../../modulos/02-cuidados-vovo/ESPECIFICACAO.md) (CUI-V2).
 - [Módulo 03 §16](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md) (JOG-V2).
 
-**Quando:** depois do fechamento da `M1-CORRECOES-2911` (tickets 03 e 04), salvo antecipação registrada pelo responsável. Um ticket por sessão.
+**Quando:** liberada em 2026-12-04. A `M1-CORRECOES-2911` foi homologada pelo responsável, e o fechamento dela (ticket 04, QG-3 na VPS) passou para o ticket 07 desta demanda. Um ticket por sessão.
 
 ## Problema
 
@@ -31,7 +31,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 04 | Catálogo vivo e comemorações dos jogos, com som | READY | 02 |
 | 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | PENDING | 03 |
 | 06 | Lista de exames já adicionados | PENDING | 05 |
-| 07 | Homologação da V2 | READY | 01 a 04 (e 05 e 06, se aprovados) |
+| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04 (e 05 e 06, se aprovados) |
 
 ## Decisões de implementação
 
