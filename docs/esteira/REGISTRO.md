@@ -20,6 +20,8 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 
 **2026-12-04 — M1-CORRECOES-2911 encerrada:** homologação humana das Entregas 1 (com 01b, `4ef7c81`) e 3 (desativar pessoa, `6a35e44`) aprovada pelo responsável. O ticket 04 (QG-3 integral e aceite na VPS, reconciliação do ticket 12 e M03 §15) foi movido para `v2-experiencia/07-homologacao`, por decisão do responsável. Próxima: V2-EXPERIENCIA, ticket 01.
 
+**2026-12-04 — V2-JOGOS-2D planejada na `develop`:** cinco protótipos aprovados pelo Produto e [detalhamento para execução](tickets/v2-jogos-2d/spec.md) registrado sobre a base `512b700`. Aguardar dependências do ticket 01. Portões de implementação e homologação humana das partidas permanecem pendentes.
+
 **2026-11-29 — M1-CORRECOES-2911 ticket 01b COMPLETED técnico:** opção 1 (abrir Dev sem data; pedir na faixa). QG-1/QG-2 PASS; fingerprint `sha256:23f82bb8…`; smoke-ff-nasc 20/20, authz (admin sugerir), e5. Homologação humana da Entrega 1 (01+01b) PENDING_HUMAN.
 
 **2026-11-29 — M1-CORRECOES-2911 Entrega 1 homologação:** achado humano — dispensar data de nascimento ao abrir Desenvolvimento (admin) conflita com M01 §16 / FF-NASC-ACE-03 → `NEEDS_DECISION` antes de fechar PENDING_HUMAN.
