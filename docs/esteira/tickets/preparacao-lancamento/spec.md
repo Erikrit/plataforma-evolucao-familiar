@@ -1,6 +1,6 @@
 # Preparação para o lançamento — apresentação, sugestões, operação e segurança
 
-**Demanda:** `LAN-PREPARACAO` · **Tipo:** nova funcionalidade (Módulo 01) e revisão de segurança · **Origem:** humano · **Status:** READY — decisões aprovadas pelo responsável pelo Produto em 2026-11-27.
+**Demanda:** `LAN-PREPARACAO` · **Tipo:** nova funcionalidade (Módulo 01) e revisão de segurança · **Origem:** humano · **Status:** ENCERRADA em 2026-12-04 — tickets 01 a 03 entregues e aceitos pelo responsável; correção de boas-vindas e ajuda por área cancelada (experiência atual atende); ticket 04 (revisão de segurança) não executado, segue em STATUS §4 item 2.
 
 **Base:** a `develop` no início do ticket 01. **Antecipação (2026-11-28):** o responsável liberou o **ticket 01** (apresentação) e o **ticket 02** (enviar sugestão) **antes do fechamento documental do Marco 1**, com a homologação humana do ticket 12 do Marco 1 já feita; o encerramento formal de `DEV-CAT-M1-CONTEUDO` não bloqueia 01/02. **Homologação de `LAN-PREPARACAO` (ticket 05, incl. LAN-APR-05)** fica pendente até a finalização da tela de sugestão (02) e dos demais bloqueios. Tickets 03–04 seguem a coluna “Depende de”. **Fonte funcional:** [Módulo 01 §17 v1.11](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md). **Fonte técnica:** ADR-019 (operação) e ADR-015 (autenticação) em `docs/arquitetura/DECISOES.md`.
 

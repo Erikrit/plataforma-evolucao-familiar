@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01
 
-**Status:** READY
+**Status:** CANCELADO — 2026-12-04, decisão do responsável: a renovação atual já funciona como esperado. Não implementar.
 
 **Costura:** smokes/checagens de Atividades Reais (`smoke:e4` / testes de sugestões)
 

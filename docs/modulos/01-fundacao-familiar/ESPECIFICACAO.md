@@ -1,6 +1,6 @@
 # Módulo 01 — Fundação Familiar
 
-**Versão:** especificação funcional v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22  
+**Versão:** especificação funcional v1.12 — desativação de pessoa (seção 18) aprovada em 2026-12-04, substituindo a remoção da decisão 4A de 29/11; v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27 e encerrada em 2026-12-04; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22  
 **Status funcional:** regras anteriores e recorte E2 v1.9 aprovados pelo Produto; estado do código, evidências e homologação em `docs/produto/STATUS-E-ESCOPO.md`.
 
 ## 1. Objetivo
@@ -84,6 +84,10 @@ No primeiro login de cada conta, apresentar em poucas telas o que é a plataform
 ### FUN-11 — Sugestões
 
 Qualquer pessoa com conta pode enviar uma ideia ou relatar um problema em **Configurações → Enviar sugestão**. As sugestões são lidas pelo operador da plataforma em uma página própria, só de leitura, sem acesso a dados das famílias (ADR-019). Regras e aceite na seção 17.
+
+### FUN-12 — Desativar pessoa
+
+O administrador desativa uma pessoa da própria família, que sai da lista de pessoas e perde os acessos, com o histórico preservado. O criador da família é protegido. Regras e aceite na seção 18.
 
 ## 4. Fluxos
 
@@ -410,4 +414,33 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 | LAN-OPE-03 | A resposta da API de operação não contém nome, slug ou identificador de família, nome ou identificador de pessoa, identificador de conta nem perfil. |
 | LAN-OPE-04 | Ser operador não altera as autorizações na própria família nem dá acesso a rotas de outras famílias (regressão `smoke:authz`). |
 | LAN-OPE-05 | Texto da sugestão é exibido como texto puro, sem interpretar HTML ou links. |
+
+### 17.5 Encerramento (2026-12-04)
+
+O responsável pelo Produto encerrou a preparação para o lançamento como **entregue**. Ficam vigentes a apresentação por perfil com **Configurações → Como funciona** (17.1), o envio de sugestões (17.2) e a operação só de leitura (17.3), conforme implementados. A homologação de 28/11 reprovou a apresentação e pediu boas-vindas em `/criar` e ajuda por área. Essa correção foi **cancelada** em 2026-12-04, porque a experiência atual atende. A revisão de segurança planejada como ticket 04 não foi executada nesta demanda e continua como pendência antes do uso real (`STATUS-E-ESCOPO.md` §4).
+
+## 18. Desativar pessoa (aprovada em 2026-12-04)
+
+**Decisão L3 aprovada pelo responsável pelo Produto em 2026-12-04**, substituindo a remoção de pessoa da decisão 4A de 29/11/2026 (bateria M1-CORRECOES-2911, Entrega 3). Desativar **não apaga** nada. A desativação, que a E1 deixava fora do escopo, entra a partir desta seção. Execução: [`m1-correcoes-2911/03-remocao-pessoa.md`](../../esteira/tickets/m1-correcoes-2911/03-remocao-pessoa.md).
+
+- **Quem:** só o administrador, na própria família, em **Gestão da família → Pessoas**.
+- **Quem pode ser desativado:** qualquer pessoa da família, com ou sem conta, inclusive outro administrador. A exceção é o **administrador que criou a família**: a proteção vale na interface (sem a ação) e na API (recusa).
+- **Confirmação:** a pessoa digita o nome de quem será desativado, com uma explicação curta do efeito.
+- **Efeitos:**
+  - A pessoa sai da lista de pessoas, do menu, dos seletores, do resumo familiar e das telas por pessoa. URL direta responde como inexistente.
+  - Deixam de valer os acessos dela e os acessos de outros sobre ela. Convites pendentes ligados a ela são revogados.
+  - Com conta, o login é recusado e uma sessão já aberta falha na próxima operação.
+- **Preservado:** histórico, registros, anexos, estrelas, progresso e autoria. Nos históricos de outras pessoas, a autoria continua mostrando o nome.
+- **Revogar uma permissão isolada** continua sendo outra ação: preserva a pessoa e os demais acessos.
+- **Fora desta versão:** reativar pela interface, listar pessoas desativadas, apagar dados, exportar dados da pessoa desativada.
+
+| ID | Critério |
+|---|---|
+| DES-ACE-01 | Administrador desativa pessoa sem conta, pessoa com conta e outro administrador, confirmando pelo nome. |
+| DES-ACE-02 | O criador da família não pode ser desativado: a ação não aparece e a API recusa. |
+| DES-ACE-03 | A pessoa desativada some da lista, do menu, dos seletores, do resumo familiar e das telas por pessoa; URL direta responde como inexistente. |
+| DES-ACE-04 | Acessos dela e sobre ela deixam de valer e convites pendentes são revogados; com conta, o login é recusado e a sessão aberta falha na próxima operação. |
+| DES-ACE-05 | Histórico, registros, anexos e autoria preservados; nada é apagado. |
+| DES-ACE-06 | Revogar uma permissão isolada preserva a pessoa e os demais acessos. |
+| DES-ACE-07 | Não administrador não desativa, e nenhuma família desativa pessoa de outra (regressão `smoke:authz`). |
 

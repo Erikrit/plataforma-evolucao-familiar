@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01 a 03 (a revisão cobre as rotas novas)
 
-**Status:** READY
+**Status:** NÃO EXECUTADO — demanda encerrada em 2026-12-04 por decisão do responsável. A revisão de segurança continua como pendência antes do uso real (STATUS §4 item 2); os achados abaixo seguem válidos como ponto de partida.
 
 **Costura:** `smoke:authz`, testes novos por achado e inspeção de configuração
 

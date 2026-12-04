@@ -2,8 +2,8 @@
   "schemaVersao": 2,
   "revisao": {
     "branch": "develop",
-    "commit": "2e99f97",
-    "nota": "01b COMPLETED técnico; Entrega 1 PENDING_HUMAN"
+    "commit": "246d3f0",
+    "nota": "Reconciliação documental de 2026-12-04: código das Entregas 1 e 01b em 4ef7c81; melhoria da esteira (Fases 1–3) em 23b1b1b..246d3f0."
   },
   "moduloId": "03-desenvolvimento-laurinha",
   "incrementoId": null,
@@ -46,7 +46,7 @@
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
   "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
-  "atualizadoEm": "2026-11-29",
+  "atualizadoEm": "2026-12-04",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -66,7 +66,7 @@
       "implementar",
       "portao-qualidade"
     ],
-    "escopo": "Entrega 1: admin com acesso de responsável sem autoconcessão + Estado→Status na mensagem identificada. Entregas 2–3 e fechamento QG-3 depois.",
+    "escopo": "Entrega 1 (+01b) concluída tecnicamente, homologação humana pendente. Entrega 2 cancelada em 2026-12-04 (renovação já atende). Entrega 3 revista em 2026-12-04: desativar pessoa (M01 §18). Depois, fechamento QG-3.",
     "criteriosAceite": [
       "FF-NASC-ACE-03",
       "M1-CORR-01A-NASC"
@@ -80,7 +80,7 @@
       "docs/esteira/tickets/m1-correcoes-2911/"
     ],
     "risco": "alto",
-    "proximaAcao": "Homologação humana Entrega 1 (inclui 01b); depois Entrega 2.",
+    "proximaAcao": "Homologação humana da Entrega 1 (inclui 01b); depois /implementar do ticket 03 (desativar pessoa); por fim ticket 04 (fechamento).",
     "ticketAtivo": {
       "ticket": "01b-nasc-entrada-desenvolvimento",
       "estado": "COMPLETED",
@@ -104,10 +104,9 @@
         "2026-11-29: Produto opção 1 — abrir Dev sem data; pedir na faixa (sugerir)"
       ],
       "etapasSeguintes": [
-        "Retomar homologação humana Entrega 1",
-        "Entrega 2",
-        "Entrega 3",
-        "Fechamento QG-3"
+        "Homologação humana Entrega 1 (inclui 01b)",
+        "Ticket 03: desativar pessoa",
+        "Ticket 04: fechamento QG-3"
       ],
       "qg1": "PASS — sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
       "qg2": "PASS — build, authz, ff-nasc, e2, e4, e5, historico",
@@ -117,13 +116,16 @@
       "homologacaoHumana": "PENDING_HUMAN",
       "mensagemCommit": "fix(desenvolvimento): abre área sem data; pede na faixa\n\nDesenvolvimento deixa de bloquear na entrada sem nascimento; a data é pedida ao sugerir brincadeiras. Admin organiza na API e na UI (1A)."
     },
-    "atualizadoEm": "2026-11-29",
+    "atualizadoEm": "2026-12-04",
     "decisoes": [
       "1A admin responsável automático",
       "2A Estado→Status",
       "3A renovação",
       "4A remoção com proteção do criador",
-      "5A manter entrada/ajuda/menu"
+      "5A manter entrada/ajuda/menu",
+      "2026-12-04: Entrega 2 (renovação) CANCELADA — comportamento atual atende, conforme o responsável",
+      "2026-12-04: Entrega 3 passa de remoção para desativação de pessoa (M01 §18)",
+      "2026-12-04: correção de boas-vindas e ajuda por área cancelada; experiência atual atende"
     ],
     "verificacao": {
       "qg1": {
@@ -165,9 +167,9 @@
   "demandasConcluidas": [
     {
       "id": "LAN-PREPARACAO",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-      "nota": "Pausada em 2026-11-29 para bateria M1-CORRECOES-2911. Tickets 01–03 COMPLETED; 04–05 pendentes. Homologação LAN adiada.",
+      "nota": "Encerrada em 2026-12-04 por declaração do responsável pelo Produto: tickets 01–03 entregues e aceitos (apresentação por perfil + Como funciona, enviar sugestão, operação só leitura); correção de boas-vindas e ajuda por área cancelada porque a experiência atual atende. Ticket 04 (revisão de segurança) não executado nesta demanda: segue como pendência do STATUS §4 item 2. Ticket 05 encerrado sem QG-3 próprio.",
       "ticketAtivo": {
         "ticket": "03-operacao-ler-sugestoes",
         "estado": "COMPLETED",
@@ -200,7 +202,8 @@
         "revisao": "Padrões: 0 violações (julgamentos leves de espelho TS/CJS). Especificação: LAN-OPE-01..05 e ADR-019 ok.",
         "homologacaoHumana": "PASS — responsável pelo Produto confirmou LAN-OPE / ticket 03 em 2026-11-28 na conversa de aceite.",
         "mensagemCommit": "feat(fundacao): leitura de sugestões só para operadores\n\nOperação → Sugestões lista a projeção fechada via PEF_OPERADORES_EMAILS,\ncom 404 para quem não é operador e sem ampliar autorizações familiares."
-      }
+      },
+      "concluidaEm": "2026-12-04"
     },
     {
       "id": "DEV-CAT-M1-CONTEUDO",
