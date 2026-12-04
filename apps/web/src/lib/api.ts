@@ -783,7 +783,9 @@ export async function cadastrarMedicamento(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -845,7 +847,9 @@ export async function criarConsulta(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -881,7 +885,9 @@ export async function criarExame(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -899,7 +905,9 @@ export async function criarAnexo(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json() as Promise<{ id: string; nomeArquivo: string }>;
 }
 

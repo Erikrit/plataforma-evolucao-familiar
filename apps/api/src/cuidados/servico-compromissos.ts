@@ -44,10 +44,12 @@ export class ServicoCompromissos {
     const categoria = (entrada.categoria ?? "").trim();
     const descricao = (entrada.especialidadeOuDescricao ?? "").trim();
     if (!dataHora || Number.isNaN(dataHora.getTime())) {
-      throw new BadRequestException("dataHora é obrigatória.");
+      throw new BadRequestException("Informe a data e o horário da consulta.");
     }
     if (!ehCategoriaConsulta(categoria)) {
-      throw new BadRequestException("categoria de consulta inválida.");
+      throw new BadRequestException(
+        "Escolha uma categoria válida para a consulta.",
+      );
     }
     return this.prisma.consulta.create({
       data: {
@@ -125,7 +127,9 @@ export class ServicoCompromissos {
     const categoria = (entrada.categoria ?? "").trim();
     const descricao = (entrada.descricao ?? "").trim();
     if (!ehCategoriaExame(categoria)) {
-      throw new BadRequestException("categoria de exame inválida.");
+      throw new BadRequestException(
+        "Escolha uma categoria válida para o exame.",
+      );
     }
 
     if (entrada.anexoId) {

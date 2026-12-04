@@ -8,7 +8,7 @@
     "start": "next start --port 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check:peso-2d": "node scripts/check-peso-2d.mjs",
-    "test": "node --test scripts/plural.test.mjs scripts/cor-pessoa.test.mjs"
+    "test": "node --test scripts/plural.test.mjs scripts/cor-pessoa.test.mjs scripts/erro-validacao-cuidados.test.mjs"
   },
   "dependencies": {
     "@mantine/core": "^8.3.18",

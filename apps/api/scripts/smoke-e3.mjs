@@ -408,6 +408,36 @@ try {
     { status: downloadVazio.status },
   );
 
+  const medRepetido = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/medicamentos`, {
+      method: "POST",
+      headers: hA2,
+      body: JSON.stringify({
+        nome: `Med horário repetido E3 ${stamp}`,
+        horarios: ["08:00", "08:00"],
+        primeiroHorario: "08:00",
+        dosesPorDia: 2,
+        duracaoTipo: "continua",
+        horariosConferidos: true,
+        ativar: true,
+      }),
+    }),
+  );
+  const msgRepetido =
+    typeof medRepetido.corpo?.message === "string"
+      ? medRepetido.corpo.message
+      : String(medRepetido.bruto ?? "");
+  reg(
+    "CUI-V2-02-horarios-repetidos",
+    medRepetido.status === 400 &&
+      msgRepetido.includes("Dois remédios na mesma hora") &&
+      !msgRepetido.includes("quantidade deve coincidir"),
+    {
+      status: medRepetido.status,
+      message: msgRepetido.slice(0, 160),
+    },
+  );
+
   const falhas = resultados.filter((r) => !r.ok);
   for (const r of resultados) {
     console.log(

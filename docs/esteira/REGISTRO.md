@@ -18,6 +18,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-12-04 — V2-EXPERIENCIA ticket 03 homologado com achado:** responsável aprovou a homologação humana do pop-up de erros. Achado: reseleção de dose na Rotina oferece “Informou que tomou” indevido e falha ao alterar (POST em vez de PATCH). Ticket `11-correcao-relato-dose` READY. Próxima: `/clear` e `/implementar` o 11 (ou o 04, se o responsável priorizar comemorações).
+
 **2026-12-04 — M1-CORRECOES-2911 encerrada:** homologação humana das Entregas 1 (com 01b, `4ef7c81`) e 3 (desativar pessoa, `6a35e44`) aprovada pelo responsável. O ticket 04 (QG-3 integral e aceite na VPS, reconciliação do ticket 12 e M03 §15) foi movido para `v2-experiencia/07-homologacao`, por decisão do responsável. Próxima: V2-EXPERIENCIA, ticket 01.
 
 **2026-12-04 — V2-JOGOS-2D planejada na `develop`:** cinco protótipos aprovados pelo Produto e [detalhamento para execução](tickets/v2-jogos-2d/spec.md) registrado sobre a base `512b700`. Aguardar dependências do ticket 01. Portões de implementação e homologação humana das partidas permanecem pendentes.

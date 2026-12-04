@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
+  Box,
   Button,
   Card,
   Checkbox,
@@ -24,7 +25,9 @@ import {
   EstadoCarregando,
   EstadoVazio,
   MensagemFeedback,
+  mensagemErroAmigavel,
 } from "@/componentes/feedback";
+import { ErroValidacaoPopup } from "@/componentes/erro-validacao-popup";
 import { IconeConsulta, IconeExame } from "@/componentes/icones-experiencia";
 import {
   atualizarConsulta,
@@ -46,6 +49,11 @@ import {
   tituloConsulta,
   tituloExame,
 } from "@/lib/categorias-compromissos";
+import {
+  type ErroValidacaoCuidados,
+  ehErroRedeOuServidor,
+  resolverErroValidacaoCuidados,
+} from "@/lib/erro-validacao-cuidados";
 import {
   podeOrganizarConsultasExames,
   podeVerAnexosCuidados,
@@ -75,6 +83,8 @@ export default function PaginaConsultasExames() {
   const [consultas, setConsultas] = useState<ConsultaLista[]>([]);
   const [exames, setExames] = useState<ExameLista[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [erroValidacao, setErroValidacao] =
+    useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [enviandoForm, setEnviandoForm] = useState(false);
@@ -200,13 +210,16 @@ export default function PaginaConsultasExames() {
   async function aoCriarConsulta(evento: FormEvent) {
     evento.preventDefault();
     if (!podeOrganizar || enviandoForm) return;
+    setErro(null);
+    setErroValidacao(null);
+    setSucesso(null);
     if (!consultaCategoria) {
-      setErro("Selecione a categoria da consulta.");
+      setErroValidacao(
+        resolverErroValidacaoCuidados("Selecione a categoria da consulta."),
+      );
       return;
     }
     setEnviandoForm(true);
-    setErro(null);
-    setSucesso(null);
     try {
       const dataHora = montarDataHoraConsulta();
       await criarConsulta(params.pessoaId, {
@@ -224,9 +237,17 @@ export default function PaginaConsultasExames() {
       await carregar(params.pessoaId);
       setSucesso("Consulta agendada.");
     } catch (e) {
-      setErro(
-        e instanceof Error ? e.message : "Não foi possível agendar a consulta.",
-      );
+      if (ehErroRedeOuServidor(e)) {
+        setErro(mensagemErroAmigavel(e, "Não foi possível agendar a consulta."));
+      } else {
+        setErroValidacao(
+          resolverErroValidacaoCuidados(
+            e instanceof Error
+              ? e.message
+              : "Não foi possível agendar a consulta.",
+          ),
+        );
+      }
     } finally {
       setEnviandoForm(false);
     }
@@ -257,15 +278,18 @@ export default function PaginaConsultasExames() {
   async function aoCriarExame(evento: FormEvent) {
     evento.preventDefault();
     if (!podeOrganizar || enviandoForm) return;
-    if (!exameCategoria) {
-      setErro("Selecione a categoria do exame.");
-      return;
-    }
-    setEnviandoForm(true);
     setErro(null);
+    setErroValidacao(null);
     setSucesso(null);
     setErroCampoAnexo(null);
     setEtapaEnvio(null);
+    if (!exameCategoria) {
+      setErroValidacao(
+        resolverErroValidacaoCuidados("Selecione a categoria do exame."),
+      );
+      return;
+    }
+    setEnviandoForm(true);
     try {
       let anexoId = anexoPendenteId;
       if (exameArquivo && !anexoId) {
@@ -303,9 +327,15 @@ export default function PaginaConsultasExames() {
       const mensagem =
         e instanceof Error ? e.message : "Não foi possível registrar o exame.";
       if (exameArquivo || anexoPendenteId) {
-        setErroCampoAnexo(mensagem);
+        if (ehErroRedeOuServidor(e)) {
+          setErro(mensagemErroAmigavel(e, mensagem));
+        } else {
+          setErroCampoAnexo(mensagem);
+        }
+      } else if (ehErroRedeOuServidor(e)) {
+        setErro(mensagemErroAmigavel(e, mensagem));
       } else {
-        setErro(mensagem);
+        setErroValidacao(resolverErroValidacaoCuidados(mensagem));
       }
     } finally {
       setEtapaEnvio(null);
@@ -362,6 +392,10 @@ export default function PaginaConsultasExames() {
           <EstadoCarregando rotulo="Carregando consultas e exames…" />
         ) : null}
         <MensagemFeedback erro={erro} sucesso={sucesso} />
+        <ErroValidacaoPopup
+          erro={erroValidacao}
+          onFechar={() => setErroValidacao(null)}
+        />
 
         {!autenticado && !carregando ? (
           <Button variant="light" onClick={() => router.push(rotaFamilia(String(params.slug ?? ""), "/entrar"))}>
@@ -388,92 +422,92 @@ export default function PaginaConsultasExames() {
               >
                 {itens.map((item) =>
                   item.kind === "consulta" ? (
-                    <Card
-                      key={`c-${item.consulta.id}`}
-                      component="li"
-                      withBorder
-                      padding="md"
-                      radius="md"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setConfirmacaoStatus(null);
-                        setErroAnexo(null);
-                        setMetaAnexo(null);
-                        setSelecionado(item);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
+                    <Box component="li" key={`c-${item.consulta.id}`}>
+                      <Card
+                        withBorder
+                        padding="md"
+                        radius="md"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => {
                           setConfirmacaoStatus(null);
                           setErroAnexo(null);
                           setMetaAnexo(null);
                           setSelecionado(item);
-                        }
-                      }}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <Group gap="sm" wrap="nowrap" align="flex-start">
-                        <IconeConsulta />
-                        <Stack gap={2}>
-                          <Text fw={600}>
-                            {tituloConsulta(item.consulta)}
-                          </Text>
-                          <Text size="sm" c="dimmed">
-                            {rotuloStatusConsulta(item.consulta.status)} ·{" "}
-                            {formatarQuando(item.consulta.dataHora)}
-                          </Text>
-                          <Text size="sm" c="azul" fw={500}>
-                            Ver detalhes
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Card>
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setConfirmacaoStatus(null);
+                            setErroAnexo(null);
+                            setMetaAnexo(null);
+                            setSelecionado(item);
+                          }
+                        }}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <Group gap="sm" wrap="nowrap" align="flex-start">
+                          <IconeConsulta />
+                          <Stack gap={2}>
+                            <Text fw={600}>
+                              {tituloConsulta(item.consulta)}
+                            </Text>
+                            <Text size="sm" c="dimmed">
+                              {rotuloStatusConsulta(item.consulta.status)} ·{" "}
+                              {formatarQuando(item.consulta.dataHora)}
+                            </Text>
+                            <Text size="sm" c="azul" fw={500}>
+                              Ver detalhes
+                            </Text>
+                          </Stack>
+                        </Group>
+                      </Card>
+                    </Box>
                   ) : (
-                    <Card
-                      key={`e-${item.exame.id}`}
-                      component="li"
-                      withBorder
-                      padding="md"
-                      radius="md"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setConfirmacaoStatus(null);
-                        setErroAnexo(null);
-                        setMetaAnexo(null);
-                        setSelecionado(item);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
+                    <Box component="li" key={`e-${item.exame.id}`}>
+                      <Card
+                        withBorder
+                        padding="md"
+                        radius="md"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => {
                           setConfirmacaoStatus(null);
                           setErroAnexo(null);
                           setMetaAnexo(null);
                           setSelecionado(item);
-                        }
-                      }}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <Group gap="sm" wrap="nowrap" align="flex-start">
-                        <IconeExame />
-                        <Stack gap={2}>
-                          <Text fw={600}>{tituloExame(item.exame)}</Text>
-                          <Text size="sm" c="dimmed">
-                            Exame
-                            {item.exame.data
-                              ? ` · ${formatarData(item.exame.data)}`
-                              : ""}
-                            {item.exame.anexoId && podeAnexos
-                              ? " · com documento"
-                              : ""}
-                          </Text>
-                          <Text size="sm" c="azul" fw={500}>
-                            Ver detalhes
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Card>
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setConfirmacaoStatus(null);
+                            setErroAnexo(null);
+                            setMetaAnexo(null);
+                            setSelecionado(item);
+                          }
+                        }}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <Group gap="sm" wrap="nowrap" align="flex-start">
+                          <IconeExame />
+                          <Stack gap={2}>
+                            <Text fw={600}>{tituloExame(item.exame)}</Text>
+                            <Text size="sm" c="dimmed">
+                              Exame
+                              {item.exame.data
+                                ? ` · ${formatarData(item.exame.data)}`
+                                : ""}
+                              {item.exame.anexoId && podeAnexos
+                                ? " · com documento"
+                                : ""}
+                            </Text>
+                            <Text size="sm" c="azul" fw={500}>
+                              Ver detalhes
+                            </Text>
+                          </Stack>
+                        </Group>
+                      </Card>
+                    </Box>
                   ),
                 )}
               </Stack>
@@ -509,6 +543,7 @@ export default function PaginaConsultasExames() {
                     <Stack gap="sm">
                       <Title order={2}>Agendar consulta</Title>
                       <Select
+                        id="cuidado-consulta-categoria"
                         label="Categoria"
                         placeholder="Selecione"
                         data={OPCOES_CATEGORIA_CONSULTA}
@@ -516,6 +551,11 @@ export default function PaginaConsultasExames() {
                         onChange={setConsultaCategoria}
                         clearable
                         required
+                        error={
+                          erroValidacao?.campo === "cuidado-consulta-categoria"
+                            ? erroValidacao.texto
+                            : undefined
+                        }
                       />
                       <TextInput
                         label="Descrição complementar (opcional)"
@@ -523,23 +563,36 @@ export default function PaginaConsultasExames() {
                         onChange={(e) => setConsultaDesc(e.currentTarget.value)}
                       />
                       <TextInput
+                        id="cuidado-consulta-data"
                         label="Data"
                         type="date"
                         value={consultaData}
                         onChange={(e) => setConsultaData(e.currentTarget.value)}
                         required
+                        error={
+                          erroValidacao?.campo === "cuidado-consulta-data"
+                            ? erroValidacao.texto
+                            : undefined
+                        }
                       />
                       {modoHorario === "cheia" ? (
                         <Select
+                          id="cuidado-consulta-hora"
                           label="Horário"
                           data={HORAS_CHEIAS}
                           value={horaCheia}
                           onChange={(v) => setHoraCheia(v ?? "09:00")}
                           allowDeselect={false}
                           required
+                          error={
+                            erroValidacao?.campo === "cuidado-consulta-hora"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
                         />
                       ) : (
                         <TextInput
+                          id="cuidado-consulta-hora"
                           label="Horário exato"
                           type="time"
                           value={horaExata}
@@ -547,6 +600,11 @@ export default function PaginaConsultasExames() {
                             setHoraExata(e.currentTarget.value)
                           }
                           required
+                          error={
+                            erroValidacao?.campo === "cuidado-consulta-hora"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
                         />
                       )}
                       <Checkbox
@@ -582,6 +640,7 @@ export default function PaginaConsultasExames() {
                     <Stack gap="sm">
                       <Title order={2}>Registrar exame</Title>
                       <Select
+                        id="cuidado-exame-categoria"
                         label="Categoria"
                         placeholder="Selecione"
                         data={OPCOES_CATEGORIA_EXAME}
@@ -589,6 +648,11 @@ export default function PaginaConsultasExames() {
                         onChange={setExameCategoria}
                         clearable
                         required
+                        error={
+                          erroValidacao?.campo === "cuidado-exame-categoria"
+                            ? erroValidacao.texto
+                            : undefined
+                        }
                       />
                       <TextInput
                         label="Descrição complementar (opcional)"
