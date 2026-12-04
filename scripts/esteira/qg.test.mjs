@@ -366,6 +366,68 @@ test("demanda sem código fora dos ignorados dispensa o QG-2 de entrega", (t) =>
   assert.match(json.motivo, /sem código/);
 });
 
+// --- Build reaproveitado ------------------------------------------------------
+
+function repoBuild(t, cmd = "npm run conta") {
+  const contador = join(mkdtempSync(join(tmpdir(), "qg-contador-")), "n.txt");
+  writeFileSync(contador, "");
+  const anterior = process.env.QG_CONTADOR;
+  process.env.QG_CONTADOR = contador;
+  t.after(() => {
+    if (anterior === undefined) delete process.env.QG_CONTADOR;
+    else process.env.QG_CONTADOR = anterior;
+    rmSync(dirname(contador), { recursive: true, force: true });
+  });
+  const build = { nome: "build", cmd, reaproveitavel: true };
+  const r = repo(t, {
+    config: configBase({ referenciaBase: ARVORE_VAZIA, perfis: { qg1: [], qg2: [build], qg3: [build] } }),
+    arquivos: { "src/a.ts": "a" },
+  });
+  r.gravar("package.json", {
+    name: "x",
+    scripts: { conta: "node -e \"require('fs').appendFileSync(process.env.QG_CONTADOR, 'x')\"", falha: 'node -e "process.exit(3)"' },
+  });
+  return { ...r, execucoes: () => readFileSync(contador, "utf8").length };
+}
+
+test("--construir registra o build e o QG-2 o reaproveita com o mesmo fingerprint", (t) => {
+  const r = repoBuild(t);
+  const construir = qg(r.raiz, "--construir", "--base", ARVORE_VAZIA);
+  assert.equal(construir.exit, 0);
+  assert.equal(construir.json.status, "PASS");
+  assert.equal(r.execucoes(), 1);
+
+  const { exit, json } = perfil(r.raiz, "qg2");
+  assert.equal(exit, 0, "o registro local não altera a árvore");
+  const build = json.checagens.find((c) => c.nome === "build");
+  assert.equal(build.status, "PASS");
+  assert.match(build.motivo, /^reaproveitado/);
+  assert.equal(r.execucoes(), 1);
+  const ev = JSON.parse(readFileSync(join(r.raiz, json.evidencia), "utf8"));
+  assert.equal(ev.checagens.find((c) => c.nome === "build").reaproveitado, true);
+
+  r.gravar("src/a.ts", "mudou");
+  const depois = perfil(r.raiz, "qg2").json.checagens.find((c) => c.nome === "build");
+  assert.equal(depois.motivo, undefined);
+  assert.equal(r.execucoes(), 2);
+});
+
+test("build PASS do QG-2 vale para o QG-3 seguinte", (t) => {
+  const r = repoBuild(t);
+  perfil(r.raiz, "qg2");
+  const build = perfil(r.raiz, "qg3").json.checagens.find((c) => c.nome === "build");
+  assert.match(build.motivo, /^reaproveitado/);
+  assert.equal(r.execucoes(), 1);
+});
+
+test("build reprovado não é reaproveitado", (t) => {
+  const r = repoBuild(t, "npm run falha");
+  assert.equal(qg(r.raiz, "--construir", "--base", ARVORE_VAZIA).exit, 1);
+  const build = perfil(r.raiz, "qg2").json.checagens.find((c) => c.nome === "build");
+  assert.equal(build.status, "FAIL");
+  assert.equal(build.exit, 3);
+});
+
 test("segredos são ocultados na saída", () => {
   const s = ocultar("postgresql://u:abc@h/x TOKEN=def senha: ghi\nCookie: sid=jkl");
   assert.doesNotMatch(s, /abc|def|ghi|jkl/);

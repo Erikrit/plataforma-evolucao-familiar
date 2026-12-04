@@ -63,13 +63,13 @@
       { "nome": "testes-afetados", "cmd": "npm run test:afetados", "seExistir": true }
     ],
     "qg2": [
-      { "nome": "build", "cmd": "npm run build" },
+      { "nome": "build", "cmd": "npm run build", "reaproveitavel": true },
       { "nome": "testes", "cmd": "npm run test", "seExistir": true }
     ],
     "qg3": [
       { "nome": "lint", "cmd": "npm run lint" },
       { "nome": "typecheck", "cmd": "npm run typecheck" },
-      { "nome": "build", "cmd": "npm run build" },
+      { "nome": "build", "cmd": "npm run build", "reaproveitavel": true },
       { "nome": "testes", "cmd": "npm run test", "seExistir": true }
     ]
   },

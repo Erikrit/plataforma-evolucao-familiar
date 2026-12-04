@@ -174,6 +174,11 @@ export function validar(raiz = RAIZ_PADRAO) {
         for (const p of i.perfis ?? []) if (!PERFIS.includes(p)) erro(`esteira.config.json: ${onde} perfil ${p}`);
       }
       if (i.onde === "criticos" && i.seExistir) erro(`esteira.config.json: ${onde} crítico não aceita seExistir`);
+      if (i.reaproveitavel !== undefined) {
+        if (typeof i.reaproveitavel !== "boolean") erro(`esteira.config.json: ${onde} reaproveitavel deve ser true ou false`);
+        // Crítico e smoke sempre executam: só checagem de perfil (o build) pode ser reaproveitada.
+        else if (i.reaproveitavel && !i.onde.startsWith("perfis.")) erro(`esteira.config.json: ${onde} só perfis aceitam reaproveitavel`);
+      }
       for (const p of i.padroes ?? []) regex(p, onde);
       for (const r of i.requer ?? []) if (!config.ambiente?.[r]) erro(`esteira.config.json: ${onde} requer "${r}" sem ambiente`);
       if (!i.seExistir && /^npm run /.test(i.cmd) && (!temManifesto || !comandoExiste(raiz, i.cmd))) {

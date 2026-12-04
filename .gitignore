@@ -29,6 +29,7 @@ docs/esteira/evidencias/
 .cursor/esteira/tmp/
 .cursor/hooks/state/
 .claude/hooks/state/
+.esteira-local/
 *.ndjson
 reports/
 tmp/

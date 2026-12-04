@@ -44,7 +44,9 @@ npm run esteira:qg -- --verificar-entrega --demanda <id>       # libera homologa
 npm run esteira:validar       # skills, adaptador, espelhos e estado
 npm run esteira:sincronizar   # regenera os espelhos de Codex e Cursor
 npm run esteira:testar        # hooks, QG e validador
-bash scripts/verificar-local.sh <id> <base> [qg1 qg2 qg3]  # sobe banco e API locais e roda os portões
+bash scripts/verificar-local.sh <id> <base> qg1                       # ticket: banco e API locais + QG-1
+bash scripts/verificar-local.sh <id> origin/develop qg2 --entrega     # fechamento de entrega
+npm run esteira:qg -- --construir --base <ref>                 # build registrado para o QG reaproveitar
 npm run esteira:tela -- --rotas /f/oliveira --perfil admin  # capturas, console, axe, toque e movimento
 ```
 
@@ -56,6 +58,8 @@ npm run esteira:tela -- --rotas /f/oliveira --perfil admin  # capturas, console,
 | Fingerprint divergente | Repetir os perfis listados |
 
 Smokes gravam no banco local. Dentro do QG, só rodam se API e banco forem locais.
+
+`verificar-local.sh` roda só os perfis pedidos. Builda uma vez (`--construir`), e o QG registra a checagem `build` como `reaproveitado` quando base e fingerprint são os mesmos. Prepara o banco (generate, migrate, carga) só se `apps/api/prisma/`, o banco ou o contêiner mudaram desde a última vez; o hash fica em `.esteira-local/`, e `ESTEIRA_PREPARAR_BANCO=1` força. O `verificar-tela` reaproveita a API de pé e não prepara o banco de novo.
 
 `verificar-tela` entra no QG-2 quando o diff toca a web e alguma rota de `telasPorArea` casa. Uma vez por máquina: `npx playwright install chromium` e `npm run db:seed -w @pef/api` (perfis fictícios). Capturas e `resumo.json` ficam em `docs/esteira/evidencias/<id>/telas/`, locais.
 

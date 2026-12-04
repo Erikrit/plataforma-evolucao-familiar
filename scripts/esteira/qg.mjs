@@ -6,11 +6,14 @@
  *   node scripts/esteira/qg.mjs --verificar-fingerprint --demanda <id> [--perfil <perfil>]
  *   node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>
  *   node scripts/esteira/qg.mjs --gatilho-qg2 [--base-ticket <ref>]
+ *   node scripts/esteira/qg.mjs --construir [--base <ref>]
  *
  * --integral seleciona todos os críticos e áreas do perfil, mesmo sem diff (homologação).
  * --entrega (qg2/qg3) registra o portão de fechamento de entrega: diff inteiro desde `referenciaBase`.
  * --verificar-entrega confere se o QG-2 de entrega está em PASS e vale para a árvore atual.
  * --gatilho-qg2 diz se o diff do ticket (desde --base-ticket, padrão HEAD) casa com `qg2NoTicket`.
+ * --construir executa as checagens `reaproveitavel` dos perfis (o build) e registra o PASS em
+ *   .esteira-local/; um perfil seguinte com a mesma base e o mesmo fingerprint não as repete.
  * Exit: 0 ok; 1 FAIL/BLOCKED ou evidência inválida; 2 uso ou configuração inválida.
  */
 import { createHash } from "node:crypto";
@@ -33,6 +36,8 @@ const RAIZ_PADRAO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PERFIS = ["qg1", "qg2", "qg3"];
 const LINHAS_SAIDA = 40;
 const TEMPO_LIMITE_MS = 20 * 60 * 1000;
+const DIR_LOCAL = ".esteira-local";
+const REGISTRO_REAPROVEITAVEL = "reaproveitar.json";
 
 export class ErroUso extends Error {}
 
@@ -278,6 +283,75 @@ export async function executarChecagem(raiz, item, ambiente, contexto = {}) {
   };
 }
 
+// --- Reaproveitamento -----------------------------------------------------------
+
+function lerReaproveitados(raiz) {
+  const caminho = join(raiz, DIR_LOCAL, REGISTRO_REAPROVEITAVEL);
+  try {
+    return existsSync(caminho) ? lerJson(caminho) : {};
+  } catch {
+    return {};
+  }
+}
+
+function registrarReaproveitavel(raiz, cmd, dados) {
+  const dir = join(raiz, DIR_LOCAL);
+  mkdirSync(dir, { recursive: true });
+  // A pasta se ignora sozinha: o registro nunca entra no diff nem no fingerprint.
+  if (!existsSync(join(dir, ".gitignore"))) writeFileSync(join(dir, ".gitignore"), "*\n", "utf8");
+  const todos = lerReaproveitados(raiz);
+  todos[cmd] = dados;
+  writeFileSync(join(dir, REGISTRO_REAPROVEITAVEL), `${JSON.stringify(todos, null, 2)}\n`, "utf8");
+}
+
+/** Checagem `reaproveitavel` já em PASS com a mesma base e o mesmo fingerprint: não repete. */
+function reaproveitar(raiz, item, base, fingerprint) {
+  if (!item.reaproveitavel) return null;
+  const r = lerReaproveitados(raiz)[item.cmd];
+  if (!r || r.base !== base || r.fingerprint !== fingerprint) return null;
+  return {
+    nome: item.nome,
+    origem: item.origem,
+    comando: item.cmd,
+    exit: 0,
+    duracaoMs: 0,
+    status: "PASS",
+    reaproveitado: true,
+    motivo: `reaproveitado: PASS em ${r.em} com o mesmo fingerprint`,
+  };
+}
+
+/** Executa as checagens `reaproveitavel` dos perfis e registra o PASS; não toca o estado. */
+export async function construir({ raiz = RAIZ_PADRAO, base }) {
+  const config = carregarConfig(raiz);
+  const baseSha = resolverBase(raiz, base ?? config.referenciaBase ?? "HEAD");
+  const ignorar = config.fingerprint?.ignorar ?? [];
+  const itens = new Map();
+  for (const p of PERFIS) {
+    for (const i of config.perfis?.[p] ?? []) if (i.reaproveitavel && !itens.has(i.cmd)) itens.set(i.cmd, { ...i, origem: "perfil" });
+  }
+  if (!itens.size) throw new ErroUso("nenhuma checagem com reaproveitavel: true em perfis");
+
+  const antes = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);
+  const checagens = [];
+  for (const item of itens.values()) checagens.push(await executarChecagem(raiz, item, config.ambiente, { base: baseSha }));
+  const estavel = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar).valor === antes.valor;
+  const em = new Date().toISOString();
+  for (const c of checagens) {
+    if (c.status === "PASS" && estavel) registrarReaproveitavel(raiz, c.comando, { base: baseSha, fingerprint: antes.valor, em });
+  }
+  const status = estavel && checagens.every((c) => c.status === "PASS") ? "PASS" : "FAIL";
+  return {
+    status,
+    base: baseSha,
+    fingerprint: antes.valor,
+    ...(estavel ? {} : { motivo: "arquivos mudaram durante a execução; nada registrado" }),
+    checagens: checagens.map(({ nome, status: s, exit, duracaoMs, motivo, saida }) => ({
+      nome, status: s, exit, duracaoMs, ...(motivo ? { motivo } : {}), ...(s === "PASS" ? {} : { saida }),
+    })),
+  };
+}
+
 // --- Estado ---------------------------------------------------------------------
 
 function carregarConfig(raiz) {
@@ -321,8 +395,16 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
   const arquivos = arquivosAlterados(raiz, baseSha);
   const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
   const checagens = [];
+  const aRegistrar = [];
   for (const item of selecionarChecagens(config, perfil, arquivos, integral)) {
-    checagens.push(await executarChecagem(raiz, item, config.ambiente, { demanda, base: baseSha }));
+    const pronta = reaproveitar(raiz, item, baseSha, fingerprint.valor);
+    if (pronta) {
+      checagens.push(pronta);
+      continue;
+    }
+    const c = await executarChecagem(raiz, item, config.ambiente, { demanda, base: baseSha });
+    checagens.push(c);
+    if (item.reaproveitavel && c.status === "PASS") aRegistrar.push(item.cmd);
   }
 
   const depois = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);
@@ -336,6 +418,9 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
       status: "FAIL",
       motivo: `arquivos mudaram durante a execução: ${diferencas(fingerprint.porArquivo, depois.porArquivo).join(", ")}`,
     });
+  } else {
+    const em = new Date().toISOString();
+    for (const cmd of aRegistrar) registrarReaproveitavel(raiz, cmd, { base: baseSha, fingerprint: fingerprint.valor, em });
   }
 
   const ruins = checagens.filter((c) => c.status === "FAIL" || c.status === "BLOCKED");
@@ -477,6 +562,7 @@ function lerArgs(argv) {
     "--gatilho-qg2": "gatilho",
     "--integral": "integral",
     "--entrega": "entrega",
+    "--construir": "construirPedido",
   };
   for (let i = 0; i < argv.length; i += 1) {
     if (marcas[argv[i]]) opcoes[marcas[argv[i]]] = true;
@@ -490,7 +576,12 @@ function lerArgs(argv) {
 
 async function principal() {
   try {
-    const { verificar, verificarEntrega: pedeEntrega, gatilho, ...opcoes } = lerArgs(process.argv.slice(2));
+    const { verificar, verificarEntrega: pedeEntrega, gatilho, construirPedido, ...opcoes } = lerArgs(process.argv.slice(2));
+    if (construirPedido) {
+      const r = await construir(opcoes);
+      console.log(JSON.stringify(r, null, 2));
+      return r.status === "PASS" ? 0 : 1;
+    }
     if (gatilho) {
       console.log(JSON.stringify(gatilhoQg2(opcoes), null, 2));
       return 0;

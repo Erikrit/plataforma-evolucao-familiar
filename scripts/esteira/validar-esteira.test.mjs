@@ -90,6 +90,19 @@ test("acusa comando inexistente, crítico opcional e requisito indefinido", (t) 
   for (const m of ["comando inexistente", "não aceita seExistir", "regex inválida", 'requer "z"']) acusa(m);
 });
 
+test("acusa reaproveitavel fora dos perfis ou não booleano", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.criticos.push({ nome: "r", cmd: "npm run lint", padroes: ["^x/"], reaproveitavel: true });
+  });
+  acusa("só perfis aceitam reaproveitavel");
+  editarJson("esteira.config.json", (c) => {
+    c.criticos.pop();
+    c.perfis.qg1.push({ nome: "b", cmd: "npm run lint", reaproveitavel: "sim" });
+  });
+  acusa("reaproveitavel deve ser true ou false");
+});
+
 test("acusa qg2NoTicket que não é lista de regex válidas", (t) => {
   const { editarJson, acusa } = kit(t);
   editarJson("esteira.config.json", (c) => {

@@ -4,7 +4,25 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { carregarNavegador, expandirRota, nomeArquivo, resumir, rotasDoDiff, verificarRotas } from "./verificar-tela.mjs";
+import { carregarNavegador, expandirRota, nomeArquivo, prepararAmbiente, resumir, rotasDoDiff, verificarRotas } from "./verificar-tela.mjs";
+
+test("com a API de pé, só a web sobe: banco não é preparado de novo", async (t) => {
+  const raiz = mkdtempSync(join(tmpdir(), "tela-amb-"));
+  const api = createServer((req, res) => res.writeHead(req.url === "/saude" ? 200 : 404).end("ok"));
+  await new Promise((ok) => api.listen(0, "127.0.0.1", ok));
+  t.after(() => {
+    api.close();
+    rmSync(raiz, { recursive: true, force: true });
+  });
+  const marca = `node -e "require('fs').writeFileSync('preparou.txt', 'x')"`;
+  const config = {
+    ambiente: { "api-local": { urlEnv: "TELA_API_TESTE_INEXISTENTE", padrao: `http://127.0.0.1:${api.address().port}`, caminho: "/saude" } },
+    ambienteTela: { dirWeb: ".", buildWeb: "sem-build", dirApi: ".", subirBanco: marca, prepararBanco: [marca] },
+  };
+  // A web não responde e não tem build: o ambiente para aí, depois de decidir sobre a API.
+  await assert.rejects(prepararAmbiente(raiz, config, "http://127.0.0.1:1"), /web sem build/);
+  assert.equal(existsSync(join(raiz, "preparou.txt")), false);
+});
 
 const PAGINA = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Exemplo</title>

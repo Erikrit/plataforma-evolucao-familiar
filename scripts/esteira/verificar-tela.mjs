@@ -208,8 +208,11 @@ const urlDaApi = (config) => {
   return { url: process.env[api.urlEnv ?? "API_URL"] ?? api.padrao ?? "http://localhost:3001", saude: api.caminho ?? "/saude" };
 };
 
-/** Garante web (e, se preciso, banco e API) locais; devolve a função que encerra o que subiu. */
-async function prepararAmbiente(raiz, config, urlWeb) {
+/**
+ * Garante web (e, se preciso, banco e API) locais; devolve a função que encerra o que subiu.
+ * API já respondendo: só a web sobe; banco e API não são preparados de novo.
+ */
+export async function prepararAmbiente(raiz, config, urlWeb) {
   const amb = config.ambienteTela ?? {};
   const filhos = [];
   const encerrar = () => {
