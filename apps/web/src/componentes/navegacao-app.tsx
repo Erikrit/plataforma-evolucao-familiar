@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   AppShell,
+  Box,
   Burger,
   Button,
   Container,
@@ -36,6 +37,8 @@ import {
   sair,
   type AreasAutorizadasCartao,
 } from "@/lib/api";
+import { AvatarPessoa } from "@/componentes/avatar-pessoa";
+import { corDaPessoa } from "@/tema/cor-pessoa";
 import { coresPef } from "@/tema/mantine";
 
 type AreaNav = {
@@ -639,16 +642,106 @@ function SaidaDaPartida({ destino }: { destino: string }) {
   );
 }
 
+const iconeMenu = (
+  <SvgNav>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </SvgNav>
+);
+
+/**
+ * Navegação inferior do celular (protótipo aprovado, Guia §2). Só atalhos:
+ * o menu completo continua no painel, montado pela autorização.
+ */
+function NavegacaoInferior({
+  slug,
+  podeGerenciarFamilia,
+  menuAberto,
+  aoAbrirMenu,
+}: {
+  slug: string;
+  podeGerenciarFamilia: boolean;
+  menuAberto: boolean;
+  aoAbrirMenu: () => void;
+}) {
+  const pathname = usePathname();
+  const hrefInicio = rotaFamilia(slug, "/");
+  const hrefGestao = rotaFamilia(slug, "/gerenciar-familia");
+  const inicioAtivo = ativoPorHref(pathname, hrefInicio);
+  const gestaoAtiva = podeGerenciarFamilia && ativoPorHref(pathname, hrefGestao);
+  const menuAtivo = menuAberto || (!inicioAtivo && !gestaoAtiva);
+
+  return (
+    <Box
+      component="nav"
+      aria-label="Navegação principal"
+      hiddenFrom="sm"
+      className="nav-inferior"
+    >
+      <Link
+        href={hrefInicio}
+        className="nav-inferior__item"
+        data-ativo={inicioAtivo && !menuAberto}
+        aria-current={inicioAtivo ? "page" : undefined}
+      >
+        {iconeInicio}
+        Início
+      </Link>
+      {podeGerenciarFamilia ? (
+        <Link
+          href={hrefGestao}
+          className="nav-inferior__item"
+          data-ativo={gestaoAtiva && !menuAberto}
+          aria-current={gestaoAtiva ? "page" : undefined}
+        >
+          {iconeGestao}
+          Família
+        </Link>
+      ) : null}
+      <button
+        type="button"
+        className="nav-inferior__item"
+        data-ativo={menuAtivo}
+        aria-expanded={menuAberto}
+        aria-haspopup="dialog"
+        onClick={aoAbrirMenu}
+      >
+        {iconeMenu}
+        Menu
+      </button>
+    </Box>
+  );
+}
+
+const ROTULOS_AREA: Record<string, string> = {
+  cuidados: "Cuidados",
+  desenvolvimento: "Desenvolvimento",
+  historico: "Histórico",
+  resumo: "Resumo",
+};
+
+/** Rótulo da área pelo segmento logo após /pessoas/{id}/. */
+function rotuloAreaDaTela(pathname: string): string {
+  const segmento = pathname.match(/\/pessoas\/[^/]+\/([^/?#]+)/)?.[1];
+  return (segmento && ROTULOS_AREA[segmento]) || "Acompanhamento por pessoa";
+}
+
 export function NavegacaoApp({ children }: { children: ReactNode }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const pathname = usePathname();
-  const { usuario, cartoes, contextoUrlCompativel } = useSessao();
-  const slug = extrairSlugDaUrl(pathname) ?? usuario?.familia?.slug ?? null;
+  const { usuario, cartoes, contextoUrlCompativel, podeGerenciarFamilia } =
+    useSessao();
+  const slugUrl = extrairSlugDaUrl(pathname);
+  const slug = slugUrl ?? usuario?.familia?.slug ?? null;
 
   const pessoaId = pessoaIdDaUrl(pathname);
   const nomePessoa = contextoUrlCompativel
     ? (cartoes.find((c) => c.pessoaId === pessoaId)?.nome ?? null)
     : null;
+  // Topo na cor da pessoa só quando ela está entre os cartões autorizados.
+  const corPessoa = pessoaId && nomePessoa ? corDaPessoa(pessoaId) : null;
+  const comNavInferior = Boolean(
+    usuario && slug && (!slugUrl || contextoUrlCompativel),
+  );
 
   const titulo = pathname.startsWith("/operacao/sugestoes")
     ? "Operação · Sugestões"
@@ -688,7 +781,7 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
 
   return (
     <AppShell
-      header={{ height: 56 }}
+      header={{ height: 64 }}
       navbar={{
         width: 280,
         breakpoint: "sm",
@@ -699,29 +792,47 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         main: { background: coresPef.fundo },
         navbar: {
           background: coresPef.superficie,
-          borderRight: `1px solid ${coresPef.primariaSuave}`,
+          borderRight: `1px solid ${coresPef.borda}`,
         },
-        header: {
-          background: coresPef.superficie,
-          borderBottom: `1px solid ${coresPef.primariaSuave}`,
-        },
+        header: corPessoa
+          ? { background: corPessoa.faixa, borderBottom: "none" }
+          : {
+              background: coresPef.superficie,
+              borderBottom: `1px solid ${coresPef.borda}`,
+            },
       }}
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Burger
-              opened={menuAberto}
-              onClick={() => setMenuAberto((v) => !v)}
-              hiddenFrom="sm"
-              size="sm"
-              aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
-            />
+            {comNavInferior ? null : (
+              <Burger
+                opened={menuAberto}
+                onClick={() => setMenuAberto((v) => !v)}
+                hiddenFrom="sm"
+                size="sm"
+                color={corPessoa?.textoFaixa}
+                aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+              />
+            )}
+            {corPessoa && pessoaId && nomePessoa ? (
+              <AvatarPessoa pessoaId={pessoaId} nome={nomePessoa} tamanho={40} />
+            ) : null}
             <Stack gap={0}>
-              <Title order={4} component="p" style={{ margin: 0 }}>
+              {corPessoa ? (
+                <Text size="sm" c={corPessoa.textoFaixa}>
+                  {rotuloAreaDaTela(pathname)}
+                </Text>
+              ) : null}
+              <Title
+                order={4}
+                component="p"
+                c={corPessoa?.textoFaixa}
+                style={{ margin: 0 }}
+              >
                 {titulo}
               </Title>
-              {usuario && pessoaId && contextoUrlCompativel ? (
+              {corPessoa ? null : usuario && pessoaId && contextoUrlCompativel ? (
                 <Text size="xs" c="dimmed">
                   Acompanhamento por pessoa
                 </Text>
@@ -751,7 +862,18 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         <MenuNavegacao onNavegar={() => setMenuAberto(false)} />
       </Drawer>
 
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main className={comNavInferior ? "com-nav-inferior" : undefined}>
+        {children}
+      </AppShell.Main>
+
+      {comNavInferior && slug ? (
+        <NavegacaoInferior
+          slug={slug}
+          podeGerenciarFamilia={podeGerenciarFamilia}
+          menuAberto={menuAberto}
+          aoAbrirMenu={() => setMenuAberto(true)}
+        />
+      ) : null}
     </AppShell>
   );
 }

@@ -67,45 +67,51 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Ticket 01 COMPLETED; 02–04 e 07 READY; 05–06 PENDING. O 07 inclui o fechamento da M1-CORRECOES-2911 (M1-CORR-05A). Proposto: corrigir o ul com Cards de Medicamentos (axe list), pode entrar no 05.",
+    "escopo": "Tickets 01 e 02 COMPLETED; 03, 04 e 07 READY; 05 e 06 PENDING; propostos 08 (herdados de acessibilidade), 09 (resumo por área) e 10 (smoke-lan-ope). O 07 inclui o fechamento da M1-CORRECOES-2911 (M1-CORR-05A).",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/implementar docs/esteira/tickets/v2-experiencia/02-tema-familia-viva.md",
+    "proximaAcao": "/implementar docs/esteira/tickets/v2-experiencia/03-erros-em-popup.md",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
-      "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto"
+      "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
+      "2026-12-04: responsável aceitou concluir o 02 com herdados (08, 10) e desvios do protótipo (Menu, sem frase por área → 09, topo mantido, sem Burger com nav inferior)"
     ],
     "atualizadoEm": "2026-12-04",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "01-singular-plural",
+      "ticket": "02-tema-familia-viva",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "b7b44ca",
+      "base": "4318e2a",
       "arquivos": [
-        "apps/web/src/lib/plural.ts",
-        "apps/api/src/comum/plural.ts",
-        "apps/web/scripts/plural.test.mjs",
+        "apps/web/src/tema/mantine.ts",
+        "apps/web/src/tema/cor-pessoa.ts",
+        "apps/web/scripts/cor-pessoa.test.mjs",
         "apps/web/package.json",
-        "apps/api/src/cuidados/servico-acompanhamento.ts",
-        "apps/web/src (12 telas/componentes com contagens)"
+        "apps/web/src/app/layout.tsx",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/app/manifest.ts",
+        "apps/web/src/componentes/provedores-app.tsx",
+        "apps/web/src/componentes/navegacao-app.tsx",
+        "apps/web/src/componentes/painel-fundacao.tsx",
+        "apps/web/src/componentes/avatar-pessoa.tsx"
       ],
-      "qg1": "PASS — lint, typecheck, authz, check-e1..e5, smokes LAN",
-      "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
-      "qg2": "FAIL só no verificar-tela (axe color-contrast dimmed/xs e list do ul de Medicamentos), ambos anteriores ao diff; build e 13 smokes PASS",
-      "revisao": "Padrões: 0 violações (3 julgamentos corrigidos). Especificação: critérios ok",
-      "verificador": "NEEDS_DECISION resolvido: responsável aceitou em 2026-12-04 concluir com verificar-tela FAIL herdado (contraste dimmed → ticket 02 V2-VIS-05; ul de Medicamentos → ticket proposto)",
-      "mensagemCommit": "feat(experiencia): concorda singular e plural nas contagens\n\nUma função de plural, testada e espelhada na API, corrige \"1 estrelas\",\n\"1 dias\", \"1 pessoas\" e afins em telas, aria-label, Histórico e PDF do Resumo.",
-      "evidencias": "test web 7/7; qg1 PASS; qg2 build+13 smokes PASS, verificar-tela FAIL herdado"
+      "fingerprint": "sha256:35e31c970a61f40553537ee855b6f5dabdd3e6a7bcf9bbb49544b22a98372e1f",
+      "qg1": "FAIL só em smoke-lan-ope (fragilidade de janela de tempo do smoke, PASS isolado); lint, typecheck, authz, check-e1..e5 PASS",
+      "qg2": "build + 13 smokes PASS; smoke-lan-ope idem; verificar-tela FAIL só no axe list do ul de Medicamentos (herdado); color-contrast resolvido",
+      "revisao": "Padrões: 0 violações (julgamentos de sombra fixa, cascata repetida e rótulo por substring corrigidos). Especificação: VIS-01..03 ok; VIS-04 parcial por decisões (Menu, resumo por área sem dados novos)",
+      "verificador": "NEEDS_DECISION resolvido: responsável aceitou em 2026-12-04 os herdados (tickets 08 e 10) e os 4 desvios do protótipo (ticket 09)",
+      "evidencias": "test web 12/12; qg1/qg2 PASS exceto smoke-lan-ope (PASS isolado) e verificar-tela list em Medicamentos (herdado); fingerprint confere",
+      "mensagemCommit": "feat(experiencia): aplica a identidade Família Viva no tema central\n\nTokens, Baloo 2 e Atkinson servidas pela aplicação, cartões de 24 px, botões\ncom base e cor por pessoa no Início, no avatar e no topo, com navegação\ninferior no celular e o menu ainda montado pela autorização."
     },
     "verificacao": {
       "qg1": {
-        "status": "PASS",
+        "status": "FAIL",
         "integral": false,
-        "em": "2026-12-04T16:29:11.066Z",
-        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
-        "head": "b7b44ca94317ea2df866a88bf750dab3935b24af",
-        "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
+        "em": "2026-12-04T18:10:38.419Z",
+        "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
+        "head": "20f3cf81a42ce1b46764ed1e460d43c36ff7abc5",
+        "fingerprint": "sha256:35e31c970a61f40553537ee855b6f5dabdd3e6a7bcf9bbb49544b22a98372e1f",
         "checagens": [
           {
             "nome": "lint",
@@ -173,17 +179,23 @@
             "status": "PASS",
             "comando": "npm run smoke:lan-sug -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "smoke-lan-ope",
+            "status": "FAIL",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T16-29-11-066Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T18-10-38-419Z.json"
       },
       "qg2": {
         "status": "FAIL",
         "integral": false,
-        "em": "2026-12-04T16:36:45.176Z",
-        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
-        "head": "b7b44ca94317ea2df866a88bf750dab3935b24af",
-        "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
+        "em": "2026-12-04T18:18:46.456Z",
+        "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
+        "head": "20f3cf81a42ce1b46764ed1e460d43c36ff7abc5",
+        "fingerprint": "sha256:35e31c970a61f40553537ee855b6f5dabdd3e6a7bcf9bbb49544b22a98372e1f",
         "checagens": [
           {
             "nome": "build",
@@ -241,6 +253,12 @@
             "exit": 0
           },
           {
+            "nome": "smoke-lan-ope",
+            "status": "FAIL",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 1
+          },
+          {
             "nome": "smoke-historico-resumo",
             "status": "PASS",
             "comando": "npm run smoke:est-03-docs -w @pef/api",
@@ -277,10 +295,10 @@
             "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T16-36-45-176Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T18-18-46-456Z.json"
       }
     },
-    "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1"
+    "fingerprint": "sha256:35e31c970a61f40553537ee855b6f5dabdd3e6a7bcf9bbb49544b22a98372e1f"
   },
   "demandasConcluidas": [
     {

@@ -1,36 +1,62 @@
-import { createTheme, rem } from "@mantine/core";
+import { createTheme, rem, type CSSVariablesResolver } from "@mantine/core";
 
-/** Identidade Azul Contemporâneo — docs/ux-ui/GUIA-DE-EXPERIENCIA.md */
+/**
+ * Identidade Família Viva — docs/ux-ui/GUIA-DE-EXPERIENCIA.md §2.
+ * Fonte única de cor: componentes usam o tema ou `coresPef`, nunca cor fixa.
+ */
+export const coresPef = {
+  primaria: "#3A4FE0",
+  primariaSuave: "#ECEEFD",
+  apoio: "#FFB627",
+  fundo: "#F4F6FD",
+  texto: "#1D2550",
+  textoSecundario: "#4A5480",
+  superficie: "#FFFFFF",
+  borda: "#D5DBF0",
+  navegacao: "#1D2550",
+  navegacaoTexto: "#C9CFF2",
+  cuidadosFundo: "#DDF5EE",
+  cuidadosIcone: "#0B6B53",
+  desenvolvimentoFundo: "#FFF1D1",
+  desenvolvimentoIcone: "#9A5B00",
+  desenvolvimentoTexto: "#8A5200",
+  sombraCartao: "0 6px 18px color-mix(in srgb, #1D2550 8%, transparent)",
+} as const;
+
+const fonteCorpo =
+  'var(--fonte-corpo), "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif';
+const fonteTitulo = 'var(--fonte-titulo), "Baloo 2", system-ui, sans-serif';
+
 export const temaPef = createTheme({
   primaryColor: "azul",
+  black: coresPef.texto,
   colors: {
     azul: [
-      "#E8EFFC",
-      "#D4E1F7",
-      "#A9C3EF",
-      "#7DA4E6",
-      "#5688DC",
-      "#3569C8",
-      "#2B56A6",
-      "#224484",
-      "#193362",
-      "#102140",
+      "#ECEEFD",
+      "#D6DAFA",
+      "#ADB5F4",
+      "#8390EE",
+      "#6070E8",
+      "#4A5EE4",
+      "#3A4FE0",
+      "#2A3BB8",
+      "#212F92",
+      "#18226B",
     ],
     apoio: [
-      "#FBF3EB",
-      "#F5E3D1",
-      "#EBC7A3",
-      "#E5A66A",
-      "#D9924F",
-      "#C77D3A",
-      "#A4652E",
-      "#814E24",
-      "#5E391A",
-      "#3B2410",
+      "#FFF8E6",
+      "#FFF1D1",
+      "#FFE2A3",
+      "#FFD06B",
+      "#FFC243",
+      "#FFB627",
+      "#E89E0C",
+      "#B87A00",
+      "#9A5B00",
+      "#3B2600",
     ],
   },
-  fontFamily:
-    'Inter, "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif',
+  fontFamily: fonteCorpo,
   fontSizes: {
     xs: rem(12),
     sm: rem(14),
@@ -39,15 +65,22 @@ export const temaPef = createTheme({
     xl: rem(20),
   },
   headings: {
-    fontFamily:
-      'Inter, "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif',
+    fontFamily: fonteTitulo,
+    fontWeight: "700",
     sizes: {
-      h1: { fontSize: rem(28), lineHeight: "1.25" },
-      h2: { fontSize: rem(22), lineHeight: "1.3" },
-      h3: { fontSize: rem(20), lineHeight: "1.35" },
+      h1: { fontSize: rem(30), lineHeight: "1.15", fontWeight: "800" },
+      h2: { fontSize: rem(22), lineHeight: "1.25" },
+      h3: { fontSize: rem(20), lineHeight: "1.3" },
     },
   },
   defaultRadius: "md",
+  radius: {
+    xs: rem(4),
+    sm: rem(8),
+    md: rem(12),
+    lg: rem(16),
+    xl: rem(24),
+  },
   spacing: {
     xs: rem(8),
     sm: rem(12),
@@ -59,10 +92,20 @@ export const temaPef = createTheme({
     Button: {
       defaultProps: {
         size: "md",
+        radius: "lg",
       },
       styles: {
         root: {
           minHeight: rem(44),
+        },
+      },
+    },
+    Card: {
+      styles: {
+        // Guia §2: cartões com cantos de 24 px e sombra leve, em todas as telas.
+        root: {
+          borderRadius: rem(24),
+          boxShadow: coresPef.sombraCartao,
         },
       },
     },
@@ -78,17 +121,17 @@ export const temaPef = createTheme({
     },
     Alert: {
       defaultProps: {
-        radius: "md",
+        radius: "lg",
       },
     },
   },
 });
 
-export const coresPef = {
-  primaria: "#3569C8",
-  primariaSuave: "#E8EFFC",
-  apoio: "#E5A66A",
-  fundo: "#F6F8FC",
-  texto: "#23344F",
-  superficie: "#FFFFFF",
-} as const;
+/** Texto secundário (`c="dimmed"`) com 4,5:1 ou mais sobre o fundo (Guia §2). */
+export const resolverVariaveisPef: CSSVariablesResolver = () => ({
+  variables: {},
+  light: {
+    "--mantine-color-dimmed": coresPef.textoSecundario,
+  },
+  dark: {},
+});
