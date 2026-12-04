@@ -47,7 +47,14 @@ export class ServicoConvites {
     await this.autorizacoes.exigirAdministrador(familiaId, admin);
 
     const convites = await this.prisma.convite.findMany({
-      where: { familiaId },
+      // Convites ligados a pessoa desativada saem da lista (M01 §18).
+      where: {
+        familiaId,
+        AND: [
+          { OR: [{ pessoaAlvoId: null }, { pessoaAlvo: { desativadaEm: null } }] },
+          { OR: [{ pessoaContaId: null }, { pessoaConta: { desativadaEm: null } }] },
+        ],
+      },
       orderBy: { criadoEm: "desc" },
       select: {
         id: true,
@@ -106,7 +113,7 @@ export class ServicoConvites {
 
     if (pessoaContaId) {
       const pessoaConta = await this.prisma.pessoa.findFirst({
-        where: { id: pessoaContaId, familiaId },
+        where: { id: pessoaContaId, familiaId, desativadaEm: null },
         include: { usuario: { select: { id: true } } },
       });
       if (!pessoaConta) {
@@ -135,7 +142,7 @@ export class ServicoConvites {
         throw new BadRequestException("Convite contextual exige pessoa-alvo.");
       }
       const alvo = await this.prisma.pessoa.findFirst({
-        where: { id: pessoaAlvoId, familiaId },
+        where: { id: pessoaAlvoId, familiaId, desativadaEm: null },
       });
       if (!alvo) throw new NotFoundException("Pessoa-alvo não encontrada.");
       if (responsabilidadeBruta === RESPONSABILIDADE_DESENVOLVIMENTO) {
@@ -214,6 +221,9 @@ export class ServicoConvites {
     if (convite.expiraEm.getTime() < Date.now()) {
       throw new GoneException("Convite expirado.");
     }
+    if (convite.pessoaAlvo?.desativadaEm || convite.pessoaConta?.desativadaEm) {
+      throw new GoneException("Convite revogado.");
+    }
 
     const senha = entrada.senha ?? "";
     if (senha.length < 6) {
@@ -260,7 +270,11 @@ export class ServicoConvites {
         let pessoaId: string;
         if (convite.pessoaContaId) {
           const pessoaConta = await tx.pessoa.findFirst({
-            where: { id: convite.pessoaContaId, familiaId: convite.familiaId },
+            where: {
+              id: convite.pessoaContaId,
+              familiaId: convite.familiaId,
+              desativadaEm: null,
+            },
             include: { usuario: { select: { id: true } } },
           });
           if (!pessoaConta) {

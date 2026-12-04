@@ -31,6 +31,7 @@
     "smoke:est-04-ops": "node scripts/smoke-est-04-ops.mjs",
     "smoke:authz": "node scripts/smoke-e1-authz.mjs",
     "smoke:ff-nasc": "node scripts/smoke-ff-nasc.mjs",
+    "smoke:des": "node scripts/smoke-des.mjs",
     "smoke:lan-apr": "node scripts/smoke-lan-apr.mjs",
     "smoke:lan-sug": "node scripts/smoke-lan-sug.mjs",
     "smoke:lan-ope": "node scripts/smoke-lan-ope.mjs",

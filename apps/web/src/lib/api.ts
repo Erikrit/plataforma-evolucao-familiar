@@ -36,6 +36,8 @@ export type CartaoInicio = {
   estadoConta?: EstadoContaPessoa;
   /** Só para administrador: se a pessoa já tem data de nascimento (M01 §16). */
   possuiDataNascimento?: boolean;
+  /** Só para quem administra: quem criou a família não pode ser desativado (M01 §18). */
+  criadorFamilia?: boolean;
   resumo: string;
   areasAutorizadas?: AreasAutorizadasCartao;
 };
@@ -545,6 +547,24 @@ export async function criarPessoa(
   });
   if (!resposta.ok) throw new Error(await lerErro(resposta));
   return (await resposta.json()) as PessoaResumo;
+}
+
+/** Desativa pessoa da família (M01 §18); a API confere o nome digitado. */
+export async function desativarPessoa(
+  familiaId: string,
+  pessoaId: string,
+  nomeConfirmacao: string,
+) {
+  const resposta = await fetchApi(
+    `/familias/${familiaId}/pessoas/${pessoaId}/desativacao`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nomeConfirmacao }),
+    },
+  );
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return resposta.json();
 }
 
 export async function obterPessoa(familiaId: string, pessoaId: string) {

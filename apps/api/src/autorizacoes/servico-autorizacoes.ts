@@ -125,7 +125,7 @@ export class ServicoAutorizacoes {
     const responsabilidade = responsabilidadeBruta;
 
     const alvo = await this.prisma.usuario.findFirst({
-      where: { id: usuarioId, pessoa: { familiaId } },
+      where: { id: usuarioId, pessoa: { familiaId, desativadaEm: null } },
     });
     if (!alvo) {
       throw new NotFoundException("Usuário alvo não encontrado na família.");
@@ -141,7 +141,7 @@ export class ServicoAutorizacoes {
       );
     } else {
       const pessoa = await this.prisma.pessoa.findFirst({
-        where: { id: pessoaAlvoId, familiaId },
+        where: { id: pessoaAlvoId, familiaId, desativadaEm: null },
       });
       if (!pessoa) {
         throw new NotFoundException("Pessoa-alvo não encontrada.");
@@ -333,8 +333,17 @@ export class ServicoAutorizacoes {
     usuario: UsuarioAutenticado,
   ): Promise<boolean> {
     const visao = await this.idsPessoasVisiveis(familiaId, usuario);
-    if (visao.ids === "todas") return true;
-    return visao.ids.has(pessoaId);
+    if (visao.ids !== "todas" && !visao.ids.has(pessoaId)) return false;
+    return this.pessoaAtivaNaFamilia(familiaId, pessoaId);
+  }
+
+  /** Pessoa desativada responde como inexistente em toda a família (M01 §18). */
+  async pessoaAtivaNaFamilia(familiaId: string, pessoaId: string): Promise<boolean> {
+    const pessoa = await this.prisma.pessoa.findFirst({
+      where: { id: pessoaId, familiaId, desativadaEm: null },
+      select: { id: true },
+    });
+    return Boolean(pessoa);
   }
 
   /**
@@ -463,11 +472,7 @@ export class ServicoAutorizacoes {
     // Administrador da família atua como responsável nas áreas das pessoas
     // da própria família, atuais e futuras, sem autoconcessão (1A).
     if (await this.ehAdministradorFamilia(familiaId, usuario)) {
-      const pessoaNaFamilia = await this.prisma.pessoa.findFirst({
-        where: { id: pessoaId, familiaId },
-        select: { id: true },
-      });
-      return Boolean(pessoaNaFamilia);
+      return this.pessoaAtivaNaFamilia(familiaId, pessoaId);
     }
     const autorizacoes = await this.prisma.autorizacao.findMany({
       where: { familiaId, usuarioId: usuario.id, ativa: true },
@@ -485,7 +490,7 @@ export class ServicoAutorizacoes {
     await this.garantirFamilia(familiaId, usuario);
     const familia = await this.prisma.familia.findUnique({
       where: { id: familiaId },
-      select: { slug: true },
+      select: { slug: true, criadorPessoaId: true },
     });
     if (!familia?.slug) {
       throw new NotFoundException("Família sem endereço configurado.");
@@ -495,8 +500,8 @@ export class ServicoAutorizacoes {
     const pessoas = await this.prisma.pessoa.findMany({
       where:
         visao.ids === "todas"
-          ? { familiaId }
-          : { familiaId, id: { in: [...visao.ids] } },
+          ? { familiaId, desativadaEm: null }
+          : { familiaId, desativadaEm: null, id: { in: [...visao.ids] } },
       orderBy: { criadaEm: "asc" },
       select: {
         id: true,
@@ -578,6 +583,8 @@ export class ServicoAutorizacoes {
         ...(estadoConta ? { estadoConta } : {}),
         // Só para quem administra: a tela pede a data ao escolher Desenvolvimento (M01 §16).
         ...(visao.adminFamilia ? { possuiDataNascimento: Boolean(p.dataNascimento) } : {}),
+        // Só para quem administra: o criador não tem a ação de desativar (M01 §18).
+        ...(visao.adminFamilia ? { criadorFamilia: p.id === familia.criadorPessoaId } : {}),
         resumo: p.vinculo ? `Vínculo: ${p.vinculo}` : "Pessoa da família",
         areasAutorizadas: {
           cuidados,

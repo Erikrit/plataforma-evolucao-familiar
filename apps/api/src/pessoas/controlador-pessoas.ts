@@ -18,6 +18,10 @@ type CorpoPessoa = {
   vinculo?: string;
 };
 
+type CorpoDesativacao = {
+  nomeConfirmacao?: string;
+};
+
 type CorpoPerfil = {
   vinculo?: string;
   dataNascimento?: string | null;
@@ -58,6 +62,16 @@ export class ControladorPessoas {
       requisicao.usuario!,
       corpo,
     );
+  }
+
+  @Post(":pessoaId/desativacao")
+  desativar(
+    @Param("familiaId") familiaId: string,
+    @Param("pessoaId") pessoaId: string,
+    @Body() corpo: CorpoDesativacao,
+    @Req() requisicao: Request & RequisicaoComUsuario,
+  ) {
+    return this.pessoas.desativar(familiaId, pessoaId, requisicao.usuario!, corpo);
   }
 
   @Post()

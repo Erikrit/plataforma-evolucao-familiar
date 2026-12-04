@@ -69,7 +69,14 @@
     "escopo": "Entrega 1 (+01b) concluída tecnicamente, homologação humana pendente. Entrega 2 cancelada em 2026-12-04 (renovação já atende). Entrega 3 revista em 2026-12-04: desativar pessoa (M01 §18). Depois, fechamento QG-3.",
     "criteriosAceite": [
       "FF-NASC-ACE-03",
-      "M1-CORR-01A-NASC"
+      "M1-CORR-01A-NASC",
+      "DES-ACE-01",
+      "DES-ACE-02",
+      "DES-ACE-03",
+      "DES-ACE-04",
+      "DES-ACE-05",
+      "DES-ACE-06",
+      "DES-ACE-07"
     ],
     "arquivos": [
       "apps/api/src/autorizacoes/servico-autorizacoes.ts",
@@ -80,41 +87,45 @@
       "docs/esteira/tickets/m1-correcoes-2911/"
     ],
     "risco": "alto",
-    "proximaAcao": "Homologação humana da Entrega 1 (inclui 01b); depois /implementar do ticket 03 (desativar pessoa); por fim ticket 04 (fechamento).",
+    "proximaAcao": "Homologação humana das Entregas 1 (com 01b) e 3 juntas; depois ticket 04 (fechamento QG-3). Ticket 05 (contraste dimmed) proposto.",
     "ticketAtivo": {
-      "ticket": "01b-nasc-entrada-desenvolvimento",
+      "ticket": "03-remocao-pessoa",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "2e99f97",
+      "base": "512b700",
       "arquivos": [
-        "apps/web/src/componentes/contexto-desenvolvimento.tsx",
-        "apps/web/src/componentes/desenvolvimento/biblioteca-atividades.tsx",
-        "apps/web/src/lib/rotulos-experiencia.ts",
+        "apps/api/prisma/schema.prisma",
+        "apps/api/prisma/migrations/20261204120000_desativar_pessoa/",
+        "apps/api/prisma/seed.mjs",
+        "apps/api/scripts/lib-provisionar-familia.mjs",
+        "apps/api/src/familias/servico-cadastro-familia.ts",
+        "apps/api/src/auth/servico-sessao.ts",
         "apps/api/src/autorizacoes/servico-autorizacoes.ts",
-        "apps/api/src/desenvolvimento/servico-sugestoes.ts",
-        "apps/api/src/desenvolvimento/servico-desafios.ts",
-        "apps/api/src/desenvolvimento/servico-recompensas.ts",
-        "apps/api/scripts/smoke-ff-nasc.mjs",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/api/scripts/smoke-e1-authz.mjs",
-        "docs/modulos/01-fundacao-familiar/ESPECIFICACAO.md",
-        "docs/esteira/tickets/m1-correcoes-2911/01b-nasc-entrada-desenvolvimento.md"
+        "apps/api/src/pessoas/",
+        "apps/api/src/convites/servico-convites.ts",
+        "apps/api/scripts/smoke-des.mjs",
+        "apps/api/package.json",
+        "esteira.config.json",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/componentes/painel-gerenciar-familia.tsx",
+        "apps/api/scripts/smoke-e1-03.mjs"
       ],
       "decisoes": [
-        "2026-11-29: Produto opção 1 — abrir Dev sem data; pedir na faixa (sugerir)"
+        "2026-12-04: responsável autorizou o ticket 03 antes da homologação humana da Entrega 1; as duas serão homologadas juntas",
+        "2026-12-04: responsável aceitou o FAIL preexistente de contraste (verificar-tela) como fora do escopo; ticket proposto 05"
       ],
+      "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
+      "qg1": "PASS — lint, typecheck, authz, check-e1-03, check-e2, lan-apr, lan-sug",
+      "qg2": "FAIL só em verificar-tela: 4–6 nós dimmed (gray.6, 3,1:1) já existentes em Gestão da família; demais PASS (build, authz, smoke-des 30/30, ff-nasc, e1-ent, e1-03, e2, historico, lan-apr, lan-sug, carga-trilhas)",
+      "revisao": "Padrões: 0 violações (tipo nomeado e comentário atalho aplicados). Especificação: atendido; 404 só em GET pessoa, áreas por pessoa respondem 403",
+      "verificador": "NEEDS_DECISION → aceito pelo responsável em 2026-12-04: FAIL preexistente de contraste dimmed em verificar-tela; critérios DES-ACE-01..07 e criador ok",
+      "homologacaoHumana": "PENDING_HUMAN (junto com a Entrega 1)",
+      "mensagemCommit": "feat(fundacao): desativa pessoa preservando o histórico\n\nAdministrador desativa pessoa da família com confirmação pelo nome (M01 §18):\nacessos, convites, login e sessão deixam de valer, nada é apagado e quem\ncriou a família fica protegido na interface e na API.",
       "etapasSeguintes": [
-        "Homologação humana Entrega 1 (inclui 01b)",
-        "Ticket 03: desativar pessoa",
-        "Ticket 04: fechamento QG-3"
-      ],
-      "qg1": "PASS — sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
-      "qg2": "PASS — build, authz, ff-nasc, e2, e4, e5, historico",
-      "fingerprint": "sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
-      "verificador": "PASS",
-      "revisao": "Padrões: violação API vs UI corrigida (podeOrganizarDesenvolvimento na API). Especificação: ACE-03/01A-NASC ok; ACE-02 preservado.",
-      "homologacaoHumana": "PENDING_HUMAN",
-      "mensagemCommit": "fix(desenvolvimento): abre área sem data; pede na faixa\n\nDesenvolvimento deixa de bloquear na entrada sem nascimento; a data é pedida ao sugerir brincadeiras. Admin organiza na API e na UI (1A)."
+        "Homologação humana Entregas 1 e 3",
+        "Ticket 04: fechamento QG-3",
+        "Ticket 05 proposto: contraste dimmed"
+      ]
     },
     "atualizadoEm": "2026-12-04",
     "decisoes": [
@@ -130,18 +141,156 @@
     "verificacao": {
       "qg1": {
         "status": "PASS",
-        "em": "2026-11-29T17:44:53.038Z",
-        "fingerprint": "sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
-        "evidencia": "docs/esteira/evidencias/M1-CORRECOES-2911/qg1-2026-11-29T17-44-53-038Z.json"
+        "integral": false,
+        "em": "2026-12-04T14:36:06.902Z",
+        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "head": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "NOT_APPLICABLE",
+            "comando": "npm run test:afetados",
+            "exit": null,
+            "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run check:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e2",
+            "status": "PASS",
+            "comando": "npm run check:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/M1-CORRECOES-2911/qg1-2026-12-04T14-36-06-902Z.json"
       },
       "qg2": {
-        "status": "PASS",
-        "em": "2026-11-29T17:46:46.555Z",
-        "fingerprint": "sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
-        "evidencia": "docs/esteira/evidencias/M1-CORRECOES-2911/qg2-2026-11-29T17-46-46-555Z.json"
+        "status": "FAIL",
+        "integral": false,
+        "em": "2026-12-04T14:43:00.885Z",
+        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "head": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
+        "checagens": [
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "NOT_APPLICABLE",
+            "comando": "npm run test",
+            "exit": null,
+            "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-ff-nasc",
+            "status": "PASS",
+            "comando": "npm run smoke:ff-nasc -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-des",
+            "status": "PASS",
+            "comando": "npm run smoke:des -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-entrada",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e2-acessos",
+            "status": "PASS",
+            "comando": "npm run smoke:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "verificar-tela",
+            "status": "FAIL",
+            "comando": "npm run -s esteira:tela",
+            "exit": 1
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/M1-CORRECOES-2911/qg2-2026-12-04T14-43-00-885Z.json"
       }
     },
-    "fingerprint": "sha256:23f82bb8a3d3504b3de1773a848f709c92eb44c725636c7046b949aecde76114",
+    "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
     "entregas": {
       "1": {
         "estado": "COMPLETED_TECNICO",
@@ -150,12 +299,14 @@
         "nota": "Inclui 01b (nasc entrada); homologação humana cobre 01+01b"
       },
       "2": {
-        "estado": "READY",
+        "estado": "CANCELADO",
         "ticket": "02-renovacao-sugestoes"
       },
       "3": {
-        "estado": "READY",
-        "ticket": "03-remocao-pessoa"
+        "estado": "COMPLETED_TECNICO",
+        "homologacao": "PENDING_HUMAN",
+        "ticket": "03-remocao-pessoa",
+        "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a"
       },
       "4": {
         "estado": "READY",

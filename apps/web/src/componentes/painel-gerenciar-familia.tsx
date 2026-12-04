@@ -32,6 +32,7 @@ import {
   concederAutorizacao,
   criarConvite,
   criarPessoa,
+  desativarPessoa,
   ErroApi,
   formatarValidadeConvite,
   listarConvites,
@@ -60,6 +61,13 @@ type ConviteGeradoUi = {
   caminho: string;
   expiraEm?: string | null;
 };
+
+/** Mesma regra da API: ignora espaços sobrando e maiúsculas. */
+function nomeConfere(digitado: string, nome: string): boolean {
+  const normalizar = (valor: string) =>
+    valor.trim().split(" ").filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+  return normalizar(digitado) === normalizar(nome);
+}
 
 type AreaConcessao = CombinacaoAcessoConcedivel["area"];
 type VisaoConsulta = "pessoa" | "participante";
@@ -131,6 +139,8 @@ export function PainelGerenciarFamilia() {
     null,
   );
   const [emailHabilitar, setEmailHabilitar] = useState("");
+  const [pessoaDesativarId, setPessoaDesativarId] = useState<string | null>(null);
+  const [nomeDesativar, setNomeDesativar] = useState("");
   const [emailConvite, setEmailConvite] = useState("");
   const [pessoaAlvoConviteId, setPessoaAlvoConviteId] = useState<string | null>(
     null,
@@ -546,6 +556,27 @@ export function PainelGerenciarFamilia() {
     }
   }
 
+  async function aoDesativarPessoa(pessoaId: string, nomePessoa: string) {
+    if (!usuario || !nomeConfere(nomeDesativar, nomePessoa)) return;
+    setCarregando(true);
+    setErro(null);
+    setSucesso(null);
+    try {
+      await desativarPessoa(usuario.pessoa.familiaId, pessoaId, nomeDesativar);
+      setPessoaDesativarId(null);
+      setNomeDesativar("");
+      setSucesso(
+        `Pessoa desativada: ${nomePessoa}. O histórico e os registros continuam preservados.`,
+      );
+      await recarregarInicio();
+      if (abaAtiva === "convites") await recarregarConvites();
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível desativar a pessoa");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
   async function aoConfirmarConvite() {
     if (!usuario || !pessoaAlvoConviteId || !responsabilidadeConvite) {
       setErro("Escolha a pessoa acompanhada, a área e a responsabilidade.");
@@ -867,6 +898,7 @@ export function PainelGerenciarFamilia() {
                                     : p.pessoaId,
                                 );
                                 setEmailHabilitar("");
+                                setPessoaDesativarId(null);
                                 setErro(null);
                               }}
                             >
@@ -880,6 +912,29 @@ export function PainelGerenciarFamilia() {
                           >
                             Abrir perfil
                           </Anchor>
+                          {!p.criadorFamilia ? (
+                            <Button
+                              size="compact-sm"
+                              variant="subtle"
+                              color="gray"
+                              // A variante subtle vermelha fica abaixo de 4,5:1 (texto e hover);
+                              // texto vermelho escuro sobre hover cinza mantém o contraste.
+                              c="red.9"
+                              aria-expanded={pessoaDesativarId === p.pessoaId}
+                              onClick={() => {
+                                setPessoaDesativarId(
+                                  pessoaDesativarId === p.pessoaId
+                                    ? null
+                                    : p.pessoaId,
+                                );
+                                setNomeDesativar("");
+                                setPessoaHabilitarId(null);
+                                setErro(null);
+                              }}
+                            >
+                              Desativar
+                            </Button>
+                          ) : null}
                         </Group>
                       </Group>
                       {pessoaHabilitarId === p.pessoaId ? (
@@ -915,6 +970,48 @@ export function PainelGerenciarFamilia() {
                               }
                             >
                               Gerar convite de conta
+                            </Button>
+                          </Group>
+                        </Stack>
+                      ) : null}
+                      {pessoaDesativarId === p.pessoaId ? (
+                        <Stack gap="xs">
+                          <Text size="sm">
+                            {p.nome} vai sair da lista e da navegação. Os
+                            acessos dessa pessoa e sobre ela deixam de valer,
+                            os convites pendentes são revogados e a conta, se
+                            houver, não entra mais. Nada é apagado: histórico e
+                            registros continuam preservados.
+                          </Text>
+                          <TextInput
+                            label={`Para confirmar, digite o nome: ${p.nome}`}
+                            value={nomeDesativar}
+                            onChange={(e) =>
+                              setNomeDesativar(e.currentTarget.value)
+                            }
+                            autoComplete="off"
+                          />
+                          <Group gap="sm">
+                            <Button
+                              variant="default"
+                              size="compact-sm"
+                              onClick={() => {
+                                setPessoaDesativarId(null);
+                                setNomeDesativar("");
+                              }}
+                            >
+                              Cancelar
+                            </Button>
+                            <Button
+                              size="compact-sm"
+                              color="red.9"
+                              loading={carregando}
+                              disabled={!nomeConfere(nomeDesativar, p.nome)}
+                              onClick={() =>
+                                void aoDesativarPessoa(p.pessoaId, p.nome)
+                              }
+                            >
+                              Desativar {p.nome}
                             </Button>
                           </Group>
                         </Stack>

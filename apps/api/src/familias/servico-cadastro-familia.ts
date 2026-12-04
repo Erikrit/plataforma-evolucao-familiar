@@ -96,6 +96,11 @@ export class ServicoCadastroFamilia {
             vinculo: null,
           },
         });
+        // Quem cria a família fica registrado e protegido de desativação (M01 §18).
+        await tx.familia.update({
+          where: { id: familia.id },
+          data: { criadorPessoaId: pessoa.id },
+        });
         const usuario = await tx.usuario.create({
           data: {
             pessoaId: pessoa.id,
