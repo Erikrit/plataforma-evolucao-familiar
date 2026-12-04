@@ -30,6 +30,13 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
 };
 
+const COR_PADRAO = { fundo: "#EEF2F7", traço: "#3B4A63" };
+
+/** Cor do jogo (JOG-V2-01/02): fundo claro para placa e partida; traço para a base e as bordas. */
+export function corDoJogo(jogoId: string) {
+  return CORES[jogoId] ?? COR_PADRAO;
+}
+
 type Props = {
   jogoId: string;
   style?: CSSProperties;
@@ -63,13 +70,19 @@ const FIGURA_JOGO: Record<string, string> = {
 
 /** Ícone quadrado editorial por jogo (sem depender de capaRef). */
 export function IconeJogoCatalogo({ jogoId, style }: Props) {
-  const cores = CORES[jogoId] ?? { fundo: "#EEF2F7", traço: "#3B4A63" };
+  const cores = corDoJogo(jogoId);
   const figura = FIGURA_JOGO[jogoId];
   if (figura) {
     return (
       <span
         className={estilos.placaJogo}
-        style={{ background: `linear-gradient(160deg, #fff 0%, ${cores.fundo} 55%)`, border: `2px solid ${cores.traço}33`, ...style }}
+        data-base=""
+        style={{
+          background: `linear-gradient(160deg, #fff 0%, ${cores.fundo} 55%)`,
+          border: `2px solid ${cores.traço}55`,
+          ["--base-jogo" as string]: cores.traço,
+          ...style,
+        }}
         aria-hidden
       >
         <Figura simbolo={figura} rotulo="" />

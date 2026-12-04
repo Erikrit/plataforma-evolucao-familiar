@@ -28,7 +28,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 01 | Singular e plural | COMPLETED | — |
 | 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | READY | — |
 | 03 | Erros de validação em pop-up e horários repetidos (Cuidados) | COMPLETED | 02 |
-| 04 | Catálogo vivo e comemorações dos jogos, com som | READY | 02 |
+| 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
 | 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | PENDING | 03 |
 | 06 | Lista de exames já adicionados | PENDING | 05 |
 | 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04 (e 05 e 06, se aprovados) |

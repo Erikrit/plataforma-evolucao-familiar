@@ -6,6 +6,7 @@ import { Container } from "@mantine/core";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { CatalogoJogosAutorizado } from "@/componentes/desenvolvimento/jogos/catalogo-jogos";
 import { PartidaJogo } from "@/componentes/desenvolvimento/jogos/partida-jogo";
+import { corDoJogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
 import estilos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 import { EstadoCarregando, EstadoVazio } from "@/componentes/feedback";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
@@ -23,7 +24,10 @@ function FaseDoJogo() {
     });
 
   return (
-    <div className={estilos.partida}>
+    <div
+      className={estilos.partida}
+      style={{ ["--base-jogo" as string]: corDoJogo(params.jogoId).traço }}
+    >
       <Container size="sm">
         <CatalogoJogosAutorizado>
           {({ jogos }) => {

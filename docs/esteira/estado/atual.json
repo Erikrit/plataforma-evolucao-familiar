@@ -67,17 +67,19 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–03 e 11 COMPLETED (11 aguarda homologação humana do painel); 04 e 07 READY; 05 e 06 PENDING; propostos 08–10. O 07 inclui o fechamento da M1-CORRECOES-2911.",
+    "escopo": "Tickets 01–04 e 11 COMPLETED (04 e 11 aguardam homologação humana); 07 READY; 05 e 06 PENDING; propostos 08–10. O 07 inclui o fechamento da M1-CORRECOES-2911.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/homologar ticket 11 (painel de relato na Rotina) e depois /clear e /implementar docs/esteira/tickets/v2-experiencia/04-comemoracoes-jogos.md",
+    "proximaAcao": "/homologar tickets 11 e 04 (celular); responsável decide Rever uma fase; depois 07",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
       "2026-12-04: responsável aceitou concluir o 02 com herdados (08, 10) e desvios do protótipo (Menu, sem frase por área → 09, topo mantido, sem Burger com nav inferior)",
       "2026-12-04: ticket 03 concluído com smoke-lan-ope FAIL herdado (ticket 10); lista ul/li de Medicamentos/Consultas absorvida do proposto 08",
       "2026-12-04: homologação humana do ticket 03 APROVADA com achado: reseleção de dose mostra opção errada e falha ao corrigir → ticket 11 READY",
-      "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN"
+      "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN",
+      "2026-12-04: ticket 11 commitado (009e3b0) com homologação humana do painel ainda PENDING_HUMAN; responsável iniciou o ticket 04",
+      "2026-12-04: ticket 04 concluído com smoke-lan-ope FAIL herdado (ticket 10); decisão pendente sobre Rever uma fase com fases travadas (E5)"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -87,36 +89,47 @@
     "atualizadoEm": "2026-12-04",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "11-correcao-relato-dose",
+      "ticket": "04-comemoracoes-jogos",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "19659a9",
+      "base": "c652bab",
       "arquivos": [
-        "apps/web/src/lib/relato-dose.ts",
-        "apps/web/scripts/relato-dose.test.mjs",
+        "apps/web/src/lib/comemoracao-jogo.ts",
+        "apps/web/scripts/comemoracao-jogo.test.mjs",
         "apps/web/package.json",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/page.tsx",
-        "apps/api/scripts/smoke-e3.mjs"
+        "apps/web/src/lib/som-comemoracao.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
+        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/[jogoId]/fases/[fase]/jogar/page.tsx",
+        "CREDITOS.md"
       ],
-      "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
-      "qg1": "PASS exceto smoke-lan-ope herdado (ticket 10); lint/typecheck/authz/check-e* PASS",
-      "qg2": "PASS build, smoke-e3 24/24 (CUI-RELATO-01..04), verificar-tela Rotina; FAIL só smoke-lan-ope herdado",
-      "revisao": "Padrões: 0 violações (spinner no botão errado corrigido). Especificação: ACE-01..04 ok",
-      "verificador": "PASS — CUI-RELATO-ACE-01..04 ok; fingerprint confere",
-      "evidencias": "qg1-2026-12-04T20-09-04-314Z; qg2-2026-12-04T20-21-23-685Z; unit web 22/22",
-      "homologacaoHumana": "PENDING_HUMAN — registrar e corrigir um relato no painel da Rotina (celular)",
-      "mensagemCommit": "fix(cuidados): corrige relato de dose em vez de registrar de novo\n\nAo reabrir um medicamento já relatado, a Rotina chamava o POST e caía em\n\"já existe registro ativo\"; agora oferece só a outra situação e corrige\npelo PATCH, preservando a versão anterior e a autoria."
+      "ticketAnterior": {
+        "ticket": "11-correcao-relato-dose",
+        "homologacaoHumana": "PENDING_HUMAN — registrar e corrigir um relato no painel da Rotina (celular)"
+      },
+      "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
+      "qg1": "PASS exceto smoke-lan-ope herdado (ticket 10); lint/typecheck/authz/check-e1..e5 PASS",
+      "qg2": "PENDENTE_ENTREGA",
+      "revisao": "Padrões: 0 violações (julgamentos corrigidos: CSS morto, indentação, non-null). Especificação: JOG-V2-01..08 ok",
+      "verificador": "PASS — JOG-V2-ACE-01..07 e CREDITOS ok; fingerprint confere",
+      "evidencias": "qg1-2026-12-04T21-39-33-912Z; unit web 31/31; smoke:e5 54 OK; verificar-tela telas/resumo.json PASS 9/9; Playwright com API simulada (som, silenciar, foco, axe)",
+      "homologacaoHumana": "PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque",
+      "pendenteDecisao": "Rever uma fase: faseLiberada (E5 ticket 15) mantém travadas as fases concluídas até as 15 fases terminarem",
+      "mensagemCommit": "feat(jogos): comemora fase e trilha com estrelas, confete e som\n\nCatálogo ganha base colorida por jogo e o cartão Continuar; a partida tem o\nfundo do jogo. Depois da confirmação do servidor, um componente único mostra\n\"Muito bem!\" ou \"Trilha completa!\", com som curto só ali e silenciar lembrado."
     },
-    "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
+    "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
     "verificacao": {
       "qg1": {
         "status": "FAIL",
         "integral": false,
-        "em": "2026-12-04T20:09:04.314Z",
+        "entrega": false,
+        "em": "2026-12-04T21:39:33.912Z",
         "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
-        "head": "19659a928f55ac2790fc972120728b6ebc2c3bfb",
-        "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
+        "head": "c652bab6314a0e299772438c96689f05dbc90f1f",
+        "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
         "checagens": [
           {
             "nome": "lint",
@@ -192,7 +205,7 @@
             "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T20-09-04-314Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T21-39-33-912Z.json"
       },
       "qg2": {
         "status": "FAIL",

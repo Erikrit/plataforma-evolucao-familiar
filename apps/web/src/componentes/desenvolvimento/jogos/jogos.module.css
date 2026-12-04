@@ -1,5 +1,13 @@
 .partida {
+  min-height: 70vh;
   padding: clamp(1rem, 3vw, 2.5rem) 0;
+  /* JOG-V2-02: fundo do próprio jogo, claro o bastante para o texto escuro manter o contraste. */
+  border-radius: 24px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--base-jogo, #ffb627) 20%, #fff) 0%,
+    color-mix(in srgb, var(--base-jogo, #ffb627) 8%, #fff) 100%
+  );
 }
 
 .cartas {
@@ -264,19 +272,9 @@
   font-size: 1.3rem;
 }
 
-.descoberta {
-  animation: descoberta 280ms ease-out;
-}
-
 @keyframes descoberta {
   from { transform: translateY(0.3rem); opacity: 0.65; }
   to { transform: translateY(0); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .descoberta {
-    animation: none;
-  }
 }
 
 .seletorFases {
@@ -667,5 +665,233 @@
 @media (prefers-reduced-motion: reduce) {
   .reveladoTracado {
     animation: none;
+  }
+}
+
+/* ---- V2 (JOG-V2-01): base colorida do ícone e cartão Continuar ---- */
+
+.placaJogo[data-base] {
+  box-shadow: 0 4px 0 var(--base-jogo), 0 6px 10px rgb(0 0 0 / 10%);
+}
+
+.miniaturaJogo:active .placaJogo[data-base] {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--base-jogo);
+}
+
+.cartaoContinuar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--base-jogo);
+  border-radius: 24px;
+  background: var(--fundo-jogo);
+  box-shadow: 0 4px 0 var(--base-jogo);
+  color: #1d2550;
+}
+
+.cartaoContinuar:focus-visible {
+  outline: 3px solid #3a4fe0;
+  outline-offset: 3px;
+}
+
+.cartaoContinuarIcone {
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.marcadoresFase {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marcadoresFase li {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--base-jogo);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.marcadoresFase li[data-estado="concluida"] {
+  background: var(--base-jogo);
+}
+
+.marcadoresFase li[data-atual="true"] {
+  width: 1.6rem;
+  border-radius: 999px;
+  background: #ffb627;
+  border-color: #9a5b00;
+}
+
+/* ---- V2 (JOG-V2-03 a 06): comemorações ---- */
+
+.comemoracao {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff7e6 0%, #fff 60%);
+}
+
+.conteudoComemoracao {
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.tituloComemoracao {
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonte-titulo), "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 7vw, 2.4rem);
+  line-height: 1.1;
+  color: #1d2550;
+}
+
+.botaoSom {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d5dbf0;
+  color: #1d2550;
+}
+
+.botaoSom:focus-visible,
+.botaoComemoracao:focus-visible {
+  outline: 3px solid #3a4fe0;
+  outline-offset: 3px;
+}
+
+.estrelasComemoracao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.estrelaComemoracao {
+  width: clamp(2.6rem, 13vw, 3.4rem);
+  height: clamp(2.6rem, 13vw, 3.4rem);
+  animation: surgirEstrela 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.trofeuComemoracao {
+  position: relative;
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  animation: surgirEstrela 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.trofeuComemoracao svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brilho {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: #ffb627;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: brilhar 900ms ease-in-out 2 both;
+}
+
+.acoesComemoracao {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.botaoComemoracao {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border: 2px solid #3a4fe0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 #2a3aad;
+  color: #1d2550;
+  font-family: var(--fonte-titulo), "Baloo 2", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.botaoComemoracao[data-principal="true"] {
+  background: #3a4fe0;
+  color: #fff;
+}
+
+.botaoComemoracao:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #2a3aad;
+}
+
+.confete {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confete span {
+  position: absolute;
+  top: -1rem;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cairConfete 1600ms ease-in forwards;
+}
+
+@keyframes surgirEstrela {
+  from { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes brilhar {
+  0%, 100% { transform: scale(0.6); opacity: 0.4; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes cairConfete {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(28rem) rotate(540deg); opacity: 0; }
+}
+
+/* JOG-V2-06: sem animação, com estrelas e troféu já no lugar; confete não aparece. */
+@media (prefers-reduced-motion: reduce) {
+  .estrelaComemoracao,
+  .trofeuComemoracao,
+  .brilho {
+    animation: none;
+  }
+
+  .confete {
+    display: none;
+  }
+
+  .botaoComemoracao:active,
+  .miniaturaJogo:active .placaJogo[data-base] {
+    transform: none;
   }
 }

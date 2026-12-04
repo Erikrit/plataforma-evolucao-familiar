@@ -11,7 +11,7 @@ Tudo num componente compartilhado acionado em `partida-jogo.tsx`, depois da conf
 
 **Bloqueado por:** 02
 
-**Status:** READY
+**Status:** COMPLETED
 
 **Costura:** `smoke:e5` (saldo, progresso e histórico inalterados); `verificar-tela` em catálogo e partida
 
@@ -19,11 +19,31 @@ Tudo num componente compartilhado acionado em `partida-jogo.tsx`, depois da conf
 
 ## Critérios
 
-- [ ] JOG-V2-ACE-01 — catálogo vivo e cartão Continuar, com E5-ACE-13 preservado em 320 px
-- [ ] JOG-V2-ACE-02 — fase concluída só após confirmação do servidor, sem textos longos
-- [ ] JOG-V2-ACE-03 — trilha concluída compreensível pelas imagens, com Outro jogo e Rever uma fase
-- [ ] JOG-V2-ACE-04 — som só nas comemorações; silenciar funciona e é lembrado; modo silencioso respeitado
-- [ ] JOG-V2-ACE-05 — movimento reduzido: nada anima e o conteúdo final aparece
-- [ ] JOG-V2-ACE-06 — `smoke:e5` PASS: saldo, progresso e histórico iguais aos de antes
-- [ ] JOG-V2-ACE-07 — os 18 jogos ativos mostram as comemorações sem mudança nos tabuleiros
-- [ ] Sons com origem e licença registradas em `CREDITOS.md`; nenhuma dependência nova sem decisão do responsável
+- [x] JOG-V2-ACE-01 — catálogo vivo e cartão Continuar, com E5-ACE-13 preservado em 320 px
+- [x] JOG-V2-ACE-02 — fase concluída só após confirmação do servidor, sem textos longos
+- [x] JOG-V2-ACE-03 — trilha concluída compreensível pelas imagens, com Outro jogo e Rever uma fase
+- [x] JOG-V2-ACE-04 — som só nas comemorações; silenciar funciona e é lembrado; modo silencioso respeitado
+- [x] JOG-V2-ACE-05 — movimento reduzido: nada anima e o conteúdo final aparece
+- [x] JOG-V2-ACE-06 — `smoke:e5` PASS: saldo, progresso e histórico iguais aos de antes
+- [x] JOG-V2-ACE-07 — os 18 jogos ativos mostram as comemorações sem mudança nos tabuleiros
+- [x] Sons com origem e licença registradas em `CREDITOS.md`; nenhuma dependência nova sem decisão do responsável
+
+## Conclusão (2026-12-04)
+
+**Fingerprint:** sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f
+**QG-1:** PASS exceto smoke-lan-ope herdado (ticket 10)
+**QG-2:** PENDENTE_ENTREGA
+**Verificador:** PASS
+**Evidências:** unit web 31/31; smoke:e5 54 OK; verificar-tela PASS 9/9 (catálogo, Memória, Conte e toque); Playwright com API simulada: som só na comemoração, silenciar lembrado, foco no título, axe sem violações.
+**Homologação humana:** PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque.
+**Decisão pendente do responsável:** "Rever uma fase" abre a escolha de E5, mas a regra vigente (faseLiberada) trava as fases concluídas até as 15 fases do jogo terminarem.
+
+**mensagemCommit:**
+
+```
+feat(jogos): comemora fase e trilha com estrelas, confete e som
+
+Catálogo ganha base colorida por jogo e o cartão Continuar; a partida tem o
+fundo do jogo. Depois da confirmação do servidor, um componente único mostra
+"Muito bem!" ou "Trilha completa!", com som curto só ali e silenciar lembrado.
+```

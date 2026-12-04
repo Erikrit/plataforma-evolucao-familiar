@@ -44,7 +44,9 @@ import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
-import estilos from "./jogos.module.css";
+import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
+import { prepararSomComemoracao } from "@/lib/som-comemoracao";
+import { ComemoracaoJogo } from "./comemoracao-jogo";
 
 // Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
 const TabuleiroBarquinho = lazy(() =>
@@ -63,7 +65,7 @@ type Etapa =
   | { tipo: "abrindo" | "salvando" }
   | { tipo: "jogando"; mesa: Mesa }
   | { tipo: "pendente"; mesa: Mesa; erro: string }
-  | { tipo: "salva"; descoberta: boolean }
+  | { tipo: "salva" }
   | { tipo: "indisponivel" };
 
 function Tabuleiro({
@@ -204,7 +206,6 @@ export function PartidaJogo({
   const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const focoEstado = useRef<HTMLHeadingElement>(null);
-  const focoCelebracao = useRef<HTMLHeadingElement>(null);
 
   const consultaCatalogo = consultaCatalogoJogos({
     categoria: busca.get("categoria"),
@@ -217,16 +218,11 @@ export function PartidaJogo({
   const hrefProximaFase = proximaFase
     ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
-  /** Celebra conclusão do jogo só quando todas as fases estão confirmadas (E5-ACE-13). */
-  const jogoCompletoAposEstaFase = useMemo(
-    () =>
-      jogo.fases.length > 0 &&
-      jogo.fases.every(
-        (item) =>
-          item.numero === fase.numero || item.estado === "concluida",
-      ),
-    [jogo.fases, fase.numero],
-  );
+  /** Comemora a trilha só quando todas as fases dela estão confirmadas (E5-ACE-13, JOG-V2-04). */
+  const comemoracao = tipoComemoracao(jogo.fases, fase.numero);
+  const fasesNaTrilha = fasesDaTrilhaDe(jogo.fases, fase.numero).length;
+  // JOG-V2-04: Rever uma fase abre a escolha de fase do catálogo, que recarrega o progresso confirmado.
+  const hrefReverFase = `${retorno}${retorno.includes("?") ? "&" : "?"}escolher=${encodeURIComponent(jogo.id)}`;
 
   const [alvoAcoes, setAlvoAcoes] = useState<HTMLElement | null>(null);
   useEffect(() => {
@@ -244,10 +240,6 @@ export function PartidaJogo({
   }, []);
 
   useEffect(() => {
-    if (etapa.tipo === "salva") {
-      focoCelebracao.current?.focus();
-      return;
-    }
     if (
       etapa.tipo === "pendente" ||
       etapa.tipo === "indisponivel" ||
@@ -314,9 +306,11 @@ export function PartidaJogo({
     if (requisicao.current) return;
     const controle = new AbortController();
     requisicao.current = controle;
+    // Ainda no toque que concluiu: libera o áudio sem tocar nada (JOG-V2-05).
+    prepararSomComemoracao();
     setEtapa({ tipo: "salvando" });
     try {
-      const resposta = await concluirJogo(
+      await concluirJogo(
         pessoaId,
         jogo.id,
         fase.numero,
@@ -324,7 +318,8 @@ export function PartidaJogo({
         controle.signal,
       );
       if (!controle.signal.aborted) {
-        setEtapa({ tipo: "salva", descoberta: resposta.primeiraDescoberta });
+        // JOG-V2-07: a comemoração só abre depois da confirmação do servidor.
+        setEtapa({ tipo: "salva" });
       }
     } catch (erro) {
       if (controle.signal.aborted) return;
@@ -556,62 +551,17 @@ export function PartidaJogo({
         </Alert>
       ) : null}
 
-      <Modal
-        opened={etapa.tipo === "salva"}
-        onClose={() => undefined}
-        withCloseButton={false}
-        closeOnClickOutside={false}
-        closeOnEscape={false}
-        centered
-        radius="md"
-        size="md"
-        padding="md"
-        overlayProps={{ backgroundOpacity: 0.45, blur: 1 }}
-        transitionProps={{ transition: "fade", duration: 150 }}
-        aria-labelledby="titulo-celebracao-fase"
-        aria-describedby="texto-celebracao-fase"
-      >
-        {etapa.tipo === "salva" ? (
-          <Stack
-            gap="md"
-            className={etapa.descoberta ? estilos.descoberta : undefined}
-          >
-            <Title
-              order={2}
-              size="h3"
-              id="titulo-celebracao-fase"
-              ref={focoCelebracao}
-              tabIndex={-1}
-            >
-              {jogoCompletoAposEstaFase
-                ? "Parabéns — todas as fases!"
-                : "Fase concluída!"}
-            </Title>
-            <Text id="texto-celebracao-fase" role="status">
-              {jogoCompletoAposEstaFase
-                ? etapa.descoberta
-                  ? "Você concluiu todas as fases deste jogo. Primeira descoberta registrada!"
-                  : "Você concluiu todas as fases deste jogo. Progresso confirmado."
-                : etapa.descoberta
-                  ? "Primeira descoberta registrada. Que tal outra fase?"
-                  : "Progresso confirmado. Você pode seguir ou escolher outra fase."}
-            </Text>
-            <Stack gap="sm">
-              {hrefProximaFase ? (
-                <Button component={Link} href={hrefProximaFase}>
-                  Ir para próxima fase
-                </Button>
-              ) : null}
-              <Button component={Link} href={retorno} variant="light">
-                Voltar ao catálogo
-              </Button>
-              <Button variant="subtle" onClick={() => void comecar()}>
-                Jogar esta fase de novo
-              </Button>
-            </Stack>
-          </Stack>
-        ) : null}
-      </Modal>
+      <ComemoracaoJogo
+        aberta={etapa.tipo === "salva"}
+        tipo={comemoracao}
+        nomeJogo={jogo.nome}
+        faseNumero={fase.numero}
+        fasesNaTrilha={fasesNaTrilha}
+        aoJogarDeNovo={() => void comecar()}
+        hrefProxima={hrefProximaFase}
+        hrefOutroJogo={retorno}
+        hrefReverFase={hrefReverFase}
+      />
 
       {etapa.tipo === "indisponivel" ? (
         <Alert color="orange">

@@ -20,7 +20,7 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { CabecalhoBiblioteca } from "@/componentes/desenvolvimento/cabecalho-biblioteca";
-import { IconeJogoCatalogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
+import { corDoJogo, IconeJogoCatalogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
 import { NavegacaoBiblioteca } from "@/componentes/desenvolvimento/navegacao-biblioteca";
 import { CatalogoJogosAutorizado } from "@/componentes/desenvolvimento/jogos/catalogo-jogos";
 import estilosJogos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
@@ -45,6 +45,7 @@ import {
   type FiltroFasesJogos,
 } from "@/lib/filtros-jogos";
 import { plural } from "@/lib/plural";
+import { jogoParaContinuar } from "@/lib/comemoracao-jogo";
 
 const CATEGORIAS = [
   { value: TODAS_CATEGORIAS_JOGOS, label: "Todas" },
@@ -100,18 +101,70 @@ function fasesVisiveis(jogo: JogoResumo, filtro: FiltroFasesJogos) {
   return jogo.fases.filter((fase) => faseCorrespondeAoFiltro(fase, filtro));
 }
 
+/** JOG-V2-01: jogo em andamento, com a fase atual em marcadores; abre a fase pendente. */
+function CartaoContinuar({
+  jogos,
+  consulta,
+  biblioteca,
+}: {
+  jogos: JogoResumo[];
+  consulta: string;
+  biblioteca: string;
+}) {
+  const continuar = jogoParaContinuar(jogos);
+  if (!continuar) return null;
+  const { jogo, faseNumero, marcadores } = continuar;
+  const cores = corDoJogo(jogo.id);
+  return (
+    <UnstyledButton
+      component={Link}
+      href={`${biblioteca}/${jogo.id}/fases/${faseNumero}/jogar${consulta}`}
+      className={estilosJogos.cartaoContinuar}
+      style={{
+        ["--fundo-jogo" as string]: cores.fundo,
+        ["--base-jogo" as string]: cores.traço,
+      }}
+      aria-label={`Continuar ${jogo.nome}, fase ${faseNumero}`}
+    >
+      <span className={estilosJogos.cartaoContinuarIcone}>
+        <IconeJogoCatalogo jogoId={jogo.id} />
+      </span>
+      <Stack gap={0} style={{ minWidth: 0 }}>
+        <Text size="sm" fw={700} c={coresPef.desenvolvimentoTexto}>
+          Continuar
+        </Text>
+        <Text fw={800} size="lg" lineClamp={1} ff="heading">
+          {jogo.nome}
+        </Text>
+        <ul className={estilosJogos.marcadoresFase} aria-hidden="true">
+          {marcadores.map((marcador) => (
+            <li
+              key={marcador.numero}
+              data-estado={marcador.estado}
+              data-atual={marcador.atual ? "true" : undefined}
+            />
+          ))}
+        </ul>
+      </Stack>
+    </UnstyledButton>
+  );
+}
+
 function ItemCatalogoJogo({
   jogo,
   consulta,
   biblioteca,
+  abrirEscolha,
 }: {
   jogo: JogoResumo;
   consulta: string;
   biblioteca: string;
+  abrirEscolha: boolean;
 }) {
   const router = useRouter();
   const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
-  const [escolhaAberta, setEscolhaAberta] = useState(false);
+  // JOG-V2-04: "Rever uma fase" da trilha concluída chega com ?escolher=<jogo>.
+  const [escolhaAberta, setEscolhaAberta] = useState(abrirEscolha);
   const concluidas = jogo.fases.filter((fase) => fase.estado === "concluida")
     .length;
   const total = jogo.fases.length;
@@ -262,6 +315,7 @@ function ListaJogos() {
   const busca = useSearchParams();
   const filtroCategoria = categoriaDosJogos(busca.get("categoria"));
   const filtroFases = filtroFasesDosJogos(busca.get("fases"));
+  const escolher = busca.get("escolher");
   const biblioteca = caminho + "/biblioteca/jogos";
   const consulta = consultaCatalogoJogos({
     categoria: filtroCategoria,
@@ -307,6 +361,11 @@ function ListaJogos() {
 
             return (
               <Stack gap="md">
+                <CartaoContinuar
+                  jogos={jogos}
+                  consulta={consulta}
+                  biblioteca={biblioteca}
+                />
                 <Select
                   label="Categoria"
                   allowDeselect={false}
@@ -380,6 +439,7 @@ function ListaJogos() {
                         jogo={jogo}
                         consulta={consulta}
                         biblioteca={biblioteca}
+                        abrirEscolha={escolher === jogo.id}
                       />
                     ))}
                   </SimpleGrid>
