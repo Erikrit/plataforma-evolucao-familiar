@@ -7,6 +7,7 @@
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": {} },
   "limiteDemandasConcluidas": 10,
+  "qg2NoTicket": [],
   "fingerprint": {
     "ignorar": ["^docs/esteira/estado/", "^docs/esteira/evidencias/", "^docs/esteira/tickets/"]
   },

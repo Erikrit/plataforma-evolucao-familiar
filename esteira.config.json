@@ -7,6 +7,10 @@
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": { "codex": ".codex/agents", "cursor": ".cursor/agents" } },
   "limiteDemandasConcluidas": 10,
+  "qg2NoTicket": [
+    "^apps/api/prisma/(schema[.]prisma|migrations/|carga-oficial)",
+    "^apps/api/src/(auth|autorizacoes)/"
+  ],
   "fingerprint": {
     "ignorar": [
       "^docs/esteira/estado/",

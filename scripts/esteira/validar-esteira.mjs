@@ -156,6 +156,7 @@ export function validar(raiz = RAIZ_PADRAO) {
       return [];
     };
     for (const p of lista(config.fingerprint?.ignorar ?? [], "fingerprint.ignorar")) regex(p, "fingerprint.ignorar");
+    for (const p of lista(config.qg2NoTicket ?? [], "qg2NoTicket")) regex(p, "qg2NoTicket");
 
     const itens = PERFIS.flatMap((p) => lista(config.perfis?.[p], `perfis.${p}`).map((i) => ({ ...i, onde: `perfis.${p}` })));
     for (const grupo of ["criticos", "smokesPorArea"]) {

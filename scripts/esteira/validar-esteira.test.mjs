@@ -90,6 +90,18 @@ test("acusa comando inexistente, crítico opcional e requisito indefinido", (t) 
   for (const m of ["comando inexistente", "não aceita seExistir", "regex inválida", 'requer "z"']) acusa(m);
 });
 
+test("acusa qg2NoTicket que não é lista de regex válidas", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.qg2NoTicket = ["["];
+  });
+  acusa("regex inválida em qg2NoTicket");
+  editarJson("esteira.config.json", (c) => {
+    c.qg2NoTicket = "^src/";
+  });
+  acusa("qg2NoTicket deve ser lista");
+});
+
 test("acusa telasPorArea sem rota, com regex inválida ou perfil indefinido", (t) => {
   const { editarJson, acusa } = kit(t);
   editarJson("esteira.config.json", (c) => {

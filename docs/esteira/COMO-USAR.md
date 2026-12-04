@@ -9,7 +9,7 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 | Correção com causa conhecida | `/esteira` → `/implementar` → `/homologar` se houver validação humana |
 | Correção com causa desconhecida | `/esteira` → `/implementar` (usa `diagnosticar`) → `/homologar` se for o caso |
 | Melhoria aprovada e delimitada | `/esteira` → `/implementar` |
-| Nova funcionalidade ou módulo | `/esteira` → `/sabatina` → `/planejar` → `/implementar` por ticket → QG-3 |
+| Nova funcionalidade ou módulo | `/esteira` → `/sabatina` → `/planejar` → `/implementar` por ticket → fechamento de entrega (QG-2, e QG-3 se fechar módulo) → `/homologar` |
 | Refatoração | `/melhorar-arquitetura` → `/planejar` → `/implementar` |
 | Só validar | `/esteira` → `/homologar` |
 | Fim de sessão | `/passagem` e, se houve tropeço, `/retro` |
@@ -17,7 +17,14 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 
 Da sabatina aos tickets, fique na mesma sessão. Cada ticket começa em sessão nova: rode `/clear` ao fim do `/implementar`. Um segundo `/implementar` na mesma sessão é bloqueado pelo hook `um-ticket-por-sessao`.
 
-Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → QG-2 → `verificador`, uma vez → conclusão.
+Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador`, uma vez → conclusão com `qg2: PENDENTE_ENTREGA`.
+
+**QG-2 por entrega.** Build, testes e smokes de área rodam uma vez por entrega, não a cada ticket:
+
+- **Fechamento:** no último ticket da demanda, ou quando você pedir (`/implementar fechamento de entrega <id>`), roda `qg2 --entrega` sobre o diff inteiro desde `referenciaBase`, e `qg3 --entrega` se fechar módulo. `PASS` marca todos os tickets com `qg2: PASS` e o fingerprint da entrega; `FAIL` vira ticket de correção pela triagem.
+- **Exceção no ticket:** se o diff do ticket casar com `qg2NoTicket` (esquema, migrações, carga oficial, autenticação, autorizações), o QG-2 roda no próprio ticket, antes do verificador.
+- **Homologação:** `/homologar` recusa o roteiro sem QG-2 de entrega em `PASS` com fingerprint conferido.
+- Críticos (como `smoke:authz`) seguem no QG-1 de cada ticket.
 
 ## O que você decide
 
@@ -31,6 +38,9 @@ Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (Q
 ```bash
 npm run esteira:qg -- --perfil qg1 --demanda <id>              # executa as checagens
 npm run esteira:qg -- --verificar-fingerprint --demanda <id>   # evidência ainda vale?
+npm run esteira:qg -- --gatilho-qg2 --base-ticket <sha>        # o ticket exige QG-2 próprio?
+npm run esteira:qg -- --perfil qg2 --entrega --demanda <id>    # fechamento de entrega
+npm run esteira:qg -- --verificar-entrega --demanda <id>       # libera homologação e PR?
 npm run esteira:validar       # skills, adaptador, espelhos e estado
 npm run esteira:sincronizar   # regenera os espelhos de Codex e Cursor
 npm run esteira:testar        # hooks, QG e validador

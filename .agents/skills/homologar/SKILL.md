@@ -7,6 +7,7 @@ disable-model-invocation: true
 
 # Homologar
 
+0. **Conferir a entrega.** `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>`. Exit diferente de 0: não gerar roteiro; relatar o motivo impresso e recomendar ao humano o fechamento de entrega com `/implementar`. Concluído quando o comando sai com exit 0.
 1. **Reunir critérios** da demanda e da fonte oficial, por ID. Concluído quando cada um está classificado como automático, humano ou fora do alcance local.
 2. **Automático.** Chamar `portao-qualidade` no perfil de homologação e copiar os status do JSON. Concluído quando as checagens críticas constam nele.
 3. **Humano.** Gerar roteiro com [roteiro.md](roteiro.md); cada item começa em `PENDING_HUMAN`.
@@ -21,6 +22,7 @@ Concluída quando todo critério tem status e evidência ou pendência nomeada, 
 ```markdown
 ## Homologação
 - demandaId:
+- entrega: (saída do --verificar-entrega: fingerprint e evidência, ou motivo da recusa)
 - automático: [{ criterio, status, evidencia }]
 - humano: [{ criterio, status, retorno }]
 - fora do alcance local:

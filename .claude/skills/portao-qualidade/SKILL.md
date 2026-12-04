@@ -11,10 +11,11 @@ O script gera o status; você executa e interpreta.
 
 | Perfil | Quando | Cobre |
 |---|---|---|
-| `qg1` | A cada fatia pronta | Verificação rápida e testes afetados |
-| `qg2` | Demanda ou ticket, depois da revisão e antes do verificador | Build, testes e áreas tocadas |
-| `qg3` | Fechamento de módulo ou transversal | Regressão integrada |
-| homologação | Validação, com ou sem código | [homologacao.md](homologacao.md) |
+| `qg1` | A cada fatia pronta e em todo ticket | Verificação rápida, testes afetados e críticos do perfil |
+| `qg2 --entrega` | Fechamento de entrega: último ticket da demanda ou pedido do humano | Build, testes e áreas tocadas no diff inteiro desde `referenciaBase` |
+| `qg2` no ticket | Só quando o diff do ticket casa com `qg2NoTicket` (`--gatilho-qg2`), antes do verificador | O mesmo, sem fechar a entrega |
+| `qg3` | Fechamento de módulo ou transversal; com `--entrega` quando fecha a entrega | Regressão integrada |
+| homologação | Validação, com ou sem código, depois do QG-2 de entrega | [homologacao.md](homologacao.md) |
 
 ## Passos
 
@@ -22,8 +23,10 @@ O script gera o status; você executa e interpreta.
 2. Executar:
 
    ```bash
-   node scripts/esteira/qg.mjs --perfil <qg1|qg2|qg3> --demanda <id>
+   node scripts/esteira/qg.mjs --perfil <qg1|qg2|qg3> --demanda <id> [--entrega]
    ```
+
+   Ticket sem QG-2 próprio: registrar `qg2: PENDENTE_ENTREGA`, não `PASS`.
 
 3. Ler o resumo que o script imprime (status, checagens com exit, fingerprint, caminho da evidência). Cada status relatado é copiado dele. Abrir o JSON de evidência só quando houver `FAIL` ou `BLOCKED`, e só a checagem afetada.
 4. Interpretar: para `FAIL`, apontar a causa na saída capturada; para `BLOCKED`, o requisito ausente e quem pode supri-lo. A checagem `verificar-tela` rodou: chamar a skill `verificar-tela` para ler o resumo e as capturas.
@@ -37,12 +40,13 @@ Concluído quando toda checagem do resumo aparece no relatório com status, coma
 - `BLOCKED`: requisito indisponível. `PENDING`: ainda não executado.
 - `PENDING_HUMAN`: depende de pessoa, aparelho ou família; só evidência humana muda esse status.
 - `NOT_APPLICABLE`: a verificação não se aplica, com motivo.
-- Checagem **crítica** selecionada é obrigatória em todo perfil que a declara.
+- Checagem **crítica** selecionada é obrigatória em todo perfil que a declara, inclusive no QG-1 de cada ticket; adiar o QG-2 não reduz críticos.
+- `PENDENTE_ENTREGA`: QG-2 adiado para o fechamento de entrega; não conta como `PASS`.
 - Fingerprint divergente invalida a evidência; reexecutar o pertinente.
 - Áreas intocadas com fingerprint válido mantêm sua evidência.
 - O estado versionado recebe resumo que se sustenta sozinho; a saída bruta fica local.
 
-`COMPLETED` exige obrigatórias em `PASS`, `verificador` em `PASS` e nenhum item humano dado como feito sem evidência. Homologação sem código usa o `verificador` para validar o relatório de achados.
+Ticket `COMPLETED` exige QG-1 com obrigatórias em `PASS`, QG-2 em `PASS` ou `PENDENTE_ENTREGA`, `verificador` em `PASS` e nenhum item humano dado como feito sem evidência. Roteiro de homologação e corpo de PR exigem `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>` com exit 0: QG-2 de entrega em `PASS` e fingerprint conferido. Homologação sem código usa o `verificador` para validar o relatório de achados.
 
 ## Saída
 

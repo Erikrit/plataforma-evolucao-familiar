@@ -2,10 +2,15 @@
 /**
  * Portão de qualidade determinístico. Os status vêm de execução real.
  *
- *   node scripts/esteira/qg.mjs --perfil qg1|qg2|qg3 --demanda <id> [--base <ref>] [--integral]
+ *   node scripts/esteira/qg.mjs --perfil qg1|qg2|qg3 --demanda <id> [--base <ref>] [--integral] [--entrega]
  *   node scripts/esteira/qg.mjs --verificar-fingerprint --demanda <id> [--perfil <perfil>]
+ *   node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>
+ *   node scripts/esteira/qg.mjs --gatilho-qg2 [--base-ticket <ref>]
  *
  * --integral seleciona todos os críticos e áreas do perfil, mesmo sem diff (homologação).
+ * --entrega (qg2/qg3) registra o portão de fechamento de entrega: diff inteiro desde `referenciaBase`.
+ * --verificar-entrega confere se o QG-2 de entrega está em PASS e vale para a árvore atual.
+ * --gatilho-qg2 diz se o diff do ticket (desde --base-ticket, padrão HEAD) casa com `qg2NoTicket`.
  * Exit: 0 ok; 1 FAIL/BLOCKED ou evidência inválida; 2 uso ou configuração inválida.
  */
 import { createHash } from "node:crypto";
@@ -82,6 +87,12 @@ export function calcularFingerprint(raiz, arquivos, ignorar = []) {
 }
 
 // --- Seleção ------------------------------------------------------------------
+
+/** Arquivos do diff do ticket que obrigam o QG-2 no próprio ticket (`qg2NoTicket`). */
+export function qg2NoTicket(config, arquivos) {
+  const regras = (config.qg2NoTicket ?? []).map((p) => new RegExp(p));
+  return arquivos.filter((a) => regras.some((r) => r.test(a)));
+}
 
 const casa = (padroes, arquivos) => {
   const regras = padroes.map((p) => new RegExp(p, "i"));
@@ -269,13 +280,17 @@ export async function executarChecagem(raiz, item, ambiente, contexto = {}) {
 
 // --- Estado ---------------------------------------------------------------------
 
+function carregarConfig(raiz) {
+  const caminhoConfig = join(raiz, "esteira.config.json");
+  if (!existsSync(caminhoConfig)) throw new ErroUso("adaptador ausente — rode /configurar-esteira");
+  return lerJson(caminhoConfig);
+}
+
 function carregar(raiz, demandaId) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(demandaId ?? "")) {
     throw new ErroUso("--demanda obrigatória (letras, números, ponto, hífen e sublinhado)");
   }
-  const caminhoConfig = join(raiz, "esteira.config.json");
-  if (!existsSync(caminhoConfig)) throw new ErroUso("adaptador ausente — rode /configurar-esteira");
-  const config = lerJson(caminhoConfig);
+  const config = carregarConfig(raiz);
   const caminhoEstado = join(raiz, config.estado);
   const estado = lerJson(caminhoEstado);
   if (estado.demanda?.id !== demandaId) {
@@ -290,11 +305,16 @@ function gravarEstado(caminho, estado) {
   renameSync(temporario, caminho);
 }
 
-export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base, integral = false }) {
+export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base, integral = false, entrega = false }) {
   if (!PERFIS.includes(perfil)) throw new ErroUso(`--perfil deve ser ${PERFIS.join(" | ")}`);
+  if (entrega && !["qg2", "qg3"].includes(perfil)) throw new ErroUso("--entrega vale só para qg2 ou qg3");
   const { config, caminhoEstado } = carregar(raiz, demanda);
   const refBase = base ?? config.referenciaBase ?? "HEAD";
   const baseSha = resolverBase(raiz, refBase);
+  // Entrega cobre o diff inteiro da demanda: outra base não fecha entrega.
+  if (entrega && baseSha !== resolverBase(raiz, config.referenciaBase ?? "HEAD")) {
+    throw new ErroUso(`--entrega exige a base de referenciaBase (${config.referenciaBase ?? "HEAD"}), não ${refBase}`);
+  }
   const head = git(raiz, ["rev-parse", "--verify", "--quiet", "HEAD"]).saida.trim() || null;
   const ignorar = config.fingerprint?.ignorar ?? [];
 
@@ -326,6 +346,7 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
     demanda,
     perfil,
     integral,
+    entrega,
     status,
     em: agora,
     base: { ref: refBase, sha: baseSha },
@@ -346,6 +367,7 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
     [perfil]: {
       status,
       integral,
+      entrega,
       em: agora,
       base: baseSha,
       head,
@@ -410,14 +432,54 @@ export function verificarFingerprint({ raiz = RAIZ_PADRAO, demanda, perfil: unic
   return { ok: perfis.every((p) => p.confere && p.status === "PASS"), demanda, perfis };
 }
 
+/**
+ * O QG-2 de entrega libera homologação e corpo de PR: PASS, base de `referenciaBase`
+ * e fingerprint igual ao da árvore. Demanda sem código fora dos ignorados o dispensa.
+ */
+export function verificarEntrega({ raiz = RAIZ_PADRAO, demanda }) {
+  const { config, estado } = carregar(raiz, demanda);
+  const base = resolverBase(raiz, config.referenciaBase ?? "HEAD");
+  const atual = calcularFingerprint(raiz, arquivosAlterados(raiz, base), config.fingerprint?.ignorar ?? []);
+  if (Object.keys(atual.porArquivo).length === 0) {
+    return { ok: true, demanda, motivo: "sem código fora dos ignorados; QG-2 de entrega dispensado" };
+  }
+  const v = estado.demanda.verificacao?.qg2;
+  const falha = (motivo, extra = {}) => ({ ok: false, demanda, motivo, atual: atual.valor, ...extra });
+  if (!v?.entrega) return falha("sem QG-2 de entrega registrado; rodar o fechamento de entrega");
+  if (v.base !== base) return falha(`QG-2 de entrega com base ${v.base}, esperada ${base}`);
+  if (v.status !== "PASS") return falha(`QG-2 de entrega em ${v.status}`, { evidencia: v.evidencia });
+  if (v.fingerprint !== atual.valor) {
+    const caminho = v.evidencia ? join(raiz, v.evidencia) : "";
+    const divergentes =
+      caminho && existsSync(caminho) ? diferencas(lerJson(caminho).arquivos, atual.porArquivo) : "detalhe local ausente";
+    return falha("fingerprint divergente; refazer o fechamento de entrega", { registrado: v.fingerprint, divergentes });
+  }
+  return { ok: true, demanda, fingerprint: v.fingerprint, evidencia: v.evidencia };
+}
+
+/** O diff do ticket (desde `baseTicket`) obriga o QG-2 no próprio ticket? */
+export function gatilhoQg2({ raiz = RAIZ_PADRAO, baseTicket = "HEAD" }) {
+  const config = carregarConfig(raiz);
+  const sha = git(raiz, ["rev-parse", "--verify", "--quiet", `${baseTicket}^{tree}`]);
+  if (!sha.ok) throw new ErroUso(`base do ticket não encontrada: ${baseTicket}`);
+  const arquivos = qg2NoTicket(config, arquivosAlterados(raiz, git(raiz, ["rev-parse", baseTicket]).saida.trim()));
+  return { qg2NoTicket: arquivos.length > 0, arquivos };
+}
+
 // --- CLI --------------------------------------------------------------------------
 
 function lerArgs(argv) {
   const opcoes = {};
-  const comValor = { "--perfil": "perfil", "--demanda": "demanda", "--base": "base", "--raiz": "raiz" };
+  const comValor = { "--perfil": "perfil", "--demanda": "demanda", "--base": "base", "--raiz": "raiz", "--base-ticket": "baseTicket" };
+  const marcas = {
+    "--verificar-fingerprint": "verificar",
+    "--verificar-entrega": "verificarEntrega",
+    "--gatilho-qg2": "gatilho",
+    "--integral": "integral",
+    "--entrega": "entrega",
+  };
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--verificar-fingerprint") opcoes.verificar = true;
-    else if (argv[i] === "--integral") opcoes.integral = true;
+    if (marcas[argv[i]]) opcoes[marcas[argv[i]]] = true;
     else if (comValor[argv[i]]) {
       if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) throw new ErroUso(`${argv[i]} sem valor`);
       opcoes[comValor[argv[i]]] = argv[++i];
@@ -428,16 +490,25 @@ function lerArgs(argv) {
 
 async function principal() {
   try {
-    const { verificar, ...opcoes } = lerArgs(process.argv.slice(2));
+    const { verificar, verificarEntrega: pedeEntrega, gatilho, ...opcoes } = lerArgs(process.argv.slice(2));
+    if (gatilho) {
+      console.log(JSON.stringify(gatilhoQg2(opcoes), null, 2));
+      return 0;
+    }
+    if (pedeEntrega) {
+      const r = verificarEntrega(opcoes);
+      console.log(JSON.stringify(r, null, 2));
+      return r.ok ? 0 : 1;
+    }
     if (verificar) {
       const r = verificarFingerprint(opcoes);
       console.log(JSON.stringify(r, null, 2));
       return r.ok ? 0 : 1;
     }
     const r = await executarPerfil(opcoes);
-    const { perfil, status, base, fingerprint, evidencia, avisos } = r;
+    const { perfil, entrega, status, base, fingerprint, evidencia, avisos } = r;
     const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo }) => ({ nome, status: s, exit, duracaoMs, motivo }));
-    console.log(JSON.stringify({ perfil, status, base, fingerprint, checagens, evidencia, avisos }, null, 2));
+    console.log(JSON.stringify({ perfil, entrega, status, base, fingerprint, checagens, evidencia, avisos }, null, 2));
     return status === "PASS" ? 0 : 1;
   } catch (erro) {
     console.error(`qg: ${erro.message}`);

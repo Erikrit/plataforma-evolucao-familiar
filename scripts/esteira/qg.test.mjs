@@ -15,6 +15,7 @@ import {
   calcularFingerprint,
   comandoExiste,
   ocultar,
+  qg2NoTicket,
   selecionarChecagens,
   sondarSaude,
   urlLocal,
@@ -288,6 +289,81 @@ test("saúde tolera conexão derrubada e bloqueia quando persiste", async (t) =>
   assert.equal(pedidos, 2);
   assert.match(await sondarSaude("api", new URL("/outra", base), { intervaloMs: 10 }), /respondeu 503/);
   assert.match(await sondarSaude("api", new URL("http://127.0.0.1:1/saude"), { intervaloMs: 10 }), /sem resposta \(/);
+});
+
+// --- QG-2 por entrega ---------------------------------------------------------
+
+const NO_TICKET = ["^db/(schema[.]sql|migracoes/)", "^src/auth/"];
+
+test("qg2NoTicket devolve só os arquivos do ticket que casam com os padrões", () => {
+  const config = configBase({ qg2NoTicket: NO_TICKET });
+  assert.deepEqual(qg2NoTicket(config, ["src/tela.ts", "db/migracoes/1.sql", "src/auth/a.ts"]), ["db/migracoes/1.sql", "src/auth/a.ts"]);
+  assert.deepEqual(qg2NoTicket(config, ["src/tela.ts", "db/carga.mjs"]), []);
+  assert.deepEqual(qg2NoTicket(configBase(), ["src/auth/a.ts"]), []);
+});
+
+test("--gatilho-qg2 olha só o diff desde a base do ticket", (t) => {
+  const r = repo(t, { config: configBase({ qg2NoTicket: NO_TICKET }), arquivos: { "src/tela.ts": "a" } });
+  const semGatilho = qg(r.raiz, "--gatilho-qg2", "--base-ticket", ARVORE_VAZIA);
+  assert.equal(semGatilho.exit, 0);
+  assert.deepEqual(semGatilho.json, { qg2NoTicket: false, arquivos: [] });
+
+  r.gravar("db/schema.sql", "x");
+  const comGatilho = qg(r.raiz, "--gatilho-qg2", "--base-ticket", ARVORE_VAZIA);
+  assert.deepEqual(comGatilho.json, { qg2NoTicket: true, arquivos: ["db/schema.sql"] });
+  assert.equal(qg(r.raiz, "--gatilho-qg2", "--base-ticket", "nao-existe").exit, 2);
+});
+
+const configEntrega = (extra = {}) => configBase({ referenciaBase: ARVORE_VAZIA, perfis: { qg1: [], qg2: [{ nome: "ok", cmd: "npm run ok" }], qg3: [] }, ...extra });
+
+test("--entrega marca o QG-2 da demanda e --verificar-entrega confere", (t) => {
+  const r = repo(t, { config: configEntrega(), arquivos: { "src/a.ts": "a" } });
+  const sem = qg(r.raiz, "--verificar-entrega");
+  assert.equal(sem.exit, 1);
+  assert.match(sem.json.motivo, /sem QG-2 de entrega/);
+
+  perfil(r.raiz, "qg2");
+  assert.equal(qg(r.raiz, "--verificar-entrega").exit, 1, "QG-2 de ticket não vale como entrega");
+
+  const { exit, json } = qg(r.raiz, "--perfil", "qg2", "--entrega");
+  assert.equal(exit, 0);
+  assert.equal(r.estado().demanda.verificacao.qg2.entrega, true);
+  assert.equal(JSON.parse(readFileSync(join(r.raiz, json.evidencia), "utf8")).entrega, true);
+  const ok = qg(r.raiz, "--verificar-entrega");
+  assert.equal(ok.exit, 0);
+  assert.equal(ok.json.fingerprint, json.fingerprint);
+
+  r.gravar("src/a.ts", "mudou");
+  const divergente = qg(r.raiz, "--verificar-entrega");
+  assert.equal(divergente.exit, 1);
+  assert.deepEqual(divergente.json.divergentes, ["src/a.ts"]);
+});
+
+test("QG-2 de entrega reprovado não libera a homologação", (t) => {
+  const r = repo(t, { config: configEntrega({ perfis: { qg2: [{ nome: "f", cmd: "npm run falha" }] } }), arquivos: { "src/a.ts": "a" } });
+  assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega").exit, 1);
+  const { exit, json } = qg(r.raiz, "--verificar-entrega");
+  assert.equal(exit, 1);
+  assert.match(json.motivo, /FAIL/);
+});
+
+test("--entrega exige o diff inteiro desde referenciaBase e perfil qg2 ou qg3", (t) => {
+  const r = repo(t, { config: configEntrega({ referenciaBase: "HEAD" }), arquivos: { "src/a.ts": "a" } });
+  const git = (...a) => assert.equal(spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: r.raiz }).status, 0);
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  r.gravar("src/b.ts", "b");
+  assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega", "--base", ARVORE_VAZIA).exit, 2);
+  assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega", "--base", "HEAD").exit, 0);
+  assert.equal(qg(r.raiz, "--perfil", "qg1", "--entrega").exit, 2);
+});
+
+test("demanda sem código fora dos ignorados dispensa o QG-2 de entrega", (t) => {
+  const ignorar = ["^estado\\.json", "^evidencias/", "^package\\.json$", "^esteira\\.config\\.json$"];
+  const r = repo(t, { config: configEntrega({ fingerprint: { ignorar } }) });
+  const { exit, json } = qg(r.raiz, "--verificar-entrega");
+  assert.equal(exit, 0);
+  assert.match(json.motivo, /sem código/);
 });
 
 test("segredos são ocultados na saída", () => {

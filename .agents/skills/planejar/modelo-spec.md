@@ -21,4 +21,14 @@ Costuras confirmadas, o que cada uma pega e deixa passar, testes semelhantes já
 ## Riscos e dependências
 
 ## Fora do escopo
+
+## Execução no Claude Code
+Um ticket por sessão, seguido de `/clear`, na ordem de dependência:
+
+/implementar <caminho do ticket 01>
+/implementar <caminho do ticket 02>
+
+- Por ticket: QG-1 (com os críticos) e `qg2: PENDENTE_ENTREGA`. O QG-2 roda no próprio ticket só se o diff casar com `qg2NoTicket`.
+- Fechamento de entrega: no último ticket ou a pedido, `qg2 --entrega` uma vez sobre o diff desde `referenciaBase`; `qg3 --entrega` se fechar módulo.
+- Homologação depois do QG-2 de entrega em `PASS`.
 ```

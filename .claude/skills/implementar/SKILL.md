@@ -11,13 +11,13 @@ Um ticket da **fronteira** por vez. Estados, limites e caminhos: `docs/agents/pr
 
 ## Entrada
 
-Aceitar ticket do rastreador ou demanda delimitada e aprovada pela `triagem`. Aprovação ausente: `NEEDS_DECISION` e parar.
+Aceitar ticket do rastreador, demanda delimitada e aprovada pela `triagem`, ou pedido de fechamento de entrega de uma demanda. Aprovação ausente: `NEEDS_DECISION` e parar.
 
 Em retomada, seguir [retomada.md](retomada.md) antes do ciclo.
 
 ## Ciclo
 
-1. **Assumir.** Dizer o título do ticket; gravar `IN_PROGRESS` e os arquivos previstos. Ticket `READY` com aprovação registrada dispensa reler status e governança. Localizar cada requisito e ADR pelo ID com `grep -n` e ler só o trecho (offset e limite); guardar os trechos como ID + `arquivo:linha`. Glossário só para termo novo. Arquivos de dados grandes (catálogos) são inspecionados pelos scripts que o adaptador indica, nunca lidos inteiros.
+1. **Assumir.** Dizer o título do ticket; gravar `IN_PROGRESS`, os arquivos previstos e a base do ticket (`git rev-parse --short HEAD`). Ticket `READY` com aprovação registrada dispensa reler status e governança. Localizar cada requisito e ADR pelo ID com `grep -n` e ler só o trecho (offset e limite); guardar os trechos como ID + `arquivo:linha`. Glossário só para termo novo. Arquivos de dados grandes (catálogos) são inspecionados pelos scripts que o adaptador indica, nunca lidos inteiros.
 2. **Construir.** Chamar `tdd` nas **costuras** acordadas, uma **fatia vertical** por vez. Bug de causa desconhecida: chamar `diagnosticar` antes. Concluído quando todo critério de aceite tem teste verde ou justificativa escrita para não ter.
    - **Alcance primeiro.** Antes de escrever, listar o que a mudança precisa alcançar: chamadores, testes, fixtures, configuração. Item da lista não tocado precisa de motivo.
    - **Menor mudança completa.** Subir a escada e parar no primeiro degrau que resolve:
@@ -31,9 +31,19 @@ Em retomada, seguir [retomada.md](retomada.md) antes do ciclo.
    - **Atalho com limite conhecido** leva comentário no código: `atalho: <limite>, <quando evoluir>`.
 3. **QG-1.** Chamar `portao-qualidade`. Falha: corrigir a causa e repetir, contando tentativas **por causa raiz**; esgotado o limite do adaptador, `BLOCKED` com diagnóstico.
 4. **Revisar.** Chamar `revisao-codigo`. Corrigir violação objetiva e requisito ausente; levar julgamentos ao humano. Código mudou: QG-1 de novo; senão, seguir.
-5. **QG-2**, e QG-3 se fechar módulo ou a triagem pedir.
-6. **Verificar, uma vez.** Gravar `IN_VALIDATION` e acionar o subagente `verificador` com demanda, critérios como trechos citados (ID + `arquivo:linha` + texto), arquivos, fingerprint, evidências e risco; não passar caminho de documento inteiro como critério. Seguir só com `PASS`; `FAIL` volta ao passo 2 e refaz a sequência; `BLOCKED` ou `NEEDS_DECISION` param e são relatados.
-7. **Concluir.** Confirmar com `node scripts/esteira/qg.mjs --verificar-fingerprint --demanda <id>`; gravar `COMPLETED`, fingerprint e resumo de evidências no estado e no ticket. Chamar `entrega` para a `mensagemCommit` e gravá-la no ticket. Encerrada a demanda inteira, incluir em `demandasConcluidas` um resumo com id, fingerprint e `mensagemCommit`, dentro do limite da configuração. Terminar recomendando /clear (ou sessão nova) antes do próximo ticket; o hook bloqueia um segundo /implementar na mesma sessão.
+5. **QG-2 só se o ticket exigir.** Rodar `node scripts/esteira/qg.mjs --gatilho-qg2 --base-ticket <base do ticket>`. Com `qg2NoTicket: true`, chamar `portao-qualidade` no perfil `qg2` aqui, antes do verificador. Senão o QG-2 fica para o fechamento de entrega.
+6. **Verificar, uma vez.** Gravar `IN_VALIDATION` e acionar o subagente `verificador` com demanda, critérios como trechos citados (ID + `arquivo:linha` + texto), arquivos, fingerprint, evidências, risco e o estado do QG-2 (`PENDENTE_ENTREGA` ou o status do QG-2 do ticket); não passar caminho de documento inteiro como critério. Seguir só com `PASS`; `FAIL` volta ao passo 2 e refaz a sequência; `BLOCKED` ou `NEEDS_DECISION` param e são relatados.
+7. **Concluir.** Confirmar com `node scripts/esteira/qg.mjs --verificar-fingerprint --demanda <id> --perfil qg1` (e `--perfil qg2` se o QG-2 rodou no ticket); gravar `COMPLETED`, fingerprint e resumo de evidências no estado e no ticket, com `qg2: PENDENTE_ENTREGA` (linha `**QG-2:**` no ticket e `ticketAtivo.qg2` no estado) ou o status do QG-2 do ticket. Chamar `entrega` para a `mensagemCommit` e gravá-la no ticket. Último ticket da demanda ou pedido do humano: seguir para o fechamento de entrega. Encerrada a demanda inteira, incluir em `demandasConcluidas` um resumo com id, fingerprint de entrega e `mensagemCommit`, dentro do limite da configuração. Terminar recomendando /clear (ou sessão nova) antes do próximo ticket; o hook bloqueia um segundo /implementar na mesma sessão.
+
+## Fechamento de entrega
+
+Roda uma vez por entrega: no último ticket da demanda (nenhum outro `READY`, `IN_PROGRESS` ou `IN_VALIDATION` na pasta dela) ou quando o humano pede.
+
+1. Chamar `portao-qualidade` no perfil `qg2` com `--entrega`: diff inteiro desde `referenciaBase`. Fechando módulo, também `qg3 --entrega`.
+2. `FAIL`: não corrigir no fechamento. Chamar `triagem` com a causa e a evidência para virar ticket de correção na pasta da demanda; os tickets seguem `PENDENTE_ENTREGA`. `BLOCKED`: relatar o requisito e quem o supre.
+3. `PASS`: confirmar com `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>`; gravar `**QG-2:** PASS — entrega <fingerprint>` em todo ticket da demanda e `demanda.entrega` no estado (`qg2`, fingerprint, evidência).
+
+Concluído quando os tickets da demanda e o estado mostram o mesmo fingerprint de entrega, ou a falha virou ticket de correção.
 
 Validação humana pendente fica `PENDING_HUMAN` e segue para `/homologar`.
 
@@ -54,7 +64,9 @@ Concluída quando o estado gravado, o ticket e o fingerprint conferem com a árv
 - arquivos:
 - criteriosOk: []
 - fingerprint:
-- qg1 / revisão / qg2 / verificador:
+- qg1 / revisão / verificador:
+- qg2: PENDENTE_ENTREGA | status do QG-2 do ticket | PASS — entrega <fingerprint>
+- gatilho qg2NoTicket: (arquivos que casaram, ou nenhum)
 - evidencias: []
 - Não verificado / riscos: (o que nenhum teste ou portão cobriu, atalhos deixados e o risco que resta; "nenhum" só se for verdade)
 - mensagemCommit: |
