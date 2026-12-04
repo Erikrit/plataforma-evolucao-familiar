@@ -67,16 +67,17 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–03 COMPLETED (03 homologado humano com achado → ticket 11 READY); 04, 07 e 11 READY; 05 e 06 PENDING; propostos 08–10. O 07 inclui o fechamento da M1-CORRECOES-2911.",
+    "escopo": "Tickets 01–03 e 11 COMPLETED (11 aguarda homologação humana do painel); 04 e 07 READY; 05 e 06 PENDING; propostos 08–10. O 07 inclui o fechamento da M1-CORRECOES-2911.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar docs/esteira/tickets/v2-experiencia/11-correcao-relato-dose.md (achado da homologação do 03; prioridade sobre o 04 se o responsável confirmar)",
+    "proximaAcao": "/homologar ticket 11 (painel de relato na Rotina) e depois /clear e /implementar docs/esteira/tickets/v2-experiencia/04-comemoracoes-jogos.md",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
       "2026-12-04: responsável aceitou concluir o 02 com herdados (08, 10) e desvios do protótipo (Menu, sem frase por área → 09, topo mantido, sem Burger com nav inferior)",
       "2026-12-04: ticket 03 concluído com smoke-lan-ope FAIL herdado (ticket 10); lista ul/li de Medicamentos/Consultas absorvida do proposto 08",
-      "2026-12-04: homologação humana do ticket 03 APROVADA com achado: reseleção de dose mostra opção errada e falha ao corrigir → ticket 11 READY"
+      "2026-12-04: homologação humana do ticket 03 APROVADA com achado: reseleção de dose mostra opção errada e falha ao corrigir → ticket 11 READY",
+      "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -86,41 +87,36 @@
     "atualizadoEm": "2026-12-04",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "03-erros-em-popup",
+      "ticket": "11-correcao-relato-dose",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "103cb50",
+      "base": "19659a9",
       "arquivos": [
-        "apps/api/src/cuidados/horarios-programacao.ts",
-        "apps/api/src/cuidados/servico-medicamentos.ts",
-        "apps/api/src/cuidados/servico-compromissos.ts",
-        "apps/api/scripts/horarios-programacao.test.mjs",
-        "apps/api/scripts/smoke-e3.mjs",
-        "apps/web/src/lib/erro-validacao-cuidados.ts",
-        "apps/web/src/componentes/erro-validacao-popup.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/medicamentos/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx",
+        "apps/web/src/lib/relato-dose.ts",
+        "apps/web/scripts/relato-dose.test.mjs",
+        "apps/web/package.json",
         "apps/web/src/lib/api.ts",
-        "apps/web/scripts/erro-validacao-cuidados.test.mjs",
-        "esteira.config.json"
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/page.tsx",
+        "apps/api/scripts/smoke-e3.mjs"
       ],
-      "fingerprint": "sha256:05c495a34db223d906a0deacec1090838ae7a66dff4883b9714147da1907a4b7",
+      "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
       "qg1": "PASS exceto smoke-lan-ope herdado (ticket 10); lint/typecheck/authz/check-e* PASS",
-      "qg2": "PASS build, smoke-e3 (CUI-V2-02), verificar-tela Remédios+Consultas; FAIL só smoke-lan-ope herdado",
-      "revisao": "Padrões: 0 violações. Especificação: lacunas Guia/campo e criarAnexo corrigidas; lista ul/li absorvida do 08",
-      "verificador": "PASS — CUI-V2-ACE-01..05 ok; smoke-lan-ope FAIL herdado (ticket 10); fingerprint confere",
-      "evidencias": "qg1-2026-12-04T19-09-33-847Z; qg2-2026-12-04T19-20-40-463Z; smoke-e3 19/19; verificar-tela PASS medicamentos+consultas",
-      "mensagemCommit": "feat(cuidados): mostra erros de validação em pop-up\n\nPop-up Drawer/Modal com título e correção em Medicamentos e Consultas;\nhorários repetidos avisados antes do envio e recusados pela API com\n\"Dois remédios na mesma hora\", sem mudar as regras clínicas."
+      "qg2": "PASS build, smoke-e3 24/24 (CUI-RELATO-01..04), verificar-tela Rotina; FAIL só smoke-lan-ope herdado",
+      "revisao": "Padrões: 0 violações (spinner no botão errado corrigido). Especificação: ACE-01..04 ok",
+      "verificador": "PASS — CUI-RELATO-ACE-01..04 ok; fingerprint confere",
+      "evidencias": "qg1-2026-12-04T20-09-04-314Z; qg2-2026-12-04T20-21-23-685Z; unit web 22/22",
+      "homologacaoHumana": "PENDING_HUMAN — registrar e corrigir um relato no painel da Rotina (celular)",
+      "mensagemCommit": "fix(cuidados): corrige relato de dose em vez de registrar de novo\n\nAo reabrir um medicamento já relatado, a Rotina chamava o POST e caía em\n\"já existe registro ativo\"; agora oferece só a outra situação e corrige\npelo PATCH, preservando a versão anterior e a autoria."
     },
-    "fingerprint": "sha256:05c495a34db223d906a0deacec1090838ae7a66dff4883b9714147da1907a4b7",
+    "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
     "verificacao": {
       "qg1": {
         "status": "FAIL",
         "integral": false,
-        "em": "2026-12-04T19:09:33.847Z",
+        "em": "2026-12-04T20:09:04.314Z",
         "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
-        "head": "103cb50d23f402e60892208e6e9e9c7060400865",
-        "fingerprint": "sha256:05c495a34db223d906a0deacec1090838ae7a66dff4883b9714147da1907a4b7",
+        "head": "19659a928f55ac2790fc972120728b6ebc2c3bfb",
+        "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
         "checagens": [
           {
             "nome": "lint",
@@ -196,15 +192,15 @@
             "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T19-09-33-847Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T20-09-04-314Z.json"
       },
       "qg2": {
         "status": "FAIL",
         "integral": false,
-        "em": "2026-12-04T19:20:40.463Z",
+        "em": "2026-12-04T20:21:23.685Z",
         "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
-        "head": "103cb50d23f402e60892208e6e9e9c7060400865",
-        "fingerprint": "sha256:05c495a34db223d906a0deacec1090838ae7a66dff4883b9714147da1907a4b7",
+        "head": "19659a928f55ac2790fc972120728b6ebc2c3bfb",
+        "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
         "checagens": [
           {
             "nome": "build",
@@ -304,10 +300,9 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T19-20-40-463Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T20-21-23-685Z.json"
       }
-    },
-    "fingerprint": "sha256:05c495a34db223d906a0deacec1090838ae7a66dff4883b9714147da1907a4b7"
+    }
   },
   "demandasConcluidas": [
     {

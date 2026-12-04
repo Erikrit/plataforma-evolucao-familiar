@@ -821,6 +821,19 @@ export async function registrarDose(
   return resposta.json();
 }
 
+export async function corrigirDose(
+  registroId: string,
+  corpo: { situacao: string },
+) {
+  const resposta = await fetchApi(`/registros-doses/${registroId}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(corpo),
+  });
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return resposta.json();
+}
+
 export async function registrarAtividadeApoio(
   pessoaId: string,
   descricao: string,

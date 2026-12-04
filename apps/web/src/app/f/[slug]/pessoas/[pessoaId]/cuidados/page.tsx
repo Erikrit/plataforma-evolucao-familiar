@@ -26,6 +26,7 @@ import {
   MarcadorTipoItem,
 } from "@/componentes/icones-experiencia";
 import {
+  corrigirDose,
   obterCuidadosHoje,
   obterMe,
   obterPessoa,
@@ -33,6 +34,11 @@ import {
   registrarDose,
 } from "@/lib/api";
 import { tituloConsulta } from "@/lib/categorias-compromissos";
+import {
+  opcoesRelatoDose,
+  rotuloOpcaoRelato,
+  type SituacaoRelatada,
+} from "@/lib/relato-dose";
 import { podeRegistrarRelatoCuidados } from "@/lib/rotulos-experiencia";
 
 type CartaoDose = {
@@ -73,7 +79,8 @@ export default function PaginaRotinaCuidados() {
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [selecionado, setSelecionado] = useState<CartaoDose | null>(null);
-  const [registrando, setRegistrando] = useState(false);
+  const [enviando, setEnviando] = useState<SituacaoRelatada | null>(null);
+  const registrando = enviando !== null;
   const [observacao, setObservacao] = useState("");
   const [salvandoObs, setSalvandoObs] = useState(false);
   const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
@@ -116,23 +123,33 @@ export default function PaginaRotinaCuidados() {
     })();
   }, [params.pessoaId, carregar]);
 
-  async function confirmarRelato(situacao: string) {
+  async function confirmarRelato(situacao: SituacaoRelatada) {
     if (!selecionado || registrando) return;
-    setRegistrando(true);
+    const opcoes = opcoesRelatoDose(selecionado);
+    const corrigindo = opcoes.acao === "corrigir";
+    setEnviando(situacao);
     setErro(null);
     setSucesso(null);
     try {
-      await registrarDose(selecionado.medicamentoId, {
-        horario: selecionado.horario,
-        situacao,
-      });
+      if (corrigindo) {
+        await corrigirDose(opcoes.registroId, { situacao });
+      } else {
+        await registrarDose(selecionado.medicamentoId, {
+          horario: selecionado.horario,
+          situacao,
+        });
+      }
       await carregar(params.pessoaId);
-      setSucesso("Relato registrado.");
+      setSucesso(corrigindo ? "Relato corrigido." : "Relato registrado.");
       setSelecionado(null);
     } catch {
-      setErro("Não foi possível registrar o relato. Tente de novo.");
+      setErro(
+        corrigindo
+          ? "Não foi possível corrigir o relato. Tente de novo."
+          : "Não foi possível registrar o relato. Tente de novo.",
+      );
     } finally {
-      setRegistrando(false);
+      setEnviando(null);
     }
   }
 
@@ -167,6 +184,7 @@ export default function PaginaRotinaCuidados() {
     ? `${nomePessoa}, olha o que temos para hoje!`
     : "Olha o que temos para hoje!";
   const obsPronta = observacao.trim().length > 0;
+  const opcoesSelecionado = selecionado ? opcoesRelatoDose(selecionado) : null;
 
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
@@ -279,21 +297,24 @@ export default function PaginaRotinaCuidados() {
               <Text size="sm" c="dimmed">
                 Situação atual: {rotuloSituacao(selecionado.situacao)}
               </Text>
-              <Button
-                color="teal"
-                onClick={() => void confirmarRelato("tomou_conforme_informacao")}
-                loading={registrando}
-                disabled={registrando}
-              >
-                {registrando ? "Registrando…" : "Informou que tomou"}
-              </Button>
-              <Button
-                variant="default"
-                onClick={() => void confirmarRelato("informou_nao_tomou")}
-                disabled={registrando}
-              >
-                Informou que não tomou
-              </Button>
+              {opcoesSelecionado?.acao === "corrigir" ? (
+                <Text size="sm">Corrigir o relato para:</Text>
+              ) : null}
+              {opcoesSelecionado?.situacoes.map((situacao) => {
+                const tomou = situacao === "tomou_conforme_informacao";
+                return (
+                  <Button
+                    key={situacao}
+                    color={tomou ? "teal" : undefined}
+                    variant={tomou ? "filled" : "default"}
+                    onClick={() => void confirmarRelato(situacao)}
+                    loading={enviando === situacao}
+                    disabled={registrando}
+                  >
+                    {rotuloOpcaoRelato(situacao)}
+                  </Button>
+                );
+              })}
               <Button
                 variant="subtle"
                 onClick={() => setSelecionado(null)}
