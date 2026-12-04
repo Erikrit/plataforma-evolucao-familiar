@@ -17,7 +17,7 @@ A revisão de segurança e as condições de uso real seguem no STATUS §4.
 
 Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
-**Bloqueado por:** 01 a 04 (e 05 e 06, se aprovados)
+**Bloqueado por:** 01 a 04, 11 a 15 (e 05 e 06, se aprovados)
 
 **Status:** READY
 

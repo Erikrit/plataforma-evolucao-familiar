@@ -26,6 +26,7 @@ Este guia regula apresentação, navegação, microcopy, interação, componente
 - **Movimento:** só como resposta a uma ação (toque, abrir painel, confirmar) ou em comemoração. Nada se mexe sozinho fora das comemorações. Com "reduzir movimento" ativo no aparelho, as animações são removidas e o conteúdo final continua visível.
 - **Som:** **somente nas comemorações** dos jogos (fase concluída e trilha concluída). Curto, alegre, com volume moderado. Respeita o modo silencioso do aparelho e tem um botão para silenciar, lembrado no aparelho. Nenhum outro som no aplicativo.
 - **Tom dos textos:** intuitivo, elegante e descontraído. Frases curtas, voz ativa, sem jargão técnico. Mensagens de erro dizem o que aconteceu e como resolver.
+- **Em todas as telas:** em 2026-12-04 o responsável aprovou replicar a identidade em todo o sistema, com cabeçalho de área, abas em pílula, cartões sem borda, estados vazios ilustrados e selos de status. O vocabulário está em [`v2-experiencia/spec.md`](../esteira/tickets/v2-experiencia/spec.md), seção "Família Viva em todas as telas".
 - **Identidade anterior (Azul Contemporâneo, vigente até a homologação da V2):** primária `#3569C8`, apoio `#E5A66A`, fundo `#F6F8FC`, texto `#23344F`, tipografia Inter. A regra "sem cartões multicoloridos, animações ou gamificação decorativa" foi **revista** em 2026-12-04: cor por pessoa, área e jogo e animação de resposta ou comemoração passam a ser permitidas; continua proibido enfeite sem função.
 
 ## 3. Biblioteca e manutenção

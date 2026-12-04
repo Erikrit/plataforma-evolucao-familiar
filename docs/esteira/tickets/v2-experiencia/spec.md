@@ -26,13 +26,17 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | Ticket | Entrega | Status | Depende de |
 |---|---|---|---|
 | 01 | Singular e plural | COMPLETED | — |
-| 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | READY | — |
+| 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | COMPLETED | — |
 | 03 | Erros de validação em pop-up e horários repetidos (Cuidados) | COMPLETED | 02 |
 | 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
 | 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | PENDING | 03 |
 | 06 | Lista de exames já adicionados | PENDING | 05 |
-| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04 (e 05 e 06, se aprovados) |
-| 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | READY | — |
+| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04, 11 a 15 (e 05 e 06, se aprovados) |
+| 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED (homologação humana pendente) | — |
+| 12 | Família Viva em todas as telas: componentes base e Cuidados | READY | — |
+| 13 | Família Viva em todas as telas: Desenvolvimento | READY | 12 |
+| 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | READY | 12 |
+| 15 | Família Viva em todas as telas: públicas, gestão e conta | READY | 12 |
 
 ## Decisões de implementação
 
@@ -44,6 +48,20 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 - **Horários repetidos:** checagem no cliente antes do envio e na API (`servico-medicamentos.ts`), com a mensagem específica antes da checagem de quantidade.
 - **Comemorações:** um componente compartilhado, acionado em `partida-jogo.tsx` depois da confirmação do servidor. Confete e animações em CSS, sem biblioteca nova. Som com arquivos curtos próprios ou de licença livre (crédito em `CREDITOS.md`), tocado só por ação ligada à comemoração. Preferência de silenciar guardada no aparelho (`localStorage`, com `try/catch`).
 - **Movimento reduzido:** `prefers-reduced-motion` desliga toda animação; o conteúdo final fica visível.
+
+## Família Viva em todas as telas (aprovado em 2026-12-04)
+
+Depois de ver o ticket 02, o responsável aprovou em 2026-12-04 **replicar o tema em todo o sistema** (tickets 12 a 15). O vocabulário visual é o mesmo em todas as telas e vem de componentes compartilhados, não de estilos por tela:
+
+- **Topo:** na cor da pessoa nas telas da pessoa (já entregue no 02); nas demais, fundo da base.
+- **Cabeçalho de área:** ícone num quadrado na cor da área (Cuidados menta, Desenvolvimento sol, Histórico e Resumo na tinta), título em Baloo 2 e subtítulo curto.
+- **Abas e filtros:** em pílula, com o item atual em fundo branco, como no protótipo de Cuidados.
+- **Cartões:** 24 px, sombra do tema, sem borda. Itens de lista com ícone da área à esquerda e status em selo com texto.
+- **Estado vazio:** ícone grande, uma frase convidativa e a ação principal. Nunca uma tela em branco.
+- **Botões:** principal com base colorida; secundários claros. Alvos de 44 px ou mais.
+- **Movimento:** só em resposta ao toque (pressionar, abrir, confirmar), com movimento reduzido respeitado. Nenhuma animação nova fora das comemorações.
+
+Regras de negócio, fluxos, campos, permissões e textos de regra não mudam. A fonte visual é o protótipo aprovado e o Guia §2.
 
 ## Costuras e testes
 
@@ -71,6 +89,10 @@ Escolher a cor da pessoa, visualizador interno de exames, narração por voz, so
 /implementar docs/esteira/tickets/v2-experiencia/02-tema-familia-viva.md
 /implementar docs/esteira/tickets/v2-experiencia/03-erros-em-popup.md
 /implementar docs/esteira/tickets/v2-experiencia/04-comemoracoes-jogos.md
+/implementar docs/esteira/tickets/v2-experiencia/12-familia-viva-base-cuidados.md
+/implementar docs/esteira/tickets/v2-experiencia/13-familia-viva-desenvolvimento.md
+/implementar docs/esteira/tickets/v2-experiencia/14-familia-viva-pessoa-historico-resumo.md
+/implementar docs/esteira/tickets/v2-experiencia/15-familia-viva-publicas-conta.md
 ```
 
 Cada um em sessão nova, com `/clear` ao fim. Os tickets 05 e 06 só começam depois da aprovação do responsável.
