@@ -18,6 +18,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
+**2026-12-04 — V2-JOGOS-2D planejada na `develop`:** cinco protótipos aprovados pelo Produto e [detalhamento para execução](tickets/v2-jogos-2d/spec.md) registrado sobre a base `512b700`. Aguardar dependências do ticket 01. Portões de implementação e homologação humana das partidas permanecem pendentes.
+
 **2026-11-29 — M1-CORRECOES-2911 ticket 01b COMPLETED técnico:** opção 1 (abrir Dev sem data; pedir na faixa). QG-1/QG-2 PASS; fingerprint `sha256:23f82bb8…`; smoke-ff-nasc 20/20, authz (admin sugerir), e5. Homologação humana da Entrega 1 (01+01b) PENDING_HUMAN.
 
 **2026-11-29 — M1-CORRECOES-2911 Entrega 1 homologação:** achado humano — dispensar data de nascimento ao abrir Desenvolvimento (admin) conflita com M01 §16 / FF-NASC-ACE-03 → `NEEDS_DECISION` antes de fechar PENDING_HUMAN.

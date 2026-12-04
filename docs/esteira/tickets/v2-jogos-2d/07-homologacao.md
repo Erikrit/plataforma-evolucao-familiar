@@ -1,0 +1,10 @@
+# 07 — Homologação e ativação dos cinco jogos 2D
+
+**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 02–06 · **Risco:** alto na ativação e na preservação de dados.
+
+**Entrega:** [aceite integrado J2D-ACE-01 a 07](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#aceite-integrado). Preparar a carga do lote em ambiente controlado com dados fictícios e manter os cinco inativos na carga distribuída até o aceite humano. Para ensaiar as partidas, ativá-las somente na carga de teste em banco descartável, usando as rotas normais de catálogo e partida.
+
+- [ ] Validar as 75 fases — 15 por jogo, com conteúdo versionado e os cenários de referência do Laboratório.
+- [ ] Executar regressões da [spec](spec.md#costuras-da-implementação), medir build/web e registrar o resultado dos controles no celular.
+- [ ] Homologar os cinco jogos com o responsável pelo Produto. Registrar resultado por jogo e divergências antes de autorizar a ativação na carga oficial.
+- [ ] Conferir que os cinco jogos aprovados se somam à base vigente pela carga oficial idempotente, preservando catálogo e registros existentes.
