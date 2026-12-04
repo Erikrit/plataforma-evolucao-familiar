@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Group, Stack, Text, Title } from "@mantine/core";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { obterEstrelas } from "@/lib/api";
+import { plural } from "@/lib/plural";
 
 type Props = {
   /** Incrementar após participação confirmada para atualizar o saldo. */
@@ -45,7 +46,7 @@ export function CabecalhoBiblioteca({ atualizacaoSaldo = 0 }: Props) {
   const rotuloSaldo =
     saldo == null
       ? "Carregando estrelas disponíveis"
-      : `${saldo} ${saldo === 1 ? "estrela disponível" : "estrelas disponíveis"}`;
+      : plural(saldo, "estrela disponível", "estrelas disponíveis");
 
   return (
     <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">

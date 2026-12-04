@@ -36,6 +36,7 @@ import {
   type MedicamentoLista,
 } from "@/lib/api";
 import { podeGerenciarProgramacaoCuidados } from "@/lib/rotulos-experiencia";
+import { plural } from "@/lib/plural";
 
 const HORAS_CHEIAS = Array.from({ length: 24 }, (_, i) => {
   const h = `${String(i).padStart(2, "0")}:00`;
@@ -597,7 +598,7 @@ function resumoProgramacao(m: MedicamentoLista) {
     : [];
   const duracao =
     prog?.duracaoTipo === "dias" && prog.duracaoDias
-      ? `${prog.duracaoDias} dias`
+      ? plural(prog.duracaoDias, "dia", "dias")
       : "uso contínuo";
   const parteHorarios =
     horarios.length > 0 ? horarios.join(" · ") : "Horários não informados";

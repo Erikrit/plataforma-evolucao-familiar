@@ -56,7 +56,7 @@
     "id": "V2-EXPERIENCIA",
     "tipo": "melhoria",
     "origem": "humano",
-    "estado": "READY",
+    "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
@@ -67,15 +67,220 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04 e 07 READY; 05–06 PENDING. O 07 inclui o fechamento da M1-CORRECOES-2911 (M1-CORR-05A).",
+    "escopo": "Ticket 01 COMPLETED; 02–04 e 07 READY; 05–06 PENDING. O 07 inclui o fechamento da M1-CORRECOES-2911 (M1-CORR-05A). Proposto: corrigir o ul com Cards de Medicamentos (axe list), pode entrar no 05.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/implementar docs/esteira/tickets/v2-experiencia/01-singular-plural.md",
+    "proximaAcao": "/implementar docs/esteira/tickets/v2-experiencia/02-tema-familia-viva.md",
     "decisoes": [
-      "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2"
+      "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
+      "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto"
     ],
     "atualizadoEm": "2026-12-04",
-    "bloqueios": []
+    "bloqueios": [],
+    "ticketAtivo": {
+      "ticket": "01-singular-plural",
+      "estado": "COMPLETED",
+      "branch": "develop",
+      "base": "b7b44ca",
+      "arquivos": [
+        "apps/web/src/lib/plural.ts",
+        "apps/api/src/comum/plural.ts",
+        "apps/web/scripts/plural.test.mjs",
+        "apps/web/package.json",
+        "apps/api/src/cuidados/servico-acompanhamento.ts",
+        "apps/web/src (12 telas/componentes com contagens)"
+      ],
+      "qg1": "PASS — lint, typecheck, authz, check-e1..e5, smokes LAN",
+      "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
+      "qg2": "FAIL só no verificar-tela (axe color-contrast dimmed/xs e list do ul de Medicamentos), ambos anteriores ao diff; build e 13 smokes PASS",
+      "revisao": "Padrões: 0 violações (3 julgamentos corrigidos). Especificação: critérios ok",
+      "verificador": "NEEDS_DECISION resolvido: responsável aceitou em 2026-12-04 concluir com verificar-tela FAIL herdado (contraste dimmed → ticket 02 V2-VIS-05; ul de Medicamentos → ticket proposto)",
+      "mensagemCommit": "feat(experiencia): concorda singular e plural nas contagens\n\nUma função de plural, testada e espelhada na API, corrige \"1 estrelas\",\n\"1 dias\", \"1 pessoas\" e afins em telas, aria-label, Histórico e PDF do Resumo.",
+      "evidencias": "test web 7/7; qg1 PASS; qg2 build+13 smokes PASS, verificar-tela FAIL herdado"
+    },
+    "verificacao": {
+      "qg1": {
+        "status": "PASS",
+        "integral": false,
+        "em": "2026-12-04T16:29:11.066Z",
+        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "head": "b7b44ca94317ea2df866a88bf750dab3935b24af",
+        "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "NOT_APPLICABLE",
+            "comando": "npm run test:afetados",
+            "exit": null,
+            "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run check:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e2",
+            "status": "PASS",
+            "comando": "npm run check:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e3",
+            "status": "PASS",
+            "comando": "npm run check:e3 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T16-29-11-066Z.json"
+      },
+      "qg2": {
+        "status": "FAIL",
+        "integral": false,
+        "em": "2026-12-04T16:36:45.176Z",
+        "base": "512b70045ddab6e15254559c8b535fd5b1786bcb",
+        "head": "b7b44ca94317ea2df866a88bf750dab3935b24af",
+        "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1",
+        "checagens": [
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "NOT_APPLICABLE",
+            "comando": "npm run test",
+            "exit": null,
+            "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-ff-nasc",
+            "status": "PASS",
+            "comando": "npm run smoke:ff-nasc -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-des",
+            "status": "PASS",
+            "comando": "npm run smoke:des -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-entrada",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e2-acessos",
+            "status": "PASS",
+            "comando": "npm run smoke:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e3-cuidados",
+            "status": "PASS",
+            "comando": "npm run smoke:e3 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e5-jogos",
+            "status": "PASS",
+            "comando": "npm run smoke:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "verificar-tela",
+            "status": "FAIL",
+            "comando": "npm run -s esteira:tela",
+            "exit": 1
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T16-36-45-176Z.json"
+      }
+    },
+    "fingerprint": "sha256:8c0d7d22aa5370c2027166868efefaf37403d60ba522e58e32740427f7cf6fa1"
   },
   "demandasConcluidas": [
     {

@@ -42,6 +42,7 @@ import {
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
+import { plural } from "@/lib/plural";
 
 const ROTULOS_DIFICULDADE: Record<string, string> = {
   simples: "Simples",
@@ -64,12 +65,13 @@ function faixaEtariaTexto(desafio: {
   faixaEtariaMin?: number | null;
   faixaEtariaMax?: number | null;
 }) {
-  if (desafio.faixaEtariaMin == null && desafio.faixaEtariaMax == null) return null;
-  if (desafio.faixaEtariaMin != null && desafio.faixaEtariaMax != null) {
-    return `${desafio.faixaEtariaMin}–${desafio.faixaEtariaMax} anos`;
+  const { faixaEtariaMin: min, faixaEtariaMax: max } = desafio;
+  if (min != null && max != null) {
+    return min === max ? plural(min, "ano", "anos") : `${min}–${max} anos`;
   }
-  if (desafio.faixaEtariaMin != null) return `a partir de ${desafio.faixaEtariaMin} anos`;
-  return `até ${desafio.faixaEtariaMax} anos`;
+  if (min != null) return `a partir de ${plural(min, "ano", "anos")}`;
+  if (max != null) return `até ${plural(max, "ano", "anos")}`;
+  return null;
 }
 
 function duracaoTexto(minutos: number | null | undefined) {
@@ -283,7 +285,7 @@ export function BibliotecaAtividades({
       } else if (renovar) {
         setStatusRenovacao(
           resp.mensagem ??
-            `Renovamos ${resp.trocadas} sugest${resp.trocadas === 1 ? "ão" : "ões"}.`,
+            `Renovamos ${plural(resp.trocadas, "sugestão", "sugestões")}.`,
         );
       }
       anunciarFeedback();
@@ -337,10 +339,7 @@ export function BibliotecaAtividades({
         execucaoChave: chaveExecucao,
       });
       const verbo = resultado === "concluiu" ? "Concluiu" : "Participou";
-      const estrelasTxt =
-        registro.estrelasConcedidas === 1
-          ? "1 estrela"
-          : `${registro.estrelasConcedidas} estrelas`;
+      const estrelasTxt = plural(registro.estrelasConcedidas, "estrela", "estrelas");
       setSucesso(
         registro.idempotente
           ? `${verbo} “${nomeBrincadeira}”: já estava registrado (+${estrelasTxt}).`
@@ -767,7 +766,7 @@ export function BibliotecaAtividades({
                 {selecionado.ultimaParticipacao ? (
                   <Text size="sm" c="dimmed">
                     Última: {selecionado.ultimaParticipacao.resultado} ·{" "}
-                    {selecionado.ultimaParticipacao.estrelasConcedidas} estrelas
+                    {plural(selecionado.ultimaParticipacao.estrelasConcedidas, "estrela", "estrelas")}
                   </Text>
                 ) : null}
                 {podeOrganizar ? (

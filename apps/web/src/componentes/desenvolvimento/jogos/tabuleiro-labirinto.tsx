@@ -6,6 +6,7 @@ import type { ConteudoLabirinto, PosicaoLabirinto } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { andar, DIRECOES_GRADE, type DirecaoGrade } from "./direcoes-grade";
 import estilos from "./jogos.module.css";
+import { palavraPlural, plural } from "@/lib/plural";
 
 function mesmaPosicao(a: PosicaoLabirinto, b: PosicaoLabirinto) {
   return a.linha === b.linha && a.coluna === b.coluna;
@@ -98,8 +99,9 @@ export function TabuleiroLabirinto({
     setPosicao(destino);
     if (mesmaPosicao(destino, conteudo.chegada)) {
       if (novosColetados.length < pontos.length) {
+        const faltam = pontos.length - novosColetados.length;
         setMensagem(
-          `Ainda faltam ${pontos.length - novosColetados.length} ponto(s) de entrega.`,
+          `Ainda ${palavraPlural(faltam, "falta", "faltam")} ${plural(faltam, "ponto", "pontos")} de entrega.`,
         );
         return;
       }

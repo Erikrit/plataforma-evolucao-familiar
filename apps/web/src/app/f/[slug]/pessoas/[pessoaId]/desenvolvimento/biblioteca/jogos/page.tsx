@@ -44,6 +44,7 @@ import {
   TODAS_CATEGORIAS_JOGOS,
   type FiltroFasesJogos,
 } from "@/lib/filtros-jogos";
+import { plural } from "@/lib/plural";
 
 const CATEGORIAS = [
   { value: TODAS_CATEGORIAS_JOGOS, label: "Todas" },
@@ -159,7 +160,7 @@ function ItemCatalogoJogo({
         value={percentual}
         size="sm"
         radius="xl"
-        aria-label={`${concluidas} de ${total} fases concluídas`}
+        aria-label={`${concluidas} de ${plural(total, "fase concluída", "fases concluídas")}`}
         styles={{
           root: { backgroundColor: "#E6F6EA" },
           section: { backgroundColor: "#8FD6A0" },
@@ -189,7 +190,7 @@ function ItemCatalogoJogo({
       >
         <Stack gap="sm">
           <Text size="sm" c="dimmed">
-            {concluidas} de {total} fases concluídas
+            {concluidas} de {plural(total, "fase concluída", "fases concluídas")}
           </Text>
           {trilhas.map((grupo) => (
             <Stack key={grupo.trilha} gap={6}>
@@ -354,7 +355,7 @@ function ListaJogos() {
                               {jogo.nome}
                             </Text>
                             {" · "}
-                            {concluidas} de {jogo.fases.length} fases
+                            {concluidas} de {plural(jogo.fases.length, "fase", "fases")}
                           </Text>
                         );
                       })}

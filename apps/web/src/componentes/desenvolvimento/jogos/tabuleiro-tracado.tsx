@@ -8,6 +8,7 @@ import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaTracado } from "./dicas-jogos";
 import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
+import { plural } from "@/lib/plural";
 
 type Props = { conteudo: ConteudoTracado } & ContratoTabuleiro;
 
@@ -141,7 +142,7 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
           ref={quadro}
           viewBox={VISTA}
           role="group"
-          aria-label={`Quadro com ${total} pontos numerados`}
+          aria-label={`Quadro com ${plural(total, "ponto numerado", "pontos numerados")}`}
           onClick={tocarQuadro}
         >
           {completa ? (

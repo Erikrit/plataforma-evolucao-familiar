@@ -34,6 +34,7 @@ import {
 import { tituloConsulta, tituloExame } from "@/lib/categorias-compromissos";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
+import { plural } from "@/lib/plural";
 
 function CartaoMetrica({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
@@ -594,7 +595,7 @@ export default function PaginaResumo() {
                               </Text>
                               <Text size="xs" c="dimmed">
                                 {rotuloCategoria(e.categoria)} (+
-                                {e.estrelasConcedidas} estrelas) ·{" "}
+                                {plural(e.estrelasConcedidas, "estrela", "estrelas")}) ·{" "}
                                 {formatarQuando(e.registradoEm)}
                               </Text>
                             </Card>
@@ -693,7 +694,7 @@ export default function PaginaResumo() {
                           <Text size="sm">
                             Prévia pronta
                             {pdfPronto.paginas
-                              ? ` · ${pdfPronto.paginas} página(s)`
+                              ? ` · ${plural(pdfPronto.paginas, "página", "páginas")}`
                               : ""}
                             . Confira o conteúdo acima e baixe o arquivo.
                           </Text>

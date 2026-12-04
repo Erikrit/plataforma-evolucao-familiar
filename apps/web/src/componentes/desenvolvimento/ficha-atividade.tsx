@@ -1,6 +1,7 @@
 import { List, Stack, Text } from "@mantine/core";
 import type { DesafioResumo, FichaPadraoAtividade } from "@/lib/api";
 import { FAIXAS_ETARIAS } from "@/lib/faixas-etarias";
+import { plural } from "@/lib/plural";
 
 const FAIXAS = FAIXAS_ETARIAS.map(({ id, nome, min, max }) => ({ id, nome: `${nome} (${min}–${max})` }));
 
@@ -12,7 +13,7 @@ const ROTULOS_LUGAR: Record<NonNullable<FichaPadraoAtividade["lugar"]>, string> 
 
 function pessoasTexto(min: number | null | undefined, max: number | null | undefined) {
   if (min == null || max == null) return null;
-  return min === max ? `${min} pessoas` : `${min} a ${max} pessoas`;
+  return min === max ? plural(min, "pessoa", "pessoas") : `${min} a ${max} pessoas`;
 }
 
 /**

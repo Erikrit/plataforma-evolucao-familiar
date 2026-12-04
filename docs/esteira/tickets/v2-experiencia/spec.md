@@ -25,7 +25,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 
 | Ticket | Entrega | Status | Depende de |
 |---|---|---|---|
-| 01 | Singular e plural | READY | — |
+| 01 | Singular e plural | COMPLETED | — |
 | 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | READY | — |
 | 03 | Erros de validação em pop-up e horários repetidos (Cuidados) | READY | 02 |
 | 04 | Catálogo vivo e comemorações dos jogos, com som | READY | 02 |

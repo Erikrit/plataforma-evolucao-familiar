@@ -18,11 +18,12 @@ import {
   type RecompensaResumo,
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
+import { plural } from "@/lib/plural";
 
 type Filtro = "disponiveis" | "resgatadas";
 
 function formatarEstrelas(quantidade: number): string {
-  return `${quantidade} ${quantidade === 1 ? "estrela" : "estrelas"}`;
+  return plural(quantidade, "estrela", "estrelas");
 }
 
 export default function PaginaRecompensas() {
