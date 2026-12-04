@@ -1,6 +1,6 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
-**Versão:** 1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio\
+**Versão:** 1.11 — V2: celebração e visual dos jogos digitais (seção 16) aprovados em 2026-12-04; v1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio
 **Estado:** regras de atividades reais nas seções 1–12 e recorte E5 na seção 13. A seção 14 registra as decisões UX-03 a UX-05 e a aprovação do recorte de Atividades Reais. A seção 15 registra a direção aprovada para o catálogo ampliado; as regras das seções 12 e 13 continuam vigentes até a implementação de cada incremento. Implementação e homologação são registradas em [STATUS-E-ESCOPO.md](../../produto/STATUS-E-ESCOPO.md) e na esteira.\
 **Dependência:** Módulo 01 — Fundação Familiar.  
 **Fonte de histórico aprofundado e relatórios:** Módulo 04.
@@ -386,3 +386,27 @@ Ranking, metas, notificações de retorno, avaliação cognitiva, IA durante o j
 - D1, D2 e D3 decididas em 2026-11-26 (ver P02, “Fora deste recorte” e a régua, linha Origem).
 - 2026-11-26: Marco 1 mantido em 20 jogos e 60 atividades, mais o jogo 2D Barquinho no rio; a lista de 12 jogos novos acima substitui a proposta anterior.
 - 2026-11-27: teto de 60 atividades ativas e conta por faixa (ticket 03); Mãe e filhote e Metades retirados para substituição depois do Marco 1 (ticket 04); correnteza leve aprovada e Barquinho no rio desativado após homologação reprovada, para revisão depois do Marco 1 (ticket 11).
+
+## 16. V2 — Celebração e visual dos jogos digitais (aprovado em 2026-12-04)
+
+**Aprovado pelo responsável pelo Produto em 2026-12-04**, com base nas telas *Jogos · catálogo*, *Fase concluída* e *Trilha concluída* do canvas *PEF V2 — Proposta visual*, com um pedido: **som somente nas comemorações**. Identidade e regras de movimento e som no [Guia de Experiência §2](../../ux-ui/GUIA-DE-EXPERIENCIA.md). Execução em [`v2-experiencia`](../../esteira/tickets/v2-experiencia/spec.md).
+
+- **JOG-V2-01 — Catálogo vivo:** cada jogo tem cor e ilustração próprias no ícone (formas simples, sem imagens de terceiros), nome abaixo e "base" colorida de botão. O cartão **Continuar** mostra o jogo em andamento e a fase atual em marcadores. As regras de E5-ACE-13 (grade, filtros, abertura da fase pendente) continuam valendo.
+- **JOG-V2-02 — Partida com fundo:** a área de jogo tem fundo colorido do próprio jogo, sem atrapalhar a leitura nem o toque nas peças.
+- **JOG-V2-03 — Fase concluída:** ao concluir uma fase, mostrar três estrelas que surgem em sequência, confete e o título **"Muito bem!"** com o nome do jogo e o número da fase. Descrições longas e textos explicativos saem dessa tela. Dois botões grandes com ícone e rótulo de uma palavra: **De novo** e **Próxima**. Não avança sozinho.
+- **JOG-V2-04 — Trilha concluída:** ao concluir a última fase da trilha, mostrar troféu, brilhos, as cinco estrelas da trilha e uma frase curta, por exemplo "Trilha completa! Você fez as 5 fases de Conte e toque.". A tela deve ser compreensível só pelas imagens. Botões: **Outro jogo** e **Rever uma fase**, que abre a escolha de fase já prevista em E5.
+- **JOG-V2-05 — Som:** só nas duas comemorações acima, curto (até cerca de 2 segundos), alegre e com volume moderado. Sons próprios ou de licença livre com crédito registrado. Um botão de alto-falante nas comemorações silencia e o aparelho lembra a escolha. O modo silencioso do sistema é respeitado. Nenhum som durante a partida nem em outras telas.
+- **JOG-V2-06 — Movimento:** com "reduzir movimento" ativo, as comemorações aparecem sem animação, com estrelas e troféu já no lugar.
+- **JOG-V2-07 — Sem efeito em regras:** as estrelas da comemoração são **visuais**. Saldo, concessão de estrelas, progresso e histórico continuam pelas regras vigentes (E5, §15). A comemoração só aparece depois que a conclusão foi confirmada pelo servidor.
+- **JOG-V2-08 — Um só componente:** as comemorações ficam num componente compartilhado, acionado no ponto comum de conclusão das partidas (hoje `partida-jogo.tsx`), sem alterar cada tabuleiro.
+
+| ID | Critério |
+|---|---|
+| JOG-V2-ACE-01 | Catálogo com cor e ilustração por jogo, cartão Continuar e regras de E5-ACE-13 preservadas em 320 px. |
+| JOG-V2-ACE-02 | Fase concluída mostra estrelas, confete, "Muito bem!" e os botões De novo e Próxima, só após a confirmação do servidor; sem textos longos. |
+| JOG-V2-ACE-03 | Trilha concluída mostra troféu, cinco estrelas, frase curta e os botões Outro jogo e Rever uma fase. |
+| JOG-V2-ACE-04 | Som toca só nas duas comemorações; botão de silenciar funciona e é lembrado; nenhuma outra tela emite som. |
+| JOG-V2-ACE-05 | Com movimento reduzido, nada anima e o conteúdo final aparece; contraste e alvos de toque conforme o guia. |
+| JOG-V2-ACE-06 | Saldo de estrelas, progresso e histórico idênticos aos de antes da V2 para a mesma partida (regressão `smoke:e5`). |
+| JOG-V2-ACE-07 | Os 18 jogos ativos exibem as comemorações sem mudança nos tabuleiros. |
+

@@ -1,6 +1,6 @@
 # Guia de Experiência UX/UI — Plataforma de Evolução Familiar
 
-**Versão:** 2.4 — fluxo de reconhecimento, estrelas e recompensas do Desenvolvimento aprovado em 2026-11-18  
+**Versão:** 2.5 — direção visual da V2 (cores por pessoa, tipografia, movimento, som nas comemorações e erros em pop-up) aprovada em 2026-12-04; v2.4 — fluxo de reconhecimento, estrelas e recompensas do Desenvolvimento aprovado em 2026-11-18  
 **Referência:** `develop`; decisões de UX validadas em conversa.  
 **Status:** referência de UX/UI para os quatro módulos existentes da V1; não é, isoladamente, evidência de implementação ou homologação. Consultar `docs/produto/STATUS-E-ESCOPO.md` para o estado de testes vigente.  
 **Diretrizes atuais de Cuidados:** nesta fonte e no Módulo 02; revisões corretivas anteriores foram homologadas ou supersedidas e permanecem apenas no histórico Git.  
@@ -12,15 +12,21 @@ Entregar experiência familiar moderna, acolhedora, simples e mobile-first, com 
 
 Este guia regula apresentação, navegação, microcopy, interação, componentes e acessibilidade. **Não substitui especificações funcionais**. Uma alteração puramente visual ou interação compatível com as regras aprovadas pode ser decidida em UX; novas regras de negócio, permissões, comportamentos clínicos, obrigações ou tratamento de dados devem ser encaminhados à conversa de Produto por prompt contextualizado. Privacidade e segurança são obrigatórias.
 
-## 2. Identidade — Família Viva / Azul Contemporâneo
+## 2. Identidade — Família Viva (V2, aprovada em 2026-12-04)
 
-- Primária `#3569C8` (ações e identidade); primária suave `#E8EFFC` (superfícies destacadas).
-- Apoio `#E5A66A` (acentos afetivos, nunca indicação automática de atraso).
-- Fundo `#F6F8FC`; texto principal `#23344F`; superfícies principais brancas.
-- Valores são **referência visual aprovada**, não garantia de contraste: validar cada combinação em seus estados normal/hover/focus/disabled, inclusive texto sobre superfícies suaves; ajustar tons secundários se necessário, preservando a direção visual.
-- Tipografia candidata **Inter** com fallback acessível; corpo preferencialmente 16px; secundário 14–16px; títulos de seção 20–22px e título de página 26–28px como referências responsivas, não tamanhos rígidos.
-- Densidade **confortável**: espaço de referência 8px entre itens relacionados, 16px dentro dos cartões e 24px entre seções. Alvos interativos preferencialmente >=44×44px; respeitar critérios WCAG 2.2 AA.
-- Cor não é a única forma de representar situação. Sem sombras excessivas, cartões multicoloridos, animações ou gamificação decorativa.
+**Decisão do responsável pelo Produto em 2026-12-04**, a partir do protótipo aprovado no canvas *PEF V2 — Proposta visual* (telas: Início da família, Cuidados com erro em pop-up, Catálogo de jogos, Fase concluída e Trilha concluída). Vigora a partir da implementação homologada da V2 ([tickets](../esteira/tickets/v2-experiencia/spec.md)). Até lá vale a identidade Azul Contemporâneo, registrada no fim desta seção.
+
+- **Princípio:** a cor diz de quem é a tela e em que área a pessoa está. Cor sem função continua proibida.
+- **Base:** tinta `#1D2550` (texto e navegação); fundo `#F4F6FD`; superfícies brancas; ação principal `#3A4FE0` (texto branco, 6,2:1); texto secundário `#4A5480`.
+- **Cor por pessoa:** cada pessoa recebe uma cor de uma paleta fixa de seis, escolhida automaticamente e sempre a mesma para aquela pessoa. A cor aparece na faixa do cartão no Início, no topo das telas da pessoa e no avatar com a inicial. Não há campo nem configuração nesta versão. Paleta de faixas com texto branco ou escuro sempre ≥ 4,5:1: rosa `#D6336C`, sol `#FFB627` (texto `#3B2600`), céu `#1F6FD1`, menta `#0B7F62`, uva `#7445E0`, laranja `#C2540A`. Ajustes de tom são permitidos para manter o contraste.
+- **Cor por área:** Cuidados usa menta (`#DDF5EE` com ícone `#0B6B53`); Desenvolvimento usa sol (`#FFF1D1` com ícone `#9A5B00`). A cor nunca é o único sinal: vem sempre com ícone e rótulo.
+- **Jogos:** cada jogo tem cor e ilustração próprias no catálogo e fundo colorido na partida. As telas de jogo podem ter fundo vivo (como `#FFF7E6`), com contraste garantido nos textos.
+- **Tipografia:** **Baloo 2** (600–800) para títulos, nomes de pessoas e botões de jogo; **Atkinson Hyperlegible** (400 e 700) para o corpo, pensada para leitura fácil. As fontes são servidas pela própria aplicação (sem requisição a terceiros em tempo de uso). Corpo com 16 px ou mais; títulos de página entre 28 e 34 px.
+- **Forma:** cartões com cantos de 24 px e sombra leve; botões de jogo com "base" colorida (sombra sólida inferior) para parecer tocável. Alvos de toque com 44×44 px ou mais.
+- **Movimento:** só como resposta a uma ação (toque, abrir painel, confirmar) ou em comemoração. Nada se mexe sozinho fora das comemorações. Com "reduzir movimento" ativo no aparelho, as animações são removidas e o conteúdo final continua visível.
+- **Som:** **somente nas comemorações** dos jogos (fase concluída e trilha concluída). Curto, alegre, com volume moderado. Respeita o modo silencioso do aparelho e tem um botão para silenciar, lembrado no aparelho. Nenhum outro som no aplicativo.
+- **Tom dos textos:** intuitivo, elegante e descontraído. Frases curtas, voz ativa, sem jargão técnico. Mensagens de erro dizem o que aconteceu e como resolver.
+- **Identidade anterior (Azul Contemporâneo, vigente até a homologação da V2):** primária `#3569C8`, apoio `#E5A66A`, fundo `#F6F8FC`, texto `#23344F`, tipografia Inter. A regra "sem cartões multicoloridos, animações ou gamificação decorativa" foi **revista** em 2026-12-04: cor por pessoa, área e jogo e animação de resposta ou comemoração passam a ser permitidas; continua proibido enfeite sem função.
 
 ## 3. Biblioteca e manutenção
 
@@ -123,6 +129,11 @@ Padrão para cada componente: texto legível, feedback em andamento, estado desa
 8. O usuário só visualiza informações e ações autorizadas. Não mostrar cartão, resumo, prévia, indicadores, anexos ou avisos sensíveis sem autorização. Não presumir direitos pelo vínculo ou perfil administrativo.
 9. Comunicação sem cobrança, pressão ou punição; não usar vermelho/âmbar para ausência de registro sem erro real.
 10. A navegação deve permitir retorno ao contexto da **pessoa**; não direcionar arbitrariamente todo histórico para o módulo de cuidados.
+
+### Regras da V2 (aprovadas em 2026-12-04)
+
+- **Singular e plural:** toda contagem concorda com a quantidade ("1 estrela", "2 estrelas", "1 dia", "1 pessoa"). Rótulos que tratam de um item usam o singular ("Novo remédio", "Adicionar exame"). Uma função única de plural evita repetição no código.
+- **Erro de validação em pop-up:** quando uma ação não pode ser concluída por um dado a corrigir, a mensagem aparece **onde a pessoa está olhando**: um painel que sobe da parte de baixo no celular (`Drawer`) ou um diálogo no desktop. Ele tem título curto com o problema, uma frase com a correção, uma dica quando ajudar e um botão que fecha e leva o foco ao campo. O campo fica marcado, com a mensagem junto a ele. Erros de rede ou de servidor continuam em aviso, sem perder o que foi preenchido. Nunca depender de rolar a página até o topo para ver o erro.
 
 ## 6. Responsividade e acessibilidade
 

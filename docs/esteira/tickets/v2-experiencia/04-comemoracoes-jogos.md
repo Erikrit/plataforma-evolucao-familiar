@@ -1,0 +1,29 @@
+# 04: Catálogo vivo e comemorações dos jogos, com som
+
+**O que entregar:**
+- **Catálogo:** cor e ilustração por jogo, mais o cartão Continuar.
+- **Partida:** fundo colorido.
+- **Fase concluída:** estrelas, confete, "Muito bem!", De novo e Próxima.
+- **Trilha concluída:** troféu, cinco estrelas, frase curta, Outro jogo e Rever uma fase.
+- **Som:** curto e só nas duas comemorações, com botão de silenciar lembrado no aparelho.
+
+Tudo num componente compartilhado acionado em `partida-jogo.tsx`, depois da confirmação do servidor e sem tocar nos tabuleiros. Regras em M03 §16 (JOG-V2-01 a 08) e no Guia §2.
+
+**Bloqueado por:** 02
+
+**Status:** READY
+
+**Costura:** `smoke:e5` (saldo, progresso e histórico inalterados); `verificar-tela` em catálogo e partida
+
+**Risco:** medio
+
+## Critérios
+
+- [ ] JOG-V2-ACE-01 — catálogo vivo e cartão Continuar, com E5-ACE-13 preservado em 320 px
+- [ ] JOG-V2-ACE-02 — fase concluída só após confirmação do servidor, sem textos longos
+- [ ] JOG-V2-ACE-03 — trilha concluída compreensível pelas imagens, com Outro jogo e Rever uma fase
+- [ ] JOG-V2-ACE-04 — som só nas comemorações; silenciar funciona e é lembrado; modo silencioso respeitado
+- [ ] JOG-V2-ACE-05 — movimento reduzido: nada anima e o conteúdo final aparece
+- [ ] JOG-V2-ACE-06 — `smoke:e5` PASS: saldo, progresso e histórico iguais aos de antes
+- [ ] JOG-V2-ACE-07 — os 18 jogos ativos mostram as comemorações sem mudança nos tabuleiros
+- [ ] Sons com origem e licença registradas em `CREDITOS.md`; nenhuma dependência nova sem decisão do responsável

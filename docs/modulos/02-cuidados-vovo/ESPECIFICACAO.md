@@ -1,6 +1,6 @@
 # Módulo 02 — Cuidados da Vovó
 
-**Versão:** especificação funcional v1.7 — E3, download privado de exames, aprovado em 2026-11-22  
+**Versão:** especificação funcional v1.8 — V2: erros de validação em pop-up e horários repetidos (seção 12) aprovados em 2026-12-04; v1.7 — E3, download privado de exames, aprovado em 2026-11-22  
 **Status funcional:** especificação aprovada, incluindo a revisão UX-01/UX-02 aprovada em 2026-11-24. Estado do código, evidências, notificações e pendências de homologação em `docs/produto/STATUS-E-ESCOPO.md`.  
 **Dependência:** Fundação Familiar.
 
@@ -195,3 +195,25 @@ Resumo e sua prévia/PDF continuam de propriedade do Módulo 04 v1.2. A exclusã
 
 - **UX-01 (CUI-UX-P01):** classificação de consultas e exames em CUI-F05, CUI-F06, §6 e E3-EX-05.
 - **UX-02 (CUI-UX-P02):** seleção e envio de anexo em E3-EX-06. O download privado segue E3-EX-01 a E3-EX-04.
+
+## 12. V2 — Erros de validação em pop-up e próximos passos de Cuidados (2026-12-04)
+
+**Aprovado pelo responsável pelo Produto em 2026-12-04** (protótipo *Cuidados · erro em pop-up* do canvas *PEF V2 — Proposta visual*). Padrão de interação no [Guia de Experiência §5, Regras da V2](../../ux-ui/GUIA-DE-EXPERIENCIA.md). Execução em [`v2-experiencia`](../../esteira/tickets/v2-experiencia/spec.md).
+
+**Origem:** na homologação, ao salvar um medicamento com duas doses no mesmo horário, a pessoa viu "Não foi possível concluir / Confira os horários: a quantidade deve coincidir com as doses ao dia." só ao rolar até o topo da página. O cadastro estava errado (erro de uso), mas a mensagem apareceu fora da vista e não dizia qual era o problema.
+
+- **CUI-V2-01 — Onde aparece:** erros de validação de Medicamentos, Programações, Consultas e exames aparecem em pop-up no momento da ação, conforme o guia. O campo com problema fica marcado e recebe o foco ao fechar.
+- **CUI-V2-02 — Horários repetidos:** duas ou mais doses no mesmo horário são avisadas **antes do envio**, com título "Dois remédios na mesma hora" (ou equivalente no mesmo tom), a indicação de quais doses repetem e uma dica de horários distribuídos. Quando houver horário repetido, a API recusa com essa mensagem específica, e não com a de quantidade.
+- **CUI-V2-03 — Texto das mensagens:** cada validação existente de Cuidados ganha título curto e frase de correção no tom do guia. Nenhuma regra clínica muda: as validações continuam as mesmas, só a forma de comunicar muda. O sistema continua sem sugerir dose; a dica de horário só distribui as doses informadas pela própria pessoa ao longo do dia.
+- **CUI-V2-04 — Erros que não são de validação:** rede e servidor continuam em aviso, sem perder o que foi preenchido.
+- **CUI-V2-05 — Usabilidade das telas (a alinhar):** revisão de Hoje, Remédios e Consultas e exames com `verificar-tela` e uma lista curta de problemas por tela. A lista volta ao Produto **antes** de qualquer mudança.
+- **CUI-V2-06 — Exames já adicionados (a alinhar):** melhorar a lista de exames (data, categoria, tipo e tamanho do arquivo, baixar com um toque). Continua valendo E3: sem visualizador interno. Abrir o arquivo dentro do app exigiria nova decisão.
+
+| ID | Critério |
+|---|---|
+| CUI-V2-ACE-01 | Erro de validação ao salvar aparece em pop-up visível sem rolar a página, em 320 px e no desktop; fechar leva o foco ao campo marcado. |
+| CUI-V2-ACE-02 | Duas doses no mesmo horário são avisadas antes do envio, com a mensagem específica; a API recusa horários repetidos com a mesma mensagem. |
+| CUI-V2-ACE-03 | As mensagens de validação de Cuidados têm título e correção no tom do guia, sem alterar nenhuma regra. |
+| CUI-V2-ACE-04 | Falha de rede ou de servidor mantém o formulário preenchido e mostra aviso. |
+| CUI-V2-ACE-05 | O pop-up é acessível: anunciado como alerta, com foco preso enquanto aberto, Esc fecha, contraste ≥ 4,5:1. |
+
