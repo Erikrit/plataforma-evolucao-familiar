@@ -1,6 +1,6 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3, a arte híbrida e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05. Tickets planejados; nada implementado. O ticket 01 pode começar já; o 03 (arte) corre em paralelo.
+**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Tickets planejados; nada implementado. O ticket 01 pode começar já; o 03 (arte em código) corre em paralelo.
 
 **Origem:** relato do responsável em 2026-12-05. Os jogos parecem ruins no celular: a raposa não tem vida; no Ligue os pontos e na Trilha das Estrelas o quadro fica azulado ao toque e só depois o personagem se move; esperava-se que o jogo ocupasse a tela inteira, como um jogo de navegador ou de celular.
 
@@ -23,8 +23,7 @@
 ## Decisões do responsável (2026-12-05)
 
 - Alcance: **todos os jogos** passam a usar o palco.
-- Arte: **híbrida, aprovada em 2026-12-05**, desde que atenda às necessidades do sistema (orçamento, licença, retrato). Cenário ilustrado em WebP; personagem articulado e efeitos animados em código. **Substitui** a escolha anterior de arte só vetorial, que não alcança o acabamento do Laboratório (D9).
-- Origem das imagens: o responsável está aberto a recomendações; o protótipo foi feito por IA. Ver PAL-09.
+- Arte: **em código, custo zero (regra de negócio, 2026-12-05)**. Cenário e personagem são desenhados por nós em formas vetoriais (Pixi `Graphics`), com a `vida` animando. Só entram elementos **criados pelo projeto** ou de **licença gratuita (CC0)**; nada pago, sem ilustrador contratado, sem contrato de cessão. **Substitui** a arte híbrida aprovada antes no mesmo dia. Imagem gerada por IA fica fora da base; só entraria como detalhe opcional, com registro (PAL-09).
 - Aparelho: **PWA instalado na tela inicial** é o alvo. Navegador comum é degradação aceitável.
 - **A2, A3 e o item 6 da ADR-020 confirmados em 2026-12-05**, junto com o escopo "Trilha das Estrelas viva" como primeiro entregável.
 - Mudança profunda aceita.
@@ -50,11 +49,14 @@
 - **PAL-07 · Jogos DOM.** Mesma moldura e fundo temático; peças com retorno em CSS (`transform` e `opacity`); sem PixiJS.
 - **PAL-08 · Regressão e peso.** `check:peso-2d`, `e2e:partida-2d`, `check:e5` e `smoke:e5` sem regressão. Progresso, saldo e histórico idênticos (J2D-VIS-ACE-03).
 
-- **PAL-09 · Arte e licença.**
-  - *Cenário:* WebP, composto em retrato 9:16 (mestre de 1080 × 1920) com variante de paisagem por corte ou recomposição. Sem texto na imagem, sem pessoa real, marca, personagem de terceiros nem estilo de artista nomeado no pedido. Revisão humana de adequação infantil.
-  - *Personagem:* partes separadas com transparência (cabeça, corpo, orelhas, cauda em 2 a 3 segmentos, pernas) ou spritesheet, animadas pelo rig da `vida`; consistência conferida contra uma ficha do personagem.
-  - *Vida sem cenário em camadas:* névoa, vaga-lumes, cintilar das estrelas, sombra e leve movimento de câmera, para não depender de arte separada em planos.
-  - *Origem:* ferramenta cujos termos permitam uso comercial; registrar em `CREDITOS.md` (seção "Imagens dos jogos") ferramenta, data, pedido usado e termos conferidos, e guardar os originais fora do pacote. A proteção autoral de imagem gerada por IA é incerta e varia por país (isto não é parecer jurídico): preferir ativos CC0 para elementos genéricos (partículas, ícones) e reservar a IA para cenário e personagem. Se o projeto sair do uso familiar privado, reavaliar e, se preciso, substituir por ilustrador.
+- **PAL-09 · Arte e licença (custo zero).**
+  - *Regra:* a arte não gera custo. Só valem (a) obra criada pelo projeto, em código, e (b) elemento de licença gratuita que permita uso no projeto, de preferência CC0. Proibido: ilustrador pago, banco de imagens pago, assinatura de ferramenta só para produzir arte.
+  - *Cenário:* camadas vetoriais em Pixi (céu em degradê, estrelas, lua, montanhas, pinheiros, cristais, cogumelos) com paralaxe leve, em retrato; a variante de paisagem recompõe as camadas. Sem texto, pessoa real, marca, personagem de terceiros nem estilo de artista nomeado. Revisão humana de adequação infantil.
+  - *Personagem:* a raposa é um rig articulado em código (corpo, cabeça, orelhas, olhos, boca, cauda em 3 segmentos, quatro patas), com pivôs declarados e pose neutra; animada pela `vida`. O acabamento (contorno leve, sombreado suave, brilho de lua e de cogumelo) vem de formas e degradês, não de bitmap.
+  - *Vida sem camadas de arte:* névoa, vaga-lumes, cintilar, sombra e leve movimento de câmera.
+  - *Registro:* `CREDITOS.md` (seção "Imagens dos jogos") lista cada elemento com origem ("autoria própria, em código" ou fonte e licença CC0 conferida na data), sem arquivo de imagem para guardar fora do pacote.
+  - *Opcional, não bloqueante:* imagem gerada por IA como detalhe, só se a ferramenta for gratuita ao responsável, com ferramenta, data, pedido e termos registrados. A proteção autoral de imagem de IA é incerta e varia por país (isto não é parecer jurídico); não é base de nenhuma entrega.
+  - *Reavaliar* se o projeto sair do uso familiar privado.
 - **PAL-10 · Orçamento e estabilidade** (aprovado como ponto de partida; metas e tetos medidos e ajustados no ticket 04; subir um teto só com aprovação do responsável):
 
   | Medida | Meta | Teto |
@@ -82,7 +84,7 @@
 - **PAL-ACE-06** Na Trilha, fase 13, em Android simples da homologação, cumprir os tetos de quadros de PAL-10 (média ≥ 55 fps, p95 ≤ 25 ms), com os números registrados. O teste técnico do Marco 1 foi aprovado sem medição; aqui ela é obrigatória.
 - **PAL-ACE-07** Progresso, saldo e histórico idênticos antes e depois.
 - **PAL-ACE-08** Peso e tempo medidos contra os tetos de PAL-10 (cache frio e quente), no build, por script.
-- **PAL-ACE-09** Toda imagem do pacote tem linha em `CREDITOS.md` com ferramenta, data, pedido e termos conferidos.
+- **PAL-ACE-09** Todo elemento de arte do pacote tem linha em `CREDITOS.md` com origem (autoria própria em código, ou fonte e licença gratuita conferida na data); nenhum elemento pago ou de licença não conferida.
 - **PAL-ACE-10** Em celular em pé, a área jogável da Trilha ocupa pelo menos 60% da altura útil (PAL-11).
 
 ## Tickets (um por sessão)
@@ -91,7 +93,7 @@
 |---|---|---|---|
 | 01 | Palco-casca: layout, HUD, toque, tela cheia, PWA; comemoração dentro do palco. | nada | PAL-ACE-01 a 03 |
 | 02 | Campo em pé e palco Pixi da Trilha, com a arte atual. | 01 | PAL-ACE-01, 02 e 10; régua nos dois formatos |
-| 03 | Arte da Trilha (cena 9:16 e raposa em partes), créditos e medição. **Paralelo a 01 e 02**; as imagens vêm do responsável. | só a spec | PAL-ACE-09; pesos de PAL-10 |
+| 03 | Arte da Trilha **em código** (cenário vetorial e rig da raposa), créditos e medição. **Paralelo a 01 e 02**; sem passo humano de produção de imagem. | só a spec | PAL-ACE-09; pesos de PAL-10 |
 | 04 | Trilha viva: `vida`, raposa articulada, governador, orçamento e cache. | 02 e 03 | PAL-ACE-04 a 06 e 08 e **aprovação do responsável no aparelho (portão)** |
 | 05 | Jogos em DOM no palco. **Absorve o ticket 01a de `V2-JOGOS-2D`.** | 04 aprovado | PAL-ACE-01, 02 e 05; J2D-VIS-ACE-01 a 03 |
 | 06 | Barquinho no palco. **Adiado** até o aceite próprio dele. | aceite do Barquinho | n/a |
@@ -118,10 +120,10 @@ Se o portão do 04 não passar, replanejar a arte antes de seguir; os tickets 05
 ## Riscos
 
 - O iPhone não tem Fullscreen API; o ganho vem do PWA e do `dvh`.
-- Arte gerada por IA: consistência do personagem entre poses e licença incerta (PAL-09). Plano B: ilustrador ou Rive para o personagem, decidido depois do 04 com o resultado na mão.
+- Arte em código: o risco é o acabamento parecer inferior ao Laboratório pintado. Mitigação: formas com sombreado e brilho, paralaxe, partículas e a animação da `vida`; o portão do 04 mede o sentimento no aparelho. Se não passar, o plano B também respeita o custo zero: refinar o rig e o cenário em código ou usar elementos CC0; contratar ilustrador só com decisão e orçamento do responsável.
 - Orçamento de PAL-10 é mais estrito que a estimativa do Laboratório (0,65 a 2,4 MB); se a arte não couber, subir o teto só com aprovação do responsável.
 - Os jogos novos de `V2-JOGOS-2D` (tickets 03 a 06) e a ativação (07) esperam o ticket 04 desta demanda; do contrário nascem na casca antiga.
-- A arte (ticket 03) depende de o responsável gerar e escolher as imagens; atraso nela atrasa o 04.
+- A arte (ticket 03) é feita pela esteira em código; não depende de terceiros. O responsável revisa a adequação infantil e o sentimento no aparelho (portão do 04).
 
 ## Execução no Claude Code
 

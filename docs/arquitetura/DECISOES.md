@@ -68,7 +68,7 @@ A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois 
 2. Palco PixiJS comum, sob demanda, com escala por cobertura, `ResizeObserver`, pausa em aba oculta e entrada por `pointerdown`. Jogos de tabuleiro em DOM usam só a moldura CSS.
 3. Biblioteca `vida` de animação procedural: idle vivo, easing, partículas e rig articulado. Com movimento reduzido, pose estática.
 4. Alvo: PWA instalado na tela inicial (Android e iPhone); navegador comum é degradação.
-5. Arte híbrida: cenário ilustrado em WebP, servido localmente e sob demanda; personagem articulado e efeitos em código. Origem e licença registradas em `CREDITOS.md` (PAL-09 de V2-PALCO).
+5. Arte em código, a custo zero (revisado em 2026-12-05 por regra de negócio do responsável; substitui a arte híbrida): cenário e personagem desenhados pelo projeto em formas vetoriais, só com elementos próprios ou de licença gratuita (CC0). Sem ilustrador, contrato ou ferramenta paga. Origem registrada em `CREDITOS.md` (PAL-09 de V2-PALCO).
 6. Orçamentos do jogo aberto (tabela PAL-10 da spec): primeira abertura de 500 kB (teto 800 kB), cena até 250 kB, personagem até 80 kB, controle em até 3 s com cache frio, média de 55 fps e p95 do quadro de 25 ms, texturas até 48 MB, com governador de qualidade.
 
 ### Consequências

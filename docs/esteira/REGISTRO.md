@@ -22,6 +22,8 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 
 **2026-12-04 — M1-CORRECOES-2911 encerrada:** homologação humana das Entregas 1 (com 01b, `4ef7c81`) e 3 (desativar pessoa, `6a35e44`) aprovada pelo responsável. O ticket 04 (QG-3 integral e aceite na VPS, reconciliação do ticket 12 e M03 §15) foi movido para `v2-experiencia/07-homologacao`, por decisão do responsável. Próxima: V2-EXPERIENCIA, ticket 01.
 
+**2026-12-05 — V2-PALCO: arte a custo zero:** regra de negócio do responsável — a arte não gera custo; só vale obra própria em código ou licença gratuita (CC0). A arte híbrida e a contratação de ilustrador saem; o ticket 03 passa a produzir cenário e raposa em código, sem passo humano de imagem, e o 04 não espera terceiros. Ver [dossiê de arte](tickets/v2-palco-jogos/arte-trilha-dossie.md) e PAL-09 da [spec](tickets/v2-palco-jogos/spec.md).
+
 **2026-12-05 — V2-PALCO aprovada e ordem realinhada:** o responsável aprovou a partida em tela cheia e autônoma, a animação ociosa viva, o palco comum, a arte híbrida e os orçamentos de desempenho ([ADR-020](../arquitetura/DECISOES.md), [spec](tickets/v2-palco-jogos/spec.md)). O ticket 01a de V2-JOGOS-2D foi absorvido pelo V2-PALCO 05; os jogos novos esperam o portão do V2-PALCO 04; o Barquinho segue adiado. Ordem: V2-PALCO 01 (arte em paralelo), 02, 04, 05, 07 → V2-JOGOS-2D 03 a 07 → V2-EXPERIENCIA 07.
 
 **2026-12-05 — V2-JOGOS-2D amplia o perfil visual:** decisão do responsável documentada em `develop` sobre a base `7cb76f8`. [Ticket 01a](tickets/v2-jogos-2d/01a-perfil-jogos-existentes.md) cobre jogos ativos já existentes. A aplicação no Barquinho no Rio faz parte da revisão com aceite próprio. Execução pendente.
