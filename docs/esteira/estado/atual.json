@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente). Fila: 05 (READY) → 06 → 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
+    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente). 05 COMPLETED; correção aprovada no 16 (READY). Fila: 06 → 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar docs/esteira/tickets/v2-experiencia/05-usabilidade-cuidados.md; homologação humana de 14 e 15 pendente",
+    "proximaAcao": "/clear e /implementar docs/esteira/tickets/v2-experiencia/16-correcao-usabilidade-cuidados.md (ou o responsável define se o 06 vem antes); homologação humana de 14 e 15 pendente",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -90,7 +90,9 @@
       "2026-12-05: ticket 15 concluído; ao responsável: PasswordInput e CartaoMarcacao globais, links viram botões secundários, 401 da sonda anônima nas rotas públicas (proposta), Operação PENDING_HUMAN",
       "2026-12-05: ticket 15 commitado (2b6e8c0) pelo responsável; ticket 07 iniciado",
       "2026-12-05: responsável decidiu que a homologação da V2 (ticket 07, com o fechamento da M1-CORRECOES-2911 e do Marco 1) só acontece depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01–06); V2-JOGOS-2D 01 passa a READY",
-      "2026-12-05: ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07; 05 e 08 READY, 06 PENDING até o diagnóstico do 05, V2-JOGOS-2D 01 PENDING"
+      "2026-12-05: ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07; 05 e 08 READY, 06 PENDING até o diagnóstico do 05, V2-JOGOS-2D 01 PENDING",
+      "2026-12-05: ticket 05 concluído (diagnóstico sem código); 14 achados ao responsável, L3: H4, H5, C1, C2; H3 precisa da escolha do nome",
+      "2026-12-05: responsável aprovou do diagnóstico do 05 H1–H4 (nome Rotina), R1–R4 e C1–C5, num ticket só (16 READY); H5 fora"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -100,15 +102,12 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "07-homologacao",
-      "estado": "PENDING",
+      "ticket": "05-usabilidade-cuidados",
+      "estado": "COMPLETED",
       "branch": "develop",
-      "base": "2b6e8c0",
+      "base": "5f24d41",
       "arquivos": [
-        "docs/produto/STATUS-E-ESCOPO.md",
-        "docs/esteira/REGISTRO.md",
-        "docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md",
-        "docs/esteira/tickets/catalogo-marco1-conteudo/12-*"
+        "docs/esteira/tickets/v2-experiencia/05-usabilidade-cuidados.md"
       ],
       "ticketAnterior": {
         "ticket": "15-familia-viva-publicas-conta",
@@ -117,18 +116,24 @@
         "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b"
       },
       "qg2": "PENDENTE_ENTREGA",
-      "nota": "Ticket 07 devolvido a PENDING sem execução: homologação da V2 só depois de V2-JOGOS-2D 01–06 (decisão de 2026-12-05). QG-2 de entrega iniciado e interrompido, sem evidência."
+      "nota": "Diagnóstico concluído; aprovados viraram o ticket 16.",
+      "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
+      "qg1": "PASS — sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
+      "verificador": "PASS",
+      "revisao": "Padrões 0; Especificação 1 menor corrigido",
+      "evidencias": "verificar-tela PASS Resp. e Int. em docs/esteira/evidencias/V2-EXPERIENCIA-05-{RESP,INT}/telas/ (locais); lista H1–H5, R1–R4, C1–C5 no ticket",
+      "mensagemCommit": "docs(cuidados): diagnostica a usabilidade de Hoje, Remédios e Consultas\n\nverificar-tela PASS como Responsável e Integrante, e revisão guiada com\n14 problemas (5, 4 e 5 por tela), cada um com evidência, proposta e nível L1/L2 ou\nL3 (CUI-V2-05). Nenhuma mudança de código: a lista volta ao Produto."
     },
-    "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
+    "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
     "verificacao": {
       "qg1": {
-        "status": "FAIL",
+        "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T05:36:57.190Z",
-        "base": "330722a18e3f2eb68b1d8aaa4aece5e8086eaa36",
-        "head": "b5d1e7b8cb83a69ac12b436dda87f832ad3e526c",
-        "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
+        "em": "2026-12-05T06:21:09.185Z",
+        "base": "5f24d412d9507a60cc45f6603b2dfc20780e5db9",
+        "head": "5f24d412d9507a60cc45f6603b2dfc20780e5db9",
+        "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
         "checagens": [
           {
             "nome": "lint",
@@ -148,51 +153,9 @@
             "comando": "npm run test:afetados",
             "exit": null,
             "motivo": "script ainda não existe"
-          },
-          {
-            "nome": "check-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run check:e1-03 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e2",
-            "status": "PASS",
-            "comando": "npm run check:e2 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "FAIL",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T05-36-57-190Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T06-21-09-185Z.json"
       },
       "qg2": {
         "status": "FAIL",
