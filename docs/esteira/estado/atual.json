@@ -53,69 +53,70 @@
     "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
   },
   "demanda": {
-    "id": "V2-JOGOS-2D",
+    "id": "V2-PALCO",
     "tipo": "melhoria",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "Protótipos aprovados em 2026-12-04; ordem e perfil 2D Animado decididos pelo responsável em 2026-12-05 (spec da demanda, 31ece2a)"
+      "referencia": "A1, A2, A3, arte híbrida e orçamentos (ADR-020 itens 1–6) aprovados pelo responsável em 2026-12-05 (a484a0e)"
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01 (integração), 01a (perfil nos jogos existentes) e 02–06 (cinco jogos); 07 homologa e ativa o lote. Depois, V2-EXPERIENCIA 07.",
-    "tickets": "docs/esteira/tickets/v2-jogos-2d/",
+    "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
+    "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Após o commit do ticket 02 pelo responsável, /clear e /implementar V2-JOGOS-2D 03. 01a adiado até todos os jogos novos e o layout consolidado. Antes do QG-2 de entrega, atualizar origin/develop.",
+    "proximaAcao": "Commit do ticket 01 pelo responsável (sem next-env.d.ts e tsconfig.json), /clear e /implementar V2-PALCO 02. O 03 (arte) segue em paralelo. Antes do QG-2 de entrega: reconciliar o banco local (trilha-estrelas ativa quebra smoke:e5) e atualizar origin/develop.",
     "decisoes": [
-      "2026-12-05: V2-EXPERIENCIA pausada (ticket 07 pendente); V2-JOGOS-2D passa a demanda ativa com o ticket 01",
-      "2026-12-05: ticket 01 concluído; ao responsável: falha de renderização do tabuleiro 2D também cai no aviso de carga; e2e:partida-2d fora do npm test (exige web e API locais)",
-      "2026-12-05: responsável adia o 01a para depois de todos os jogos novos e do layout consolidado; segue o 02",
-      "2026-12-05: ticket 02 concluído; ao responsável na homologação: raposa contínua com movimento reduzido (só a pedra móvel em passos) e lua fora do canto do contador"
+      "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
+      "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha"
     ],
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "02-trilha-estrelas",
+      "ticket": "01-palco-casca",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "dd54a86",
+      "base": "a484a0e",
       "arquivos": [
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
+        "apps/web/src/componentes/desenvolvimento/jogos/palco-partida.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/palco.module.css",
+        "apps/web/src/componentes/navegacao-app.tsx",
+        "apps/web/src/lib/acoes-partida.ts",
+        "apps/web/src/lib/palco-partida.ts",
+        "apps/web/src/app/layout.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/[jogoId]/fases/[fase]/jogar/",
         "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-tracado.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/estrelas.module.css",
         "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/api/scripts/smoke-e5.mjs"
+        "apps/web/scripts/palco-partida.test.mjs",
+        "apps/web/package.json"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
-      "revisao": "Padrões: 0 violações (julgamentos registrados no ticket). Especificação: 0 faltas.",
-      "verificador": "PASS",
-      "evidencias": "QG-1 docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T16-19-48-266Z.json; regua estrita 0 falhas (24 jogos); check:e5 com piloto RAP-ACE em 15 fases x 2 variantes x reduzido; e2e:partida-2d 5/5; check:peso-2d contra dd54a86: 40 rotas <=2048 B (max +654 B), pixi 112 kB e jogo 6,6 kB gzip só sob demanda; capturas 320/390/1280 sem erro.",
-      "mensagemCommit": "feat(jogos): Trilha das Estrelas com 15 fases, inativa até o lote\n\nRaposa guiada por toque ou teclado recolhe cinco estrelas, contornando\npedras fixas e a pedra que rola, com pausa, recomeço e dica em dois níveis\n(RAP-01 a RAP-04). PixiJS só ao abrir o jogo (ADR-018); a régua prova as\ncinco estrelas nas 15 fases e o check:e5 as recolhe na simulação real."
+      "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee",
+      "revisao": "Padrões: 0 violações (2 julgamentos aplicados: comentário órfão e var(--fundo)). Especificação: 0 faltas; parciais delegados ao V2-PALCO 05.",
+      "verificador": "PASS (2ª passada; a 1ª deu FAIL: tela cheia no pointerdown, corrigida para pointerup)",
+      "evidencias": "QG-1 docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-05-25-797Z.json; npm test web 62/62 (palco-partida 5/5); e2e:partida-2d 13/13 (seis telas de PAL-ACE-01, 0 quadro do pointerdown ao ponto ligado, comemoração no palco, tela cheia com pointer coarse); check:peso-2d contra a484a0e: 40 rotas <=2048 B (máx +855 B); axe sem violações (Trilha e Ligue os pontos, 390 e 844x390). smoke:e5 falha por dado local (trilha-estrelas ativa no banco local, 19 vs 18).",
+      "pendenteHumano": "PAL-ACE-02 realce no Android real; PAL-ACE-03 PWA no Android e iPhone; primeiro toque em tela cheia no Android real",
+      "mensagemCommit": "feat(jogos): partida em tela cheia no palco, sem a casca do app\n\nA partida ocupa a altura dinâmica com HUD (Sair, título, contador, Dica,\npausa e reinício), sem realce de toque e com tela cheia por gesto no\nAndroid (PAL-01 a PAL-04). Prova no Ligue os pontos e na Trilha."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T16:19:48.266Z",
-        "base": "dd54a86cd41f10e296e11b834738b830ad18846a",
-        "head": "dd54a86cd41f10e296e11b834738b830ad18846a",
-        "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
+        "em": "2026-12-05T21:05:25.797Z",
+        "base": "a484a0e725de6e02fbf97b60d4be3f711631ca13",
+        "head": "a484a0e725de6e02fbf97b60d4be3f711631ca13",
+        "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee",
         "checagens": [
           {
             "nome": "lint",
@@ -137,12 +138,6 @@
             "motivo": "script ainda não existe"
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -155,24 +150,29 @@
             "exit": 0
           },
           {
-            "nome": "regua-jogos",
+            "nome": "smoke-lan-ope",
             "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T16-19-48-266Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-05-25-797Z.json"
       }
     },
-    "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242"
+    "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee"
   },
   "demandasConcluidas": [
+    {
+      "id": "V2-JOGOS-2D",
+      "status": "IN_PROGRESS",
+      "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
+      "nota": "Pausada em 2026-12-05: V2-PALCO vem antes (ordem da spec do V2-PALCO). Tickets 01 e 02 concluídos (QG-2 PENDENTE_ENTREGA); 01a absorvido pelo V2-PALCO 05; 03–06 esperam o portão do V2-PALCO 04; 07 ativa o lote depois do V2-PALCO 07. Antes do QG-2 de entrega, atualizar origin/develop.",
+      "ultimoTicket": {
+        "ticket": "02-trilha-estrelas",
+        "commit": "87c7e62",
+        "mensagemCommit": "feat(jogos): Trilha das Estrelas com 15 fases, inativa até o lote"
+      }
+    },
     {
       "id": "V2-EXPERIENCIA",
       "status": "IN_PROGRESS",

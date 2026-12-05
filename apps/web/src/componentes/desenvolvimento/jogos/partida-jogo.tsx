@@ -1,6 +1,5 @@
 "use client";
 
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +7,6 @@ import {
   Alert,
   Button,
   Drawer,
-  Group,
   Modal,
   Stack,
   Text,
@@ -43,7 +41,8 @@ import { TabuleiroClassificar } from "./tabuleiro-classificar";
 import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
-import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
+import { NoHud } from "./palco-partida";
+import estilos from "./jogos.module.css";
 import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
 import { prepararSomComemoracao } from "@/lib/som-comemoracao";
 import { ComemoracaoJogo } from "./comemoracao-jogo";
@@ -237,11 +236,6 @@ export function PartidaJogo({
   // JOG-V2-04: Rever uma fase abre a escolha de fase do catálogo, que recarrega o progresso confirmado.
   const hrefReverFase = `${retorno}${retorno.includes("?") ? "&" : "?"}escolher=${encodeURIComponent(jogo.id)}`;
 
-  const [alvoAcoes, setAlvoAcoes] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setAlvoAcoes(document.getElementById(ID_ACOES_PARTIDA));
-  }, []);
-
   const registrarObterDica = useCallback((obter: ObterDica | null) => {
     obterDicaRef.current = obter;
     setDicaPronta(obter != null);
@@ -371,42 +365,37 @@ export function PartidaJogo({
   const podeAbrirDica =
     dicaDaPartida != null || (etapa.tipo === "jogando" && dicaPronta);
 
-  const botaoDica = (
-    <Button
-      variant="default"
-      onClick={abrirDica}
-      disabled={!podeAbrirDica}
-      style={{ minHeight: 44 }}
-    >
-      Dica
-    </Button>
-  );
-
   return (
-    <Stack gap="lg">
-      {/* Ticket 15: Dica sobe para a barra, ao lado de Sair; o título fica com a largura toda. */}
-      {alvoAcoes ? createPortal(botaoDica, alvoAcoes) : null}
-      <Stack gap={4}>
-        <Title order={1} ref={titulo} tabIndex={-1} size="h2">
+    <Stack gap="lg" className={estilos.mesaPartida}>
+      {/* PAL-02: título curto na faixa de cima do palco; Dica e Escolher fase na faixa de controles. */}
+      <NoHud lugar="titulo">
+        <Title order={1} ref={titulo} tabIndex={-1}>
           {jogo.nome} · Fase {fase.numero}
         </Title>
         <Text size="sm" c="dimmed">
           {fase.titulo}
         </Text>
-        <Group gap="xs" wrap="wrap">
-          {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
-          {jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida") ? (
-            <Button
-              variant="light"
-              onClick={() => setEscolhaFaseAberta(true)}
-              style={{ minHeight: 44 }}
-            >
-              Escolher fase
-            </Button>
-          ) : null}
-          {alvoAcoes ? null : botaoDica}
-        </Group>
-      </Stack>
+      </NoHud>
+      <NoHud lugar="acoes">
+        {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
+        {jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida") ? (
+          <Button
+            variant="light"
+            onClick={() => setEscolhaFaseAberta(true)}
+            style={{ minHeight: 44 }}
+          >
+            Escolher fase
+          </Button>
+        ) : null}
+        <Button
+          variant="default"
+          onClick={abrirDica}
+          disabled={!podeAbrirDica}
+          style={{ minHeight: 44 }}
+        >
+          Dica
+        </Button>
+      </NoHud>
 
       <Drawer
         opened={escolhaFaseAberta}

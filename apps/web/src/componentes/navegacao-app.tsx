@@ -1,10 +1,8 @@
 "use client";
 
-import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
-  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -14,7 +12,6 @@ import {
   AppShell,
   Burger,
   Button,
-  Container,
   Drawer,
   Group,
   NavLink,
@@ -23,6 +20,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useSessao } from "@/componentes/contexto-sessao";
+import { PalcoPartida } from "@/componentes/desenvolvimento/jogos/palco-partida";
 import { podeOrganizarDesenvolvimento } from "@/lib/rotulos-experiencia";
 import {
   extrairSlugDaUrl,
@@ -631,16 +629,6 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
   );
 }
 
-function SaidaDaPartida({ destino }: { destino: string }) {
-  const busca = useSearchParams();
-  const consulta = busca.size ? "?" + busca.toString() : "";
-  return (
-    <Button component={Link} href={destino + consulta} variant="default">
-      Sair do jogo
-    </Button>
-  );
-}
-
 const ROTULOS_AREA: Record<string, string> = {
   cuidados: "Cuidados",
   desenvolvimento: "Desenvolvimento",
@@ -676,31 +664,9 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         : "Nossa família";
 
   const retornoPartida = rotaRetornoPartida(pathname);
+  // ADR-020: a partida é um palco em tela inteira, sem cabeçalho nem menu do app.
   if (retornoPartida) {
-    return (
-      <main style={{ background: coresPef.fundo, minHeight: "100vh" }}>
-        <Container size="sm" pt="md">
-          <Group justify="flex-end" gap="xs">
-            {/* Ticket 15: a partida coloca o botão Dica aqui, ao lado de Sair. */}
-            <div id={ID_ACOES_PARTIDA} style={{ display: "contents" }} />
-            <Suspense
-              fallback={
-                <Button
-                  component={Link}
-                  href={retornoPartida}
-                  variant="default"
-                >
-                  Sair do jogo
-                </Button>
-              }
-            >
-              <SaidaDaPartida destino={retornoPartida} />
-            </Suspense>
-          </Group>
-        </Container>
-        {children}
-      </main>
-    );
+    return <PalcoPartida destino={retornoPartida}>{children}</PalcoPartida>;
   }
 
   return (

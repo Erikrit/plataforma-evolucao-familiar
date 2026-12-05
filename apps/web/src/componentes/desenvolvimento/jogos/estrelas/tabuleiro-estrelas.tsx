@@ -9,9 +9,10 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Alert, Button, Group, Stack, Text } from "@mantine/core";
+import { Alert, Button, Stack, Text } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
+import { NoHud } from "../palco-partida";
 import { criarControladorEstrelas, type ControladorEstrelas } from "./controlador-estrelas";
 import { naArea, type RenderizadorEstrelas } from "./cena-estrelas";
 import {
@@ -142,6 +143,8 @@ export function TabuleiroEstrelas({
 
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
     if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+    // Pausar e Recomeçar ficam no HUD (portal): a tecla neles não move a raposa.
+    if (!evento.currentTarget.contains(evento.target as Node)) return;
     const tecla = evento.key.toLowerCase();
     if (tecla in DIRECOES) {
       teclas.current.add(tecla);
@@ -199,11 +202,13 @@ export function TabuleiroEstrelas({
           </Stack>
         </Alert>
       ) : null}
-      <div className={estilos.moldura}>
-        <div ref={cena} className={estilos.cena} aria-hidden="true" onPointerDown={peloToque} />
+      <NoHud lugar="contador">
         <span className={estilos.selo} aria-hidden="true">
           ★ {estado?.coletadas.length ?? 0} / {total}
         </span>
+      </NoHud>
+      <div className={estilos.moldura}>
+        <div ref={cena} className={estilos.cena} aria-hidden="true" onPointerDown={peloToque} />
         {situacao === "pronta" ? (
           <Button className={estilos.comecar} size="lg" onClick={alternarPausa}>
             Começar
@@ -215,7 +220,7 @@ export function TabuleiroEstrelas({
           </span>
         ) : null}
       </div>
-      <Group className={estilos.controles} gap="sm" grow>
+      <NoHud lugar="jogo">
         <Button
           variant="light"
           px="sm"
@@ -234,7 +239,7 @@ export function TabuleiroEstrelas({
         >
           Recomeçar
         </Button>
-      </Group>
+      </NoHud>
       {estado ? (
         <>
           <Text size="sm">{descreverCena(estado, fase)}</Text>

@@ -1,13 +1,23 @@
+/* Área jogável do palco (V2-PALCO, PAL-01): preenche a altura que o HUD deixa. */
 .partida {
-  min-height: 70vh;
-  padding: clamp(1rem, 3vw, 2.5rem) 0;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 3vw, 1.5rem);
   /* JOG-V2-02: fundo do próprio jogo, claro o bastante para o texto escuro manter o contraste. */
-  border-radius: 24px;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--base-jogo, #ffb627) 20%, #fff) 0%,
     color-mix(in srgb, var(--base-jogo, #ffb627) 8%, #fff) 100%
   );
+}
+
+/* Mesa da partida: o tabuleiro que se encaixa (Trilha, Ligue os pontos) cresce até o fim da área. */
+.mesaPartida {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 45rem;
+  margin-inline: auto;
 }
 
 .cartas {
@@ -586,23 +596,31 @@
   line-height: 1;
 }
 
-/* Ligue os pontos (ticket 09): quadro quadrado que ocupa a largura no celular. */
+/* Ligue os pontos no palco: o quadro quadrado cabe na altura e na largura que sobram. */
+.mesaTracado {
+  flex: 1;
+  min-height: 0;
+}
+
 .quadroTracado {
-  width: 100%;
-  max-width: 28rem;
-  margin: 0 auto;
-  border: 2px solid #c9d3e0;
-  border-radius: 0.75rem;
-  background: #fbfcfe;
-  touch-action: manipulation;
+  flex: 1;
+  min-height: 12rem;
+  container-type: size;
+  display: grid;
+  place-items: center;
 }
 
 .quadroTracado svg {
   display: block;
-  width: 100%;
+  width: min(100cqw, 100cqh, 28rem);
   height: auto;
   aspect-ratio: 1;
+  border: 2px solid #c9d3e0;
+  border-radius: 0.75rem;
+  background: #fbfcfe;
   cursor: pointer;
+  /* PAL-03: o toque é do jogo; sem zoom, rolagem nem atraso do navegador. */
+  touch-action: none;
 }
 
 .tracoTracado,

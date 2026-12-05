@@ -1,0 +1,126 @@
+/* Palco da partida (V2-PALCO, PAL-01 a PAL-03): ocupa a altura dinâmica, sem rolar a página. */
+.palco {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  /* Coluna presa à largura da tela: sem isso o canvas e o título empurram o grid para fora. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "topo"
+    "area"
+    "controles";
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--fundo);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Contorno de foco só depois de uma tecla (o palco marca data-teclado). */
+.palco:not([data-teclado]) :focus-visible {
+  outline: none;
+}
+
+.topo,
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgb(255 255 255 / 92%);
+  touch-action: none;
+}
+
+.topo {
+  grid-area: topo;
+  border-bottom: 1px solid #d5dbf0;
+}
+
+.sair {
+  flex: none;
+  min-height: 44px;
+}
+
+.titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.titulo h1,
+.titulo p {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titulo h1 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.contador {
+  flex: none;
+  font-weight: 700;
+}
+
+/* Área jogável: o jogo que couber não rola; o jogo DOM mais alto rola só aqui dentro. */
+.area {
+  grid-area: area;
+  /* Desfaz a coluna de 40 rem do `main` global (globals.css): o palco usa a tela inteira. */
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* atalho: jogos DOM ainda podem rolar na vertical dentro da área; o V2-PALCO 05 os encaixa e fecha o toque. */
+  touch-action: pan-y;
+}
+
+.controles {
+  grid-area: controles;
+  justify-content: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #d5dbf0;
+}
+
+.controles:not(:has(button, a)) {
+  display: none;
+}
+
+.grupoControles {
+  display: contents;
+}
+
+/* Paisagem baixa: os controles sobem para a faixa de cima e as faixas encolhem (PAL-02). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .palco {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "topo controles"
+      "area area";
+  }
+
+  .topo,
+  .controles {
+    padding-block: 0.25rem;
+    border-top: 0;
+    border-bottom: 1px solid #d5dbf0;
+  }
+
+  .titulo p {
+    display: none;
+  }
+}

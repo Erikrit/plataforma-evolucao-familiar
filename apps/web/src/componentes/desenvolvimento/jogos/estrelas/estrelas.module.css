@@ -1,12 +1,20 @@
+/* No palco (PAL-01), a moldura toma a altura que sobra e a cena cabe nela sem distorcer. */
+.grupo {
+  flex: 1;
+  min-height: 0;
+}
+
 .moldura {
   position: relative;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
+  flex: 1;
+  min-height: 10rem;
+  container-type: size;
+  display: grid;
+  place-items: center;
 }
 
 .cena {
-  width: 100%;
+  width: min(100cqw, calc(100cqh * 400 / 344), 40rem);
   aspect-ratio: 400 / 344;
   overflow: hidden;
   border: 2px solid #1b1530;
@@ -20,17 +28,16 @@
   display: block;
 }
 
-/* Selo, Começar e Pausado ficam acima do canvas da cena (seletor composto: vence o position do botão). */
-.moldura .selo,
+/* Começar e Pausado ficam acima do canvas da cena (seletor composto: vence o position do botão). */
 .moldura .comecar,
 .moldura .pausado {
   position: absolute;
   z-index: 1;
 }
 
+/* Contador no HUD do palco. */
 .selo {
-  top: 0.5rem;
-  right: 0.5rem;
+  display: inline-block;
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   background: rgb(27 21 48 / 80%);
@@ -59,12 +66,6 @@
   color: #fff;
   font-weight: 700;
   pointer-events: none;
-}
-
-.controles {
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
 }
 
 .botao {

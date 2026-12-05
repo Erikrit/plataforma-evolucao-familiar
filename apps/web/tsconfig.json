@@ -29,6 +29,7 @@
     }
   },
   "include": [
+    ".next-qg-cat-05/types/**/*.ts",
     ".next-qg-cor-e5-r2/types/**/*.ts",
     ".next-qg-cor-e5/types/**/*.ts",
     ".next-qg-est-01/types/**/*.ts",
@@ -37,7 +38,7 @@
     "next-env.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    ".next-qg-cat-05/types/**/*.ts"
+    ".next-qg-palco/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

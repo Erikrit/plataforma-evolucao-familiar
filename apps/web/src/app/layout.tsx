@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Baloo_2 } from "next/font/google";
 import type { ReactNode } from "react";
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { ProvedoresApp } from "@/componentes/provedores-app";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
+import { coresPef } from "@/tema/mantine";
 import "./globals.css";
 
 /** Guia §2: fontes servidas pela própria aplicação (o next/font baixa no build). */
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
   title: "Plataforma de Evolução Familiar",
   description: "Acompanhamento familiar simples e acolhedor",
 };
+
+/** PAL-04: barra do sistema na cor do fundo, igual ao manifest do PWA. */
+export const viewport: Viewport = { themeColor: coresPef.fundo };
 
 export default function LayoutRaiz({ children }: { children: ReactNode }) {
   return (

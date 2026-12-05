@@ -2,7 +2,6 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Container } from "@mantine/core";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { CatalogoJogosAutorizado } from "@/componentes/desenvolvimento/jogos/catalogo-jogos";
 import { PartidaJogo } from "@/componentes/desenvolvimento/jogos/partida-jogo";
@@ -28,27 +27,25 @@ function FaseDoJogo() {
       className={estilos.partida}
       style={{ ["--base-jogo" as string]: corDoJogo(params.jogoId).traço }}
     >
-      <Container size="sm">
-        <CatalogoJogosAutorizado>
-          {({ jogos }) => {
-            const jogo = jogos.find((item) => item.id === params.jogoId);
-            const fase = jogo?.fases.find(
-              (item) => String(item.numero) === params.fase,
-            );
-            if (!jogo || !fase) {
-              return <EstadoVazio area="desenvolvimento" titulo="Fase indisponível" />;
-            }
-            return (
-              <PartidaJogo
-                key={jogo.id + "/" + fase.numero}
-                jogo={jogo}
-                fase={fase}
-                retorno={catalogo}
-              />
-            );
-          }}
-        </CatalogoJogosAutorizado>
-      </Container>
+      <CatalogoJogosAutorizado>
+        {({ jogos }) => {
+          const jogo = jogos.find((item) => item.id === params.jogoId);
+          const fase = jogo?.fases.find(
+            (item) => String(item.numero) === params.fase,
+          );
+          if (!jogo || !fase) {
+            return <EstadoVazio area="desenvolvimento" titulo="Fase indisponível" />;
+          }
+          return (
+            <PartidaJogo
+              key={jogo.id + "/" + fase.numero}
+              jogo={jogo}
+              fase={fase}
+              retorno={catalogo}
+            />
+          );
+        }}
+      </CatalogoJogosAutorizado>
     </div>
   );
 }

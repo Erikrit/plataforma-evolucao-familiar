@@ -1,10 +1,15 @@
 /**
- * Partida dos jogos 2D (V2-JOGOS-2D, tickets 01 e 02; J2D-03, J2D-04, RAP-ACE).
+ * Partida dos jogos 2D (V2-JOGOS-2D, tickets 01 e 02; J2D-03, J2D-04, RAP-ACE) e palco da partida
+ * (V2-PALCO, ticket 01; PAL-ACE-01 e PAL-ACE-02).
  * 1. Carga sob demanda: se o pedaço do tabuleiro não chega, a partida mostra uma mensagem curta,
  *    oferece "Tentar novamente" e mantém a saída. Liberada a rede, a nova tentativa abre o jogo.
  *    Vale para o Barquinho e para a Trilha das Estrelas.
  * 2. Trilha das Estrelas no fluxo comum: toque, pausa, dica em dois níveis, teclado, uma única
  *    conclusão e a comemoração depois da confirmação; com e sem movimento reduzido; saída no meio.
+ * 3. Palco: em seis telas (retrato, tablet, computador e paisagem baixa) a partida ocupa a altura
+ *    dinâmica inteira, sem rolagem da página nem cabeçalho do app, com a cena e os controles do HUD
+ *    visíveis; sem realce de toque; no Ligue os pontos, do `pointerdown` ao ponto ligado no máximo
+ *    um quadro; a comemoração abre dentro da tela.
  *
  * Requer web (`next start`) e API locais com o seed: PEF_WEB_URL (padrão localhost:3000),
  * NEXT_PUBLIC_API_URL (padrão localhost:3001). Não grava no banco: o catálogo, o início e a
@@ -16,6 +21,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 
 const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -23,6 +29,8 @@ const FAMILIA = "oliveira";
 const PESSOA = "pessoa_laurinha_seed";
 const [BARQUINHO] = CATALOGO_JOGO_BARQUINHO_E5;
 const [ESTRELAS] = CATALOGO_JOGO_ESTRELAS_V2;
+// Ligue os pontos já está ativo no catálogo oficial: só o início e a conclusão são respondidos aqui.
+const [TRACADO] = CATALOGO_JOGOS_TRACADO_E5;
 // Falhas de rede esperadas enquanto o pedaço do tabuleiro está bloqueado.
 const ERROS_ESPERADOS = /ChunkLoadError|Loading chunk|Failed to fetch/i;
 const CONSULTA_CATALOGO = "?categoria=coordenacao";
@@ -53,7 +61,8 @@ async function abrirContexto(navegador, jogos, opcoes = {}) {
     const resposta = await rota.fetch();
     const corpo = await resposta.json();
     const modelo = corpo.jogos[0];
-    for (const { jogo } of jogos) {
+    for (const { jogo, jaNoCatalogo } of jogos) {
+      if (jaNoCatalogo) continue;
       corpo.jogos.push({
         ...modelo,
         id: jogo.id,
@@ -252,6 +261,176 @@ async function sairNoMeio(navegador) {
   }
 }
 
+/** PAL-ACE-01: celular em pé, tablet, computador e celular deitado. */
+const TELAS = [
+  [320, 568],
+  [390, 844],
+  [412, 915],
+  [768, 1024],
+  [1280, 800],
+  [844, 390],
+];
+
+/** Caixa inteira na janela (meio pixel de folga de arredondamento). */
+function dentroDaTela(caixa, { width, height }) {
+  return Boolean(caixa) && caixa.x >= -0.5 && caixa.y >= -0.5 && caixa.x + caixa.width <= width + 0.5 && caixa.y + caixa.height <= height + 0.5;
+}
+
+/** PAL-ACE-01: o palco cobre a tela, a página não rola, não há casca do app; HUD e cena visíveis. */
+async function provarPalcoNaTela(navegador, [width, height]) {
+  const nome = `${width}×${height}`;
+  const janela = { width, height };
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FILA }], { viewport: janela });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(ESTRELAS));
+    await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
+    await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
+    const medida = await pagina.evaluate(() => {
+      const palco = document.querySelector("[data-palco-partida]");
+      const caixa = palco?.getBoundingClientRect();
+      const raiz = document.scrollingElement;
+      // Faixas e área presas à largura do palco (nada transborda para o lado).
+      const transbordo = palco ? Math.max(...[...palco.children].map((filho) => filho.getBoundingClientRect().right)) - caixa.right : 0;
+      return {
+        palco: caixa ? { x: caixa.x, y: caixa.y, width: caixa.width, height: caixa.height } : null,
+        transbordo,
+        rolagem: raiz.scrollHeight - raiz.clientHeight,
+        casca: document.querySelectorAll(".mantine-AppShell-header, .mantine-AppShell-navbar").length,
+      };
+    });
+    assert.ok(medida.palco, `${nome}: sem palco`);
+    assert.ok(
+      Math.abs(medida.palco.width - width) <= 1 && Math.abs(medida.palco.height - height) <= 1,
+      `${nome}: o palco não cobre a tela (${JSON.stringify(medida.palco)})`,
+    );
+    assert.ok(medida.transbordo <= 0.5, `${nome}: faixa ou área passa ${medida.transbordo} px da largura do palco`);
+    assert.ok(medida.rolagem <= 0, `${nome}: a página rola ${medida.rolagem} px`);
+    assert.equal(medida.casca, 0, `${nome}: cabeçalho ou menu do app na partida`);
+    const alvos = {
+      sair: pagina.getByRole("link", { name: "Sair do jogo" }),
+      titulo: pagina.getByRole("heading", { level: 1, name: `${ESTRELAS.nome} · Fase 1` }),
+      dica: pagina.getByRole("button", { name: "Dica" }),
+      pausar: pagina.getByRole("button", { name: "Pausar" }),
+      recomecar: pagina.getByRole("button", { name: "Recomeçar" }),
+      cena: pagina.locator("canvas"),
+    };
+    for (const [qual, alvo] of Object.entries(alvos)) {
+      assert.equal(await alvo.count(), 1, `${nome}: ${qual} deveria aparecer uma vez`);
+      const caixa = await alvo.boundingBox();
+      assert.ok(dentroDaTela(caixa, janela), `${nome}: ${qual} fora da tela (${JSON.stringify(caixa)})`);
+      if (qual !== "titulo" && qual !== "cena") {
+        assert.ok(caixa.height >= 44 && caixa.width >= 44, `${nome}: ${qual} com alvo menor que 44 px`);
+      }
+    }
+    semErrosInesperados(erros, nome);
+    console.log(`ok — palco ${nome}: altura inteira, sem rolagem nem cabeçalho; HUD e cena visíveis`);
+  } finally {
+    await contexto.close();
+  }
+}
+
+/** PAL-03 e PAL-ACE-02 no Ligue os pontos: sem realce de toque; o ponto liga no máximo um quadro depois do toque. */
+async function provarToqueNoTracado(navegador) {
+  const [fase1] = TRACADO.fases;
+  const conteudo = { tipo: "tracado", ...fase1.configuracao.conjuntos[0] };
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo: TRACADO, conteudo, jaNoCatalogo: true }], { hasTouch: true });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(TRACADO));
+    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    const estilo = await pagina.evaluate(() => {
+      const palco = getComputedStyle(document.querySelector("[data-palco-partida]"));
+      const quadro = getComputedStyle(document.querySelector("svg[viewBox]"));
+      return {
+        realce: palco.getPropertyValue("-webkit-tap-highlight-color"),
+        selecao: palco.userSelect || palco.getPropertyValue("-webkit-user-select"),
+        quadro: quadro.touchAction,
+      };
+    });
+    assert.equal(estilo.realce, "rgba(0, 0, 0, 0)", "realce de toque não está transparente");
+    assert.equal(estilo.selecao, "none", "a partida ainda seleciona texto");
+    assert.equal(estilo.quadro, "none", "o quadro do Ligue os pontos ainda deixa o navegador tratar o toque");
+
+    // Conta quadros do pointerdown até o contador mostrar o primeiro ponto ligado.
+    await pagina.evaluate(() => {
+      window.__quadros = 0;
+      const contar = () => {
+        window.__quadros += 1;
+        requestAnimationFrame(contar);
+      };
+      requestAnimationFrame(contar);
+      window.__atraso = null;
+      const contador = [...document.querySelectorAll("p")].find((p) => /^Ligados: 0 de/.test(p.textContent ?? ""));
+      window.addEventListener(
+        "pointerdown",
+        () => {
+          const inicio = window.__quadros;
+          const observador = new MutationObserver(() => {
+            if (!/^Ligados: 1 de/.test(contador.textContent ?? "")) return;
+            window.__atraso = window.__quadros - inicio;
+            observador.disconnect();
+          });
+          observador.observe(contador, { subtree: true, childList: true, characterData: true });
+        },
+        { capture: true, once: true },
+      );
+    });
+    const tocarPonto = async (indice) => {
+      const [x, y] = await pagina.evaluate((i) => {
+        const grupos = [...document.querySelectorAll("svg[viewBox] g[role=button]")];
+        const circulo = grupos.find((g) => g.getAttribute("aria-label")?.startsWith(`Ponto ${i + 1}`)).querySelector("circle:last-of-type");
+        const caixa = circulo.getBoundingClientRect();
+        return [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
+      }, indice);
+      await pagina.mouse.move(x, y);
+      await pagina.mouse.down();
+      await pagina.mouse.up();
+    };
+    await tocarPonto(0);
+    await pagina.waitForFunction(() => window.__atraso !== null, null, { timeout: 5_000 });
+    const atraso = await pagina.evaluate(() => window.__atraso);
+    assert.ok(atraso <= 1, `do toque ao ponto ligado passaram ${atraso} quadros`);
+    console.log(`ok — Ligue os pontos: sem realce de toque; ponto ligado ${atraso} quadro(s) depois do pointerdown`);
+
+    for (let i = 1; i < conteudo.pontos.length; i += 1) await tocarPonto(i);
+    const comemoracao = pagina.getByRole("dialog", { name: "Muito bem!" });
+    await comemoracao.waitFor({ timeout: 15_000 });
+    assert.ok(dentroDaTela(await comemoracao.boundingBox(), { width: 390, height: 844 }), "comemoração fora da tela");
+    assert.ok(await comemoracao.getByRole("link").or(comemoracao.getByRole("button")).first().isVisible(), "comemoração sem ação visível");
+    assert.equal(conclusoes.length, 1, `o Ligue os pontos deveria concluir uma vez (houve ${conclusoes.length})`);
+    semErrosInesperados(erros, "Ligue os pontos");
+    console.log("ok — Ligue os pontos: comemoração e Continuar dentro do palco, uma conclusão");
+  } finally {
+    await contexto.close();
+  }
+}
+
+/**
+ * PAL-04: no navegador comum de toque, o primeiro toque já põe a partida em tela cheia.
+ * Limite: o Chromium headless concede ativação ao toque emulado já no pointerdown; o Android real
+ * só no pointerup. Este passo prova o caminho com `pointer: coarse`; o primeiro gesto no aparelho é
+ * conferido na homologação.
+ */
+async function provarTelaCheiaNoPrimeiroToque(navegador) {
+  const [fase1] = TRACADO.fases;
+  const conteudo = { tipo: "tracado", ...fase1.configuracao.conjuntos[0] };
+  const { contexto } = await abrirContexto(navegador, [{ jogo: TRACADO, conteudo, jaNoCatalogo: true }], { isMobile: true, hasTouch: true });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(TRACADO));
+    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    assert.ok(await pagina.evaluate(() => matchMedia("(pointer: coarse)").matches), "contexto sem toque grosso");
+    const caixa = await pagina.getByText(conteudo.enunciado).boundingBox();
+    await pagina.touchscreen.tap(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+    await pagina.waitForFunction(() => document.fullscreenElement !== null, null, { timeout: 5_000 });
+    semErrosInesperados(erros, "tela cheia");
+    console.log("ok — toque: tela cheia já no primeiro gesto");
+  } finally {
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   const [fase1Barquinho] = BARQUINHO.fases;
@@ -271,7 +450,11 @@ try {
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await sairNoMeio(navegador);
-  console.log("e2e-partida-2d: 5/5");
+  for (const tela of TELAS) await provarPalcoNaTela(navegador, tela);
+  await provarToqueNoTracado(navegador);
+  await provarTelaCheiaNoPrimeiroToque(navegador);
+  const total = 5 + TELAS.length + 2;
+  console.log(`e2e-partida-2d: ${total}/${total}`);
 } finally {
   await navegador.close();
 }
