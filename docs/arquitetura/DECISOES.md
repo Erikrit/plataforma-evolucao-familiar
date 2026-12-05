@@ -21,6 +21,7 @@ Registro histórico de decisões arquiteturais. **A V1 já possui arquitetura im
 | ADR-015 | Autenticação enxuta por sessão/cookie (uso familiar privado) | Fecha a lacuna de “auth definitiva” sem JWT nem arquitetura empresarial; corrige só falhas comprovadas |
 | ADR-016 | **PROPOSTA** — Esteira v2 no Claude Code com skills componíveis (estende ADR-012) | Separar núcleo reutilizável do adaptador e gerar evidência por script |
 | ADR-018 | Jogos 2D com PixiJS, carregado só ao abrir o jogo | Um terço do peso do Phaser; mesma experiência no teste técnico do Barquinho no rio (ADR-017 está em proposta na spec de DEV-CAT-M1) |
+| ADR-020 | Palco dos jogos: partida em tela cheia, sem o shell do app | O jogo é autônomo; a criança não precisa de outro lugar para jogar (estende a ADR-018)
 | ADR-019 | Acesso de operação por lista de e-mails, só leitura das sugestões | Ouvir quem usa sem criar papel global nem abrir o isolamento entre famílias |
 
 ## ADR-019 — Acesso de operação por lista de e-mails, só leitura das sugestões
@@ -52,6 +53,27 @@ A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a 
 - Quem tem acesso ao banco ou aos logs da VPS consegue, tecnicamente, relacionar uma sugestão ao autor. A garantia de anonimato é da interface e da API, não do banco; por isso o formulário avisa para não escrever dados de saúde, de crianças ou senhas.
 - Trocar o operador exige alterar a variável e reiniciar a API.
 - Responder sugestões, mudar status, novas telas de operação ou qualquer leitura de dados de família exigem nova decisão de Produto e revisão desta ADR.
+
+## ADR-020 — Palco dos jogos: partida em tela cheia, sem o shell do app
+
+**Status:** item 1 **APROVADO** pelo responsável pelo Produto em 2026-12-05; itens 2 a 4 **PROPOSTOS**, a confirmar no `/sabatina` de V2-PALCO. Estende a ADR-018.
+
+### Contexto
+
+A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois containers com padding. Em 390 × 844 a cena da Trilha ocupa cerca de 35 a 40% da altura (cálculo). Não há `dvh`, `safe-area`, controle de toque nem tela cheia. O responsável quer que os jogos sejam bons a ponto de a criança não precisar de outro lugar para jogar.
+
+### Decisão
+
+1. **(Aprovado)** A rota de partida tem layout próprio, sem `AppShell`, em `100dvh`. Título, Dica, Como jogar, pausa, reinício e **Sair** viram HUD sobre o palco. **Sair** volta ao catálogo com categoria e filtros.
+2. *(Proposto)* Palco PixiJS comum, sob demanda, com escala por cobertura, `ResizeObserver`, pausa em aba oculta e entrada por `pointerdown`. Jogos de tabuleiro em DOM usam só a moldura CSS.
+3. *(Proposto)* Biblioteca `vida` de animação procedural: idle vivo, easing, partículas e rig articulado. Com movimento reduzido, pose estática.
+4. *(Proposto)* Alvo: PWA instalado na tela inicial (Android e iPhone); navegador comum é degradação.
+
+### Consequências
+
+- Folga de 2 kB das telas comuns (ADR-018) mantida; o peso do palco é medido por `check:peso-2d`.
+- J2D-VIS-02 ("começar em repouso") passa a ser revista se o item 3 for confirmado.
+- Fluidez em Android deve ser **medida** (meta de 55 fps na Trilha, fase 13), ao contrário do teste técnico do Marco 1.
 
 ## ADR-018 — Jogos 2D com PixiJS, carregado só ao abrir o jogo
 

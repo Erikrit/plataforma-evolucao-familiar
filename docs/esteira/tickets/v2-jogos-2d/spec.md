@@ -8,6 +8,8 @@
 
 ## Ordem de integração
 
+**Atualização 2026-12-05:** a demanda [V2-PALCO](../v2-palco-jogos/spec.md) (partida em tela cheia, toque e vida, ADR-020) vem antes da ativação do lote. Os tickets 03 a 06 já nascem no palco e o 07 só ativa depois do ticket 02 do V2-PALCO.
+
 Por decisão do responsável em 2026-12-05, o pacote é desenvolvido **antes** da homologação da V2: o fechamento do Marco 1 (QG-3 integral e aceite na VPS) está no [ticket 07 da V2-EXPERIENCIA](../v2-experiencia/07-homologacao.md), que passa a aguardar os tickets 01 a 06 daqui. A ordem completa é V2-EXPERIENCIA 05 → 06 → 08 → este pacote (01 a 06) → V2-EXPERIENCIA 07. A homologação humana do catálogo do Marco 1 já foi aprovada em 2026-11-28. O pacote depende de **02 Tema Família Viva** e **04 Catálogo vivo e comemorações** da V2-EXPERIENCIA. O acabamento aprovado entra pelo componente comum da V2. O pacote tem homologação própria e usa a operação de catálogo ampliado existente. O ticket 01a integra a etapa de desenvolvimento (01 a 06) anterior à homologação da V2. O [perfil visual comum](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) orienta tanto 01a quanto os cinco títulos novos.
 
 | Ticket | Entrega | Depende de |
