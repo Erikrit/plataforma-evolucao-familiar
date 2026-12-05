@@ -1,4 +1,4 @@
-# V2 — Cinco jogos 2D animados do Laboratório
+# V2 — Jogos 2D animados
 
 **Referência aprovada de produto** — Laboratório de Jogos, versão 7, cenário **2D Animado**. Revisão do protótipo `b13e277bbebe92a093654a4faaa623cd1012c3be`. Os casos de referência abaixo fixam a jogabilidade observada nessa versão. As demais fases são conteúdo a produzir sob as mesmas regras e a homologar no catálogo.
 
@@ -22,7 +22,21 @@
 
 **J2D-04 · Controle e leitura.** Toque e teclado têm o mesmo resultado. Usar foco visível, rótulos acessíveis e símbolos ou formas além da cor. Mostrar progresso e feedback curto junto da ação, sem modal para tentativa normal de jogo. Dica calculada no estado atual em dois níveis, com orientação primeiro e indicação de próxima ação depois. Dica, observação, nova tentativa e ajuda de adulto têm o mesmo efeito no progresso. Com movimento reduzido, substituir transições e partículas por mudança estática de estado e preservar o tempo de leitura das sequências. Pausar ou cancelar animações fora da partida, ao ocultar a aba e ao desmontar a tela, conforme o tipo de atividade. Se a cena 2D falhar ao carregar, mostrar mensagem curta, opção de tentar carregar novamente e saída disponível. Celebrar com as regras do componente compartilhado da V2.
 
-**J2D-05 · Arte.** Reproduzir a composição e a legibilidade do **2D Animado**. Usar recursos próprios ou licenciados, locais, com origem e créditos registrados. A cena, os elementos manipuláveis e as respostas correspondem às descrições de cada jogo. O cenário em repouso respeita a regra de movimento da V2. As referências da Cobrinha mostram a intenção de interação e leitura das rotas e o layout original do Laboratório fixa a implementação.
+**J2D-05 · Arte.** Aplicar o perfil visual comum abaixo e as descrições de cada jogo. O layout original do Laboratório fixa a referência da Cobrinha e a leitura das rotas.
+
+## Perfil visual e de animação 2D
+
+Em 2026-12-05, o responsável pelo Produto estendeu o perfil **2D Animado** do Laboratório v7 às partidas dos jogos já existentes. O padrão vale para os jogos ativos da Plataforma, os cinco novos e o **Barquinho no Rio** quando sua revisão for retomada. A experiência de catálogo e celebração segue Família Viva e JOG-V2-01 a 08.
+
+- **J2D-VIS-01 · Cena.** Usar fundo temático próprio de cada jogo, com camadas de cenário, área jogável e controles que se leem à primeira vista. Em grades e jogos de cartas, a arte fica no fundo e na moldura, com espaço visual para as peças. Em jogos com deslocamento, o personagem ou veículo, a rota e o objetivo têm silhuetas distintas. Usar cor acompanhada por forma, símbolo ou texto. Servir ilustrações e efeitos próprios ou licenciados localmente e registrar seus créditos.
+- **J2D-VIS-02 · Movimento.** Começar em repouso. A ação da criança recebe retorno breve e legível, como encaixe de peça, virada de carta, realce de seleção, percurso ou marca de acerto. O efeito reforça o resultado calculado pelo motor e mantém a próxima ação disponível conforme as regras da partida. Símbolos, contorno e texto dão retorno estático com **reduzir movimento**. Em jogos cujo movimento integra a regra, mostrar posições discretas e sinais legíveis sem interpolação. Pausar ou descartar efeitos ao sair, ocultar a aba ou trocar de fase. Usar áudio só nas comemorações compartilhadas.
+- **J2D-VIS-03 · Integração.** Manter identificação, categorias, fases, progressão, controles, mecânicas e registros dos títulos existentes. Aplicar o perfil com os renderizadores atuais, incluindo os componentes React/CSS dos tabuleiros e o PixiJS do Barquinho no Rio. ADR-018 rege recursos 2D sob demanda. Na revisão do Barquinho, deixar casco e direção visíveis, distinguir margens, pedras e folhas, sinalizar o desvio e manter a indicação de chegada disponível. Preservar a correnteza como regra da partida e usar apenas efeitos visuais vinculados ao controle e às interações. A ativação depende do aceite específico da revisão.
+
+| ID | Resultado verificável |
+|---|---|
+| J2D-VIS-ACE-01 | Cada jogo oferece fundo e peças coerentes com seu tema, com objetivo, seleção e retorno de ação legíveis por toque e teclado. Conferir em 320/390/1280 px e usar o Laboratório v7 como referência de acabamento. |
+| J2D-VIS-ACE-02 | Após abertura, ação e retorno ao repouso, a partida apresenta os estados esperados. Com movimento reduzido, preserva leitura e controle. A partida é silenciosa e a celebração compartilhada continua após confirmação. |
+| J2D-VIS-ACE-03 | Repetir o mesmo percurso antes e depois da revisão produz o mesmo resultado de jogo e progresso. Catálogo e telas comuns preservam o carregamento sob demanda e a folga definida na ADR-018. |
 
 ## Trilha das Estrelas
 
