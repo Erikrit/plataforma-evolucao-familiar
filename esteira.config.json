@@ -47,7 +47,7 @@
     }
   },
   "telasPorArea": [
-    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/desenvolvimento|componentes/(desenvolvimento|contexto-desenvolvimento))"], "rotas": ["/f/{familia}/pessoas/{crianca}/desenvolvimento", "/f/{familia}/pessoas/{crianca}/desenvolvimento/biblioteca"], "perfil": "admin" },
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/desenvolvimento|componentes/(desenvolvimento|contexto-desenvolvimento))"], "rotas": ["/f/{familia}/pessoas/{crianca}/desenvolvimento/biblioteca", "/f/{familia}/pessoas/{crianca}/desenvolvimento/biblioteca/jogos", "/f/{familia}/pessoas/{crianca}/desenvolvimento/cadastros", "/f/{familia}/pessoas/{crianca}/desenvolvimento/recompensas"], "perfil": "admin" },
     { "padroes": ["^apps/web/src/app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/cuidados"], "rotas": ["/f/{familia}/pessoas/{idosa}/cuidados", "/f/{familia}/pessoas/{idosa}/cuidados/medicamentos", "/f/{familia}/pessoas/{idosa}/cuidados/consultas"], "perfil": "admin" },
     { "padroes": ["^apps/web/src/app/f/\\[slug\\]/pessoas/\\[pessoaId\\]/(historico|resumo|page)"], "rotas": ["/f/{familia}/pessoas/{crianca}", "/f/{familia}/pessoas/{crianca}/historico"], "perfil": "admin" },
     { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/(gerenciar-familia|convites)|componentes/painel-gerenciar-familia)"], "rotas": ["/f/{familia}/gerenciar-familia"], "perfil": "admin" },

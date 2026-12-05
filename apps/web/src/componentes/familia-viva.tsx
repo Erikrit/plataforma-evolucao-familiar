@@ -75,18 +75,23 @@ export function IconeArea({ area, tamanho = 40 }: { area: AreaVisual; tamanho?: 
   );
 }
 
-/** Cabeçalho de área: ícone colorido, título em Baloo 2 (h1) e subtítulo curto. */
+/**
+ * Cabeçalho de área: ícone colorido, título em Baloo 2 (h1) e subtítulo curto.
+ * `lateral` (ex.: saldo de estrelas) fica à direita e desce em tela estreita.
+ */
 export function CabecalhoArea({
   area,
   titulo,
   subtitulo,
+  lateral,
 }: {
   area: AreaVisual;
   titulo: ReactNode;
   subtitulo?: ReactNode;
+  lateral?: ReactNode;
 }) {
-  return (
-    <Group gap="md" wrap="nowrap" align="center">
+  const cabecalho = (
+    <Group gap="md" wrap="nowrap" align="center" style={{ flex: "1 1 14rem", minWidth: 0 }}>
       <IconeArea area={area} tamanho={52} />
       <Stack gap={2} style={{ minWidth: 0 }}>
         <Text size="sm" fw={700} c={VISUAL_AREA[area].corTexto}>
@@ -101,6 +106,13 @@ export function CabecalhoArea({
           </Text>
         ) : null}
       </Stack>
+    </Group>
+  );
+  if (!lateral) return cabecalho;
+  return (
+    <Group justify="space-between" align="center" gap="sm">
+      {cabecalho}
+      {lateral}
     </Group>
   );
 }

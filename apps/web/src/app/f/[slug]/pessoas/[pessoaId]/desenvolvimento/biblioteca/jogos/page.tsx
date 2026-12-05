@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import {
   Button,
-  Card,
   Container,
   Drawer,
   Progress,
@@ -20,6 +19,7 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { CabecalhoBiblioteca } from "@/componentes/desenvolvimento/cabecalho-biblioteca";
+import { CartaoSecao } from "@/componentes/familia-viva";
 import { corDoJogo, IconeJogoCatalogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
 import { NavegacaoBiblioteca } from "@/componentes/desenvolvimento/navegacao-biblioteca";
 import { CatalogoJogosAutorizado } from "@/componentes/desenvolvimento/jogos/catalogo-jogos";
@@ -344,7 +344,7 @@ function ListaJogos() {
         <CatalogoJogosAutorizado>
           {({ jogos, destaques }) => {
             if (jogos.length === 0) {
-              return <EstadoVazio titulo="Nenhum jogo disponível" />;
+              return <EstadoVazio area="desenvolvimento" titulo="Nenhum jogo disponível" />;
             }
 
             const porCategoria =
@@ -391,15 +391,7 @@ function ListaJogos() {
                   aria-label="Filtro de fases"
                 />
                 {emDestaque.length ? (
-                  <Card
-                    withBorder
-                    padding="md"
-                    radius="md"
-                    style={{
-                      background: `linear-gradient(180deg, ${coresPef.primariaSuave}, #F8FBFF)`,
-                      borderColor: "#C9D8F2",
-                    }}
-                  >
+                  <CartaoSecao style={{ background: coresPef.desenvolvimentoFundo }}>
                     <Stack gap="xs">
                       <Title order={2} size="h4">
                         Em destaque
@@ -419,10 +411,11 @@ function ListaJogos() {
                         );
                       })}
                     </Stack>
-                  </Card>
+                  </CartaoSecao>
                 ) : null}
                 {filtrados.length === 0 ? (
                   <EstadoVazio
+                    area="desenvolvimento"
                     titulo="Nenhum jogo neste filtro"
                     descricao="Ajuste a categoria ou o filtro de fases."
                   />

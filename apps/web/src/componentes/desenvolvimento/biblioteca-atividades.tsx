@@ -27,7 +27,14 @@ import {
   MensagemFeedback,
   mensagemErroAmigavel,
 } from "@/componentes/feedback";
-import { IconeBrincadeira, IconeConcluiu, IconeParticipou } from "@/componentes/icones-experiencia";
+import { CartaoSecao } from "@/componentes/familia-viva";
+import {
+  IconeCategoriaDesenvolvimento,
+  IconeConcluiu,
+  IconeEstrela,
+  IconeParticipou,
+} from "@/componentes/icones-experiencia";
+import { coresPef } from "@/tema/mantine";
 import { FichaAtividade } from "@/componentes/desenvolvimento/ficha-atividade";
 import {
   ErroLimiteAtivas,
@@ -532,7 +539,7 @@ export function BibliotecaAtividades({
         />
         {erroDesafios ? (
           <Stack align="flex-start">
-            <EstadoVazio titulo="Atividades indisponíveis" descricao={erroDesafios} />
+            <EstadoVazio area="desenvolvimento" titulo="Atividades indisponíveis" descricao={erroDesafios} />
             <Button variant="light" onClick={() => void carregarDesafios()}>
               Tentar novamente
             </Button>
@@ -541,6 +548,7 @@ export function BibliotecaAtividades({
           <EsqueletoLista rotulo="Carregando brincadeiras…" linhas={4} />
         ) : desafios.length === 0 ? (
           <EstadoVazio
+            area="desenvolvimento"
             titulo={
               filtrandoCategoria
                 ? "Nenhuma atividade ativa nesta categoria"
@@ -564,9 +572,7 @@ export function BibliotecaAtividades({
               key={desafio.id}
               component="button"
               type="button"
-              withBorder
               padding="md"
-              radius="md"
               onClick={() => abrirDesafio(desafio)}
               style={{
                 cursor: "pointer",
@@ -574,13 +580,14 @@ export function BibliotecaAtividades({
                 width: "100%",
                 font: "inherit",
                 color: "inherit",
+                border: 0,
                 background: "var(--mantine-color-body)",
               }}
             >
               <Group gap="sm" wrap="nowrap" align="flex-start">
-                <IconeBrincadeira />
-                <Stack gap={4}>
-                  <Text fw={600}>{desafio.nome}</Text>
+                <IconeCategoriaDesenvolvimento categoria={desafio.categoria} />
+                <Stack gap={4} style={{ minWidth: 0 }}>
+                  <Text fw={700} style={{ overflowWrap: "anywhere" }}>{desafio.nome}</Text>
                   <Text size="sm" c="dimmed">
                     {ROTULOS_DIFICULDADE[desafio.dificuldade] ?? desafio.dificuldade}
                     {desafio.categoria
@@ -591,6 +598,14 @@ export function BibliotecaAtividades({
                       ? ` · Última: ${desafio.ultimaParticipacao.resultado}`
                       : ""}
                   </Text>
+                  {filtro === "executadas" && desafio.ultimaParticipacao ? (
+                    <Group gap={4} wrap="nowrap">
+                      <IconeEstrela tamanho={18} />
+                      <Text size="sm" fw={700} c={coresPef.desenvolvimentoTexto}>
+                        +{plural(desafio.ultimaParticipacao.estrelasConcedidas, "estrela", "estrelas")}
+                      </Text>
+                    </Group>
+                  ) : null}
                 </Stack>
               </Group>
             </Card>
@@ -652,7 +667,7 @@ export function BibliotecaAtividades({
           ) : null}
           {erroSugestoes ? (
             <Stack align="flex-start">
-              <EstadoVazio titulo="Sugestões indisponíveis" descricao={erroSugestoes} />
+              <EstadoVazio area="desenvolvimento" titulo="Sugestões indisponíveis" descricao={erroSugestoes} />
               <Button variant="light" onClick={() => void pedirSugestoes(true)}>
                 Tentar novamente
               </Button>
@@ -661,18 +676,19 @@ export function BibliotecaAtividades({
             <EsqueletoLista rotulo="Carregando sugestões…" linhas={2} />
           ) : !sugestoes || sugestoes.length === 0 ? (
             <EstadoVazio
+              area="desenvolvimento"
               titulo="Nenhuma sugestão nesta lista"
               descricao="Toque em Renovar sugestões para procurar outra."
             />
           ) : (
             sugestoes.map((item) => (
-              <Card key={item.id} withBorder padding="md" radius="md">
+              <CartaoSecao key={item.id}>
                 <Stack gap="sm">
                   <UnstyledButton onClick={() => abrirSugestao(item)}>
                     <Group gap="sm" wrap="nowrap" align="flex-start">
-                      <IconeBrincadeira />
-                      <Stack gap={4}>
-                        <Text fw={600}>{item.nome}</Text>
+                      <IconeCategoriaDesenvolvimento categoria={item.categoria} />
+                      <Stack gap={4} style={{ minWidth: 0 }}>
+                        <Text fw={700} style={{ overflowWrap: "anywhere" }}>{item.nome}</Text>
                         <Text size="sm" c="dimmed">
                           {ROTULOS_DIFICULDADE[item.dificuldade] ?? item.dificuldade}
                           {item.categoria
@@ -711,7 +727,7 @@ export function BibliotecaAtividades({
                     </Button>
                   ) : null}
                 </Stack>
-              </Card>
+              </CartaoSecao>
             ))
           )}
             </>

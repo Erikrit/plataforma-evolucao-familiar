@@ -36,7 +36,7 @@ function FaseDoJogo() {
               (item) => String(item.numero) === params.fase,
             );
             if (!jogo || !fase) {
-              return <EstadoVazio titulo="Fase indisponível" />;
+              return <EstadoVazio area="desenvolvimento" titulo="Fase indisponível" />;
             }
             return (
               <PartidaJogo

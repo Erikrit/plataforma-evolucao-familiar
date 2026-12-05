@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Card, Container, Group, SegmentedControl, Stack, Text, Title } from "@mantine/core";
+import Link from "next/link";
+import { Button, Container, Group, SegmentedControl, Stack, Text, Title } from "@mantine/core";
+import { SaldoEstrelas } from "@/componentes/desenvolvimento/saldo-estrelas";
+import { CabecalhoArea, CartaoSecao } from "@/componentes/familia-viva";
+import { IconeEstrela, IconeRecompensa } from "@/componentes/icones-experiencia";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import {
   EsqueletoLista,
@@ -27,7 +31,7 @@ function formatarEstrelas(quantidade: number): string {
 }
 
 export default function PaginaRecompensas() {
-  const { pessoaId, nomePessoa, podeOrganizar } = useDesenvolvimento();
+  const { pessoaId, nomePessoa, podeOrganizar, caminho } = useDesenvolvimento();
   const [filtro, setFiltro] = useState<Filtro>("disponiveis");
   const [lista, setLista] = useState<{ saldo: EstrelasResumo; recompensas: RecompensaResumo[] } | null>(null);
   const [erroLista, setErroLista] = useState<string | null>(null);
@@ -99,12 +103,16 @@ export default function PaginaRecompensas() {
   return (
     <Container size="sm" px={0}>
       <Stack gap="lg">
-        <Title order={1}>Recompensas · {nomePessoa}</Title>
-        {lista ? (
-          <Text size="sm" aria-live="polite">
-            Saldo disponível: {lista.saldo.saldoDisponivel} · Total conquistado: {lista.saldo.totalConquistado}
-          </Text>
-        ) : null}
+        <CabecalhoArea
+          area="desenvolvimento"
+          titulo={`Recompensas · ${nomePessoa}`}
+          subtitulo={
+            lista
+              ? `Total conquistado: ${formatarEstrelas(lista.saldo.totalConquistado)}`
+              : undefined
+          }
+          lateral={<SaldoEstrelas saldo={lista ? lista.saldo.saldoDisponivel : null} />}
+        />
         <SegmentedControl
           fullWidth
           aria-label="Lista de recompensas"
@@ -126,59 +134,82 @@ export default function PaginaRecompensas() {
         <MensagemFeedback erro={erroAcao} sucesso={sucesso} />
         {erroLista ? (
           <Stack align="flex-start">
-            <EstadoVazio titulo="Recompensas indisponíveis" descricao={erroLista} />
+            <EstadoVazio area="desenvolvimento" titulo="Recompensas indisponíveis" descricao={erroLista} />
             <Button variant="light" onClick={() => void carregar()}>Tentar novamente</Button>
           </Stack>
         ) : !lista ? (
           <EsqueletoLista rotulo="Carregando recompensas…" linhas={3} />
         ) : lista.recompensas.length === 0 ? (
-          <EstadoVazio titulo={filtro === "disponiveis" ? "Nenhuma recompensa disponível" : "Nenhum resgate ainda"} />
+          <EstadoVazio
+            area="desenvolvimento"
+            titulo={filtro === "disponiveis" ? "Nenhuma recompensa disponível" : "Nenhum resgate ainda"}
+            descricao={
+              filtro === "disponiveis"
+                ? podeOrganizar
+                  ? "Crie uma recompensa para trocar pelas estrelas conquistadas."
+                  : "Quando um responsável criar recompensas, elas aparecem aqui."
+                : "Os resgates confirmados aparecem aqui."
+            }
+            acao={
+              filtro === "disponiveis" && podeOrganizar ? (
+                <Button component={Link} href={caminho + "/cadastros"}>
+                  Criar recompensa
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           lista.recompensas.map((recompensa) => {
             const confirmando = confirmacao?.recompensa.id === recompensa.id;
             const saldoInsuficiente = lista.saldo.saldoDisponivel < recompensa.custo;
             return (
-              <Card key={recompensa.id} withBorder padding="md">
-                <Stack gap="sm" align="flex-start">
-                  <Title order={2} size="h4">{recompensa.nome}</Title>
-                  <Text size="sm">{formatarEstrelas(recompensa.custo)}</Text>
-                  {recompensa.ultimoResgate ? (
-                    <Text size="sm" c="dimmed">
-                      Último resgate: {formatarEstrelas(recompensa.ultimoResgate.custoAplicado)}
-                    </Text>
-                  ) : null}
-                  {filtro === "disponiveis" ? (
-                    confirmando ? (
-                      <Stack gap="xs">
-                        <Text size="sm">Usar {formatarEstrelas(recompensa.custo)} neste resgate?</Text>
-                        <Group gap="xs">
-                          <Button size="sm" loading={enviandoId === recompensa.id} onClick={() => void confirmarResgate()}>
-                            Confirmar resgate
-                          </Button>
-                          <Button size="sm" variant="subtle" disabled={Boolean(enviandoId)} onClick={() => setConfirmacao(null)}>
-                            Cancelar
-                          </Button>
-                        </Group>
-                      </Stack>
-                    ) : (
-                      <Button
-                        size="sm"
-                        disabled={saldoInsuficiente || Boolean(enviandoId)}
-                        onClick={() => {
-                          setErroAcao(null);
-                          setConfirmacao({ recompensa, chave: novaChaveOperacao() });
-                        }}
-                      >
-                        {saldoInsuficiente ? "Saldo insuficiente" : "Resgatar"}
+              <CartaoSecao key={recompensa.id}>
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <IconeRecompensa />
+                  <Stack gap="sm" align="flex-start" style={{ minWidth: 0, flex: 1 }}>
+                    <Title order={2} size="h4" style={{ overflowWrap: "anywhere" }}>{recompensa.nome}</Title>
+                    <Group gap={4} wrap="nowrap">
+                      <IconeEstrela tamanho={18} />
+                      <Text size="sm" fw={700}>{formatarEstrelas(recompensa.custo)}</Text>
+                    </Group>
+                    {recompensa.ultimoResgate ? (
+                      <Text size="sm" c="dimmed">
+                        Último resgate: {formatarEstrelas(recompensa.ultimoResgate.custoAplicado)}
+                      </Text>
+                    ) : null}
+                    {filtro === "disponiveis" ? (
+                      confirmando ? (
+                        <Stack gap="xs">
+                          <Text size="sm">Usar {formatarEstrelas(recompensa.custo)} neste resgate?</Text>
+                          <Group gap="xs">
+                            <Button size="sm" loading={enviandoId === recompensa.id} onClick={() => void confirmarResgate()}>
+                              Confirmar resgate
+                            </Button>
+                            <Button size="sm" variant="subtle" disabled={Boolean(enviandoId)} onClick={() => setConfirmacao(null)}>
+                              Cancelar
+                            </Button>
+                          </Group>
+                        </Stack>
+                      ) : (
+                        <Button
+                          size="sm"
+                          disabled={saldoInsuficiente || Boolean(enviandoId)}
+                          onClick={() => {
+                            setErroAcao(null);
+                            setConfirmacao({ recompensa, chave: novaChaveOperacao() });
+                          }}
+                        >
+                          {saldoInsuficiente ? "Saldo insuficiente" : "Resgatar"}
+                        </Button>
+                      )
+                    ) : podeOrganizar ? (
+                      <Button size="sm" variant="light" loading={enviandoId === recompensa.id} disabled={Boolean(enviandoId && enviandoId !== recompensa.id)} onClick={() => void disponibilizar(recompensa)}>
+                        Disponibilizar novamente
                       </Button>
-                    )
-                  ) : podeOrganizar ? (
-                    <Button size="sm" variant="light" loading={enviandoId === recompensa.id} disabled={Boolean(enviandoId && enviandoId !== recompensa.id)} onClick={() => void disponibilizar(recompensa)}>
-                      Disponibilizar novamente
-                    </Button>
-                  ) : null}
-                </Stack>
-              </Card>
+                    ) : null}
+                  </Stack>
+                </Group>
+              </CartaoSecao>
             );
           })
         )}

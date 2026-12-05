@@ -3,7 +3,6 @@
 import { type FormEvent, useState } from "react";
 import {
   Button,
-  Card,
   Container,
   NumberInput,
   SegmentedControl,
@@ -15,6 +14,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
+import { CabecalhoArea, CartaoSecao } from "@/componentes/familia-viva";
 import {
   EstadoVazio,
   MensagemFeedback,
@@ -106,15 +106,19 @@ export default function PaginaCadastrosDesenvolvimento() {
 
 
   if (!podeOrganizar) {
-    return <EstadoVazio titulo="Acesso aos cadastros indisponível" />;
+    return <EstadoVazio area="desenvolvimento" titulo="Acesso aos cadastros indisponível" />;
   }
 
   return (
     <Container size="sm" px={0}>
       <Stack gap="lg">
-        <Title order={1}>Cadastros · {nomePessoa}</Title>
+        <CabecalhoArea
+          area="desenvolvimento"
+          titulo={`Cadastros · ${nomePessoa}`}
+          subtitulo="Brincadeiras e recompensas da família"
+        />
         <MensagemFeedback erro={erro} sucesso={sucesso} />
-        <Card withBorder padding="md" radius="md">
+        <CartaoSecao>
           <form onSubmit={aoCriar}>
             <Stack gap="sm">
               <Title order={2}>Nova brincadeira</Title>
@@ -163,9 +167,9 @@ export default function PaginaCadastrosDesenvolvimento() {
               </Button>
             </Stack>
           </form>
-        </Card>
+        </CartaoSecao>
 
-        <Card withBorder padding="md" radius="md">
+        <CartaoSecao>
           <form onSubmit={aoCriarRecompensa}>
             <Stack gap="sm">
               <Title order={2}>Nova recompensa</Title>
@@ -179,6 +183,9 @@ export default function PaginaCadastrosDesenvolvimento() {
                 label="Custo em estrelas"
                 min={1}
                 step={1}
+                // Setas de 24 px ficam abaixo do alvo de 44 px; o custo é digitado.
+                hideControls
+                inputMode="numeric"
                 value={custoRecompensa}
                 onChange={setCustoRecompensa}
               />
@@ -187,7 +194,7 @@ export default function PaginaCadastrosDesenvolvimento() {
               </Button>
             </Stack>
           </form>
-        </Card>
+        </CartaoSecao>
       </Stack>
     </Container>
   );

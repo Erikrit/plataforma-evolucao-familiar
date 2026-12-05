@@ -123,10 +123,21 @@ export const temaPef = createTheme({
           padding: rem(4),
         },
         label: {
-          minHeight: rem(40),
+          // Alvo de toque de 44 px (Guia §2; proposto no ticket 12, feito no 13).
+          minHeight: rem(44),
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+        },
+      },
+    },
+    // Menu do celular com alvo de 44 px (Guia §2): as linhas ficam no centro.
+    Burger: {
+      styles: {
+        root: {
+          width: rem(44),
+          height: rem(44),
+          padding: `calc((${rem(44)} - var(--burger-size)) / 2)`,
         },
       },
     },

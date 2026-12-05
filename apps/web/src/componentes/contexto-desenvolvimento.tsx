@@ -162,10 +162,10 @@ function DesenvolvimentoAutorizado({
       {consulta.estado === "carregando" ? (
         <EstadoCarregando rotulo="Abrindo Desenvolvimento…" />
       ) : consulta.estado === "negado" ? (
-        <EstadoVazio titulo="Acesso indisponível" descricao="Esta área exige acesso a Desenvolvimento." />
+        <EstadoVazio area="desenvolvimento" titulo="Acesso indisponível" descricao="Esta área exige acesso a Desenvolvimento." />
       ) : (
         <Stack align="flex-start">
-          <EstadoVazio titulo="Não foi possível abrir Desenvolvimento" descricao={consulta.mensagem} />
+          <EstadoVazio area="desenvolvimento" titulo="Não foi possível abrir Desenvolvimento" descricao={consulta.mensagem} />
           <Button onClick={() => {
             setConsulta({ estado: "carregando" });
             setTentativa((atual) => atual + 1);
