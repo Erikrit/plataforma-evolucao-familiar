@@ -27,7 +27,16 @@ import {
   mensagemErroAmigavel,
 } from "@/componentes/feedback";
 import { ErroValidacaoPopup } from "@/componentes/erro-validacao-popup";
-import { IconeConsulta, IconeExame } from "@/componentes/icones-experiencia";
+import {
+  IconeArquivo,
+  IconeConsulta,
+  IconeExame,
+} from "@/componentes/icones-experiencia";
+import {
+  MENSAGEM_DOWNLOAD_CONCLUIDO,
+  descreverArquivo,
+  tipoArquivo,
+} from "@/lib/arquivo-exame";
 import {
   CabecalhoArea,
   CartaoSecao,
@@ -105,12 +114,13 @@ export default function PaginaConsultasExames() {
   const [confirmacaoStatus, setConfirmacaoStatus] = useState<
     "realizada" | "cancelada" | null
   >(null);
-  const [baixandoAnexo, setBaixandoAnexo] = useState(false);
-  const [erroAnexo, setErroAnexo] = useState<string | null>(null);
-  const [metaAnexo, setMetaAnexo] = useState<{
-    nomeArquivo: string;
-    mimeTipo: string;
+  // CUI-V2-ACE-07: um download por vez; o retorno fica junto do botão do exame.
+  const [download, setDownload] = useState<{
+    exameId: string;
+    fase: "baixando" | "ok" | "erro";
+    texto?: string;
   } | null>(null);
+  const baixandoAnexo = download?.fase === "baixando";
 
   const [mostrarAgenda, setMostrarAgenda] = useState(false);
   const [consultaCategoria, setConsultaCategoria] = useState<string | null>(
@@ -394,9 +404,81 @@ export default function PaginaConsultasExames() {
   const vazio = proximas.length === 0 && anteriores.length === 0;
   function abrirItem(item: ItemLista, confirmar: "realizada" | null = null) {
     setConfirmacaoStatus(confirmar);
-    setErroAnexo(null);
-    setMetaAnexo(null);
     setSelecionado(item);
+  }
+
+  // E3-EX-01/04: conteúdo só pela rota privada; sucesso só depois do arquivo pronto.
+  async function baixarArquivoExame(exame: ExameLista) {
+    const anexoId = exame.anexoId;
+    if (!anexoId || baixandoAnexo) return;
+    setDownload({ exameId: exame.id, fase: "baixando" });
+    try {
+      const anexo = await obterAnexoPrivado(anexoId);
+      const conteudo = (anexo.conteudoBase64 ?? "").trim();
+      if (!conteudo) throw new Error("Arquivo indisponível.");
+      baixarBytesBase64(conteudo, anexo.mimeTipo, anexo.nomeArquivo);
+      setDownload({ exameId: exame.id, fase: "ok", texto: MENSAGEM_DOWNLOAD_CONCLUIDO });
+    } catch (e) {
+      setDownload({
+        exameId: exame.id,
+        fase: "erro",
+        texto: mensagemErroAmigavel(e, "Não foi possível baixar o arquivo."),
+      });
+    }
+  }
+
+  // CUI-V2-ACE-06: indicador (nome, tipo, tamanho) e Baixar, na lista e no detalhe.
+  function arquivoDoExame(exame: ExameLista, onde: "lista" | "detalhe") {
+    if (!exame.anexoId || !podeAnexos) return null;
+    const meta = exame.anexo;
+    // Com permissão e sem metadados, o anexo foi revogado: nada a baixar (E3-EX-04).
+    if (!meta) {
+      return (
+        <Text size="sm" c="dimmed">
+          Arquivo indisponível
+        </Text>
+      );
+    }
+    const deste = download?.exameId === exame.id ? download : null;
+    const idDescricao = `arquivo-${onde}-${exame.id}`;
+    return (
+      <Stack gap={6}>
+        <Group gap="xs" wrap="nowrap" align="center">
+          <IconeArquivo tipo={tipoArquivo(meta.mimeTipo)} />
+          <Text
+            id={idDescricao}
+            size="sm"
+            style={{ minWidth: 0, overflowWrap: "anywhere" }}
+          >
+            {descreverArquivo(meta)}
+          </Text>
+        </Group>
+        <Button
+          variant="light"
+          style={{ minHeight: 44 }}
+          disabled={baixandoAnexo}
+          aria-describedby={idDescricao}
+          onClick={(e) => {
+            e.stopPropagation();
+            void baixarArquivoExame(exame);
+          }}
+        >
+          {deste?.fase === "baixando"
+            ? "Baixando…"
+            : deste?.fase === "erro"
+              ? "Tentar novamente"
+              : "Baixar"}
+        </Button>
+        <Text size="sm" role="status" aria-live="polite">
+          {deste?.fase === "ok" ? deste.texto : null}
+        </Text>
+        {deste?.fase === "erro" ? (
+          <Text size="sm" c="red" role="alert">
+            {deste.texto}
+          </Text>
+        ) : null}
+      </Stack>
+    );
   }
   const acoesNovoItem = (
     <Group grow preventGrowOverflow={false}>
@@ -450,6 +532,7 @@ export default function PaginaConsultasExames() {
           selo={<SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>}
           acao="Ver detalhes"
           onAbrir={() => abrirItem(item)}
+          rodape={arquivoDoExame(item.exame, "lista")}
         />
       </Box>
     );
@@ -642,7 +725,11 @@ export default function PaginaConsultasExames() {
                               <Stack gap={6}>
                                 <Text size="sm">
                                   {exameArquivo
-                                    ? `${exameArquivo.name} · ${rotuloMime(exameArquivo.type || "application/octet-stream")} · ${formatarTamanhoArquivo(exameArquivo.size)}`
+                                    ? descreverArquivo({
+                                        nomeArquivo: exameArquivo.name,
+                                        mimeTipo: exameArquivo.type,
+                                        tamanhoBytes: exameArquivo.size,
+                                      })
                                     : "Documento já enviado — será reutilizado nesta tentativa."}
                                 </Text>
                                 <Group gap="sm" wrap="wrap">
@@ -777,8 +864,6 @@ export default function PaginaConsultasExames() {
             if (!acaoGestao && !baixandoAnexo) {
               setSelecionado(null);
               setConfirmacaoStatus(null);
-              setErroAnexo(null);
-              setMetaAnexo(null);
             }
           }}
           position={ehCelular ? "bottom" : "right"}
@@ -880,58 +965,10 @@ export default function PaginaConsultasExames() {
               {selecionado.exame.anexoId ? (
                 podeAnexos ? (
                   <Stack gap="xs">
-                    <Text size="sm">
-                      {metaAnexo
-                        ? `${metaAnexo.nomeArquivo} · ${rotuloMime(metaAnexo.mimeTipo)}`
-                        : "Documento anexado"}
-                    </Text>
+                    {arquivoDoExame(selecionado.exame, "detalhe")}
                     <Text size="xs" c="dimmed">
-                      O arquivo pode ser aberto no aplicativo do seu dispositivo
-                      após o download. A abertura automática não é garantida.
+                      Depois de baixar, abra o arquivo no aplicativo do aparelho.
                     </Text>
-                    {erroAnexo ? (
-                      <Text size="sm" c="red">
-                        {erroAnexo}
-                      </Text>
-                    ) : null}
-                    <Button
-                      variant="light"
-                      loading={baixandoAnexo}
-                      onClick={() => {
-                        const anexoId = selecionado.exame.anexoId;
-                        if (!anexoId) return;
-                        void (async () => {
-                          setBaixandoAnexo(true);
-                          setErroAnexo(null);
-                          try {
-                            const anexo = await obterAnexoPrivado(anexoId);
-                            const conteudo = (anexo.conteudoBase64 ?? "").trim();
-                            if (!conteudo) {
-                              throw new Error("Arquivo indisponível.");
-                            }
-                            setMetaAnexo({
-                              nomeArquivo: anexo.nomeArquivo,
-                              mimeTipo: anexo.mimeTipo,
-                            });
-                            baixarBytesBase64(
-                              conteudo,
-                              anexo.mimeTipo,
-                              anexo.nomeArquivo,
-                            );
-                          } catch (e) {
-                            setErroAnexo(
-                              e instanceof Error
-                                ? e.message
-                                : "Não foi possível baixar o arquivo.",
-                            );
-                          } finally {
-                            setBaixandoAnexo(false);
-                          }
-                        })();
-                      }}
-                    >
-                      {erroAnexo ? "Tentar novamente" : "Baixar arquivo"}
-                    </Button>
                   </Stack>
                 ) : (
                   <Text size="sm" c="dimmed">
@@ -964,20 +1001,6 @@ function formatarData(iso: string) {
   const data = new Date(iso);
   if (Number.isNaN(data.getTime())) return iso;
   return data.toLocaleDateString("pt-BR");
-}
-
-function rotuloMime(mime: string) {
-  const m = (mime || "").toLowerCase();
-  if (m.includes("pdf")) return "PDF";
-  if (m.startsWith("image/")) return "Imagem";
-  if (m) return m;
-  return "Arquivo";
-}
-
-function formatarTamanhoArquivo(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function normalizarHora(valor: string) {

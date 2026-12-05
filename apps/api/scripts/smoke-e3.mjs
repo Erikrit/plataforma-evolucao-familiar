@@ -269,6 +269,40 @@ try {
     { status: downloadColab.status, ativar: ativarColab.status },
   );
 
+  // CUI-V2-ACE-06/08: a listagem traz só os metadados do arquivo, nunca o
+  // conteúdo, e só para quem pode ver anexos de Cuidados.
+  const listaAdmin = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/exames`, { headers: hA }),
+  );
+  const itemComAnexo = Array.isArray(listaAdmin.corpo)
+    ? listaAdmin.corpo.find((e) => e.id === exame.corpo?.id)
+    : null;
+  const itemSemAnexo = Array.isArray(listaAdmin.corpo)
+    ? listaAdmin.corpo.find((e) => e.id === exameSemAnexo.corpo?.id)
+    : null;
+  reg(
+    "CUI-V2-ACE-06-lista-com-metadados-sem-conteudo",
+    listaAdmin.status < 300 &&
+      itemComAnexo?.anexo?.nomeArquivo === `exame-e3-${stamp}.pdf` &&
+      itemComAnexo?.anexo?.mimeTipo === "application/pdf" &&
+      itemComAnexo?.anexo?.tamanhoBytes === pdfBytes.length &&
+      itemSemAnexo?.anexo === null &&
+      !String(listaAdmin.bruto).includes("conteudoBase64"),
+    { status: listaAdmin.status, anexo: itemComAnexo?.anexo ?? null },
+  );
+  const listaColab = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/exames`, { headers: hColab }),
+  );
+  reg(
+    "CUI-V2-ACE-08-lista-sem-metadados-para-quem-nao-ve-anexos",
+    listaColab.status < 300 &&
+      Array.isArray(listaColab.corpo) &&
+      listaColab.corpo.length >= 2 &&
+      listaColab.corpo.every((e) => e.anexo === null) &&
+      !String(listaColab.bruto).includes(`exame-e3-${stamp}`),
+    { status: listaColab.status },
+  );
+
   await json(
     await fetch(`${base}/sessoes`, { method: "DELETE", headers: hA }),
   );

@@ -158,7 +158,14 @@ export class ServicoCompromissos {
 
   async listarExames(pessoaId: string, usuario: UsuarioAutenticado) {
     const pessoa = await this.exigirVisao(pessoaId, usuario);
-    return this.prisma.exame.findMany({
+    // CUI-V2-ACE-06/08: só os metadados do arquivo, e só para quem pode ver
+    // anexos de Cuidados (E3-EX-03); o conteúdo continua só no download.
+    const podeVerAnexos = await this.autorizacoes.podeConsultarAnexosCuidados(
+      pessoa.familiaId,
+      pessoa.id,
+      usuario,
+    );
+    const exames = await this.prisma.exame.findMany({
       where: { pessoaId: pessoa.id },
       orderBy: { criadoEm: "desc" },
       select: {
@@ -169,8 +176,27 @@ export class ServicoCompromissos {
         consultaId: true,
         anexoId: true,
         criadoEm: true,
+        anexo: {
+          select: {
+            nomeArquivo: true,
+            mimeTipo: true,
+            tamanhoBytes: true,
+            revogadoEm: true,
+          },
+        },
       },
     });
+    return exames.map(({ anexo, ...exame }) => ({
+      ...exame,
+      anexo:
+        podeVerAnexos && anexo && !anexo.revogadoEm
+          ? {
+              nomeArquivo: anexo.nomeArquivo,
+              mimeTipo: anexo.mimeTipo,
+              tamanhoBytes: anexo.tamanhoBytes,
+            }
+          : null,
+    }));
   }
 
   async registrarAtividade(

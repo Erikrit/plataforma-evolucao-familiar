@@ -96,6 +96,38 @@ export function IconeExame() {
   );
 }
 
+/**
+ * Tipo do arquivo do exame (ticket 06): ícone pequeno, sem prévia do conteúdo.
+ * Decorativo: o texto ao lado já diz o tipo (PDF ou Imagem).
+ */
+export function IconeArquivo({ tipo }: { tipo: "pdf" | "imagem" | "outro" }) {
+  return (
+    <ThemeIcon
+      variant="light"
+      size={28}
+      radius="md"
+      style={{ background: coresPef.cuidadosFundo, color: coresPef.cuidadosIcone }}
+      aria-hidden
+    >
+      <SvgBase>
+        {tipo === "imagem" ? (
+          <>
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="m21 16-5-5-9 9" />
+          </>
+        ) : (
+          <>
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+            <path d="M14 3v5h5" />
+            {tipo === "pdf" ? <path d="M9 15h6" /> : null}
+          </>
+        )}
+      </SvgBase>
+    </ThemeIcon>
+  );
+}
+
 export function IconeDoseTomou() {
   return (
     <MolduraIcone rotulo="Tomou conforme o relato" cor="teal">

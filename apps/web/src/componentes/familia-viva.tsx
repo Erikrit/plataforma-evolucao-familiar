@@ -256,6 +256,7 @@ export function LinhaItem({
   selo,
   acao,
   onAbrir,
+  rodape,
 }: {
   icone: ReactNode;
   titulo: ReactNode;
@@ -263,29 +264,39 @@ export function LinhaItem({
   selo?: ReactNode;
   acao?: string;
   onAbrir?: () => void;
+  /** Ações próprias do item (ex.: Baixar); ficam fora da área que abre o item. */
+  rodape?: ReactNode;
 }) {
   const interativo = onAbrir ? propsCartaoBotao(onAbrir) : {};
-  return (
-    <CartaoSecao {...interativo}>
-      <Group gap="sm" wrap="nowrap" align="flex-start">
-        {icone}
-        <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
-          <Text fw={700} style={{ overflowWrap: "anywhere" }}>
-            {titulo}
+  const conteudo = (
+    <Group gap="sm" wrap="nowrap" align="flex-start">
+      {icone}
+      <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
+        <Text fw={700} style={{ overflowWrap: "anywhere" }}>
+          {titulo}
+        </Text>
+        {detalhe ? (
+          <Text size="sm" c="dimmed">
+            {detalhe}
           </Text>
-          {detalhe ? (
-            <Text size="sm" c="dimmed">
-              {detalhe}
-            </Text>
-          ) : null}
-          {selo ? <div>{selo}</div> : null}
-          {acao ? (
-            <Text size="sm" c="azul" fw={700}>
-              {acao}
-            </Text>
-          ) : null}
-        </Stack>
-      </Group>
+        ) : null}
+        {selo ? <div>{selo}</div> : null}
+        {acao ? (
+          <Text size="sm" c="azul" fw={700}>
+            {acao}
+          </Text>
+        ) : null}
+      </Stack>
+    </Group>
+  );
+  if (!rodape) return <CartaoSecao {...interativo}>{conteudo}</CartaoSecao>;
+  // Com rodapé, só o corpo abre o item: um botão não fica dentro de outro.
+  return (
+    <CartaoSecao>
+      <Stack gap="sm">
+        <Box {...interativo}>{conteudo}</Box>
+        {rodape}
+      </Stack>
     </CartaoSecao>
   );
 }

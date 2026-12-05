@@ -1,4 +1,5 @@
 import type { FaixaEtaria } from "./faixas-etarias";
+import type { MetadadosArquivo } from "./arquivo-exame";
 
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -747,6 +748,8 @@ export type ExameLista = {
   consultaId?: string | null;
   anexoId?: string | null;
   criadoEm?: string;
+  /** Só metadados, e só para quem pode ver anexos de Cuidados (CUI-V2-ACE-08). */
+  anexo?: MetadadosArquivo | null;
 };
 
 export async function listarExames(pessoaId: string) {
