@@ -12,7 +12,6 @@ import {
 } from "react";
 import {
   AppShell,
-  Box,
   Burger,
   Button,
   Container,
@@ -642,76 +641,6 @@ function SaidaDaPartida({ destino }: { destino: string }) {
   );
 }
 
-const iconeMenu = (
-  <SvgNav>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </SvgNav>
-);
-
-/**
- * Navegação inferior do celular (protótipo aprovado, Guia §2). Só atalhos:
- * o menu completo continua no painel, montado pela autorização.
- */
-function NavegacaoInferior({
-  slug,
-  podeGerenciarFamilia,
-  menuAberto,
-  aoAbrirMenu,
-}: {
-  slug: string;
-  podeGerenciarFamilia: boolean;
-  menuAberto: boolean;
-  aoAbrirMenu: () => void;
-}) {
-  const pathname = usePathname();
-  const hrefInicio = rotaFamilia(slug, "/");
-  const hrefGestao = rotaFamilia(slug, "/gerenciar-familia");
-  const inicioAtivo = ativoPorHref(pathname, hrefInicio);
-  const gestaoAtiva = podeGerenciarFamilia && ativoPorHref(pathname, hrefGestao);
-  const menuAtivo = menuAberto || (!inicioAtivo && !gestaoAtiva);
-
-  return (
-    <Box
-      component="nav"
-      aria-label="Navegação principal"
-      hiddenFrom="sm"
-      className="nav-inferior"
-    >
-      <Link
-        href={hrefInicio}
-        className="nav-inferior__item"
-        data-ativo={inicioAtivo && !menuAberto}
-        aria-current={inicioAtivo ? "page" : undefined}
-      >
-        {iconeInicio}
-        Início
-      </Link>
-      {podeGerenciarFamilia ? (
-        <Link
-          href={hrefGestao}
-          className="nav-inferior__item"
-          data-ativo={gestaoAtiva && !menuAberto}
-          aria-current={gestaoAtiva ? "page" : undefined}
-        >
-          {iconeGestao}
-          Família
-        </Link>
-      ) : null}
-      <button
-        type="button"
-        className="nav-inferior__item"
-        data-ativo={menuAtivo}
-        aria-expanded={menuAberto}
-        aria-haspopup="dialog"
-        onClick={aoAbrirMenu}
-      >
-        {iconeMenu}
-        Menu
-      </button>
-    </Box>
-  );
-}
-
 const ROTULOS_AREA: Record<string, string> = {
   cuidados: "Cuidados",
   desenvolvimento: "Desenvolvimento",
@@ -728,10 +657,8 @@ function rotuloAreaDaTela(pathname: string): string {
 export function NavegacaoApp({ children }: { children: ReactNode }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const pathname = usePathname();
-  const { usuario, cartoes, contextoUrlCompativel, podeGerenciarFamilia } =
-    useSessao();
-  const slugUrl = extrairSlugDaUrl(pathname);
-  const slug = slugUrl ?? usuario?.familia?.slug ?? null;
+  const { usuario, cartoes, contextoUrlCompativel } = useSessao();
+  const slug = extrairSlugDaUrl(pathname) ?? usuario?.familia?.slug ?? null;
 
   const pessoaId = pessoaIdDaUrl(pathname);
   const nomePessoa = contextoUrlCompativel
@@ -739,9 +666,6 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
     : null;
   // Topo na cor da pessoa só quando ela está entre os cartões autorizados.
   const corPessoa = pessoaId && nomePessoa ? corDaPessoa(pessoaId) : null;
-  const comNavInferior = Boolean(
-    usuario && slug && (!slugUrl || contextoUrlCompativel),
-  );
 
   const titulo = pathname.startsWith("/operacao/sugestoes")
     ? "Operação · Sugestões"
@@ -805,16 +729,14 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            {comNavInferior ? null : (
-              <Burger
-                opened={menuAberto}
-                onClick={() => setMenuAberto((v) => !v)}
-                hiddenFrom="sm"
-                size="sm"
-                color={corPessoa?.textoFaixa}
-                aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
-              />
-            )}
+            <Burger
+              opened={menuAberto}
+              onClick={() => setMenuAberto((v) => !v)}
+              hiddenFrom="sm"
+              size="sm"
+              color={corPessoa?.textoFaixa}
+              aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+            />
             {corPessoa && pessoaId && nomePessoa ? (
               <AvatarPessoa pessoaId={pessoaId} nome={nomePessoa} tamanho={40} />
             ) : null}
@@ -862,18 +784,7 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         <MenuNavegacao onNavegar={() => setMenuAberto(false)} />
       </Drawer>
 
-      <AppShell.Main className={comNavInferior ? "com-nav-inferior" : undefined}>
-        {children}
-      </AppShell.Main>
-
-      {comNavInferior && slug ? (
-        <NavegacaoInferior
-          slug={slug}
-          podeGerenciarFamilia={podeGerenciarFamilia}
-          menuAberto={menuAberto}
-          aoAbrirMenu={() => setMenuAberto(true)}
-        />
-      ) : null}
+      <AppShell.Main>{children}</AppShell.Main>
     </AppShell>
   );
 }

@@ -169,16 +169,5 @@ export function EsqueletoLista({
   );
 }
 
-export function EstadoVazio({
-  titulo,
-  descricao,
-}: {
-  titulo: string;
-  descricao?: string;
-}) {
-  return (
-    <Alert color="azul" title={titulo} variant="light">
-      {descricao ? <Text size="sm">{descricao}</Text> : null}
-    </Alert>
-  );
-}
+/** Estado vazio único da V2 (ticket 12); mantido aqui para os importadores existentes. */
+export { EstadoVazio } from "@/componentes/familia-viva";

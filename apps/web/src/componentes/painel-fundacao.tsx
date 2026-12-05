@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import {
   Anchor,
   Button,
@@ -11,7 +11,6 @@ import {
   Stack,
   Text,
   Title,
-  ThemeIcon,
 } from "@mantine/core";
 import { useSessao } from "@/componentes/contexto-sessao";
 import {
@@ -27,8 +26,8 @@ import {
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
 import { AvatarPessoa } from "@/componentes/avatar-pessoa";
+import { IconeArea, VISUAL_AREA } from "@/componentes/familia-viva";
 import { corDaPessoa } from "@/tema/cor-pessoa";
-import { coresPef } from "@/tema/mantine";
 
 function textoAcesso(a: AcessoResumo): string {
   const papel = rotuloPapelExperiencia(a.papel);
@@ -255,54 +254,6 @@ export function PainelFundacao() {
 
       <MensagemFeedback erro={erroSessao} />
     </Stack>
-  );
-}
-
-type AreaVisual = "cuidados" | "desenvolvimento";
-
-/** Cor por área (Guia §2): sempre com ícone e rótulo, nunca só a cor. */
-const VISUAL_AREA: Record<
-  AreaVisual,
-  { rotulo: string; fundo: string; corIcone: string; corTexto: string; icone: ReactNode }
-> = {
-  cuidados: {
-    rotulo: "Cuidados",
-    fundo: coresPef.cuidadosFundo,
-    corIcone: coresPef.cuidadosIcone,
-    corTexto: coresPef.cuidadosIcone,
-    icone: <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z" />,
-  },
-  desenvolvimento: {
-    rotulo: "Desenvolvimento",
-    fundo: coresPef.desenvolvimentoFundo,
-    corIcone: coresPef.desenvolvimentoIcone,
-    corTexto: coresPef.desenvolvimentoTexto,
-    icone: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" />,
-  },
-};
-
-function IconeArea({ area, tamanho = 40 }: { area: AreaVisual; tamanho?: number }) {
-  const visual = VISUAL_AREA[area];
-  return (
-    <ThemeIcon
-      size={tamanho}
-      radius="md"
-      style={{ background: visual.fundo, color: visual.corIcone }}
-    >
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-      >
-        {visual.icone}
-      </svg>
-    </ThemeIcon>
   );
 }
 

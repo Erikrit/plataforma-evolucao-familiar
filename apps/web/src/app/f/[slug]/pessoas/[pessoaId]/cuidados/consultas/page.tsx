@@ -6,7 +6,6 @@ import { rotaFamilia } from "@/lib/rotas-familia";
 import {
   Box,
   Button,
-  Card,
   Checkbox,
   Container,
   Drawer,
@@ -29,6 +28,13 @@ import {
 } from "@/componentes/feedback";
 import { ErroValidacaoPopup } from "@/componentes/erro-validacao-popup";
 import { IconeConsulta, IconeExame } from "@/componentes/icones-experiencia";
+import {
+  CabecalhoArea,
+  CartaoSecao,
+  LinhaItem,
+  SeloStatus,
+} from "@/componentes/familia-viva";
+import type { TomSelo } from "@/lib/relato-dose";
 import {
   atualizarConsulta,
   baixarBytesBase64,
@@ -380,13 +386,44 @@ export default function PaginaConsultasExames() {
 
   const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
   const vazio = itens.length === 0;
+  function abrirItem(item: (typeof itens)[number]) {
+    setConfirmacaoStatus(null);
+    setErroAnexo(null);
+    setMetaAnexo(null);
+    setSelecionado(item);
+  }
+  const acoesNovoItem = (
+    <Group grow preventGrowOverflow={false}>
+      <Button
+        variant="light"
+        onClick={() => {
+          setMostrarExame(false);
+          setMostrarAgenda(true);
+        }}
+      >
+        Agendar consulta
+      </Button>
+      <Button
+        variant="default"
+        onClick={() => {
+          setMostrarAgenda(false);
+          setMostrarExame(true);
+        }}
+      >
+        Registrar exame
+      </Button>
+    </Group>
+  );
+  const formularioAberto = mostrarAgenda || mostrarExame;
 
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
-        <Title order={1}>
-          Consultas e exames{nomePessoa ? ` · ${nomePessoa}` : ""}
-        </Title>
+        <CabecalhoArea
+          area="cuidados"
+          titulo="Consultas e exames"
+          subtitulo={nomePessoa || undefined}
+        />
 
         {carregando ? (
           <EstadoCarregando rotulo="Carregando consultas e exames…" />
@@ -407,12 +444,14 @@ export default function PaginaConsultasExames() {
           <>
             {vazio ? (
               <EstadoVazio
+                area="cuidados"
                 titulo="Nenhum compromisso listado"
                 descricao={
                   podeOrganizar
                     ? "Agende uma consulta ou registre um exame quando houver necessidade."
                     : "Compromissos autorizados aparecem aqui."
                 }
+                acao={podeOrganizar && !formularioAberto ? acoesNovoItem : undefined}
               />
             ) : (
               <Stack
@@ -423,90 +462,30 @@ export default function PaginaConsultasExames() {
                 {itens.map((item) =>
                   item.kind === "consulta" ? (
                     <Box component="li" key={`c-${item.consulta.id}`}>
-                      <Card
-                        withBorder
-                        padding="md"
-                        radius="md"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => {
-                          setConfirmacaoStatus(null);
-                          setErroAnexo(null);
-                          setMetaAnexo(null);
-                          setSelecionado(item);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setConfirmacaoStatus(null);
-                            setErroAnexo(null);
-                            setMetaAnexo(null);
-                            setSelecionado(item);
-                          }
-                        }}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <Group gap="sm" wrap="nowrap" align="flex-start">
-                          <IconeConsulta />
-                          <Stack gap={2}>
-                            <Text fw={600}>
-                              {tituloConsulta(item.consulta)}
-                            </Text>
-                            <Text size="sm" c="dimmed">
-                              {rotuloStatusConsulta(item.consulta.status)} ·{" "}
-                              {formatarQuando(item.consulta.dataHora)}
-                            </Text>
-                            <Text size="sm" c="azul" fw={500}>
-                              Ver detalhes
-                            </Text>
-                          </Stack>
-                        </Group>
-                      </Card>
+                      <LinhaItem
+                        icone={<IconeConsulta />}
+                        titulo={tituloConsulta(item.consulta)}
+                        detalhe={formatarQuando(item.consulta.dataHora)}
+                        selo={
+                          <SeloStatus tom={tomStatusConsulta(item.consulta.status)}>
+                            {rotuloStatusConsulta(item.consulta.status)}
+                          </SeloStatus>
+                        }
+                        acao="Ver detalhes"
+                        onAbrir={() => abrirItem(item)}
+                      />
                     </Box>
                   ) : (
                     <Box component="li" key={`e-${item.exame.id}`}>
-                      <Card
-                        withBorder
-                        padding="md"
-                        radius="md"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => {
-                          setConfirmacaoStatus(null);
-                          setErroAnexo(null);
-                          setMetaAnexo(null);
-                          setSelecionado(item);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setConfirmacaoStatus(null);
-                            setErroAnexo(null);
-                            setMetaAnexo(null);
-                            setSelecionado(item);
-                          }
-                        }}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <Group gap="sm" wrap="nowrap" align="flex-start">
-                          <IconeExame />
-                          <Stack gap={2}>
-                            <Text fw={600}>{tituloExame(item.exame)}</Text>
-                            <Text size="sm" c="dimmed">
-                              Exame
-                              {item.exame.data
-                                ? ` · ${formatarData(item.exame.data)}`
-                                : ""}
-                              {item.exame.anexoId && podeAnexos
-                                ? " · com documento"
-                                : ""}
-                            </Text>
-                            <Text size="sm" c="azul" fw={500}>
-                              Ver detalhes
-                            </Text>
-                          </Stack>
-                        </Group>
-                      </Card>
+                      <LinhaItem
+                        icone={<IconeExame />}
+                        titulo={tituloExame(item.exame)}
+                        detalhe={`Exame${
+                          item.exame.data ? ` · ${formatarData(item.exame.data)}` : ""
+                        }${item.exame.anexoId && podeAnexos ? " · com documento" : ""}`}
+                        acao="Ver detalhes"
+                        onAbrir={() => abrirItem(item)}
+                      />
                     </Box>
                   ),
                 )}
@@ -515,260 +494,243 @@ export default function PaginaConsultasExames() {
 
             {podeOrganizar ? (
               <Stack gap="sm">
-                {!mostrarAgenda && !mostrarExame ? (
-                  <Group grow preventGrowOverflow={false}>
-                    <Button
-                      variant="light"
-                      onClick={() => {
-                        setMostrarExame(false);
-                        setMostrarAgenda(true);
-                      }}
-                    >
-                      Agendar consulta
-                    </Button>
-                    <Button
-                      variant="default"
-                      onClick={() => {
-                        setMostrarAgenda(false);
-                        setMostrarExame(true);
-                      }}
-                    >
-                      Registrar exame
-                    </Button>
-                  </Group>
-                ) : null}
+                {!formularioAberto && !vazio ? acoesNovoItem : null}
 
                 {mostrarAgenda ? (
-                  <form onSubmit={aoCriarConsulta}>
-                    <Stack gap="sm">
-                      <Title order={2}>Agendar consulta</Title>
-                      <Select
-                        id="cuidado-consulta-categoria"
-                        label="Categoria"
-                        placeholder="Selecione"
-                        data={OPCOES_CATEGORIA_CONSULTA}
-                        value={consultaCategoria}
-                        onChange={setConsultaCategoria}
-                        clearable
-                        required
-                        error={
-                          erroValidacao?.campo === "cuidado-consulta-categoria"
-                            ? erroValidacao.texto
-                            : undefined
-                        }
-                      />
-                      <TextInput
-                        label="Descrição complementar (opcional)"
-                        value={consultaDesc}
-                        onChange={(e) => setConsultaDesc(e.currentTarget.value)}
-                      />
-                      <TextInput
-                        id="cuidado-consulta-data"
-                        label="Data"
-                        type="date"
-                        value={consultaData}
-                        onChange={(e) => setConsultaData(e.currentTarget.value)}
-                        required
-                        error={
-                          erroValidacao?.campo === "cuidado-consulta-data"
-                            ? erroValidacao.texto
-                            : undefined
-                        }
-                      />
-                      {modoHorario === "cheia" ? (
+                  <CartaoSecao component="section">
+                    <form onSubmit={aoCriarConsulta}>
+                      <Stack gap="sm">
+                        <Title order={2}>Agendar consulta</Title>
                         <Select
-                          id="cuidado-consulta-hora"
-                          label="Horário"
-                          data={HORAS_CHEIAS}
-                          value={horaCheia}
-                          onChange={(v) => setHoraCheia(v ?? "09:00")}
-                          allowDeselect={false}
+                          id="cuidado-consulta-categoria"
+                          label="Categoria"
+                          placeholder="Selecione"
+                          data={OPCOES_CATEGORIA_CONSULTA}
+                          value={consultaCategoria}
+                          onChange={setConsultaCategoria}
+                          clearable
                           required
                           error={
-                            erroValidacao?.campo === "cuidado-consulta-hora"
+                            erroValidacao?.campo === "cuidado-consulta-categoria"
                               ? erroValidacao.texto
                               : undefined
                           }
                         />
-                      ) : (
                         <TextInput
-                          id="cuidado-consulta-hora"
-                          label="Horário exato"
-                          type="time"
-                          value={horaExata}
-                          onChange={(e) =>
-                            setHoraExata(e.currentTarget.value)
-                          }
+                          label="Descrição complementar (opcional)"
+                          value={consultaDesc}
+                          onChange={(e) => setConsultaDesc(e.currentTarget.value)}
+                        />
+                        <TextInput
+                          id="cuidado-consulta-data"
+                          label="Data"
+                          type="date"
+                          value={consultaData}
+                          onChange={(e) => setConsultaData(e.currentTarget.value)}
                           required
                           error={
-                            erroValidacao?.campo === "cuidado-consulta-hora"
+                            erroValidacao?.campo === "cuidado-consulta-data"
                               ? erroValidacao.texto
                               : undefined
                           }
                         />
-                      )}
-                      <Checkbox
-                        checked={modoHorario === "exato"}
-                        onChange={(e) => {
-                          const exato = e.currentTarget.checked;
-                          setModoHorario(exato ? "exato" : "cheia");
-                          if (exato) setHoraExata(horaCheia);
-                          else {
-                            const [h] = horaExata.split(":");
-                            setHoraCheia(`${h.padStart(2, "0")}:00`);
-                          }
-                        }}
-                        label="Outro horário da consulta (minutos exatos)"
-                      />
-                      <Button type="submit" loading={enviandoForm}>
-                        Agendar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        onClick={() => setMostrarAgenda(false)}
-                        disabled={enviandoForm}
-                      >
-                        Cancelar
-                      </Button>
-                    </Stack>
-                  </form>
+                        {modoHorario === "cheia" ? (
+                          <Select
+                            id="cuidado-consulta-hora"
+                            label="Horário"
+                            data={HORAS_CHEIAS}
+                            value={horaCheia}
+                            onChange={(v) => setHoraCheia(v ?? "09:00")}
+                            allowDeselect={false}
+                            required
+                            error={
+                              erroValidacao?.campo === "cuidado-consulta-hora"
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <TextInput
+                            id="cuidado-consulta-hora"
+                            label="Horário exato"
+                            type="time"
+                            value={horaExata}
+                            onChange={(e) =>
+                              setHoraExata(e.currentTarget.value)
+                            }
+                            required
+                            error={
+                              erroValidacao?.campo === "cuidado-consulta-hora"
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        )}
+                        <Checkbox
+                          checked={modoHorario === "exato"}
+                          onChange={(e) => {
+                            const exato = e.currentTarget.checked;
+                            setModoHorario(exato ? "exato" : "cheia");
+                            if (exato) setHoraExata(horaCheia);
+                            else {
+                              const [h] = horaExata.split(":");
+                              setHoraCheia(`${h.padStart(2, "0")}:00`);
+                            }
+                          }}
+                          label="Outro horário da consulta (minutos exatos)"
+                        />
+                        <Button type="submit" loading={enviandoForm}>
+                          Agendar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          onClick={() => setMostrarAgenda(false)}
+                          disabled={enviandoForm}
+                        >
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    </form>
+                  </CartaoSecao>
                 ) : null}
 
                 {mostrarExame ? (
-                  <form onSubmit={aoCriarExame}>
-                    <Stack gap="sm">
-                      <Title order={2}>Registrar exame</Title>
-                      <Select
-                        id="cuidado-exame-categoria"
-                        label="Categoria"
-                        placeholder="Selecione"
-                        data={OPCOES_CATEGORIA_EXAME}
-                        value={exameCategoria}
-                        onChange={setExameCategoria}
-                        clearable
-                        required
-                        error={
-                          erroValidacao?.campo === "cuidado-exame-categoria"
-                            ? erroValidacao.texto
-                            : undefined
-                        }
-                      />
-                      <TextInput
-                        label="Descrição complementar (opcional)"
-                        value={exameDesc}
-                        onChange={(e) => setExameDesc(e.currentTarget.value)}
-                      />
-                      <TextInput
-                        label="Data (opcional)"
-                        type="date"
-                        value={exameData}
-                        onChange={(e) => setExameData(e.currentTarget.value)}
-                      />
-                      {podeAnexos ? (
-                        <Stack gap="xs">
-                          <Text size="sm" fw={500}>
-                            Documento (opcional)
-                          </Text>
-                          {!exameArquivo && !anexoPendenteId ? (
-                            <FileButton
-                              onChange={selecionarArquivoExame}
-                              accept="image/*,.pdf,application/pdf"
-                            >
-                              {(props) => (
-                                <Button
-                                  {...props}
-                                  variant="default"
-                                  size="md"
-                                  style={{ minHeight: 44 }}
-                                >
-                                  Anexar arquivo
-                                </Button>
-                              )}
-                            </FileButton>
-                          ) : (
-                            <Stack gap={6}>
-                              <Text size="sm">
-                                {exameArquivo
-                                  ? `${exameArquivo.name} · ${rotuloMime(exameArquivo.type || "application/octet-stream")} · ${formatarTamanhoArquivo(exameArquivo.size)}`
-                                  : "Documento já enviado — será reutilizado nesta tentativa."}
-                              </Text>
-                              <Group gap="sm" wrap="wrap">
-                                <FileButton
-                                  onChange={selecionarArquivoExame}
-                                  accept="image/*,.pdf,application/pdf"
-                                >
-                                  {(props) => (
-                                    <Button
-                                      {...props}
-                                      variant="default"
-                                      size="sm"
-                                      style={{ minHeight: 44 }}
-                                      disabled={enviandoForm}
-                                    >
-                                      Trocar arquivo
-                                    </Button>
-                                  )}
-                                </FileButton>
-                                <Button
-                                  type="button"
-                                  variant="subtle"
-                                  color="red"
-                                  size="sm"
-                                  style={{ minHeight: 44 }}
-                                  disabled={enviandoForm}
-                                  onClick={() => {
-                                    setExameArquivo(null);
-                                    setAnexoPendenteId(null);
-                                    setErroCampoAnexo(null);
-                                  }}
-                                >
-                                  Remover
-                                </Button>
-                              </Group>
-                            </Stack>
-                          )}
-                          <Text size="xs" c="dimmed">
-                            PDF ou imagem, até{" "}
-                            {Math.floor(LIMITE_BYTES_ANEXO / (1024 * 1024))} MB.
-                          </Text>
-                          {etapaEnvio ? (
-                            <Group gap="xs" aria-live="polite">
-                              <Loader size="sm" type="oval" />
-                              <Text size="sm">
-                                {etapaEnvio === "anexo"
-                                  ? "Enviando arquivo…"
-                                  : "Registrando exame…"}
-                              </Text>
-                            </Group>
-                          ) : null}
-                          {erroCampoAnexo ? (
-                            <Text size="sm" c="red" role="alert">
-                              {erroCampoAnexo}
+                  <CartaoSecao component="section">
+                    <form onSubmit={aoCriarExame}>
+                      <Stack gap="sm">
+                        <Title order={2}>Registrar exame</Title>
+                        <Select
+                          id="cuidado-exame-categoria"
+                          label="Categoria"
+                          placeholder="Selecione"
+                          data={OPCOES_CATEGORIA_EXAME}
+                          value={exameCategoria}
+                          onChange={setExameCategoria}
+                          clearable
+                          required
+                          error={
+                            erroValidacao?.campo === "cuidado-exame-categoria"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
+                        />
+                        <TextInput
+                          label="Descrição complementar (opcional)"
+                          value={exameDesc}
+                          onChange={(e) => setExameDesc(e.currentTarget.value)}
+                        />
+                        <TextInput
+                          label="Data (opcional)"
+                          type="date"
+                          value={exameData}
+                          onChange={(e) => setExameData(e.currentTarget.value)}
+                        />
+                        {podeAnexos ? (
+                          <Stack gap="xs">
+                            <Text size="sm" fw={500}>
+                              Documento (opcional)
                             </Text>
-                          ) : null}
-                        </Stack>
-                      ) : null}
-                      <Button type="submit" loading={enviandoForm}>
-                        Registrar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        onClick={() => {
-                          setMostrarExame(false);
-                          setExameCategoria(null);
-                          setExameArquivo(null);
-                          setAnexoPendenteId(null);
-                          setErroCampoAnexo(null);
-                          setEtapaEnvio(null);
-                        }}
-                        disabled={enviandoForm}
-                      >
-                        Cancelar
-                      </Button>
-                    </Stack>
-                  </form>
+                            {!exameArquivo && !anexoPendenteId ? (
+                              <FileButton
+                                onChange={selecionarArquivoExame}
+                                accept="image/*,.pdf,application/pdf"
+                              >
+                                {(props) => (
+                                  <Button
+                                    {...props}
+                                    variant="default"
+                                    size="md"
+                                    style={{ minHeight: 44 }}
+                                  >
+                                    Anexar arquivo
+                                  </Button>
+                                )}
+                              </FileButton>
+                            ) : (
+                              <Stack gap={6}>
+                                <Text size="sm">
+                                  {exameArquivo
+                                    ? `${exameArquivo.name} · ${rotuloMime(exameArquivo.type || "application/octet-stream")} · ${formatarTamanhoArquivo(exameArquivo.size)}`
+                                    : "Documento já enviado — será reutilizado nesta tentativa."}
+                                </Text>
+                                <Group gap="sm" wrap="wrap">
+                                  <FileButton
+                                    onChange={selecionarArquivoExame}
+                                    accept="image/*,.pdf,application/pdf"
+                                  >
+                                    {(props) => (
+                                      <Button
+                                        {...props}
+                                        variant="default"
+                                        size="sm"
+                                        style={{ minHeight: 44 }}
+                                        disabled={enviandoForm}
+                                      >
+                                        Trocar arquivo
+                                      </Button>
+                                    )}
+                                  </FileButton>
+                                  <Button
+                                    type="button"
+                                    variant="subtle"
+                                    color="red"
+                                    size="sm"
+                                    style={{ minHeight: 44 }}
+                                    disabled={enviandoForm}
+                                    onClick={() => {
+                                      setExameArquivo(null);
+                                      setAnexoPendenteId(null);
+                                      setErroCampoAnexo(null);
+                                    }}
+                                  >
+                                    Remover
+                                  </Button>
+                                </Group>
+                              </Stack>
+                            )}
+                            <Text size="xs" c="dimmed">
+                              PDF ou imagem, até{" "}
+                              {Math.floor(LIMITE_BYTES_ANEXO / (1024 * 1024))} MB.
+                            </Text>
+                            {etapaEnvio ? (
+                              <Group gap="xs" aria-live="polite">
+                                <Loader size="sm" type="oval" />
+                                <Text size="sm">
+                                  {etapaEnvio === "anexo"
+                                    ? "Enviando arquivo…"
+                                    : "Registrando exame…"}
+                                </Text>
+                              </Group>
+                            ) : null}
+                            {erroCampoAnexo ? (
+                              <Text size="sm" c="red" role="alert">
+                                {erroCampoAnexo}
+                              </Text>
+                            ) : null}
+                          </Stack>
+                        ) : null}
+                        <Button type="submit" loading={enviandoForm}>
+                          Registrar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          onClick={() => {
+                            setMostrarExame(false);
+                            setExameCategoria(null);
+                            setExameArquivo(null);
+                            setAnexoPendenteId(null);
+                            setErroCampoAnexo(null);
+                            setEtapaEnvio(null);
+                          }}
+                          disabled={enviandoForm}
+                        >
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    </form>
+                  </CartaoSecao>
                 ) : null}
               </Stack>
             ) : null}
@@ -953,6 +915,12 @@ export default function PaginaConsultasExames() {
       </Stack>
     </Container>
   );
+}
+
+function tomStatusConsulta(status: string): TomSelo {
+  if (status === "realizada") return "sucesso";
+  if (status === "cancelada") return "atencao";
+  return "neutro";
 }
 
 function rotuloStatusConsulta(status: string) {

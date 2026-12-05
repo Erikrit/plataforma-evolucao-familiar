@@ -27,3 +27,16 @@ export function rotuloOpcaoRelato(situacao: SituacaoRelatada) {
     ? "Informou que tomou"
     : "Informou que não tomou";
 }
+
+export type TomSelo = "sucesso" | "atencao" | "neutro";
+
+/** Ticket 12 (VIV-02): situação da dose em selo com texto; o tom só reforça. */
+export function seloSituacaoDose(situacao: string): { tom: TomSelo; rotulo: string } {
+  if (situacao === "tomou_conforme_informacao") {
+    return { tom: "sucesso", rotulo: "Tomou conforme o relato" };
+  }
+  if (situacao === "informou_nao_tomou") {
+    return { tom: "atencao", rotulo: "Informou que não tomou" };
+  }
+  return { tom: "neutro", rotulo: "Sem confirmação" };
+}

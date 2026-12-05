@@ -33,7 +33,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 06 | Lista de exames já adicionados | PENDING | 05 |
 | 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04, 11 a 15 (e 05 e 06, se aprovados) |
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED (homologação humana pendente) | — |
-| 12 | Família Viva em todas as telas: componentes base e Cuidados | READY | — |
+| 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED (homologação humana pendente) | — |
 | 13 | Família Viva em todas as telas: Desenvolvimento | READY | 12 |
 | 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | READY | 12 |
 | 15 | Família Viva em todas as telas: públicas, gestão e conta | READY | 12 |

@@ -1,18 +1,17 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
   Button,
-  Card,
   Container,
   Drawer,
   Group,
   Stack,
   Text,
   Textarea,
-  Title,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useSessao } from "@/componentes/contexto-sessao";
@@ -22,8 +21,16 @@ import {
   MensagemFeedback,
 } from "@/componentes/feedback";
 import {
+  BlocoHorario,
+  CabecalhoArea,
+  CartaoSecao,
+  LinhaItem,
+  SeloStatus,
+  propsCartaoBotao,
+} from "@/componentes/familia-viva";
+import {
+  IconeConsulta,
   MarcadorSituacaoDose,
-  MarcadorTipoItem,
 } from "@/componentes/icones-experiencia";
 import {
   corrigirDose,
@@ -37,6 +44,7 @@ import { tituloConsulta } from "@/lib/categorias-compromissos";
 import {
   opcoesRelatoDose,
   rotuloOpcaoRelato,
+  seloSituacaoDose,
   type SituacaoRelatada,
 } from "@/lib/relato-dose";
 import { podeRegistrarRelatoCuidados } from "@/lib/rotulos-experiencia";
@@ -189,7 +197,7 @@ export default function PaginaRotinaCuidados() {
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
-        <Title order={1}>{saudacao}</Title>
+        <CabecalhoArea area="cuidados" titulo={saudacao} />
 
         {carregando ? <EstadoCarregando rotulo="Carregando rotina…" /> : null}
         <MensagemFeedback erro={erro} sucesso={sucesso} />
@@ -212,8 +220,21 @@ export default function PaginaRotinaCuidados() {
 
             {medicamentos.length === 0 && consultas.length === 0 && !proximo ? (
               <EstadoVazio
+                area="cuidados"
                 titulo="Nada previsto para hoje"
                 descricao="Quando houver medicamentos ou compromissos, eles aparecem aqui."
+                acao={
+                  <Button
+                    component={Link}
+                    href={rotaFamilia(
+                      String(params.slug ?? ""),
+                      `/pessoas/${params.pessoaId}/cuidados/medicamentos`,
+                    )}
+                    variant="light"
+                  >
+                    Ver medicamentos
+                  </Button>
+                }
               />
             ) : (
               <Stack gap="sm">
@@ -225,47 +246,41 @@ export default function PaginaRotinaCuidados() {
                   />
                 ))}
                 {consultas.map((c) => (
-                  <Card key={c.id} withBorder padding="md" radius="md">
-                    <Group gap="sm" wrap="nowrap" align="flex-start">
-                      <MarcadorTipoItem tipo="consulta" />
-                      <Stack gap={2}>
-                        <Text size="sm" c="dimmed">
-                          Consulta
-                        </Text>
-                        <Text fw={600}>{tituloConsulta(c)}</Text>
-                        <Text size="sm" c="dimmed">
-                          {formatarQuando(c.dataHora)}
-                        </Text>
-                      </Stack>
-                    </Group>
-                  </Card>
+                  <LinhaItem
+                    key={c.id}
+                    icone={<IconeConsulta />}
+                    titulo={tituloConsulta(c)}
+                    detalhe={`Consulta · ${formatarQuando(c.dataHora)}`}
+                  />
                 ))}
               </Stack>
             )}
 
             {podeRelatar ? (
-              <form onSubmit={aoSalvarObservacao}>
-                <Stack gap="sm">
-                  <Textarea
-                    label="Observação do dia"
-                    description="Opcional. Sem obrigação de preencher."
-                    value={observacao}
-                    onChange={(e) => setObservacao(e.currentTarget.value)}
-                    minRows={2}
-                    maxRows={5}
-                    autosize
-                    disabled={salvandoObs}
-                  />
-                  <Button
-                    type="submit"
-                    variant="light"
-                    loading={salvandoObs}
-                    disabled={!obsPronta || salvandoObs}
-                  >
-                    Salvar observação
-                  </Button>
-                </Stack>
-              </form>
+              <CartaoSecao component="section">
+                <form onSubmit={aoSalvarObservacao}>
+                  <Stack gap="sm">
+                    <Textarea
+                      label="Observação do dia"
+                      description="Opcional. Sem obrigação de preencher."
+                      value={observacao}
+                      onChange={(e) => setObservacao(e.currentTarget.value)}
+                      minRows={2}
+                      maxRows={5}
+                      autosize
+                      disabled={salvandoObs}
+                    />
+                    <Button
+                      type="submit"
+                      variant="light"
+                      loading={salvandoObs}
+                      disabled={!obsPronta || salvandoObs}
+                    >
+                      Salvar observação
+                    </Button>
+                  </Stack>
+                </form>
+              </CartaoSecao>
             ) : null}
           </Stack>
         ) : null}
@@ -294,9 +309,14 @@ export default function PaginaRotinaCuidados() {
                   {` às ${selecionado.horario}`}
                 </Text>
               </Group>
-              <Text size="sm" c="dimmed">
-                Situação atual: {rotuloSituacao(selecionado.situacao)}
-              </Text>
+              <Group gap="xs">
+                <Text size="sm" c="dimmed">
+                  Situação atual:
+                </Text>
+                <SeloStatus tom={seloSituacaoDose(selecionado.situacao).tom}>
+                  {seloSituacaoDose(selecionado.situacao).rotulo}
+                </SeloStatus>
+              </Group>
               {opcoesSelecionado?.acao === "corrigir" ? (
                 <Text size="sm">Corrigir o relato para:</Text>
               ) : null}
@@ -330,6 +350,7 @@ export default function PaginaRotinaCuidados() {
   );
 }
 
+/** Dose do dia: horário em destaque na cor menta e status em selo com texto (ticket 12). */
 function CartaoMedicamento({
   cartao,
   destaque = false,
@@ -339,54 +360,28 @@ function CartaoMedicamento({
   destaque?: boolean;
   onAbrir: () => void;
 }) {
+  const selo = seloSituacaoDose(cartao.situacao);
   return (
-    <Card
-      withBorder
-      padding="md"
-      radius="md"
-      className={destaque ? "destaque-proximo" : undefined}
-      role="button"
-      tabIndex={0}
-      onClick={onAbrir}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onAbrir();
-        }
-      }}
-      style={{ cursor: "pointer" }}
-    >
-      <Group gap="sm" wrap="nowrap" align="flex-start">
-        <MarcadorSituacaoDose situacao={cartao.situacao} />
-        <Stack gap={2}>
-          {destaque ? (
-            <Text size="sm" c="dimmed">
-              Próximo cuidado
-            </Text>
-          ) : (
-            <Text size="sm" c="dimmed">
-              Medicamento
-            </Text>
-          )}
-          <Text fw={600} size={destaque ? "lg" : "md"}>
+    <CartaoSecao {...propsCartaoBotao(onAbrir)}>
+      <Group gap="md" wrap="nowrap" align="center">
+        <BlocoHorario area="cuidados" horario={cartao.horario} destaque={destaque} />
+        <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
+          <Text size="sm" c="dimmed">
+            {destaque ? "Próximo cuidado" : "Medicamento"}
+          </Text>
+          <Text fw={700} size={destaque ? "lg" : "md"} style={{ overflowWrap: "anywhere" }}>
             {cartao.nome}
           </Text>
-          <Text size="sm" c="dimmed">
-            {cartao.horario} · {rotuloSituacao(cartao.situacao)}
-          </Text>
-          <Text size="sm" c="azul" fw={500}>
+          <div>
+            <SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>
+          </div>
+          <Text size="sm" c="azul" fw={700}>
             Abrir opções
           </Text>
         </Stack>
       </Group>
-    </Card>
+    </CartaoSecao>
   );
-}
-
-function rotuloSituacao(situacao: string) {
-  if (situacao === "tomou_conforme_informacao") return "tomou conforme o relato";
-  if (situacao === "informou_nao_tomou") return "informou que não tomou";
-  return "sem confirmação";
 }
 
 function formatarQuando(iso: string) {

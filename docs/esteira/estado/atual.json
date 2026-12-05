@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04 e 11 COMPLETED (04 e 11 aguardam homologação humana); 07 READY; 05 e 06 PENDING; propostos 08–10. O 07 inclui o fechamento da M1-CORRECOES-2911.",
+    "escopo": "Tickets 01–04, 11 e 12 COMPLETED (04, 11 e 12 aguardam homologação humana); 13–15 READY; 07 READY após 13–15; 05 e 06 PENDING; propostos 08–10.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/homologar tickets 11 e 04 (celular); responsável decide Rever uma fase; depois 07",
+    "proximaAcao": "Commit do ticket 12 pelo humano; /clear e /implementar ticket 13; /homologar 04, 11 e 12 no celular; decisão Rever uma fase pendente",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -79,7 +79,8 @@
       "2026-12-04: homologação humana do ticket 03 APROVADA com achado: reseleção de dose mostra opção errada e falha ao corrigir → ticket 11 READY",
       "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN",
       "2026-12-04: ticket 11 commitado (009e3b0) com homologação humana do painel ainda PENDING_HUMAN; responsável iniciou o ticket 04",
-      "2026-12-04: ticket 04 concluído com smoke-lan-ope FAIL herdado (ticket 10); decisão pendente sobre Rever uma fase com fases travadas (E5)"
+      "2026-12-04: ticket 04 concluído com smoke-lan-ope FAIL herdado (ticket 10); decisão pendente sobre Rever uma fase com fases travadas (E5)",
+      "2026-12-04: ticket 12 concluído; EstadoVazio único e SegmentedControl em pílula já valem no app todo (julgamento levado ao responsável)"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -89,47 +90,47 @@
     "atualizadoEm": "2026-12-04",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "04-comemoracoes-jogos",
+      "ticket": "12-familia-viva-base-cuidados",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "c652bab",
+      "base": "330722a",
       "arquivos": [
-        "apps/web/src/lib/comemoracao-jogo.ts",
-        "apps/web/scripts/comemoracao-jogo.test.mjs",
-        "apps/web/package.json",
-        "apps/web/src/lib/som-comemoracao.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/[jogoId]/fases/[fase]/jogar/page.tsx",
-        "CREDITOS.md"
+        "apps/web/src/componentes/familia-viva.tsx",
+        "apps/web/src/componentes/feedback.tsx",
+        "apps/web/src/componentes/icones-experiencia.tsx",
+        "apps/web/src/componentes/painel-fundacao.tsx",
+        "apps/web/src/tema/mantine.ts",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/lib/relato-dose.ts",
+        "apps/web/scripts/relato-dose.test.mjs",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/"
       ],
       "ticketAnterior": {
-        "ticket": "11-correcao-relato-dose",
-        "homologacaoHumana": "PENDING_HUMAN — registrar e corrigir um relato no painel da Rotina (celular)"
+        "ticket": "04-comemoracoes-jogos",
+        "homologacaoHumana": "PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque",
+        "pendenteDecisao": "Rever uma fase: faseLiberada (E5 ticket 15) mantém travadas as fases concluídas até as 15 fases terminarem",
+        "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f"
       },
-      "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
-      "qg1": "PASS exceto smoke-lan-ope herdado (ticket 10); lint/typecheck/authz/check-e1..e5 PASS",
+      "fingerprint": "sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82",
+      "qg1": "PASS — lint, typecheck, check-e1-isolamento",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (julgamentos corrigidos: CSS morto, indentação, non-null). Especificação: JOG-V2-01..08 ok",
-      "verificador": "PASS — JOG-V2-ACE-01..07 e CREDITOS ok; fingerprint confere",
-      "evidencias": "qg1-2026-12-04T21-39-33-912Z; unit web 31/31; smoke:e5 54 OK; verificar-tela telas/resumo.json PASS 9/9; Playwright com API simulada (som, silenciar, foco, axe)",
-      "homologacaoHumana": "PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque",
-      "pendenteDecisao": "Rever uma fase: faseLiberada (E5 ticket 15) mantém travadas as fases concluídas até as 15 fases terminarem",
-      "mensagemCommit": "feat(jogos): comemora fase e trilha com estrelas, confete e som\n\nCatálogo ganha base colorida por jogo e o cartão Continuar; a partida tem o\nfundo do jogo. Depois da confirmação do servidor, um componente único mostra\n\"Muito bem!\" ou \"Trilha completa!\", com som curto só ali e silenciar lembrado."
+      "revisao": "Padrões: 1 violação corrigida (BlocoHorario); julgamentos ao humano. Especificação: VIV-01..04 ok",
+      "verificador": "PASS — VIV-01..04; fingerprint confere",
+      "evidencias": "qg1-2026-12-05T01-11-49-935Z; unit web 33/33; verificar-tela telas/resumo.json PASS (Cuidados ×3 + Início, 3 larguras); smoke:e3 24/24; smoke:authz exit 0",
+      "homologacaoHumana": "PENDING_HUMAN — Cuidados no celular: abas, cartões de dose, selos, estados vazios",
+      "proposto": "SegmentedControl do tema com label de 40 px → 44 px no ticket 13; conferir EstadoVazio e pílulas fora de Cuidados nos 13–15",
+      "mensagemCommit": "feat(cuidados): aplica Família Viva com componentes base compartilhados\n\nCabeçalho de área, abas em pílula, cartões sem borda, estado vazio ilustrado\ne selos de status nascem uma vez e vestem Rotina, Medicamentos e Consultas e\nexames; doses do dia com horário em destaque e selo, sem mudar regra."
     },
-    "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
+    "fingerprint": "sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82",
     "verificacao": {
       "qg1": {
-        "status": "FAIL",
+        "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-04T21:39:33.912Z",
-        "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
-        "head": "c652bab6314a0e299772438c96689f05dbc90f1f",
-        "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f",
+        "em": "2026-12-05T01:11:49.935Z",
+        "base": "330722a18e3f2eb68b1d8aaa4aece5e8086eaa36",
+        "head": "330722a18e3f2eb68b1d8aaa4aece5e8086eaa36",
+        "fingerprint": "sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82",
         "checagens": [
           {
             "nome": "lint",
@@ -151,61 +152,13 @@
             "motivo": "script ainda não existe"
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e1-isolamento",
             "status": "PASS",
             "comando": "npm run check:e1-03 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e2",
-            "status": "PASS",
-            "comando": "npm run check:e2 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e3",
-            "status": "PASS",
-            "comando": "npm run check:e3 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "FAIL",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-04T21-39-33-912Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T01-11-49-935Z.json"
       },
       "qg2": {
         "status": "FAIL",

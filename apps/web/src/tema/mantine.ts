@@ -20,6 +20,8 @@ export const coresPef = {
   desenvolvimentoFundo: "#FFF1D1",
   desenvolvimentoIcone: "#9A5B00",
   desenvolvimentoTexto: "#8A5200",
+  atencaoFundo: "#FFF1D1",
+  atencaoTexto: "#8A5200",
   sombraCartao: "0 6px 18px color-mix(in srgb, #1D2550 8%, transparent)",
 } as const;
 
@@ -106,6 +108,25 @@ export const temaPef = createTheme({
         root: {
           borderRadius: rem(24),
           boxShadow: coresPef.sombraCartao,
+        },
+      },
+    },
+    // Abas e filtros em pílula: item atual em fundo branco (spec V2, ticket 12).
+    SegmentedControl: {
+      defaultProps: {
+        radius: "xl",
+        size: "md",
+      },
+      styles: {
+        root: {
+          background: coresPef.primariaSuave,
+          padding: rem(4),
+        },
+        label: {
+          minHeight: rem(40),
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         },
       },
     },

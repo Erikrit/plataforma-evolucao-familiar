@@ -14,7 +14,7 @@ const fonte = readFileSync(
 const { outputText } = ts.transpileModule(fonte, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { opcoesRelatoDose } = await import(
+const { opcoesRelatoDose, seloSituacaoDose } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -55,4 +55,24 @@ test("com registroId nunca registra de novo, mesmo com situação desconhecida",
     "tomou_conforme_informacao",
     "informou_nao_tomou",
   ]);
+});
+
+// Ticket 12 (VIV-02): status da dose em selo com texto, sem depender só da cor.
+test("selo da dose traz rótulo e tom para cada situação", () => {
+  assert.deepEqual(seloSituacaoDose("tomou_conforme_informacao"), {
+    tom: "sucesso",
+    rotulo: "Tomou conforme o relato",
+  });
+  assert.deepEqual(seloSituacaoDose("informou_nao_tomou"), {
+    tom: "atencao",
+    rotulo: "Informou que não tomou",
+  });
+  assert.deepEqual(seloSituacaoDose("sem_confirmacao"), {
+    tom: "neutro",
+    rotulo: "Sem confirmação",
+  });
+});
+
+test("situação desconhecida cai em 'Sem confirmação'", () => {
+  assert.equal(seloSituacaoDose("qualquer").rotulo, "Sem confirmação");
 });

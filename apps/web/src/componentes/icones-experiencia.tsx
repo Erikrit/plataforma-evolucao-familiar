@@ -2,10 +2,13 @@
 
 import { ThemeIcon } from "@mantine/core";
 import type { ReactNode } from "react";
+import { coresPef } from "@/tema/mantine";
 
 type PropsIcone = {
   rotulo: string;
   cor?: string;
+  /** Itens de Cuidados usam a cor menta da área (spec V2, ticket 12). */
+  areaCuidados?: boolean;
   tamanho?: number;
   children: ReactNode;
 };
@@ -13,6 +16,7 @@ type PropsIcone = {
 function MolduraIcone({
   rotulo,
   cor = "azul",
+  areaCuidados = false,
   tamanho = 36,
   children,
 }: PropsIcone) {
@@ -22,6 +26,11 @@ function MolduraIcone({
       color={cor}
       size={tamanho}
       radius="md"
+      style={
+        areaCuidados
+          ? { background: coresPef.cuidadosFundo, color: coresPef.cuidadosIcone }
+          : undefined
+      }
       aria-label={rotulo}
       title={rotulo}
     >
@@ -51,7 +60,7 @@ function SvgBase({ children }: { children: ReactNode }) {
 /** Medicamento / dose (não usar para desenvolvimento). */
 export function IconeMedicamento() {
   return (
-    <MolduraIcone rotulo="Medicamento" cor="teal">
+    <MolduraIcone rotulo="Medicamento" areaCuidados>
       <SvgBase>
         <path d="M10.5 3.5 8 6l10 10 2.5-2.5a3.5 3.5 0 0 0-5-5Z" />
         <path d="m8 6-4.5 4.5a3.5 3.5 0 0 0 5 5L18 6" />
@@ -64,7 +73,7 @@ export function IconeMedicamento() {
 /** Consulta. */
 export function IconeConsulta() {
   return (
-    <MolduraIcone rotulo="Consulta" cor="blue">
+    <MolduraIcone rotulo="Consulta" areaCuidados>
       <SvgBase>
         <rect x="3" y="5" width="18" height="16" rx="2" />
         <path d="M8 3v4M16 3v4M3 11h18" />
@@ -77,7 +86,7 @@ export function IconeConsulta() {
 /** Exame / documento clínico. */
 export function IconeExame() {
   return (
-    <MolduraIcone rotulo="Exame" cor="violet">
+    <MolduraIcone rotulo="Exame" areaCuidados>
       <SvgBase>
         <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
         <path d="M14 3v5h5" />
@@ -180,16 +189,6 @@ export function IconeBrincadeira() {
       </SvgBase>
     </MolduraIcone>
   );
-}
-
-export function MarcadorTipoItem({
-  tipo,
-}: {
-  tipo: "medicamento" | "consulta" | "brincadeira";
-}) {
-  if (tipo === "medicamento") return <IconeMedicamento />;
-  if (tipo === "consulta") return <IconeConsulta />;
-  return <IconeBrincadeira />;
 }
 
 export function MarcadorEventoHistorico({ tipo }: { tipo: string }) {

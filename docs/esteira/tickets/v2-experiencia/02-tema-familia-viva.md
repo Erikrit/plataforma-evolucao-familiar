@@ -32,7 +32,7 @@ Telas de referência: **Início da família**, com cartões de pessoa com faixa 
 - QG-1: lint, typecheck, authz, check-e1..e5 PASS. QG-2: build e 13 smokes PASS. Fontes servidas pelo build (`.next/static/media`), sem `fonts.googleapis`.
 - `verificar-tela`: Início, Cuidados, Desenvolvimento, Biblioteca, pessoa, Histórico e Gestão sem axe, console ou animação; o `color-contrast` do texto `dimmed` sumiu (cobre o proposto 05 da M1-CORRECOES-2911); menu lateral e campos com 44 px.
 - Herdados aceitos pelo responsável em 2026-12-04: axe `list` em Medicamentos e alvos de 20 px em Gestão da família (ticket 08); `smoke-lan-ope` falha no portão por interferência do `smoke-lan-sug` e passa isolado (ticket 10).
-- Desvios do protótipo aceitos pelo responsável em 2026-12-04: item "Menu" no lugar de "Configurações"; áreas do cartão com ícone e rótulo, sem a frase de resumo (ticket 09); textos do topo do Início mantidos; no celular, a navegação inferior substitui o botão de menu do cabeçalho.
+- Desvios do protótipo aceitos pelo responsável em 2026-12-04: item "Menu" no lugar de "Configurações"; áreas do cartão com ícone e rótulo, sem a frase de resumo (ticket 09); textos do topo do Início mantidos; no celular, a navegação inferior substitui o botão de menu do cabeçalho. Revertido pelo responsável em 2026-12-04 (homologação reprovada): sem navegação inferior; no celular volta o botão de menu do cabeçalho com o menu lateral à esquerda.
 - Revisão: Padrões 0 violações (julgamentos corrigidos: sombras derivadas dos tokens, destino do cartão unificado, rótulo da área pelo segmento da rota). Verificador: NEEDS_DECISION resolvido pelas decisões acima.
 
 **mensagemCommit:**
