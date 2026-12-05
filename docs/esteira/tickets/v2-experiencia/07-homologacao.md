@@ -5,7 +5,8 @@
 - Início com cores por pessoa;
 - erro de horário repetido em pop-up;
 - comemorações de fase e de trilha, com som e com silenciar;
-- movimento reduzido.
+- movimento reduzido;
+- [perfil 2D Animado nas partidas](../v2-jogos-2d/01a-perfil-jogos-existentes.md), com amostra de jogo existente e jogo novo no celular.
 
 **Inclui o fechamento da M1-CORRECOES-2911.** O ticket 04 dessa demanda foi movido para cá em 2026-12-04, por decisão do responsável:
 - identificar a versão instalada na VPS de testes;
@@ -29,6 +30,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 - [ ] QG-3 PASS com fingerprint
 - [ ] V2-TXT, V2-VIS, CUI-V2-ACE e JOG-V2-ACE homologados pelo responsável
+- [ ] J2D-VIS-ACE-01 a 03 verificados conforme o ticket 01a.
 - [ ] M1-CORR-05A — QG-3 PASS e aceite das correções vigentes da M1 na versão identificada na VPS
 - [ ] Ticket 12 do catálogo, `REGISTRO.md` e M03 §15 reconciliados
 - [ ] Nota de publicação entregue ao responsável

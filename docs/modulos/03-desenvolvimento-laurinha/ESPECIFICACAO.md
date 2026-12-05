@@ -1,6 +1,6 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
-**Versão:** 1.12 — cinco jogos 2D da V2 (§17).
+**Versão:** 1.13 — perfil 2D Animado para jogos novos e existentes (§17).
 
 **Revisão anterior:** 1.11 — V2: celebração e visual dos jogos digitais (seção 16) aprovados em 2026-12-04; v1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio
 **Estado:** regras de atividades reais nas seções 1–12 e recorte E5 na seção 13. A seção 14 registra as decisões UX-03 a UX-05 e a aprovação do recorte de Atividades Reais. A seção 15 registra a direção aprovada para o catálogo ampliado; as regras das seções 12 e 13 continuam vigentes até a implementação de cada incremento. A seção 17 especifica o pacote 2D da V2. Implementação e homologação são registradas em [STATUS-E-ESCOPO.md](../../produto/STATUS-E-ESCOPO.md) e na esteira.\
@@ -412,6 +412,8 @@ Ranking, metas, notificações de retorno, avaliação cognitiva, IA durante o j
 | JOG-V2-ACE-06 | Saldo de estrelas, progresso e histórico idênticos aos de antes da V2 para a mesma partida (regressão `smoke:e5`). |
 | JOG-V2-ACE-07 | Os 18 jogos ativos exibem as comemorações sem mudança nos tabuleiros. |
 
-## 17. V2 — Pacote de cinco jogos 2D
+## 17. V2 — Jogos 2D animados
 
 O responsável pelo Produto aprovou a Trilha das Estrelas, o Jardim dos Cristais, a Cobrinha · Nó de Saída, a Orquestra do Bosque e a Feira do Quintal no Laboratório de Jogos e pediu o detalhamento deste pacote em 2026-12-04. As [mecânicas e critérios de aceite](JOGOS-2D-V2.md) são a fonte para desenvolver o pacote sobre as trilhas da seção 15, a experiência da seção 16 e o contrato de partida da seção 13. A [demanda V2-JOGOS-2D](../../esteira/tickets/v2-jogos-2d/spec.md) define dependências, tickets e homologação das partidas na Plataforma.
+
+Em 2026-12-05, o responsável pelo Produto aprovou aplicar o [perfil visual e de animação 2D](JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) também aos jogos existentes. A revisão visual dos jogos ativos entra no ticket 01a da V2-JOGOS-2D. A revisão do Barquinho no Rio segue o aceite próprio previsto na seção 15.
