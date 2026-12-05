@@ -1,14 +1,18 @@
-# 03 — Arte da Trilha das Estrelas (cena e raposa)
+# 03 — Arte da Trilha das Estrelas em código (cenário e raposa)
 
 **Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** só a spec; **pode correr em paralelo aos tickets 01 e 02** · **Risco:** médio.
 
-**Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
+**Fonte:** [spec](spec.md) (PAL-09: custo zero), [ADR-020](../../../arquitetura/DECISOES.md) e o [dossiê de arte](arte-trilha-dossie.md).
 
-**Entrega:** Produzir e aprovar as imagens conforme PAL-09: ficha da raposa; cena mestre 9:16 (1080 × 1920) e variante de paisagem; partes separadas da raposa; conversão para WebP; linhas em `CREDITOS.md`; medição contra os tetos de PAL-10. **Passo humano:** as imagens vêm do responsável (geradas e revisadas por ele); a sessão prepara os pedidos, os scripts de conversão e de medição e confere o resultado.
+**Entrega:** módulo de arte da Trilha, desenhado em código e testável sem o palco: (1) cenário vetorial em camadas conforme a bíblia do dossiê (noite, lua, montanhas, pinheiros, cristais, cogumelos; clareira central limpa); (2) rig da raposa com as peças e os pivôs do contrato do dossiê, pose neutra e limites de giro; (3) medição de peso do módulo contra PAL-10; (4) linhas em `CREDITOS.md` ("autoria própria, em código"). As funções recebem uma interface mínima de desenho, para serem usadas pelo palco do 02 e animadas pela `vida` no 04.
 
-**Aceite:** PAL-09; PAL-ACE-09; cena ≤ 250 kB e personagem ≤ 80 kB.
+**Fora do escopo:** animação (04), integração ao palco (02/04), imagem de IA, ilustrador, contrato de cessão e qualquer custo.
 
-**Por que paralelo:** é o item de maior prazo (depende de gerar e escolher imagens) e não depende de código. Começar cedo evita parar o 04.
+**Aceite:** PAL-09; PAL-ACE-09; cenário e raposa dentro de 250 kB e 80 kB (esperado: poucos kB); nenhuma peça do rig gira abrindo vão visível nos limites do dossiê (teste de geometria); clareira central sem objetos; revisão de adequação infantil pelo responsável junto do portão do 04.
+
+**Ação humana:** nenhuma para produzir arte. O responsável só aprova o aspecto no aparelho (portão do 04).
+
+**Por que paralelo:** não depende do palco nem do Pixi do 02; evita que o 04 espere.
 
 ## Execução no Claude Code
 

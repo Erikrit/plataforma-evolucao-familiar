@@ -14,7 +14,7 @@ Ideias de terceiros adaptadas na esteira (`.claude/`). Nenhum código foi copiad
 
 ## Imagens dos jogos
 
-Cada imagem de cenário ou personagem tem uma linha aqui antes de entrar no repositório (V2-PALCO, PAL-09 e PAL-ACE-09). Os pedidos e os arquivos originais ficam fora do pacote.
+Regra de negócio: a arte não gera custo. Só entram elementos criados pelo projeto, em código, ou de licença gratuita (de preferência CC0), com a licença conferida na data. Cada elemento de cenário ou personagem tem uma linha aqui antes de entrar no repositório (V2-PALCO, PAL-09 e PAL-ACE-09). Imagem gerada por IA não é base da arte; se usada como detalhe opcional, registrar ferramenta, data, pedido e termos.
 
 | Imagem | Ferramenta ou origem | Data | Termos de uso conferidos | Licença | Onde |
 |---|---|---|---|---|---|
