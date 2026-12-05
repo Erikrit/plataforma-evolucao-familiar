@@ -1,6 +1,6 @@
 # Módulo 02 — Cuidados da Vovó
 
-**Versão:** especificação funcional v1.8 — V2: erros de validação em pop-up e horários repetidos (seção 12) aprovados em 2026-12-04; v1.7 — E3, download privado de exames, aprovado em 2026-11-22  
+**Versão:** especificação funcional v1.9 — V2: escopo dos arquivos de exames (CUI-V2-06, baixar sem visualizar na aplicação) definido em 2026-12-05; v1.8 — V2: erros de validação em pop-up e horários repetidos (seção 12) aprovados em 2026-12-04; v1.7 — E3, download privado de exames, aprovado em 2026-11-22  
 **Status funcional:** especificação aprovada, incluindo a revisão UX-01/UX-02 aprovada em 2026-11-24. Estado do código, evidências, notificações e pendências de homologação em `docs/produto/STATUS-E-ESCOPO.md`.  
 **Dependência:** Fundação Familiar.
 
@@ -207,7 +207,13 @@ Resumo e sua prévia/PDF continuam de propriedade do Módulo 04 v1.2. A exclusã
 - **CUI-V2-03 — Texto das mensagens:** cada validação existente de Cuidados ganha título curto e frase de correção no tom do guia. Nenhuma regra clínica muda: as validações continuam as mesmas, só a forma de comunicar muda. O sistema continua sem sugerir dose; a dica de horário só distribui as doses informadas pela própria pessoa ao longo do dia.
 - **CUI-V2-04 — Erros que não são de validação:** rede e servidor continuam em aviso, sem perder o que foi preenchido.
 - **CUI-V2-05 — Usabilidade das telas (a alinhar):** revisão de Hoje, Remédios e Consultas e exames com `verificar-tela` e uma lista curta de problemas por tela. A lista volta ao Produto **antes** de qualquer mudança.
-- **CUI-V2-06 — Exames já adicionados (a alinhar):** melhorar a lista de exames (data, categoria, tipo e tamanho do arquivo, baixar com um toque). Continua valendo E3: sem visualizador interno. Abrir o arquivo dentro do app exigiria nova decisão.
+- **CUI-V2-06 — Arquivos dos exames já adicionados (escopo definido em 2026-12-05):** o objetivo é **encontrar e baixar** melhor o arquivo anexado. A **visualização acontece no aplicativo do celular ou do computador**, depois de baixar. A aplicação **não exibe o arquivo**: não há visualizador, prévia nem miniatura do conteúdo, porque isso acrescentaria complexidade sem necessidade (decisão do responsável, que confirma E3).
+  - Na **lista** de exames, cada exame com anexo mostra um indicador de arquivo com nome, tipo (PDF ou imagem, com ícone) e tamanho.
+  - O botão **Baixar** fica na própria lista e no detalhe, com um toque, sem precisar abrir o exame.
+  - Durante o download aparece "Baixando…" no botão. Ao terminar, uma confirmação curta diz que o arquivo pode ser aberto no aplicativo do aparelho. Não promete abrir automaticamente.
+  - Exame sem anexo diz isso claramente, sem botão inativo confuso.
+  - Os erros seguem E3-EX-04 e o padrão de pop-up ou aviso do guia.
+  - Autorização inalterada (E3-EX-03): os metadados do arquivo só aparecem para quem pode ver anexos de Cuidados, e o conteúdo só vem no download.
 
 | ID | Critério |
 |---|---|
@@ -216,4 +222,7 @@ Resumo e sua prévia/PDF continuam de propriedade do Módulo 04 v1.2. A exclusã
 | CUI-V2-ACE-03 | As mensagens de validação de Cuidados têm título e correção no tom do guia, sem alterar nenhuma regra. |
 | CUI-V2-ACE-04 | Falha de rede ou de servidor mantém o formulário preenchido e mostra aviso. |
 | CUI-V2-ACE-05 | O pop-up é acessível: anunciado como alerta, com foco preso enquanto aberto, Esc fecha, contraste ≥ 4,5:1. |
+| CUI-V2-ACE-06 | Na lista de exames, cada exame com anexo mostra nome, tipo e tamanho do arquivo e um botão Baixar acionável com um toque, também no detalhe; nenhum conteúdo do arquivo é exibido na aplicação. |
+| CUI-V2-ACE-07 | Durante o download há estado de carregamento; ao concluir, a confirmação informa que o arquivo pode ser aberto no aplicativo do aparelho; exame sem anexo é indicado claramente. |
+| CUI-V2-ACE-08 | Metadados e download respeitam E3-EX-03 (autorização contextual, família diferente e sessão revogada recusadas); quem não pode ver anexos não vê nome, tipo nem tamanho. |
 
