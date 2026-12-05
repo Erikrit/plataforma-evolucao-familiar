@@ -53,92 +53,60 @@
     "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
   },
   "demanda": {
-    "id": "V2-EXPERIENCIA",
+    "id": "V2-JOGOS-2D",
     "tipo": "melhoria",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "STATUS-E-ESCOPO §V2; commit 512b700"
+      "referencia": "Protótipos aprovados em 2026-12-04; ordem e perfil 2D Animado decididos pelo responsável em 2026-12-05 (spec da demanda, 31ece2a)"
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04 e 11–13 concluídos e homologados. 05 concluído. 06, 08 e 14–16 concluídos com homologação humana pendente. Fila: V2-JOGOS-2D 01 (READY) a 06, depois V2-EXPERIENCIA 07. Propostos 09 e 10 fora da fila.",
-    "tickets": "docs/esteira/tickets/v2-experiencia/",
-    "risco": "medio",
-    "proximaAcao": "Após o commit do ticket 08 pelo responsável, /clear e /implementar V2-JOGOS-2D 01.",
+    "escopo": "Tickets 01 (integração), 01a (perfil nos jogos existentes) e 02–06 (cinco jogos); 07 homologa e ativa o lote. Depois, V2-EXPERIENCIA 07.",
+    "tickets": "docs/esteira/tickets/v2-jogos-2d/",
+    "risco": "alto",
+    "proximaAcao": "Após o commit do ticket 01 pelo responsável, /clear e /implementar V2-JOGOS-2D 01a ou 02. Antes do QG-2 de entrega, atualizar origin/develop (a ref local está em 31ece2a).",
     "decisoes": [
-      "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
-      "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
-      "2026-12-04: responsável aceitou concluir o 02 com herdados (08, 10) e desvios do protótipo (Menu, sem frase por área → 09, topo mantido, sem Burger com nav inferior)",
-      "2026-12-04: ticket 03 concluído com smoke-lan-ope FAIL herdado (ticket 10); lista ul/li de Medicamentos/Consultas absorvida do proposto 08",
-      "2026-12-04: homologação humana do ticket 03 APROVADA com achado: reseleção de dose mostra opção errada e falha ao corrigir → ticket 11 READY",
-      "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN",
-      "2026-12-04: ticket 11 commitado (009e3b0) com homologação humana do painel ainda PENDING_HUMAN; responsável iniciou o ticket 04",
-      "2026-12-04: ticket 04 concluído com smoke-lan-ope FAIL herdado (ticket 10); decisão pendente sobre Rever uma fase com fases travadas (E5)",
-      "2026-12-04: ticket 12 concluído; EstadoVazio único e SegmentedControl em pílula já valem no app todo (julgamento levado ao responsável)",
-      "2026-12-04: ticket 12 commitado com a volta do menu lateral (3df85d9); homologação humana de 04, 11 e 12 APROVADA pelo responsável",
-      "2026-12-04: ticket 13 concluído; decisões ao responsável: estrelas só em Executadas, hideControls no custo, alvos de 44 px no tema",
-      "2026-12-04: homologação humana do ticket 13 APROVADA pelo responsável, com estrelas só em Executadas, custo sem setas e alvos de 44 px como implementados",
-      "2026-12-05: ticket 13 commitado (a9eb28c) pelo responsável; ticket 14 iniciado",
-      "2026-12-05: ticket 14 concluído; ao responsável: CabecalhoArea sem vão vertical (afeta Cuidados), título repete rótulo, filtro Brincadeiras, estado vazio novo na pessoa",
-      "2026-12-05: ticket 14 commitado (b5d1e7b) pelo responsável; ticket 15 iniciado",
-      "2026-12-05: ticket 15 concluído; ao responsável: PasswordInput e CartaoMarcacao globais, links viram botões secundários, 401 da sonda anônima nas rotas públicas (proposta), Operação PENDING_HUMAN",
-      "2026-12-05: ticket 15 commitado (2b6e8c0) pelo responsável; ticket 07 iniciado",
-      "2026-12-05: responsável decidiu que a homologação da V2 (ticket 07, com o fechamento da M1-CORRECOES-2911 e do Marco 1) só acontece depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01–06); V2-JOGOS-2D 01 passa a READY",
-      "2026-12-05: ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07; 05 e 08 READY, 06 PENDING até o diagnóstico do 05, V2-JOGOS-2D 01 PENDING",
-      "2026-12-05: ticket 05 concluído (diagnóstico sem código); 14 achados ao responsável, L3: H4, H5, C1, C2; H3 precisa da escolha do nome",
-      "2026-12-05: responsável aprovou do diagnóstico do 05 H1–H4 (nome Rotina), R1–R4 e C1–C5, num ticket só (16 READY); H5 fora",
-      "2026-12-05: ticket 16 concluído; ao responsável: foco do pop-up compartilhado, sobretitulo no CabecalhoArea, selo do exame, selo Passou da data para a Integrante, M02 ainda diz Hoje",
-      "2026-12-05: ticket 16 commitado (50398d9) pelo responsável; ticket 06 iniciado",
-      "2026-12-05: ticket 06 concluído; ao responsável: selo Com documento para anexo revogado (nada revoga hoje), LinhaItem com rodape, check-e3 atualizado à microcópia nova, API local da 3001 precisa reiniciar"
+      "2026-12-05: V2-EXPERIENCIA pausada (ticket 07 pendente); V2-JOGOS-2D passa a demanda ativa com o ticket 01",
+      "2026-12-05: ticket 01 concluído; ao responsável: falha de renderização do tabuleiro 2D também cai no aviso de carga; e2e:partida-2d fora do npm test (exige web e API locais)"
     ],
-    "homologacaoTicket03": {
-      "estado": "APROVADA_COM_ACHADO",
-      "humano": "PASS — responsável aprovou em 2026-12-04 com pedido de correção do relato na reseleção",
-      "achado": "docs/esteira/tickets/v2-experiencia/11-correcao-relato-dose.md"
-    },
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "08-proposto-herdados-acessibilidade",
+      "ticket": "01-integracao",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "9036bea",
+      "base": "0859121",
       "arquivos": [
-        "docs/esteira/tickets/v2-experiencia/08-proposto-herdados-acessibilidade.md",
-        "docs/esteira/estado/atual.json",
-        "docs/esteira/tickets/v2-experiencia/spec.md",
-        "docs/esteira/tickets/v2-jogos-2d/01-integracao.md"
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-sob-demanda.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/package.json",
+        "docs/esteira/tickets/v2-jogos-2d/01-integracao.md",
+        "docs/esteira/tickets/v2-jogos-2d/02-trilha-estrelas.md"
       ],
-      "ticketAnterior": {
-        "ticket": "06-lista-exames",
-        "commit": "9036bea",
-        "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a"
-      },
-      "qg1": "PASS",
       "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
-      "revisao": "Padrões: 0 violações. Especificação: 0 faltas.",
-      "evidencias": "docs/esteira/evidencias/V2-EXPERIENCIA-08/telas/ (resumo.json, medidas.json e 6 capturas): 0 violações axe em Medicamentos e 0 alvos pequenos na aba Pessoas em 320, 390 e 1280 px.",
-      "homologacaoHumana": "PENDING_HUMAN",
+      "qg1": "PASS",
+      "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc",
+      "revisao": "Padrões: 0 violações (3 julgamentos aplicados). Especificação: 0 faltas; filtros cobertos no e2e; costura registrada no ticket 02.",
       "verificador": "PASS",
-      "mensagemCommit": "docs(acessibilidade): verifica alvos de toque e lista de medicamentos"
+      "evidencias": "QG-1 docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T13-38-50-717Z.json; e2e:partida-2d vermelho antes (Application error com o pedaço bloqueado) e verde depois; check-peso-2d contra a base: 40 rotas ≤2048 B, jogar +137 B, pixi 112 kB sob demanda; smoke:e5 54/54, smoke:ff-nasc 20/20, smoke:authz, test:regua PASS.",
+      "mensagemCommit": "feat(jogos): mantém a partida quando o jogo 2D não carrega\n\nTabuleiros 2D passam pela carga sob demanda comum, com aviso curto, nova\ntentativa e saída com os filtros (J2D-04); o Barquinho já usa a costura,\nprovada pelo e2e:partida-2d."
     },
-    "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T12:25:44.352Z",
-        "base": "7cb76f8be77417ea2c836d9ac53ddd2564afb29a",
-        "head": "9036beaab959da3f9f88d1d176b7f9d1f85b1247",
-        "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
+        "em": "2026-12-05T13:38:50.717Z",
+        "base": "31ece2a939bbd6955108925865b4b8cd39302de9",
+        "head": "0859121729460384f7d6b9678897d89e4cbb15e6",
+        "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc",
         "checagens": [
           {
             "nome": "lint",
@@ -172,125 +140,41 @@
             "exit": 0
           },
           {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e3",
             "status": "PASS",
             "comando": "npm run check:e3 -w @pef/api",
             "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T12-25-44-352Z.json"
-      },
-      "qg2": {
-        "status": "FAIL",
-        "integral": false,
-        "em": "2026-12-04T20:21:23.685Z",
-        "base": "3ef2ed41588743f9a9284b57cef44a8453609903",
-        "head": "19659a928f55ac2790fc972120728b6ebc2c3bfb",
-        "fingerprint": "sha256:ef96a54e8bbde61056e8950737972fff9ba9efeb14b7d78a1cdedfb1b772c576",
-        "checagens": [
+          },
           {
-            "nome": "build",
+            "nome": "check-e5",
             "status": "PASS",
-            "comando": "npm run build",
-            "exit": 0
-          },
-          {
-            "nome": "testes",
-            "status": "NOT_APPLICABLE",
-            "comando": "npm run test",
-            "exit": null,
-            "motivo": "script ainda não existe"
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "carga-trilhas",
-            "status": "PASS",
-            "comando": "npm run qg:cat-trilhas -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-ff-nasc",
-            "status": "PASS",
-            "comando": "npm run smoke:ff-nasc -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-des",
-            "status": "PASS",
-            "comando": "npm run smoke:des -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-entrada",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-ent -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "FAIL",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 1
-          },
-          {
-            "nome": "smoke-historico-resumo",
-            "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-03 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e2-acessos",
-            "status": "PASS",
-            "comando": "npm run smoke:e2 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e3-cuidados",
-            "status": "PASS",
-            "comando": "npm run smoke:e3 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e5-jogos",
-            "status": "PASS",
-            "comando": "npm run smoke:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "verificar-tela",
-            "status": "PASS",
-            "comando": "npm run -s esteira:tela",
+            "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-04T20-21-23-685Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T13-38-50-717Z.json"
       }
-    }
+    },
+    "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc"
   },
   "demandasConcluidas": [
+    {
+      "id": "V2-EXPERIENCIA",
+      "status": "IN_PROGRESS",
+      "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
+      "nota": "Pausada em 2026-12-05 para V2-JOGOS-2D 01–06, por ordem do responsável. Tickets 01–06, 08 e 11–16 concluídos (06, 08, 14–16 com homologação humana pendente); todos com QG-2 PENDENTE_ENTREGA. Falta o ticket 07 (homologação da V2 e fechamento do Marco 1), que roda o QG-2 de entrega. Propostos 09 e 10 fora da fila. Decisões detalhadas no Git (estado até cf9d2aa).",
+      "ultimoTicket": {
+        "ticket": "08-proposto-herdados-acessibilidade",
+        "commit": "cf9d2aa",
+        "mensagemCommit": "docs(acessibilidade): verifica alvos de toque e lista de medicamentos"
+      }
+    },
     {
       "id": "M1-CORRECOES-2911",
       "status": "COMPLETED",

@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -47,10 +47,12 @@ import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
 import { prepararSomComemoracao } from "@/lib/som-comemoracao";
 import { ComemoracaoJogo } from "./comemoracao-jogo";
+import { tabuleiroSobDemanda } from "./tabuleiro-sob-demanda";
 
 // Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
-const TabuleiroBarquinho = lazy(() =>
-  import("./barquinho/tabuleiro-barquinho").then((m) => ({ default: m.TabuleiroBarquinho })),
+const TabuleiroBarquinho = tabuleiroSobDemanda(
+  () => import("./barquinho/tabuleiro-barquinho").then((m) => m.TabuleiroBarquinho),
+  "Preparando o rio…",
 );
 
 const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
@@ -174,13 +176,11 @@ function Tabuleiro({
       );
     case "barquinho":
       return (
-        <Suspense fallback={<EstadoCarregando rotulo="Preparando o rio…" />}>
-          <TabuleiroBarquinho
-            fase={conteudo}
-            aoConcluir={aoConcluir}
-            registrarObterDica={registrarObterDica}
-          />
-        </Suspense>
+        <TabuleiroBarquinho
+          fase={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
       );
   }
 }
