@@ -1,6 +1,8 @@
 # 01a — Aplicar o perfil 2D Animado aos jogos existentes
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** PENDING · **Depende de:** 01 · **Risco:** médio.
+**Demanda:** `V2-JOGOS-2D` · **Status:** SUPERSEDED — absorvido pelo [V2-PALCO 05](../v2-palco-jogos/05-jogos-dom.md) em 2026-12-05 · **Risco:** médio.
+
+> Este ticket **não será executado separadamente**: refaria a moldura dos jogos que o palco substitui. Permanece como fonte da tabela de motores e do aceite J2D-VIS-ACE-01 a 03, que o V2-PALCO 05 herda.
 
 **Entrega:** aplicar o [perfil visual comum](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) aos jogos ativos que antecedem o pacote. Reusar o tema Família Viva, os componentes e os renderizadores de cada motor. O ticket vale para todos os jogos ativos anteriores ao lote. A tabela dá a cobertura inicial por motor, extraída do catálogo oficial da `develop` em 2026-12-05.
 

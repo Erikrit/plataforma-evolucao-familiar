@@ -1,6 +1,6 @@
 # 03 — Jardim dos Cristais
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 01 · **Risco:** médio.
+**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 01 e o portão do [V2-PALCO 04](../v2-palco-jogos/04-vida-trilha.md) · **Risco:** médio.
 
 **Fonte:** [regras, conteúdo e aceite CRI](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#jardim-dos-cristais).
 

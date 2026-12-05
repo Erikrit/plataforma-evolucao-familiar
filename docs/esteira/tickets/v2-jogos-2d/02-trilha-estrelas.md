@@ -2,6 +2,8 @@
 
 **Demanda:** `V2-JOGOS-2D` · **Status:** COMPLETED (base `dd54a86`) · **Risco:** médio.
 
+**Nota 2026-12-05:** a arte, o movimento e o campo desta Trilha são refeitos em [V2-PALCO 02 a 04](../v2-palco-jogos/spec.md#tickets-um-por-sessão). Regra, fases e régua permanecem; a leitura de movimento reduzido da raposa passa a PAL-ACE-05.
+
 **Fonte:** [regras, conteúdo e aceite RAP](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#trilha-das-estrelas).
 
 **Referência de tela:** [cena de Trilha das Estrelas no Laboratório, 2D Animado](referencia-laboratorio-2d-animado.md#trilha-das-estrelas-rap). Observação para comparar na homologação, não regra; divergências de texto e de faixa com a fonte, a decidir, em [§3](referencia-laboratorio-2d-animado.md#3-conferência-com-jogos-2d-v2md).

@@ -1,6 +1,6 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1 APROVADA** pelo responsável em 2026-12-05 (ADR-020). A2 e A3 estão propostas dentro do mandato "faça da melhor forma possível" e serão confirmadas no `/sabatina`, antes do ticket 02. O ticket 01 depende só de A1.
+**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3, a arte híbrida e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05. Tickets planejados; nada implementado. O ticket 01 pode começar já; o 03 (arte) corre em paralelo.
 
 **Origem:** relato do responsável em 2026-12-05. Os jogos parecem ruins no celular: a raposa não tem vida; no Ligue os pontos e na Trilha das Estrelas o quadro fica azulado ao toque e só depois o personagem se move; esperava-se que o jogo ocupasse a tela inteira, como um jogo de navegador ou de celular.
 
@@ -26,6 +26,7 @@
 - Arte: **híbrida, aprovada em 2026-12-05**, desde que atenda às necessidades do sistema (orçamento, licença, retrato). Cenário ilustrado em WebP; personagem articulado e efeitos animados em código. **Substitui** a escolha anterior de arte só vetorial, que não alcança o acabamento do Laboratório (D9).
 - Origem das imagens: o responsável está aberto a recomendações; o protótipo foi feito por IA. Ver PAL-09.
 - Aparelho: **PWA instalado na tela inicial** é o alvo. Navegador comum é degradação aceitável.
+- **A2, A3 e o item 6 da ADR-020 confirmados em 2026-12-05**, junto com o escopo "Trilha das Estrelas viva" como primeiro entregável.
 - Mudança profunda aceita.
 
 ## Princípio do produto (2026-12-05)
@@ -35,8 +36,8 @@
 ## Decisões (L3)
 
 - **A1 · J2D-01 · APROVADA em 2026-12-05.** A partida deixa de ter `AppShell`. Título curto, objetivo, **Como jogar**, **Dica**, **Sair**, pausa e reinício continuam, como HUD sobre o palco.
-- **A2 · J2D-VIS-02 · proposta, a confirmar no `/sabatina`.** "Começar em repouso" passa a "**idle vivo**": personagens e cenário têm animação ociosa desde a abertura. A criança continua sendo a única fonte de progresso (sem relógio). Com movimento reduzido, pose estática e marcas estáticas.
-- **A3 · ADR-018 (estendida pela ADR-020) · proposta, a confirmar no `/sabatina`.** Novo pedaço comum `palco`, sob demanda. Jogos de tabuleiro em DOM usam só a moldura CSS, sem PixiJS. Folga de 2 kB nas telas comuns mantida.
+- **A2 · J2D-VIS-02 · APROVADA em 2026-12-05.** "Começar em repouso" passa a "**idle vivo**": personagens e cenário têm animação ociosa desde a abertura. A criança continua sendo a única fonte de progresso (sem relógio). Com movimento reduzido, pose estática e marcas estáticas.
+- **A3 · ADR-018 (estendida pela ADR-020) · APROVADA em 2026-12-05.** Novo pedaço comum `palco`, sob demanda. Jogos de tabuleiro em DOM usam só a moldura CSS, sem PixiJS. Folga de 2 kB nas telas comuns mantida.
 
 ## Requisitos
 
@@ -54,7 +55,7 @@
   - *Personagem:* partes separadas com transparência (cabeça, corpo, orelhas, cauda em 2 a 3 segmentos, pernas) ou spritesheet, animadas pelo rig da `vida`; consistência conferida contra uma ficha do personagem.
   - *Vida sem cenário em camadas:* névoa, vaga-lumes, cintilar das estrelas, sombra e leve movimento de câmera, para não depender de arte separada em planos.
   - *Origem:* ferramenta cujos termos permitam uso comercial; registrar em `CREDITOS.md` (seção "Imagens dos jogos") ferramenta, data, pedido usado e termos conferidos, e guardar os originais fora do pacote. A proteção autoral de imagem gerada por IA é incerta e varia por país (isto não é parecer jurídico): preferir ativos CC0 para elementos genéricos (partículas, ícones) e reservar a IA para cenário e personagem. Se o projeto sair do uso familiar privado, reavaliar e, se preciso, substituir por ilustrador.
-- **PAL-10 · Orçamento e estabilidade** (proposto; teto e meta medidos no ticket 02):
+- **PAL-10 · Orçamento e estabilidade** (aprovado como ponto de partida; metas e tetos medidos e ajustados no ticket 04; subir um teto só com aprovação do responsável):
 
   | Medida | Meta | Teto |
   |---|---|---|
@@ -69,7 +70,7 @@
 
   O PixiJS sob demanda (cerca de 112 kB gzip) conta dentro da primeira abertura. **Governador de qualidade:** se o p95 do quadro passar de 33 ms por 3 s, rebaixar a resolução (2 → 1,5 → 1) e desligar partículas, sem mudar a regra do jogo.
 - **PAL-11 · Campo no celular em pé** (hipótese a validar no ticket 02). A Trilha usa campo 4:3; num celular em pé ele ocuparia cerca de um terço da altura. Proposta: no retrato usar o campo **transposto** (x e y trocados, formato 3:4), que preserva distâncias e, portanto, a solução de cada fase; a régua valida os dois formatos. Plano B: campo 4:3 centralizado, com o cenário preenchendo o resto da tela.
-- **PAL-12 · Cache.** Service worker com cache das cenas e do pedaço do palco depois da primeira abertura (o custo da arte é pago uma vez), com versão e limpeza ao publicar. Definido no ticket 01 e exercitado no 02.
+- **PAL-12 · Cache.** Service worker com cache das cenas e do pedaço do palco depois da primeira abertura (o custo da arte é pago uma vez), com versão e limpeza ao publicar. Entregue no ticket 04, onde a arte existe.
 
 ## Aceite
 
@@ -86,26 +87,42 @@
 
 ## Tickets (um por sessão)
 
-| # | Entrega | Gate |
-|---|---|---|
-| 01 | Palco-casca: layout, HUD, toque, tela cheia, PWA e cache (PAL-12). Prova no Ligue os pontos e na Trilha. | PAL-ACE-01 a 03 |
-| 02 | Palco Pixi, biblioteca `vida`, arte da cena e da raposa (PAL-09) e campo em pé (PAL-11) na Trilha das Estrelas. | PAL-ACE-04 a 06, 08 a 10 e **aprovação do sentimento pelo responsável no aparelho** |
-| 03 | Barquinho e os demais jogos PixiJS no palco, com resize. | PAL-ACE-01, 06 |
-| 04 | Jogos DOM por motor (memória, sudoku, ordenação, cores, contagem, classificar, diferenças, traçado, labirinto, robô, escolha, sequência). | PAL-ACE-01, 02, 05 |
-| 05 | Jardim dos Cristais, Cobrinha, Orquestra e Feira já nascem no palco (ajusta os tickets 03 a 06 de `V2-JOGOS-2D`). | J2D-ACE e PAL-ACE |
-| 06 | Higiene (D8), homologação em aparelho e registro. | PAL-ACE-07 |
+| # | Entrega | Depende de | Gate |
+|---|---|---|---|
+| 01 | Palco-casca: layout, HUD, toque, tela cheia, PWA; comemoração dentro do palco. | nada | PAL-ACE-01 a 03 |
+| 02 | Campo em pé e palco Pixi da Trilha, com a arte atual. | 01 | PAL-ACE-01, 02 e 10; régua nos dois formatos |
+| 03 | Arte da Trilha (cena 9:16 e raposa em partes), créditos e medição. **Paralelo a 01 e 02**; as imagens vêm do responsável. | só a spec | PAL-ACE-09; pesos de PAL-10 |
+| 04 | Trilha viva: `vida`, raposa articulada, governador, orçamento e cache. | 02 e 03 | PAL-ACE-04 a 06 e 08 e **aprovação do responsável no aparelho (portão)** |
+| 05 | Jogos em DOM no palco. **Absorve o ticket 01a de `V2-JOGOS-2D`.** | 04 aprovado | PAL-ACE-01, 02 e 05; J2D-VIS-ACE-01 a 03 |
+| 06 | Barquinho no palco. **Adiado** até o aceite próprio dele. | aceite do Barquinho | n/a |
+| 07 | Higiene (D8) e homologação do palco em aparelho. | 05 | PAL-ACE-01 a 07 |
 
-**Ordem:** 01 → 02 → (aprovação do responsável) → 03 → 04 → 05 → 06. Se a aprovação do 02 não vier, replanejar a arte antes de escalar.
+**O que mudou na revisão de ordem (2026-12-05):**
+- O antigo ticket 05 deste pacote (jogos novos no palco) **foi removido**: duplicava os tickets 03 a 06 de `V2-JOGOS-2D`, que continuam donos desses jogos e passam a depender do ticket 04 daqui.
+- O ticket 01a de `V2-JOGOS-2D` (perfil 2D Animado nos jogos existentes) **foi absorvido pelo ticket 05**: fazê-lo antes refaria depois a mesma moldura.
+- O antigo ticket 02 foi dividido em 02, 03 e 04: o campo em pé e o palco são técnicos e testáveis sem imagens; a arte é o item de maior prazo e roda em paralelo; só o 04 junta tudo e tem o portão.
+- O cache (PAL-12) saiu do 01 para o 04: antes disso não há arte para guardar.
+- O Barquinho está desativado; migrá-lo agora seria trabalho sem uso.
+
+**Ordem de execução, incluindo as demandas vizinhas:**
+
+1. `V2-PALCO` 01, com o 03 (arte) em paralelo.
+2. `V2-PALCO` 02.
+3. `V2-PALCO` 04, **portão**: o responsável aprova no celular.
+4. `V2-PALCO` 05, depois o 07.
+5. `V2-JOGOS-2D` 03, 04, 05 e 06 (quatro jogos novos, já no palco), depois o 07 (homologa e ativa os cinco).
+6. `V2-EXPERIENCIA` 07 (fecha o Marco 1).
+
+Se o portão do 04 não passar, replanejar a arte antes de seguir; os tickets 05 e seguintes esperam.
 
 ## Riscos
 
 - O iPhone não tem Fullscreen API; o ganho vem do PWA e do `dvh`.
-- Arte gerada por IA: consistência do personagem entre poses e licença incerta (PAL-09). Plano B: ilustrador ou Rive para o personagem, decidido depois do 02 com o resultado na mão.
+- Arte gerada por IA: consistência do personagem entre poses e licença incerta (PAL-09). Plano B: ilustrador ou Rive para o personagem, decidido depois do 04 com o resultado na mão.
 - Orçamento de PAL-10 é mais estrito que a estimativa do Laboratório (0,65 a 2,4 MB); se a arte não couber, subir o teto só com aprovação do responsável.
-- O lote `V2-JOGOS-2D` (ticket 07, ativação) deve esperar o 02 desta demanda; do contrário os jogos novos nascem na casca antiga.
+- Os jogos novos de `V2-JOGOS-2D` (tickets 03 a 06) e a ativação (07) esperam o ticket 04 desta demanda; do contrário nascem na casca antiga.
+- A arte (ticket 03) depende de o responsável gerar e escolher as imagens; atraso nela atrasa o 04.
 
 ## Execução no Claude Code
 
-1. `/sabatina` com este documento: confirmar A2 e A3 e fechar as escolhas de arte e de orientação.
-2. `/planejar` para gerar os tickets 01 a 06 em `docs/esteira/tickets/v2-palco-jogos/`.
-3. `/implementar` um ticket por sessão, na ordem acima. Commit e publicação são do humano.
+Os tickets já estão planejados; não é preciso `/sabatina` nem `/planejar` de novo. Começar por `/implementar` no ticket 01 e, em outra sessão, no 03 (arte). Um ticket por sessão. Commit e publicação são do humano.

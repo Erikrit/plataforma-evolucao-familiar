@@ -6,7 +6,7 @@
 - erro de horário repetido em pop-up;
 - comemorações de fase e de trilha, com som e com silenciar;
 - movimento reduzido;
-- [perfil 2D Animado nas partidas](../v2-jogos-2d/01a-perfil-jogos-existentes.md), com amostra de jogo existente e jogo novo no celular.
+- [partida em palco e perfil 2D Animado](../v2-palco-jogos/spec.md), com amostra de jogo existente e jogo novo no celular, depois do V2-PALCO 07 e do ticket 07 de `V2-JOGOS-2D`.
 
 **Inclui o fechamento da M1-CORRECOES-2911.** O ticket 04 dessa demanda foi movido para cá em 2026-12-04, por decisão do responsável:
 - identificar a versão instalada na VPS de testes;
