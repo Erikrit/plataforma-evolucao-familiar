@@ -8,11 +8,11 @@
 
 ## Ordem de integração
 
-O pacote segue o fechamento do Marco 1 e depende de **02 Tema Família Viva** e **04 Catálogo vivo e comemorações** da V2-EXPERIENCIA. O acabamento aprovado entra pelo componente comum da V2. O pacote tem homologação própria e usa a operação de catálogo ampliado existente.
+Por decisão do responsável em 2026-12-05, o pacote é desenvolvido **antes** da homologação da V2: o fechamento do Marco 1 (QG-3 integral e aceite na VPS) está no [ticket 07 da V2-EXPERIENCIA](../v2-experiencia/07-homologacao.md), que passa a aguardar os tickets 01 a 06 daqui. A ordem completa é V2-EXPERIENCIA 05 → 06 → 08 → este pacote (01 a 06) → V2-EXPERIENCIA 07. A homologação humana do catálogo do Marco 1 já foi aprovada em 2026-11-28. O pacote depende de **02 Tema Família Viva** e **04 Catálogo vivo e comemorações** da V2-EXPERIENCIA. O acabamento aprovado entra pelo componente comum da V2. O pacote tem homologação própria e usa a operação de catálogo ampliado existente.
 
 | Ticket | Entrega | Depende de |
 |---|---|---|
-| [01](01-integracao.md) | Integração comum do catálogo, fase versionada e carregamento 2D | Fechamento Marco 1 e V2-EXPERIENCIA 02/04 |
+| [01](01-integracao.md) | Integração comum do catálogo, fase versionada e carregamento 2D | V2-EXPERIENCIA 02/04 (COMPLETED); começa depois de V2-EXPERIENCIA 05, 06 e 08 |
 | [02](02-trilha-estrelas.md) | Trilha das Estrelas | 01 |
 | [03](03-jardim-cristais.md) | Jardim dos Cristais | 01 |
 | [04](04-cobrinha-no-saida.md) | Cobrinha · Nó de Saída | 01 |
@@ -39,4 +39,4 @@ Um ticket por sessão seguida de `/clear`. Começar por:
 /implementar docs/esteira/tickets/v2-jogos-2d/01-integracao.md
 ```
 
-Seguir a tabela de dependências. Registrar resultados técnicos e homologação na esteira ao executar. O estado ativo do Marco 1 continua sendo o checkpoint para retomada até sua conclusão.
+Seguir a tabela de dependências. Registrar resultados técnicos e homologação na esteira ao executar. A homologação da V2 (V2-EXPERIENCIA 07) vem depois dos tickets 01 a 06 deste pacote.

@@ -6,9 +6,9 @@
 
 **Origem:** `verificar-tela` dos tickets 01 e 02 da V2 (2026-12-04). O responsável aceitou concluir o ticket 02 com eles registrados como herdados em 2026-12-04. A parte de Medicamentos foi absorvida pelo ticket 03.
 
-**Bloqueado por:** nenhum. Pode entrar no ticket 05 (usabilidade de Cuidados) e numa revisão de Gestão da família.
+**Bloqueado por:** 06 (ordem de execução). Pode entrar no ticket 05 (usabilidade de Cuidados) e numa revisão de Gestão da família.
 
-**Status:** PENDING: proposto, aguarda priorização.
+**Status:** READY — priorizado pelo responsável em 2026-12-05, terceiro da fila (ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07)
 
 **Costura:** `verificar-tela` em `/cuidados/medicamentos` e `/gerenciar-familia`
 

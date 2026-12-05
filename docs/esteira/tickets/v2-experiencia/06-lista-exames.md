@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 05
 
-**Status:** PENDING — aguarda o diagnóstico do 05 e a aprovação do responsável
+**Status:** PENDING — segundo da fila (ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07); escopo e critérios saem do diagnóstico do 05 com aprovação do responsável
 
 **Costura:** smoke de exames (E3); `verificar-tela`
 

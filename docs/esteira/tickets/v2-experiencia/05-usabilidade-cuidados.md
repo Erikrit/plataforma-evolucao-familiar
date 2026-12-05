@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 03
 
-**Status:** PENDING — começa depois do 03; a correção depende de aprovação
+**Status:** READY — primeiro da fila (ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07); a correção continua dependendo de aprovação
 
 **Costura:** `verificar-tela`; roteiro de uso com dados fictícios
 

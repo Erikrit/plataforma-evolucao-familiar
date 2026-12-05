@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente); 07 READY; 05 e 06 PENDING; propostos 08–10.",
+    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente). Fila: 05 (READY) → 06 → 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "Commit do ticket 15 pelo responsável; homologação humana de 14 e 15; decidir sobre o 401 da sonda de sessão no verificar-tela; /clear e /implementar ticket 07",
+    "proximaAcao": "/clear e /implementar docs/esteira/tickets/v2-experiencia/05-usabilidade-cuidados.md; homologação humana de 14 e 15 pendente",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -87,7 +87,10 @@
       "2026-12-05: ticket 13 commitado (a9eb28c) pelo responsável; ticket 14 iniciado",
       "2026-12-05: ticket 14 concluído; ao responsável: CabecalhoArea sem vão vertical (afeta Cuidados), título repete rótulo, filtro Brincadeiras, estado vazio novo na pessoa",
       "2026-12-05: ticket 14 commitado (b5d1e7b) pelo responsável; ticket 15 iniciado",
-      "2026-12-05: ticket 15 concluído; ao responsável: PasswordInput e CartaoMarcacao globais, links viram botões secundários, 401 da sonda anônima nas rotas públicas (proposta), Operação PENDING_HUMAN"
+      "2026-12-05: ticket 15 concluído; ao responsável: PasswordInput e CartaoMarcacao globais, links viram botões secundários, 401 da sonda anônima nas rotas públicas (proposta), Operação PENDING_HUMAN",
+      "2026-12-05: ticket 15 commitado (2b6e8c0) pelo responsável; ticket 07 iniciado",
+      "2026-12-05: responsável decidiu que a homologação da V2 (ticket 07, com o fechamento da M1-CORRECOES-2911 e do Marco 1) só acontece depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01–06); V2-JOGOS-2D 01 passa a READY",
+      "2026-12-05: ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07; 05 e 08 READY, 06 PENDING até o diagnóstico do 05, V2-JOGOS-2D 01 PENDING"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -97,45 +100,24 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "15-familia-viva-publicas-conta",
-      "estado": "COMPLETED",
+      "ticket": "07-homologacao",
+      "estado": "PENDING",
       "branch": "develop",
-      "base": "b5d1e7b",
+      "base": "2b6e8c0",
       "arquivos": [
-        "apps/web/src/componentes/familia-viva.tsx",
-        "apps/web/src/componentes/avatar-pessoa.tsx",
-        "apps/web/src/componentes/boas-vindas-familia.tsx",
-        "apps/web/src/app/f/criar/page.tsx",
-        "apps/web/src/app/f/[slug]/entrar/page.tsx",
-        "apps/web/src/app/f/[slug]/convites/ativar/page.tsx",
-        "apps/web/src/componentes/painel-gerenciar-familia.tsx",
-        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
-        "apps/web/src/lib/conteudo-apresentacao.ts",
-        "apps/web/src/componentes/formulario-sugestao-plataforma.tsx",
-        "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
-        "apps/web/src/lib/selos-estado.ts",
-        "apps/web/scripts/selos-estado.test.mjs",
-        "apps/web/package.json",
-        "esteira.config.json",
-        "apps/web/src/app/page.tsx",
-        "apps/web/src/app/f/page.tsx",
-        "apps/web/src/app/globals.css",
-        "apps/web/src/tema/mantine.ts"
+        "docs/produto/STATUS-E-ESCOPO.md",
+        "docs/esteira/REGISTRO.md",
+        "docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md",
+        "docs/esteira/tickets/catalogo-marco1-conteudo/12-*"
       ],
       "ticketAnterior": {
-        "ticket": "14-familia-viva-pessoa-historico-resumo",
-        "commit": "b5d1e7b",
+        "ticket": "15-familia-viva-publicas-conta",
+        "commit": "2b6e8c0",
         "homologacaoHumana": "PENDING_HUMAN",
-        "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849"
+        "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b"
       },
       "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
-      "qg1": "FAIL só por herdado smoke-lan-ope (ticket 10); demais PASS",
-      "revisao": "Padrões 0 violações; Especificação 0 faltas",
-      "verificador": "PASS (2ª rodada, após corrigir alvo de 20 px em Ativar convite)",
-      "evidencias": "qg1-2026-12-05T05-36-57-190Z; verificar-tela 33 telas 0 axe/0 alvo/0 animação, FAIL só console 401 herdado (obterMe) nas públicas; unit web 42/42; smoke authz/e1-ent/e1-03/e2 exit 0",
-      "pendenteHumano": "Operação → Sugestões sem captura (operador); teclado das pílulas de tipo",
-      "mensagemCommit": "feat(experiencia): aplica Família Viva nas telas públicas e na gestão\n\nBoas-vindas, Criar família, Entrar e Ativar convite com fundo suave e cartão\ncentral; gestão com avatar na cor da pessoa e cartões; Como funciona com ícone\npor tela, sugestão com tipos em pílula e Operação em cartões, sem mudar regras."
+      "nota": "Ticket 07 devolvido a PENDING sem execução: homologação da V2 só depois de V2-JOGOS-2D 01–06 (decisão de 2026-12-05). QG-2 de entrega iniciado e interrompido, sem evidência."
     },
     "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
     "verificacao": {

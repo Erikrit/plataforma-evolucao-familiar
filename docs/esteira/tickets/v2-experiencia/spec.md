@@ -1,6 +1,6 @@
 # V2 — Experiência: textos, visual, erros em Cuidados e celebração dos jogos
 
-**Demanda:** `V2-EXPERIENCIA` · **Tipo:** melhoria de UX e visual · **Origem:** humano (testes da V1) · **Status:** READY nos tickets 01 a 04 e 07; tickets 05 e 06 PENDING (alinhar antes).
+**Demanda:** `V2-EXPERIENCIA` · **Tipo:** melhoria de UX e visual · **Origem:** humano (testes da V1) · **Status:** tickets 01–04 e 11–15 COMPLETED; 05 e 06 PENDING (alinhar antes); 07 (homologação) PENDING até o desenvolvimento dos jogos 2D animados, por decisão do responsável em 2026-12-05.
 **Aprovação:** L3 APROVADA em 2026-12-04. O responsável aprovou o protótipo do canvas *PEF V2 — Proposta visual* com o pedido de som só nas comemorações.
 
 **Fontes:**
@@ -29,14 +29,18 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | COMPLETED | — |
 | 03 | Erros de validação em pop-up e horários repetidos (Cuidados) | COMPLETED | 02 |
 | 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
-| 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | PENDING | 03 |
+| 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | READY | 03 |
 | 06 | Lista de exames já adicionados | PENDING | 05 |
-| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | READY | 01 a 04, 11 a 15 (e 05 e 06, se aprovados) |
+| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | PENDING | 01 a 06, 08, 11 a 15 e V2-JOGOS-2D 01 a 06 |
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED | — |
 | 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED | — |
 | 13 | Família Viva em todas as telas: Desenvolvimento | COMPLETED | 12 |
 | 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | COMPLETED | 12 |
 | 15 | Família Viva em todas as telas: públicas, gestão e conta | COMPLETED | 12 |
+
+## Ordem de execução (2026-12-05)
+
+Definida pelo responsável: **05 → 06 → 08 → [V2-JOGOS-2D](../v2-jogos-2d/spec.md) 01 a 06 → 07** (homologação da V2, com o fechamento da M1-CORRECOES-2911 e do Marco 1). O 06 segue o escopo aprovado a partir do diagnóstico do 05. Os propostos 09 e 10 ficam fora da fila até nova priorização.
 
 ## Decisões de implementação
 
@@ -95,4 +99,4 @@ Escolher a cor da pessoa, visualizador interno de exames, narração por voz, so
 /implementar docs/esteira/tickets/v2-experiencia/15-familia-viva-publicas-conta.md
 ```
 
-Cada um em sessão nova, com `/clear` ao fim. Os tickets 05 e 06 só começam depois da aprovação do responsável.
+Cada um em sessão nova, com `/clear` ao fim. Os tickets 05 e 06 só começam depois da aprovação do responsável. O 07 (homologação da V2, com o fechamento da M1-CORRECOES-2911) só começa depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01 a 06), por decisão do responsável em 2026-12-05.

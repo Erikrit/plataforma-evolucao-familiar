@@ -17,9 +17,9 @@ A revisão de segurança e as condições de uso real seguem no STATUS §4.
 
 Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
-**Bloqueado por:** 01 a 04, 11 a 15 (e 05 e 06, se aprovados)
+**Bloqueado por:** 01 a 06, 08, 11 a 15 e o desenvolvimento dos jogos 2D animados (`V2-JOGOS-2D` 01 a 06) — ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07
 
-**Status:** READY
+**Status:** PENDING — por decisão do responsável em 2026-12-05, a homologação da V2 só acontece depois do desenvolvimento dos jogos 2D animados ([`V2-JOGOS-2D`](../v2-jogos-2d/spec.md) 01 a 06)
 
 **Costura:** QG-3 e homologação humana
 
