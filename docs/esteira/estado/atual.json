@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14, 15, 16 e 06 COMPLETED (homologação humana pendente). 05 COMPLETED. Fila: 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
+    "escopo": "Tickets 01–04 e 11–13 concluídos e homologados. 05 concluído. 06, 08 e 14–16 concluídos com homologação humana pendente. Fila: V2-JOGOS-2D 01 (READY) a 06, depois V2-EXPERIENCIA 07. Propostos 09 e 10 fora da fila.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "Responsável commita o ticket 06; /clear e /implementar o 08; homologação humana de 14, 15, 16 e 06 pendente",
+    "proximaAcao": "Após o commit do ticket 08 pelo responsável, /clear e /implementar V2-JOGOS-2D 01.",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -105,35 +105,29 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "06-lista-exames",
+      "ticket": "08-proposto-herdados-acessibilidade",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "79934f0",
+      "base": "9036bea",
       "arquivos": [
-        "apps/api/src/cuidados/servico-compromissos.ts",
-        "apps/api/scripts/smoke-e3.mjs",
-        "apps/api/scripts/check-e3.mjs",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/arquivo-exame.ts",
-        "apps/web/scripts/arquivo-exame.test.mjs",
-        "apps/web/package.json",
-        "apps/web/src/componentes/familia-viva.tsx",
-        "apps/web/src/componentes/icones-experiencia.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx"
+        "docs/esteira/tickets/v2-experiencia/08-proposto-herdados-acessibilidade.md",
+        "docs/esteira/estado/atual.json",
+        "docs/esteira/tickets/v2-experiencia/spec.md",
+        "docs/esteira/tickets/v2-jogos-2d/01-integracao.md"
       ],
       "ticketAnterior": {
-        "ticket": "16-correcao-usabilidade-cuidados",
-        "commit": "50398d9",
-        "fingerprint": "sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f"
+        "ticket": "06-lista-exames",
+        "commit": "9036bea",
+        "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a"
       },
+      "qg1": "PASS",
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS — sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
-      "revisao": "Padrões 0 violações; Especificação 0 faltas (anexo revogado e mensagem de rede ajustados)",
-      "verificador": "PASS",
-      "homologacaoHumana": "PENDING_HUMAN",
       "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
-      "evidencias": "smoke-e3 26/26 (API recompilada na 3002); unit web 57/57; check-e3 12/12; verificar-tela PASS 320/390/1280 em docs/esteira/evidencias/V2-EXPERIENCIA-06/telas/ (local); roteiro Playwright: Baixando…, download, confirmação, detalhe",
-      "mensagemCommit": "feat(cuidados): mostra o arquivo do exame na lista e baixa com um toque\n\nCada exame com anexo mostra nome, tipo e tamanho, com Baixar na lista e no detalhe,\n\"Baixando…\" e confirmação para abrir no aplicativo do aparelho; a API lista só os\nmetadados, e só para quem pode ver anexos. Sem visualizador na aplicação."
+      "revisao": "Padrões: 0 violações. Especificação: 0 faltas.",
+      "evidencias": "docs/esteira/evidencias/V2-EXPERIENCIA-08/telas/ (resumo.json, medidas.json e 6 capturas): 0 violações axe em Medicamentos e 0 alvos pequenos na aba Pessoas em 320, 390 e 1280 px.",
+      "homologacaoHumana": "PENDING_HUMAN",
+      "verificador": "PASS",
+      "mensagemCommit": "docs(acessibilidade): verifica alvos de toque e lista de medicamentos"
     },
     "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
     "verificacao": {
@@ -141,9 +135,9 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T12:02:38.617Z",
+        "em": "2026-12-05T12:25:44.352Z",
         "base": "7cb76f8be77417ea2c836d9ac53ddd2564afb29a",
-        "head": "79934f04183d6cc6dc0f72d3358d5ee18ce681cd",
+        "head": "9036beaab959da3f9f88d1d176b7f9d1f85b1247",
         "fingerprint": "sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a",
         "checagens": [
           {
@@ -184,7 +178,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T12-02-38-617Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T12-25-44-352Z.json"
       },
       "qg2": {
         "status": "FAIL",

@@ -29,9 +29,10 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 02 | Tema Família Viva (tokens, fontes, cor por pessoa, Início e navegação) | COMPLETED | — |
 | 03 | Erros de validação em pop-up e horários repetidos (Cuidados) | COMPLETED | 02 |
 | 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
-| 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | READY | 03 |
-| 06 | Arquivos dos exames: encontrar e baixar, sem visualizar na aplicação | READY (escopo definido em 2026-12-05) | 05 (ordem da fila) |
+| 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | COMPLETED | 03 |
+| 06 | Arquivos dos exames: encontrar e baixar, sem visualizar na aplicação | COMPLETED | 05 (ordem da fila) |
 | 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | PENDING | 01 a 06, 08, 11 a 15 e V2-JOGOS-2D 01 a 06 |
+| [08](08-proposto-herdados-acessibilidade.md) | Acessibilidade em Medicamentos e Gestão da família | COMPLETED | 06 (ordem da fila) |
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED | — |
 | 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED | — |
 | 13 | Família Viva em todas as telas: Desenvolvimento | COMPLETED | 12 |
