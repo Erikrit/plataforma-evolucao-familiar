@@ -181,16 +181,6 @@ export function IconeParticipou({ compacto = false }: { compacto?: boolean }) {
   );
 }
 
-export function IconeBrincadeira() {
-  return (
-    <MolduraIcone rotulo="Brincadeira" cor="violet">
-      <SvgBase>
-        <path d="M12 3 9.5 8H4l4.5 3.5L6.5 17 12 14l5.5 3-2-5.5L20 8h-5.5Z" />
-      </SvgBase>
-    </MolduraIcone>
-  );
-}
-
 /** Traço de cada categoria de Desenvolvimento; sem categoria, a estrela da brincadeira. */
 const TRACO_CATEGORIA: Record<string, ReactNode> = {
   raciocinio: (
@@ -295,36 +285,6 @@ export function IconeEstrela({ tamanho = 22 }: { tamanho?: number }) {
         d="M12 2.5 14.9 9l6.9.6-5.2 4.4 1.6 6.7L12 17.8 5.8 20.7l1.6-6.7L2.2 9.6 9.1 9 12 2.5z"
       />
     </svg>
-  );
-}
-
-export function MarcadorEventoHistorico({ tipo }: { tipo: string }) {
-  if (
-    tipo === "dose" ||
-    tipo === "registro_dose" ||
-    tipo === "correcao_dose" ||
-    tipo === "medicamento" ||
-    tipo === "programacao" ||
-    tipo === "encerramento" ||
-    tipo === "suspensao"
-  ) {
-    return <IconeMedicamento />;
-  }
-  if (tipo === "consulta") return <IconeConsulta />;
-  if (tipo === "exame" || tipo === "anexo") return <IconeExame />;
-  if (
-    tipo === "participacao" ||
-    tipo === "correcao_participacao" ||
-    tipo === "resgate_recompensa"
-  ) {
-    return <IconeBrincadeira />;
-  }
-  return (
-    <MolduraIcone rotulo="Observação" cor="gray">
-      <SvgBase>
-        <path d="M5 5h14v10H9l-4 4V5Z" />
-      </SvgBase>
-    </MolduraIcone>
   );
 }
 

@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
   Button,
-  Card,
   Collapse,
   Container,
   Group,
@@ -13,7 +12,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
   UnstyledButton,
 } from "@mantine/core";
 import {
@@ -27,7 +25,13 @@ import {
   EstadoVazio,
   MensagemFeedback,
 } from "@/componentes/feedback";
-import { MarcadorEventoHistorico } from "@/componentes/icones-experiencia";
+import {
+  CabecalhoArea,
+  CartaoSecao,
+  ItemLinhaTempo,
+  PeriodoEmDestaque,
+} from "@/componentes/familia-viva";
+import { areaDoEvento } from "@/lib/areas-pessoa";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 
@@ -103,57 +107,62 @@ function isoDiasAtras(dias: number) {
   return `${y}-${m}-${d}`;
 }
 
-function ItemHistorico({ evento }: { evento: EventoHistorico }) {
+function ItemHistorico({
+  evento,
+  ultimo,
+}: {
+  evento: EventoHistorico;
+  ultimo: boolean;
+}) {
   const [aberto, setAberto] = useState(false);
   const temDetalhe = Boolean(evento.detalhe) || evento.versaoAtiva === false;
   return (
-    <Card withBorder padding="md" radius="md" bg={coresPef.superficie}>
-      <Group align="flex-start" gap="sm" wrap="nowrap">
-        <MarcadorEventoHistorico tipo={evento.tipo} />
-        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
-          <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="sm" c="dimmed">
-              {rotuloTipo(evento.tipo)}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {formatarHorario(evento.quando)}
-            </Text>
-          </Group>
-          <Text fw={600} size="sm">
-            {evento.resumo}
+    <ItemLinhaTempo area={areaDoEvento(evento)} ultimo={ultimo}>
+      <Stack gap={4} style={{ minWidth: 0 }}>
+        <Group justify="space-between" gap="xs" wrap="nowrap">
+          <Text size="sm" c="dimmed">
+            {rotuloTipo(evento.tipo)}
           </Text>
-          {evento.dominio === "desenvolvimento" &&
-          evento.categoria &&
-          ROTULOS_CATEGORIA_DESENVOLVIMENTO[evento.categoria] ? (
-            <Text size="xs" c="dimmed">
-              Área: {ROTULOS_CATEGORIA_DESENVOLVIMENTO[evento.categoria]}
+          <Text size="xs" c="dimmed">
+            {formatarHorario(evento.quando)}
+          </Text>
+        </Group>
+        <Text fw={600} size="sm">
+          {evento.resumo}
+        </Text>
+        {evento.dominio === "desenvolvimento" &&
+        evento.categoria &&
+        ROTULOS_CATEGORIA_DESENVOLVIMENTO[evento.categoria] ? (
+          <Text size="xs" c="dimmed">
+            Área: {ROTULOS_CATEGORIA_DESENVOLVIMENTO[evento.categoria]}
+          </Text>
+        ) : null}
+        {evento.versaoAtiva === false ? (
+          <Text size="xs" c="orange">
+            Relato substituído por correção posterior.
+          </Text>
+        ) : null}
+        {temDetalhe ? (
+          <UnstyledButton
+            onClick={() => setAberto((v) => !v)}
+            aria-expanded={aberto}
+            mih={44}
+            style={{ alignSelf: "flex-start" }}
+          >
+            <Text size="xs" c="dimmed" td="underline">
+              {aberto ? "Ocultar detalhes" : "Ver detalhes"}
+            </Text>
+          </UnstyledButton>
+        ) : null}
+        <Collapse in={aberto}>
+          {evento.detalhe ? (
+            <Text size="sm" c="dimmed">
+              {evento.detalhe}
             </Text>
           ) : null}
-          {evento.versaoAtiva === false ? (
-            <Text size="xs" c="orange">
-              Relato substituído por correção posterior.
-            </Text>
-          ) : null}
-          {temDetalhe ? (
-            <UnstyledButton
-              onClick={() => setAberto((v) => !v)}
-              aria-expanded={aberto}
-            >
-              <Text size="xs" c="dimmed" td="underline">
-                {aberto ? "Ocultar detalhes" : "Ver detalhes"}
-              </Text>
-            </UnstyledButton>
-          ) : null}
-          <Collapse in={aberto}>
-            {evento.detalhe ? (
-              <Text size="sm" c="dimmed">
-                {evento.detalhe}
-              </Text>
-            ) : null}
-          </Collapse>
-        </Stack>
-      </Group>
-    </Card>
+        </Collapse>
+      </Stack>
+  </ItemLinhaTempo>
   );
 }
 
@@ -278,14 +287,11 @@ export default function PaginaHistorico() {
       className="cuidados-mobile"
     >
       <Stack gap="lg">
-        <Stack gap={4}>
-          <Title order={1}>
-            Histórico{nomePessoa ? ` · ${nomePessoa}` : ""}
-          </Title>
-          <Text c="dimmed" size="sm">
-            Acontecimentos do período, dos mais recentes aos mais antigos.
-          </Text>
-        </Stack>
+        <CabecalhoArea
+          area="historico"
+          titulo={`Histórico${nomePessoa ? ` · ${nomePessoa}` : ""}`}
+          subtitulo="Acontecimentos do período, dos mais recentes aos mais antigos."
+        />
 
         {carregando ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
         <MensagemFeedback erro={erro} />
@@ -298,11 +304,14 @@ export default function PaginaHistorico() {
 
         {autenticado && !acessoNegado ? (
           <Stack gap="md">
-            <Card withBorder padding="md" radius="md" bg={coresPef.primariaSuave}>
+            <CartaoSecao>
               <Stack gap="sm">
-                <Text size="sm" fw={600} c={coresPef.texto}>
-                  Período
-                </Text>
+                <Stack gap={0}>
+                  <Text size="sm" fw={600} c={coresPef.textoSecundario}>
+                    Período
+                  </Text>
+                  <PeriodoEmDestaque de={de} ate={ate} />
+                </Stack>
                 <SegmentedControl
                   fullWidth
                   size="xs"
@@ -336,11 +345,7 @@ export default function PaginaHistorico() {
                       }}
                     />
                   </Group>
-                ) : (
-                  <Text size="xs" c="dimmed">
-                    De {de} até {ate}
-                  </Text>
-                )}
+                ) : null}
 
                 {opcoesDominio.length > 2 ? (
                   <SegmentedControl
@@ -351,10 +356,11 @@ export default function PaginaHistorico() {
                   />
                 ) : null}
               </Stack>
-            </Card>
+            </CartaoSecao>
 
             {podeVer && grupos.length === 0 ? (
               <EstadoVazio
+                area="historico"
                 titulo="Nenhum acontecimento neste período"
                 descricao="Quando houver relatos ou brincadeiras registradas, eles aparecem aqui."
               />
@@ -371,11 +377,12 @@ export default function PaginaHistorico() {
                     >
                       {rotuloDia(dia)}
                     </Text>
-                    <Stack gap="sm">
-                      {itens.map((e) => (
+                    <Stack gap={0}>
+                      {itens.map((e, i) => (
                         <ItemHistorico
                           key={`${e.tipo}-${e.origemId}-${e.quando}`}
                           evento={e}
+                          ultimo={i === itens.length - 1}
                         />
                       ))}
                     </Stack>

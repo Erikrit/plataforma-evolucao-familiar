@@ -31,25 +31,46 @@ import {
   EstadoVazio,
   MensagemFeedback,
 } from "@/componentes/feedback";
+import {
+  CabecalhoArea,
+  CartaoSecao,
+  IconeArea,
+  LinhaItem,
+  PeriodoEmDestaque,
+  VISUAL_AREA,
+  type AreaVisual,
+} from "@/componentes/familia-viva";
+import {
+  IconeCategoriaDesenvolvimento,
+  IconeConsulta,
+  IconeEstrela,
+  IconeExame,
+  IconeMedicamento,
+} from "@/componentes/icones-experiencia";
 import { tituloConsulta, tituloExame } from "@/lib/categorias-compromissos";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 import { plural } from "@/lib/plural";
 
-function CartaoMetrica({ rotulo, valor }: { rotulo: string; valor: number }) {
+function CartaoMetrica({
+  area,
+  rotulo,
+  valor,
+}: {
+  area: AreaVisual;
+  rotulo: string;
+  valor: number;
+}) {
   return (
     <Card
-      withBorder
       padding="sm"
-      radius="md"
-      bg={coresPef.primariaSuave}
-      style={{ flex: "1 1 9rem", minWidth: "8.5rem" }}
+      style={{ flex: "1 1 9rem", minWidth: "8.5rem", background: VISUAL_AREA[area].fundo }}
     >
       <Stack gap={2}>
-        <Text size="xs" c="dimmed">
+        <Text size="xs" c={coresPef.textoSecundario}>
           {rotulo}
         </Text>
-        <Text fw={700} size="lg" c={coresPef.texto}>
+        <Text ff="heading" fw={800} fz={24} lh={1.2} c={VISUAL_AREA[area].corTexto}>
           {valor}
         </Text>
       </Stack>
@@ -57,21 +78,38 @@ function CartaoMetrica({ rotulo, valor }: { rotulo: string; valor: number }) {
   );
 }
 
+/** Link de origem no Resumo, com alvo de toque de 44 px. */
+function LinkOrigem({ href, children }: { href: string; children: string }) {
+  return (
+    <Anchor
+      component={Link}
+      href={href}
+      size="sm"
+      mih={44}
+      style={{ display: "inline-flex", alignItems: "center" }}
+    >
+      {children}
+    </Anchor>
+  );
+}
+
+/** Cabeçalho do bloco de área no Resumo: ícone e nome da área, link para a origem. */
 function CabecalhoSecao({
-  titulo,
+  area,
   href,
   rotuloLink,
 }: {
-  titulo: string;
+  area: AreaVisual;
   href: string;
   rotuloLink: string;
 }) {
   return (
-    <Group justify="space-between" align="baseline" wrap="wrap">
-      <Title order={2}>{titulo}</Title>
-      <Anchor component={Link} href={href} size="sm">
-        {rotuloLink}
-      </Anchor>
+    <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+      <Group gap="sm" wrap="nowrap">
+        <IconeArea area={area} />
+        <Title order={2}>{VISUAL_AREA[area].rotulo}</Title>
+      </Group>
+      <LinkOrigem href={href}>{rotuloLink}</LinkOrigem>
     </Group>
   );
 }
@@ -310,14 +348,11 @@ export default function PaginaResumo() {
   return (
     <Container component="main" size="sm" px={0}>
       <Stack gap="lg">
-        <Stack gap={4}>
-          <Title order={1}>
-            Resumo{nomePessoa ? ` · ${nomePessoa}` : ""}
-          </Title>
-          <Text c="dimmed" size="sm">
-            Visão do período — relatos da família, sem diagnóstico.
-          </Text>
-        </Stack>
+        <CabecalhoArea
+          area="resumo"
+          titulo={`Resumo${nomePessoa ? ` · ${nomePessoa}` : ""}`}
+          subtitulo="Visão do período — relatos da família, sem diagnóstico."
+        />
 
         {carregando ? <EstadoCarregando rotulo="Carregando resumo…" /> : null}
         <MensagemFeedback erro={erro ?? erroExport} />
@@ -330,11 +365,14 @@ export default function PaginaResumo() {
 
         {autenticado && !acessoNegado ? (
           <Stack gap="md">
-            <Card withBorder padding="md" radius="md" bg={coresPef.primariaSuave}>
+            <CartaoSecao>
               <Stack gap="sm">
-                <Text size="sm" fw={600} c={coresPef.texto}>
-                  Período
-                </Text>
+                <Stack gap={0}>
+                  <Text size="sm" fw={600} c={coresPef.textoSecundario}>
+                    Período
+                  </Text>
+                  <PeriodoEmDestaque de={de} ate={ate} />
+                </Stack>
                 <SegmentedControl
                   fullWidth
                   size="xs"
@@ -370,311 +408,292 @@ export default function PaginaResumo() {
                       }}
                     />
                   </Group>
-                ) : (
-                  <Text size="xs" c="dimmed">
-                    De {de} até {ate}
-                  </Text>
-                )}
+                ) : null}
               </Stack>
-            </Card>
+            </CartaoSecao>
 
             {podeVer ? (
-              <Stack gap="md">
+              <Stack gap="xl">
                 {tudoVazio ? (
                   <EstadoVazio
+                    area="resumo"
                     titulo="Sem dados neste período"
                     descricao="Quando houver relatos autorizados, o resumo aparece aqui. Isso não indica falta de cuidado ou desenvolvimento."
                   />
                 ) : null}
 
                 {podeCuidados && resumoCuidados ? (
-                  <Card withBorder padding="md" radius="md" bg={coresPef.superficie}>
-                    <Stack gap="md">
-                      <CabecalhoSecao
-                        titulo="Cuidados"
-                        href={hrefCuidados}
-                        rotuloLink="Ver origem em Cuidados"
-                      />
-                      {cuidadosVazio ? (
-                        <Text size="sm" c="dimmed">
-                          Nenhum registro de Cuidados neste período.
-                        </Text>
-                      ) : null}
-                      <Group gap="sm" align="stretch">
-                        <CartaoMetrica
-                          rotulo="Previstas"
-                          valor={resumoCuidados.doses.previstos}
-                        />
-                        <CartaoMetrica
-                          rotulo="Tomadas"
-                          valor={resumoCuidados.doses.tomadasInformadas}
-                        />
-                        <CartaoMetrica
-                          rotulo="Não tomadas"
-                          valor={resumoCuidados.doses.naoTomadasInformadas}
-                        />
-                        <CartaoMetrica
-                          rotulo="Sem confirmação"
-                          valor={resumoCuidados.doses.semConfirmacao}
-                        />
-                      </Group>
-                      <Text size="xs" c="dimmed">
-                        {resumoCuidados.esclarecimento}
+                  <Stack gap="md" component="section" aria-label="Cuidados">
+                    <CabecalhoSecao
+                      area="cuidados"
+                      href={hrefCuidados}
+                      rotuloLink="Ver origem em Cuidados"
+                    />
+                    {cuidadosVazio ? (
+                      <Text size="sm" c="dimmed">
+                        Nenhum registro de Cuidados neste período.
                       </Text>
+                    ) : null}
+                    <Group gap="sm" align="stretch">
+                      <CartaoMetrica
+                        area="cuidados"
+                        rotulo="Previstas"
+                        valor={resumoCuidados.doses.previstos}
+                      />
+                      <CartaoMetrica
+                        area="cuidados"
+                        rotulo="Tomadas"
+                        valor={resumoCuidados.doses.tomadasInformadas}
+                      />
+                      <CartaoMetrica
+                        area="cuidados"
+                        rotulo="Não tomadas"
+                        valor={resumoCuidados.doses.naoTomadasInformadas}
+                      />
+                      <CartaoMetrica
+                        area="cuidados"
+                        rotulo="Sem confirmação"
+                        valor={resumoCuidados.doses.semConfirmacao}
+                      />
+                    </Group>
+                    <Text size="xs" c="dimmed">
+                      {resumoCuidados.esclarecimento}
+                    </Text>
 
-                      <Stack gap="sm">
-                        <Group justify="space-between" align="baseline" wrap="wrap">
-                          <Text fw={600} size="sm">
-                            Consultas e exames
-                          </Text>
-                          <Anchor component={Link} href={hrefConsultas} size="xs">
-                            Abrir Consultas e exames
-                          </Anchor>
-                        </Group>
-                        {resumoCuidados.consultas.length === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhuma consulta neste período.
-                          </Text>
-                        ) : (
-                          resumoCuidados.consultas.map((c) => (
-                            <Card key={c.id} withBorder padding="sm" radius="md">
-                              <Text size="sm" fw={600}>
-                                {c.titulo ?? tituloConsulta(c)}
-                              </Text>
-                              <Text size="xs" c="dimmed">
-                                {formatarQuando(c.dataHora)} · {c.status}
-                              </Text>
-                            </Card>
-                          ))
-                        )}
-                        {resumoCuidados.exames.length === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhum exame neste período.
-                          </Text>
-                        ) : (
-                          resumoCuidados.exames.map((e) => {
-                            const dataConhecida = formatarDataCurta(e.data);
-                            return (
-                              <Card key={e.id} withBorder padding="sm" radius="md">
-                                <Text size="sm" fw={600}>
-                                  {e.titulo ?? tituloExame(e)}
-                                </Text>
-                                <Text size="xs" c="dimmed">
-                                  {dataConhecida
-                                    ? dataConhecida
-                                    : `Registrado em ${formatarQuando(e.criadoEm)}`}
-                                  {e.temDocumento
-                                    ? " · documento disponível no app"
-                                    : ""}
-                                </Text>
-                              </Card>
-                            );
-                          })
-                        )}
-                      </Stack>
-
-                      <Stack gap="sm">
-                        <Text fw={600} size="sm">
-                          Observações de apoio
+                    <Stack gap="sm">
+                      <Group justify="space-between" align="center" wrap="wrap">
+                        <Text fw={700}>Consultas e exames</Text>
+                        <LinkOrigem href={hrefConsultas}>Abrir Consultas e exames</LinkOrigem>
+                      </Group>
+                      {resumoCuidados.consultas.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhuma consulta neste período.
                         </Text>
-                        {(resumoCuidados.observacoes?.length ?? 0) === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhuma neste período.
-                          </Text>
-                        ) : (
-                          resumoCuidados.observacoes?.map((o) => (
-                            <Card key={o.id} withBorder padding="sm" radius="md">
-                              <Text size="sm">
-                                {o.descricao}
-                                {o.observacao ? ` — ${o.observacao}` : ""}
-                              </Text>
-                              <Text size="xs" c="dimmed">
-                                {formatarQuando(o.concluidaEm)}
-                              </Text>
-                            </Card>
-                          ))
-                        )}
-                      </Stack>
-
-                      <Stack gap="sm">
-                        <Text fw={600} size="sm">
-                          Mudanças de programação
+                      ) : (
+                        resumoCuidados.consultas.map((c) => (
+                          <LinhaItem
+                            key={c.id}
+                            icone={<IconeConsulta />}
+                            titulo={c.titulo ?? tituloConsulta(c)}
+                            detalhe={`${formatarQuando(c.dataHora)} · ${c.status}`}
+                          />
+                        ))
+                      )}
+                      {resumoCuidados.exames.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhum exame neste período.
                         </Text>
-                        {(resumoCuidados.mudancasProgramacao?.length ?? 0) ===
-                        0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhuma neste período.
-                          </Text>
-                        ) : (
-                          resumoCuidados.mudancasProgramacao?.map((p) => (
-                            <Card key={p.id} withBorder padding="sm" radius="md">
-                              <Text size="sm" fw={600}>
-                                {p.medicamento}
-                              </Text>
-                              <Text size="xs" c="dimmed">
-                                Horários {p.horarios} · {formatarQuando(p.criadoEm)}
-                              </Text>
-                            </Card>
-                          ))
-                        )}
-                      </Stack>
+                      ) : (
+                        resumoCuidados.exames.map((e) => {
+                          const dataConhecida = formatarDataCurta(e.data);
+                          return (
+                            <LinhaItem
+                              key={e.id}
+                              icone={<IconeExame />}
+                              titulo={e.titulo ?? tituloExame(e)}
+                              detalhe={`${
+                                dataConhecida
+                                  ? dataConhecida
+                                  : `Registrado em ${formatarQuando(e.criadoEm)}`
+                              }${e.temDocumento ? " · documento disponível no app" : ""}`}
+                            />
+                          );
+                        })
+                      )}
                     </Stack>
-                  </Card>
+
+                    <Stack gap="sm">
+                      <Text fw={700}>Observações de apoio</Text>
+                      {(resumoCuidados.observacoes?.length ?? 0) === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhuma neste período.
+                        </Text>
+                      ) : (
+                        resumoCuidados.observacoes?.map((o) => (
+                          <LinhaItem
+                            key={o.id}
+                            icone={<IconeArea area="cuidados" tamanho={36} />}
+                            titulo={`${o.descricao}${o.observacao ? ` — ${o.observacao}` : ""}`}
+                            detalhe={formatarQuando(o.concluidaEm)}
+                          />
+                        ))
+                      )}
+                    </Stack>
+
+                    <Stack gap="sm">
+                      <Text fw={700}>Mudanças de programação</Text>
+                      {(resumoCuidados.mudancasProgramacao?.length ?? 0) === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhuma neste período.
+                        </Text>
+                      ) : (
+                        resumoCuidados.mudancasProgramacao?.map((p) => (
+                          <LinhaItem
+                            key={p.id}
+                            icone={<IconeMedicamento />}
+                            titulo={p.medicamento}
+                            detalhe={`Horários ${p.horarios} · ${formatarQuando(p.criadoEm)}`}
+                          />
+                        ))
+                      )}
+                    </Stack>
+                  </Stack>
                 ) : null}
 
                 {podeDesenvolvimento && resumoDev ? (
-                  <Card withBorder padding="md" radius="md" bg={coresPef.superficie}>
-                    <Stack gap="md">
-                      <CabecalhoSecao
-                        titulo="Desenvolvimento"
-                        href={hrefDesenvolvimento}
-                        rotuloLink="Ver origem em Desenvolvimento"
-                      />
-                      {desenvolvimentoVazio ? (
-                        <Text size="sm" c="dimmed">
-                          Nenhum registro de Desenvolvimento neste período.
-                        </Text>
-                      ) : null}
-                      {resumoDev.jogos?.length ? (
-                        <Stack
-                          gap="sm"
-                          component="section"
-                          aria-label="Jogos digitais"
-                        >
-                          <Text fw={600} size="sm">
-                            Jogos digitais
-                          </Text>
+                  <Stack gap="md" component="section" aria-label="Desenvolvimento">
+                    <CabecalhoSecao
+                      area="desenvolvimento"
+                      href={hrefDesenvolvimento}
+                      rotuloLink="Ver origem em Desenvolvimento"
+                    />
+                    {desenvolvimentoVazio ? (
+                      <Text size="sm" c="dimmed">
+                        Nenhum registro de Desenvolvimento neste período.
+                      </Text>
+                    ) : null}
+
+                    {resumoDev.jogos?.length ? (
+                      <Stack gap="sm" component="section" aria-label="Jogos digitais">
+                        <Stack gap={0}>
+                          <Text fw={700}>Jogos digitais</Text>
                           <Text size="xs" c="dimmed">
                             Progresso até o fim do período
                           </Text>
-                          {resumoDev.jogos.map((jogo) => (
-                            <Card key={jogo.id} withBorder padding="sm" radius="md">
-                              <Text size="sm" fw={600}>
-                                {jogo.nome}
-                              </Text>
-                              <Text size="xs" c="dimmed">
+                        </Stack>
+                        {resumoDev.jogos.map((jogo) => (
+                          <LinhaItem
+                            key={jogo.id}
+                            icone={<IconeArea area="desenvolvimento" tamanho={36} />}
+                            titulo={jogo.nome}
+                            detalhe={
+                              <>
                                 {jogo.concluidasAte}
-                                {jogo.totalFases === null
-                                  ? ""
-                                  : ` de ${jogo.totalFases}`}{" "}
-                                {jogo.totalFases === null &&
-                                jogo.concluidasAte === 1
+                                {jogo.totalFases === null ? "" : ` de ${jogo.totalFases}`}{" "}
+                                {jogo.totalFases === null && jogo.concluidasAte === 1
                                   ? "fase concluída"
                                   : "fases concluídas"}
-                              </Text>
-                              {jogo.concluidasNoPeriodo ? (
-                                <Text size="xs" c="dimmed">
-                                  {jogo.concluidasNoPeriodo}{" "}
-                                  {jogo.concluidasNoPeriodo === 1
-                                    ? "conclusão"
-                                    : "conclusões"}{" "}
-                                  no período
-                                </Text>
-                              ) : jogo.experimentadoNoPeriodo ? (
-                                <Text size="xs" c="dimmed">
-                                  Fase nova experimentada no período
-                                </Text>
-                              ) : null}
+                                {jogo.concluidasNoPeriodo ? (
+                                  <>
+                                    <br />
+                                    {jogo.concluidasNoPeriodo}{" "}
+                                    {jogo.concluidasNoPeriodo === 1
+                                      ? "conclusão"
+                                      : "conclusões"}{" "}
+                                    no período
+                                  </>
+                                ) : jogo.experimentadoNoPeriodo ? (
+                                  <>
+                                    <br />
+                                    Fase nova experimentada no período
+                                  </>
+                                ) : null}
+                              </>
+                            }
+                          />
+                        ))}
+                      </Stack>
+                    ) : null}
+
+                    <Stack gap="sm">
+                      <Text fw={700}>Experiências</Text>
+                      {resumoDev.experiencias.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhuma brincadeira registrada neste período.
+                        </Text>
+                      ) : (
+                        resumoDev.experiencias.map((e) => (
+                          <LinhaItem
+                            key={e.id}
+                            icone={<IconeCategoriaDesenvolvimento categoria={e.categoria} />}
+                            titulo={`${rotuloResultado(e.resultado)}: ${e.nome}`}
+                            detalhe={`${rotuloCategoria(e.categoria)} (+${plural(
+                              e.estrelasConcedidas,
+                              "estrela",
+                              "estrelas",
+                            )}) · ${formatarQuando(e.registradoEm)}`}
+                          />
+                        ))
+                      )}
+                    </Stack>
+
+                    <Stack gap="sm">
+                      <Text fw={700}>Categorias</Text>
+                      {resumoDev.categoriasExploradas.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Ainda sem categorias neste período.
+                        </Text>
+                      ) : (
+                        <Group gap="sm">
+                          {resumoDev.categoriasExploradas.map((c) => (
+                            <Card
+                              key={c.categoria}
+                              padding="sm"
+                              style={{ background: VISUAL_AREA.desenvolvimento.fundo }}
+                            >
+                              <Group gap="xs" wrap="nowrap">
+                                <IconeCategoriaDesenvolvimento categoria={c.categoria} />
+                                <Stack gap={0}>
+                                  <Text size="sm" fw={700}>
+                                    {rotuloCategoria(c.categoria)}
+                                  </Text>
+                                  <Text size="xs" c={coresPef.textoSecundario}>
+                                    {c.quantidade}
+                                  </Text>
+                                </Stack>
+                              </Group>
                             </Card>
                           ))}
-                        </Stack>
-                      ) : null}
-                      <Stack gap="sm">
-                        <Text fw={600} size="sm">
-                          Experiências
-                        </Text>
-                        {resumoDev.experiencias.length === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhuma brincadeira registrada neste período.
-                          </Text>
-                        ) : (
-                          resumoDev.experiencias.map((e) => (
-                            <Card key={e.id} withBorder padding="sm" radius="md">
-                              <Text size="sm" fw={600}>
-                                {rotuloResultado(e.resultado)}: {e.nome}
-                              </Text>
-                              <Text size="xs" c="dimmed">
-                                {rotuloCategoria(e.categoria)} (+
-                                {plural(e.estrelasConcedidas, "estrela", "estrelas")}) ·{" "}
-                                {formatarQuando(e.registradoEm)}
-                              </Text>
-                            </Card>
-                          ))
-                        )}
-                      </Stack>
-
-                      <Stack gap="sm">
-                        <Text fw={600} size="sm">
-                          Categorias
-                        </Text>
-                        {resumoDev.categoriasExploradas.length === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Ainda sem categorias neste período.
-                          </Text>
-                        ) : (
-                          <Group gap="sm">
-                            {resumoDev.categoriasExploradas.map((c) => (
-                              <Card
-                                key={c.categoria}
-                                withBorder
-                                padding="sm"
-                                radius="md"
-                                bg={coresPef.primariaSuave}
-                              >
-                                <Text size="sm" fw={600}>
-                                  {rotuloCategoria(c.categoria)}
-                                </Text>
-                                <Text size="xs" c="dimmed">
-                                  {c.quantidade}
-                                </Text>
-                              </Card>
-                            ))}
-                          </Group>
-                        )}
-                      </Stack>
-
-                      <Card withBorder padding="sm" radius="md" bg={coresPef.primariaSuave}>
-                        <Text fw={600} size="sm">
-                          Estrelas no período
-                        </Text>
-                        <Text fw={700} size="lg" c={coresPef.texto}>
-                          {resumoDev.estrelas.concedidasNoPeriodo}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {resumoDev.estrelas.esclarecimento}
-                        </Text>
-                      </Card>
-
-                      <Stack gap="sm">
-                        <Text fw={600} size="sm">
-                          Observações da família
-                        </Text>
-                        {resumoDev.observacoes.length === 0 ? (
-                          <Text size="sm" c="dimmed">
-                            Nenhuma observação neste período.
-                          </Text>
-                        ) : (
-                          resumoDev.observacoes.map((o) => (
-                            <Card
-                              key={o.experienciaId}
-                              withBorder
-                              padding="sm"
-                              radius="md"
-                            >
-                              <Text size="sm" fw={600}>
-                                {o.nome}
-                              </Text>
-                              <Text size="sm">{o.texto}</Text>
-                            </Card>
-                          ))
-                        )}
-                      </Stack>
+                        </Group>
+                      )}
                     </Stack>
-                  </Card>
+
+                    <Card
+                      padding="md"
+                      style={{ background: VISUAL_AREA.desenvolvimento.fundo }}
+                    >
+                      <Group gap="sm" wrap="nowrap" align="flex-start">
+                        <IconeEstrela tamanho={32} />
+                        <Stack gap={2}>
+                          <Text fw={700}>Estrelas no período</Text>
+                          <Text
+                            ff="heading"
+                            fw={800}
+                            fz={28}
+                            lh={1.1}
+                            c={VISUAL_AREA.desenvolvimento.corTexto}
+                          >
+                            {resumoDev.estrelas.concedidasNoPeriodo}
+                          </Text>
+                          <Text size="xs" c={coresPef.textoSecundario}>
+                            {resumoDev.estrelas.esclarecimento}
+                          </Text>
+                        </Stack>
+                      </Group>
+                    </Card>
+
+                    <Stack gap="sm">
+                      <Text fw={700}>Observações da família</Text>
+                      {resumoDev.observacoes.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhuma observação neste período.
+                        </Text>
+                      ) : (
+                        resumoDev.observacoes.map((o) => (
+                          <LinhaItem
+                            key={o.experienciaId}
+                            icone={<IconeArea area="desenvolvimento" tamanho={36} />}
+                            titulo={o.nome}
+                            detalhe={o.texto}
+                          />
+                        ))
+                      )}
+                    </Stack>
+                  </Stack>
                 ) : null}
 
                 {podeExportar ? (
-                  <Card withBorder padding="md" radius="md" bg={coresPef.superficie}>
+                  <CartaoSecao>
                     <Stack gap="sm">
                       <Title order={2}>Exportar</Title>
                       <Text size="xs" c="dimmed">
@@ -716,7 +735,7 @@ export default function PaginaResumo() {
                         </Stack>
                       )}
                     </Stack>
-                  </Card>
+                  </CartaoSecao>
                 ) : (
                   <Text size="xs" c="dimmed">
                     Sua conta pode consultar o resumo, mas não exportar o PDF

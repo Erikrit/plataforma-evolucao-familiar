@@ -35,7 +35,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED | — |
 | 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED | — |
 | 13 | Família Viva em todas as telas: Desenvolvimento | COMPLETED | 12 |
-| 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | READY | 12 |
+| 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | COMPLETED | 12 |
 | 15 | Família Viva em todas as telas: públicas, gestão e conta | READY | 12 |
 
 ## Decisões de implementação

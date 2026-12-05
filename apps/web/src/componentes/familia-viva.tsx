@@ -11,6 +11,7 @@ import {
   Title,
   type CardProps,
 } from "@mantine/core";
+import Link from "next/link";
 import type { TomSelo } from "@/lib/relato-dose";
 import { coresPef } from "@/tema/mantine";
 
@@ -20,7 +21,8 @@ import { coresPef } from "@/tema/mantine";
  * Cores só do tema (`coresPef`); a cor nunca é o único sinal.
  */
 
-export type AreaVisual = "cuidados" | "desenvolvimento";
+/** Histórico e Resumo usam a tinta (spec: "Histórico e Resumo na tinta"). */
+export type AreaVisual = "cuidados" | "desenvolvimento" | "historico" | "resumo";
 
 /** Cor por área (Guia §2): sempre com ícone e rótulo, nunca só a cor. */
 export const VISUAL_AREA: Record<
@@ -40,6 +42,31 @@ export const VISUAL_AREA: Record<
     corIcone: coresPef.desenvolvimentoIcone,
     corTexto: coresPef.desenvolvimentoTexto,
     icone: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" />,
+  },
+  historico: {
+    rotulo: "Histórico",
+    fundo: coresPef.primariaSuave,
+    corIcone: coresPef.texto,
+    corTexto: coresPef.texto,
+    icone: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+  },
+  resumo: {
+    rotulo: "Resumo",
+    fundo: coresPef.primariaSuave,
+    corIcone: coresPef.texto,
+    corTexto: coresPef.texto,
+    icone: (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+        <path d="M14 3v5h5" />
+        <path d="M9 13h6M9 17h4" />
+      </>
+    ),
   },
 };
 
@@ -91,7 +118,13 @@ export function CabecalhoArea({
   lateral?: ReactNode;
 }) {
   const cabecalho = (
-    <Group gap="md" wrap="nowrap" align="center" style={{ flex: "1 1 14rem", minWidth: 0 }}>
+    <Group
+      gap="md"
+      wrap="nowrap"
+      align="center"
+      // a base de 14rem só vale ao lado do `lateral`; numa coluna viraria altura
+      style={lateral ? { flex: "1 1 14rem", minWidth: 0 } : { minWidth: 0 }}
+    >
       <IconeArea area={area} tamanho={52} />
       <Stack gap={2} style={{ minWidth: 0 }}>
         <Text size="sm" fw={700} c={VISUAL_AREA[area].corTexto}>
@@ -290,5 +323,94 @@ export function EstadoVazio({
         {acao ?? null}
       </Stack>
     </CartaoSecao>
+  );
+}
+
+/**
+ * Cartão grande de área (página da pessoa, ticket 14): ícone na cor da área e
+ * rótulo; o cartão inteiro é o link.
+ */
+export function CartaoArea({ area, href }: { area: AreaVisual; href: string }) {
+  const visual = VISUAL_AREA[area];
+  return (
+    <Card
+      component={Link}
+      href={href}
+      padding="lg"
+      style={{ textDecoration: "none", color: "inherit", background: visual.fundo }}
+    >
+      <Group gap="md" wrap="nowrap" align="center" mih={56}>
+        <ThemeIcon
+          size={56}
+          radius="md"
+          style={{ background: coresPef.superficie, color: visual.corIcone }}
+        >
+          <SvgIcone tamanho={30}>{visual.icone}</SvgIcone>
+        </ThemeIcon>
+        <Text
+          ff="heading"
+          fw={800}
+          fz={{ base: 20, xs: 24 }}
+          lh={1.2}
+          c={visual.corTexto}
+          style={{ minWidth: 0, overflowWrap: "anywhere" }}
+        >
+          {visual.rotulo}
+        </Text>
+      </Group>
+    </Card>
+  );
+}
+
+/**
+ * Item da linha do tempo (Histórico, ticket 14): marcador na cor e com o ícone
+ * da área, rótulo da área em texto e o conteúdo num cartão de seção.
+ * `ultimo` encerra o traço vertical.
+ */
+export function ItemLinhaTempo({
+  area,
+  ultimo = false,
+  children,
+}: {
+  area: AreaVisual;
+  ultimo?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Group gap="sm" wrap="nowrap" align="stretch">
+      <Stack gap={0} align="center" w={40} style={{ flexShrink: 0 }}>
+        <IconeArea area={area} tamanho={40} />
+        {ultimo ? null : (
+          <div
+            aria-hidden
+            style={{ flex: 1, width: 2, minHeight: 12, background: coresPef.borda }}
+          />
+        )}
+      </Stack>
+      <Stack gap={0} style={{ flex: 1, minWidth: 0, paddingBottom: ultimo ? 0 : 12 }}>
+        <CartaoSecao>
+          <Stack gap={4}>
+            <Text size="xs" fw={700} c={VISUAL_AREA[area].corTexto}>
+              {VISUAL_AREA[area].rotulo}
+            </Text>
+            {children}
+          </Stack>
+        </CartaoSecao>
+      </Stack>
+    </Group>
+  );
+}
+
+function dataCurta(iso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+}
+
+/** Período escolhido em destaque (Histórico e Resumo, ticket 14). */
+export function PeriodoEmDestaque({ de, ate }: { de: string; ate: string }) {
+  return (
+    <Text ff="heading" fw={700} fz="lg" lh={1.3} c={coresPef.texto}>
+      {dataCurta(de)} a {dataCurta(ate)}
+    </Text>
   );
 }

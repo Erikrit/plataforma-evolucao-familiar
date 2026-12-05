@@ -46,7 +46,7 @@
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
   "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
-  "atualizadoEm": "2026-12-04",
+  "atualizadoEm": "2026-12-05",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14–15 READY; 07 READY após 14–15; 05 e 06 PENDING; propostos 08–10.",
+    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 COMPLETED (homologação humana pendente); 15 READY; 07 READY após 15; 05 e 06 PENDING; propostos 08–10.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar ticket 14; decisão Rever uma fase pendente (ticket 04)",
+    "proximaAcao": "Commit do ticket 14 pelo responsável; homologação humana do 14; /clear e /implementar ticket 15",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -83,57 +83,58 @@
       "2026-12-04: ticket 12 concluído; EstadoVazio único e SegmentedControl em pílula já valem no app todo (julgamento levado ao responsável)",
       "2026-12-04: ticket 12 commitado com a volta do menu lateral (3df85d9); homologação humana de 04, 11 e 12 APROVADA pelo responsável",
       "2026-12-04: ticket 13 concluído; decisões ao responsável: estrelas só em Executadas, hideControls no custo, alvos de 44 px no tema",
-      "2026-12-04: homologação humana do ticket 13 APROVADA pelo responsável, com estrelas só em Executadas, custo sem setas e alvos de 44 px como implementados"
+      "2026-12-04: homologação humana do ticket 13 APROVADA pelo responsável, com estrelas só em Executadas, custo sem setas e alvos de 44 px como implementados",
+      "2026-12-05: ticket 13 commitado (a9eb28c) pelo responsável; ticket 14 iniciado",
+      "2026-12-05: ticket 14 concluído; ao responsável: CabecalhoArea sem vão vertical (afeta Cuidados), título repete rótulo, filtro Brincadeiras, estado vazio novo na pessoa"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
       "humano": "PASS — responsável aprovou em 2026-12-04 com pedido de correção do relato na reseleção",
       "achado": "docs/esteira/tickets/v2-experiencia/11-correcao-relato-dose.md"
     },
-    "atualizadoEm": "2026-12-04",
+    "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "13-familia-viva-desenvolvimento",
+      "ticket": "14-familia-viva-pessoa-historico-resumo",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "3cefeaa",
+      "base": "a9eb28c",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/saldo-estrelas.tsx",
-        "apps/web/src/componentes/desenvolvimento/cabecalho-biblioteca.tsx",
-        "apps/web/src/componentes/desenvolvimento/biblioteca-atividades.tsx",
         "apps/web/src/componentes/familia-viva.tsx",
         "apps/web/src/componentes/icones-experiencia.tsx",
-        "apps/web/src/tema/mantine.ts",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/",
-        "apps/web/src/componentes/contexto-desenvolvimento.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/catalogo-jogos.tsx",
-        "esteira.config.json"
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/historico/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/resumo/page.tsx",
+        "esteira.config.json",
+        "apps/web/src/lib/areas-pessoa.ts",
+        "apps/web/scripts/areas-pessoa.test.mjs",
+        "apps/web/package.json"
       ],
       "ticketAnterior": {
-        "ticket": "12-familia-viva-base-cuidados",
-        "commit": "3df85d9",
+        "ticket": "13-familia-viva-desenvolvimento",
+        "commit": "a9eb28c",
         "homologacaoHumana": "PASS — responsável aprovou em 2026-12-04",
-        "fingerprint": "sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82"
+        "fingerprint": "sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291"
       },
-      "fingerprint": "sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291",
+      "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
       "qg1": "PASS — lint, typecheck, check-e1/e4/e5, smoke-lan-ope",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações; julgamentos aplicados (quebra do nome na sugestão, IconeEstrela em icones-experiencia). Especificação: VIV-04..07 ok; estrelas só em Executadas levado ao humano",
-      "evidencias": "qg1-2026-12-05T02-19-56-152Z; verificar-tela PASS 27 capturas (Desenvolvimento ×4, Cuidados ×3, Início, pessoa; 320/390/1280); smoke:e4 24/24; smoke:e5 54/54; smoke:authz exit 0; unit web 33/33",
-      "verificador": "PASS — VIV-04..07; fingerprint confere; smokes e4/e5 reexecutados",
-      "mensagemCommit": "feat(desenvolvimento): aplica Família Viva nas telas da criança\n\nBiblioteca, Jogos, Cadastros e Recompensas ganham cabeçalho de área na cor\nsol, saldo de estrelas em destaque num componente único, ícone por categoria e\nestados vazios ilustrados; menu e filtros com alvo de 44 px, sem mudar regra.",
-      "homologacaoHumana": "PASS — responsável aprovou em 2026-12-04"
+      "revisao": "Padrões: 0 violações (julgamentos aplicados). Especificação: VIV-04/08/09/10 ok, 0 faltas",
+      "evidencias": "qg1-2026-12-05T04-10-26-957Z; verificar-tela PASS pessoa/historico/resumo 320/390/1280 (+cuidados, biblioteca); unit web 38/38; smoke:e4 24/24; smoke:authz exit 0",
+      "verificador": "PASS — fingerprint confere; smokes e unit reexecutados",
+      "pendenteHumano": "marcador/traço da linha do tempo do Histórico com eventos reais",
+      "mensagemCommit": "feat(experiencia): aplica Família Viva na pessoa, no Histórico e no Resumo\n\nPágina da pessoa com cartões por área autorizada, Histórico em linha do tempo\ncom marcador da área e período em destaque, Resumo em blocos por área; prévia,\nPDF, período e autorização sem mudança. Cabeçalho de área sem vão vertical."
     },
-    "fingerprint": "sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291",
+    "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T02:19:56.152Z",
+        "em": "2026-12-05T04:10:26.957Z",
         "base": "330722a18e3f2eb68b1d8aaa4aece5e8086eaa36",
-        "head": "3cefeaa09a7ed48167c15901144ba53d162064f3",
-        "fingerprint": "sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291",
+        "head": "a9eb28c8e44e42e7d7790fdf2deb465652945c9b",
+        "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
         "checagens": [
           {
             "nome": "lint",
@@ -179,7 +180,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T02-19-56-152Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T04-10-26-957Z.json"
       },
       "qg2": {
         "status": "FAIL",
