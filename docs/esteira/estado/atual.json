@@ -70,53 +70,43 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Commit do ticket 01 pelo responsável (sem next-env.d.ts e tsconfig.json), /clear e /implementar V2-PALCO 02. O 03 (arte) segue em paralelo. Antes do QG-2 de entrega: reconciliar o banco local (trilha-estrelas ativa quebra smoke:e5) e atualizar origin/develop.",
+    "proximaAcao": "Commit do ticket 03 pelo responsável (sem .claude/worktrees/), /clear e /implementar V2-PALCO 02. Antes do QG-2 de entrega: reconciliar o banco local (trilha-estrelas ativa quebra smoke:e5) e atualizar origin/develop.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
-      "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha"
+      "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
+      "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)"
     ],
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "01-palco-casca",
+      "ticket": "03-arte-trilha",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "a484a0e",
+      "base": "d54bb96",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/palco-partida.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/palco.module.css",
-        "apps/web/src/componentes/navegacao-app.tsx",
-        "apps/web/src/lib/acoes-partida.ts",
-        "apps/web/src/lib/palco-partida.ts",
-        "apps/web/src/app/layout.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/[jogoId]/fases/[fase]/jogar/",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-tracado.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/estrelas.module.css",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/scripts/palco-partida.test.mjs",
-        "apps/web/package.json"
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/",
+        "apps/web/scripts/arte-trilha.test.mjs",
+        "apps/web/package.json",
+        "CREDITOS.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee",
-      "revisao": "Padrões: 0 violações (2 julgamentos aplicados: comentário órfão e var(--fundo)). Especificação: 0 faltas; parciais delegados ao V2-PALCO 05.",
-      "verificador": "PASS (2ª passada; a 1ª deu FAIL: tela cheia no pointerdown, corrigida para pointerup)",
-      "evidencias": "QG-1 docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-05-25-797Z.json; npm test web 62/62 (palco-partida 5/5); e2e:partida-2d 13/13 (seis telas de PAL-ACE-01, 0 quadro do pointerdown ao ponto ligado, comemoração no palco, tela cheia com pointer coarse); check:peso-2d contra a484a0e: 40 rotas <=2048 B (máx +855 B); axe sem violações (Trilha e Ligue os pontos, 390 e 844x390). smoke:e5 falha por dado local (trilha-estrelas ativa no banco local, 19 vs 18).",
-      "pendenteHumano": "PAL-ACE-02 realce no Android real; PAL-ACE-03 PWA no Android e iPhone; primeiro toque em tela cheia no Android real",
-      "mensagemCommit": "feat(jogos): partida em tela cheia no palco, sem a casca do app\n\nA partida ocupa a altura dinâmica com HUD (Sair, título, contador, Dica,\npausa e reinício), sem realce de toque e com tela cheia por gesto no\nAndroid (PAL-01 a PAL-04). Prova no Ligue os pontos e na Trilha."
+      "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8",
+      "revisao": "Padrões: 0 violações (julgamentos aplicados: clareiraDe/luaDe, CORTE_LATERAL, grupoDeCristais). Especificação: 0 faltas; créditos por elemento aplicados; chocalho só na Orquestra.",
+      "verificador": "PASS",
+      "evidencias": "QG-1 docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-49-31-701Z.json; npm test web 77/77 (arte-trilha 15/15); peso gzip cenário 2,8 kB, raposa 2,3 kB.",
+      "pendenteHumano": "Adequação infantil e aspecto no aparelho, no portão do 04",
+      "mensagemCommit": "feat(jogos): cenário da Trilha e raposa desenhados em código, a custo zero\n\nCéu, lua, montanhas, pinheiros e cantos com cristais e cogumelos em cinco\ncamadas, com a clareira livre, e raposa de 14 peças sem vão nas emendas\n(PAL-09). Créditos de autoria própria; ainda fora do palco até o ticket 04."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T21:05:25.797Z",
-        "base": "a484a0e725de6e02fbf97b60d4be3f711631ca13",
-        "head": "a484a0e725de6e02fbf97b60d4be3f711631ca13",
-        "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee",
+        "em": "2026-12-05T21:49:31.701Z",
+        "base": "d54bb9622450855effa72d17439c263a77696c9b",
+        "head": "d54bb9622450855effa72d17439c263a77696c9b",
+        "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8",
         "checagens": [
           {
             "nome": "lint",
@@ -148,18 +138,12 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-05-25-797Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-49-31-701Z.json"
       }
     },
-    "fingerprint": "sha256:dda4ecd3f9746cd63e94361bab61744dad6a5e917ae8e19b14c8f573180435ee"
+    "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8"
   },
   "demandasConcluidas": [
     {
