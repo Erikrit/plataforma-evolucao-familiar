@@ -23,6 +23,7 @@ export const NOMES_CURTOS_JOGOS: Record<string, string> = {
   "encontre-diferencas": "Diferenças",
   "ache-escondido": "Escondido",
   "ligue-pontos": "Pontos",
+  "trilha-estrelas": "Estrelas",
 };
 
 export function nomeCurtoJogo(id: string, nomeCompleto: string) {

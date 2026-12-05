@@ -247,6 +247,9 @@ try {
   // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
   conferir("Barquinho no rio desativado fica fora do catálogo da família",
     !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
+  // V2-JOGOS-2D, ticket 02: a Trilha das Estrelas fica inativa até a ativação do lote (ticket 07).
+  conferir("Trilha das Estrelas inativa fica fora do catálogo da família",
+    !antes.dados.jogos.some((item) => item.id === "trilha-estrelas"));
   // DEV-CAT-M1-CONTEUDO, ticket 05: Caminho de cores abre a grade, a cor indicada, a partida e a chegada.
   const cores = await abrirFase1("caminho-cores");
   conferir("Caminho de cores abre a grade com cor indicada, partida e chegada",

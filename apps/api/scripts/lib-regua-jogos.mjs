@@ -345,6 +345,9 @@ const METRICAS = {
   cores: { principal: "passos", secundarias: ["decisoes"], naoCaem: ["cores", "trocas"] },
   // DEV-CAT-M1-CONTEUDO, ticket 11: rio mais longo; canal, pedras, curvas e correnteza não aliviam.
   barquinho: { principal: "comprimento", secundarias: [], naoCaem: ["estreitamento", "pedras", "curvas", "correnteza"] },
+  // V2-JOGOS-2D, ticket 02 (RAP-04): mais pedras (a móvel conta uma); no empate, percurso de coleta mais
+  // longo, mais contorno ou pedra móvel com alcance maior. O alcance não volta a cair.
+  estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
   // aproximação não caem, senão a fase seguinte volta a ser "tocar todas" ou "ver de longe".
@@ -717,6 +720,276 @@ function avaliarTracado(conjunto) {
   return { metricas, falhas };
 }
 
+// ---------- Trilha das Estrelas (V2-JOGOS-2D, ticket 02) ----------
+
+/**
+ * Medidas da cena, iguais às da simulação da web (o check:e5 confere): área 4:3, distâncias em
+ * alturas da área com o x multiplicado pelo aspecto.
+ */
+export const MEDIDAS_ESTRELAS = { aspecto: 4 / 3, raioRaposa: 0.04, raioColeta: 0.075, totalEstrelas: 5 };
+const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 };
+/** Grade da análise de caminho, em alturas da área; a folga mantém a rota longe da borda das pedras. */
+const CELULA_ESTRELAS = 0.01;
+const FOLGA_ESTRELAS = 0.01;
+/** Meia largura da estrela desenhada: ela não encosta em pedra nem em outra estrela. */
+const MEIA_ESTRELA = 0.03;
+
+const metrico = ([x, y]) => [x * MEDIDAS_ESTRELAS.aspecto, y];
+const distanciaEstrelas = (a, b) => Math.hypot(...metrico([b[0] - a[0], b[1] - a[1]]));
+
+/** Distância do ponto ao trecho horizontal percorrido pela pedra móvel. */
+function distanciaAoTrechoMovel(ponto, movel) {
+  const x = Math.min(Math.max(ponto[0], movel.centro - movel.alcance), movel.centro + movel.alcance);
+  return distanciaEstrelas(ponto, [x, movel.y]);
+}
+
+/**
+ * Grade de casas livres para o centro da raposa: dentro da área e longe das pedras fixas.
+ * A pedra móvel fica de fora: ela passa, e a criança espera (sem relógio, E5-F04).
+ */
+function gradeEstrelas(pedras) {
+  const { aspecto, raioRaposa } = MEDIDAS_ESTRELAS;
+  const colunas = Math.round(aspecto / CELULA_ESTRELAS) + 1;
+  const linhas = Math.round(1 / CELULA_ESTRELAS) + 1;
+  const livre = new Uint8Array(colunas * linhas);
+  for (let j = 0; j < linhas; j += 1) {
+    for (let i = 0; i < colunas; i += 1) {
+      const [mx, my] = [i * CELULA_ESTRELAS, j * CELULA_ESTRELAS];
+      const naArea = mx >= raioRaposa && mx <= aspecto - raioRaposa && my >= raioRaposa && my <= 1 - raioRaposa;
+      const longe = pedras.every(([x, y, r]) => Math.hypot(mx - x * aspecto, my - y) >= r + raioRaposa + FOLGA_ESTRELAS);
+      livre[j * colunas + i] = naArea && longe ? 1 : 0;
+    }
+  }
+  return { colunas, linhas, livre };
+}
+
+/** Casa livre mais perto do ponto, a no máximo `alcance`; `null` se não houver. */
+function casaPerto(grade, ponto, alcance) {
+  const [mx, my] = metrico(ponto);
+  const passos = Math.ceil(alcance / CELULA_ESTRELAS);
+  const [ci, cj] = [Math.round(mx / CELULA_ESTRELAS), Math.round(my / CELULA_ESTRELAS)];
+  let melhor = null;
+  for (let j = cj - passos; j <= cj + passos; j += 1) {
+    for (let i = ci - passos; i <= ci + passos; i += 1) {
+      if (i < 0 || j < 0 || i >= grade.colunas || j >= grade.linhas || !grade.livre[j * grade.colunas + i]) continue;
+      const d = Math.hypot(i * CELULA_ESTRELAS - mx, j * CELULA_ESTRELAS - my);
+      if (d <= alcance && (!melhor || d < melhor.d)) melhor = { casa: j * grade.colunas + i, d };
+    }
+  }
+  return melhor?.casa ?? null;
+}
+
+const VIZINHOS_I = [1, -1, 0, 0, 1, 1, -1, -1];
+const VIZINHOS_J = [0, 0, 1, -1, 1, -1, 1, -1];
+const VIZINHOS_CUSTO = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
+
+/**
+ * Menores distâncias (em alturas da área) da casa de origem às casas livres; 8 vizinhos.
+ * Com `alvos`, para assim que todos estiverem resolvidos.
+ */
+function caminhosEstrelas(grade, origem, alvos = null) {
+  const { colunas, livre } = grade;
+  const dist = new Float64Array(livre.length).fill(Infinity);
+  const anterior = new Int32Array(livre.length).fill(-1);
+  // Fila de prioridade em arrays tipados (cada casa entra no máximo uma vez por vizinha).
+  const chaves = new Float64Array(livre.length * 8 + 1);
+  const casas = new Int32Array(livre.length * 8 + 1);
+  let tamanho = 0;
+  const trocar = (a, b) => {
+    const chave = chaves[a];
+    const casa = casas[a];
+    chaves[a] = chaves[b];
+    casas[a] = casas[b];
+    chaves[b] = chave;
+    casas[b] = casa;
+  };
+  const inserir = (chave, casa) => {
+    let k = tamanho++;
+    chaves[k] = chave;
+    casas[k] = casa;
+    while (k > 0 && chaves[(k - 1) >> 1] > chaves[k]) { trocar(k, (k - 1) >> 1); k = (k - 1) >> 1; }
+  };
+  const retirar = () => {
+    const topo = casas[0];
+    tamanho -= 1;
+    chaves[0] = chaves[tamanho];
+    casas[0] = casas[tamanho];
+    for (let k = 0; ;) {
+      const e = 2 * k + 1;
+      const d = e + 1;
+      let menor = k;
+      if (e < tamanho && chaves[e] < chaves[menor]) menor = e;
+      if (d < tamanho && chaves[d] < chaves[menor]) menor = d;
+      if (menor === k) break;
+      trocar(menor, k);
+      k = menor;
+    }
+    return topo;
+  };
+  dist[origem] = 0;
+  inserir(0, origem);
+  const pendentes = new Set(alvos ?? []);
+  while (tamanho) {
+    const d = chaves[0];
+    const casa = retirar();
+    if (d > dist[casa]) continue;
+    if (alvos) {
+      pendentes.delete(casa);
+      if (pendentes.size === 0) break;
+    }
+    const i = casa % colunas;
+    const j = (casa - i) / colunas;
+    for (let v = 0; v < 8; v += 1) {
+      const di = VIZINHOS_I[v];
+      const dj = VIZINHOS_J[v];
+      const custo = VIZINHOS_CUSTO[v];
+      const ni = i + di;
+      const nj = j + dj;
+      if (ni < 0 || nj < 0 || ni >= colunas || nj >= grade.linhas) continue;
+      const vizinha = nj * colunas + ni;
+      // Na diagonal, as duas casas do canto também precisam estar livres: a rota não corta a pedra.
+      if (!livre[vizinha] || (di && dj && (!livre[j * colunas + ni] || !livre[nj * colunas + i]))) continue;
+      const nova = d + custo * CELULA_ESTRELAS;
+      if (nova < dist[vizinha]) {
+        dist[vizinha] = nova;
+        anterior[vizinha] = casa;
+        inserir(nova, vizinha);
+      }
+    }
+  }
+  return { dist, anterior };
+}
+
+/** Menor percurso que sai da largada (índice 0) e passa por todas as estrelas (5 estrelas: 120 ordens). */
+function menorColeta(distancias, n) {
+  let melhor = Infinity;
+  const seguir = (atual, usados, total) => {
+    if (total >= melhor) return;
+    if (usados === (1 << n) - 1) { melhor = total; return; }
+    for (let k = 1; k <= n; k += 1) {
+      if (!(usados & (1 << (k - 1)))) seguir(k, usados | (1 << (k - 1)), total + distancias[atual][k]);
+    }
+  };
+  seguir(0, 0, 0);
+  return melhor;
+}
+
+/** Distâncias pela grade entre largada e estrelas; `null` onde não há caminho. */
+function distanciasEstrelas(grade, casas) {
+  const alvos = casas.filter((casa) => casa != null);
+  return casas.map((origem) => {
+    if (origem == null) return casas.map(() => null);
+    const { dist } = caminhosEstrelas(grade, origem, alvos);
+    return casas.map((destino) => (Number.isFinite(dist[destino]) ? dist[destino] : null));
+  });
+}
+
+/**
+ * Rota pela grade entre dois pontos, desviando das pedras fixas; pontos normalizados.
+ * O check:e5 a usa para conduzir a simulação da web até cada estrela (RAP-ACE).
+ */
+export function rotaEstrelas(cenario, de, ate) {
+  const grade = gradeEstrelas(cenario.pedras ?? []);
+  const origem = casaPerto(grade, de, 0.05);
+  const destino = casaPerto(grade, ate, MEDIDAS_ESTRELAS.raioColeta * 0.8);
+  if (origem == null || destino == null) return null;
+  const { anterior, dist } = caminhosEstrelas(grade, origem, [destino]);
+  if (!Number.isFinite(dist[destino])) return null;
+  const rota = [];
+  for (let casa = destino; casa !== -1; casa = anterior[casa]) {
+    rota.unshift([((casa % grade.colunas) * CELULA_ESTRELAS) / MEDIDAS_ESTRELAS.aspecto, Math.floor(casa / grade.colunas) * CELULA_ESTRELAS]);
+  }
+  return rota;
+}
+
+const coordenadaValida = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
+const pontoValido = (p) => Array.isArray(p) && p.length === 2 && p.every(coordenadaValida);
+const raioValido = (r) => typeof r === "number" && r >= RAIO_PEDRA_ESTRELAS.minimo && r <= RAIO_PEDRA_ESTRELAS.maximo;
+
+function conferirFormaEstrelas({ raposa, estrelas, pedras, pedraMovel }) {
+  const falhas = [];
+  const { totalEstrelas } = MEDIDAS_ESTRELAS;
+  if (!pontoValido(raposa)) falhas.push("raposa fora da área");
+  if (estrelas.length !== totalEstrelas) falhas.push(`${estrelas.length} estrelas; a fase tem ${totalEstrelas}`);
+  estrelas.forEach((p, k) => { if (!pontoValido(p)) falhas.push(`estrela ${k + 1} fora da área`); });
+  pedras.forEach((p, k) => {
+    if (!Array.isArray(p) || p.length !== 3 || !pontoValido(p.slice(0, 2)) || !raioValido(p[2])) falhas.push(`pedra ${k + 1} inválida`);
+  });
+  if (pedraMovel) {
+    const { centro, y, alcance, raio, velocidade } = pedraMovel;
+    const valida = coordenadaValida(y) && alcance > 0 && coordenadaValida(centro - alcance) && coordenadaValida(centro + alcance) &&
+      raioValido(raio) && typeof velocidade === "number" && velocidade > 0 && velocidade <= 3;
+    if (!valida) falhas.push("pedra móvel inválida");
+  }
+  return falhas;
+}
+
+function conferirEspacosEstrelas({ raposa, estrelas, pedras, pedraMovel }) {
+  const { raioRaposa } = MEDIDAS_ESTRELAS;
+  const falhas = [];
+  if (pedras.some(([x, y, r]) => distanciaEstrelas(raposa, [x, y]) < r + raioRaposa)) falhas.push("a raposa começa sobre uma pedra");
+  estrelas.forEach((estrela, k) => {
+    if (pedras.some(([x, y, r]) => distanciaEstrelas(estrela, [x, y]) < r + MEIA_ESTRELA)) falhas.push(`estrela ${k + 1} encosta em uma pedra`);
+    if (estrelas.some((outra, o) => o < k && distanciaEstrelas(estrela, outra) < 2 * MEIA_ESTRELA + 0.02)) falhas.push(`estrela ${k + 1} encosta em outra estrela`);
+  });
+  if (!pedraMovel) return falhas;
+  const folga = pedraMovel.raio + raioRaposa;
+  if (distanciaAoTrechoMovel(raposa, pedraMovel) < folga) falhas.push("a pedra móvel passa pela largada");
+  estrelas.forEach((estrela, k) => {
+    if (distanciaAoTrechoMovel(estrela, pedraMovel) < folga) falhas.push(`a pedra móvel passa sobre a estrela ${k + 1}`);
+  });
+  pedras.forEach(([x, y, r], k) => {
+    if (distanciaAoTrechoMovel([x, y], pedraMovel) < r + pedraMovel.raio) falhas.push(`a pedra móvel passa sobre a pedra ${k + 1}`);
+  });
+  return falhas;
+}
+
+/**
+ * RAP-04 e RAP-ACE: as cinco estrelas têm caminho a partir da largada, desviando das pedras fixas;
+ * o trecho da pedra móvel deixa largada, estrelas e pedras livres. Métricas: pedras (a móvel conta
+ * uma), percurso de coleta mais curto, contorno que as pedras obrigam e alcance da pedra móvel.
+ */
+function avaliarEstrelas(variante) {
+  const cenario = { estrelas: [], pedras: [], ...variante };
+  const { raposa, estrelas, pedras, pedraMovel } = cenario;
+  const { totalEstrelas, raioColeta } = MEDIDAS_ESTRELAS;
+  const metricas = { pedras: pedras.length + (pedraMovel ? 1 : 0), percurso: 0, contorno: 0, alcance: pedraMovel ? Math.round(pedraMovel.alcance * 100) : 0 };
+  const forma = conferirFormaEstrelas(cenario);
+  if (forma.length) return { metricas, falhas: forma.map((detalhe) => ["solucao", detalhe]) };
+  const espacos = conferirEspacosEstrelas(cenario);
+  if (espacos.length) return { metricas, falhas: espacos.map((detalhe) => ["solucao", detalhe]) };
+
+  const comPedras = gradeEstrelas(pedras);
+  const casas = [casaPerto(comPedras, raposa, 0.05), ...estrelas.map((e) => casaPerto(comPedras, e, raioColeta * 0.8))];
+  if (casas[0] == null) return { metricas, falhas: [["solucao", "a raposa começa encostada em pedra ou borda"]] };
+  const distancias = distanciasEstrelas(comPedras, casas);
+  const semCaminho = casas.slice(1).flatMap((casa, k) => (casa == null || distancias[0][k + 1] == null ? [k + 1] : []));
+  if (semCaminho.length) return { metricas, falhas: semCaminho.map((k) => ["solucao", `estrela ${k} sem caminho até a raposa`]) };
+
+  // Contorno: percurso com as pedras menos o percurso na mesma grade sem pedras (o erro da grade se cancela).
+  // Sem pedras, a área é um retângulo: a menor rota em 8 vizinhos é a distância octil, sem busca.
+  const semPedras = gradeEstrelas([]);
+  const casasLivres = [raposa, ...estrelas].map((p) => casaPerto(semPedras, p, 0.05));
+  const octil = (a, b) => {
+    const di = Math.abs((a % semPedras.colunas) - (b % semPedras.colunas));
+    const dj = Math.abs(Math.floor(a / semPedras.colunas) - Math.floor(b / semPedras.colunas));
+    return (Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj)) * CELULA_ESTRELAS;
+  };
+  const percurso = menorColeta(distancias, totalEstrelas);
+  const reto = menorColeta(casasLivres.map((a) => casasLivres.map((b) => octil(a, b))), totalEstrelas);
+  metricas.percurso = Math.round(percurso * 100);
+  metricas.contorno = Math.max(0, Math.round((percurso - reto) * 100));
+  return { metricas, falhas: [] };
+}
+
+/** Cenário em texto, com estrelas e pedras em ordem: a ordem da lista não muda a fase. */
+function chaveEstrelas({ raposa, estrelas = [], pedras = [], pedraMovel }, espelhar = false) {
+  const x = (v) => (espelhar ? 1 - v : v).toFixed(3);
+  const ponto = ([px, py, ...resto]) => [x(px), py.toFixed(3), ...resto.map((r) => r.toFixed(3))].join(",");
+  const movel = pedraMovel ? [x(pedraMovel.centro), pedraMovel.y, pedraMovel.alcance, pedraMovel.raio].join(",") : "-";
+  return [ponto(raposa), estrelas.map(ponto).sort().join(";"), pedras.map(ponto).sort().join(";"), movel].join("|");
+}
+
 const MOTORES = {
   labirinto: {
     variantes: (config) => config.mapas ?? [],
@@ -797,6 +1070,12 @@ const MOTORES = {
     },
     chave: ({ rio }) => rio.join("/"),
     espelhos: ({ rio }) => [rio.map((linha) => [...linha].reverse().join("")).join("/")],
+  },
+  estrelas: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar: avaliarEstrelas,
+    chave: (cenario) => chaveEstrelas(cenario),
+    espelhos: (cenario) => [chaveEstrelas(cenario, true)],
   },
   robo: {
     variantes: (config) => config.mapas ?? [],

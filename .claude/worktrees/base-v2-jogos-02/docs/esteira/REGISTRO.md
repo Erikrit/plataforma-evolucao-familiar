@@ -1,0 +1,110 @@
+# Registro da esteira — ciclo atual
+
+**Marco:** 2026-11-24 — V1 aprovada e homologada funcionalmente, em testes restritos à equipe na VPS com HTTPS, conforme o responsável pelo Produto. **Sem autorização de uso público ou de dados familiares reais.**
+
+O estado vigente, o escopo homologado e as pendências estão em [Status e Escopo](../produto/STATUS-E-ESCOPO.md). As regras funcionais ficam nas quatro especificações e as regras de orquestração em [AGENTS.md](../../AGENTS.md).
+
+## Histórico anterior à consolidação
+
+Os registros detalhados de demandas, logs, resultados intermediários e roteiros até 24/11/2026 foram preservados no histórico Git:
+
+- [Árvore do histórico da esteira na revisão anterior](https://github.com/Erikrit/plataforma-evolucao-familiar/tree/f58d029658499bdfc3807c0488662c0bc4557dae/docs/esteira)
+- [Registro histórico completo](https://github.com/Erikrit/plataforma-evolucao-familiar/blob/f58d029658499bdfc3807c0488662c0bc4557dae/docs/esteira/REGISTRO.md)
+- [Estado completo da última execução anterior](https://github.com/Erikrit/plataforma-evolucao-familiar/blob/f58d029658499bdfc3807c0488662c0bc4557dae/docs/esteira/estado/atual.json)
+
+Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 como evidência de código novo. Reexecutar checagens pertinentes quando os arquivos afetados mudarem.
+
+## Próximas entradas
+
+Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
+
+**2026-12-04 — V2-EXPERIENCIA ticket 03 homologado com achado:** responsável aprovou a homologação humana do pop-up de erros. Achado: reseleção de dose na Rotina oferece “Informou que tomou” indevido e falha ao alterar (POST em vez de PATCH). Ticket `11-correcao-relato-dose` READY. Próxima: `/clear` e `/implementar` o 11 (ou o 04, se o responsável priorizar comemorações).
+
+**2026-12-04 — M1-CORRECOES-2911 encerrada:** homologação humana das Entregas 1 (com 01b, `4ef7c81`) e 3 (desativar pessoa, `6a35e44`) aprovada pelo responsável. O ticket 04 (QG-3 integral e aceite na VPS, reconciliação do ticket 12 e M03 §15) foi movido para `v2-experiencia/07-homologacao`, por decisão do responsável. Próxima: V2-EXPERIENCIA, ticket 01.
+
+**2026-12-05 — V2-JOGOS-2D amplia o perfil visual:** decisão do responsável documentada em `develop` sobre a base `7cb76f8`. [Ticket 01a](tickets/v2-jogos-2d/01a-perfil-jogos-existentes.md) cobre jogos ativos já existentes. A aplicação no Barquinho no Rio faz parte da revisão com aceite próprio. Execução pendente.
+
+**2026-12-04 — V2-JOGOS-2D planejada na `develop`:** cinco protótipos aprovados pelo Produto e [detalhamento para execução](tickets/v2-jogos-2d/spec.md) registrado sobre a base `512b700`. Aguardar dependências do ticket 01. Portões de implementação e homologação humana das partidas permanecem pendentes.
+
+**2026-11-29 — M1-CORRECOES-2911 ticket 01b COMPLETED técnico:** opção 1 (abrir Dev sem data; pedir na faixa). QG-1/QG-2 PASS; fingerprint `sha256:23f82bb8…`; smoke-ff-nasc 20/20, authz (admin sugerir), e5. Homologação humana da Entrega 1 (01+01b) PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 homologação:** achado humano — dispensar data de nascimento ao abrir Desenvolvimento (admin) conflita com M01 §16 / FF-NASC-ACE-03 → `NEEDS_DECISION` antes de fechar PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 COMPLETED técnico:** ticket `01-acesso-admin-e-status`; QG-1/QG-2 e verificador PASS; fingerprint `sha256:7d57b964…`; homologação humana PENDING_HUMAN. Próximas: Entrega 2 (renovação Atividades Reais), Entrega 3 (remoção/criador), fechamento QG-3 + aceite na VPS.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 IN_PROGRESS:** triagem em `develop` @ `2e99f97` (L3 APROVADA 1A–5A). Ticket `01-acesso-admin-e-status`: admin com acesso de responsável sem autoconcessão + “Estado”→“Status”. LAN-PREPARACAO pausada (01–03 ok; 04–05 depois).
+
+**2026-11-28 — LAN-PREPARACAO, ticket 03 homologação humana PASS:** responsável confirmou LAN-OPE / Operação → Sugestões. Commit do 03 ainda pendente; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN integral (05) após 04.
+
+**2026-11-29 — LAN-PREPARACAO, ticket 03 COMPLETED:** Operação → Sugestões só leitura (ADR-019 / LAN-OPE); QG-1/QG-2 e verificador PASS; fingerprint `sha256:c2f12cdd…`. Próximo: commit do 03; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN (05) após 04.
+
+**2026-11-28 — LAN-PREPARACAO, ticket 02 COMPLETED:** envio de sugestão para a plataforma (FUN-11 / LAN-SUG); QG-1/QG-2 e verificador PASS; fingerprint `sha256:859cd8de…`. Próximo: commit do 02; depois `/implementar …/03-operacao-ler-sugestoes.md`. Homologação LAN (05) após 02–04.
+
+**2026-11-28 — LAN-PREPARACAO, ticket 01 commitido:** `7c63575`/`370017d` na `develop`. Homologação (LAN-APR-05 / ticket 05) **adiada** até a finalização da tela de sugestão e demais bloqueios; 01 e 02 antecipados antes do fechamento documental do Marco 1.
+
+**2026-11-28 — LAN-PREPARACAO, ticket 01 COMPLETED:** apresentação no primeiro acesso por perfil (FUN-10 / LAN-APR); QG-1/QG-2 e verificador PASS; fingerprint `sha256:1d7abb13…`; LAN-APR-05 PENDING_HUMAN.
+
+**2026-11-28 — LAN-PREPARACAO, ticket 01 liberado:** responsável antecipou a apresentação no primeiro acesso (tutorial breve) para implementação antes do fechamento documental do Marco 1; homologação humana do ticket 12 já feita.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 14 COMPLETED:** carga desativa jogo removido do catálogo (`desativarJogosAusentesDoCatalogo`); QG-1/QG-2 e verificador PASS; fingerprint `sha256:3e747386…`. Em paralelo à homologação do 12. Ticket 13 já COMPLETED em `b99de2a`. Pendente: commit do 14 pelo responsável.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 12:** roteiro M1-H1 a H7 aprovado pelo responsável; carga do zero PASS (18 jogos ativos, 270 fases, 60 atividades). QG-3 integral pendente (API local antiga travou o `prisma generate`). Próximo: concluir o ticket 14, depois homologação final e encerramento do Marco 1.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 06:** COMPLETED. E5-HOM PASS com ressalva (dificuldade não sobe de fase; retomar pós-Marco 1). Fingerprint `sha256:0d843fed…`. Próximo: commit e ticket 07 (motor classificar).
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 05:** COMPLETED. E5-HOM PASS pelo responsável após correção visual (placa rosa, `🚶`, tabuleiro quente). Fingerprint `sha256:ae821b1e…`. Próximo: commit e ticket 06 (motor contagem).
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 01:** COMPLETED. Ficha padrão e régua de atividades na `develop` (base `4a5bfc5`), reaproveitando a execução paralela descartada. QG-1, QG-2 e verificador PASS (`sha256:0cf06943…`); revisão em dois eixos aplicada; E5-HOM (320 px) homologado pelo responsável. Decisões: DROP das colunas antigas confirmado, termos no glossário, ticket 13 (refatoração geral) criado antes do encerramento no 12.
+
+**2026-11-26 — DEV-CAT-M1-CONTEUDO:** divisão em 12 tickets aprovada pelo responsável; todos `READY`.
+
+**2026-11-26 — DEV-CAT-M1-CONTEUDO:** planejada. Correção da conferência: DEV-CAT-M1 entregou a fundação, não o Marco 1 do M03 §15. O responsável manteve o Marco 1 em 20 jogos e 60 atividades e acrescentou o jogo 2D Barquinho no rio como fechamento; escolheu os 12 jogos novos (M03 §15 v1.9). Decidiu também que o banco da VPS de testes pode ser limpo e recriado por ele na publicação. Spec e 12 tickets `PENDING` em `docs/esteira/tickets/catalogo-marco1-conteudo/`. Base `3dd147f`.
+
+**2026-11-26 — DEV-CAT-M1:** COMPLETED (fundação do Marco 1). Tickets 01–04 e 06–17 homologados; 05 descartado (jogos sem faixa, P04 revisto). QG-3 PASS sobre `master..1cbe2b9` (`sha256:dc49fe59…`). `master` continua em `dcf901d`; publicação a cargo do responsável.
+
+**2026-11-25 — DEV-CAT-M1 (tickets 01, 08, 04):** divisão aprovada pelo Produto; `EST-V2-CLAUDE-CODE` movida para `demandasConcluidas` aguardando aceite. Ticket 01 COMPLETED; 04 e 08 IN_VALIDATION. lint, typecheck, build e checks PASS; `authz` e smokes BLOCKED no `qg.mjs` (sem Docker no agente) e PASS em ambiente alternativo (ff-nasc 16/16, e2 16/16, e4 20/20, e5 40/40, est-03 15/15, authz e e1-03 exit 0). Verificador: sem defeito objetivo; achados corrigidos. Pendente: qg com Docker e homologação no celular. Falhas anteriores: check:e2 e smoke:e1-ent.
+
+**2026-11-25 — DEV-CAT-M1:** direção do catálogo ampliado aprovada pelo responsável pelo Produto (L3, DEV-CAT-P01 a P09) e registrada no Módulo 03 §15 e no Módulo 01 §16. Spec e dez tickets propostos em `docs/esteira/tickets/catalogo-ampliado/`, `PENDING` até aprovação da divisão e das decisões D1 a D3. ADR-017 em proposta na spec. Base `3af08c0`. Triagem no `atual.json` após o encerramento de `EST-V2-CLAUDE-CODE`. Nada implementado.
+
+**2026-11-25 — EST-V2-CLAUDE-CODE:** esteira v2 (`transversal`, origem humano) em `chore/esteira-claude-code`, base `a07f830`. Núcleo de skills, adaptador, política única, QG determinístico e kit. QG-1, QG-2 e verificador PASS (`sha256:6f01b39e…`); revisão em dois eixos feita. Pendentes: Fase 5.2 (runner de testes), `check:e2` (falha anterior), aceite humano, ADR-016 e glossário (`PROPOSTA`). Estado em `atual.json`.
+
+**2026-11-25 — DEV-JOG-P01..P03:** demanda `DEV-JOG-P01-P03` implementada na `develop` (base `3becc90`). QG-1/QG-2 e verifier PASS; fingerprint `82436f72…`; evidência em `docs/esteira/estado/evidencia-dev-jog-p01-p03-20261125.json`. Homologação humana da aplicação: **PASS** (aceite do responsável pelo Produto em 2026-11-25).
+
+**2026-11-24 — DEV-JOG-P01..P03:** demanda `DEV-JOG-P01-P03` (`melhoria_funcional`) triada na `develop` @ `3becc90` (protótipo v2 e §12/§14 aprovados). Escopo: Atividades Reais (descoberta sob demanda, limite 10, retirada, curadoria). Homologação humana da implementação permanece pendente. Jogos Digitais fora.
+
+**2026-11-24 — UX-01..05:** demanda `UX-01-05` (`melhoria_ux`) implementada na `develop` em [`9320988`](https://github.com/Erikrit/plataforma-evolucao-familiar/commit/9320988556c6353c99f5fd6556411b8c35548251). QG-1/QG-2 e verifier PASS; fingerprint `e60960a1…`. Homologação humana das cinco correções confirmada pelo responsável pelo Produto na conversa de aprovação, sem detalhamento por aparelho.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 02:** lote 1 com 20 Atividades Reais novas (40 ativas, 7 de Números, sem buraco de faixa × área) na `develop` @ `a9e9e9f`, sem commit. QG-1/QG-2 e verificador PASS; fingerprint `sha256:d6669f8d…`. Teto do catálogo 24 → 60. `PENDING_HUMAN`: E5-HOM da amostra de 5.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 02 concluído:** E5-HOM aprovado pelo responsável; teto de 60 aprovado; critério de faixa do ticket 03 ajustado (mínimo 20 por faixa, 3 por faixa × área, diferença até 10).
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 03:** lote 2 com 20 Atividades Reais novas (60 ativas; faixas 45/42/44) na `develop` @ `917ab27`, sem commit. QG-1/QG-2 e verificador PASS; fingerprint `sha256:5a5abd97…`. `PENDING_HUMAN`: E5-HOM da amostra de 5.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 03 concluído:** commit `421e958`; E5-HOM aprovado pelo responsável. Marco 1 com 60 Atividades Reais.
+
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 04:** primeira E5-HOM reprovada (dificuldade não subia; Metades parecido com Memória). Mãe e filhote e Metades retirados para substituição depois do Marco 1; Letra inicial e Adivinha refeitos com distrações parecidas e régua `dificuldade-trilha`. QG-1/QG-2 e verificador PASS; fingerprint `sha256:f9f9259a…`. `PENDING_HUMAN`: nova E5-HOM.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 04 concluído:** segunda E5-HOM aprovada pelo responsável.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 10 concluído (provisório):** protótipo 2D do Barquinho (PixiJS e Phaser sob demanda), peso medido (PixiJS ~112 kB, Phaser ~347 kB gzip; telas +1,13 kB no máximo, folga de 1,5 kB aprovada). ADR-018 em PROPOSTA (PixiJS). Fluidez em Android aprovada provisoriamente, sem medição numérica. Fingerprint `sha256:c02e7330…`.
+
+**2026-11-27 — ADR-018 aprovada:** PixiJS para os jogos 2D; Phaser removido do código e do `package.json`. O ticket 11 segue sem a medição numérica no Android, por decisão do responsável.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 11:** Barquinho no rio completo (PixiJS, 15 fases, régua com rota e sem becos) na `develop` @ `17006f3`, sem commit. QG-1/QG-2, check-peso-2d e verificador PASS; fingerprint `sha256:1aadadd0…`. `PENDING_HUMAN`: E5-HOM.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 11 BLOCKED:** E5-HOM do Barquinho no rio reprovada; jogo desativado (`ativo: false`) até a revisão depois do Marco 1. Catálogo com 10 jogos ativos. QG-1 e smoke-e5 PASS após a desativação.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 05:** Caminho de cores (motor `cores`, 15 fases) na `develop` @ `ac641ef`, sem commit. QG-1/QG-2 e verificador PASS; fingerprint `sha256:78440228…`. `PENDING_HUMAN`: E5-HOM.
+
+**2026-11-27 — DEV-CAT-M1-CONTEUDO, ticket 06 COMPLETED:** Conte e toque e Qual tem mais? com E5-HOM aprovada após a correção da progressão; commit `4bbc8d2` na `develop`.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 07 IN_VALIDATION:** motor classificar (Separar o lixo e Animais por habitat) sem commit; QG-1 PASS, QG-2 FAIL (build e smoke-e5). Responsável decidiu seguir para o ticket 08, que roda QG-2 e verificador sobre 07+08. M03 v1.10 incorpora as decisões de 2026-11-27 (teto de 60, conta por faixa, Mãe e filhote/Metades, correnteza e desativação do Barquinho).
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, tickets 07 e 08 PENDING_HUMAN:** motor diferencas (Encontre as diferenças e Ache o objeto escondido) somado ao classificar, sem commit sobre `653b131`. QG-1/QG-2 PASS sobre 07+08 (a falha do QG-2 do 07 era de ambiente), verificador PASS, revisão sem violação; fingerprint `sha256:727ac0cd…`. Catálogo com 17 jogos ativos. `PENDING_HUMAN`: E5-HOM dos quatro jogos.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, tickets 07 e 08 COMPLETED:** E5-HOM dos quatro jogos (Separar o lixo, Animais por habitat, Encontre as diferenças, Ache o objeto escondido) aprovada pelo responsável; commit `3d8e326` na `develop`. Segue o ticket 09.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 PENDING_HUMAN:** Ligue os pontos (motor `tracado`, 15 fases de 5 a 30 pontos, de 2 em 2 nos Grandes) na `develop` sobre `3d8e326`, sem commit. QG-1/QG-2 PASS, verificador PASS, revisão sem violação; fingerprint `sha256:e2f08c47…`. Catálogo com 18 jogos ativos. `PENDING_HUMAN`: E5-HOM.
+
+**2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 COMPLETED:** E5-HOM de Ligue os pontos aprovada pelo responsável; commit `3315486` na `develop`. Segue o ticket 12.

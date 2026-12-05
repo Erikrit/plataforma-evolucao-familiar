@@ -54,6 +54,11 @@ const TabuleiroBarquinho = tabuleiroSobDemanda(
   () => import("./barquinho/tabuleiro-barquinho").then((m) => m.TabuleiroBarquinho),
   "Preparando o rio…",
 );
+// V2-JOGOS-2D, ticket 02: Trilha das Estrelas pela mesma carga sob demanda (J2D-04).
+const TabuleiroEstrelas = tabuleiroSobDemanda(
+  () => import("./estrelas/tabuleiro-estrelas").then((m) => m.TabuleiroEstrelas),
+  "Preparando a floresta…",
+);
 
 const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
   nao_explorada: "Não explorada",
@@ -177,6 +182,14 @@ function Tabuleiro({
     case "barquinho":
       return (
         <TabuleiroBarquinho
+          fase={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+        />
+      );
+    case "estrelas":
+      return (
+        <TabuleiroEstrelas
           fase={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}

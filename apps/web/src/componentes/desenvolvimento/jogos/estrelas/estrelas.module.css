@@ -1,0 +1,78 @@
+.moldura {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.cena {
+  width: 100%;
+  aspect-ratio: 400 / 344;
+  overflow: hidden;
+  border: 2px solid #1b1530;
+  border-radius: var(--mantine-radius-md);
+  background: #1d2350;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.cena canvas {
+  display: block;
+}
+
+/* Selo, Começar e Pausado ficam acima do canvas da cena (seletor composto: vence o position do botão). */
+.moldura .selo,
+.moldura .comecar,
+.moldura .pausado {
+  position: absolute;
+  z-index: 1;
+}
+
+.selo {
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(27 21 48 / 80%);
+  color: #ffd23f;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Centralizado sem transform: o botão do Mantine usa transform ao ser pressionado. */
+.comecar,
+.pausado {
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+}
+
+.comecar {
+  min-height: 3rem;
+}
+
+.pausado {
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--mantine-radius-md);
+  background: rgb(27 21 48 / 85%);
+  color: #fff;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.controles {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.botao {
+  min-height: 2.75rem;
+}
+
+.grupo:focus-visible {
+  outline: 3px solid #244e95;
+  outline-offset: 4px;
+  border-radius: var(--mantine-radius-md);
+}

@@ -416,6 +416,202 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   }
 }
 
+// V2-JOGOS-2D, ticket 02 (RAP-02, RAP-03, RAP-ACE): simulação da Trilha das Estrelas, sem biblioteca 2D.
+// Sem relógio e sem perder (E5-F04): a pedra só bloqueia; a raposa anda, contorna e recolhe cada estrela uma vez.
+{
+  const sim = fonteWeb("componentes/desenvolvimento/jogos/estrelas/simulacao-estrelas");
+  const { criarControladorEstrelas } = fonteWeb("componentes/desenvolvimento/jogos/estrelas/controlador-estrelas");
+  const { ASPECTO, RAIO_RAPOSA, VELOCIDADE, PASSO_PEDRA_REDUZIDO } = sim;
+  const distancia = (a, b) => Math.hypot((b[0] - a[0]) * ASPECTO, b[1] - a[1]);
+  const fase = {
+    raposa: [0.1, 0.5],
+    estrelas: [[0.3, 0.5], [0.9, 0.1], [0.9, 0.9], [0.1, 0.1], [0.1, 0.9]],
+    pedras: [[0.6, 0.5, 0.08]],
+  };
+  const rodar = (estado, segundos, f = fase, reduzido = false) => sim.avancarEstrelas(estado, f, segundos, reduzido);
+
+  const pronta = sim.criarPartidaEstrelas(fase);
+  assert.deepEqual([pronta.situacao, pronta.posicao, pronta.coletadas], ["pronta", [0.1, 0.5], []]);
+  assert.deepEqual(rodar(pronta, 5), pronta, "pronta: nada anda antes da ação da criança");
+
+  // Toque define o destino e a raposa percorre o trajeto, sem teletransporte; outro toque muda o destino.
+  let e = sim.tocarEstrelas(pronta, fase, [0.4, 0.5]);
+  assert.equal(e.situacao, "jogando", "o primeiro toque começa a partida");
+  e = rodar(e, 0.1);
+  assert.ok(Math.abs(distancia([0.1, 0.5], e.posicao) - VELOCIDADE * 0.1) < 1e-6, "anda na velocidade, sem pular");
+  assert.equal(e.olhar, 1, "vira para o lado do movimento");
+  e = rodar(e, 2);
+  assert.deepEqual(e.coletadas, [0], "passou pela estrela: conta uma");
+  assert.ok(distancia(e.posicao, [0.4, 0.5]) < 1e-6 && e.destino === null, "chega ao destino e para");
+  assert.match(e.aviso, /1 de 5/);
+  e = rodar(sim.tocarEstrelas(e, fase, [0.2, 0.5]), 2);
+  assert.deepEqual(e.coletadas, [0], "a mesma estrela nunca conta duas vezes");
+  assert.equal(e.olhar, -1);
+
+  // Toque do outro lado da pedra, bem atrás dela: a raposa encosta, não atravessa e pede contorno ou novo destino.
+  const centro = [0.6, 0.5];
+  let frente = rodar(sim.tocarEstrelas(e, fase, [0.85, 0.5]), 0.05);
+  let menor = Infinity;
+  for (let i = 0; i < 200 && frente.destino; i += 1) {
+    frente = rodar(frente, 0.05);
+    menor = Math.min(menor, distancia(frente.posicao, centro));
+  }
+  assert.ok(menor >= 0.08 + RAIO_RAPOSA - 1e-6, "a pedra bloqueia a travessia");
+  assert.ok(frente.posicao[0] < 0.6, "parou do lado de cá");
+  assert.equal(frente.destino, null);
+  assert.match(frente.aviso, /pedra/i);
+  // Toque um pouco fora da linha da pedra: a raposa segue pela borda e chega do outro lado.
+  let borda = rodar(sim.tocarEstrelas(frente, fase, [0.85, 0.6]), 6);
+  assert.ok(distancia(borda.posicao, [0.85, 0.6]) < 1e-6, "contorna pela borda da pedra");
+  // Toque dentro da pedra: mantém a posição segura e permite novo destino.
+  const naPedra = sim.tocarEstrelas(borda, fase, centro);
+  assert.deepEqual([naPedra.posicao, naPedra.destino], [borda.posicao, null]);
+  assert.match(naPedra.aviso, /pedra/i);
+
+  // Setas ou WASD dão a direção e substituem o destino; a área jogável limita o passo.
+  let tecla = sim.direcionarEstrelas(sim.tocarEstrelas(borda, fase, [0.85, 0.9]), [-1, 0]);
+  assert.equal(tecla.destino, null, "a tecla substitui o destino");
+  tecla = rodar(tecla, 10);
+  assert.ok(Math.abs(tecla.posicao[0] - RAIO_RAPOSA / ASPECTO) < 1e-6, "para na borda da área");
+  assert.equal(tecla.olhar, -1);
+  const solta = sim.direcionarEstrelas(tecla, null);
+  assert.deepEqual(rodar(solta, 1).posicao, solta.posicao, "sem tecla nem destino, a raposa fica");
+
+  // Pausa congela posição, coleta e pedra móvel; retomar exige ação da criança.
+  const movel = { ...fase, pedras: [], pedraMovel: { centro: 0.55, y: 0.77, alcance: 0.22, raio: 0.046, velocidade: 1.2 } };
+  let andando = rodar(sim.tocarEstrelas(sim.criarPartidaEstrelas(movel), movel, [0.5, 0.5]), 0.5, movel);
+  const pausada = sim.pausarEstrelas(andando);
+  assert.equal(pausada.situacao, "pausada");
+  assert.deepEqual(rodar(pausada, 5, movel), pausada, "pausada: posição, coleta e tempo da pedra parados");
+  const retomada = sim.iniciarEstrelas(pausada);
+  assert.equal(retomada.situacao, "jogando");
+  assert.ok(distancia(rodar(retomada, 0.2, movel).posicao, pausada.posicao) > 0, "retomada segue o destino guardado");
+  assert.equal(sim.pausarEstrelas(sim.direcionarEstrelas(andando, [1, 0])).direcao, null, "pausar limpa as teclas");
+
+  // Pedra móvel: x = centro + sin(t·velocidade)·alcance; com movimento reduzido, muda em passos e mostra o próximo trecho.
+  const pm = movel.pedraMovel;
+  const [x1] = sim.pedraMovelEm(pm, 1, false);
+  assert.ok(Math.abs(x1 - (0.55 + Math.sin(1.2) * 0.22)) < 1e-9);
+  const [r0] = sim.pedraMovelEm(pm, 0.1, true);
+  const [r1] = sim.pedraMovelEm(pm, PASSO_PEDRA_REDUZIDO - 0.01, true);
+  const [r2] = sim.pedraMovelEm(pm, PASSO_PEDRA_REDUZIDO + 0.01, true);
+  assert.equal(r0, r1, "reduzido: a pedra fica parada dentro do passo, sem deslizar");
+  assert.notEqual(r1, r2, "reduzido: a pedra muda de posição em passos");
+  assert.deepEqual(sim.proximaPedraMovel(pm, 0.1), sim.pedraMovelEm(pm, PASSO_PEDRA_REDUZIDO + 0.01, true), "indica o próximo trecho ocupado");
+  // A pedra móvel nunca deixa a raposa dentro dela quando há espaço para sair.
+  let espera = sim.tocarEstrelas(sim.criarPartidaEstrelas({ ...movel, raposa: [0.55, 0.9] }), movel, [0.55, 0.9]);
+  for (let i = 0; i < 200; i += 1) {
+    espera = rodar(espera, 0.05, { ...movel, raposa: [0.55, 0.9] });
+    const [px, py, pr] = sim.pedraMovelEm(pm, espera.tempo, false);
+    assert.ok(distancia(espera.posicao, [px, py]) >= pr + RAIO_RAPOSA - 0.01, "a pedra empurra a raposa para o lado livre");
+  }
+
+  // A quinta estrela conclui a fase; o controlador avisa uma vez.
+  const perto = { raposa: [0.5, 0.5], estrelas: [[0.5, 0.5], [0.52, 0.5], [0.54, 0.5], [0.56, 0.5], [0.6, 0.5]], pedras: [] };
+  const controlador = criarControladorEstrelas(perto, { movimentoReduzido: false });
+  let avisos = 0;
+  controlador.aoConcluir = () => { avisos += 1; };
+  controlador.tocar([0.7, 0.5]);
+  for (let i = 0; i < 40; i += 1) controlador.passo(100);
+  assert.equal(controlador.estado.situacao, "concluida");
+  assert.equal(controlador.estado.coletadas.length, 5);
+  controlador.tocar([0.2, 0.5]);
+  for (let i = 0; i < 20; i += 1) controlador.passo(100);
+  assert.equal(avisos, 1, "a vitória sai uma vez");
+  // Quadro longo (aba escondida) não faz a raposa pular o cenário.
+  const salto = criarControladorEstrelas(fase, { movimentoReduzido: false });
+  salto.tocar([0.4, 0.5]);
+  salto.passo(30000);
+  assert.ok(distancia(salto.estado.posicao, [0.1, 0.5]) <= VELOCIDADE * 0.25 + 1e-6);
+  salto.reiniciar();
+  assert.deepEqual([salto.estado.situacao, salto.estado.posicao, salto.estado.coletadas], ["pronta", [0.1, 0.5], []], "reiniciar volta ao ponto inicial com cinco estrelas");
+
+  // Dica 1 orienta a contornar e observar; dica 2 indica uma estrela disponível.
+  const d1 = sim.dicaEstrelas(e, fase, 1);
+  assert.match(d1.texto, /contorn/i);
+  assert.equal(d1.estrela, null);
+  const d2 = sim.dicaEstrelas(e, fase, 2);
+  assert.ok(!e.coletadas.includes(d2.estrela), "a dica 2 aponta uma estrela ainda disponível");
+  assert.match(d2.texto, /estrela/i);
+  assert.equal(sim.dicaEstrelas({ ...e, situacao: "concluida" }, fase, 2), null);
+}
+
+// V2-JOGOS-2D, ticket 02: motor da Trilha das Estrelas no servidor. O conteúdo é o cenário sorteado
+// entre as variantes; contratos de início, versão e conclusão iguais aos dos outros jogos.
+{
+  const cenarios = [
+    { raposa: [0.1, 0.5], estrelas: [[0.2, 0.5], [0.3, 0.5], [0.4, 0.5], [0.5, 0.5], [0.6, 0.5]], pedras: [] },
+    { raposa: [0.1, 0.3], estrelas: [[0.2, 0.3], [0.3, 0.3], [0.4, 0.3], [0.5, 0.3], [0.6, 0.3]], pedras: [[0.45, 0.6, 0.05]], pedraMovel: { centro: 0.5, y: 0.85, alcance: 0.2, raio: 0.04, velocidade: 1.2 } },
+  ];
+  assert.deepEqual(montarConteudoMotor("estrelas", { cenarios }, () => 1), { tipo: "estrelas", ...cenarios[1] });
+  assert.deepEqual(montarConteudoMotor("estrelas", { cenarios }, () => 0), { tipo: "estrelas", ...cenarios[0] });
+  const [base] = cenarios;
+  const invalidos = [
+    { cenarios: [] },
+    { cenarios: [{ ...base, estrelas: base.estrelas.slice(0, 4) }] },
+    { cenarios: [{ ...base, raposa: [1.2, 0.5] }] },
+    { cenarios: [{ ...base, estrelas: [...base.estrelas.slice(0, 4), [0.5, "x"]] }] },
+    { cenarios: [{ ...base, pedras: [[0.5, 0.5, 0.5]] }] },
+    { cenarios: [{ ...base, pedras: [[0.5, 0.5]] }] },
+    { cenarios: [{ ...base, pedraMovel: { centro: 0.9, y: 0.5, alcance: 0.3, raio: 0.04, velocidade: 1 } }] },
+    { cenarios: [{ ...base, pedraMovel: { centro: 0.5, y: 0.5, alcance: 0.2, raio: 0.04, velocidade: 0 } }] },
+  ];
+  for (const config of invalidos) assert.throws(() => montarConteudoMotor("estrelas", config), JSON.stringify(config));
+}
+
+// V2-JOGOS-2D, ticket 02 (RAP-ACE): em todas as variantes das 15 fases, com e sem movimento reduzido,
+// a simulação da web recolhe as cinco estrelas indo por toques à rota da régua (que desvia das pedras
+// fixas) e esperando a pedra móvel passar; cada estrela conta uma vez e a vitória sai uma vez.
+{
+  const sim = fonteWeb("componentes/desenvolvimento/jogos/estrelas/simulacao-estrelas");
+  const { criarControladorEstrelas } = fonteWeb("componentes/desenvolvimento/jogos/estrelas/controlador-estrelas");
+  const { rotaEstrelas, MEDIDAS_ESTRELAS } = await import("./lib-regua-jogos.mjs");
+  assert.deepEqual(
+    [sim.ASPECTO, sim.RAIO_RAPOSA, sim.RAIO_COLETA, sim.TOTAL_ESTRELAS],
+    [MEDIDAS_ESTRELAS.aspecto, MEDIDAS_ESTRELAS.raioRaposa, MEDIDAS_ESTRELAS.raioColeta, MEDIDAS_ESTRELAS.totalEstrelas],
+    "régua e simulação usam as mesmas medidas",
+  );
+  const { CATALOGO_JOGO_ESTRELAS_V2 } = await import("../prisma/catalogo-jogos-estrelas-v2.mjs");
+  const [estrelas] = CATALOGO_JOGO_ESTRELAS_V2;
+  assert.equal(estrelas.fases.length, 15);
+  assert.equal(estrelas.ativo, false, "a ativação do lote é do ticket 07");
+  const pertoDe = (a, b, raio) => Math.hypot((b[0] - a[0]) * sim.ASPECTO, b[1] - a[1]) <= raio;
+  for (const fase of estrelas.fases) {
+    for (const [variante, cenario] of fase.configuracao.cenarios.entries()) {
+      // O servidor aceita o cenário do catálogo e o entrega igual à partida.
+      assert.deepEqual(montarConteudoMotor("estrelas", fase.configuracao, () => variante), { tipo: "estrelas", ...cenario });
+      for (const movimentoReduzido of [false, true]) {
+        const onde = `fase ${fase.numero}, variante ${variante + 1}${movimentoReduzido ? ", movimento reduzido" : ""}`;
+        const controlador = criarControladorEstrelas(cenario, { movimentoReduzido });
+        let vitorias = 0;
+        controlador.aoConcluir = () => { vitorias += 1; };
+        let segundos = 0;
+        while (controlador.estado.situacao !== "concluida" && segundos < 600) {
+          const { estado } = controlador;
+          const dica = sim.dicaEstrelas(estado, cenario, 2);
+          assert.ok(dica && dica.estrela !== null, `${onde}: sem dica antes da quinta estrela`);
+          const rota = rotaEstrelas(cenario, estado.posicao, cenario.estrelas[dica.estrela]);
+          assert.ok(rota, `${onde}: estrela ${dica.estrela + 1} sem rota a partir de ${estado.posicao}`);
+          // Toca alguns passos à frente na rota; se a pedra móvel bloquear, espera e toca de novo.
+          const alvo = rota[Math.min(rota.length - 1, 6)];
+          controlador.tocar(alvo);
+          for (let quadro = 0; quadro < 30 && controlador.estado.destino && controlador.estado.situacao !== "concluida"; quadro += 1) {
+            controlador.passo(1000 / 30);
+            segundos += 1 / 30;
+          }
+          if (!controlador.estado.destino && !pertoDe(controlador.estado.posicao, alvo, 0.02)) {
+            for (let quadro = 0; quadro < 15; quadro += 1) controlador.passo(1000 / 30);
+            segundos += 0.5;
+          }
+        }
+        assert.equal(controlador.estado.situacao, "concluida", `${onde}: não recolheu as cinco estrelas em ${Math.round(segundos)} s`);
+        assert.deepEqual([...controlador.estado.coletadas].sort(), [0, 1, 2, 3, 4], `${onde}: cada estrela conta uma vez`);
+        assert.equal(vitorias, 1, `${onde}: a vitória sai uma vez`);
+      }
+    }
+  }
+}
+
 // DEV-CAT-M1-CONTEUDO, ticket 05: motor do Caminho de cores no servidor.
 {
   const mapas = [{ cor: "a", linhas: ["IaaV", "mmmv", "Fvvv"] }, { cor: "v", linhas: ["Ivva", "mmva", "Fvva"] }];

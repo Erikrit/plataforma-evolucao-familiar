@@ -70,43 +70,52 @@
     "escopo": "Tickets 01 (integração), 01a (perfil nos jogos existentes) e 02–06 (cinco jogos); 07 homologa e ativa o lote. Depois, V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "alto",
-    "proximaAcao": "Após o commit do ticket 01 pelo responsável, /clear e /implementar V2-JOGOS-2D 01a ou 02. Antes do QG-2 de entrega, atualizar origin/develop (a ref local está em 31ece2a).",
+    "proximaAcao": "Após o commit do ticket 02 pelo responsável, /clear e /implementar V2-JOGOS-2D 03. 01a adiado até todos os jogos novos e o layout consolidado. Antes do QG-2 de entrega, atualizar origin/develop.",
     "decisoes": [
       "2026-12-05: V2-EXPERIENCIA pausada (ticket 07 pendente); V2-JOGOS-2D passa a demanda ativa com o ticket 01",
-      "2026-12-05: ticket 01 concluído; ao responsável: falha de renderização do tabuleiro 2D também cai no aviso de carga; e2e:partida-2d fora do npm test (exige web e API locais)"
+      "2026-12-05: ticket 01 concluído; ao responsável: falha de renderização do tabuleiro 2D também cai no aviso de carga; e2e:partida-2d fora do npm test (exige web e API locais)",
+      "2026-12-05: responsável adia o 01a para depois de todos os jogos novos e do layout consolidado; segue o 02",
+      "2026-12-05: ticket 02 concluído; ao responsável na homologação: raposa contínua com movimento reduzido (só a pedra móvel em passos) e lua fora do canto do contador"
     ],
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "01-integracao",
+      "ticket": "02-trilha-estrelas",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "0859121",
+      "base": "dd54a86",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-sob-demanda.tsx",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
         "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
+        "apps/web/src/lib/catalogo-visual-jogos.ts",
         "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/package.json",
-        "docs/esteira/tickets/v2-jogos-2d/01-integracao.md",
-        "docs/esteira/tickets/v2-jogos-2d/02-trilha-estrelas.md"
+        "apps/api/scripts/smoke-e5.mjs"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc",
-      "revisao": "Padrões: 0 violações (3 julgamentos aplicados). Especificação: 0 faltas; filtros cobertos no e2e; costura registrada no ticket 02.",
+      "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
+      "revisao": "Padrões: 0 violações (julgamentos registrados no ticket). Especificação: 0 faltas.",
       "verificador": "PASS",
-      "evidencias": "QG-1 docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T13-38-50-717Z.json; e2e:partida-2d vermelho antes (Application error com o pedaço bloqueado) e verde depois; check-peso-2d contra a base: 40 rotas ≤2048 B, jogar +137 B, pixi 112 kB sob demanda; smoke:e5 54/54, smoke:ff-nasc 20/20, smoke:authz, test:regua PASS.",
-      "mensagemCommit": "feat(jogos): mantém a partida quando o jogo 2D não carrega\n\nTabuleiros 2D passam pela carga sob demanda comum, com aviso curto, nova\ntentativa e saída com os filtros (J2D-04); o Barquinho já usa a costura,\nprovada pelo e2e:partida-2d."
+      "evidencias": "QG-1 docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T16-19-48-266Z.json; regua estrita 0 falhas (24 jogos); check:e5 com piloto RAP-ACE em 15 fases x 2 variantes x reduzido; e2e:partida-2d 5/5; check:peso-2d contra dd54a86: 40 rotas <=2048 B (max +654 B), pixi 112 kB e jogo 6,6 kB gzip só sob demanda; capturas 320/390/1280 sem erro.",
+      "mensagemCommit": "feat(jogos): Trilha das Estrelas com 15 fases, inativa até o lote\n\nRaposa guiada por toque ou teclado recolhe cinco estrelas, contornando\npedras fixas e a pedra que rola, com pausa, recomeço e dica em dois níveis\n(RAP-01 a RAP-04). PixiJS só ao abrir o jogo (ADR-018); a régua prova as\ncinco estrelas nas 15 fases e o check:e5 as recolhe na simulação real."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T13:38:50.717Z",
-        "base": "31ece2a939bbd6955108925865b4b8cd39302de9",
-        "head": "0859121729460384f7d6b9678897d89e4cbb15e6",
-        "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc",
+        "em": "2026-12-05T16:19:48.266Z",
+        "base": "dd54a86cd41f10e296e11b834738b830ad18846a",
+        "head": "dd54a86cd41f10e296e11b834738b830ad18846a",
+        "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
         "checagens": [
           {
             "nome": "lint",
@@ -134,21 +143,9 @@
             "exit": 0
           },
           {
-            "nome": "check-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run check:e1-03 -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e3",
-            "status": "PASS",
-            "comando": "npm run check:e3 -w @pef/api",
             "exit": 0
           },
           {
@@ -156,12 +153,24 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T13-38-50-717Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-05T16-19-48-266Z.json"
       }
     },
-    "fingerprint": "sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc"
+    "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242"
   },
   "demandasConcluidas": [
     {

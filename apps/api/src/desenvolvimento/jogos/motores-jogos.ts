@@ -1048,6 +1048,97 @@ const motorBarquinho: MotorJogo<ConfigBarquinho> = {
   },
 };
 
+// ---------- Trilha das Estrelas (V2-JOGOS-2D, ticket 02): jogo 2D, ADR-018 ----------
+
+/** Coordenadas normalizadas na área jogável (origem no alto à esquerda); pedras em (x, y, raio). */
+type PontoEstrelas = readonly [number, number];
+type PedraEstrelas = readonly [number, number, number];
+type PedraMovelEstrelas = Readonly<{ centro: number; y: number; alcance: number; raio: number; velocidade: number }>;
+export type CenarioEstrelas = Readonly<{
+  raposa: PontoEstrelas;
+  estrelas: readonly PontoEstrelas[];
+  pedras: readonly PedraEstrelas[];
+  pedraMovel?: PedraMovelEstrelas;
+}>;
+export type ConfigEstrelas = Readonly<{ cenarios: readonly CenarioEstrelas[] }>;
+
+const TOTAL_ESTRELAS = 5;
+const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 } as const;
+const VELOCIDADE_PEDRA_MOVEL = { minima: 0.1, maxima: 3 } as const;
+
+function invalidoEstrelas(): never {
+  throw new BadRequestException("Cenário da Trilha das Estrelas inválido.");
+}
+
+function lerCoordenada(valor: unknown): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0 || valor > 1) invalidoEstrelas();
+  return valor;
+}
+
+function lerPontoEstrelas(valor: unknown): PontoEstrelas {
+  if (!Array.isArray(valor) || valor.length !== 2) invalidoEstrelas();
+  return [lerCoordenada(valor[0]), lerCoordenada(valor[1])];
+}
+
+function lerRaioPedra(valor: unknown): number {
+  if (typeof valor !== "number" || valor < RAIO_PEDRA_ESTRELAS.minimo || valor > RAIO_PEDRA_ESTRELAS.maximo) {
+    invalidoEstrelas();
+  }
+  return valor;
+}
+
+function lerPedraMovel(valor: unknown): PedraMovelEstrelas {
+  const bruto = exigirObjeto(valor, "estrelas");
+  const alcance = bruto.alcance;
+  const velocidade = bruto.velocidade;
+  if (typeof alcance !== "number" || alcance <= 0) invalidoEstrelas();
+  if (
+    typeof velocidade !== "number" ||
+    velocidade < VELOCIDADE_PEDRA_MOVEL.minima ||
+    velocidade > VELOCIDADE_PEDRA_MOVEL.maxima
+  ) {
+    invalidoEstrelas();
+  }
+  const centro = lerCoordenada(bruto.centro);
+  // O trecho percorrido cabe na área jogável.
+  lerCoordenada(centro - alcance);
+  lerCoordenada(centro + alcance);
+  return { centro, y: lerCoordenada(bruto.y), alcance, raio: lerRaioPedra(bruto.raio), velocidade };
+}
+
+function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
+  const bruto = exigirObjeto(valor, "estrelas");
+  if (!Array.isArray(bruto.estrelas) || bruto.estrelas.length !== TOTAL_ESTRELAS) {
+    throw new BadRequestException("A Trilha das Estrelas precisa de cinco estrelas.");
+  }
+  if (!Array.isArray(bruto.pedras)) invalidoEstrelas();
+  const pedras = bruto.pedras.map((pedra: unknown): PedraEstrelas => {
+    if (!Array.isArray(pedra) || pedra.length !== 3) invalidoEstrelas();
+    return [lerCoordenada(pedra[0]), lerCoordenada(pedra[1]), lerRaioPedra(pedra[2])];
+  });
+  return {
+    raposa: lerPontoEstrelas(bruto.raposa),
+    estrelas: bruto.estrelas.map(lerPontoEstrelas),
+    pedras,
+    ...(bruto.pedraMovel == null ? {} : { pedraMovel: lerPedraMovel(bruto.pedraMovel) }),
+  };
+}
+
+const motorEstrelas: MotorJogo<ConfigEstrelas> = {
+  id: "estrelas",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "estrelas");
+    if (!Array.isArray(bruto.cenarios) || bruto.cenarios.length === 0) {
+      throw new BadRequestException("Configuração da Trilha das Estrelas sem cenários.");
+    }
+    return { cenarios: bruto.cenarios.map(lerCenarioEstrelas) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    // Sem tráfego de movimentos: a partida roda no aparelho e só a conclusão vai ao servidor.
+    return { tipo: "estrelas", ...config.cenarios[sortear(config.cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
@@ -1057,6 +1148,7 @@ const MOTORES: Record<string, MotorJogo> = {
   sudoku: motorSudoku as MotorJogo,
   robo: motorRobo as MotorJogo,
   barquinho: motorBarquinho as MotorJogo,
+  estrelas: motorEstrelas as MotorJogo,
   cores: motorCores as MotorJogo,
   contagem: motorContagem as MotorJogo,
   classificar: motorClassificar as MotorJogo,

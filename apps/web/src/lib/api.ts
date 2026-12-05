@@ -1752,6 +1752,16 @@ export type ConteudoBarquinho = {
   /** Linhas por segundo. */
   correnteza: number;
 };
+/** V2-JOGOS-2D, ticket 02: Trilha das Estrelas (2D, PixiJS pela ADR-018). */
+export type ConteudoEstrelas = {
+  tipo: "estrelas";
+  /** Coordenadas normalizadas na área jogável 4:3, origem no alto à esquerda. */
+  raposa: [number, number];
+  estrelas: [number, number][];
+  /** Pedras fixas: x, y e raio (em alturas da área). */
+  pedras: [number, number, number][];
+  pedraMovel?: { centro: number; y: number; alcance: number; raio: number; velocidade: number };
+};
 /** Ticket 12: Robô com setas. */
 export type ConteudoRobo = {
   tipo: "robo";
@@ -1775,6 +1785,7 @@ export type ConteudoPartida =
   | ConteudoSudoku
   | ConteudoRobo
   | ConteudoBarquinho
+  | ConteudoEstrelas
   | ConteudoCores
   | ConteudoContagem
   | ConteudoClassificar
