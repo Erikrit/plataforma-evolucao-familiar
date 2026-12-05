@@ -35,7 +35,7 @@ Tudo num componente compartilhado acionado em `partida-jogo.tsx`, depois da conf
 **QG-2:** PENDENTE_ENTREGA
 **Verificador:** PASS
 **Evidências:** unit web 31/31; smoke:e5 54 OK; verificar-tela PASS 9/9 (catálogo, Memória, Conte e toque); Playwright com API simulada: som só na comemoração, silenciar lembrado, foco no título, axe sem violações.
-**Homologação humana:** PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque.
+**Homologação humana:** PASS — aprovada pelo responsável em 2026-12-04 (som e modo silencioso, silenciar lembrado, movimento reduzido, toque).
 **Decisão pendente do responsável:** "Rever uma fase" abre a escolha de E5, mas a regra vigente (faseLiberada) trava as fases concluídas até as 15 fases do jogo terminarem.
 
 **mensagemCommit:**

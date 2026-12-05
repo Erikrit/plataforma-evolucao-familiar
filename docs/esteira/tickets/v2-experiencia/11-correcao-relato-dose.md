@@ -4,7 +4,7 @@
 
 **Bloqueado por:** nenhum (achado da homologação humana do ticket 03)
 
-**Status:** COMPLETED (homologação humana do painel pendente)
+**Status:** COMPLETED (homologação humana do painel PASS em 2026-12-04)
 
 **Costura:** smoke de Cuidados (ou teste da Rotina) com registro + correção; não chamar POST quando já há `registroId`
 

@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11 e 12 COMPLETED (04, 11 e 12 aguardam homologação humana); 13–15 READY; 07 READY após 13–15; 05 e 06 PENDING; propostos 08–10.",
+    "escopo": "Tickets 01–04, 11 e 12 COMPLETED e homologados; 13–15 READY; 07 READY após 13–15; 05 e 06 PENDING; propostos 08–10.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "Commit do ticket 12 pelo humano; /clear e /implementar ticket 13; /homologar 04, 11 e 12 no celular; decisão Rever uma fase pendente",
+    "proximaAcao": "/clear e /implementar ticket 13; decisão Rever uma fase pendente (ticket 04)",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -80,7 +80,8 @@
       "2026-12-04: ticket 11 concluído com smoke-lan-ope FAIL herdado (ticket 10); painel de relato PENDING_HUMAN",
       "2026-12-04: ticket 11 commitado (009e3b0) com homologação humana do painel ainda PENDING_HUMAN; responsável iniciou o ticket 04",
       "2026-12-04: ticket 04 concluído com smoke-lan-ope FAIL herdado (ticket 10); decisão pendente sobre Rever uma fase com fases travadas (E5)",
-      "2026-12-04: ticket 12 concluído; EstadoVazio único e SegmentedControl em pílula já valem no app todo (julgamento levado ao responsável)"
+      "2026-12-04: ticket 12 concluído; EstadoVazio único e SegmentedControl em pílula já valem no app todo (julgamento levado ao responsável)",
+      "2026-12-04: ticket 12 commitado com a volta do menu lateral (3df85d9); homologação humana de 04, 11 e 12 APROVADA pelo responsável"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -107,7 +108,7 @@
       ],
       "ticketAnterior": {
         "ticket": "04-comemoracoes-jogos",
-        "homologacaoHumana": "PENDING_HUMAN — no celular: som e modo silencioso, silenciar lembrado, movimento reduzido, toque",
+        "homologacaoHumana": "PASS — responsável aprovou em 2026-12-04",
         "pendenteDecisao": "Rever uma fase: faseLiberada (E5 ticket 15) mantém travadas as fases concluídas até as 15 fases terminarem",
         "fingerprint": "sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f"
       },
@@ -117,9 +118,10 @@
       "revisao": "Padrões: 1 violação corrigida (BlocoHorario); julgamentos ao humano. Especificação: VIV-01..04 ok",
       "verificador": "PASS — VIV-01..04; fingerprint confere",
       "evidencias": "qg1-2026-12-05T01-11-49-935Z; unit web 33/33; verificar-tela telas/resumo.json PASS (Cuidados ×3 + Início, 3 larguras); smoke:e3 24/24; smoke:authz exit 0",
-      "homologacaoHumana": "PENDING_HUMAN — Cuidados no celular: abas, cartões de dose, selos, estados vazios",
+      "homologacaoHumana": "PASS — responsável aprovou em 2026-12-04",
       "proposto": "SegmentedControl do tema com label de 40 px → 44 px no ticket 13; conferir EstadoVazio e pílulas fora de Cuidados nos 13–15",
-      "mensagemCommit": "feat(cuidados): aplica Família Viva com componentes base compartilhados\n\nCabeçalho de área, abas em pílula, cartões sem borda, estado vazio ilustrado\ne selos de status nascem uma vez e vestem Rotina, Medicamentos e Consultas e\nexames; doses do dia com horário em destaque e selo, sem mudar regra."
+      "mensagemCommit": "feat(cuidados): aplica Família Viva com componentes base compartilhados\n\nCabeçalho de área, abas em pílula, cartões sem borda, estado vazio ilustrado\ne selos de status nascem uma vez e vestem Rotina, Medicamentos e Consultas e\nexames; doses do dia com horário em destaque e selo, sem mudar regra.",
+      "commit": "3df85d9"
     },
     "fingerprint": "sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82",
     "verificacao": {

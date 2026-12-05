@@ -36,7 +36,7 @@ Fluxos, campos, textos de regra e permissões não mudam.
 **Evidências:** unit web 33/33 (selo da dose); verificar-tela PASS em Cuidados ×3 e Início, 320/390/1280 (telas/resumo.json); smoke:e3 24/24; smoke:authz exit 0.
 **Homologação humana (2026-12-04):** reprovou as abas em pílula de Cuidados (menu no meio da tela); removidas, a navegação entre Rotina, Medicamentos e Consultas volta a ser só o menu lateral.
 
-**Pendências:** nova homologação humana no celular (PENDING_HUMAN); `EstadoVazio` único e pílula do `SegmentedControl` já valem fora de Cuidados (conferir no 13–15); alvo do `SegmentedControl` com 40 px → ajustar para 44 px no 13.
+**Pendências:** nova homologação humana no celular PASS em 2026-12-04 (após 3df85d9); `EstadoVazio` único e pílula do `SegmentedControl` já valem fora de Cuidados (conferir no 13–15); alvo do `SegmentedControl` com 40 px → ajustar para 44 px no 13.
 
 **mensagemCommit:**
 
