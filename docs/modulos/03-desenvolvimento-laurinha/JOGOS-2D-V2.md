@@ -4,6 +4,8 @@
 
 **Recorte da V2** — Trilha das Estrelas, Jardim dos Cristais, Cobrinha · Nó de Saída, Orquestra do Bosque e Feira do Quintal. Feira do Quintal ocupa a vaga de Histórias em Três Cenas no Laboratório. O pacote adiciona cinco jogos ao catálogo da Plataforma e preserva os jogos e o progresso já existentes. Ver [Módulo 03 §13, §15 e §16](ESPECIFICACAO.md) e [Guia de Experiência](../../ux-ui/GUIA-DE-EXPERIENCIA.md). Execução em [V2-JOGOS-2D](../../esteira/tickets/v2-jogos-2d/spec.md).
 
+**Observação de tela** — cena, contadores e controles de cada jogo no 2D Animado, mais as divergências de texto e de faixa entre o Laboratório e este documento: [referência de tela](../../esteira/tickets/v2-jogos-2d/referencia-laboratorio-2d-animado.md). É consulta; este documento prevalece.
+
 ## Regras comuns
 
 **J2D-01 · Catálogo e entrada.** Usar o catálogo e a navegação de Desenvolvimento da pessoa. Aplicar Família Viva e JOG-V2-01 a 08. Ícone original com cor própria e nome acessível, quatro por linha a partir de 320 px e cartão **Continuar** conforme o catálogo. Manter categoria, filtros e contagens. A partida tem título, instrução curta, objetivo visível, **Como jogar**, **Dica**, saída e reinício local. O seletor de jogo, qualidade, dispositivo, rede e complexidade do Laboratório pertence ao simulador.

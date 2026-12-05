@@ -18,6 +18,8 @@
 | Diferenças | Encontre as diferenças, Ache o objeto escondido | Realce da região tocada e marca persistente na descoberta. |
 | Traçado | Ligue os pontos | Traço visível a cada trecho já aceito pelo motor. |
 
+**Referência de tela:** [composição de cena do Laboratório, 2D Animado](referencia-laboratorio-2d-animado.md#1-composição-comum-da-cena) e uma cena por jogo, para comparar um jogo de cena e um de tabuleiro (aceite abaixo).
+
 **Aceite**
 
 - [ ] J2D-VIS-ACE-01 a 03, exercitados em cada motor. Conferir cena, leitura, foco e pelo menos uma resposta animada ligada a uma ação real. Em movimento reduzido, o mesmo estado final aparece imediatamente e os sinais necessários para ler a partida permanecem perceptíveis.

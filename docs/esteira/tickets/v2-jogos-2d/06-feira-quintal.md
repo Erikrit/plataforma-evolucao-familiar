@@ -4,6 +4,8 @@
 
 **Fonte:** [regras, conteúdo e aceite FEI](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#feira-do-quintal).
 
+**Referência de tela:** [cena de Feira do Quintal no Laboratório, 2D Animado](referencia-laboratorio-2d-animado.md#feira-do-quintal-fei). Observação para comparar na homologação, não regra; divergências de texto e de faixa com a fonte, a decidir, em [§3](referencia-laboratorio-2d-animado.md#3-conferência-com-jogos-2d-v2md).
+
 **Entrega:** integrar seleção de produtos, cesta editável e conferência por tipo ao contrato de tabuleiro, ao catálogo e à sessão compartilhada. Versionar e validar 15 fases de acordo com a matriz da fonte. Registrar arte original, cenas de referência e resultados da régua.
 
 - [ ] FEI-ACE — Conferir erro com total igual e tipos diferentes, troca de rodada, remoção por teclado e contagem única ao arrastar.

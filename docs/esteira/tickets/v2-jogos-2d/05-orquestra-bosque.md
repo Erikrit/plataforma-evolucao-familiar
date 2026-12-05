@@ -4,6 +4,8 @@
 
 **Fonte:** [regras, conteúdo e aceite ORQ](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#orquestra-do-bosque).
 
+**Referência de tela:** [cena de Orquestra do Bosque no Laboratório, 2D Animado](referencia-laboratorio-2d-animado.md#orquestra-do-bosque-orq). Observação para comparar na homologação, não regra; divergências de texto e de faixa com a fonte, a decidir, em [§3](referencia-laboratorio-2d-animado.md#3-conferência-com-jogos-2d-v2md).
+
 **Entrega:** integrar apresentação, memorização e três rodadas de resposta ao contrato de tabuleiro, ao catálogo e à sessão compartilhada. Versionar e validar 15 fases de acordo com a matriz da fonte. Registrar arte original, cenas de referência e resultados da régua.
 
 - [ ] ORQ-ACE — Exercitar a reapresentação no erro, dois sinais seguidos do mesmo personagem, áudio segundo a regra vigente e conclusão da terceira rodada.

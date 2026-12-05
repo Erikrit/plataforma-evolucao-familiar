@@ -4,7 +4,7 @@
 
 **Estado:** protótipos aprovados e execução planejada. Em 2026-12-05, o responsável estendeu o mesmo perfil 2D Animado aos jogos existentes. Homologação das partidas integradas pendente.
 
-**Fontes:** [mecânicas e aceite dos cinco jogos](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md), [M03 §13, §15 a §17](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md), [ADR-018](../../../arquitetura/DECISOES.md) e [V2-EXPERIENCIA](../v2-experiencia/spec.md). Revisão de partida para este planejamento em `develop` `512b700` e `master` `c798f73`. Reconciliar a base real no início de cada ticket.
+**Fontes:** [mecânicas e aceite dos cinco jogos](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md), [referência de tela do Laboratório, 2D Animado](referencia-laboratorio-2d-animado.md) (observação, não regra), [M03 §13, §15 a §17](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md), [ADR-018](../../../arquitetura/DECISOES.md) e [V2-EXPERIENCIA](../v2-experiencia/spec.md). Revisão de partida para este planejamento em `develop` `512b700` e `master` `c798f73`. Reconciliar a base real no início de cada ticket.
 
 ## Ordem de integração
 
