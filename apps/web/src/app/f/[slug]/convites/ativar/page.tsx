@@ -6,8 +6,6 @@ import { useParams } from "next/navigation";
 import {
   Anchor,
   Button,
-  Card,
-  Container,
   PasswordInput,
   Stack,
   Text,
@@ -17,6 +15,7 @@ import {
 import { ativarConvite } from "@/lib/api";
 import { MensagemFeedback } from "@/componentes/feedback";
 import { rotaFamilia } from "@/lib/rotas-familia";
+import { CartaoSecao, TelaPublica } from "@/componentes/familia-viva";
 
 export default function PaginaAtivarConviteFamilia() {
   const params = useParams<{ slug: string }>();
@@ -77,13 +76,18 @@ export default function PaginaAtivarConviteFamilia() {
   }
 
   return (
-    <Container component="main" size="sm" py="lg" px="md">
-      <Stack gap="lg">
-        <Anchor component={Link} href={rotaFamilia(slug, "/entrar")} size="sm">
-          ← Entrar na família
-        </Anchor>
+    <TelaPublica>
+      <Button
+        component={Link}
+        href={rotaFamilia(slug, "/entrar")}
+        variant="subtle"
+        style={{ alignSelf: "flex-start" }}
+      >
+        ← Entrar na família
+      </Button>
 
-        <Stack gap={4}>
+      <CartaoSecao padding="lg">
+        <Stack gap={4} mb="md">
           <Title order={1}>Ativar convite</Title>
           <Text c="dimmed" size="sm">
             Crie sua senha para começar a acompanhar a pessoa autorizada nesta
@@ -91,61 +95,59 @@ export default function PaginaAtivarConviteFamilia() {
           </Text>
         </Stack>
 
-        <Card withBorder padding="lg" radius="md">
-          <form onSubmit={aoAtivar}>
-            <Stack gap="sm">
-              {tokenDaUrl ? (
-                <Text size="sm" c="dimmed">
-                  Convite reconhecido pelo link. Você não precisa colar o
-                  código.
-                </Text>
-              ) : (
-                <TextInput
-                  label="Código do convite"
-                  description="Cole o código que você recebeu, se não veio no link."
-                  value={token}
-                  onChange={(e) => setToken(e.currentTarget.value)}
-                  required
-                  autoComplete="off"
-                />
-              )}
-              {!tokenDaUrl ? null : (
-                <input type="hidden" value={token} readOnly aria-hidden />
-              )}
+        <form onSubmit={aoAtivar}>
+          <Stack gap="sm">
+            {tokenDaUrl ? (
+              <Text size="sm" c="dimmed">
+                Convite reconhecido pelo link. Você não precisa colar o
+                código.
+              </Text>
+            ) : (
               <TextInput
-                label="Seu nome (opcional)"
-                value={nome}
-                onChange={(e) => setNome(e.currentTarget.value)}
-                autoComplete="name"
-              />
-              <PasswordInput
-                label="Crie uma senha"
-                value={senha}
-                onChange={(e) => setSenha(e.currentTarget.value)}
+                label="Código do convite"
+                description="Cole o código que você recebeu, se não veio no link."
+                value={token}
+                onChange={(e) => setToken(e.currentTarget.value)}
                 required
-                autoComplete="new-password"
+                autoComplete="off"
               />
-              <Button
-                type="submit"
-                loading={carregando}
-                disabled={!token.trim() || !slug}
-              >
-                Ativar conta
-              </Button>
-            </Stack>
-          </form>
-          <MensagemFeedback erro={erro} sucesso={sucesso} />
-          {sucesso && destinoEntrada ? (
-            <Text size="sm" mt="sm">
-              Próximo passo:{" "}
-              <Anchor component={Link} href={destinoEntrada}>
-                entrar nesta família
-              </Anchor>
-              .
-            </Text>
-          ) : null}
-        </Card>
-      </Stack>
-    </Container>
+            )}
+            {!tokenDaUrl ? null : (
+              <input type="hidden" value={token} readOnly aria-hidden />
+            )}
+            <TextInput
+              label="Seu nome (opcional)"
+              value={nome}
+              onChange={(e) => setNome(e.currentTarget.value)}
+              autoComplete="name"
+            />
+            <PasswordInput
+              label="Crie uma senha"
+              value={senha}
+              onChange={(e) => setSenha(e.currentTarget.value)}
+              required
+              autoComplete="new-password"
+            />
+            <Button
+              type="submit"
+              loading={carregando}
+              disabled={!token.trim() || !slug}
+            >
+              Ativar conta
+            </Button>
+          </Stack>
+        </form>
+        <MensagemFeedback erro={erro} sucesso={sucesso} />
+        {sucesso && destinoEntrada ? (
+          <Text size="sm" mt="sm">
+            Próximo passo:{" "}
+            <Anchor component={Link} href={destinoEntrada}>
+              entrar nesta família
+            </Anchor>
+            .
+          </Text>
+        ) : null}
+      </CartaoSecao>
+    </TelaPublica>
   );
 }

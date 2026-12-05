@@ -151,6 +151,25 @@ export const temaPef = createTheme({
         size: "md",
       },
     },
+    // Campo de senha com 44 px e botão de mostrar a senha de 44 px (Guia §2, ticket 15).
+    PasswordInput: {
+      defaultProps: {
+        size: "md",
+        rightSectionWidth: rem(44),
+      },
+      styles: {
+        // O campo digitável fica dentro do contorno de 1 px: 46 por fora = 44 por dentro.
+        input: {
+          minHeight: rem(46),
+        },
+        visibilityToggle: {
+          width: rem(44),
+          height: rem(44),
+          minWidth: rem(44),
+          minHeight: rem(44),
+        },
+      },
+    },
     Alert: {
       defaultProps: {
         radius: "lg",

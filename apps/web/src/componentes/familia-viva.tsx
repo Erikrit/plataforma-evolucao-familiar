@@ -3,7 +3,9 @@
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from "react";
 import {
   Badge,
+  Box,
   Card,
+  Checkbox,
   Group,
   Stack,
   Text,
@@ -153,14 +155,18 @@ export function CabecalhoArea({
 /** Cartão de seção: 24 px e sombra do tema (Card no `temaPef`), sem borda. */
 export function CartaoSecao({
   children,
+  component = "div",
   ...props
 }: CardProps &
   Omit<ComponentPropsWithoutRef<"div">, keyof CardProps> & {
     children: ReactNode;
-    component?: "section" | "div";
+    /** Elemento da raiz: `li` em listas (gestão), `article` na Operação. */
+    component?: "section" | "div" | "article" | "li";
   }) {
   return (
-    <Card padding="md" {...props} withBorder={false}>
+    // O Card polimórfico não aceita união de elementos no tipo; os atributos
+    // passados aqui são os comuns a todos eles (HTMLAttributes).
+    <Card padding="md" {...props} component={component as "div"} withBorder={false}>
       {children}
     </Card>
   );
@@ -412,5 +418,99 @@ export function PeriodoEmDestaque({ de, ate }: { de: string; ate: string }) {
     <Text ff="heading" fw={700} fz="lg" lh={1.3} c={coresPef.texto}>
       {dataCurta(de)} a {dataCurta(ate)}
     </Text>
+  );
+}
+
+/** Ícone grande num quadrado suave (apresentação, ticket 15). Decorativo: o título vem abaixo. */
+export function IconeGrande({ children }: { children: ReactNode }) {
+  return (
+    <ThemeIcon
+      size={96}
+      radius="xl"
+      style={{ background: coresPef.primariaSuave, color: coresPef.primaria }}
+    >
+      <SvgIcone tamanho={52}>{children}</SvgIcone>
+    </ThemeIcon>
+  );
+}
+
+/** Formas suaves do fundo das telas públicas: só decoração, atrás do conteúdo. */
+const FORMAS_PUBLICAS = [
+  { cor: coresPef.primariaSuave, tamanho: 280, posicao: { top: -90, left: -110 } },
+  { cor: coresPef.cuidadosFundo, tamanho: 220, posicao: { bottom: -70, right: -80 } },
+  { cor: coresPef.desenvolvimentoFundo, tamanho: 140, posicao: { top: "38%", right: -50 } },
+] as const;
+
+/**
+ * Tela pública (boas-vindas, Criar família, Entrar, Ativar convite; ticket 15,
+ * VIV-11): fundo com formas suaves nas cores da paleta e uma coluna central
+ * para o cartão de 24 px. As formas ficam atrás do conteúdo e não animam.
+ */
+export function TelaPublica({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      component="main"
+      pos="relative"
+      px="md"
+      py="xl"
+      style={{ overflow: "hidden", isolation: "isolate", borderRadius: "var(--mantine-radius-xl)" }}
+    >
+      {FORMAS_PUBLICAS.map((forma) => (
+        <div
+          key={forma.cor}
+          aria-hidden
+          style={{
+            position: "absolute",
+            zIndex: -1,
+            width: forma.tamanho,
+            height: forma.tamanho,
+            borderRadius: "50%",
+            background: forma.cor,
+            ...forma.posicao,
+          }}
+        />
+      ))}
+      <Stack gap="lg" maw={480} mx="auto">
+        {children}
+      </Stack>
+    </Box>
+  );
+}
+
+/**
+ * Marcação em cartão (ticket 15, VIV-04): o cartão inteiro é o alvo de toque
+ * (≥ 44 px), com `role="checkbox"`; o texto do cartão é o nome acessível.
+ */
+export function CartaoMarcacao({
+  rotulo,
+  descricao,
+  marcado,
+  aoMudar,
+}: {
+  rotulo: string;
+  descricao?: string;
+  marcado: boolean;
+  aoMudar: (marcado: boolean) => void;
+}) {
+  return (
+    <Checkbox.Card
+      checked={marcado}
+      onChange={aoMudar}
+      radius="lg"
+      p="sm"
+      style={{ minHeight: 44, borderColor: coresPef.borda }}
+    >
+      <Group gap="sm" wrap="nowrap" align="flex-start">
+        <Checkbox.Indicator mt={2} aria-hidden />
+        <Stack gap={2} style={{ minWidth: 0 }}>
+          <Text fw={600}>{rotulo}</Text>
+          {descricao ? (
+            <Text size="sm" c="dimmed">
+              {descricao}
+            </Text>
+          ) : null}
+        </Stack>
+      </Group>
+    </Checkbox.Card>
   );
 }

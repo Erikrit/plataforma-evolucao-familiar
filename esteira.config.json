@@ -54,7 +54,7 @@
     { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/como-funciona|componentes/apresentacao)"], "rotas": ["/f/{familia}/como-funciona"], "perfil": "admin" },
     { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/enviar-sugestao|componentes/formulario-sugestao)"], "rotas": ["/f/{familia}/enviar-sugestao"], "perfil": "admin" },
     { "padroes": ["^apps/web/src/(app/(layout|globals)|app/f/\\[slug\\]/(layout|page)|componentes/(navegacao-app|painel-fundacao|boas-vindas|provedores-app|feedback|icones-experiencia))"], "rotas": ["/f/{familia}", "/f/{familia}/pessoas/{crianca}"], "perfil": "admin" },
-    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/entrar|app/page|app/f/criar)"], "rotas": ["/f/{familia}/entrar"] }
+    { "padroes": ["^apps/web/src/(app/f/\\[slug\\]/(entrar|convites)|app/page|app/f/(page|criar)|componentes/(boas-vindas|familia-viva))"], "rotas": ["/f", "/f/criar", "/f/oliveira/entrar", "/f/oliveira/convites/ativar"] }
   ],
   "perfis": {
     "qg1": [

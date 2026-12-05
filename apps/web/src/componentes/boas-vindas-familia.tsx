@@ -3,14 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Button,
-  Card,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Button, Stack, Text, TextInput, Title } from "@mantine/core";
+import { CartaoSecao } from "@/componentes/familia-viva";
 import { MensagemFeedback } from "@/componentes/feedback";
 import { normalizarIdentificadorFamilia } from "@/lib/rotas-familia";
 
@@ -31,8 +25,8 @@ export function BoasVindasFamilia() {
   }
 
   return (
-    <Stack gap="lg">
-      <Card withBorder padding="lg" radius="md">
+    <>
+      <CartaoSecao padding="lg">
         <Stack gap="md">
           <Title order={1}>Bem-vindo à nossa família</Title>
           <Text c="dimmed" size="sm">
@@ -43,9 +37,9 @@ export function BoasVindasFamilia() {
             Criar minha família
           </Button>
         </Stack>
-      </Card>
+      </CartaoSecao>
 
-      <Card withBorder padding="lg" radius="md">
+      <CartaoSecao padding="lg">
         <Stack gap="md">
           <Title order={2}>Acessar minha família</Title>
           <Text c="dimmed" size="sm">
@@ -70,7 +64,7 @@ export function BoasVindasFamilia() {
             Recebeu um convite? Abra o link que a família compartilhou com você.
           </Text>
         </Stack>
-      </Card>
-    </Stack>
+      </CartaoSecao>
+    </>
   );
 }

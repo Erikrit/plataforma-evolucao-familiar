@@ -240,6 +240,26 @@ button.secundario {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
 }
 
+/* Abas em pílula (spec V2): item atual em fundo branco, como o SegmentedControl do tema. */
+.abas-pilula .mantine-Tabs-list {
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--raio-cartao);
+  background: var(--destaque-suave);
+}
+
+.abas-pilula .mantine-Tabs-tab {
+  min-height: 44px;
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.abas-pilula .mantine-Tabs-tab[data-active] {
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--texto) 12%, transparent);
+}
+
 /* Guia §2: alvos de toque com 44×44 px ou mais (menu lateral e campos). */
 .mantine-NavLink-root,
 .mantine-Input-input {

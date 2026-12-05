@@ -5,7 +5,6 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   Anchor,
   Button,
-  Checkbox,
   Group,
   Radio,
   SegmentedControl,
@@ -45,6 +44,7 @@ import {
   type CombinacaoAcessoConcedivel,
   type ConviteCriado,
   type ConviteResumo,
+  type EstadoContaPessoa,
 } from "@/lib/api";
 import {
   caminhoAtivacaoConvite,
@@ -52,6 +52,13 @@ import {
   urlAbsolutaDoApp,
 } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
+import { tomEstadoConta, tomEstadoConvite } from "@/lib/selos-estado";
+import { AvatarPessoa } from "@/componentes/avatar-pessoa";
+import {
+  CartaoMarcacao,
+  CartaoSecao,
+  SeloStatus,
+} from "@/componentes/familia-viva";
 
 const MENSAGEM_CONVITE_CRIADO =
   "Convite criado — compartilhe o link para ativar o acesso";
@@ -121,6 +128,19 @@ function chaveGrupoPorPessoa(a: AcessoResumo): string {
 
 function chaveParticipante(a: AcessoResumo): string {
   return a.participanteUsuarioId ?? a.participantePessoaId;
+}
+
+/** Estado da conta e do convite em selo com texto (ticket 15, VIV-12). */
+function SeloConta({ estado }: { estado: EstadoContaPessoa }) {
+  return (
+    <SeloStatus tom={tomEstadoConta(estado)}>{rotuloEstadoConta(estado)}</SeloStatus>
+  );
+}
+
+function SeloConvite({ estado }: { estado: ConviteResumo["estado"] }) {
+  return (
+    <SeloStatus tom={tomEstadoConvite(estado)}>{rotuloEstadoConvite(estado)}</SeloStatus>
+  );
 }
 
 export function PainelGerenciarFamilia() {
@@ -711,7 +731,9 @@ export function PainelGerenciarFamilia() {
             <Button
               size="compact-sm"
               variant="subtle"
-              color="red"
+              color="gray"
+              // Mesmo tom do Desativar: o vermelho subtle fica abaixo de 4,5:1.
+              c="red.9"
               loading={carregando}
               onClick={() => void aoRevogarAcesso(a.id, a)}
             >
@@ -800,7 +822,14 @@ export function PainelGerenciarFamilia() {
 
       <MensagemFeedback erro={erro} sucesso={sucesso} />
 
-      <Tabs value={abaAtiva} onChange={setAbaAtiva} keepMounted={false}>
+      <Tabs
+        value={abaAtiva}
+        onChange={setAbaAtiva}
+        keepMounted={false}
+        variant="pills"
+        radius="xl"
+        className="abas-pilula"
+      >
         <Tabs.List>
           <Tabs.Tab value="pessoas">Pessoas</Tabs.Tab>
           <Tabs.Tab value="acessos">Acessos e responsabilidades</Tabs.Tab>
@@ -809,50 +838,52 @@ export function PainelGerenciarFamilia() {
 
         <Tabs.Panel value="pessoas" pt="md">
           <Stack gap="lg">
-            <form onSubmit={aoCadastrar}>
-              <Stack gap="sm">
-                <Title order={2}>Adicionar pessoa</Title>
-                <Text size="sm" c="dimmed">
-                  Só o nome é necessário agora.
-                </Text>
-                <TextInput
-                  label="Nome"
-                  value={nome}
-                  onChange={(e) => setNome(e.currentTarget.value)}
-                  placeholder="Ex.: Avó"
-                  required
-                  autoComplete="off"
-                />
-                <Checkbox
-                  label="Essa pessoa também precisa entrar?"
-                  description="Opcional. Gera convite de conta na mesma pessoa, sem senha definida por você."
-                  checked={precisaEntrar}
-                  onChange={(e) => setPrecisaEntrar(e.currentTarget.checked)}
-                />
-                {precisaEntrar ? (
+            <CartaoSecao padding="lg">
+              <form onSubmit={aoCadastrar}>
+                <Stack gap="sm">
+                  <Title order={2}>Adicionar pessoa</Title>
+                  <Text size="sm" c="dimmed">
+                    Só o nome é necessário agora.
+                  </Text>
                   <TextInput
-                    label="E-mail da conta"
-                    value={emailContaNova}
-                    onChange={(e) => setEmailContaNova(e.currentTarget.value)}
-                    type="email"
+                    label="Nome"
+                    value={nome}
+                    onChange={(e) => setNome(e.currentTarget.value)}
+                    placeholder="Ex.: Avó"
                     required
-                    placeholder="email@exemplo.com"
                     autoComplete="off"
                   />
-                ) : null}
-                <Button
-                  type="submit"
-                  loading={carregando}
-                  disabled={
-                    !nome.trim() ||
-                    (precisaEntrar && !emailContaNova.trim())
-                  }
-                >
-                  Salvar
-                </Button>
-                {abaAtiva === "pessoas" ? blocoLinkAtivacao() : null}
-              </Stack>
-            </form>
+                  <CartaoMarcacao
+                    rotulo="Essa pessoa também precisa entrar?"
+                    descricao="Opcional. Gera convite de conta na mesma pessoa, sem senha definida por você."
+                    marcado={precisaEntrar}
+                    aoMudar={setPrecisaEntrar}
+                  />
+                  {precisaEntrar ? (
+                    <TextInput
+                      label="E-mail da conta"
+                      value={emailContaNova}
+                      onChange={(e) => setEmailContaNova(e.currentTarget.value)}
+                      type="email"
+                      required
+                      placeholder="email@exemplo.com"
+                      autoComplete="off"
+                    />
+                  ) : null}
+                  <Button
+                    type="submit"
+                    loading={carregando}
+                    disabled={
+                      !nome.trim() ||
+                      (precisaEntrar && !emailContaNova.trim())
+                    }
+                  >
+                    Salvar
+                  </Button>
+                  {abaAtiva === "pessoas" ? blocoLinkAtivacao() : null}
+                </Stack>
+              </form>
+            </CartaoSecao>
 
             <Stack gap="sm">
               <Title order={2}>Pessoas da família</Title>
@@ -868,155 +899,163 @@ export function PainelGerenciarFamilia() {
                   style={{ listStyle: "none", margin: 0, padding: 0 }}
                 >
                   {pessoasUnicas.map((p) => (
-                    <Stack
-                      key={p.pessoaId}
-                      component="li"
-                      gap={6}
-                      style={{
-                        borderBottom: "1px solid var(--mantine-color-gray-3)",
-                        paddingBottom: 8,
-                      }}
-                    >
-                      <Group justify="space-between" align="flex-start">
-                        <Text size="sm">
-                          {p.nome}
-                          {" · "}
-                          {rotuloEstadoConta(
-                            p.estadoConta ??
-                              (p.possuiConta ? "conta_ativa" : "sem_conta"),
-                          )}
-                        </Text>
-                        <Group gap="xs">
-                          {!p.possuiConta ? (
+                    <CartaoSecao key={p.pessoaId} component="li">
+                      <Stack gap="sm">
+                        <Group justify="space-between" align="center" gap="sm">
+                          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                            <AvatarPessoa
+                              pessoaId={p.pessoaId}
+                              nome={p.nome}
+                              tamanho={44}
+                              preenchido
+                            />
+                            <Stack gap={4} style={{ minWidth: 0 }}>
+                              <Text fw={700} style={{ overflowWrap: "anywhere" }}>
+                                {p.nome}
+                              </Text>
+                              <div>
+                                <SeloConta
+                                  estado={
+                                    p.estadoConta ??
+                                    (p.possuiConta ? "conta_ativa" : "sem_conta")
+                                  }
+                                />
+                              </div>
+                            </Stack>
+                          </Group>
+                          <Group gap="xs">
+                            {!p.possuiConta ? (
+                              <Button
+                                size="compact-sm"
+                                variant="light"
+                                onClick={() => {
+                                  setPessoaHabilitarId(
+                                    pessoaHabilitarId === p.pessoaId
+                                      ? null
+                                      : p.pessoaId,
+                                  );
+                                  setEmailHabilitar("");
+                                  setPessoaDesativarId(null);
+                                  setErro(null);
+                                }}
+                              >
+                                Habilitar conta
+                              </Button>
+                            ) : null}
                             <Button
-                              size="compact-sm"
-                              variant="light"
-                              onClick={() => {
-                                setPessoaHabilitarId(
-                                  pessoaHabilitarId === p.pessoaId
-                                    ? null
-                                    : p.pessoaId,
-                                );
-                                setEmailHabilitar("");
-                                setPessoaDesativarId(null);
-                                setErro(null);
-                              }}
-                            >
-                              Habilitar conta
-                            </Button>
-                          ) : null}
-                          <Anchor
-                            component={Link}
-                            href={usuario?.familia?.slug ? rotaFamilia(usuario.familia.slug, `/pessoas/${p.pessoaId}`) : `/pessoas/${p.pessoaId}`}
-                            size="sm"
-                          >
-                            Abrir perfil
-                          </Anchor>
-                          {!p.criadorFamilia ? (
-                            <Button
+                              component={Link}
+                              href={usuario?.familia?.slug ? rotaFamilia(usuario.familia.slug, `/pessoas/${p.pessoaId}`) : `/pessoas/${p.pessoaId}`}
                               size="compact-sm"
                               variant="subtle"
-                              color="gray"
-                              // A variante subtle vermelha fica abaixo de 4,5:1 (texto e hover);
-                              // texto vermelho escuro sobre hover cinza mantém o contraste.
-                              c="red.9"
-                              aria-expanded={pessoaDesativarId === p.pessoaId}
-                              onClick={() => {
-                                setPessoaDesativarId(
-                                  pessoaDesativarId === p.pessoaId
-                                    ? null
-                                    : p.pessoaId,
-                                );
-                                setNomeDesativar("");
-                                setPessoaHabilitarId(null);
-                                setErro(null);
-                              }}
                             >
-                              Desativar
+                              Abrir perfil
                             </Button>
-                          ) : null}
+                            {!p.criadorFamilia ? (
+                              <Button
+                                size="compact-sm"
+                                variant="subtle"
+                                color="gray"
+                                // A variante subtle vermelha fica abaixo de 4,5:1 (texto e hover);
+                                // texto vermelho escuro sobre hover cinza mantém o contraste.
+                                c="red.9"
+                                aria-expanded={pessoaDesativarId === p.pessoaId}
+                                onClick={() => {
+                                  setPessoaDesativarId(
+                                    pessoaDesativarId === p.pessoaId
+                                      ? null
+                                      : p.pessoaId,
+                                  );
+                                  setNomeDesativar("");
+                                  setPessoaHabilitarId(null);
+                                  setErro(null);
+                                }}
+                              >
+                                Desativar
+                              </Button>
+                            ) : null}
+                          </Group>
                         </Group>
-                      </Group>
-                      {pessoaHabilitarId === p.pessoaId ? (
-                        <Stack gap="xs">
-                          <TextInput
-                            label="E-mail da conta"
-                            value={emailHabilitar}
-                            onChange={(e) =>
-                              setEmailHabilitar(e.currentTarget.value)
-                            }
-                            type="email"
-                            required
-                            placeholder="email@exemplo.com"
-                            autoComplete="off"
-                          />
-                          <Group gap="sm">
-                            <Button
-                              variant="default"
-                              size="compact-sm"
-                              onClick={() => {
-                                setPessoaHabilitarId(null);
-                                setEmailHabilitar("");
-                              }}
-                            >
-                              Cancelar
-                            </Button>
-                            <Button
-                              size="compact-sm"
-                              loading={carregando}
-                              disabled={!emailHabilitar.trim()}
-                              onClick={() =>
-                                void aoHabilitarConta(p.pessoaId, p.nome)
+                        {pessoaHabilitarId === p.pessoaId ? (
+                          <Stack gap="xs">
+                            <TextInput
+                              label="E-mail da conta"
+                              value={emailHabilitar}
+                              onChange={(e) =>
+                                setEmailHabilitar(e.currentTarget.value)
                               }
-                            >
-                              Gerar convite de conta
-                            </Button>
-                          </Group>
-                        </Stack>
-                      ) : null}
-                      {pessoaDesativarId === p.pessoaId ? (
-                        <Stack gap="xs">
-                          <Text size="sm">
-                            {p.nome} vai sair da lista e da navegação. Os
-                            acessos dessa pessoa e sobre ela deixam de valer,
-                            os convites pendentes são revogados e a conta, se
-                            houver, não entra mais. Nada é apagado: histórico e
-                            registros continuam preservados.
-                          </Text>
-                          <TextInput
-                            label={`Para confirmar, digite o nome: ${p.nome}`}
-                            value={nomeDesativar}
-                            onChange={(e) =>
-                              setNomeDesativar(e.currentTarget.value)
-                            }
-                            autoComplete="off"
-                          />
-                          <Group gap="sm">
-                            <Button
-                              variant="default"
-                              size="compact-sm"
-                              onClick={() => {
-                                setPessoaDesativarId(null);
-                                setNomeDesativar("");
-                              }}
-                            >
-                              Cancelar
-                            </Button>
-                            <Button
-                              size="compact-sm"
-                              color="red.9"
-                              loading={carregando}
-                              disabled={!nomeConfere(nomeDesativar, p.nome)}
-                              onClick={() =>
-                                void aoDesativarPessoa(p.pessoaId, p.nome)
+                              type="email"
+                              required
+                              placeholder="email@exemplo.com"
+                              autoComplete="off"
+                            />
+                            <Group gap="sm">
+                              <Button
+                                variant="default"
+                                size="compact-sm"
+                                onClick={() => {
+                                  setPessoaHabilitarId(null);
+                                  setEmailHabilitar("");
+                                }}
+                              >
+                                Cancelar
+                              </Button>
+                              <Button
+                                size="compact-sm"
+                                loading={carregando}
+                                disabled={!emailHabilitar.trim()}
+                                onClick={() =>
+                                  void aoHabilitarConta(p.pessoaId, p.nome)
+                                }
+                              >
+                                Gerar convite de conta
+                              </Button>
+                            </Group>
+                          </Stack>
+                        ) : null}
+                        {pessoaDesativarId === p.pessoaId ? (
+                          <Stack gap="xs">
+                            <Text size="sm">
+                              {p.nome} vai sair da lista e da navegação. Os
+                              acessos dessa pessoa e sobre ela deixam de valer,
+                              os convites pendentes são revogados e a conta, se
+                              houver, não entra mais. Nada é apagado: histórico e
+                              registros continuam preservados.
+                            </Text>
+                            <TextInput
+                              label={`Para confirmar, digite o nome: ${p.nome}`}
+                              value={nomeDesativar}
+                              onChange={(e) =>
+                                setNomeDesativar(e.currentTarget.value)
                               }
-                            >
-                              Desativar {p.nome}
-                            </Button>
-                          </Group>
-                        </Stack>
-                      ) : null}
-                    </Stack>
+                              autoComplete="off"
+                            />
+                            <Group gap="sm">
+                              <Button
+                                variant="default"
+                                size="compact-sm"
+                                onClick={() => {
+                                  setPessoaDesativarId(null);
+                                  setNomeDesativar("");
+                                }}
+                              >
+                                Cancelar
+                              </Button>
+                              <Button
+                                size="compact-sm"
+                                color="red.9"
+                                loading={carregando}
+                                disabled={!nomeConfere(nomeDesativar, p.nome)}
+                                onClick={() =>
+                                  void aoDesativarPessoa(p.pessoaId, p.nome)
+                                }
+                              >
+                                Desativar {p.nome}
+                              </Button>
+                            </Group>
+                          </Stack>
+                        ) : null}
+                      </Stack>
+                    </CartaoSecao>
                   ))}
                 </Stack>
               )}
@@ -1040,19 +1079,21 @@ export function PainelGerenciarFamilia() {
 
               {visaoConsulta === "pessoa" ? (
                 <Stack gap="md">
-                  <Stack gap="xs">
-                    <Title order={3}>Administração da família</Title>
-                    <Text size="sm" c="dimmed">
-                      {TEXTO_ADMINISTRACAO_FAMILIA}
-                    </Text>
-                    {blocoAdministracao.length === 0 ? (
+                  <CartaoSecao component="section">
+                    <Stack gap="xs">
+                      <Title order={3}>Administração da família</Title>
                       <Text size="sm" c="dimmed">
-                        Nenhum administrador ativo listado neste contexto.
+                        {TEXTO_ADMINISTRACAO_FAMILIA}
                       </Text>
-                    ) : (
-                      renderListaAcessos(blocoAdministracao, "pessoa")
-                    )}
-                  </Stack>
+                      {blocoAdministracao.length === 0 ? (
+                        <Text size="sm" c="dimmed">
+                          Nenhum administrador ativo listado neste contexto.
+                        </Text>
+                      ) : (
+                        renderListaAcessos(blocoAdministracao, "pessoa")
+                      )}
+                    </Stack>
+                  </CartaoSecao>
 
                   {gruposPorPessoa.length === 0 ? (
                     <Text size="sm" c="dimmed">
@@ -1061,10 +1102,12 @@ export function PainelGerenciarFamilia() {
                     </Text>
                   ) : (
                     gruposPorPessoa.map(([chave, grupo]) => (
-                      <Stack key={chave} gap="xs">
-                        <Title order={3}>{grupo.titulo}</Title>
-                        {renderListaAcessos(grupo.itens, "pessoa")}
-                      </Stack>
+                      <CartaoSecao key={chave} component="section">
+                        <Stack gap="xs">
+                          <Title order={3}>{grupo.titulo}</Title>
+                          {renderListaAcessos(grupo.itens, "pessoa")}
+                        </Stack>
+                      </CartaoSecao>
                     ))
                   )}
                 </Stack>
@@ -1091,16 +1134,18 @@ export function PainelGerenciarFamilia() {
                   ) : (
                     <>
                       {adminDoParticipanteConsulta.length > 0 ? (
-                        <Stack gap="xs">
-                          <Title order={3}>Administração da família</Title>
-                          <Text size="sm" c="dimmed">
-                            {TEXTO_ADMINISTRACAO_FAMILIA}
-                          </Text>
-                          {renderListaAcessos(
-                            adminDoParticipanteConsulta,
-                            "participante",
-                          )}
-                        </Stack>
+                        <CartaoSecao component="section">
+                          <Stack gap="xs">
+                            <Title order={3}>Administração da família</Title>
+                            <Text size="sm" c="dimmed">
+                              {TEXTO_ADMINISTRACAO_FAMILIA}
+                            </Text>
+                            {renderListaAcessos(
+                              adminDoParticipanteConsulta,
+                              "participante",
+                            )}
+                          </Stack>
+                        </CartaoSecao>
                       ) : null}
                       {contextuaisDoParticipanteConsulta.length === 0 ? (
                         <Text size="sm" c="dimmed">
@@ -1109,10 +1154,12 @@ export function PainelGerenciarFamilia() {
                       ) : (
                         contextuaisDoParticipanteConsulta.map(
                           ([chave, grupo]) => (
-                            <Stack key={chave} gap="xs">
-                              <Title order={3}>{grupo.titulo}</Title>
-                              {renderListaAcessos(grupo.itens, "participante")}
-                            </Stack>
+                            <CartaoSecao key={chave} component="section">
+                              <Stack gap="xs">
+                                <Title order={3}>{grupo.titulo}</Title>
+                                {renderListaAcessos(grupo.itens, "participante")}
+                              </Stack>
+                            </CartaoSecao>
                           ),
                         )
                       )}
@@ -1122,67 +1169,222 @@ export function PainelGerenciarFamilia() {
               )}
             </Stack>
 
-            <Stack gap="sm">
-              <Title order={3}>Conceder acesso</Title>
-              <Text size="sm" c="dimmed">
-                Selecione um participante com conta. Sem conta, use a aba
-                Convites com a mesma combinação.
-              </Text>
-              {participantesComConta.length === 0 ? (
+            <CartaoSecao padding="lg" component="section">
+              <Stack gap="sm">
+                <Title order={3}>Conceder acesso</Title>
                 <Text size="sm" c="dimmed">
-                  Ninguém com conta disponível para concessão direta.{" "}
-                  <Anchor
-                    component="button"
-                    type="button"
-                    onClick={() => setAbaAtiva("convites")}
-                  >
-                    Ir para convite
-                  </Anchor>
+                  Selecione um participante com conta. Sem conta, use a aba
+                  Convites com a mesma combinação.
                 </Text>
-              ) : !etapaConfirmacao ? (
+                {participantesComConta.length === 0 ? (
+                  <Text size="sm" c="dimmed">
+                    Ninguém com conta disponível para concessão direta.{" "}
+                    <Anchor
+                      component="button"
+                      type="button"
+                      onClick={() => setAbaAtiva("convites")}
+                    >
+                      Ir para convite
+                    </Anchor>
+                  </Text>
+                ) : !etapaConfirmacao ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (
+                        !participanteUsuarioId ||
+                        !pessoaAlvoConcessaoId ||
+                        !areaConcessao ||
+                        !responsabilidadeConcessao
+                      ) {
+                        setErro(
+                          "Preencha participante, pessoa acompanhada, área e responsabilidade.",
+                        );
+                        return;
+                      }
+                      setErro(null);
+                      if (!pedeDataConcessao) setDataNascimentoConcessao(null);
+                      setEtapaConfirmacao(true);
+                    }}
+                  >
+                    <Stack gap="sm">
+                      <Select
+                        label="Participante (com conta)"
+                        description="Quem receberá o acesso."
+                        data={opcoesParticipantes}
+                        value={participanteUsuarioId}
+                        onChange={(v) => {
+                          setParticipanteUsuarioId(v);
+                          setEtapaConfirmacao(false);
+                        }}
+                        searchable
+                        required
+                      />
+                      <Select
+                        label="Pessoa acompanhada"
+                        data={opcoesPessoas}
+                        value={pessoaAlvoConcessaoId}
+                        onChange={(v) => {
+                          setPessoaAlvoConcessaoId(v);
+                          setDataNascimentoConcessao(null);
+                          setEtapaConfirmacao(false);
+                        }}
+                        searchable
+                        required
+                      />
+                      <Select
+                        label="Área"
+                        data={[
+                          { value: "Cuidados", label: "Cuidados" },
+                          {
+                            value: "Desenvolvimento",
+                            label: "Desenvolvimento",
+                          },
+                        ]}
+                        value={areaConcessao}
+                        onChange={(v) =>
+                          aoTrocarAreaConcessao(
+                            (v as AreaConcessao | null) ?? null,
+                          )
+                        }
+                        required
+                      />
+                      {pedeDataConcessao ? (
+                        <CampoDataNascimento
+                          nomePessoa={pessoaAlvoSelecionada?.nome ?? "a pessoa"}
+                          valor={dataNascimentoConcessao ?? ""}
+                          aoMudar={(v) => {
+                            setDataNascimentoConcessao(v);
+                            setEtapaConfirmacao(false);
+                          }}
+                        />
+                      ) : null}
+                      {areaConcessao
+                        ? renderOpcoesResponsabilidade(
+                            combinacoesAreaConcessao,
+                            responsabilidadeConcessao,
+                            (v) => {
+                              setResponsabilidadeConcessao(v);
+                              setEtapaConfirmacao(false);
+                            },
+                            pessoaAlvoSelecionada?.nome ?? "",
+                          )
+                        : null}
+                      <Button
+                        type="submit"
+                        variant="light"
+                        disabled={
+                          !participanteUsuarioId ||
+                          !pessoaAlvoConcessaoId ||
+                          !responsabilidadeConcessao ||
+                          (pedeDataConcessao && !dataNascimentoConcessao)
+                        }
+                      >
+                        Revisar
+                      </Button>
+                    </Stack>
+                  </form>
+                ) : (
+                  <Stack gap="sm">
+                    <Text size="sm">
+                      {textoRevisaoAcesso({
+                        participanteNome: participanteSelecionado?.label ?? "",
+                        area: combinacaoSelecionada?.area ?? "Cuidados",
+                        responsabilidade:
+                          (responsabilidadeConcessao as CombinacaoAcessoConcedivel["responsabilidade"]) ??
+                          "responsavel_cuidados",
+                        nomePessoa: pessoaAlvoSelecionada?.nome ?? "",
+                      })}
+                    </Text>
+                    {pedeDataConcessao && dataNascimentoConcessao ? (
+                      <Text size="sm">
+                        Data de nascimento: {dataNascimentoConcessao.split("-").reverse().join("/")}
+                      </Text>
+                    ) : null}
+                    {!pedeDataConcessao && dataNascimentoConcessao !== null ? (
+                      <CampoDataNascimento
+                        nomePessoa={pessoaAlvoSelecionada?.nome ?? "a pessoa"}
+                        valor={dataNascimentoConcessao}
+                        aoMudar={setDataNascimentoConcessao}
+                        disabled={carregando}
+                      />
+                    ) : null}
+                    <Group gap="sm">
+                      <Button
+                        variant="default"
+                        onClick={() => setEtapaConfirmacao(false)}
+                        disabled={carregando}
+                      >
+                        Voltar
+                      </Button>
+                      <Button
+                        loading={carregando}
+                        disabled={dataNascimentoConcessao === ""}
+                        onClick={() => void aoConfirmarConcessao()}
+                      >
+                        Confirmar concessão
+                      </Button>
+                    </Group>
+                  </Stack>
+                )}
+              </Stack>
+            </CartaoSecao>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="convites" pt="md">
+          <Stack gap="lg">
+            <CartaoSecao padding="lg">
+              {!etapaConfirmacaoConvite ? (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (
-                      !participanteUsuarioId ||
-                      !pessoaAlvoConcessaoId ||
-                      !areaConcessao ||
-                      !responsabilidadeConcessao
+                      !emailConvite.trim() ||
+                      !pessoaAlvoConviteId ||
+                      !areaConvite ||
+                      !responsabilidadeConvite
                     ) {
                       setErro(
-                        "Preencha participante, pessoa acompanhada, área e responsabilidade.",
+                        "Preencha e-mail, pessoa acompanhada, área e responsabilidade.",
                       );
                       return;
                     }
                     setErro(null);
-                    if (!pedeDataConcessao) setDataNascimentoConcessao(null);
-                    setEtapaConfirmacao(true);
+                    if (!pedeDataConvite) setDataNascimentoConvite(null);
+                    setEtapaConfirmacaoConvite(true);
                   }}
                 >
                   <Stack gap="sm">
-                    <Select
-                      label="Participante (com conta)"
-                      description="Quem receberá o acesso."
-                      data={opcoesParticipantes}
-                      value={participanteUsuarioId}
-                      onChange={(v) => {
-                        setParticipanteUsuarioId(v);
-                        setEtapaConfirmacao(false);
+                    <Title order={2}>Convidar participante</Title>
+                    <Text size="sm" c="dimmed">
+                      Para quem ainda não tem conta. Mesmas combinações da
+                      concessão direta (sem Administrador). Gerar o convite não
+                      envia mensagem; compartilhe o link manualmente. O acesso só
+                      começa após a ativação.
+                    </Text>
+                    <TextInput
+                      label="E-mail"
+                      value={emailConvite}
+                      onChange={(e) => {
+                        setEmailConvite(e.currentTarget.value);
+                        setEtapaConfirmacaoConvite(false);
                       }}
-                      searchable
+                      type="email"
                       required
+                      placeholder="email@exemplo.com"
                     />
                     <Select
                       label="Pessoa acompanhada"
                       data={opcoesPessoas}
-                      value={pessoaAlvoConcessaoId}
+                      value={pessoaAlvoConviteId}
                       onChange={(v) => {
-                        setPessoaAlvoConcessaoId(v);
-                        setDataNascimentoConcessao(null);
-                        setEtapaConfirmacao(false);
+                        setPessoaAlvoConviteId(v);
+                        setDataNascimentoConvite(null);
+                        setEtapaConfirmacaoConvite(false);
                       }}
-                      searchable
                       required
+                      searchable
                     />
                     <Select
                       label="Área"
@@ -1193,246 +1395,95 @@ export function PainelGerenciarFamilia() {
                           label: "Desenvolvimento",
                         },
                       ]}
-                      value={areaConcessao}
+                      value={areaConvite}
                       onChange={(v) =>
-                        aoTrocarAreaConcessao(
-                          (v as AreaConcessao | null) ?? null,
-                        )
+                        aoTrocarAreaConvite((v as AreaConcessao | null) ?? null)
                       }
                       required
                     />
-                    {pedeDataConcessao ? (
+                    {pedeDataConvite ? (
                       <CampoDataNascimento
-                        nomePessoa={pessoaAlvoSelecionada?.nome ?? "a pessoa"}
-                        valor={dataNascimentoConcessao ?? ""}
+                        nomePessoa={pessoaAlvoConvite?.nome ?? "a pessoa"}
+                        valor={dataNascimentoConvite ?? ""}
                         aoMudar={(v) => {
-                          setDataNascimentoConcessao(v);
-                          setEtapaConfirmacao(false);
+                          setDataNascimentoConvite(v);
+                          setEtapaConfirmacaoConvite(false);
                         }}
                       />
                     ) : null}
-                    {areaConcessao
+                    {areaConvite
                       ? renderOpcoesResponsabilidade(
-                          combinacoesAreaConcessao,
-                          responsabilidadeConcessao,
+                          combinacoesAreaConvite,
+                          responsabilidadeConvite,
                           (v) => {
-                            setResponsabilidadeConcessao(v);
-                            setEtapaConfirmacao(false);
+                            setResponsabilidadeConvite(v);
+                            setEtapaConfirmacaoConvite(false);
                           },
-                          pessoaAlvoSelecionada?.nome ?? "",
+                          pessoaAlvoConvite?.nome ?? "",
                         )
                       : null}
                     <Button
                       type="submit"
                       variant="light"
                       disabled={
-                        !participanteUsuarioId ||
-                        !pessoaAlvoConcessaoId ||
-                        !responsabilidadeConcessao ||
-                        (pedeDataConcessao && !dataNascimentoConcessao)
+                        !emailConvite.trim() ||
+                        !pessoaAlvoConviteId ||
+                        !responsabilidadeConvite ||
+                        (pedeDataConvite && !dataNascimentoConvite)
                       }
                     >
                       Revisar
                     </Button>
+                    {blocoLinkAtivacao()}
                   </Stack>
                 </form>
               ) : (
                 <Stack gap="sm">
+                  <Title order={2}>Revisar convite</Title>
                   <Text size="sm">
                     {textoRevisaoAcesso({
-                      participanteNome: participanteSelecionado?.label ?? "",
-                      area: combinacaoSelecionada?.area ?? "Cuidados",
+                      participanteNome:
+                        emailConvite.trim() || "a pessoa convidada",
+                      area: combinacaoConvite?.area ?? "Cuidados",
                       responsabilidade:
-                        (responsabilidadeConcessao as CombinacaoAcessoConcedivel["responsabilidade"]) ??
-                        "responsavel_cuidados",
-                      nomePessoa: pessoaAlvoSelecionada?.nome ?? "",
+                        (responsabilidadeConvite as CombinacaoAcessoConcedivel["responsabilidade"]) ??
+                        "colaboradora_cuidados",
+                      nomePessoa: pessoaAlvoConvite?.nome ?? "",
+                      convite: true,
                     })}
                   </Text>
-                  {pedeDataConcessao && dataNascimentoConcessao ? (
+                  {pedeDataConvite && dataNascimentoConvite ? (
                     <Text size="sm">
-                      Data de nascimento: {dataNascimentoConcessao.split("-").reverse().join("/")}
+                      Data de nascimento: {dataNascimentoConvite.split("-").reverse().join("/")}
                     </Text>
                   ) : null}
-                  {!pedeDataConcessao && dataNascimentoConcessao !== null ? (
+                  {!pedeDataConvite && dataNascimentoConvite !== null ? (
                     <CampoDataNascimento
-                      nomePessoa={pessoaAlvoSelecionada?.nome ?? "a pessoa"}
-                      valor={dataNascimentoConcessao}
-                      aoMudar={setDataNascimentoConcessao}
+                      nomePessoa={pessoaAlvoConvite?.nome ?? "a pessoa"}
+                      valor={dataNascimentoConvite}
+                      aoMudar={setDataNascimentoConvite}
                       disabled={carregando}
                     />
                   ) : null}
                   <Group gap="sm">
                     <Button
                       variant="default"
-                      onClick={() => setEtapaConfirmacao(false)}
+                      onClick={() => setEtapaConfirmacaoConvite(false)}
                       disabled={carregando}
                     >
                       Voltar
                     </Button>
                     <Button
                       loading={carregando}
-                      disabled={dataNascimentoConcessao === ""}
-                      onClick={() => void aoConfirmarConcessao()}
+                      disabled={dataNascimentoConvite === ""}
+                      onClick={() => void aoConfirmarConvite()}
                     >
-                      Confirmar concessão
+                      Gerar convite
                     </Button>
                   </Group>
                 </Stack>
               )}
-            </Stack>
-          </Stack>
-        </Tabs.Panel>
-
-        <Tabs.Panel value="convites" pt="md">
-          <Stack gap="lg">
-            {!etapaConfirmacaoConvite ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (
-                    !emailConvite.trim() ||
-                    !pessoaAlvoConviteId ||
-                    !areaConvite ||
-                    !responsabilidadeConvite
-                  ) {
-                    setErro(
-                      "Preencha e-mail, pessoa acompanhada, área e responsabilidade.",
-                    );
-                    return;
-                  }
-                  setErro(null);
-                  if (!pedeDataConvite) setDataNascimentoConvite(null);
-                  setEtapaConfirmacaoConvite(true);
-                }}
-              >
-                <Stack gap="sm">
-                  <Title order={2}>Convidar participante</Title>
-                  <Text size="sm" c="dimmed">
-                    Para quem ainda não tem conta. Mesmas combinações da
-                    concessão direta (sem Administrador). Gerar o convite não
-                    envia mensagem; compartilhe o link manualmente. O acesso só
-                    começa após a ativação.
-                  </Text>
-                  <TextInput
-                    label="E-mail"
-                    value={emailConvite}
-                    onChange={(e) => {
-                      setEmailConvite(e.currentTarget.value);
-                      setEtapaConfirmacaoConvite(false);
-                    }}
-                    type="email"
-                    required
-                    placeholder="email@exemplo.com"
-                  />
-                  <Select
-                    label="Pessoa acompanhada"
-                    data={opcoesPessoas}
-                    value={pessoaAlvoConviteId}
-                    onChange={(v) => {
-                      setPessoaAlvoConviteId(v);
-                      setDataNascimentoConvite(null);
-                      setEtapaConfirmacaoConvite(false);
-                    }}
-                    required
-                    searchable
-                  />
-                  <Select
-                    label="Área"
-                    data={[
-                      { value: "Cuidados", label: "Cuidados" },
-                      {
-                        value: "Desenvolvimento",
-                        label: "Desenvolvimento",
-                      },
-                    ]}
-                    value={areaConvite}
-                    onChange={(v) =>
-                      aoTrocarAreaConvite((v as AreaConcessao | null) ?? null)
-                    }
-                    required
-                  />
-                  {pedeDataConvite ? (
-                    <CampoDataNascimento
-                      nomePessoa={pessoaAlvoConvite?.nome ?? "a pessoa"}
-                      valor={dataNascimentoConvite ?? ""}
-                      aoMudar={(v) => {
-                        setDataNascimentoConvite(v);
-                        setEtapaConfirmacaoConvite(false);
-                      }}
-                    />
-                  ) : null}
-                  {areaConvite
-                    ? renderOpcoesResponsabilidade(
-                        combinacoesAreaConvite,
-                        responsabilidadeConvite,
-                        (v) => {
-                          setResponsabilidadeConvite(v);
-                          setEtapaConfirmacaoConvite(false);
-                        },
-                        pessoaAlvoConvite?.nome ?? "",
-                      )
-                    : null}
-                  <Button
-                    type="submit"
-                    variant="light"
-                    disabled={
-                      !emailConvite.trim() ||
-                      !pessoaAlvoConviteId ||
-                      !responsabilidadeConvite ||
-                      (pedeDataConvite && !dataNascimentoConvite)
-                    }
-                  >
-                    Revisar
-                  </Button>
-                  {blocoLinkAtivacao()}
-                </Stack>
-              </form>
-            ) : (
-              <Stack gap="sm">
-                <Title order={2}>Revisar convite</Title>
-                <Text size="sm">
-                  {textoRevisaoAcesso({
-                    participanteNome:
-                      emailConvite.trim() || "a pessoa convidada",
-                    area: combinacaoConvite?.area ?? "Cuidados",
-                    responsabilidade:
-                      (responsabilidadeConvite as CombinacaoAcessoConcedivel["responsabilidade"]) ??
-                      "colaboradora_cuidados",
-                    nomePessoa: pessoaAlvoConvite?.nome ?? "",
-                    convite: true,
-                  })}
-                </Text>
-                {pedeDataConvite && dataNascimentoConvite ? (
-                  <Text size="sm">
-                    Data de nascimento: {dataNascimentoConvite.split("-").reverse().join("/")}
-                  </Text>
-                ) : null}
-                {!pedeDataConvite && dataNascimentoConvite !== null ? (
-                  <CampoDataNascimento
-                    nomePessoa={pessoaAlvoConvite?.nome ?? "a pessoa"}
-                    valor={dataNascimentoConvite}
-                    aoMudar={setDataNascimentoConvite}
-                    disabled={carregando}
-                  />
-                ) : null}
-                <Group gap="sm">
-                  <Button
-                    variant="default"
-                    onClick={() => setEtapaConfirmacaoConvite(false)}
-                    disabled={carregando}
-                  >
-                    Voltar
-                  </Button>
-                  <Button
-                    loading={carregando}
-                    disabled={dataNascimentoConvite === ""}
-                    onClick={() => void aoConfirmarConvite()}
-                  >
-                    Gerar convite
-                  </Button>
-                </Group>
-              </Stack>
-            )}
+            </CartaoSecao>
 
             <Stack gap="sm">
               <Title order={2}>Convites da família</Title>
@@ -1453,29 +1504,26 @@ export function PainelGerenciarFamilia() {
                   style={{ listStyle: "none", margin: 0, padding: 0 }}
                 >
                   {listaConvites.map((c) => (
-                    <Stack
-                      key={c.id}
-                      component="li"
-                      gap={2}
-                      style={{
-                        borderBottom: "1px solid var(--mantine-color-gray-3)",
-                        paddingBottom: 8,
-                      }}
-                    >
-                      <Text size="sm">
-                        {c.email} · {rotuloEstadoConvite(c.estado)}
-                      </Text>
-                      <Text size="sm" c="dimmed">
-                        {c.pessoaContaNome
-                          ? `Conta de ${c.pessoaContaNome}`
-                          : c.pessoaAlvoNome
-                            ? `Acompanhar ${c.pessoaAlvoNome}`
-                            : "Convite contextual"}
-                        {c.expiraEm
-                          ? ` · válido até ${formatarValidadeConvite(c.expiraEm)}`
-                          : ""}
-                      </Text>
-                    </Stack>
+                    <CartaoSecao key={c.id} component="li">
+                      <Stack gap={6}>
+                        <Group justify="space-between" gap="xs" wrap="wrap">
+                          <Text fw={700} style={{ overflowWrap: "anywhere" }}>
+                            {c.email}
+                          </Text>
+                          <SeloConvite estado={c.estado} />
+                        </Group>
+                        <Text size="sm" c="dimmed">
+                          {c.pessoaContaNome
+                            ? `Conta de ${c.pessoaContaNome}`
+                            : c.pessoaAlvoNome
+                              ? `Acompanhar ${c.pessoaAlvoNome}`
+                              : "Convite contextual"}
+                          {c.expiraEm
+                            ? ` · válido até ${formatarValidadeConvite(c.expiraEm)}`
+                            : ""}
+                        </Text>
+                      </Stack>
+                    </CartaoSecao>
                   ))}
                 </Stack>
               )}

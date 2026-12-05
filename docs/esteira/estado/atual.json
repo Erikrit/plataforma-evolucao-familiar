@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 COMPLETED (homologação humana pendente); 15 READY; 07 READY após 15; 05 e 06 PENDING; propostos 08–10.",
+    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente); 07 READY; 05 e 06 PENDING; propostos 08–10.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "Commit do ticket 14 pelo responsável; homologação humana do 14; /clear e /implementar ticket 15",
+    "proximaAcao": "Commit do ticket 15 pelo responsável; homologação humana de 14 e 15; decidir sobre o 401 da sonda de sessão no verificar-tela; /clear e /implementar ticket 07",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -85,7 +85,9 @@
       "2026-12-04: ticket 13 concluído; decisões ao responsável: estrelas só em Executadas, hideControls no custo, alvos de 44 px no tema",
       "2026-12-04: homologação humana do ticket 13 APROVADA pelo responsável, com estrelas só em Executadas, custo sem setas e alvos de 44 px como implementados",
       "2026-12-05: ticket 13 commitado (a9eb28c) pelo responsável; ticket 14 iniciado",
-      "2026-12-05: ticket 14 concluído; ao responsável: CabecalhoArea sem vão vertical (afeta Cuidados), título repete rótulo, filtro Brincadeiras, estado vazio novo na pessoa"
+      "2026-12-05: ticket 14 concluído; ao responsável: CabecalhoArea sem vão vertical (afeta Cuidados), título repete rótulo, filtro Brincadeiras, estado vazio novo na pessoa",
+      "2026-12-05: ticket 14 commitado (b5d1e7b) pelo responsável; ticket 15 iniciado",
+      "2026-12-05: ticket 15 concluído; ao responsável: PasswordInput e CartaoMarcacao globais, links viram botões secundários, 401 da sonda anônima nas rotas públicas (proposta), Operação PENDING_HUMAN"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -95,46 +97,56 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "14-familia-viva-pessoa-historico-resumo",
+      "ticket": "15-familia-viva-publicas-conta",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "a9eb28c",
+      "base": "b5d1e7b",
       "arquivos": [
         "apps/web/src/componentes/familia-viva.tsx",
-        "apps/web/src/componentes/icones-experiencia.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/historico/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/resumo/page.tsx",
+        "apps/web/src/componentes/avatar-pessoa.tsx",
+        "apps/web/src/componentes/boas-vindas-familia.tsx",
+        "apps/web/src/app/f/criar/page.tsx",
+        "apps/web/src/app/f/[slug]/entrar/page.tsx",
+        "apps/web/src/app/f/[slug]/convites/ativar/page.tsx",
+        "apps/web/src/componentes/painel-gerenciar-familia.tsx",
+        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
+        "apps/web/src/lib/conteudo-apresentacao.ts",
+        "apps/web/src/componentes/formulario-sugestao-plataforma.tsx",
+        "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
+        "apps/web/src/lib/selos-estado.ts",
+        "apps/web/scripts/selos-estado.test.mjs",
+        "apps/web/package.json",
         "esteira.config.json",
-        "apps/web/src/lib/areas-pessoa.ts",
-        "apps/web/scripts/areas-pessoa.test.mjs",
-        "apps/web/package.json"
+        "apps/web/src/app/page.tsx",
+        "apps/web/src/app/f/page.tsx",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/tema/mantine.ts"
       ],
       "ticketAnterior": {
-        "ticket": "13-familia-viva-desenvolvimento",
-        "commit": "a9eb28c",
-        "homologacaoHumana": "PASS — responsável aprovou em 2026-12-04",
-        "fingerprint": "sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291"
+        "ticket": "14-familia-viva-pessoa-historico-resumo",
+        "commit": "b5d1e7b",
+        "homologacaoHumana": "PENDING_HUMAN",
+        "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849"
       },
-      "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
-      "qg1": "PASS — lint, typecheck, check-e1/e4/e5, smoke-lan-ope",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (julgamentos aplicados). Especificação: VIV-04/08/09/10 ok, 0 faltas",
-      "evidencias": "qg1-2026-12-05T04-10-26-957Z; verificar-tela PASS pessoa/historico/resumo 320/390/1280 (+cuidados, biblioteca); unit web 38/38; smoke:e4 24/24; smoke:authz exit 0",
-      "verificador": "PASS — fingerprint confere; smokes e unit reexecutados",
-      "pendenteHumano": "marcador/traço da linha do tempo do Histórico com eventos reais",
-      "mensagemCommit": "feat(experiencia): aplica Família Viva na pessoa, no Histórico e no Resumo\n\nPágina da pessoa com cartões por área autorizada, Histórico em linha do tempo\ncom marcador da área e período em destaque, Resumo em blocos por área; prévia,\nPDF, período e autorização sem mudança. Cabeçalho de área sem vão vertical."
+      "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
+      "qg1": "FAIL só por herdado smoke-lan-ope (ticket 10); demais PASS",
+      "revisao": "Padrões 0 violações; Especificação 0 faltas",
+      "verificador": "PASS (2ª rodada, após corrigir alvo de 20 px em Ativar convite)",
+      "evidencias": "qg1-2026-12-05T05-36-57-190Z; verificar-tela 33 telas 0 axe/0 alvo/0 animação, FAIL só console 401 herdado (obterMe) nas públicas; unit web 42/42; smoke authz/e1-ent/e1-03/e2 exit 0",
+      "pendenteHumano": "Operação → Sugestões sem captura (operador); teclado das pílulas de tipo",
+      "mensagemCommit": "feat(experiencia): aplica Família Viva nas telas públicas e na gestão\n\nBoas-vindas, Criar família, Entrar e Ativar convite com fundo suave e cartão\ncentral; gestão com avatar na cor da pessoa e cartões; Como funciona com ícone\npor tela, sugestão com tipos em pílula e Operação em cartões, sem mudar regras."
     },
-    "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
+    "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
     "verificacao": {
       "qg1": {
-        "status": "PASS",
+        "status": "FAIL",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T04:10:26.957Z",
+        "em": "2026-12-05T05:36:57.190Z",
         "base": "330722a18e3f2eb68b1d8aaa4aece5e8086eaa36",
-        "head": "a9eb28c8e44e42e7d7790fdf2deb465652945c9b",
-        "fingerprint": "sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849",
+        "head": "b5d1e7b8cb83a69ac12b436dda87f832ad3e526c",
+        "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b",
         "checagens": [
           {
             "nome": "lint",
@@ -168,19 +180,37 @@
             "exit": 0
           },
           {
+            "nome": "check-e2",
+            "status": "PASS",
+            "comando": "npm run check:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e5",
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
           },
           {
-            "nome": "smoke-lan-ope",
+            "nome": "smoke-lan-apr",
             "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-ope",
+            "status": "FAIL",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 1
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T04-10-26-957Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T05-36-57-190Z.json"
       },
       "qg2": {
         "status": "FAIL",

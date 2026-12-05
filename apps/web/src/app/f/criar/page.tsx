@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
-  Anchor,
   Button,
-  Card,
   Container,
   PasswordInput,
   Stack,
@@ -26,6 +24,7 @@ import {
   type FamiliaCriada,
 } from "@/lib/api";
 import { RedirecionarRotaLegada } from "@/componentes/redirecionar-rota-legada";
+import { CartaoSecao, TelaPublica } from "@/componentes/familia-viva";
 
 function urlEntradaCompleta(caminhoEntrada: string): string {
   if (typeof window === "undefined") return caminhoEntrada;
@@ -127,8 +126,8 @@ export default function PaginaCriarFamilia() {
   if (criada) {
     const urlCompleta = urlEntradaCompleta(criada.caminhoEntrada);
     return (
-      <Container component="main" size="sm" px="md" py="xl">
-        <Card withBorder padding="lg" radius="md">
+      <TelaPublica>
+        <CartaoSecao padding="lg">
           <Stack gap="md">
             <Title order={1}>Família criada</Title>
             <Text size="sm">
@@ -160,20 +159,18 @@ export default function PaginaCriarFamilia() {
             >
               Acessar minha família
             </Button>
-            <Text size="sm">
-              <Anchor component={Link} href="/f">
-                Voltar às boas-vindas
-              </Anchor>
-            </Text>
+            <Button component={Link} href="/f" variant="subtle">
+              Voltar às boas-vindas
+            </Button>
           </Stack>
-        </Card>
-      </Container>
+        </CartaoSecao>
+      </TelaPublica>
     );
   }
 
   return (
-    <Container component="main" size="sm" px="md" py="xl">
-      <Card withBorder padding="lg" radius="md">
+    <TelaPublica>
+      <CartaoSecao padding="lg">
         <Stack gap="md">
           <Title order={1}>Criar minha família</Title>
           <Text c="dimmed" size="sm">
@@ -228,13 +225,11 @@ export default function PaginaCriarFamilia() {
             </Stack>
           </form>
           <MensagemFeedback erro={erro} />
-          <Text size="sm">
-            <Anchor component={Link} href="/f">
-              Voltar às boas-vindas
-            </Anchor>
-          </Text>
+          <Button component={Link} href="/f" variant="subtle">
+            Voltar às boas-vindas
+          </Button>
         </Stack>
-      </Card>
-    </Container>
+      </CartaoSecao>
+    </TelaPublica>
   );
 }

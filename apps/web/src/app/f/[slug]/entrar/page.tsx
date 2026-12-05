@@ -4,10 +4,9 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  Anchor,
   Button,
-  Card,
   Container,
+  Group,
   PasswordInput,
   Stack,
   Text,
@@ -27,6 +26,7 @@ import {
   type FamiliaContexto,
 } from "@/lib/api";
 import { ehSlugReservadoNaUi, rotaFamilia } from "@/lib/rotas-familia";
+import { CartaoSecao, TelaPublica } from "@/componentes/familia-viva";
 
 export default function PaginaEntrarFamilia() {
   const params = useParams<{ slug: string }>();
@@ -113,8 +113,8 @@ export default function PaginaEntrarFamilia() {
   }
 
   return (
-    <Container component="main" size="sm" px="md" py="xl">
-      <Card withBorder padding="lg" radius="md">
+    <TelaPublica>
+      <CartaoSecao padding="lg">
         <Stack gap="md">
           <Title order={1}>Entrar</Title>
           {familia ? (
@@ -150,19 +150,18 @@ export default function PaginaEntrarFamilia() {
               </Stack>
             </form>
           ) : (
-            <Text size="sm">
-              <Anchor component={Link} href="/f">
+            <Group gap="xs">
+              <Button component={Link} href="/f" variant="subtle">
                 Voltar às boas-vindas
-              </Anchor>
-              {" · "}
-              <Anchor component={Link} href="/f/criar">
+              </Button>
+              <Button component={Link} href="/f/criar" variant="subtle">
                 Criar minha família
-              </Anchor>
-            </Text>
+              </Button>
+            </Group>
           )}
           <MensagemFeedback erro={erro} />
         </Stack>
-      </Card>
-    </Container>
+      </CartaoSecao>
+    </TelaPublica>
   );
 }
