@@ -113,9 +113,12 @@ export function CabecalhoArea({
   titulo,
   subtitulo,
   lateral,
+  sobretitulo,
 }: {
   area: AreaVisual;
   titulo: ReactNode;
+  /** Troca o rótulo da área acima do título (ex.: "Rotina", quando o topo já diz "Cuidados"). */
+  sobretitulo?: ReactNode;
   subtitulo?: ReactNode;
   lateral?: ReactNode;
 }) {
@@ -130,7 +133,7 @@ export function CabecalhoArea({
       <IconeArea area={area} tamanho={52} />
       <Stack gap={2} style={{ minWidth: 0 }}>
         <Text size="sm" fw={700} c={VISUAL_AREA[area].corTexto}>
-          {VISUAL_AREA[area].rotulo}
+          {sobretitulo ?? VISUAL_AREA[area].rotulo}
         </Text>
         <Title order={1} style={{ overflowWrap: "anywhere" }}>
           {titulo}

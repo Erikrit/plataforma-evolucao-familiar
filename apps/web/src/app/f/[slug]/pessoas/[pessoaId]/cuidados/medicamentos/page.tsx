@@ -49,6 +49,7 @@ import {
   erroHorariosRepetidos,
   resolverErroValidacaoCuidados,
 } from "@/lib/erro-validacao-cuidados";
+import { levarAoCampo } from "@/lib/levar-ao-campo";
 import { podeGerenciarProgramacaoCuidados } from "@/lib/rotulos-experiencia";
 import { plural } from "@/lib/plural";
 
@@ -122,6 +123,10 @@ export default function PaginaMedicamentos() {
   const carregar = useCallback(async (pessoaId: string) => {
     setLista(await listarMedicamentos(pessoaId));
   }, []);
+
+  useEffect(() => {
+    if (mostrarCadastro) levarAoCampo("cuidado-med-nome");
+  }, [mostrarCadastro]);
 
   useEffect(() => {
     void (async () => {
@@ -284,6 +289,11 @@ export default function PaginaMedicamentos() {
           titulo="Medicamentos"
           subtitulo={nomePessoa || undefined}
         />
+        {podeVer && !podeGerenciar ? (
+          <Text size="sm" c="dimmed">
+            Quem cadastra e altera é o responsável pelos cuidados.
+          </Text>
+        ) : null}
 
         {carregando ? (
           <EstadoCarregando rotulo="Carregando medicamentos…" />
@@ -506,11 +516,8 @@ export default function PaginaMedicamentos() {
                               : undefined
                           }
                         />
-                        <Button
-                          type="submit"
-                          loading={enviandoForm}
-                          disabled={!horariosConferidos}
-                        >
+                        {/* R2: sem a confirmação, o envio abre o pop-up de validação (CUI-V2-01). */}
+                        <Button type="submit" loading={enviandoForm}>
                           Cadastrar e ativar
                         </Button>
                         <Button

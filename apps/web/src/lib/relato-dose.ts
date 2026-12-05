@@ -30,13 +30,31 @@ export function rotuloOpcaoRelato(situacao: SituacaoRelatada) {
 
 export type TomSelo = "sucesso" | "atencao" | "neutro";
 
-/** Ticket 12 (VIV-02): situação da dose em selo com texto; o tom só reforça. */
-export function seloSituacaoDose(situacao: string): { tom: TomSelo; rotulo: string } {
+/** O horário "HH:MM" de hoje já chegou? Horário ilegível conta como chegado. */
+export function horarioChegou(horario: string, agora: Date): boolean {
+  const m = horario.match(/^(\d{2}):(\d{2})$/);
+  if (!m) return true;
+  return agora.getHours() * 60 + agora.getMinutes() >= Number(m[1]) * 60 + Number(m[2]);
+}
+
+/**
+ * Ticket 12 (VIV-02): situação da dose em selo com texto; o tom só reforça.
+ * Ticket 16 (H4): com `horario` e `agora`, a dose de hoje sem relato fica
+ * "A confirmar" até o horário chegar. Sem eles (ex.: dias passados), "Sem confirmação".
+ */
+export function seloSituacaoDose(
+  situacao: string,
+  horario?: string,
+  agora?: Date,
+): { tom: TomSelo; rotulo: string } {
   if (situacao === "tomou_conforme_informacao") {
     return { tom: "sucesso", rotulo: "Tomou conforme o relato" };
   }
   if (situacao === "informou_nao_tomou") {
     return { tom: "atencao", rotulo: "Informou que não tomou" };
+  }
+  if (horario && agora && !horarioChegou(horario, agora)) {
+    return { tom: "neutro", rotulo: "A confirmar" };
   }
   return { tom: "neutro", rotulo: "Sem confirmação" };
 }

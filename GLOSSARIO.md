@@ -29,10 +29,11 @@ Fontes: **M01** a **M04** são `docs/modulos/<id>/ESPECIFICACAO.md`.
 |---|---|---|
 | Programação | Horários conferidos e vigência de um medicamento; mudar não altera o passado | M02 CUI-F01, F04 |
 | Vigência | Período em que uma programação vale | M02 CUI-F04 |
-| Rotina do dia | Medicamentos e compromissos autorizados do dia, com observação opcional | M02 CUI-F02 |
+| Rotina do dia | Medicamentos e compromissos autorizados do dia, com observação opcional; a tela se chama **Rotina** (rota `/cuidados`), nunca "Hoje" (`PROPOSTA`) | M02 CUI-F02; ticket V2-EXPERIENCIA 16 (H3) |
 | Ocorrência | Uma dose prevista pela programação em um horário | M02 CUI-F03, F08 |
 | Situação da dose | Tomou conforme informação, informou que não tomou ou sem confirmação | M02 CUI-F02 |
-| Sem confirmação | Dose sem relato; não equivale a não tomada | M02 CUI-F02 |
+| Sem confirmação | Dose sem relato depois do horário; não equivale a não tomada | M02 CUI-F02 |
+| A confirmar | Dose de hoje sem relato cujo horário ainda não chegou (`PROPOSTA`) | ticket V2-EXPERIENCIA 16 (H4) |
 | Relato | Informação dada sobre a dose; não é constatação clínica | M02 CUI-F03, M04 §3 |
 | Observação do dia | Texto breve e opcional registrado na Rotina | M02 CUI-F07 |
 | Consulta | Compromisso com data, horário e categoria | M02 CUI-F05 |

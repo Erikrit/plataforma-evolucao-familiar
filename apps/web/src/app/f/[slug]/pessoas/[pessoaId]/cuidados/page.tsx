@@ -81,7 +81,6 @@ export default function PaginaRotinaCuidados() {
   const router = useRouter();
   const { autorizacoes, usuario } = useSessao();
   const [autenticado, setAutenticado] = useState(false);
-  const [nomePessoa, setNomePessoa] = useState("");
   const [rotina, setRotina] = useState<Rotina | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
@@ -92,6 +91,12 @@ export default function PaginaRotinaCuidados() {
   const [observacao, setObservacao] = useState("");
   const [salvandoObs, setSalvandoObs] = useState(false);
   const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
+  // H4: o selo "A confirmar" vira "Sem confirmação" quando o horário chega, sem recarregar.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const relogio = window.setInterval(() => setAgora(new Date()), 60_000);
+    return () => window.clearInterval(relogio);
+  }, []);
 
   const podeRelatar = podeRegistrarRelatoCuidados(
     params.pessoaId,
@@ -115,11 +120,8 @@ export default function PaginaRotinaCuidados() {
           return;
         }
         setAutenticado(true);
-        const perfil = (await obterPessoa(
-          me.pessoa.familiaId,
-          params.pessoaId,
-        )) as { nome: string };
-        setNomePessoa(perfil.nome);
+        // Confere o acesso à pessoa; o nome já aparece no topo (H2).
+        await obterPessoa(me.pessoa.familiaId, params.pessoaId);
         await carregar(params.pessoaId);
       } catch (e) {
         setErro(
@@ -188,16 +190,20 @@ export default function PaginaRotinaCuidados() {
       c.horario !== proximo.horario,
   );
   const consultas = rotina?.secoes.consultas ?? [];
-  const saudacao = nomePessoa
-    ? `${nomePessoa}, olha o que temos para hoje!`
-    : "Olha o que temos para hoje!";
   const obsPronta = observacao.trim().length > 0;
   const opcoesSelecionado = selecionado ? opcoesRelatoDose(selecionado) : null;
+  const seloSelecionado = selecionado
+    ? seloSituacaoDose(selecionado.situacao, selecionado.horario, agora)
+    : null;
 
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
-        <CabecalhoArea area="cuidados" titulo={saudacao} />
+        <CabecalhoArea
+          area="cuidados"
+          sobretitulo="Rotina"
+          titulo="Olha o que temos para hoje!"
+        />
 
         {carregando ? <EstadoCarregando rotulo="Carregando rotina…" /> : null}
         <MensagemFeedback erro={erro} sucesso={sucesso} />
@@ -213,6 +219,7 @@ export default function PaginaRotinaCuidados() {
             {proximo ? (
               <CartaoMedicamento
                 cartao={proximo}
+                agora={agora}
                 destaque
                 onAbrir={() => setSelecionado(proximo)}
               />
@@ -242,6 +249,7 @@ export default function PaginaRotinaCuidados() {
                   <CartaoMedicamento
                     key={`${c.medicamentoId}-${c.horario}`}
                     cartao={c}
+                    agora={agora}
                     onAbrir={() => setSelecionado(c)}
                   />
                 ))}
@@ -313,8 +321,8 @@ export default function PaginaRotinaCuidados() {
                 <Text size="sm" c="dimmed">
                   Situação atual:
                 </Text>
-                <SeloStatus tom={seloSituacaoDose(selecionado.situacao).tom}>
-                  {seloSituacaoDose(selecionado.situacao).rotulo}
+                <SeloStatus tom={seloSelecionado?.tom ?? "neutro"}>
+                  {seloSelecionado?.rotulo}
                 </SeloStatus>
               </Group>
               {opcoesSelecionado?.acao === "corrigir" ? (
@@ -353,14 +361,16 @@ export default function PaginaRotinaCuidados() {
 /** Dose do dia: horário em destaque na cor menta e status em selo com texto (ticket 12). */
 function CartaoMedicamento({
   cartao,
+  agora,
   destaque = false,
   onAbrir,
 }: {
   cartao: CartaoDose;
+  agora: Date;
   destaque?: boolean;
   onAbrir: () => void;
 }) {
-  const selo = seloSituacaoDose(cartao.situacao);
+  const selo = seloSituacaoDose(cartao.situacao, cartao.horario, agora);
   return (
     <CartaoSecao {...propsCartaoBotao(onAbrir)}>
       <Group gap="md" wrap="nowrap" align="center">
@@ -376,7 +386,7 @@ function CartaoMedicamento({
             <SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>
           </div>
           <Text size="sm" c="azul" fw={700}>
-            Abrir opções
+            Registrar dose
           </Text>
         </Stack>
       </Group>

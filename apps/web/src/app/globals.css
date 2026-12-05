@@ -266,6 +266,13 @@ button.secundario {
   min-height: 44px;
 }
 
+/* As setas do NumberInput são <button>: a regra global de botão (2.75rem) as esticava
+   para fora do campo, por cima do campo seguinte (ticket 16, R1). Voltam à altura do
+   Mantine, dentro do campo de 44 px; o número também se digita no próprio campo. */
+.mantine-NumberInput-control {
+  min-height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

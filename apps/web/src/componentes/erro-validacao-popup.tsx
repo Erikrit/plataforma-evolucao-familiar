@@ -29,10 +29,15 @@ export function ErroValidacaoPopup({ erro, onFechar }: Props) {
   const tituloId = useId();
   const descricaoId = useId();
   const botaoRef = useRef<HTMLButtonElement>(null);
+  const origemRef = useRef<HTMLElement | null>(null);
   const aberto = Boolean(erro);
 
   useEffect(() => {
     if (!aberto) return;
+    // Quem abriu o pop-up recebe o foco de volta quando o erro não aponta um campo.
+    if (document.activeElement instanceof HTMLElement && document.activeElement !== botaoRef.current) {
+      origemRef.current = document.activeElement;
+    }
     const timer = window.setTimeout(() => botaoRef.current?.focus(), 30);
     return () => window.clearTimeout(timer);
   }, [aberto, erro?.titulo, erro?.texto]);
@@ -40,7 +45,10 @@ export function ErroValidacaoPopup({ erro, onFechar }: Props) {
   function fechar() {
     const campo = erro?.campo;
     onFechar();
-    window.setTimeout(() => focarCampo(campo), 0);
+    window.setTimeout(() => {
+      if (campo) focarCampo(campo);
+      else origemRef.current?.focus();
+    }, 0);
   }
 
   const corpo = erro ? (
@@ -63,6 +71,8 @@ export function ErroValidacaoPopup({ erro, onFechar }: Props) {
   ) : null;
 
   const propsA11y = {
+    // O foco vai ao campo a corrigir (focarCampo), não ao botão que abriu o pop-up (ticket 16, R2).
+    returnFocus: false,
     role: "alertdialog" as const,
     "aria-modal": true,
     "aria-labelledby": tituloId,

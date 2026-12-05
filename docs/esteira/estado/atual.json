@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14 e 15 COMPLETED (homologação humana pendente). 05 COMPLETED; correção aprovada no 16 (READY). Fila: 06 → 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
+    "escopo": "Tickets 01–04, 11, 12 e 13 COMPLETED e homologados; 14, 15 e 16 COMPLETED (homologação humana pendente). 05 COMPLETED. Fila: 06 → 08 (READY) → V2-JOGOS-2D 01–06 → 07. Propostos 09 e 10 fora da fila.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar docs/esteira/tickets/v2-experiencia/16-correcao-usabilidade-cuidados.md (ou o responsável define se o 06 vem antes); homologação humana de 14 e 15 pendente",
+    "proximaAcao": "Responsável commita o ticket 16; /clear e /implementar o 06 (após decisão, se ainda PENDING) ou o 08; homologação humana de 14, 15 e 16 pendente",
     "decisoes": [
       "2026-12-04: responsável moveu o ticket 04 da M1-CORRECOES-2911 para o ticket 07 da V2",
       "2026-12-04: responsável aceitou concluir o ticket 01 com verificar-tela FAIL herdado; ul de Medicamentos vira ticket proposto",
@@ -92,7 +92,8 @@
       "2026-12-05: responsável decidiu que a homologação da V2 (ticket 07, com o fechamento da M1-CORRECOES-2911 e do Marco 1) só acontece depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01–06); V2-JOGOS-2D 01 passa a READY",
       "2026-12-05: ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07; 05 e 08 READY, 06 PENDING até o diagnóstico do 05, V2-JOGOS-2D 01 PENDING",
       "2026-12-05: ticket 05 concluído (diagnóstico sem código); 14 achados ao responsável, L3: H4, H5, C1, C2; H3 precisa da escolha do nome",
-      "2026-12-05: responsável aprovou do diagnóstico do 05 H1–H4 (nome Rotina), R1–R4 e C1–C5, num ticket só (16 READY); H5 fora"
+      "2026-12-05: responsável aprovou do diagnóstico do 05 H1–H4 (nome Rotina), R1–R4 e C1–C5, num ticket só (16 READY); H5 fora",
+      "2026-12-05: ticket 16 concluído; ao responsável: foco do pop-up compartilhado, sobretitulo no CabecalhoArea, selo do exame, selo Passou da data para a Integrante, M02 ainda diz Hoje"
     ],
     "homologacaoTicket03": {
       "estado": "APROVADA_COM_ACHADO",
@@ -102,38 +103,49 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05-usabilidade-cuidados",
+      "ticket": "16-correcao-usabilidade-cuidados",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "5f24d41",
+      "base": "2b39fe7",
       "arquivos": [
-        "docs/esteira/tickets/v2-experiencia/05-usabilidade-cuidados.md"
+        "GLOSSARIO.md",
+        "apps/web/package.json",
+        "apps/web/scripts/relato-dose.test.mjs",
+        "apps/web/scripts/compromissos-cuidados.test.mjs",
+        "apps/web/src/lib/relato-dose.ts",
+        "apps/web/src/lib/compromissos-cuidados.ts",
+        "apps/web/src/lib/levar-ao-campo.ts",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/componentes/familia-viva.tsx",
+        "apps/web/src/componentes/erro-validacao-popup.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/medicamentos/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx"
       ],
       "ticketAnterior": {
-        "ticket": "15-familia-viva-publicas-conta",
-        "commit": "2b6e8c0",
-        "homologacaoHumana": "PENDING_HUMAN",
-        "fingerprint": "sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b"
+        "ticket": "05-usabilidade-cuidados",
+        "commit": "2b39fe7",
+        "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6"
       },
       "qg2": "PENDENTE_ENTREGA",
-      "nota": "Diagnóstico concluído; aprovados viraram o ticket 16.",
-      "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
-      "qg1": "PASS — sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
+      "qg1": "PASS — sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f",
       "verificador": "PASS",
-      "revisao": "Padrões 0; Especificação 1 menor corrigido",
-      "evidencias": "verificar-tela PASS Resp. e Int. em docs/esteira/evidencias/V2-EXPERIENCIA-05-{RESP,INT}/telas/ (locais); lista H1–H5, R1–R4, C1–C5 no ticket",
-      "mensagemCommit": "docs(cuidados): diagnostica a usabilidade de Hoje, Remédios e Consultas\n\nverificar-tela PASS como Responsável e Integrante, e revisão guiada com\n14 problemas (5, 4 e 5 por tela), cada um com evidência, proposta e nível L1/L2 ou\nL3 (CUI-V2-05). Nenhuma mudança de código: a lista volta ao Produto."
+      "homologacaoHumana": "PENDING_HUMAN",
+      "fingerprint": "sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f",
+      "revisao": "Padrões 1 violação corrigida; Especificação 0 faltas",
+      "evidencias": "unit web 53/53; verificar-tela PASS RESP e INT em docs/esteira/evidencias/V2-EXPERIENCIA-16-{RESP,INT}/telas/ (locais); roteiro 320 px R1/R2/R3/C3; smoke-e3 24/24",
+      "mensagemCommit": "fix(cuidados): corrige a usabilidade de Rotina, Medicamentos e Consultas\n\nRotina sem nome repetido, com \"Registrar dose\" e \"A confirmar\" antes do horário;\nsetas do campo de doses de volta ao campo (a regra global de 44 px do botão as\nesticava), pop-up de horários com foco na caixa, e consultas divididas em\nPróximas e Anteriores, com \"Passou da data — confirme\". Sem mudança na API."
     },
-    "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
+    "fingerprint": "sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T06:21:09.185Z",
+        "em": "2026-12-05T07:14:21.346Z",
         "base": "5f24d412d9507a60cc45f6603b2dfc20780e5db9",
-        "head": "5f24d412d9507a60cc45f6603b2dfc20780e5db9",
-        "fingerprint": "sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6",
+        "head": "2b39fe76d87ced4e9db015a98279fb164c3cef35",
+        "fingerprint": "sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f",
         "checagens": [
           {
             "nome": "lint",
@@ -153,9 +165,15 @@
             "comando": "npm run test:afetados",
             "exit": null,
             "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "check-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run check:e1-03 -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T06-21-09-185Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-05T07-14-21-346Z.json"
       },
       "qg2": {
         "status": "FAIL",

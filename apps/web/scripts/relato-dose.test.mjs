@@ -76,3 +76,42 @@ test("selo da dose traz rótulo e tom para cada situação", () => {
 test("situação desconhecida cai em 'Sem confirmação'", () => {
   assert.equal(seloSituacaoDose("qualquer").rotulo, "Sem confirmação");
 });
+
+// Ticket 16 (H4): antes do horário a dose sem relato está "A confirmar";
+// "Sem confirmação" só depois que o horário chegou.
+const hojeAs = (hh, mm) => new Date(2026, 11, 5, hh, mm, 0, 0);
+
+test("dose sem relato antes do horário mostra 'A confirmar'", () => {
+  assert.deepEqual(seloSituacaoDose("sem_confirmacao", "07:00", hojeAs(6, 59)), {
+    tom: "neutro",
+    rotulo: "A confirmar",
+  });
+});
+
+test("dose sem relato na hora mostra 'Sem confirmação'", () => {
+  assert.equal(
+    seloSituacaoDose("sem_confirmacao", "07:00", hojeAs(7, 0)).rotulo,
+    "Sem confirmação",
+  );
+});
+
+test("dose sem relato depois do horário mostra 'Sem confirmação'", () => {
+  assert.equal(
+    seloSituacaoDose("sem_confirmacao", "07:00", hojeAs(15, 30)).rotulo,
+    "Sem confirmação",
+  );
+});
+
+test("relato registrado vale antes do horário", () => {
+  assert.equal(
+    seloSituacaoDose("tomou_conforme_informacao", "22:00", hojeAs(8, 0)).rotulo,
+    "Tomou conforme o relato",
+  );
+});
+
+test("horário inválido não esconde a falta de confirmação", () => {
+  assert.equal(
+    seloSituacaoDose("sem_confirmacao", "sem hora", hojeAs(1, 0)).rotulo,
+    "Sem confirmação",
+  );
+});

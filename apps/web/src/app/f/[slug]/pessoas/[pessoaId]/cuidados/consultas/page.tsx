@@ -34,7 +34,6 @@ import {
   LinhaItem,
   SeloStatus,
 } from "@/componentes/familia-viva";
-import type { TomSelo } from "@/lib/relato-dose";
 import {
   atualizarConsulta,
   baixarBytesBase64,
@@ -61,6 +60,14 @@ import {
   resolverErroValidacaoCuidados,
 } from "@/lib/erro-validacao-cuidados";
 import {
+  dividirCompromissos,
+  passouDaData,
+  seloExame,
+  seloStatusConsulta,
+  type ItemCompromisso,
+} from "@/lib/compromissos-cuidados";
+import { levarAoCampo } from "@/lib/levar-ao-campo";
+import {
   podeOrganizarConsultasExames,
   podeVerAnexosCuidados,
 } from "@/lib/rotulos-experiencia";
@@ -73,9 +80,7 @@ const HORAS_CHEIAS = Array.from({ length: 24 }, (_, i) => {
 /** Alinhado a apps/api/src/anexos/limites-anexo.ts */
 const LIMITE_BYTES_ANEXO = 8 * 1024 * 1024;
 
-type ItemLista =
-  | { kind: "consulta"; quando: number; consulta: ConsultaLista }
-  | { kind: "exame"; quando: number; exame: ExameLista };
+type ItemLista = ItemCompromisso<ConsultaLista, ExameLista>;
 
 export default function PaginaConsultasExames() {
   const params = useParams<{ slug: string; pessoaId: string }>();
@@ -178,25 +183,26 @@ export default function PaginaConsultasExames() {
     })();
   }, [params.pessoaId, carregar]);
 
-  const itens = useMemo(() => {
-    const lista: ItemLista[] = [
-      ...consultas.map((consulta) => ({
-        kind: "consulta" as const,
-        quando: new Date(consulta.dataHora).getTime() || 0,
-        consulta,
-      })),
-      ...exames.map((exame) => ({
-        kind: "exame" as const,
-        quando: exame.data
-          ? new Date(exame.data).getTime() || 0
-          : exame.criadoEm
-            ? new Date(exame.criadoEm).getTime() || 0
-            : 0,
-        exame,
-      })),
-    ];
-    return lista.sort((a, b) => b.quando - a.quando);
-  }, [consultas, exames]);
+  // C1/C2: o relógio de um minuto move a consulta para "Anteriores" e acende o
+  // "Passou da data" sem recarregar, como na Rotina.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const relogio = window.setInterval(() => setAgora(new Date()), 60_000);
+    return () => window.clearInterval(relogio);
+  }, []);
+  // C2: Próximas (crescente) e Anteriores e exames (decrescente).
+  const { proximas, anteriores } = useMemo(
+    () => dividirCompromissos(consultas, exames, agora),
+    [consultas, exames, agora],
+  );
+
+  // R3/C3: o formulário aberto recebe rolagem e foco no primeiro campo.
+  useEffect(() => {
+    if (mostrarAgenda) levarAoCampo("cuidado-consulta-categoria");
+  }, [mostrarAgenda]);
+  useEffect(() => {
+    if (mostrarExame) levarAoCampo("cuidado-exame-categoria");
+  }, [mostrarExame]);
 
   function montarDataHoraConsulta(): Date {
     if (!consultaData) throw new Error("Informe a data da consulta.");
@@ -385,9 +391,9 @@ export default function PaginaConsultasExames() {
   }
 
   const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
-  const vazio = itens.length === 0;
-  function abrirItem(item: (typeof itens)[number]) {
-    setConfirmacaoStatus(null);
+  const vazio = proximas.length === 0 && anteriores.length === 0;
+  function abrirItem(item: ItemLista, confirmar: "realizada" | null = null) {
+    setConfirmacaoStatus(confirmar);
     setErroAnexo(null);
     setMetaAnexo(null);
     setSelecionado(item);
@@ -416,6 +422,41 @@ export default function PaginaConsultasExames() {
   );
   const formularioAberto = mostrarAgenda || mostrarExame;
 
+  function cartaoItem(item: ItemLista) {
+    if (item.kind === "consulta") {
+      const selo = seloStatusConsulta(item.consulta, agora);
+      // C1: a ação abre a confirmação que já existe (CUI-F05); nada muda sozinho.
+      const confirmar = podeOrganizar && passouDaData(item.consulta, agora);
+      return (
+        <Box component="li" key={`c-${item.consulta.id}`}>
+          <LinhaItem
+            icone={<IconeConsulta />}
+            titulo={tituloConsulta(item.consulta)}
+            detalhe={`Consulta · ${formatarQuando(item.consulta.dataHora)}`}
+            selo={<SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>}
+            acao={confirmar ? "Marcar como realizada" : "Ver detalhes"}
+            onAbrir={() => abrirItem(item, confirmar ? "realizada" : null)}
+          />
+        </Box>
+      );
+    }
+    const selo = seloExame(item.exame, podeAnexos);
+    return (
+      <Box component="li" key={`e-${item.exame.id}`}>
+        <LinhaItem
+          icone={<IconeExame />}
+          titulo={tituloExame(item.exame)}
+          detalhe={`Exame · ${item.exame.data ? formatarData(item.exame.data) : "sem data"}`}
+          selo={<SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>}
+          acao="Ver detalhes"
+          onAbrir={() => abrirItem(item)}
+        />
+      </Box>
+    );
+  }
+
+  const estiloLista = { listStyle: "none", margin: 0, padding: 0 } as const;
+
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
@@ -442,59 +483,9 @@ export default function PaginaConsultasExames() {
 
         {podeVer ? (
           <>
-            {vazio ? (
-              <EstadoVazio
-                area="cuidados"
-                titulo="Nenhum compromisso listado"
-                descricao={
-                  podeOrganizar
-                    ? "Agende uma consulta ou registre um exame quando houver necessidade."
-                    : "Compromissos autorizados aparecem aqui."
-                }
-                acao={podeOrganizar && !formularioAberto ? acoesNovoItem : undefined}
-              />
-            ) : (
-              <Stack
-                gap="sm"
-                component="ul"
-                style={{ listStyle: "none", margin: 0, padding: 0 }}
-              >
-                {itens.map((item) =>
-                  item.kind === "consulta" ? (
-                    <Box component="li" key={`c-${item.consulta.id}`}>
-                      <LinhaItem
-                        icone={<IconeConsulta />}
-                        titulo={tituloConsulta(item.consulta)}
-                        detalhe={formatarQuando(item.consulta.dataHora)}
-                        selo={
-                          <SeloStatus tom={tomStatusConsulta(item.consulta.status)}>
-                            {rotuloStatusConsulta(item.consulta.status)}
-                          </SeloStatus>
-                        }
-                        acao="Ver detalhes"
-                        onAbrir={() => abrirItem(item)}
-                      />
-                    </Box>
-                  ) : (
-                    <Box component="li" key={`e-${item.exame.id}`}>
-                      <LinhaItem
-                        icone={<IconeExame />}
-                        titulo={tituloExame(item.exame)}
-                        detalhe={`Exame${
-                          item.exame.data ? ` · ${formatarData(item.exame.data)}` : ""
-                        }${item.exame.anexoId && podeAnexos ? " · com documento" : ""}`}
-                        acao="Ver detalhes"
-                        onAbrir={() => abrirItem(item)}
-                      />
-                    </Box>
-                  ),
-                )}
-              </Stack>
-            )}
-
             {podeOrganizar ? (
               <Stack gap="sm">
-                {!formularioAberto && !vazio ? acoesNovoItem : null}
+                {!formularioAberto ? acoesNovoItem : null}
 
                 {mostrarAgenda ? (
                   <CartaoSecao component="section">
@@ -577,7 +568,7 @@ export default function PaginaConsultasExames() {
                               setHoraCheia(`${h.padStart(2, "0")}:00`);
                             }
                           }}
-                          label="Outro horário da consulta (minutos exatos)"
+                          label="Horário com minutos (ex.: 14:35)"
                         />
                         <Button type="submit" loading={enviandoForm}>
                           Agendar
@@ -734,6 +725,49 @@ export default function PaginaConsultasExames() {
                 ) : null}
               </Stack>
             ) : null}
+
+            {vazio ? (
+              <EstadoVazio
+                area="cuidados"
+                titulo="Nenhum compromisso listado"
+                descricao={
+                  podeOrganizar
+                    ? "Agende uma consulta ou registre um exame quando houver necessidade."
+                    : "Compromissos autorizados aparecem aqui."
+                }
+              />
+            ) : (
+              <>
+                <Stack gap="sm" component="section" aria-labelledby="secao-proximas">
+                  <Title order={2} size="h3" id="secao-proximas">
+                    Próximas
+                  </Title>
+                  {proximas.length > 0 ? (
+                    <Stack gap="sm" component="ul" style={estiloLista}>
+                      {proximas.map(cartaoItem)}
+                    </Stack>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      Nenhuma consulta marcada daqui para a frente.
+                    </Text>
+                  )}
+                </Stack>
+                <Stack gap="sm" component="section" aria-labelledby="secao-anteriores">
+                  <Title order={2} size="h3" id="secao-anteriores">
+                    Anteriores e exames
+                  </Title>
+                  {anteriores.length > 0 ? (
+                    <Stack gap="sm" component="ul" style={estiloLista}>
+                      {anteriores.map(cartaoItem)}
+                    </Stack>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      Nenhuma consulta anterior nem exame registrado.
+                    </Text>
+                  )}
+                </Stack>
+              </>
+            )}
           </>
         ) : null}
 
@@ -764,7 +798,7 @@ export default function PaginaConsultasExames() {
                 {tituloConsulta(selecionado.consulta)}
               </Text>
               <Text size="sm" c="dimmed">
-                {rotuloStatusConsulta(selecionado.consulta.status)}
+                {seloStatusConsulta(selecionado.consulta, agora).rotulo}
               </Text>
               <Text size="sm">{formatarQuando(selecionado.consulta.dataHora)}</Text>
               {selecionado.consulta.profissional ? (
@@ -915,18 +949,6 @@ export default function PaginaConsultasExames() {
       </Stack>
     </Container>
   );
-}
-
-function tomStatusConsulta(status: string): TomSelo {
-  if (status === "realizada") return "sucesso";
-  if (status === "cancelada") return "atencao";
-  return "neutro";
-}
-
-function rotuloStatusConsulta(status: string) {
-  if (status === "realizada") return "Realizada";
-  if (status === "cancelada") return "Cancelada";
-  return "Agendada";
 }
 
 function formatarQuando(iso: string) {
