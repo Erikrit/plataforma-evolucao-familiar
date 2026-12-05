@@ -4,9 +4,9 @@
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
-**Entrega:** Rota de partida sem `AppShell` em `100dvh` com safe-area; HUD (Sair, título, contador, Dica, Pausa, Reiniciar); controle de toque (PAL-03); `viewport-fit`, `theme-color`; Fullscreen API onde existir. Prova no Ligue os pontos e na Trilha.
+**Entrega:** Rota de partida sem `AppShell` em `100dvh` com safe-area; HUD (Sair, título, contador, Dica, Pausa, Reiniciar); controle de toque (PAL-03); `viewport-fit`, `theme-color`; Fullscreen API onde existir. Service worker com cache do palco e das cenas (PAL-12). Prova no Ligue os pontos e na Trilha.
 
-**Aceite:** PAL-01 a 04; PAL-ACE-01 a 03.
+**Aceite:** PAL-01 a 04, 12; PAL-ACE-01 a 03.
 
 ## Execução no Claude Code
 

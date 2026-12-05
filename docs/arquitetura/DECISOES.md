@@ -56,11 +56,11 @@ A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a 
 
 ## ADR-020 — Palco dos jogos: partida em tela cheia, sem o shell do app
 
-**Status:** item 1 **APROVADO** pelo responsável pelo Produto em 2026-12-05; itens 2 a 4 **PROPOSTOS**, a confirmar no `/sabatina` de V2-PALCO. Estende a ADR-018.
+**Status:** itens 1 e 5 **APROVADOS** pelo responsável pelo Produto em 2026-12-05; itens 2 a 4 e 6 **PROPOSTOS**, a confirmar no `/sabatina` de V2-PALCO. Estende a ADR-018.
 
 ### Contexto
 
-A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois containers com padding. Em 390 × 844 a cena da Trilha ocupa cerca de 35 a 40% da altura (cálculo). Não há `dvh`, `safe-area`, controle de toque nem tela cheia. O responsável quer que os jogos sejam bons a ponto de a criança não precisar de outro lugar para jogar.
+A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois containers com padding. Em 390 × 844 a cena da Trilha ocupa cerca de 35 a 40% da altura (cálculo). Não há `dvh`, `safe-area`, controle de toque nem tela cheia. O responsável quer que os jogos sejam bons a ponto de a criança não precisar de outro lugar para jogar. O Laboratório de Jogos (observado em 2026-12-05) alcança o acabamento com uma ilustração WebP de 134 kB sobre canvas, e não com formas desenhadas em código.
 
 ### Decisão
 
@@ -68,10 +68,12 @@ A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois 
 2. *(Proposto)* Palco PixiJS comum, sob demanda, com escala por cobertura, `ResizeObserver`, pausa em aba oculta e entrada por `pointerdown`. Jogos de tabuleiro em DOM usam só a moldura CSS.
 3. *(Proposto)* Biblioteca `vida` de animação procedural: idle vivo, easing, partículas e rig articulado. Com movimento reduzido, pose estática.
 4. *(Proposto)* Alvo: PWA instalado na tela inicial (Android e iPhone); navegador comum é degradação.
+5. **(Aprovado)** Arte híbrida: cenário ilustrado em WebP, servido localmente e sob demanda; personagem articulado e efeitos em código. Origem e licença registradas em `CREDITOS.md` (PAL-09 de V2-PALCO).
+6. *(Proposto)* Orçamentos do jogo aberto (tabela PAL-10 da spec): primeira abertura de 500 kB (teto 800 kB), cena até 250 kB, personagem até 80 kB, controle em até 3 s com cache frio, média de 55 fps e p95 do quadro de 25 ms, texturas até 48 MB, com governador de qualidade.
 
 ### Consequências
 
-- Folga de 2 kB das telas comuns (ADR-018) mantida; o peso do palco é medido por `check:peso-2d`.
+- Folga de 2 kB das telas comuns (ADR-018) mantida; o peso do palco e das cenas é medido por `check:peso-2d`, que passa a conferir também os tetos do item 6.
 - J2D-VIS-02 ("começar em repouso") passa a ser revista se o item 3 for confirmado.
 - Fluidez em Android deve ser **medida** (meta de 55 fps na Trilha, fase 13), ao contrário do teste técnico do Marco 1.
 
@@ -86,6 +88,8 @@ A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois 
 3. O jogo 2D implementa o contrato único de tabuleiro (`contrato-tabuleiro.ts`): montar, dica sob demanda e aviso de conclusão. Os contratos de servidor de início, conclusão e versão não mudam.
 4. A regra do jogo fica numa simulação sem biblioteca (`simulacao-barquinho.ts`), testada no `check-e5`. A biblioteca só desenha.
 5. Movimento reduzido: o barco anda por linhas inteiras, sem deslizar. Toque e teclado são obrigatórios. A saída fica sempre visível na tela da partida.
+
+**Atualização de 2026-12-05:** a folga de 2 kB vale para as telas comuns. O orçamento do jogo já aberto, com arte, fica na [ADR-020](#adr-020--palco-dos-jogos-partida-em-tela-cheia-sem-o-shell-do-app).
 
 ### Medições comparadas (protótipo de uma fase, build de produção)
 
