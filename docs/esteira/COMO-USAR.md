@@ -2,7 +2,7 @@
 
 Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e recomenda o próximo passo; você decide.
 
-**Na fase V2 atual:** antes de executar tickets, conferir a [fila integrada](PLANO-UNIFICADO-V2.md). Não seguir comandos antigos no fim das specs: alguns tickets estão concluídos, cancelados, absorvidos ou transferidos. **V2-PALCO 02 está em validação**; encerrar seu QG-2 antes de iniciar 01B. O encerramento QG-3 da versão na VPS pertence somente a V2-EXPERIENCIA 07.
+**Na fase V2 atual:** antes de executar tickets, conferir a [fila integrada](PLANO-UNIFICADO-V2.md). Não seguir comandos antigos no fim das specs: alguns tickets estão concluídos, cancelados, absorvidos ou transferidos. **V2-PALCO 02 está COMPLETED**; o próximo é o 01B. O encerramento QG-3 da versão na VPS pertence somente a V2-EXPERIENCIA 07.
 
 ## Fluxos
 
@@ -19,12 +19,14 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 
 Da sabatina aos tickets, fique na mesma sessão. Cada ticket começa em sessão nova: rode `/clear` ao fim do `/implementar`. Um segundo `/implementar` na mesma sessão é bloqueado pelo hook `um-ticket-por-sessao`.
 
-Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador`, uma vez → conclusão com `qg2: PENDENTE_ENTREGA`.
+Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador`, uma vez → conclusão com `qg2: PENDENTE_ENTREGA`. Se o verificador der `FAIL`: correção, QG-1 e verificador sobre o delta; `revisao-codigo` de novo só se a correção tocar arquivos fora dos já revisados.
 
 **QG-2 por entrega.** Build, testes e smokes de área rodam uma vez por entrega, não a cada ticket:
 
-- **Fechamento:** no último ticket da demanda, ou quando você pedir (`/implementar fechamento de entrega <id>`), roda `qg2 --entrega` sobre o diff inteiro desde `referenciaBase`, e `qg3 --entrega` se fechar módulo. `PASS` marca todos os tickets com `qg2: PASS` e o fingerprint da entrega; `FAIL` vira ticket de correção pela triagem.
-- **Exceção no ticket:** se o diff do ticket casar com `qg2NoTicket` (esquema, migrações, carga oficial, autenticação, autorizações), o QG-2 roda no próprio ticket, antes do verificador.
+- **Fechamento:** só no ticket com a linha `**Fecha entrega:** sim` (o de homologação ou regressão da demanda), ou quando você pedir (`/implementar fechamento de entrega <id>`). Roda `qg2 --entrega` sobre o diff inteiro desde `referenciaBase`, e `qg3 --entrega` se fechar módulo. `PASS` marca todos os tickets com `qg2: PASS` e o fingerprint da entrega; `FAIL` vira ticket de correção pela triagem. O agente não deduz o fechamento por ser o último ticket aberto.
+- **Exceção no ticket:** se o diff do ticket casar com `qg2NoTicket` (esquema, migrações, carga oficial, autenticação, autorizações), o QG-2 roda no próprio ticket, antes do verificador. Texto do ticket pedindo QG-2 não basta; o validador acusa essa linha em ticket aberto.
+- **Checagem avulsa:** critério de aceite que cita um smoke ou e2e do QG-2 roda só essa checagem: `--checagem <nome>`, com evidência e fingerprint próprios.
+- **Recarga do banco local:** smoke que depende do banco e falha faz o QG reaplicar a carga oficial local uma vez (`ESTEIRA_PREPARAR_BANCO=1`, só banco desta máquina) e repetir esse smoke antes do `FAIL`; a evidência registra `recarga`.
 - **Homologação:** `/homologar` recusa o roteiro sem QG-2 de entrega em `PASS` com fingerprint conferido.
 - Críticos (como `smoke:authz`) seguem no QG-1 de cada ticket.
 
@@ -41,6 +43,7 @@ Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (Q
 npm run esteira:qg -- --perfil qg1 --demanda <id>              # executa as checagens
 npm run esteira:qg -- --verificar-fingerprint --demanda <id>   # evidência ainda vale?
 npm run esteira:qg -- --gatilho-qg2 --base-ticket <sha>        # o ticket exige QG-2 próprio?
+npm run esteira:qg -- --checagem e2e-partida-2d --demanda <id> --base <sha>  # uma checagem só
 npm run esteira:qg -- --perfil qg2 --entrega --demanda <id>    # fechamento de entrega
 npm run esteira:qg -- --verificar-entrega --demanda <id>       # libera homologação e PR?
 npm run esteira:validar       # skills, adaptador, espelhos e estado

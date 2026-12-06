@@ -23,7 +23,7 @@ Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cu
 Fluxo: `triagem` → `sabatina` e `planejar` quando necessário → `implementar` → `homologar` conforme impacto.
 
 - **Implementar:** `tdd` nas costuras → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador` uma vez → conclusão com `qg2: PENDENTE_ENTREGA`, fingerprint, `mensagemCommit` e `/clear`. Um ticket por sessão; o hook `um-ticket-por-sessao` bloqueia o segundo `/implementar`.
-- **QG-2 por entrega:** roda uma vez no fechamento (último ticket da demanda ou pedido do humano), com `--entrega` sobre o diff inteiro desde `referenciaBase`, e QG-3 se fechar módulo. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
+- **QG-2 por entrega:** roda uma vez no fechamento (ticket marcado `**Fecha entrega:** sim` ou pedido do humano), com `--entrega` sobre o diff inteiro desde `referenciaBase`, e QG-3 se fechar módulo. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
 - **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
 - **Subagentes, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`.
 - **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.

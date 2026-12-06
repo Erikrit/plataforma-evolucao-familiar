@@ -16,6 +16,7 @@ import {
   comandoExiste,
   ocultar,
   qg2NoTicket,
+  recarregarBancoLocal,
   selecionarChecagens,
   sondarSaude,
   urlLocal,
@@ -426,6 +427,99 @@ test("build reprovado não é reaproveitado", (t) => {
   const build = perfil(r.raiz, "qg2").json.checagens.find((c) => c.nome === "build");
   assert.equal(build.status, "FAIL");
   assert.equal(build.exit, 3);
+});
+
+// --- Checagem avulsa e recarga do banco local -----------------------------------
+
+const BANCO_LOCAL = { urlEnv: "QG_BANCO_TESTE_INEXISTENTE", padrao: "postgresql://u:p@localhost:5433/x" };
+
+function repoRecarga(t, extra = {}) {
+  const smoke = (nome, cmd = "npm run sonda") => ({ nome, padroes: ["^src/"], cmd, requer: ["banco"], perfis: ["qg2"] });
+  const r = repo(t, {
+    config: configBase({
+      fingerprint: { ignorar: ["^estado\\.json", "^evidencias/", "^carga\\.(ok|log)$"] },
+      ambiente: { banco: BANCO_LOCAL },
+      perfis: { qg1: [], qg2: [], qg3: [] },
+      smokesPorArea: [smoke("smoke-a"), smoke("smoke-b", "npm run smoke-b"), { nome: "e2e-x", padroes: ["^outra/"], cmd: "npm run ok", perfis: ["qg2"] }],
+      recargaLocal: { requisito: "banco", cmds: ["npm run recarga"] },
+      ...extra,
+    }),
+    arquivos: { "src/a.ts": "a" },
+  });
+  r.gravar("package.json", {
+    name: "x",
+    scripts: {
+      ok: 'node -e "process.exit(0)"',
+      sonda: "node -e \"process.exit(require('fs').existsSync('carga.ok') ? 0 : 4)\"",
+      "smoke-b": 'node -e "process.exit(5)"',
+      recarga: "node -e \"if (process.env.ESTEIRA_PREPARAR_BANCO === '1') { require('fs').writeFileSync('carga.ok', ''); require('fs').appendFileSync('carga.log', 'x'); }\"",
+    },
+  });
+  return { ...r, recargas: () => { try { return readFileSync(join(r.raiz, "carga.log"), "utf8").length; } catch { return 0; } } };
+}
+
+test("--checagem roda só a checagem pedida, mesmo sem casar padrões, e grava evidência", (t) => {
+  const r = repoRecarga(t);
+  const { exit, json } = qg(r.raiz, "--checagem", "e2e-x", "--base", ARVORE_VAZIA);
+  assert.equal(exit, 0);
+  assert.equal(json.status, "PASS");
+  assert.deepEqual(json.checagens.map((c) => c.nome), ["e2e-x"]);
+  assert.match(json.fingerprint, /^sha256:/);
+  const ev = JSON.parse(readFileSync(join(r.raiz, json.evidencia), "utf8"));
+  assert.equal(ev.checagem, "e2e-x");
+  assert.ok(ev.arquivos["src/a.ts"]);
+  const e = r.estado();
+  assert.equal(e.demanda.verificacao.avulsas["e2e-x"].status, "PASS");
+  assert.equal(e.demanda.verificacao.avulsas["e2e-x"].fingerprint, json.fingerprint);
+  assert.equal(e.demanda.verificacao.nota, "x");
+  assert.equal(e.demanda.fingerprint, undefined, "checagem avulsa não substitui o fingerprint do perfil");
+  assert.equal(qg(r.raiz, "--checagem", "nao-existe", "--base", ARVORE_VAZIA).exit, 2);
+  assert.equal(qg(r.raiz, "--checagem", "e2e-x", "--perfil", "qg1").exit, 2);
+});
+
+test("smoke que falha recarrega o banco local uma vez e repete só ele", (t) => {
+  const r = repoRecarga(t);
+  const { exit, json } = perfil(r.raiz, "qg2");
+  const a = json.checagens.find((c) => c.nome === "smoke-a");
+  const b = json.checagens.find((c) => c.nome === "smoke-b");
+  assert.equal(a.status, "PASS");
+  assert.equal(b.status, "FAIL", "falha depois da recarga é real");
+  assert.equal(r.recargas(), 1, "uma recarga por execução");
+  assert.equal(exit, 1);
+  const ev = JSON.parse(readFileSync(join(r.raiz, json.evidencia), "utf8"));
+  const evA = ev.checagens.find((c) => c.nome === "smoke-a");
+  assert.equal(evA.recarga.reaplicada, true);
+  assert.equal(evA.recarga.primeiraTentativa.status, "FAIL");
+  assert.equal(evA.recarga.primeiraTentativa.exit, 4);
+  assert.equal(ev.checagens.find((c) => c.nome === "smoke-b").recarga, undefined);
+  assert.equal(r.estado().demanda.verificacao.qg2.checagens.find((c) => c.nome === "smoke-a").recarga, "reaplicada");
+});
+
+test("--checagem também recarrega o banco local antes de declarar FAIL", (t) => {
+  const r = repoRecarga(t);
+  const { exit, json } = qg(r.raiz, "--checagem", "smoke-a", "--base", ARVORE_VAZIA);
+  assert.equal(exit, 0);
+  assert.equal(json.checagens[0].recarga.reaplicada, true);
+  assert.equal(r.recargas(), 1);
+});
+
+test("sem recargaLocal, ou com o smoke em exceto, a falha não recarrega", (t) => {
+  const sem = repoRecarga(t, { recargaLocal: undefined });
+  assert.equal(perfil(sem.raiz, "qg2").json.checagens.find((c) => c.nome === "smoke-a").status, "FAIL");
+  assert.equal(sem.recargas(), 0);
+  const exceto = repoRecarga(t, { recargaLocal: { requisito: "banco", cmds: ["npm run recarga"], exceto: ["smoke-a", "smoke-b"] } });
+  assert.equal(perfil(exceto.raiz, "qg2").json.checagens.find((c) => c.nome === "smoke-a").status, "FAIL");
+  assert.equal(exceto.recargas(), 0);
+});
+
+test("recarga nunca roda contra banco fora desta máquina", async (t) => {
+  const r = repoRecarga(t);
+  const remoto = { ...configBase(), ambiente: { banco: { urlEnv: "QG_BANCO_TESTE_INEXISTENTE", padrao: "postgresql://u:segredo@banco.exemplo/x" } }, recargaLocal: { requisito: "banco", cmds: ["npm run recarga"] } };
+  const res = await recarregarBancoLocal(r.raiz, remoto);
+  assert.equal(res.ok, false);
+  assert.match(res.motivo, /não é local/);
+  assert.doesNotMatch(res.motivo, /segredo|exemplo/);
+  assert.equal(r.recargas(), 0);
 });
 
 test("segredos são ocultados na saída", () => {

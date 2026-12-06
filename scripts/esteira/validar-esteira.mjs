@@ -25,6 +25,29 @@ const HOOKS = {
   UserPromptSubmit: "um-ticket-por-sessao.mjs",
 };
 export const SEM_ADAPTADOR = "adaptador ausente — rode /configurar-esteira";
+const FECHA_ENTREGA = /^\*\*Fecha entrega:\*\*\s*sim\b/im;
+const ABERTOS = ["PENDING", "READY", "IN_PROGRESS", "IN_VALIDATION", "NEEDS_DECISION"];
+const ENCERRADO = /cancel|movid|supersed|encerr|não execut|transferid|descart/i;
+
+/**
+ * Status aberto: estado aberto que não seja proposta, ou texto livre ("aguarda ...") que não
+ * indique encerramento. COMPLETED e BLOCKED (descartado, adiado) ficam fora da entrega.
+ */
+export function ticketAberto(texto) {
+  const m = texto.match(/\*\*Status:\*\*\s*\**\s*([^\n·]*)/);
+  if (!m) return false;
+  const status = m[1].trim();
+  const palavra = status.match(/^[A-Z_]+/)?.[0];
+  if (palavra === "COMPLETED" || palavra === "BLOCKED") return false;
+  if (ABERTOS.includes(palavra)) return !/propost/i.test(status);
+  return !ENCERRADO.test(status);
+}
+
+/** A seção "Execução no Claude Code" manda rodar QG-2 sem condicioná-lo ao gatilho? */
+export function qg2PorTicket(texto) {
+  const secao = texto.match(/^## Execução no Claude Code[^\n]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? "";
+  return /QG-2/.test(secao) && !/qg2NoTicket/.test(secao);
+}
 
 const ler = (c) => readFileSync(c, "utf8").replace(/\r\n/g, "\n");
 
@@ -186,6 +209,18 @@ export function validar(raiz = RAIZ_PADRAO) {
       }
     }
 
+    if (config.recargaLocal !== undefined) {
+      const rc = config.recargaLocal;
+      if (!obj(rc) || !rc.requisito) erro("esteira.config.json: recargaLocal precisa de requisito");
+      else {
+        if (!config.ambiente?.[rc.requisito]?.urlEnv) erro(`esteira.config.json: recargaLocal requer "${rc.requisito}" com urlEnv em ambiente`);
+        if (!(rc.cmds ?? config.ambienteTela?.prepararBanco ?? []).length) erro("esteira.config.json: recargaLocal sem cmds nem ambienteTela.prepararBanco");
+        for (const n of lista(rc.exceto ?? [], "recargaLocal.exceto")) {
+          if (!itens.some((i) => i.nome === n)) erro(`esteira.config.json: recargaLocal.exceto cita checagem inexistente ${n}`);
+        }
+      }
+    }
+
     for (const [n, area] of lista(config.telasPorArea ?? [], "telasPorArea").entries()) {
       const onde = `telasPorArea/${n}`;
       if (!area.padroes?.length) erro(`esteira.config.json: ${onde} sem padroes`);
@@ -238,6 +273,31 @@ export function validar(raiz = RAIZ_PADRAO) {
     }
 
     if (typeof config.estado === "string") validarEstado(config);
+    if (config.tickets !== undefined) {
+      if (typeof config.tickets !== "string" || !config.tickets) erro("esteira.config.json: tickets deve ser texto");
+      else validarTickets(config.tickets);
+    }
+  }
+
+  /**
+   * Tickets abertos: a execução não manda rodar QG-2 por ticket (só pelo gatilho `qg2NoTicket`)
+   * e cada pasta com ticket aberto tem um ticket aberto marcado `**Fecha entrega:** sim`.
+   */
+  function validarTickets(dirTickets) {
+    const raizTickets = join(raiz, dirTickets);
+    if (!existsSync(raizTickets)) return;
+    for (const pasta of readdirSync(raizTickets, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+      const abertos = readdirSync(join(raizTickets, pasta.name))
+        .filter((f) => /^\d+[a-z]?-.+\.md$/i.test(f))
+        .map((f) => ({ f, texto: ler(join(raizTickets, pasta.name, f)) }))
+        .filter(({ texto }) => ticketAberto(texto));
+      for (const { f, texto } of abertos) {
+        if (qg2PorTicket(texto)) erro(`${dirTickets}/${pasta.name}/${f}: execução manda rodar QG-2 por ticket; use o gatilho qg2NoTicket`);
+      }
+      if (abertos.length && !abertos.some(({ texto }) => FECHA_ENTREGA.test(texto))) {
+        erro(`${dirTickets}/${pasta.name}: tickets abertos sem nenhum "**Fecha entrega:** sim"`);
+      }
+    }
   }
 
   function validarEstado(config) {

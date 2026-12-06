@@ -7,6 +7,7 @@
  *   node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>
  *   node scripts/esteira/qg.mjs --gatilho-qg2 [--base-ticket <ref>]
  *   node scripts/esteira/qg.mjs --construir [--base <ref>]
+ *   node scripts/esteira/qg.mjs --checagem <nome> --demanda <id> [--base <ref>]
  *
  * --integral seleciona todos os críticos e áreas do perfil, mesmo sem diff (homologação).
  * --entrega (qg2/qg3) registra o portão de fechamento de entrega: diff inteiro desde `referenciaBase`.
@@ -14,6 +15,11 @@
  * --gatilho-qg2 diz se o diff do ticket (desde --base-ticket, padrão HEAD) casa com `qg2NoTicket`.
  * --construir executa as checagens `reaproveitavel` dos perfis (o build) e registra o PASS em
  *   .esteira-local/; um perfil seguinte com a mesma base e o mesmo fingerprint não as repete.
+ * --checagem roda uma única checagem do adaptador (perfil, crítico ou área), pelo nome, sem
+ *   olhar os padrões; grava evidência própria e o resultado em verificacao.avulsas.<nome>.
+ * Recarga local (`recargaLocal`): smoke que depende do banco e falha dispara, uma vez por
+ *   execução, a carga do banco local (só destino desta máquina) e é repetido; a evidência
+ *   registra a recarga e a primeira tentativa.
  * Exit: 0 ok; 1 FAIL/BLOCKED ou evidência inválida; 2 uso ou configuração inválida.
  */
 import { createHash } from "node:crypto";
@@ -283,6 +289,64 @@ export async function executarChecagem(raiz, item, ambiente, contexto = {}) {
   };
 }
 
+// --- Recarga do banco local -------------------------------------------------------
+
+/**
+ * Reaplica a carga do banco local (`recargaLocal.cmds`, padrão `ambienteTela.prepararBanco`).
+ * Recusa se o requisito do banco não for desta máquina ou não estiver disponível.
+ */
+export async function recarregarBancoLocal(raiz, config) {
+  const rc = config.recargaLocal;
+  const cmds = rc?.cmds ?? config.ambienteTela?.prepararBanco ?? [];
+  if (!rc?.requisito || !cmds.length) return { ok: false, motivo: "recargaLocal sem requisito ou comandos" };
+  const req = config.ambiente?.[rc.requisito];
+  if (!req?.urlEnv) return { ok: false, motivo: `recarga recusada: ${rc.requisito} sem urlEnv` };
+  const valores = valoresEnv(raiz, req.urlEnv, req.arquivos);
+  if (!valores.length && req.padrao) valores.push(req.padrao);
+  if (!valores.length || !valores.every(urlLocal)) return { ok: false, motivo: `recarga recusada: ${rc.requisito} não é local` };
+  const motivo = await verificarRequisito(raiz, rc.requisito, config.ambiente);
+  if (motivo) return { ok: false, motivo: `recarga recusada: ${motivo}` };
+
+  const comandos = [];
+  for (const cmd of cmds) {
+    const inicio = Date.now();
+    const r = spawnSync(cmd, {
+      cwd: raiz,
+      shell: true,
+      encoding: "utf8",
+      env: { ...process.env, ESTEIRA_PREPARAR_BANCO: "1" },
+      timeout: TEMPO_LIMITE_MS,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const ok = r.status === 0 && !r.error;
+    comandos.push({ comando: cmd, exit: r.status, duracaoMs: Date.now() - inicio, ...(ok ? {} : { saida: ultimasLinhas(`${r.stdout ?? ""}${r.stderr ?? ""}`) }) });
+    if (!ok) return { ok: false, motivo: `recarga falhou em: ${cmd}`, comandos };
+  }
+  return { ok: true, comandos };
+}
+
+/** Smoke de crítico ou área que depende do banco da recarga e não está em `exceto`. */
+const recarregavel = (config, item) =>
+  Boolean(config.recargaLocal?.requisito) &&
+  item.origem !== "perfil" &&
+  (item.requer ?? []).includes(config.recargaLocal.requisito) &&
+  !(config.recargaLocal.exceto ?? []).includes(item.nome);
+
+/**
+ * Executa a checagem; se um smoke recarregável falha, reaplica a carga local uma vez por
+ * execução (`controle.recarregado`) e repete só ele. FAIL depois da recarga é FAIL real.
+ */
+export async function executarComRecarga(raiz, item, config, contexto, controle) {
+  const primeira = await executarChecagem(raiz, item, config.ambiente, contexto);
+  if (primeira.status !== "FAIL" || controle.recarregado || !recarregavel(config, item)) return primeira;
+  controle.recarregado = true;
+  const recarga = await recarregarBancoLocal(raiz, config);
+  const tentativa = { status: primeira.status, exit: primeira.exit, duracaoMs: primeira.duracaoMs, saida: primeira.saida };
+  if (!recarga.ok) return { ...primeira, recarga: { reaplicada: false, ...recarga } };
+  const repetida = await executarChecagem(raiz, item, config.ambiente, contexto);
+  return { ...repetida, recarga: { reaplicada: true, comandos: recarga.comandos, primeiraTentativa: tentativa } };
+}
+
 // --- Reaproveitamento -----------------------------------------------------------
 
 function lerReaproveitados(raiz) {
@@ -396,13 +460,14 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
   const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
   const checagens = [];
   const aRegistrar = [];
+  const controle = { recarregado: false };
   for (const item of selecionarChecagens(config, perfil, arquivos, integral)) {
     const pronta = reaproveitar(raiz, item, baseSha, fingerprint.valor);
     if (pronta) {
       checagens.push(pronta);
       continue;
     }
-    const c = await executarChecagem(raiz, item, config.ambiente, { demanda, base: baseSha });
+    const c = await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, controle);
     checagens.push(c);
     if (item.reaproveitavel && c.status === "PASS") aRegistrar.push(item.cmd);
   }
@@ -457,13 +522,7 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
       base: baseSha,
       head,
       fingerprint: fingerprint.valor,
-      checagens: checagens.map((c) => ({
-        nome: c.nome,
-        status: c.status,
-        comando: c.comando,
-        exit: c.exit,
-        ...(c.motivo ? { motivo: c.motivo } : {}),
-      })),
+      checagens: checagens.map(resumoChecagem),
       evidencia: relEvidencia,
     },
   };
@@ -476,6 +535,86 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
       ? [`demandasConcluidas passa do limite de ${limite}; resumir no estado (histórico no Git)`]
       : [];
   return { ...evidencia, evidencia: relEvidencia, avisos };
+}
+
+const resumoChecagem = (c) => ({
+  nome: c.nome,
+  status: c.status,
+  comando: c.comando,
+  exit: c.exit,
+  ...(c.motivo ? { motivo: c.motivo } : {}),
+  ...(c.recarga ? { recarga: c.recarga.reaplicada ? "reaplicada" : c.recarga.motivo } : {}),
+});
+
+/** A checagem pelo nome, em perfis, críticos ou áreas (nesta ordem de busca). */
+function acharChecagem(config, nome) {
+  for (const p of PERFIS) {
+    const i = (config.perfis?.[p] ?? []).find((x) => x.nome === nome);
+    if (i) return { ...i, origem: "perfil" };
+  }
+  const critico = (config.criticos ?? []).find((x) => x.nome === nome);
+  if (critico) return { ...critico, origem: "critico", seExistir: false };
+  const area = (config.smokesPorArea ?? []).find((x) => x.nome === nome);
+  if (area) return { ...area, origem: "area" };
+  return null;
+}
+
+/**
+ * Uma checagem só, com evidência e fingerprint (critério de aceite que cita um smoke ou e2e).
+ * Não substitui perfil: grava em `verificacao.avulsas.<nome>` e não mexe em `demanda.fingerprint`.
+ */
+export async function executarChecagemAvulsa({ raiz = RAIZ_PADRAO, checagem: nome, demanda, base }) {
+  const { config, caminhoEstado } = carregar(raiz, demanda);
+  const item = acharChecagem(config, nome);
+  if (!item) throw new ErroUso(`checagem "${nome}" não existe em perfis, criticos nem smokesPorArea`);
+  const refBase = base ?? config.referenciaBase ?? "HEAD";
+  const baseSha = resolverBase(raiz, refBase);
+  const head = git(raiz, ["rev-parse", "--verify", "--quiet", "HEAD"]).saida.trim() || null;
+  const ignorar = config.fingerprint?.ignorar ?? [];
+  const arquivos = arquivosAlterados(raiz, baseSha);
+  const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
+  const checagens = [await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, { recarregado: false })];
+  const depois = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);
+  if (depois.valor !== fingerprint.valor) {
+    checagens.push({
+      nome: "arvore-estavel",
+      origem: "perfil",
+      comando: "(interno)",
+      exit: null,
+      duracaoMs: 0,
+      status: "FAIL",
+      motivo: `arquivos mudaram durante a execução: ${diferencas(fingerprint.porArquivo, depois.porArquivo).join(", ")}`,
+    });
+  }
+  const ruins = checagens.filter((c) => c.status === "FAIL" || c.status === "BLOCKED");
+  const status = ruins.some((c) => c.status === "FAIL") ? "FAIL" : ruins.length ? "BLOCKED" : checagens[0].status;
+  const agora = new Date().toISOString();
+  const relEvidencia = `${config.evidencias}/${demanda}/checagem-${nome}-${agora.replace(/[:.]/g, "-")}.json`;
+  const evidencia = {
+    demanda,
+    checagem: nome,
+    status,
+    em: agora,
+    base: { ref: refBase, sha: baseSha },
+    head,
+    fingerprint: fingerprint.valor,
+    arquivos: fingerprint.porArquivo,
+    arquivosConsiderados: arquivos,
+    checagens,
+  };
+  mkdirSync(dirname(join(raiz, relEvidencia)), { recursive: true });
+  writeFileSync(join(raiz, relEvidencia), `${JSON.stringify(evidencia, null, 2)}\n`, "utf8");
+
+  const estado = lerJson(caminhoEstado);
+  if (estado.demanda?.id !== demanda) throw new ErroUso("a demanda ativa mudou durante a execução");
+  const verificacao = estado.demanda.verificacao ?? {};
+  verificacao.avulsas = {
+    ...(verificacao.avulsas ?? {}),
+    [nome]: { status, em: agora, base: baseSha, head, fingerprint: fingerprint.valor, checagens: checagens.map(resumoChecagem), evidencia: relEvidencia },
+  };
+  estado.demanda.verificacao = verificacao;
+  gravarEstado(caminhoEstado, estado);
+  return { ...evidencia, evidencia: relEvidencia };
 }
 
 function diferencas(antes, agora) {
@@ -555,7 +694,14 @@ export function gatilhoQg2({ raiz = RAIZ_PADRAO, baseTicket = "HEAD" }) {
 
 function lerArgs(argv) {
   const opcoes = {};
-  const comValor = { "--perfil": "perfil", "--demanda": "demanda", "--base": "base", "--raiz": "raiz", "--base-ticket": "baseTicket" };
+  const comValor = {
+    "--perfil": "perfil",
+    "--demanda": "demanda",
+    "--base": "base",
+    "--raiz": "raiz",
+    "--base-ticket": "baseTicket",
+    "--checagem": "checagem",
+  };
   const marcas = {
     "--verificar-fingerprint": "verificar",
     "--verificar-entrega": "verificarEntrega",
@@ -586,6 +732,14 @@ async function principal() {
       console.log(JSON.stringify(gatilhoQg2(opcoes), null, 2));
       return 0;
     }
+    if (opcoes.checagem !== undefined) {
+      if (opcoes.perfil) throw new ErroUso("--checagem não combina com --perfil");
+      const r = await executarChecagemAvulsa(opcoes);
+      const { checagem, status, base, fingerprint, evidencia } = r;
+      const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga }));
+      console.log(JSON.stringify({ checagem, status, base, fingerprint, checagens, evidencia }, null, 2));
+      return status === "PASS" ? 0 : 1;
+    }
     if (pedeEntrega) {
       const r = verificarEntrega(opcoes);
       console.log(JSON.stringify(r, null, 2));
@@ -598,7 +752,7 @@ async function principal() {
     }
     const r = await executarPerfil(opcoes);
     const { perfil, entrega, status, base, fingerprint, evidencia, avisos } = r;
-    const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo }) => ({ nome, status: s, exit, duracaoMs, motivo }));
+    const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga }));
     console.log(JSON.stringify({ perfil, entrega, status, base, fingerprint, checagens, evidencia, avisos }, null, 2));
     return status === "PASS" ? 0 : 1;
   } catch (erro) {

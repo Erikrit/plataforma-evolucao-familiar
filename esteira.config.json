@@ -4,6 +4,7 @@
   "referenciaBase": "origin/develop",
   "estado": "docs/esteira/estado/atual.json",
   "evidencias": "docs/esteira/evidencias",
+  "tickets": "docs/esteira/tickets",
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": { "codex": ".codex/agents", "cursor": ".cursor/agents" } },
   "limiteDemandasConcluidas": 10,
@@ -22,8 +23,10 @@
   "ambiente": {
     "docker": { "cmd": "docker compose ps --status running --format json", "contem": "postgres" },
     "api-local": { "urlEnv": "API_URL", "padrao": "http://localhost:3001", "caminho": "/saude" },
-    "banco-local": { "urlEnv": "DATABASE_URL", "arquivos": ["apps/api/.env", "apps/api/prisma/.env", ".env"] }
+    "banco-local": { "urlEnv": "DATABASE_URL", "arquivos": ["apps/api/.env", "apps/api/prisma/.env", ".env"] },
+    "web-local": { "urlEnv": "PEF_WEB_URL", "padrao": "http://localhost:3000", "caminho": "/" }
   },
+  "recargaLocal": { "requisito": "banco-local", "exceto": ["verificar-tela"] },
   "limiteCapturasVistas": 6,
   "ambienteTela": {
     "urlWeb": "http://localhost:3000",
@@ -108,6 +111,7 @@
     { "nome": "smoke-e3-cuidados", "padroes": ["^apps/api/src/(cuidados|anexos)/"], "cmd": "npm run smoke:e3 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
     { "nome": "smoke-e4-atividades", "padroes": ["^apps/api/src/desenvolvimento/", "^apps/api/prisma/catalogo-"], "cmd": "npm run smoke:e4 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
     { "nome": "smoke-e5-jogos", "padroes": ["^apps/api/src/desenvolvimento/", "^apps/web/src/componentes/desenvolvimento/jogos/", "^apps/api/prisma/catalogo-jogos-", "^apps/api/scripts/smoke-e5"], "cmd": "npm run smoke:e5 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2", "qg3"] },
+    { "nome": "e2e-partida-2d", "padroes": ["^apps/web/src/componentes/desenvolvimento/jogos/"], "cmd": "npm run e2e:partida-2d -w @pef/web", "requer": ["docker", "api-local", "banco-local", "web-local"], "perfis": ["qg2", "qg3"] },
     { "nome": "verificar-tela", "padroes": ["^apps/web/"], "cmd": "npm run -s esteira:tela", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg2"] },
     { "nome": "regressao-e1", "padroes": ["^apps/"], "cmd": "npm run smoke:e1-04 -w @pef/api", "requer": ["docker", "api-local", "banco-local"], "perfis": ["qg3"] }
   ],
