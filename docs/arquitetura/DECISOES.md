@@ -77,6 +77,16 @@ A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois 
 - J2D-VIS-02 ("começar em repouso") foi revisto: personagens e cenário têm animação ociosa viva; em movimento reduzido, pose estática.
 - Fluidez em Android deve ser **medida** (meta de 55 fps na Trilha, fase 13), ao contrário do teste técnico do Marco 1.
 
+### Complemento aprovado — identidade imersiva por jogo (2026-12-05)
+
+**Decisão de Produto L3 — Opção A aprovada.** A partida não será apenas uma viewport sem AppShell: deve oferecer **um mundo visual próprio por jogo**. Cenário até as bordas com HUD *sobreposto e integrado ao mundo*, sem faixas brancas permanentes ou botões genéricos de aplicativo. **Sair, Dica, Como jogar, pausa/reinício quando disponíveis, progresso e comemoração** conservam contrato semântico, acessibilidade e a lógica compartilhada, mas assumem aparência coerente com o jogo. Ações não podem encobrir peças ou reduzir drasticamente a área jogável.
+
+**Desdobramento técnico:** o ticket 01 de V2-PALCO permanece concluído **tecnicamente**, porém o visual em faixas não obteve aceite de experiência. Abrir correção documental **01B** e homologar primeiro a Trilha das Estrelas em aparelho. Só após o aceite humano da Trilha (ticket 04) propagar o padrão aos motores DOM (ticket 05), preservando uma identidade temática distinta por jogo. Não reimplementar motores ou acoplar PixiJS aos jogos DOM: compartilhar contratos, *não* o mesmo tema visual.
+
+**Evidência:** aceitar fullscreen, safe areas e CI não comprova imersão; exigir teste ponta a ponta com controles temáticos, dica integrada, sem chrome do aplicativo, progresso preservado, responsividade, movimento reduzido e registro explícito do responsável ("parece um jogo próprio"). Critérios detalhados em [V2-PALCO §Revisão de Produto](../esteira/tickets/v2-palco-jogos/spec.md#revisão-de-produto--opção-a-imersão-por-jogo-2026-12-05).
+
+**Permanecem vigentes:** PAL-09 (arte custo zero/autoria/licença conferida), PAL-10 (orçamento), ADR-018 (carga Pixi sob demanda), retorno ao catálogo com filtros, backend, idempotência, permissões, estrelas e progresso sem alteração.
+
 ## ADR-018 — Jogos 2D com PixiJS, carregado só ao abrir o jogo
 
 **Status:** APROVADA pelo responsável pelo Produto em 2026-11-27. Teste técnico em DEV-CAT-M1-CONTEUDO, ticket 10.
