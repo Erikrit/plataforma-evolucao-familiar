@@ -26,3 +26,7 @@ Regra de negócio (DEC-01 a 04, revisão de Produto de 06/12/2026): custo adicio
 Arte original gerada com ChatGPT Image para o projeto, a partir da proposta central aprovada. Uso autorizado pelo responsável. [Acervo](docs/esteira/tickets/v2-palco-jogos/referencia-04b/). clareira.png → clareira.webp (compressão), raposa.png → raposa.webp (900×600, compressão com transparência). Trilha-v2.html incorpora esses WebPs. Sem licença CC0 atribuída às gerações.
 
 Na aplicação (V2-PALCO 04B, 06/12/2026): `clareira.webp` e `raposa.webp` copiados sem alteração (mesmo SHA-256 do acervo) para `apps/web/src/componentes/desenvolvimento/jogos/arte/trilha/`, distribuídos no Git e servidos ao cliente pelo build. Na tela, a clareira é recortada e esfumada em tempo de execução (sem esticar), sem mudar o arquivo. Substituem a arte em código do V2-PALCO 03 (céu, lua, montanhas, pinheiros, chão lilás, cristais, cogumelos, folhagem e raposa em peças), removida.
+
+## Memória de figuras (PALCO 05)
+
+Arte 2.5D original gerada por IA para o projeto e aprovada pelo responsável em 06/12/2026. [Cenário otimizado em WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-memoria/mesa-memoria.webp).

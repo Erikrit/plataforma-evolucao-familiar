@@ -40,7 +40,7 @@ Ordem proposta após aceite artístico por título e portão 04B, com validaçã
 
 **Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PASS no ticket (gatilho `qg2NoTicket`: schema, migração, carga) · **Verificador:** PASS · **Fingerprint:** `sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af` · **Homologação:** APROVADA pelo responsável em 06/12/2026 para a entrega `dd9e746`.
 
-Preparar o protótipo visual de Memória de figuras e obter aceite artístico antes do lote visual de Traçado + Memória do PALCO 05. A aprovação foi comunicada sem novos valores para os tempos-base nem decisão específica sobre a classificação de **Como jogar** como dica.
+Executar o primeiro lote visual do PALCO 05: regressão de Ligue os pontos (Traçado) e identidade de Memória de figuras conforme protótipo aprovado pelo responsável. A aprovação foi comunicada sem novos valores para os tempos-base nem decisão específica sobre a classificação de **Como jogar** como dica.
 
 Entregue: tempo da tentativa com a mesma regra nos três títulos (largada na 1ª ação; pausa, dica, escolha de fase e segundo plano suspendem, sem dupla contagem); tempo esgotado encerra a tentativa com Tentar de novo e Sair; +20% do tempo-base a cada duas expirações seguidas, até +60%, zerado no sucesso (contagem no servidor); avaliação de 1 a 3 estrelas por fase (50%/75% do tempo-base, uma com dica), melhor resultado persistido, idempotente em reenvio e concorrência; saldo resgatável intacto. Pausa nova nos jogos DOM com tempo. Migração `20261206120000_tempo_estrelas_fase` só acrescenta colunas; fases concluídas antes ficam sem avaliação até a próxima conclusão.
 
@@ -84,3 +84,12 @@ melhor resultado persistido. Tempos-base provisórios, a calibrar na homologaç�
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+### Aceite artístico do lote Traçado + Memória (06/12/2026)
+
+Protótipo de **Memória de figuras** aprovado pelo responsável. Usar o [HTML jogável](referencia-05-memoria/Memoria-de-figuras.html) como referência de composição e interação e o [cenário WebP](referencia-05-memoria/mesa-memoria.webp) como recurso de produção. O cenário WebP é o mesmo embutido no HTML.
+
+- Preservar a mesa de madeira, a janela com luar, a lanterna quente e as cartas verde-petróleo. Replicar o contraste e a linguagem dos controles da referência.
+- Reutilizar o motor, as figuras do catálogo, o cronômetro e a avaliação por fase. O HTML usa emojis de amostra e duas densidades de tabuleiro para demonstrar o visual.
+- Comparar a implementação e o protótipo com 4 e 20 cartas em retrato e paisagem. Validar legibilidade, alvos de toque, foco, marca persistente de par e movimento reduzido.
+- Em **Ligue os pontos**, verificar a regressão da referência entregue no 01B e das regras DIF/EST.
