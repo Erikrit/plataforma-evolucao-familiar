@@ -1,10 +1,10 @@
 # 05 — Jogos em DOM no palco (absorve o ticket 01a de V2-JOGOS-2D)
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 04 aprovado · **Risco:** médio.
+**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 04 **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
-**Entrega:** Moldura, fundo temático e retorno em CSS por motor (PAL-07), em lotes. A tabela de motores e jogos cobertos é a do [ticket 01a](../v2-jogos-2d/01a-perfil-jogos-existentes.md), agora absorvido aqui: memória, labirinto, ordenação, sudoku, robô, escolha, cores, contagem, classificação, diferenças e traçado. Primeiro lote: Ligue os pontos e Memória de figuras.
+**Entrega:** Tema, cena de borda a borda, controles imersivos e retorno em CSS/SVG por motor (PAL-07 + PAL-IM), em lotes, **sem barra superior/inferior genérica**. A tabela de motores e jogos cobertos é a do [ticket 01a](../v2-jogos-2d/01a-perfil-jogos-existentes.md), agora absorvido aqui: memória, labirinto, ordenação, sudoku, robô, escolha, cores, contagem, classificação, diferenças e traçado. Primeiro lote de referência: Ligue os pontos e Memória de figuras (o 01B terá feito a prova de encaixe; **não reimplementar o mesmo HUD/tema**). Seguir com os demais motores em **lotes de 2–3**, validação curta por motor e identidade temática própria, sem reutilizar a mesma arte genérica.
 
 **Aceite:** PAL-07; PAL-ACE-01, 02 e 05; **J2D-VIS-ACE-01 a 03** em cada motor (transferidos do 01a); `check:e5`, `smoke:e5` e `check:peso-2d` sem regressão.
 
