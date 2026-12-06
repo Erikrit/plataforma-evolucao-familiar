@@ -18,6 +18,11 @@
  *    faixas; nenhum controle do HUD cobre o campo; Trilha e Ligue os pontos têm tema próprio; a
  *    dica do Ligue os pontos é um balão do tema que abre e fecha pelo teclado sem perder a partida.
  *    Com PEF_CAPTURAS_DIR, guarda capturas de cada tela (pasta local, fora do Git).
+ * 6. Trilha viva (V2-PALCO, ticket 04; PAL-ACE-04, 05 e 08): na fase 13, sem tocar, pelo menos três
+ *    elementos se movem (raposa, estrelas, céu ou cenário); com movimento reduzido, nenhum. Abertura
+ *    medida em celular simulado (rede de 10 Mbps e CPU 4× mais lenta): bytes transferidos e tempo até
+ *    o controle, com cache frio e com cache quente (service worker do PAL-12), contra os tetos do
+ *    PAL-10; quadros da cena por 10 s informados como referência (sem GPU, não valem pelo aparelho).
  *
  * Requer web (`next start`) e API locais com o seed: PEF_WEB_URL (padrão localhost:3000),
  * NEXT_PUBLIC_API_URL (padrão localhost:3001). Não grava no banco: o catálogo, o início e a
@@ -714,6 +719,104 @@ async function provarTelaCheiaNoPrimeiroToque(navegador) {
   }
 }
 
+// Fase 13 da Trilha (PAL-ACE-06 e 08): a mais pesada das medições pedidas.
+const FASE_13 = { tipo: "estrelas", ...ESTRELAS.fases[12].configuracao.cenarios[0] };
+const elementosVivos = (pagina) => pagina.evaluate(() => (document.querySelector("[data-campo]").dataset.vida ?? "").split(" ").filter(Boolean));
+
+/** PAL-ACE-04 e 05: sem tocar, a cena vive; com movimento reduzido, fica parada e legível. */
+async function provarTrilhaViva(navegador, { movimentoReduzido }) {
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FASE_13 }], {
+    reducedMotion: movimentoReduzido ? "reduce" : "no-preference",
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(ESTRELAS));
+    await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
+    await pagina.getByRole("button", { name: "Começar", exact: true }).waitFor();
+    await pagina.waitForTimeout(1500);
+    const vivos = await elementosVivos(pagina);
+    if (movimentoReduzido) {
+      assert.deepEqual(vivos, [], "movimento reduzido: elementos ainda se movem");
+    } else {
+      const principais = vivos.filter((e) => ["raposa", "estrelas", "ceu", "cenario"].includes(e));
+      assert.ok(principais.length >= 3 && vivos.includes("raposa"), "sem tocar, menos de três elementos se movem: " + vivos.join(", "));
+    }
+    await capturar(pagina, "trilha-viva" + (movimentoReduzido ? "-reduzido" : ""));
+    semErrosInesperados(erros, "Trilha viva");
+    const modo = movimentoReduzido ? "movimento reduzido: cena parada" : "sem tocar, se movem: " + vivos.join(", ");
+    console.log("ok — Trilha viva, fase 13, " + modo);
+  } finally {
+    await contexto.close();
+  }
+}
+
+// PAL-10: tetos da primeira abertura (bytes transferidos) e do tempo até o controle.
+const TETO_ABERTURA_BYTES = 800 * 1024;
+const META_ABERTURA_BYTES = 500 * 1024;
+const TETO_FRIO_MS = 3000;
+const TETO_QUENTE_MS = 1000;
+/** Quantas vezes a CPU do celular simulado é mais lenta que a desta máquina. */
+const LENTIDAO_CPU = Number(process.env.PEF_LENTIDAO_CPU ?? 4);
+
+/** Abre a fase e mede bytes do próprio site que vieram da rede e o tempo até o controle (Começar e cena). */
+async function abrirMedindo(contexto) {
+  const pagina = await contexto.newPage();
+  const cdp = await contexto.newCDPSession(pagina);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 40, downloadThroughput: (10e6 / 8), uploadThroughput: (5e6 / 8) });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: LENTIDAO_CPU });
+  const doSite = new Map();
+  let bytes = 0;
+  let doCache = 0;
+  cdp.on("Network.responseReceived", ({ requestId, response }) => {
+    if (!response.url.startsWith(WEB)) return;
+    if (response.fromServiceWorker || response.fromDiskCache) doCache += 1;
+    else doSite.set(requestId, true);
+  });
+  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
+    if (doSite.has(requestId)) bytes += encodedDataLength;
+  });
+  const inicio = Date.now();
+  await pagina.goto(urlPartida(ESTRELAS), { waitUntil: "commit" });
+  await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
+  await pagina.getByRole("button", { name: "Começar", exact: true }).waitFor({ timeout: 30_000 });
+  const ms = Date.now() - inicio;
+  return { pagina, cdp, ms, bytes: () => bytes, doCache: () => doCache };
+}
+
+/** PAL-ACE-08 (cache frio e quente) e quadros de referência para o PAL-ACE-06. */
+async function medirAbertura(navegador) {
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FASE_13 }]);
+  const kb = (b) => (b / 1024).toFixed(1) + " kB";
+  try {
+    const frio = await abrirMedindo(contexto);
+    // O worker guarda o que a página baixou (e de novo depois de 5 s, com o PixiJS e a cena).
+    await frio.pagina.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 15_000 });
+    await frio.pagina.waitForTimeout(6000);
+    const bytesFrio = frio.bytes();
+    await frio.pagina.close();
+
+    const quente = await abrirMedindo(contexto);
+    // Quadros da cena viva por 10 s, com a CPU 4× mais lenta: referência, não o aparelho.
+    await quente.pagina.waitForTimeout(10_000);
+    const quadros = await quente.pagina.evaluate(() => JSON.parse(document.querySelector("[data-campo]").dataset.quadros ?? "{}"));
+    const bytesQuente = quente.bytes();
+    console.log("medida — abertura fria: " + kb(bytesFrio) + " em " + frio.ms + " ms (meta " + kb(META_ABERTURA_BYTES) + ", teto " + kb(TETO_ABERTURA_BYTES) + "; tempo teto " + TETO_FRIO_MS + " ms)");
+    console.log("medida — abertura quente: " + kb(bytesQuente) + " da rede, " + quente.doCache() + " arquivos do cache, em " + quente.ms + " ms (teto " + TETO_QUENTE_MS + " ms)");
+    console.log("medida — quadros (referência sem GPU, CPU 4×): " + JSON.stringify(quadros));
+    assert.ok(bytesFrio <= TETO_ABERTURA_BYTES, "abertura fria acima do teto do PAL-10: " + kb(bytesFrio));
+    assert.ok(quente.doCache() > 0 && bytesQuente < bytesFrio / 4, "cache quente não serviu a arte: " + kb(bytesQuente) + " da rede");
+    // PAL-ACE-08 (decisão do responsável, 2026-12-06): o tempo vale só medido no aparelho. Aqui é
+    // comparado ao teto e informado, sem reprovar: nesta emulação (WebGL por software, sem GPU) a
+    // própria base do ticket 04 levou 3,9 s a frio com CPU 4×.
+    const veredito = (ms, teto) => (ms <= teto ? "dentro do teto" : "ACIMA do teto nesta emulação");
+    console.log("medida — tempo até o controle: frio " + veredito(frio.ms, TETO_FRIO_MS) + ", quente " + veredito(quente.ms, TETO_QUENTE_MS));
+    console.log("ok — abertura da Trilha: peso dentro do teto do PAL-10 e segunda abertura servida do cache");
+  } finally {
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   const [fase1Barquinho] = BARQUINHO.fases;
@@ -741,7 +844,10 @@ try {
   const fundoTrilha = await fundoDoSairNaTrilha(navegador);
   for (const tela of TELAS_IMERSAO_DOM) await provarImersaoNoTracado(navegador, tela, fundoTrilha);
   await provarDicaTematica(navegador);
-  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1;
+  await provarTrilhaViva(navegador, { movimentoReduzido: false });
+  await provarTrilhaViva(navegador, { movimentoReduzido: true });
+  await medirAbertura(navegador);
+  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
 } finally {
   await navegador.close();

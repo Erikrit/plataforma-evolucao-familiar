@@ -86,7 +86,7 @@ Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do
 - **PAL-ACE-05** Movimento reduzido: sem interpolação, estados legíveis.
 - **PAL-ACE-06** Na Trilha, fase 13, em Android simples da homologação, cumprir os tetos de quadros de PAL-10 (média ≥ 55 fps, p95 ≤ 25 ms), com os números registrados. O teste técnico do Marco 1 foi aprovado sem medição; aqui ela é obrigatória.
 - **PAL-ACE-07** Progresso, saldo e histórico idênticos antes e depois.
-- **PAL-ACE-08** Peso e tempo medidos contra os tetos de PAL-10 (cache frio e quente), no build, por script.
+- **PAL-ACE-08** Peso e tempo medidos contra os tetos de PAL-10 (cache frio e quente), no build, por script. **Decisão do responsável (2026-12-06, ticket 04):** o peso é asserção do script; o tempo até o controle vale **só pela medição no aparelho** (portão humano do 04 e regressão do 07). O script continua medindo e comparando o tempo com o teto, sem reprovar, porque a emulação sem GPU (WebGL por software, CPU 4×) já passava do teto antes do ticket 04 (3,9 s a frio).
 - **PAL-ACE-09** Todo elemento de arte do pacote tem linha em `CREDITOS.md` com origem (autoria própria em código, ou fonte e licença gratuita conferida na data); nenhum elemento pago ou de licença não conferida.
 - **PAL-ACE-10** Em celular em pé, a área jogável da Trilha ocupa pelo menos 60% da altura útil (PAL-11).
 

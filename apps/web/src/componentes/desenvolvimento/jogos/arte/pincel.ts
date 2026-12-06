@@ -20,8 +20,11 @@ export interface Pincel {
   stroke(estilo: Traco): Pincel;
 }
 
-/** Mundo virtual da cena, em retrato (largura menor que a altura). */
-export type Mundo = Readonly<{ largura: number; altura: number }>;
+/**
+ * Mundo virtual da cena, em retrato (largura menor que a altura). `horizonte`, opcional, põe a
+ * linha do horizonte numa altura dada, em unidades do mundo: o palco a alinha à borda do campo.
+ */
+export type Mundo = Readonly<{ largura: number; altura: number; horizonte?: number }>;
 
 /** Garante, no typecheck, que um `Graphics` do Pixi serve de pincel (só tipo: nada entra no pacote). */
 export type GraphicsServeDePincel = Graphics extends Pincel ? true : never;

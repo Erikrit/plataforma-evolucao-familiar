@@ -70,45 +70,51 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Implementar o ticket 04 (Trilha viva e portão humano PAL-IM-ACE-09); 01B concluído.",
+    "proximaAcao": "Portão humano do ticket 04 no celular (PAL-IM-ACE-01..09, PAL-ACE-06 com ?medir, tempo no aparelho); propagação (PALCO 05, Jogos 2D 03–06) bloqueada até a aprovação.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
       "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)",
       "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado",
-      "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px"
+      "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px",
+      "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09"
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "01b-imersao-visual",
-      "estado": "COMPLETED",
+      "ticket": "04-vida-trilha",
+      "estado": "PENDING_HUMAN",
       "branch": "develop",
-      "base": "0ed7a35",
+      "base": "dfcbdc2",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/{palco-partida.tsx,hud-palco.tsx,palco.module.css,temas-palco.ts,janela-jogo.ts,palco-pixi.ts,partida-jogo.tsx,comemoracao-jogo.tsx,jogos.module.css,tabuleiro-sob-demanda.tsx}",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
-        "apps/web/scripts/{janela-jogo,temas-palco,campo-estrelas}.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/vida/",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/{cenario-trilha,pincel}.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/renderizador-pixi.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/{palco-pixi.ts,palco-partida.tsx}",
+        "apps/web/public/sw.js",
+        "apps/web/next.config.ts",
+        "apps/web/scripts/{vida,governador,rig-raposa}.test.mjs",
         "apps/web/scripts/{e2e-partida-2d,check-peso-2d}.mjs",
-        "apps/web/package.json"
+        "apps/web/package.json",
+        "CREDITOS.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1",
-      "verificador": "PASS",
-      "revisao": "Padrões: 0 violações (julgamentos: hasOwn no tema e comentário do ícone do Sair, corrigidos). Especificação: sem ausências; zoom, FPS/memória, leitor de tela e aceite humano no 04.",
-      "evidencias": "web 93/93; e2e:partida-2d 23/23 (build isolado :3010/:3011); check:peso-2d PASS vs build de 0ed7a35 (comuns ~0 B, /layout +1381 B, partida 303,5 kB)",
-      "pendenteHumano": "PAL-IM-ACE-02, 04 (leitor de tela), 05 e 09 no aparelho e zoom real — ticket 04",
-      "mensagemCommit": "feat(jogos): cena inteira sob o HUD e controles com o tema de cada jogo\n\nO cenário cobre a tela atrás de Sair, Dica e controles, sem faixas brancas; HUD,\ndica em balão, estados e comemoração ganham o tema da Trilha e do Ligue os pontos\n(V2-PALCO 01B). A partida passa a seguir o orçamento de abertura do PAL-10."
+      "fingerprint": "sha256:48f5813a3c86ccf5b2e8cf1750e38aa3aeb1a40431bc9b6ff9244614889db9e9",
+      "verificador": "PASS (parte automatizada; portão humano pendente)",
+      "revisao": "Padrões: 0 violações (julgamentos aplicados: SW sem 206 e guarda por URL; assinatura do e2e a cada 250 ms; DPR único). Especificação: PAL-ACE-08 tempo sem asserção = decisão humana.",
+      "evidencias": "web 122/122; e2e:partida-2d 26/26 (build isolado :3010/:3011); abertura fria 308,3 kB, quente 7,2 kB da rede (39 do cache); tempo até controle 4,1 s frio / 3,6 s quente em Chromium sem GPU + CPU 4× (base dfcbdc2: 3,9 s frio na mesma emulação); check:peso-2d máx +617 B; QG-1 PASS",
+      "pendenteHumano": "PAL-IM-ACE-01..09 no celular (PWA), PAL-ACE-06 fps/p95 fase 13 com ?medir (no Chrome), tempo até o controle no aparelho (PAL-ACE-08), comparação com o Laboratório, memória de texturas",
+      "mensagemCommit": "feat(jogos): Trilha das Estrelas viva, com raposa articulada e cache do palco\n\nBiblioteca vida (respirar, piscar, cauda, marcha, pulo, paralaxe, vaga-lumes,\npartículas), rig da raposa montado em articulações, governador de qualidade e\nmedição ?medir (PAL-06, PAL-10); service worker só para /_next/static com versão\ne limpeza ao publicar (PAL-12). V2-PALCO 04; portão humano PAL-IM-ACE-09 pendente."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-06T11:28:42.391Z",
-        "base": "0ed7a35500b6bd6b514031d39dba08d22b19e2ad",
-        "head": "0ed7a35500b6bd6b514031d39dba08d22b19e2ad",
-        "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1",
+        "em": "2026-12-06T14:21:31.315Z",
+        "base": "dfcbdc27c3594254360bc4667915809e3979fffa",
+        "head": "dfcbdc27c3594254360bc4667915809e3979fffa",
+        "fingerprint": "sha256:48f5813a3c86ccf5b2e8cf1750e38aa3aeb1a40431bc9b6ff9244614889db9e9",
         "checagens": [
           {
             "nome": "lint",
@@ -141,7 +147,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T11-28-42-391Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T14-21-31-315Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -181,7 +187,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-06T01-07-30-753Z.json"
       }
     },
-    "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1"
+    "fingerprint": "sha256:48f5813a3c86ccf5b2e8cf1750e38aa3aeb1a40431bc9b6ff9244614889db9e9"
   },
   "demandasConcluidas": [
     {

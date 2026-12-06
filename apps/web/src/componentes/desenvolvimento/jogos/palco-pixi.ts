@@ -21,18 +21,26 @@ export type OpcoesPalcoPixi = Readonly<{
   aoOcultar: () => void;
 }>;
 
-export type PalcoPixi = Readonly<{ app: Application; destruir: () => void }>;
+export type PalcoPixi = Readonly<{
+  app: Application;
+  /** Resolução de partida: o DPR do aparelho, até 2. */
+  resolucaoInicial: number;
+  /** Governador de qualidade (PAL-10): troca a resolução sem mudar o tamanho em px CSS. */
+  definirResolucao: (resolucao: number) => void;
+  destruir: () => void;
+}>;
 
 export const RESOLUCAO_MAXIMA = 2;
 
 export async function criarPalcoPixi(opcoes: OpcoesPalcoPixi): Promise<PalcoPixi> {
   const { alvo } = opcoes;
   const app = new Application();
+  const resolucaoInicial = Math.min(window.devicePixelRatio || 1, RESOLUCAO_MAXIMA);
   await app.init({
     width: Math.max(alvo.clientWidth, 1),
     height: Math.max(alvo.clientHeight, 1),
     background: opcoes.fundo,
-    resolution: Math.min(window.devicePixelRatio || 1, RESOLUCAO_MAXIMA),
+    resolution: resolucaoInicial,
     autoDensity: true,
     antialias: true,
     preference: "webgl",
@@ -71,6 +79,8 @@ export async function criarPalcoPixi(opcoes: OpcoesPalcoPixi): Promise<PalcoPixi
 
   return {
     app,
+    resolucaoInicial,
+    definirResolucao: (resolucao) => app.renderer.resize(Math.max(largura, 1), Math.max(altura, 1), resolucao),
     destruir: () => {
       observador.disconnect();
       window.removeEventListener("orientationchange", medir);

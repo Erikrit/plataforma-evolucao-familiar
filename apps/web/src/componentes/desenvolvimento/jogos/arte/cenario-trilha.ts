@@ -40,8 +40,13 @@ export type CamadaTrilha = Readonly<{
   desenhar: (pincel: Pincel, mundo: Mundo) => void;
 }>;
 
-/** Linha do horizonte: o céu fica acima; a clareira, abaixo. */
-const horizonte = (m: Mundo) => m.altura * 0.36;
+/** Linha do horizonte: o céu fica acima; a clareira, abaixo. Sem horizonte dado, 36% da altura. */
+const horizonte = (m: Mundo) => m.horizonte ?? m.altura * 0.36;
+/**
+ * Altura de referência do céu, das montanhas e dos pinheiros: a que poria o horizonte em 36%.
+ * Assim o cenário compõe em volta do campo do jogo (V2-PALCO 04), com o horizonte na borda dele.
+ */
+const alturaDoCeu = (m: Mundo) => horizonte(m) / 0.36;
 
 /** Fração de cada lateral que o palco pode cortar ao cobrir a tela (dossiê §3). */
 export const CORTE_LATERAL = 0.16;
@@ -53,7 +58,7 @@ export function clareiraDe(m: Mundo) {
 
 /** Lua cheia no alto à direita, inteira mesmo com 16% de cada lateral cortados. */
 export function luaDe(m: Mundo) {
-  return { x: m.largura * 0.66, y: m.altura * 0.12, raio: m.largura * 0.075 };
+  return { x: m.largura * 0.66, y: alturaDoCeu(m) * 0.12, raio: Math.min(m.largura * 0.075, horizonte(m) * 0.2) };
 }
 
 /** Sequência fixa entre 0 e 1: as estrelas ficam no mesmo lugar em toda partida. */
@@ -63,6 +68,7 @@ function semente(k: number) {
 }
 
 function ceu(p: Pincel, m: Mundo) {
+  const ref = alturaDoCeu(m);
   const h = horizonte(m);
   p.rect(0, 0, m.largura, m.altura).fill(COR.ceuAlto);
   // Degradê em faixas, do azul-noite ao roxo, sem textura.
@@ -71,8 +77,8 @@ function ceu(p: Pincel, m: Mundo) {
     p.rect(0, (h * k) / faixas, m.largura, h / faixas + 1).fill(misturar(COR.ceuAlto, COR.ceuBaixo, k / (faixas - 1)));
   }
   // Brilho rosa-laranja no horizonte, alto o bastante para aparecer entre os picos.
-  p.ellipse(m.largura / 2, h * 0.82, m.largura * 0.75, m.altura * 0.11).fill({ color: COR.brilhoRosa, alpha: 0.28 });
-  p.ellipse(m.largura / 2, h * 0.86, m.largura * 0.55, m.altura * 0.06).fill({ color: COR.brilho, alpha: 0.38 });
+  p.ellipse(m.largura / 2, h * 0.82, m.largura * 0.75, ref * 0.11).fill({ color: COR.brilhoRosa, alpha: 0.28 });
+  p.ellipse(m.largura / 2, h * 0.86, m.largura * 0.55, ref * 0.06).fill({ color: COR.brilho, alpha: 0.38 });
   // atalho: estrelas desenhadas juntas no céu; a `vida` do ticket 04 separa as que cintilam.
   for (let k = 0; k < 28; k += 1) {
     const raio = 0.6 + semente(k + 50) * 1.1;
@@ -87,9 +93,10 @@ function ceu(p: Pincel, m: Mundo) {
 }
 
 function montanhas(p: Pincel, m: Mundo) {
+  const ref = alturaDoCeu(m);
   const h = horizonte(m);
   const pico = (x: number, y: number, meiaBase: number) =>
-    p.poly([(x - meiaBase) * m.largura, h, x * m.largura, y * m.altura, (x + meiaBase) * m.largura, h]);
+    p.poly([(x - meiaBase) * m.largura, h, x * m.largura, y * ref, (x + meiaBase) * m.largura, h]);
   // Fileira de trás, mais clara pela distância; fileira da frente, mais escura.
   pico(0.2, 0.19, 0.32).fill(COR.montanhaFundo);
   pico(0.56, 0.16, 0.3).fill(COR.montanhaFundo);
@@ -97,7 +104,7 @@ function montanhas(p: Pincel, m: Mundo) {
   pico(0.06, 0.26, 0.24).fill(COR.montanha);
   pico(0.42, 0.24, 0.26).fill(COR.montanha);
   pico(0.78, 0.27, 0.24).fill(COR.montanha);
-  p.rect(0, h - m.altura * 0.05, m.largura, m.altura * 0.05).fill({ color: COR.nevoa, alpha: 0.18 });
+  p.rect(0, h - ref * 0.05, m.largura, ref * 0.05).fill({ color: COR.nevoa, alpha: 0.18 });
 }
 
 /** Pinheiro em três andares, de base em `y` e ponta em `y - altura`. */
@@ -112,17 +119,18 @@ function pinheiro(p: Pincel, x: number, y: number, largura: number, altura: numb
 }
 
 function pinheiros(p: Pincel, m: Mundo) {
+  const ref = alturaDoCeu(m);
   const h = horizonte(m);
   // Faixa de pinheiros pequenos no horizonte.
   for (let k = 0; k <= 12; k += 1) {
-    const altura = m.altura * (0.05 + semente(k + 300) * 0.04);
+    const altura = ref * (0.05 + semente(k + 300) * 0.04);
     pinheiro(p, (k / 12) * m.largura, h, altura * 0.6, altura, COR.pinheiroFundo);
   }
   // Árvores grandes nas bordas, de pé no horizonte (o chão vem na camada da frente),
   // dentro dos 16% laterais e fora da clareira.
-  const largura = m.largura * 0.26;
-  pinheiro(p, m.largura * 0.02, h + 1, largura, m.altura * 0.3, COR.pinheiro);
-  pinheiro(p, m.largura * 0.98, h + 1, largura, m.altura * 0.27, COR.pinheiro);
+  const largura = Math.min(m.largura * 0.26, ref * 0.25);
+  pinheiro(p, m.largura * 0.02, h + 1, largura, ref * 0.3, COR.pinheiro);
+  pinheiro(p, m.largura * 0.98, h + 1, largura, ref * 0.27, COR.pinheiro);
 }
 
 function chao(p: Pincel, m: Mundo) {
@@ -157,7 +165,7 @@ function folhagem(p: Pincel, x: number, y: number, tamanho: number, lado: 1 | -1
 }
 
 function primeiroPlano(p: Pincel, m: Mundo) {
-  const t = m.largura * 0.1;
+  const t = Math.min(m.largura * 0.1, m.altura * 0.08);
   const fundo = m.altura;
   // Canto de baixo à esquerda.
   folhagem(p, 0, fundo, t * 1.2, 1);

@@ -303,6 +303,26 @@ test("lua e montanhas continuam visíveis depois de cortar 16% de cada lateral",
   }
 });
 
+test("com horizonte dado (borda do campo no palco, V2-PALCO 04), lua, montanhas e pinheiros ficam no céu", () => {
+  for (const mundo of [
+    { largura: 300, altura: 650, horizonte: 120 },
+    { largura: 300, altura: 520, horizonte: 60 },
+    { largura: 700, altura: 400, horizonte: 70 },
+  ]) {
+    const h = mundo.horizonte;
+    const lua = luaDe(mundo);
+    assert.ok(lua.y + lua.raio < h, `lua abaixo do horizonte em ${JSON.stringify(mundo)}`);
+    for (const id of ["montanhas", "pinheiros"]) {
+      for (const f of desenharCamada(CAMADAS_TRILHA.find((c) => c.id === id), mundo).filter((f) => f.tipo === "poly")) {
+        const [, y0, , y1] = caixa(f);
+        assert.ok(y0 >= -1 && y1 <= h + 1.5, `${id} fora do céu: ${y0}..${y1} (horizonte ${h})`);
+      }
+    }
+    const chao = desenharCamada(CAMADAS_TRILHA.find((c) => c.id === "chao"), mundo)[0];
+    assert.deepEqual(chao.args, [0, h, mundo.largura, mundo.altura - h], "o chão começa no horizonte e vai até o pé do mundo");
+  }
+});
+
 // ---------- Peso e créditos ----------
 
 test("peso do módulo: cenário até 250 kB e raposa até 80 kB (PAL-10), comprimidos", () => {

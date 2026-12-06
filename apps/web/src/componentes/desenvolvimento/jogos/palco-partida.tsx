@@ -15,6 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { deveEntrarEmTelaCheia } from "@/lib/palco-partida";
+import { guardarPalcoNoAparelho } from "./cache-palco";
 import { folgasDoHud } from "./janela-jogo";
 import estilos from "./palco.module.css";
 
@@ -113,6 +114,8 @@ export function PalcoPartida({ destino, children }: { destino: string; children:
       acoes: acoes.current ?? undefined,
     });
     setElementoCamada(camada.current);
+    // PAL-12: depois da primeira abertura, a arte e o palco ficam guardados no aparelho.
+    guardarPalcoNoAparelho();
   }, []);
 
   // PAL-IM-02: a janela jogável acompanha a altura real do HUD (giro, zoom, controles que chegam).
