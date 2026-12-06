@@ -1,6 +1,7 @@
 /*
- * No palco (PAL-01 e PAL-05), a moldura toma a altura que sobra e a cena a cobre inteira: o mundo
- * cabe dentro dela e o cenário se estende nas sobras, sem barras nem borda (V2-PALCO 02).
+ * No palco (PAL-01 e PAL-05), a moldura toma a tela inteira e a cena a cobre, também atrás do HUD
+ * (V2-PALCO 01B): o mundo cabe na janela jogável (--hud-topo, --hud-base) e o cenário se estende
+ * nas sobras, sem barras nem borda.
  */
 .grupo {
   flex: 1;
@@ -51,11 +52,11 @@
 }
 
 .instrucao {
-  top: 0.4rem;
+  top: calc(var(--hud-topo, 0px) + 0.4rem);
 }
 
 .aviso {
-  bottom: 0.5rem;
+  bottom: calc(var(--hud-base, 0px) + 0.5rem);
 }
 
 /* A região de aviso continua no DOM para o leitor de tela anunciar; vazia, não aparece. */
@@ -78,14 +79,10 @@
 /* Centralizado sem transform: o botão do Mantine usa transform ao ser pressionado. */
 .comecar,
 .pausado {
-  inset: 0;
+  inset: var(--hud-topo, 0px) 0 var(--hud-base, 0px);
   width: fit-content;
   height: fit-content;
   margin: auto;
-}
-
-.comecar {
-  min-height: 3rem;
 }
 
 .pausado {
@@ -95,10 +92,6 @@
   color: #fff;
   font-weight: 700;
   pointer-events: none;
-}
-
-.botao {
-  min-height: 2.75rem;
 }
 
 .grupo:focus-visible {

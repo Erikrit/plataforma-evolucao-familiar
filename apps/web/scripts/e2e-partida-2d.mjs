@@ -14,6 +14,10 @@
  *    celular em pé o campo vira 3:4 e ocupa pelo menos 60% da altura; o toque acha a estrela no
  *    campo trocado; o canvas cobre o palco e acompanha a rotação; do `pointerdown` ao destino
  *    desenhado, no máximo um quadro.
+ * 5. Imersão (V2-PALCO, ticket 01B; PAL-IM-ACE-01 a 04): a cena cobre a tela atrás do HUD, sem
+ *    faixas; nenhum controle do HUD cobre o campo; Trilha e Ligue os pontos têm tema próprio; a
+ *    dica do Ligue os pontos é um balão do tema que abre e fecha pelo teclado sem perder a partida.
+ *    Com PEF_CAPTURAS_DIR, guarda capturas de cada tela (pasta local, fora do Git).
  *
  * Requer web (`next start`) e API locais com o seed: PEF_WEB_URL (padrão localhost:3000),
  * NEXT_PUBLIC_API_URL (padrão localhost:3001). Não grava no banco: o catálogo, o início e a
@@ -22,6 +26,8 @@
  *   npm run e2e:partida-2d -w @pef/web
  */
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
@@ -38,6 +44,44 @@ const [TRACADO] = CATALOGO_JOGOS_TRACADO_E5;
 // Falhas de rede esperadas enquanto o pedaço do tabuleiro está bloqueado.
 const ERROS_ESPERADOS = /ChunkLoadError|Loading chunk|Failed to fetch/i;
 const CONSULTA_CATALOGO = "?categoria=coordenacao";
+const CAPTURAS = process.env.PEF_CAPTURAS_DIR ?? null;
+if (CAPTURAS) mkdirSync(CAPTURAS, { recursive: true });
+
+async function capturar(pagina, nome) {
+  if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, `${nome}.png`) });
+}
+
+/** Duas caixas se cruzam (meio pixel de folga). */
+function cruzam(a, b) {
+  return a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+}
+
+/**
+ * PAL-IM-ACE-01: HUD sem faixa (fundo transparente nas linhas de cima e de controles) e o cenário
+ * (`alvoCenario`) cobrindo a tela inteira, também atrás do HUD.
+ */
+async function cenaAtrasDoHud(pagina, alvoCenario, janela, nome) {
+  const medida = await pagina.evaluate((seletor) => {
+    const palco = document.querySelector("[data-palco-partida]");
+    const faixas = [...palco.querySelectorAll("header, header + div")].map((f) => getComputedStyle(f).backgroundColor);
+    const caixa = document.querySelector(seletor)?.getBoundingClientRect();
+    return { faixas, cenario: caixa && { x: caixa.x, y: caixa.y, width: caixa.width, height: caixa.height }, tema: palco.dataset.tema };
+  }, alvoCenario);
+  assert.ok(medida.faixas.length >= 2 && medida.faixas.every((cor) => cor === "rgba(0, 0, 0, 0)"), `${nome}: faixa opaca no HUD (${medida.faixas})`);
+  const c = medida.cenario;
+  assert.ok(c && c.x <= 0.5 && c.y <= 0.5 && c.x + c.width >= janela.width - 0.5 && c.y + c.height >= janela.height - 0.5, `${nome}: o cenário não cobre a tela (${JSON.stringify(c)})`);
+  return medida.tema;
+}
+
+/** Caixas dos controles do HUD (links e botões nas linhas de cima e de controles). */
+async function controlesDoHud(pagina) {
+  return pagina.evaluate(() =>
+    [...document.querySelectorAll("[data-palco-partida] header :is(a, button), [data-palco-partida] header + div :is(a, button)")].map((el) => {
+      const c = el.getBoundingClientRect();
+      return { nome: el.textContent.trim(), x: c.x, y: c.y, width: c.width, height: c.height, fundo: getComputedStyle(el).backgroundColor };
+    }),
+  );
+}
 
 /** Fase no formato do catálogo da API, ainda não explorada. */
 function faseDoCatalogo(modelo, { numero, trilha, titulo, objetivo, dificuldade }) {
@@ -345,8 +389,17 @@ async function provarPalcoNaTela(navegador, [width, height]) {
         assert.ok(caixa.height >= 44 && caixa.width >= 44, `${nome}: ${qual} com alvo menor que 44 px`);
       }
     }
+    // 01B: a cena cobre a tela atrás do HUD, sem faixas; nenhum controle cobre o campo.
+    const tema = await cenaAtrasDoHud(pagina, "[data-campo] canvas", janela, nome);
+    assert.equal(tema, "estrelas", `${nome}: a Trilha sem o tema próprio`);
+    const campo = await lerCampo(pagina);
+    const caixaCampo = { x: campo.x, y: campo.y, width: campo.largura, height: campo.altura };
+    for (const controle of await controlesDoHud(pagina)) {
+      assert.ok(!cruzam(controle, caixaCampo), `${nome}: ${controle.nome} cobre o campo (${JSON.stringify({ controle, caixaCampo })})`);
+    }
+    await capturar(pagina, `trilha-${width}x${height}`);
     semErrosInesperados(erros, nome);
-    console.log(`ok — palco ${nome}: altura inteira, sem rolagem nem cabeçalho; HUD e cena visíveis`);
+    console.log(`ok — palco ${nome}: altura inteira, sem rolagem nem cabeçalho; cena atrás do HUD sem faixas, controles fora do campo`);
   } finally {
     await contexto.close();
   }
@@ -530,6 +583,112 @@ async function provarToqueNoTracado(navegador) {
   }
 }
 
+/** Telas da imersão no jogo DOM (PAL-IM-ACE-01 e 03): celulares em pé, deitado e computador. */
+const TELAS_IMERSAO_DOM = [
+  [320, 568],
+  [390, 844],
+  [412, 915],
+  [844, 390],
+  [1280, 800],
+];
+
+/**
+ * PAL-IM-ACE-01 a 03 no Ligue os pontos (jogo DOM, sem PixiJS): caderno de borda a borda atrás do
+ * HUD, sem faixas; o quadro e o enunciado começam abaixo dos controles de cima; tema próprio, com
+ * controles diferentes dos da Trilha (`fundoTrilha`).
+ */
+async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
+  const nome = `Ligue os pontos ${width}×${height}`;
+  const janela = { width, height };
+  const [fase1] = TRACADO.fases;
+  const conteudo = { tipo: "tracado", ...fase1.configuracao.conjuntos[0] };
+  const { contexto } = await abrirContexto(navegador, [{ jogo: TRACADO, conteudo, jaNoCatalogo: true }], { viewport: janela });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(TRACADO));
+    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    const tema = await cenaAtrasDoHud(pagina, "[data-palco-partida] main > div", janela, nome);
+    assert.equal(tema, "tracado", `${nome}: sem o tema próprio`);
+    assert.ok(await pagina.evaluate(() => !document.querySelector("canvas")), `${nome}: PixiJS num jogo DOM`);
+    const controles = await controlesDoHud(pagina);
+    for (const controle of controles) {
+      assert.ok(dentroDaTela(controle, janela) && controle.width >= 44 && controle.height >= 44, `${nome}: ${controle.nome} fora da tela ou menor que 44 px`);
+    }
+    const sair = controles.find((c) => c.nome === "Sair");
+    assert.notEqual(sair.fundo, fundoTrilha, `${nome}: Sair igual ao da Trilha (template universal)`);
+    const pecas = await pagina.evaluate((texto) => {
+      const enunciado = [...document.querySelectorAll("p, h2, div")].find((el) => el.textContent.trim() === texto);
+      return [enunciado, document.querySelector("svg[viewBox]")].map((el) => {
+        const c = el.getBoundingClientRect();
+        return { x: c.x, y: c.y, width: c.width, height: c.height };
+      });
+    }, conteudo.enunciado);
+    for (const peca of pecas) {
+      for (const controle of controles) {
+        assert.ok(!cruzam(controle, peca), `${nome}: ${controle.nome} cobre o enunciado ou o quadro`);
+      }
+    }
+    await capturar(pagina, `ligue-os-pontos-${width}x${height}`);
+    semErrosInesperados(erros, nome);
+    console.log(`ok — ${nome}: caderno atrás do HUD sem faixas; quadro e enunciado livres; tema próprio`);
+  } finally {
+    await contexto.close();
+  }
+}
+
+/**
+ * PAL-IM-ACE-04: no Ligue os pontos, a dica abre pelo teclado num balão do tema, com o foco dentro;
+ * Esc fecha, o foco volta à Dica e a partida continua.
+ */
+async function provarDicaTematica(navegador) {
+  const [fase1] = TRACADO.fases;
+  const conteudo = { tipo: "tracado", ...fase1.configuracao.conjuntos[0] };
+  const { contexto } = await abrirContexto(navegador, [{ jogo: TRACADO, conteudo, jaNoCatalogo: true }]);
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(TRACADO));
+    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    const dica = pagina.getByRole("button", { name: "Dica" });
+    await dica.focus();
+    await pagina.keyboard.press("Enter");
+    const balao = pagina.getByRole("dialog", { name: TRACADO.nome });
+    await balao.waitFor();
+    const visual = await balao.evaluate((el) => {
+      const estilo = getComputedStyle(el);
+      return { fundo: estilo.backgroundColor, borda: estilo.borderTopStyle, focoDentro: el.contains(document.activeElement), noPalco: Boolean(el.closest("[data-palco-partida]")) };
+    });
+    assert.equal(visual.fundo, "rgb(255, 253, 246)", "dica sem o papel do caderno");
+    assert.equal(visual.borda, "dashed", "dica sem o traço do caderno");
+    assert.ok(visual.focoDentro, "foco fora da dica aberta");
+    assert.ok(visual.noPalco, "dica fora do palco (sem o tema)");
+    assert.match(await balao.textContent(), /Como jogar/);
+    // Captura depois da transição de entrada do balão (150 ms).
+    if (CAPTURAS) await pagina.waitForTimeout(300);
+    await capturar(pagina, "ligue-os-pontos-dica-390x844");
+    await pagina.keyboard.press("Escape");
+    await balao.waitFor({ state: "hidden" });
+    await pagina.waitForFunction(() => document.activeElement?.textContent?.trim() === "Dica", null, { timeout: 2_000 }).catch(() => assert.fail("o foco não voltou à Dica"));
+    assert.ok(await pagina.getByText(/^Ligados: 0 de/).isVisible(), "a partida se perdeu ao fechar a dica");
+    semErrosInesperados(erros, "dica temática");
+    console.log("ok — Ligue os pontos: dica em balão do caderno pelo teclado; Esc fecha, foco volta, partida segue");
+  } finally {
+    await contexto.close();
+  }
+}
+
+/** Fundo do Sair da Trilha, para provar que o Ligue os pontos não usa o mesmo controle. */
+async function fundoDoSairNaTrilha(navegador) {
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FILA }]);
+  try {
+    const { pagina } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(ESTRELAS));
+    await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
+    return await pagina.getByRole("link", { name: "Sair do jogo" }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  } finally {
+    await contexto.close();
+  }
+}
+
 /**
  * PAL-04: no navegador comum de toque, o primeiro toque já põe a partida em tela cheia.
  * Limite: o Chromium headless concede ativação ao toque emulado já no pointerdown; o Android real
@@ -579,7 +738,10 @@ try {
   await provarToqueNaTrilha(navegador);
   await provarToqueNoTracado(navegador);
   await provarTelaCheiaNoPrimeiroToque(navegador);
-  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3;
+  const fundoTrilha = await fundoDoSairNaTrilha(navegador);
+  for (const tela of TELAS_IMERSAO_DOM) await provarImersaoNoTracado(navegador, tela, fundoTrilha);
+  await provarDicaTematica(navegador);
+  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1;
   console.log(`e2e-partida-2d: ${total}/${total}`);
 } finally {
   await navegador.close();

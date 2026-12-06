@@ -9,6 +9,7 @@
  */
 import { Container, Graphics } from "pixi.js";
 import { criarPalcoPixi } from "../palco-pixi";
+import { janelaNoAlvo, type Retangulo } from "../janela-jogo";
 import {
   CORES_ESTRELAS as COR,
   FAIXA_CEU,
@@ -160,7 +161,7 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   const mundo = new Container();
   const fundo = new Graphics();
   mundo.addChild(fundo);
-  let campo: Campo = campoNoPalco(Math.max(alvo.clientWidth, 1), Math.max(alvo.clientHeight, 1));
+  let campo: Campo = campoNoPalco(Math.max(alvo.clientWidth, 1), Math.max(alvo.clientHeight, 1), janelaNoAlvo(alvo));
   const naCena = (ponto: readonly [number, number]) => naMundo(campo.formato, ponto);
   /** Peças paradas da fase, reposicionadas quando o campo troca de formato. */
   const fixas: { peca: Container; ponto: readonly [number, number] }[] = [];
@@ -217,9 +218,9 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   const explosoes: { anel: Graphics; inicio: number }[] = [];
 
   /** PAL-05: o mundo cabe inteiro e centrado; fundo e véu da pausa cobrem a tela toda. */
-  const encaixar = (largura: number, altura: number) => {
+  const encaixar = (largura: number, altura: number, janela: Retangulo) => {
     const anterior = campo.formato;
-    campo = campoNoPalco(largura, altura);
+    campo = campoNoPalco(largura, altura, janela);
     mundo.scale.set(campo.escala);
     mundo.position.set(campo.x, campo.y - FAIXA_CEU * campo.escala);
     const visivel = {

@@ -46,7 +46,7 @@
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
   "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
-  "atualizadoEm": "2026-12-05",
+  "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -70,45 +70,45 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Implementar o ticket 01B (imersão Opção A); 02 concluído.",
+    "proximaAcao": "Implementar o ticket 04 (Trilha viva e portão humano PAL-IM-ACE-09); 01B concluído.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
       "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)",
-      "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado"
+      "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado",
+      "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px"
     ],
-    "atualizadoEm": "2026-12-05",
+    "atualizadoEm": "2026-12-06",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "02-campo-em-pe-palco-pixi",
+      "ticket": "01b-imersao-visual",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "5d278b5",
+      "base": "0ed7a35",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/palco-pixi.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/{palco-partida.tsx,hud-palco.tsx,palco.module.css,temas-palco.ts,janela-jogo.ts,palco-pixi.ts,partida-jogo.tsx,comemoracao-jogo.tsx,jogos.module.css,tabuleiro-sob-demanda.tsx}",
         "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
-        "apps/web/scripts/campo-estrelas.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/package.json",
-        "apps/api/scripts/check-e5.mjs"
+        "apps/web/scripts/{janela-jogo,temas-palco,campo-estrelas}.test.mjs",
+        "apps/web/scripts/{e2e-partida-2d,check-peso-2d}.mjs",
+        "apps/web/package.json"
       ],
-      "qg2": "PASS — QG-2 do ticket (spec §Tickets 02), sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4; entrega segue PENDENTE_ENTREGA",
-      "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1",
       "verificador": "PASS",
-      "revisao": "Padrões: 0 violações (julgamentos leves: dimensões do campo duplicadas, números mágicos no fundo). Especificação: PAL-05, 11, ACE-01, 10 ok; ACE-02 automático ok.",
-      "evidencias": "web 83/83; test:regua 71/71; e2e:partida-2d 17/17 (campo em pé 71/62/60%, destino 0 quadro); check:e5 com régua nos dois formatos",
-      "pendenteHumano": "PAL-ACE-02: realce de toque em Android real por depuração remota (roteiro do 04/07)",
-      "mensagemCommit": "docs(esteira): conclui V2-PALCO 02 e libera o 01B\n\nCampo em pé e palco Pixi da Trilha passaram em QG-1, QG-2 do ticket,\ne2e e verificador; o realce de toque em Android real fica para a homologação."
+      "revisao": "Padrões: 0 violações (julgamentos: hasOwn no tema e comentário do ícone do Sair, corrigidos). Especificação: sem ausências; zoom, FPS/memória, leitor de tela e aceite humano no 04.",
+      "evidencias": "web 93/93; e2e:partida-2d 23/23 (build isolado :3010/:3011); check:peso-2d PASS vs build de 0ed7a35 (comuns ~0 B, /layout +1381 B, partida 303,5 kB)",
+      "pendenteHumano": "PAL-IM-ACE-02, 04 (leitor de tela), 05 e 09 no aparelho e zoom real — ticket 04",
+      "mensagemCommit": "feat(jogos): cena inteira sob o HUD e controles com o tema de cada jogo\n\nO cenário cobre a tela atrás de Sair, Dica e controles, sem faixas brancas; HUD,\ndica em balão, estados e comemoração ganham o tema da Trilha e do Ligue os pontos\n(V2-PALCO 01B). A partida passa a seguir o orçamento de abertura do PAL-10."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-06T01:04:15.963Z",
-        "base": "5d278b5244d0a8e78a7f917b4028dd96b54843f1",
-        "head": "64ed1348ae7a4faba46487e19346cd723693fa5e",
-        "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4",
+        "em": "2026-12-06T11:28:42.391Z",
+        "base": "0ed7a35500b6bd6b514031d39dba08d22b19e2ad",
+        "head": "0ed7a35500b6bd6b514031d39dba08d22b19e2ad",
+        "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1",
         "checagens": [
           {
             "nome": "lint",
@@ -124,10 +124,9 @@
           },
           {
             "nome": "testes-afetados",
-            "status": "NOT_APPLICABLE",
+            "status": "PASS",
             "comando": "npm run test:afetados",
-            "exit": null,
-            "motivo": "script ainda não existe"
+            "exit": 0
           },
           {
             "nome": "check-e4",
@@ -142,7 +141,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T01-04-15-963Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T11-28-42-391Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -182,7 +181,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-06T01-07-30-753Z.json"
       }
     },
-    "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4"
+    "fingerprint": "sha256:b7a2044ebe91ccec75247d0c94d72f92db95419018be7afc039c93b2ba05edc1"
   },
   "demandasConcluidas": [
     {

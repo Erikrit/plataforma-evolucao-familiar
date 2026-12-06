@@ -1,8 +1,7 @@
 "use client";
 
 import { Component, Suspense, lazy, useState, type ComponentType, type ReactNode } from "react";
-import { Alert, Button, Stack, Text } from "@mantine/core";
-import { EstadoCarregando } from "@/componentes/feedback";
+import { BotaoHud, CarregandoPalco, PainelPalco } from "./hud-palco";
 
 /**
  * Tabuleiro baixado só ao abrir a partida (ADR-018; V2-JOGOS-2D, ticket 01; J2D-04).
@@ -26,7 +25,7 @@ export function tabuleiroSobDemanda<P extends object>(
           setCarga((atual) => ({ tentativa: atual.tentativa + 1, Tabuleiro: carregar() }))
         }
       >
-        <Suspense fallback={<EstadoCarregando rotulo={rotuloCarregando} />}>
+        <Suspense fallback={<CarregandoPalco rotulo={rotuloCarregando} />}>
           <Tabuleiro {...props} />
         </Suspense>
       </LimiteFalhaCarga>
@@ -47,12 +46,13 @@ class LimiteFalhaCarga extends Component<
   render() {
     if (!this.state.falhou) return this.props.children;
     return (
-      <Alert color="red" role="alert">
-        <Stack align="flex-start">
-          <Text size="sm">Não foi possível carregar o jogo.</Text>
-          <Button onClick={this.props.aoTentarNovamente}>Tentar novamente</Button>
-        </Stack>
-      </Alert>
+      // PAL-IM-05: a falha de carga fica no mundo do jogo; a saída continua no HUD.
+      <PainelPalco alerta>
+        <p>Não foi possível carregar o jogo.</p>
+        <BotaoHud principal icone="recomecar" onClick={this.props.aoTentarNovamente}>
+          Tentar novamente
+        </BotaoHud>
+      </PainelPalco>
     );
   }
 }

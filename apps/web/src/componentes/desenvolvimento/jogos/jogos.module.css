@@ -1,14 +1,26 @@
-/* Área jogável do palco (V2-PALCO, PAL-01): preenche a altura que o HUD deixa. */
+/*
+ * Cenário do palco (V2-PALCO, PAL-01 e 01B): cobre a tela inteira, também atrás do HUD; as peças
+ * ficam na janela que o HUD não cobre (--hud-topo, --hud-base) e dentro das áreas seguras.
+ */
 .partida {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 3vw, 1.5rem);
-  /* JOG-V2-02: fundo do próprio jogo, claro o bastante para o texto escuro manter o contraste. */
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--base-jogo, #ffb627) 20%, #fff) 0%,
-    color-mix(in srgb, var(--base-jogo, #ffb627) 8%, #fff) 100%
+  padding: calc(var(--hud-topo, 0px) + clamp(0.25rem, 1.5vw, 1rem))
+    calc(env(safe-area-inset-right) + clamp(0.5rem, 3vw, 1.5rem))
+    calc(var(--hud-base, 0px) + clamp(0.25rem, 1.5vw, 1rem))
+    calc(env(safe-area-inset-left) + clamp(0.5rem, 3vw, 1.5rem));
+  /*
+   * PAL-IM-01: cenário do tema do jogo; sem tema próprio, JOG-V2-02 (fundo da cor do jogo, claro o
+   * bastante para o texto escuro manter o contraste).
+   */
+  background: var(
+    --tema-fundo,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--base-jogo, #ffb627) 20%, #fff) 0%,
+      color-mix(in srgb, var(--base-jogo, #ffb627) 8%, #fff) 100%
+    )
   );
 }
 
@@ -757,12 +769,84 @@
   border-color: #9a5b00;
 }
 
-/* ---- V2 (JOG-V2-03 a 06): comemorações ---- */
+/* ---- V2-PALCO 01B (PAL-IM-03): dica em balão do mundo do jogo e painéis no tema ---- */
 
-.comemoracao {
+/* Duas classes: vence o fundo e a borda padrão do conteúdo do Modal do Mantine. */
+.balaoDica:global(.mantine-Modal-content) {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: 24px;
+  background: var(--tema-superficie, #fff);
+  box-shadow: 0 6px 0 var(--tema-sombra, #c9d3ee);
+  color: var(--tema-texto, #1d2550);
+}
+
+.cabecaBalao {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.tituloBalao {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: inherit;
+}
+
+/* Emblema do jogo no balão: estrela na Trilha, lápis no Ligue os pontos, lâmpada nos demais. */
+.emblemaBalao {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fff3b0 0 30%, #ffb627 31% 100%);
+}
+
+:global([data-tema="estrelas"]) .emblemaBalao {
+  border-radius: 0;
+  background: var(--tema-destaque);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+:global([data-tema="tracado"]) .emblemaBalao {
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--tema-destaque) 0 70%, #f1c27d 70% 88%, var(--tema-texto) 88%);
+  clip-path: polygon(0 35%, 76% 35%, 100% 50%, 76% 65%, 0 65%);
+}
+
+.textoBalao h3 {
+  margin: 0.6rem 0 0.15rem;
+  font-size: 0.95rem;
+}
+
+.textoBalao p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.fecharBalao {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+/* Escolha de fase (gaveta) com as cores do tema do jogo. */
+.painelTema:is(:global(.mantine-Drawer-content), :global(.mantine-Drawer-header)) {
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+}
+
+/* ---- V2 (JOG-V2-03 a 06): comemorações; no palco, com o tema do jogo (PAL-IM-05) ---- */
+
+.comemoracao:global(.mantine-Modal-content) {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #fff7e6 0%, #fff 60%);
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tema-destaque, #ffb627) 18%, var(--tema-superficie, #fff)) 0%, var(--tema-superficie, #fff) 60%);
+  color: var(--tema-texto, #1d2550);
 }
 
 .conteudoComemoracao {
@@ -777,7 +861,7 @@
   font-weight: 800;
   font-size: clamp(1.9rem, 7vw, 2.4rem);
   line-height: 1.1;
-  color: #1d2550;
+  color: var(--tema-texto, #1d2550);
 }
 
 .botaoSom {
@@ -864,8 +948,8 @@
 }
 
 .botaoComemoracao[data-principal="true"] {
-  background: #3a4fe0;
-  color: #fff;
+  background: var(--tema-destaque, #3a4fe0);
+  color: var(--tema-texto-destaque, #fff);
 }
 
 .botaoComemoracao:active {

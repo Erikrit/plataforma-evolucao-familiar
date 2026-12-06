@@ -1,23 +1,18 @@
-/* Palco da partida (V2-PALCO, PAL-01 a PAL-03): ocupa a altura dinâmica, sem rolar a página. */
+/*
+ * Palco da partida (V2-PALCO, PAL-01 a PAL-03 e ticket 01B): ocupa a altura dinâmica, sem rolar a
+ * página. Camadas: o cenário (área) cobre a tela inteira, também sob as áreas seguras; o HUD flutua
+ * por cima, sem faixas; a camada de painéis fica acima de tudo. O tema do jogo chega por variáveis
+ * `--tema-*` (temas-palco.ts); `--hud-topo` e `--hud-base` são medidos pelo palco.
+ */
 .palco {
   position: fixed;
   inset: 0;
   z-index: 1;
   height: 100vh;
   height: 100dvh;
-  display: grid;
-  /* Coluna presa à largura da tela: sem isso o canvas e o título empurram o grid para fora. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "topo"
-    "area"
-    "controles";
   overflow: hidden;
   overscroll-behavior: none;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-  background: var(--fundo);
+  background: var(--tema-fundo, var(--fundo));
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -29,57 +24,15 @@
   outline: none;
 }
 
-.topo,
-.controles {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: rgb(255 255 255 / 92%);
-  touch-action: none;
-}
-
-.topo {
-  grid-area: topo;
-  border-bottom: 1px solid #d5dbf0;
-}
-
-.sair {
-  flex: none;
-  min-height: 44px;
-}
-
-.titulo {
-  flex: 1;
-  min-width: 0;
-}
-
-.titulo h1,
-.titulo p {
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.titulo h1 {
-  font-size: 1.15rem;
-  line-height: 1.25;
-}
-
-.contador {
-  flex: none;
-  font-weight: 700;
-}
-
-/* Área jogável: o jogo que couber não rola; o jogo DOM mais alto rola só aqui dentro. */
+/* Área do jogo: a tela inteira. O jogo que couber não rola; o jogo DOM mais alto rola só aqui dentro. */
 .area {
-  grid-area: area;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   /* Desfaz a coluna de 40 rem do `main` global (globals.css): o palco usa a tela inteira. */
   max-width: none;
   margin: 0;
   padding: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden auto;
@@ -88,11 +41,104 @@
   touch-action: pan-y;
 }
 
+/* Parte da tela que o HUD não cobre: as cenas encaixam o campo aqui (janela-jogo.ts). */
+.janela {
+  position: absolute;
+  top: var(--hud-topo, 0px);
+  bottom: var(--hud-base, 0px);
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* HUD sobre o cenário: só os controles pegam o toque; o resto deixa passar para a cena. */
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "topo"
+    "."
+    "controles";
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  pointer-events: none;
+}
+
+.topo,
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  touch-action: none;
+}
+
+.topo :is(a, button),
+.controles :is(a, button) {
+  pointer-events: auto;
+}
+
+.topo {
+  grid-area: topo;
+}
+
+/* Título e contador em placas do tema, legíveis sobre qualquer parte do cenário. */
+.titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.titulo:empty {
+  visibility: hidden;
+}
+
+.titulo > * {
+  min-width: 0;
+}
+
+.titulo h1,
+.titulo p {
+  margin: 0;
+  /* A cor vem da placa do tema, não do título global. */
+  color: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titulo h1 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.titulo p {
+  font-size: 0.8rem;
+}
+
+.placaTitulo {
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border: 2px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+}
+
+.contador {
+  flex: none;
+  font-weight: 700;
+}
+
 .controles {
   grid-area: controles;
   justify-content: center;
   flex-wrap: wrap;
-  border-top: 1px solid #d5dbf0;
 }
 
 .controles:not(:has(button, a)) {
@@ -103,24 +149,164 @@
   display: contents;
 }
 
-/* Paisagem baixa: os controles sobem para a faixa de cima e as faixas encolhem (PAL-02). */
+/* Controle do jogo (Sair, Dica, Pausar...): pílula, etiqueta ou cristal, conforme o tema. */
+.botaoHud {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border: 2px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  box-shadow: 0 3px 0 var(--tema-sombra, #c9d3ee);
+  color: var(--tema-texto, #1d2550);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botaoHud[data-principal] {
+  background: var(--tema-destaque, #3a4fe0);
+  color: var(--tema-texto-destaque, #fff);
+}
+
+.botaoHud[data-grande] {
+  min-height: 3.25rem;
+  padding-inline: 1.4rem;
+  font-size: 1.2rem;
+}
+
+.botaoHud:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tema-sombra, #c9d3ee);
+}
+
+.botaoHud:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.botaoHud:focus-visible {
+  outline: 3px solid var(--tema-destaque, #3a4fe0);
+  outline-offset: 3px;
+}
+
+.sair {
+  padding-inline: 0.65rem 0.85rem;
+}
+
+/* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */
+.camada {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+}
+
+/* Estado da partida (falha, salvamento pendente, acesso) como placa do mundo do jogo. */
+.painel {
+  display: flex;
+  max-width: 26rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: auto;
+  padding: 1rem 1.15rem;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  box-shadow: 0 5px 0 var(--tema-sombra, #c9d3ee);
+  color: var(--tema-texto, #1d2550);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Pílula do tema arredonda demais um bloco de texto: cantos fixos maiores. */
+.palco[data-tema="estrelas"] .painel {
+  border-radius: 24px;
+}
+
+.tituloPainel {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.carregando {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.6rem;
+  margin: auto;
+  padding: 0.6rem 1rem;
+  border: 2px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+  font-weight: 700;
+}
+
+.pontinhos {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.pontinhos span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tema-destaque, #3a4fe0);
+  animation: pulsar 900ms ease-in-out infinite both;
+}
+
+.pontinhos span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.pontinhos span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* Paisagem baixa: os controles sobem para a linha de cima (PAL-02). */
 @media (orientation: landscape) and (max-height: 500px) {
-  .palco {
+  .hud {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       "topo controles"
-      "area area";
+      ". .";
   }
 
   .topo,
   .controles {
-    padding-block: 0.25rem;
-    border-top: 0;
-    border-bottom: 1px solid #d5dbf0;
+    padding-block: 0.35rem;
   }
 
   .titulo p {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pontinhos span {
+    animation: none;
+    opacity: 1;
+  }
+
+  .botaoHud:active:not(:disabled) {
+    transform: none;
   }
 }

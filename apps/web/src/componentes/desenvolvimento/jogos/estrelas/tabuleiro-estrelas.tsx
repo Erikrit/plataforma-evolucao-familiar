@@ -9,10 +9,12 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Alert, Button, Stack, Text, VisuallyHidden } from "@mantine/core";
+import { Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud } from "../palco-partida";
+import { BotaoHud, PainelPalco } from "../hud-palco";
+import { janelaNoAlvo } from "../janela-jogo";
 import { criarControladorEstrelas, type ControladorEstrelas } from "./controlador-estrelas";
 import { campoNoPalco, direcaoNaArea, naArea, type RenderizadorEstrelas } from "./cena-estrelas";
 import {
@@ -182,8 +184,8 @@ export function TabuleiroEstrelas({
   function peloToque(evento: PointerEvent<HTMLDivElement>) {
     const caixa = evento.currentTarget.getBoundingClientRect();
     if (caixa.width === 0 || caixa.height === 0) return;
-    // O mesmo encaixe que a cena desenha (PAL-05 e PAL-11): px do palco → ponto da fase.
-    const campo = campoNoPalco(caixa.width, caixa.height);
+    // O mesmo encaixe que a cena desenha (PAL-05, PAL-11 e 01B): px do palco → ponto da fase.
+    const campo = campoNoPalco(caixa.width, caixa.height, janelaNoAlvo(evento.currentTarget));
     controladorRef.current?.tocar(naArea(campo, evento.clientX - caixa.left, evento.clientY - caixa.top));
   }
 
@@ -203,12 +205,12 @@ export function TabuleiroEstrelas({
       onBlur={aoPerderFoco}
     >
       {falha ? (
-        <Alert color="red" role="alert">
-          <Stack align="flex-start">
-            <Text size="sm">Não foi possível carregar a floresta.</Text>
-            <Button onClick={() => setTentativa((n) => n + 1)}>Tentar novamente</Button>
-          </Stack>
-        </Alert>
+        <PainelPalco alerta>
+          <p>Não foi possível carregar a floresta.</p>
+          <BotaoHud principal icone="recomecar" onClick={() => setTentativa((n) => n + 1)}>
+            Tentar novamente
+          </BotaoHud>
+        </PainelPalco>
       ) : null}
       <NoHud lugar="contador">
         <span className={estilos.selo} aria-hidden="true">
@@ -222,9 +224,9 @@ export function TabuleiroEstrelas({
           Guie a raposa e recolha as cinco estrelas.
         </Text>
         {situacao === "pronta" ? (
-          <Button className={estilos.comecar} size="lg" onClick={alternarPausa}>
+          <BotaoHud principal grande icone="continuar" className={estilos.comecar} onClick={alternarPausa}>
             Começar
-          </Button>
+          </BotaoHud>
         ) : null}
         {situacao === "pausada" ? (
           <span className={estilos.pausado} aria-hidden="true">
@@ -236,24 +238,20 @@ export function TabuleiroEstrelas({
         </Text>
       </div>
       <NoHud lugar="jogo">
-        <Button
-          variant="light"
-          px="sm"
-          className={estilos.botao}
+        <BotaoHud
+          icone={situacao === "pausada" ? "continuar" : "pausar"}
           onClick={alternarPausa}
           disabled={situacao === "pronta" || situacao === "concluida"}
         >
           {situacao === "pausada" ? "Continuar" : "Pausar"}
-        </Button>
-        <Button
-          variant="default"
-          px="sm"
-          className={estilos.botao}
+        </BotaoHud>
+        <BotaoHud
+          icone="recomecar"
           onClick={reiniciar}
           disabled={situacao === "pronta" || situacao === "concluida"}
         >
           Recomeçar
-        </Button>
+        </BotaoHud>
       </NoHud>
       {estado ? (
         // A contagem já está no HUD; a direção da estrela mais perto é para o leitor de tela.

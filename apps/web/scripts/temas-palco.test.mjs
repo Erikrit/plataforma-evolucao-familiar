@@ -1,0 +1,57 @@
+/**
+ * Tema do palco por motor (V2-PALCO, ticket 01B; PAL-IM-01, PAL-IM-ACE-02): cada jogo tem cenário e
+ * controles com a sua cara, o comportamento do HUD é um só. Contraste WCAG 2.2 AA nos controles.
+ * Rodar: npm run test -w @pef/web
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import ts from "typescript";
+
+const fonte = readFileSync(new URL("../src/componentes/desenvolvimento/jogos/temas-palco.ts", import.meta.url), "utf8");
+const { outputText } = ts.transpileModule(fonte, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+});
+const { temaDoJogo, variaveisDoTema } = await import(
+  `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
+);
+
+function luminancia(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const canal = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+}
+function contraste(a, b) {
+  const [l1, l2] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+const TEMAS = ["estrelas", "tracado", "memoria", undefined].map(temaDoJogo);
+
+test("Trilha e Ligue os pontos têm identidade própria; os outros motores, o tema padrão até o 05", () => {
+  const [estrelas, tracado, memoria, semTipo] = TEMAS;
+  assert.equal(estrelas.id, "estrelas");
+  assert.equal(tracado.id, "tracado");
+  assert.equal(memoria.id, "padrao");
+  assert.equal(semTipo.id, "padrao");
+  for (const campo of ["superficie", "texto", "destaque", "borda", "fundo"]) {
+    assert.notEqual(estrelas[campo], tracado[campo], `Trilha e Ligue os pontos com o mesmo ${campo}`);
+  }
+});
+
+test("texto do HUD e do botão principal com contraste AA (4,5:1) em todo tema", () => {
+  for (const tema of TEMAS) {
+    assert.ok(contraste(tema.texto, tema.superficie) >= 4.5, `${tema.id}: texto sobre a superfície`);
+    assert.ok(contraste(tema.textoDestaque, tema.destaque) >= 4.5, `${tema.id}: texto do botão principal`);
+    // Contorno do controle visível contra a superfície (componente de interface: 3:1).
+    assert.ok(contraste(tema.borda, tema.superficie) >= 3, `${tema.id}: contorno do controle`);
+  }
+});
+
+test("o tema vira variáveis CSS do palco, sem regra de jogo", () => {
+  const vars = variaveisDoTema(temaDoJogo("estrelas"));
+  assert.equal(vars["--tema-superficie"], temaDoJogo("estrelas").superficie);
+  assert.ok(Object.keys(vars).every((nome) => nome.startsWith("--tema-")));
+  // O padrão deixa o fundo para o gradiente da cor do jogo (JOG-V2-02).
+  assert.equal(variaveisDoTema(temaDoJogo("memoria"))["--tema-fundo"], undefined);
+});

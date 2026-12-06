@@ -4,6 +4,7 @@
  * estado no controlador. Arte original desenhada em código (J2D-VIS-01): sem imagens externas.
  */
 import type { ControladorEstrelas } from "./controlador-estrelas";
+import type { Retangulo } from "../janela-jogo";
 import type { FormatoCampo } from "./simulacao-estrelas";
 
 export type CenaEstrelas = Readonly<{
@@ -45,15 +46,17 @@ export function tamanhoDoMundo(formato: FormatoCampo): readonly [number, number]
 }
 
 /**
- * PAL-05: o mundo cabe inteiro no palco e fica centrado; o cenário cobre as sobras.
- * Palco mais alto que largo usa o campo em pé.
+ * PAL-05: o mundo cabe inteiro e centrado na janela jogável; o cenário cobre o palco todo, também
+ * atrás do HUD (V2-PALCO 01B, PAL-IM-02). Janela mais alta que larga usa o campo em pé. Sem janela,
+ * vale o palco inteiro.
  */
-export function campoNoPalco(largura: number, altura: number): Campo {
-  const formato: FormatoCampo = altura > largura ? "retrato" : "paisagem";
+export function campoNoPalco(largura: number, altura: number, janela?: Retangulo): Campo {
+  const area = janela ?? { x: 0, y: 0, largura, altura };
+  const formato: FormatoCampo = area.altura > area.largura ? "retrato" : "paisagem";
   const [mundoL, mundoA] = tamanhoDoMundo(formato);
-  const escala = Math.min(largura / mundoL, altura / mundoA);
-  const x = (largura - mundoL * escala) / 2;
-  const y = (altura - mundoA * escala) / 2 + FAIXA_CEU * escala;
+  const escala = Math.min(area.largura / mundoL, area.altura / mundoA);
+  const x = area.x + (area.largura - mundoL * escala) / 2;
+  const y = area.y + (area.altura - mundoA * escala) / 2 + FAIXA_CEU * escala;
   const [campoL, campoA] = formato === "retrato" ? [LADO_CURTO, LADO_LONGO] : [LADO_LONGO, LADO_CURTO];
   return { formato, escala, x, y, largura: campoL * escala, altura: campoA * escala };
 }

@@ -3,19 +3,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  Button,
-  Drawer,
-  Modal,
-  Stack,
-  Text,
-  Title,
-  UnstyledButton,
-} from "@mantine/core";
+import { Drawer, Modal, Stack, Text, Title, UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
-import { EstadoCarregando, mensagemErroAmigavel } from "@/componentes/feedback";
+import { mensagemErroAmigavel } from "@/componentes/feedback";
 import {
   concluirJogo,
   ErroApi,
@@ -41,7 +32,9 @@ import { TabuleiroClassificar } from "./tabuleiro-classificar";
 import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
-import { NoHud } from "./palco-partida";
+import { NoHud, useCamadaDoPalco, useTemaDoPalco } from "./palco-partida";
+import { BotaoHud, CarregandoPalco, PainelPalco, TituloHud } from "./hud-palco";
+import { temaDoJogo, variaveisDoTema } from "./temas-palco";
 import estilos from "./jogos.module.css";
 import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
 import { prepararSomComemoracao } from "@/lib/som-comemoracao";
@@ -218,6 +211,13 @@ export function PartidaJogo({
   const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const focoEstado = useRef<HTMLHeadingElement>(null);
+  // PAL-IM-01: cenário, HUD, dica, estados e comemoração com a cara do jogo.
+  const tema = useMemo(() => {
+    const doJogo = temaDoJogo(jogo.tipoMecanica);
+    return { id: doJogo.id, variaveis: variaveisDoTema(doJogo) };
+  }, [jogo.tipoMecanica]);
+  useTemaDoPalco(tema);
+  const camada = useCamadaDoPalco();
 
   const consultaCatalogo = consultaCatalogoJogos({
     categoria: busca.get("categoria"),
@@ -367,34 +367,23 @@ export function PartidaJogo({
 
   return (
     <Stack gap="lg" className={estilos.mesaPartida}>
-      {/* PAL-02: título curto na faixa de cima do palco; Dica e Escolher fase na faixa de controles. */}
-      <NoHud lugar="titulo">
-        <Title order={1} ref={titulo} tabIndex={-1}>
+      {/* PAL-02 e 01B: título curto em placa sobre o cenário; Dica e Escolher fase nos controles. */}
+      <TituloHud>
+        <h1 ref={titulo} tabIndex={-1}>
           {jogo.nome} · Fase {fase.numero}
-        </Title>
-        <Text size="sm" c="dimmed">
-          {fase.titulo}
-        </Text>
-      </NoHud>
+        </h1>
+        <p>{fase.titulo}</p>
+      </TituloHud>
       <NoHud lugar="acoes">
         {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
         {jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida") ? (
-          <Button
-            variant="light"
-            onClick={() => setEscolhaFaseAberta(true)}
-            style={{ minHeight: 44 }}
-          >
+          <BotaoHud icone="fases" onClick={() => setEscolhaFaseAberta(true)}>
             Escolher fase
-          </Button>
+          </BotaoHud>
         ) : null}
-        <Button
-          variant="default"
-          onClick={abrirDica}
-          disabled={!podeAbrirDica}
-          style={{ minHeight: 44 }}
-        >
+        <BotaoHud icone="dica" onClick={abrirDica} disabled={!podeAbrirDica}>
           Dica
-        </Button>
+        </BotaoHud>
       </NoHud>
 
       <Drawer
@@ -404,6 +393,8 @@ export function PartidaJogo({
         title="Escolher fase"
         padding="md"
         size={ehCelular ? "auto" : "md"}
+        portalProps={camada}
+        classNames={{ content: estilos.painelTema, header: estilos.painelTema }}
       >
         <Stack gap="md">
           {agruparPorTrilha(jogo.fases).map((grupo, _indice, grupos) => (
@@ -481,48 +472,46 @@ export function PartidaJogo({
         </Stack>
       </Drawer>
 
-      <Modal
+      {/* PAL-IM-03: a dica é um balão do mundo do jogo; o Modal só cuida de foco, Esc e leitor de tela. */}
+      <Modal.Root
         opened={modalDicaAberto}
         onClose={() => setModalDicaAberto(false)}
-        title={jogo.nome}
         centered
-        radius="md"
         size="md"
-        padding="md"
-        overlayProps={{ backgroundOpacity: 0.45, blur: 1 }}
-        transitionProps={{ transition: "fade", duration: 150 }}
+        portalProps={camada}
+        transitionProps={{ transition: "pop", duration: 150 }}
         aria-describedby="conteudo-dica-partida"
       >
-        <Stack id="conteudo-dica-partida" gap="md">
-          <Stack gap={4}>
-            <Text fw={600}>Como jogar</Text>
-            <Text size="sm">{jogo.instrucoes}</Text>
-          </Stack>
-          <Stack gap={4}>
-            <Text fw={600}>Dica desta fase</Text>
-            <Text size="sm" role="status">
-              {dicaDaPartida ?? fase.objetivo}
-            </Text>
-          </Stack>
-          <Button onClick={() => setModalDicaAberto(false)}>Fechar</Button>
-        </Stack>
-      </Modal>
+        <Modal.Overlay backgroundOpacity={0.35} />
+        <Modal.Content className={estilos.balaoDica}>
+          <Modal.Body p={0}>
+            <div className={estilos.cabecaBalao}>
+              <span className={estilos.emblemaBalao} aria-hidden="true" />
+              <Modal.Title className={estilos.tituloBalao}>{jogo.nome}</Modal.Title>
+            </div>
+            <div id="conteudo-dica-partida" className={estilos.textoBalao}>
+              <h3>Como jogar</h3>
+              <p>{jogo.instrucoes}</p>
+              <h3>Dica desta fase</h3>
+              <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
+            </div>
+            <BotaoHud principal onClick={() => setModalDicaAberto(false)} className={estilos.fecharBalao}>
+              Fechar
+            </BotaoHud>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
 
       {etapa.tipo === "erro" ? (
-        <Alert color="red" role="alert">
-          <Stack align="flex-start">
-            <Title order={2} size="h4" ref={focoEstado} tabIndex={-1}>
-              Não foi possível continuar
-            </Title>
-            <Text size="sm">{etapa.mensagem}</Text>
-            <Button onClick={() => void comecar()}>Tentar novamente</Button>
-          </Stack>
-        </Alert>
+        <PainelPalco alerta titulo="Não foi possível continuar" refTitulo={focoEstado}>
+          <p>{etapa.mensagem}</p>
+          <BotaoHud principal icone="recomecar" onClick={() => void comecar()}>
+            Tentar novamente
+          </BotaoHud>
+        </PainelPalco>
       ) : null}
 
-      {etapa.tipo === "abrindo" ? (
-        <EstadoCarregando rotulo="Preparando a fase…" />
-      ) : null}
+      {etapa.tipo === "abrindo" ? <CarregandoPalco rotulo="Preparando a fase…" /> : null}
 
       {etapa.tipo === "jogando" ? (
         <Tabuleiro
@@ -532,25 +521,17 @@ export function PartidaJogo({
         />
       ) : null}
 
-      {etapa.tipo === "salvando" ? (
-        <EstadoCarregando rotulo="Confirmando a conclusão…" />
-      ) : null}
+      {etapa.tipo === "salvando" ? <CarregandoPalco rotulo="Confirmando a conclusão…" /> : null}
 
       {etapa.tipo === "pendente" ? (
-        <Alert color="orange" role="alert">
-          <Stack align="flex-start">
-            <Title order={2} size="h4" ref={focoEstado} tabIndex={-1}>
-              Salvamento pendente
-            </Title>
-            <Text>
-              Você terminou a fase. O registro ainda precisa ser confirmado.
-            </Text>
-            <Text size="sm">{etapa.erro}</Text>
-            <Button onClick={() => void salvar(etapa.mesa)}>
-              Tentar salvar novamente
-            </Button>
-          </Stack>
-        </Alert>
+        // PAL-IM-04 e 10: sem sucesso falso; a fase só conta depois da confirmação do servidor.
+        <PainelPalco alerta titulo="Salvamento pendente" refTitulo={focoEstado}>
+          <p>Você terminou a fase. O registro ainda precisa ser confirmado.</p>
+          <p>{etapa.erro}</p>
+          <BotaoHud principal icone="recomecar" onClick={() => void salvar(etapa.mesa)}>
+            Tentar salvar novamente
+          </BotaoHud>
+        </PainelPalco>
       ) : null}
 
       <ComemoracaoJogo
@@ -563,14 +544,11 @@ export function PartidaJogo({
         hrefProxima={hrefProximaFase}
         hrefOutroJogo={retorno}
         hrefReverFase={hrefReverFase}
+        portalProps={camada}
       />
 
       {etapa.tipo === "indisponivel" ? (
-        <Alert color="orange">
-          <Title order={2} size="h4" ref={focoEstado} tabIndex={-1}>
-            Acesso à fase indisponível
-          </Title>
-        </Alert>
+        <PainelPalco titulo="Acesso à fase indisponível" refTitulo={focoEstado} />
       ) : null}
     </Stack>
   );

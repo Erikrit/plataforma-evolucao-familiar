@@ -7,12 +7,16 @@
  * param o laço de quadros e avisam o jogo; `destruir` solta tudo ao sair.
  */
 import { Application } from "pixi.js";
+import { elementoDaJanela, retanguloRelativo, type Retangulo } from "./janela-jogo";
 
 export type OpcoesPalcoPixi = Readonly<{
   alvo: HTMLElement;
   fundo: number;
-  /** Chamado ao montar e a cada mudança de tamanho, em px CSS. */
-  aoRedimensionar: (largura: number, altura: number) => void;
+  /**
+   * Chamado ao montar e a cada mudança de tamanho, em px CSS. `janela` é a parte do alvo que o HUD
+   * não cobre (V2-PALCO 01B): o canvas cobre o alvo inteiro e o jogo encaixa as peças na janela.
+   */
+  aoRedimensionar: (largura: number, altura: number, janela: Retangulo) => void;
   /** Aba escondida ou página saindo: o jogo pausa (retomar é ação da criança). */
   aoOcultar: () => void;
 }>;
@@ -37,12 +41,17 @@ export async function criarPalcoPixi(opcoes: OpcoesPalcoPixi): Promise<PalcoPixi
 
   let largura = 0;
   let altura = 0;
+  let medidaJanela = "";
+  // O HUD muda de altura sem mudar o alvo (giro, controles que chegam): a janela também é observada.
+  const janela = elementoDaJanela(alvo);
   const medir = () => {
     const [novaL, novaA] = [Math.max(alvo.clientWidth, 1), Math.max(alvo.clientHeight, 1)];
-    if (novaL === largura && novaA === altura) return;
-    [largura, altura] = [novaL, novaA];
-    app.renderer.resize(largura, altura);
-    opcoes.aoRedimensionar(largura, altura);
+    const retangulo = retanguloRelativo(alvo.getBoundingClientRect(), janela?.getBoundingClientRect() ?? null);
+    const novaJanela = JSON.stringify(retangulo);
+    if (novaL === largura && novaA === altura && novaJanela === medidaJanela) return;
+    if (novaL !== largura || novaA !== altura) app.renderer.resize(novaL, novaA);
+    [largura, altura, medidaJanela] = [novaL, novaA, novaJanela];
+    opcoes.aoRedimensionar(largura, altura, retangulo.largura > 0 && retangulo.altura > 0 ? retangulo : { x: 0, y: 0, largura, altura });
   };
   const ocultar = () => {
     app.ticker.stop();
@@ -53,6 +62,7 @@ export async function criarPalcoPixi(opcoes: OpcoesPalcoPixi): Promise<PalcoPixi
 
   const observador = new ResizeObserver(medir);
   observador.observe(alvo);
+  if (janela) observador.observe(janela);
   window.addEventListener("orientationchange", medir);
   document.addEventListener("visibilitychange", aoMudarVisibilidade);
   window.addEventListener("pagehide", ocultar);

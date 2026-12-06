@@ -65,3 +65,25 @@ test("setas seguem a tela: em pé, para baixo anda no x da fase; deitado, nada m
   assert.deepEqual(direcaoNaArea("retrato", [-1, 0]), [0, -1]);
   assert.deepEqual(direcaoNaArea("paisagem", [0, 1]), [0, 1]);
 });
+
+test("V2-PALCO 01B: com o HUD por cima, o mundo cabe na janela jogável e o cenário segue atrás", () => {
+  // Palco 390 × 844 com 60 px de HUD em cima e 70 px embaixo: janela 390 × 714 a partir de y = 60.
+  const janela = { x: 0, y: 60, largura: 390, altura: 714 };
+  const campo = campoNoPalco(390, 844, janela);
+  assert.equal(campo.formato, "retrato");
+  perto(campo.escala, 1.3, "escala pela largura");
+  // Mundo 444 × 1,3 = 577,2 de altura, centrado na janela: sobra (714 − 577,2) / 2 acima.
+  perto(campo.y, 60 + (714 - 577.2) / 2 + 44 * 1.3, "campo abaixo do HUD de cima");
+  assert.ok(campo.y + campo.altura <= 60 + 714 + 1e-9, "campo acima do HUD de baixo");
+  // O toque continua voltando ao mesmo ponto da fase.
+  pertoPonto(naArea(campo, ...naTela(campo, [0.3, 0.6])), [0.3, 0.6], "toque na janela");
+});
+
+test("V2-PALCO 01B: o formato segue a janela, e sem janela vale o palco inteiro", () => {
+  // Paisagem baixa com o HUD numa faixa só em cima: janela mais larga que alta fica deitada.
+  const campo = campoNoPalco(844, 390, { x: 30, y: 56, largura: 784, altura: 334 });
+  assert.equal(campo.formato, "paisagem");
+  assert.ok(campo.x >= 30 && campo.x + campo.largura <= 814 + 1e-9, "campo dentro da janela na largura");
+  assert.ok(campo.y - 44 * campo.escala >= 56 - 1e-9, "céu do mundo abaixo do HUD");
+  assert.deepEqual(campoNoPalco(390, 600, { x: 0, y: 0, largura: 390, altura: 600 }), campoNoPalco(390, 600));
+});

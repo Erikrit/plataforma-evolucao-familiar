@@ -110,6 +110,7 @@ export function ComemoracaoJogo({
   hrefProxima,
   hrefOutroJogo,
   hrefReverFase,
+  portalProps,
 }: {
   aberta: boolean;
   tipo: TipoComemoracao;
@@ -120,6 +121,8 @@ export function ComemoracaoJogo({
   hrefProxima: string | null;
   hrefOutroJogo: string;
   hrefReverFase: string;
+  /** Camada do palco: a comemoração fica no mundo do jogo, com o tema dele (PAL-IM-05). */
+  portalProps?: { target: HTMLElement };
 }) {
   // Lido na montagem: o diálogo fechado não renderiza nada, então não há diferença de hidratação.
   const [somLigado, setSomLigado] = useState(
@@ -164,6 +167,7 @@ export function ComemoracaoJogo({
       radius="lg"
       size="md"
       transitionProps={{ transition: "fade", duration: 150 }}
+      portalProps={portalProps}
     >
       <Modal.Overlay backgroundOpacity={0.45} blur={1} />
       <Modal.Content className={estilos.comemoracao}>
