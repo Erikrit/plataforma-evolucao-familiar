@@ -22,7 +22,7 @@
 | `LAN-PREPARACAO` | 01–03 concluídos e aceitos; 05 encerrado, não reabrir | **04 revisão de segurança NÃO EXECUTADA**: portão **antes de dados reais/lançamento**, independente do palco |
 | `V2-EXPERIENCIA` | 01–06, 08, 11–16 **COMPLETED** no código; 06, 08 e 16 possuem **testes humanos em aparelho pendentes** | **07** fechamento final integrado; **09** resumo por área proposto sem decisão; **10** smoke instável proposto, corrigir somente se reproduzido |
 | `V2-JOGOS-2D` | 01 integração e 02 Trilha **COMPLETED**; 01a **SUPERSEDED/absorvido por PALCO 05** | 03 Jardim, 04 Cobrinha, 05 Orquestra, 06 Feira e 07 homologação/ativação |
-| `V2-PALCO` | 01 tela cheia **COMPLETED tecnicamente, sem aceite imersivo**; 03 arte em código **COMPLETED** | **02 IN_VALIDATION (QG-2 pendente)**; **01B** correção imersiva aprovada/documentada; **04** Trilha viva/portão humano; **05** motores DOM; **07** regressão/higiene; **06 Barquinho BLOCKED/adiado** |
+| `V2-PALCO` | 01 tela cheia **COMPLETED tecnicamente, sem aceite imersivo**; 03 arte em código **COMPLETED** | **02 COMPLETED**; **01B** correção imersiva aprovada/documentada; **04** Trilha viva/portão humano; **05** motores DOM; **07** regressão/higiene; **06 Barquinho BLOCKED/adiado** |
 | Esteira `EST-V2-CLAUDE-CODE` | Ferramentas da esteira v2 em uso; apontamento antigo de Fase 5.2/aceite parcial em histórico | **Passivo histórico sem ticket atual acionável**: só abrir correção se falha reproduzida por `esteira:validar`/`esteira:testar` ou governança. Não reabrir automaticamente |
 
 **Observações:** a V1 original tinha 8 jogos/40 fases, mas o **Marco 1 do catálogo** versionado na `develop` passou a **18 jogos ativos/270 fases e 60 atividades reais** (aceite humano do catálogo em 28/11; fechamento QG-3 ainda aberto). A VPS pode estar em outro commit; verificar na homologação final. A Trilha foi construída, mas sua ativação no catálogo depende do pacote V2-JOGOS-2D 07.
@@ -31,8 +31,8 @@
 
 | Ordem | Dono / ticket | Estado na auditoria | Regra de entrada e saída |
 |---|---|---|---|
-| **0 — AGORA** | **V2-PALCO 02** | **IN_VALIDATION** | **Finalizar QG-2 e verificação do ticket já iniciado**; não refazer código do campo/Pixi. Revalidar fingerprint se a `develop` avançar. Só avançar após evidência válida e `COMPLETED`. |
-| **1** | **V2-PALCO 01B — Imersão visual** | PENDING | Após 02 fechado (01/03 já completos), retirar barras brancas, integrar Sair/Dica/Como jogar ao cenário, sem alterar motores. **Demonstrar Trilha + um DOM**; não propagar todos os jogos aqui. |
+| **0** | **V2-PALCO 02** | **COMPLETED** | QG-1, QG-2 do ticket e verificador PASS em 2026-12-05; realce de toque em Android real fica para a homologação do 04/07. |
+| **1 — AGORA** | **V2-PALCO 01B — Imersão visual** | PENDING | Após 02 fechado (01/03 já completos), retirar barras brancas, integrar Sair/Dica/Como jogar ao cenário, sem alterar motores. **Demonstrar Trilha + um DOM**; não propagar todos os jogos aqui. |
 | **2 — PORTÃO** | **V2-PALCO 04 — Trilha viva** | PENDING | Combina 02, 03 e 01B: animação ociosa, arte, HUD imersivo, métricas e teste humano no **Android/PWA real** (iPhone quando disponível). **Se a pessoa ainda sentir “aplicativo com jogo dentro”, reprovar e corrigir antes dos demais motores**. |
 | **3** | **V2-PALCO 05 — jogos DOM** | PENDING | Só após portão 04 aprovado. Migrar a identidade específica **em lotes pequenos de 2–3 motores**, utilizando HUD/contratos comuns. Ticket `V2-JOGOS-2D 01a` permanece superseded. |
 | **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |

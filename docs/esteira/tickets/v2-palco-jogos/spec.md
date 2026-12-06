@@ -96,7 +96,7 @@ Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do
 |---|---|---|---|
 | 01 | Palco-casca: tela cheia, toque, sem AppShell — **COMPLETED técnico** | nada | PAL-ACE-01 a 03 (visual da Opção A segue em 01B) |
 | **01B** | **Correção da imersão Opção A (PENDING)**: cenário sob HUD, identidade temática, Sair/Dica e estados sem UI da plataforma | 01 **COMPLETED** + **02 QG-2 fechado**, para não conflitar com o mesmo palco | PAL-IM-ACE-01 a 05; portão humano no 04 |
-| 02 | Campo retrato + palco Pixi da Trilha — **IN_VALIDATION** | 01 COMPLETED | **Concluir QG-2 existente**, régua nos dois formatos e PAL-ACE-01, 02, 10 |
+| 02 | Campo retrato + palco Pixi da Trilha — **COMPLETED** | 01 COMPLETED | **Concluir QG-2 existente**, régua nos dois formatos e PAL-ACE-01, 02, 10 |
 | 03 | Arte vetorial/rig da raposa em código — **COMPLETED**; acabamento humano só no 04 | concluído | PAL-ACE-09, pesos e licença já verificados tecnicamente |
 | 04 | Trilha viva e **portão humano de imersão** (PAL-IM-ACE-09) | 01B, 02 e 03 concluídos | PAL-ACE-04 a 06 e 08, PAL-IM-ACE-01 a 09 e **aceite do responsável no aparelho** |
 | 05 | Jogos DOM com identidade por jogo, em **lotes de 2–3 motores**; absorve 2D 01a | 04 **homologado em aparelho** | PAL-ACE-01, 02, 05 e J2D-VIS-ACE-01 a 03 por motor |
@@ -112,8 +112,8 @@ Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do
 
 **Ordem de execução, incluindo as demandas vizinhas:**
 
-1. **AGORA**: encerrar o QG-2 do **02 em IN_VALIDATION**. 01 e 03 estão concluídos; não refazê-los.
-2. **01B**: aplicar HUD temático/cena sem faixas **depois de 02 validado**, evitando duas sessões alterarem o palco ao mesmo tempo.
+1. **Feito**: 01, 02 e 03 concluídos; não refazê-los.
+2. **AGORA — 01B**: aplicar HUD temático/cena sem faixas **depois de 02 validado**, evitando duas sessões alterarem o palco ao mesmo tempo.
 3. **04 — portão PAL-IM-ACE-09:** Trilha viva no celular com aceite explícito e medições de desempenho.
 4. **05**: motores DOM por lotes de 2–3, após o portão, seguido do **07** (regressão técnica, não QG-3 global).
 5. Depois disso, V2-JOGOS-2D 03–07; **fechamento integral exclusivo V2-EXPERIENCIA 07**. Ver [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).

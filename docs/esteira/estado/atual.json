@@ -70,17 +70,18 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Implementar o ticket 02 (campo em pé e palco Pixi).",
+    "proximaAcao": "Implementar o ticket 01B (imersão Opção A); 02 concluído.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
-      "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)"
+      "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)",
+      "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado"
     ],
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
       "ticket": "02-campo-em-pe-palco-pixi",
-      "estado": "IN_VALIDATION",
+      "estado": "COMPLETED",
       "branch": "develop",
       "base": "5d278b5",
       "arquivos": [
@@ -91,17 +92,23 @@
         "apps/web/package.json",
         "apps/api/scripts/check-e5.mjs"
       ],
-      "qg2": "PENDENTE_ENTREGA"
+      "qg2": "PASS — QG-2 do ticket (spec §Tickets 02), sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4; entrega segue PENDENTE_ENTREGA",
+      "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4",
+      "verificador": "PASS",
+      "revisao": "Padrões: 0 violações (julgamentos leves: dimensões do campo duplicadas, números mágicos no fundo). Especificação: PAL-05, 11, ACE-01, 10 ok; ACE-02 automático ok.",
+      "evidencias": "web 83/83; test:regua 71/71; e2e:partida-2d 17/17 (campo em pé 71/62/60%, destino 0 quadro); check:e5 com régua nos dois formatos",
+      "pendenteHumano": "PAL-ACE-02: realce de toque em Android real por depuração remota (roteiro do 04/07)",
+      "mensagemCommit": "docs(esteira): conclui V2-PALCO 02 e libera o 01B\n\nCampo em pé e palco Pixi da Trilha passaram em QG-1, QG-2 do ticket,\ne2e e verificador; o realce de toque em Android real fica para a homologação."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-06T00:30:30.596Z",
-        "base": "d54bb9622450855effa72d17439c263a77696c9b",
-        "head": "5d278b5244d0a8e78a7f917b4028dd96b54843f1",
-        "fingerprint": "sha256:b2e9667ea3b83467174fce89d641a6a468d24591dcdfc0fbbd7dd904cd76d38d",
+        "em": "2026-12-06T01:04:15.963Z",
+        "base": "5d278b5244d0a8e78a7f917b4028dd96b54843f1",
+        "head": "64ed1348ae7a4faba46487e19346cd723693fa5e",
+        "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4",
         "checagens": [
           {
             "nome": "lint",
@@ -135,10 +142,47 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T00-30-30-596Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T01-04-15-963Z.json"
+      },
+      "qg2": {
+        "status": "PASS",
+        "integral": false,
+        "entrega": false,
+        "em": "2026-12-06T01:07:30.753Z",
+        "base": "5d278b5244d0a8e78a7f917b4028dd96b54843f1",
+        "head": "64ed1348ae7a4faba46487e19346cd723693fa5e",
+        "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4",
+        "checagens": [
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "NOT_APPLICABLE",
+            "comando": "npm run test",
+            "exit": null,
+            "motivo": "script ainda não existe"
+          },
+          {
+            "nome": "smoke-e5-jogos",
+            "status": "PASS",
+            "comando": "npm run smoke:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "verificar-tela",
+            "status": "PASS",
+            "comando": "npm run -s esteira:tela",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-06T01-07-30-753Z.json"
       }
     },
-    "fingerprint": "sha256:b2e9667ea3b83467174fce89d641a6a468d24591dcdfc0fbbd7dd904cd76d38d"
+    "fingerprint": "sha256:ccb7b0bed5664d8d942300910991502d13472ebe95a61b568f03d5d30fde0bc4"
   },
   "demandasConcluidas": [
     {
