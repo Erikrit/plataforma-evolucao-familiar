@@ -11,3 +11,7 @@
 ## Execução no Claude Code
 
 Um ticket por sessão. `/implementar` este ticket com `tdd` nas costuras, QG-1, `verificador`, QG-2 e `revisao-codigo`. Preservar progresso, saldo e histórico. Commit e publicação são do humano.
+
+## Complemento obrigatório — identidade própria (2026-12-05)
+
+**Pré-requisito:** ticket 01B e portão 04 homologados. **Opção A aprovada:** não reaplicar uma casca única com a mesma cor em onze motores. Compartilhar semântica e acessibilidade de Sair, Dica, Como jogar, progresso, pausa/reinício e estados, mas desenhar **paleta, cenário, aparência de controles e resposta visual coerentes por jogo**. Usar CSS/SVG/elementos próprios ou gratuitos com licença conferida, sem Pixi desnecessário nos jogos DOM. Abrir lotes por motor com demonstração real, capturas em retrato/paisagem e PAL-IM-ACE antes de avançar. O primeiro lote de prova (Ligue os pontos e Memória) **não** representa aprovação automática dos demais.
