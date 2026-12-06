@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.",
+  "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.",
+    "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -80,7 +80,8 @@
       "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09",
       "2026-12-06: 04 em 0d13fba reprovado visualmente. Produto aprovou Trilha-v2.html, DEC-01–11, VIS-01–03 e correção 04B. Evidências técnicas do 04 no ticket anterior.",
       "2026-12-06: 04B implementado (WebPs aprovados, HUD madeira/folha, Pausa com Escolher fase quando liberada); QG-1 PASS bda7e45c, verificador PASS; PENDING_HUMAN para PAL-IM-ACE-09. Catálogo DEC-05 e mundos/acessórios DEC-06 fora do 04B até aprovar artes.",
-      "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito."
+      "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.",
+      "2026-12-06: EST-01 a 05 (C/B/C/B/C) aprovadas. Avaliação visual por fase, até três estrelas pelo tempo-base, melhor resultado, conclusão com tempo adaptado e limite de uma estrela na tentativa com dica. Aplicar no PALCO 05."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
