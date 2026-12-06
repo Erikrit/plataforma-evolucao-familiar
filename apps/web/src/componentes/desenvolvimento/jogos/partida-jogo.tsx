@@ -10,11 +10,13 @@ import { mensagemErroAmigavel } from "@/componentes/feedback";
 import {
   concluirJogo,
   ErroApi,
+  expirarJogo,
   iniciarJogo,
   type ConteudoPartida,
   type FaseJogoResumo,
   type InicioPartida,
   type JogoResumo,
+  type ResultadoTentativa,
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
@@ -32,8 +34,9 @@ import { TabuleiroClassificar } from "./tabuleiro-classificar";
 import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useTemaDoPalco } from "./palco-partida";
-import { BotaoHud, CarregandoPalco, PainelPalco, TituloHud } from "./hud-palco";
+import { NoHud, useCamadaDoPalco, useSaidaDoPalco, useTemaDoPalco } from "./palco-partida";
+import { BotaoHud, CarregandoPalco, IndicadorTempo, PainelPalco, TituloHud } from "./hud-palco";
+import { useTempoDaTentativa } from "./tempo-partida";
 import { temaDoJogo, variaveisDoTema } from "./temas-palco";
 import estilos from "./jogos.module.css";
 import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
@@ -58,20 +61,37 @@ const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
   concluida: "Concluída",
 };
 
-type Mesa = InicioPartida & { chave: string };
+/** Mesa da tentativa; `resultado` congela tempo e dica na conclusão, para o reenvio mandar o mesmo. */
+type Mesa = InicioPartida & { chave: string; resultado?: ResultadoTentativa };
+type Avaliacao = { estrelas: number; melhor: number };
 type Etapa =
   | { tipo: "erro"; mensagem: string }
   | { tipo: "abrindo" | "salvando" }
   | { tipo: "jogando"; mesa: Mesa }
   | { tipo: "pendente"; mesa: Mesa; erro: string }
-  | { tipo: "salva" }
+  | { tipo: "salva"; avaliacao: Avaliacao | null }
+  | { tipo: "esgotada" }
   | { tipo: "indisponivel" };
+
+/** EST: estrelas da melhor avaliação na escolha de fase, com texto para o leitor de tela. */
+function textoAvaliacao(melhor: number | null) {
+  return melhor ? `${"★".repeat(melhor)}${"☆".repeat(3 - melhor)}` : null;
+}
+
+/** Nome acessível da fase na escolha, com a melhor avaliação quando houver. */
+function rotuloFase(item: FaseJogoResumo) {
+  const avaliacao = item.melhorEstrelas ? `, melhor avaliação ${item.melhorEstrelas} de 3 estrelas` : "";
+  return `Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}${avaliacao}`;
+}
 
 function Tabuleiro({
   conteudo,
   aoConcluir,
   registrarObterDica,
   aoEscolherFase,
+  aoAgir,
+  aoMudarPausa,
+  aoReiniciar,
 }: {
   conteudo: ConteudoPartida;
 } & ContratoTabuleiro) {
@@ -82,6 +102,7 @@ function Tabuleiro({
           cartas={conteudo.cartas}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
     case "sequencia":
@@ -170,6 +191,7 @@ function Tabuleiro({
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
     case "barquinho":
@@ -187,6 +209,9 @@ function Tabuleiro({
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
           aoEscolherFase={aoEscolherFase}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoReiniciar={aoReiniciar}
         />
       );
   }
@@ -209,6 +234,10 @@ export function PartidaJogo({
   const [escolhaFaseAberta, setEscolhaFaseAberta] = useState(false);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);
   const [dicaPronta, setDicaPronta] = useState(false);
+  const [pausaAberta, setPausaAberta] = useState(false);
+  /** EST: a tentativa que pediu dica fica limitada a uma estrela. */
+  const usouDica = useRef(false);
+  const saida = useSaidaDoPalco() ?? retorno;
   const requisicao = useRef<AbortController | null>(null);
   const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -241,12 +270,43 @@ export function PartidaJogo({
   // Ticket 15: Escolher fase só depois de concluir a trilha inteira. Na Trilha das Estrelas, fica
   // dentro da pausa (V2-PALCO 04B, DEC-06); nos demais jogos, no HUD.
   const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
-  const escolhaNaPausa = jogo.tipoMecanica === "estrelas";
+  // A Trilha tem pausa própria (04B): Escolher fase e a pausa do tempo ficam com ela.
+  const pausaPropria = jogo.tipoMecanica === "estrelas";
+  const escolhaNaPausa = pausaPropria;
   const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
 
   const registrarObterDica = useCallback((obter: ObterDica | null) => {
     obterDicaRef.current = obter;
     setDicaPronta(obter != null);
+  }, []);
+
+  // DIF: tempo obrigatório da tentativa, na mesma regra para todos os motores com tempo-base.
+  const mesaJogando = etapa.tipo === "jogando" ? etapa.mesa : null;
+  const mesaAtual = useRef<Mesa | null>(null);
+  mesaAtual.current = mesaJogando;
+  const tempo = useTempoDaTentativa(mesaJogando?.tempo?.limiteMs ?? null, mesaJogando?.chave ?? null, () => {
+    const mesa = mesaAtual.current;
+    if (!mesa) return;
+    // Reenvio com a mesma chave conta uma vez no servidor. atalho: sem rede, a expiração não
+    // conta para o acréscimo; evoluir com fila de reenvio se a homologação pedir.
+    expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave).catch(() => undefined);
+    setEtapa({ tipo: "esgotada" });
+    setModalDicaAberto(false);
+    setPausaAberta(false);
+  });
+  const { alternar: alternarTempo } = tempo;
+  const comTempo = tempo.ativo;
+  // Pausa, dica e instruções (Como jogar e escolha de fase) suspendem o tempo; sobrepostas, contam uma vez.
+  useEffect(() => alternarTempo("dica", modalDicaAberto), [alternarTempo, modalDicaAberto, comTempo]);
+  useEffect(() => alternarTempo("instrucoes", escolhaFaseAberta), [alternarTempo, escolhaFaseAberta, comTempo]);
+  useEffect(() => alternarTempo("pausa", pausaAberta), [alternarTempo, pausaAberta, comTempo]);
+  const mudarPausaDoJogo = useCallback((pausada: boolean) => setPausaAberta(pausada), []);
+  const reiniciarTentativa = useCallback(() => {
+    usouDica.current = false;
+    setPausaAberta(false);
+    setEtapa((anterior) =>
+      anterior.tipo === "jogando" ? { tipo: "jogando", mesa: { ...anterior.mesa, chave: novaChaveOperacao() } } : anterior,
+    );
   }, []);
 
   useEffect(() => {
@@ -258,7 +318,8 @@ export function PartidaJogo({
     if (
       etapa.tipo === "pendente" ||
       etapa.tipo === "indisponivel" ||
-      etapa.tipo === "erro"
+      etapa.tipo === "erro" ||
+      etapa.tipo === "esgotada"
     ) {
       focoEstado.current?.focus();
     }
@@ -273,8 +334,10 @@ export function PartidaJogo({
     const controle = new AbortController();
     requisicao.current = controle;
     setModalDicaAberto(false);
+    setPausaAberta(false);
     setDicaDaPartida(null);
     setDicaPronta(false);
+    usouDica.current = false;
     obterDicaRef.current = null;
     setEtapa({ tipo: "abrindo" });
     try {
@@ -325,16 +388,20 @@ export function PartidaJogo({
     prepararSomComemoracao();
     setEtapa({ tipo: "salvando" });
     try {
-      await concluirJogo(
+      const confirmacao = await concluirJogo(
         pessoaId,
         jogo.id,
         fase.numero,
-        { versao: mesa.versao, chave: mesa.chave },
+        { versao: mesa.versao, chave: mesa.chave, ...mesa.resultado },
         controle.signal,
       );
       if (!controle.signal.aborted) {
         // JOG-V2-07: a comemoração só abre depois da confirmação do servidor.
-        setEtapa({ tipo: "salva" });
+        const { estrelas, melhorEstrelas } = confirmacao;
+        setEtapa({
+          tipo: "salva",
+          avaliacao: estrelas != null ? { estrelas, melhor: melhorEstrelas ?? estrelas } : null,
+        });
       }
     } catch (erro) {
       if (controle.signal.aborted) return;
@@ -357,11 +424,19 @@ export function PartidaJogo({
     }
   }
 
+  /** Objetivo atingido: congela o tempo; se já tinha esgotado, a tentativa não conclui. */
+  function aoAtingirObjetivo(mesa: Mesa) {
+    const tempoAtivoMs = tempo.congelarAgora();
+    if (tempoAtivoMs == null) return;
+    void salvar(mesa.tempo ? { ...mesa, resultado: { tempoAtivoMs, usouDica: usouDica.current } } : mesa);
+  }
+
   function abrirDica() {
     // Recalcula a cada pedido: no labirinto, na entrega e na memória a dica
     // depende da posição atual (E5-F04). Sem dica nova, mantém a anterior.
     if (etapa.tipo === "jogando" && obterDicaRef.current) {
       const gerada = obterDicaRef.current();
+      if (gerada) usouDica.current = true;
       if (gerada) setDicaDaPartida(gerada);
       else if (dicaDaPartida == null) return;
     } else if (dicaDaPartida == null) {
@@ -382,7 +457,19 @@ export function PartidaJogo({
         </h1>
         <p>{fase.titulo}</p>
       </TituloHud>
+      {etapa.tipo === "jogando" && comTempo ? (
+        <NoHud lugar="contador">
+          <IndicadorTempo segundos={tempo.segundos} fracao={tempo.fracao} parado={tempo.parado} />
+        </NoHud>
+      ) : null}
       <NoHud lugar="acoes">
+        {/* A Trilha tem a pausa dela (04B); os demais jogos com tempo ganham esta, junto da Dica,
+            para a placa do título caber em 320 px. */}
+        {etapa.tipo === "jogando" && comTempo && !pausaPropria ? (
+          <BotaoHud icone="pausar" onClick={() => setPausaAberta(true)} disabled={pausaAberta}>
+            Pausar
+          </BotaoHud>
+        ) : null}
         {escolhaLiberada && !escolhaNaPausa ? (
           <BotaoHud icone="fases" onClick={() => setEscolhaFaseAberta(true)}>
             Escolher fase
@@ -422,6 +509,9 @@ export function PartidaJogo({
                     <Text size="xs" c="dimmed">
                       {ROTULOS_ESTADO_FASE[item.estado]}
                       {atual ? " · atual" : ""}
+                      {textoAvaliacao(item.melhorEstrelas) ? (
+                        <span aria-hidden="true"> · {textoAvaliacao(item.melhorEstrelas)}</span>
+                      ) : null}
                     </Text>
                   </>
                 );
@@ -453,7 +543,7 @@ export function PartidaJogo({
                     <div
                       key={item.numero}
                       aria-current="page"
-                      aria-label={`Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}`}
+                      aria-label={rotuloFase(item)}
                       style={estilo}
                     >
                       {conteudo}
@@ -466,7 +556,7 @@ export function PartidaJogo({
                     type="button"
                     component={Link}
                     href={href}
-                    aria-label={`Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}`}
+                    aria-label={rotuloFase(item)}
                     onClick={() => setEscolhaFaseAberta(false)}
                     style={estilo}
                   >
@@ -509,6 +599,48 @@ export function PartidaJogo({
         </Modal.Content>
       </Modal.Root>
 
+      {/* Pausa dos jogos DOM com tempo (DIF): o tempo fica parado e o tabuleiro fica coberto. */}
+      <Modal.Root
+        opened={pausaAberta && !pausaPropria}
+        onClose={() => setPausaAberta(false)}
+        centered
+        size="sm"
+        portalProps={camada}
+        transitionProps={{ transition: "pop", duration: 150 }}
+      >
+        <Modal.Overlay backgroundOpacity={0.6} />
+        <Modal.Content className={estilos.balaoDica}>
+          <Modal.Body p={0}>
+            <Modal.Title className={estilos.tituloBalao}>Pausa</Modal.Title>
+            <Stack gap="xs" mt="sm">
+              <BotaoHud principal icone="continuar" onClick={() => setPausaAberta(false)}>
+                Continuar
+              </BotaoHud>
+              {/* Recomeçar abre outra tentativa: não conta como expiração. */}
+              <BotaoHud icone="recomecar" onClick={() => void comecar()}>
+                Recomeçar
+              </BotaoHud>
+              <Link href={saida} className={estilos.linkPausa}>
+                Sair
+              </Link>
+            </Stack>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
+
+      {etapa.tipo === "esgotada" ? (
+        // DIF: tempo esgotado encerra a tentativa, sem perder o que já foi confirmado.
+        <PainelPalco alerta titulo="O tempo acabou" refTitulo={focoEstado}>
+          <p>Esta tentativa terminou. O que você já concluiu continua salvo.</p>
+          <BotaoHud principal icone="recomecar" onClick={() => void comecar()}>
+            Tentar de novo
+          </BotaoHud>
+          <Link href={saida} className={estilos.linkPausa}>
+            Sair
+          </Link>
+        </PainelPalco>
+      ) : null}
+
       {etapa.tipo === "erro" ? (
         <PainelPalco alerta titulo="Não foi possível continuar" refTitulo={focoEstado}>
           <p>{etapa.mensagem}</p>
@@ -523,9 +655,12 @@ export function PartidaJogo({
       {etapa.tipo === "jogando" ? (
         <Tabuleiro
           conteudo={etapa.mesa.conteudo}
-          aoConcluir={() => void salvar(etapa.mesa)}
+          aoConcluir={() => aoAtingirObjetivo(etapa.mesa)}
           registrarObterDica={registrarObterDica}
           aoEscolherFase={escolhaLiberada && escolhaNaPausa ? abrirEscolhaFase : undefined}
+          aoAgir={tempo.agir}
+          aoMudarPausa={mudarPausaDoJogo}
+          aoReiniciar={reiniciarTentativa}
         />
       ) : null}
 
@@ -553,6 +688,7 @@ export function PartidaJogo({
         hrefOutroJogo={retorno}
         hrefReverFase={hrefReverFase}
         portalProps={camada}
+        avaliacao={etapa.tipo === "salva" ? etapa.avaliacao : null}
       />
 
       {etapa.tipo === "indisponivel" ? (

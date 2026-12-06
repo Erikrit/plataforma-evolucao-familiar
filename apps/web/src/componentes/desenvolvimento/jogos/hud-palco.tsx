@@ -71,6 +71,41 @@ export function BotaoHud({ children, icone, onClick, disabled, principal, grande
   );
 }
 
+const RAIO_TEMPO = 18;
+const VOLTA_TEMPO = 2 * Math.PI * RAIO_TEMPO;
+
+/**
+ * Tempo da tentativa (V2-PALCO 05, DIF): anel discreto com os segundos legíveis no centro.
+ * O nome acessível traz os segundos; o anel só muda a cada segundo, sem animação contínua, e a
+ * transição curta some com movimento reduzido. `parado` indica pausa, dica ou espera da largada.
+ */
+export function IndicadorTempo({ segundos, fracao, parado }: { segundos: number; fracao: number; parado: boolean }) {
+  const resto = Math.min(1, Math.max(0, fracao));
+  return (
+    <div
+      className={estilos.tempo}
+      role="timer"
+      aria-label={`Tempo restante: ${segundos} ${segundos === 1 ? "segundo" : "segundos"}${parado ? ", parado" : ""}`}
+      data-pouco={segundos <= 10 || undefined}
+      data-parado={parado || undefined}
+    >
+      <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false">
+        <circle cx="22" cy="22" r={RAIO_TEMPO} className={estilos.trilhoTempo} />
+        <circle
+          cx="22"
+          cy="22"
+          r={RAIO_TEMPO}
+          className={estilos.anelTempo}
+          strokeDasharray={VOLTA_TEMPO}
+          strokeDashoffset={VOLTA_TEMPO * (1 - resto)}
+          transform="rotate(-90 22 22)"
+        />
+      </svg>
+      <span aria-hidden="true">{segundos}</span>
+    </div>
+  );
+}
+
 /**
  * Estado da partida (erro, salvamento pendente, acesso) num painel do mundo do jogo, não num
  * alerta da plataforma (PAL-IM-05 e PAL-IM-10). O título recebe o foco para o leitor de tela.

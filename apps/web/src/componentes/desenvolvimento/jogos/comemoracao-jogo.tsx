@@ -20,18 +20,19 @@ function armazenamento() {
   }
 }
 
-function Estrela({ indice }: { indice: number }) {
+function Estrela({ indice, vazia = false }: { indice: number; vazia?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
       className={estilos.estrelaComemoracao}
+      data-vazia={vazia || undefined}
       style={{ animationDelay: `${150 + indice * 180}ms` }}
       aria-hidden="true"
       focusable="false"
     >
       <path
         d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"
-        fill="#FFB627"
+        fill={vazia ? "none" : "#FFB627"}
         stroke="#9A5B00"
         strokeWidth="1.3"
         strokeLinejoin="round"
@@ -111,6 +112,7 @@ export function ComemoracaoJogo({
   hrefOutroJogo,
   hrefReverFase,
   portalProps,
+  avaliacao = null,
 }: {
   aberta: boolean;
   tipo: TipoComemoracao;
@@ -123,6 +125,11 @@ export function ComemoracaoJogo({
   hrefReverFase: string;
   /** Camada do palco: a comemoração fica no mundo do jogo, com o tema dele (PAL-IM-05). */
   portalProps?: { target: HTMLElement };
+  /**
+   * Avaliação visual desta tentativa e a melhor da fase (EST-01 a 05), já confirmadas pelo servidor.
+   * Sem tempo no jogo, `null`: a comemoração segue com as estrelas decorativas.
+   */
+  avaliacao?: { estrelas: number; melhor: number } | null;
 }) {
   // Lido na montagem: o diálogo fechado não renderiza nada, então não há diferença de hidratação.
   const [somLigado, setSomLigado] = useState(
@@ -144,6 +151,11 @@ export function ComemoracaoJogo({
 
   const trilha = tipo === "trilha";
   const estrelas = trilha ? Math.max(fasesNaTrilha, 1) : 3;
+  // EST: na fase, três lugares com as estrelas ganhas cheias; distintas das estrelas da Trilha.
+  const avaliada = !trilha && avaliacao != null;
+  const rotuloEstrelas = avaliada
+    ? `Avaliação da fase: ${avaliacao.estrelas} de 3 estrelas`
+    : plural(estrelas, "estrela", "estrelas");
   const acoes: Acao[] = trilha
     ? [
         { rotulo: "Outro jogo", icone: "outroJogo", href: hrefOutroJogo, principal: true },
@@ -206,9 +218,9 @@ export function ComemoracaoJogo({
           </UnstyledButton>
           <Stack gap="md" align="center" className={estilos.conteudoComemoracao}>
             {trilha ? <Trofeu /> : null}
-            <div className={estilos.estrelasComemoracao} role="img" aria-label={plural(estrelas, "estrela", "estrelas")}>
+            <div className={estilos.estrelasComemoracao} role="img" aria-label={rotuloEstrelas}>
               {Array.from({ length: estrelas }, (_, indice) => (
-                <Estrela key={indice} indice={indice} />
+                <Estrela key={indice} indice={indice} vazia={avaliada && indice >= avaliacao.estrelas} />
               ))}
             </div>
             <Modal.Title tabIndex={-1} data-autofocus className={estilos.tituloComemoracao}>
@@ -219,6 +231,12 @@ export function ComemoracaoJogo({
                 ? `Você fez ${fasesNaTrilha === 1 ? "a fase" : `as ${fasesNaTrilha} fases`} de ${nomeJogo}.`
                 : `${nomeJogo} · Fase ${faseNumero}`}
             </Text>
+            {avaliacao && avaliacao.melhor > avaliacao.estrelas ? (
+              <Text size="sm" ta="center">Sua melhor avaliação nesta fase: {avaliacao.melhor} de 3.</Text>
+            ) : null}
+            {trilha && avaliacao ? (
+              <Text size="sm" ta="center">Avaliação desta fase: {avaliacao.estrelas} de 3 estrelas.</Text>
+            ) : null}
             <div className={estilos.acoesComemoracao}>
               {acoes.map((acao) => (
                 <BotaoComemoracao key={acao.rotulo} {...acao} />

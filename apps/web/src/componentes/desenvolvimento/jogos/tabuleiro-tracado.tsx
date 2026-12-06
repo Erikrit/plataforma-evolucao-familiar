@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import type { ConteudoTracado } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaTracado } from "./dicas-jogos";
@@ -32,7 +32,7 @@ function tamanhos(total: number) {
  * por posição (de cima para baixo, da esquerda para a direita), e Enter liga o ponto em foco.
  * Ao ligar o último ponto, o contorno fecha e a figura aparece.
  */
-export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: Props) {
+export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica, aoAgir }: Props) {
   const [ligados, setLigados] = useState(0);
   const [mensagem, setMensagem] = useState("");
   const [destaque, setDestaque] = useState<number | null>(null);
@@ -86,6 +86,8 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
 
   function tocarPonto(indice: number) {
     if (concluiu.current) return;
+    // Tocar um ponto é a ação válida, certo ou não: o tempo começa aqui (DIF).
+    aoAgir?.();
     if (indice !== ligados) {
       setMensagem(indice < ligados
         ? `O ${numero(indice)} já está ligado. Procure o ${numero(ligados)}.`
@@ -139,8 +141,10 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
         {conteudo.enunciado}
       </Text>
       <NoHud lugar="contador">
+        {/* Curto à vista para caber ao lado do tempo em 320 px (V2-PALCO 05); completo no leitor. */}
         <Text size="sm" fw={700} aria-live="polite">
-          Ligados: {ligados} de {total}
+          <VisuallyHidden>Ligados: </VisuallyHidden>
+          {ligados} de {total}
         </Text>
       </NoHud>
       <div className={estilos.quadroTracado}>

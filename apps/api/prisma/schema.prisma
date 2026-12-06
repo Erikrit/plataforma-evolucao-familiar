@@ -73,6 +73,14 @@ model ProgressoFaseJogo {
   chaveConclusao           String?   @map("chave_conclusao")
   nomeNaConclusao          String?   @map("nome_na_conclusao")
   categoriaNaConclusao     String?   @map("categoria_na_conclusao")
+  /// EST-01 a 05: melhor avaliação visual (1 a 3); nula antes da primeira conclusão avaliada.
+  melhorEstrelas           Int?      @map("melhor_estrelas")
+  /// DIF: expirações seguidas desta pessoa nesta fase; zera na conclusão.
+  expiracoesConsecutivas   Int       @default(0) @map("expiracoes_consecutivas")
+  /// Chave da tentativa que expirou por último: o reenvio não conta duas vezes.
+  chaveUltimaExpiracao     String?   @map("chave_ultima_expiracao")
+  /// Limite da tentativa gravado na abertura (tempo-base mais o acréscimo daquele momento).
+  limiteTentativaMs        Int?      @map("limite_tentativa_ms")
   familia                  Familia   @relation(fields: [familiaId], references: [id])
   pessoa                   Pessoa    @relation(fields: [pessoaId], references: [id])
 
@@ -113,6 +121,8 @@ model FaseJogoDigital {
   objetivo     String
   dificuldade  String
   configuracao Json
+  /// DIF: tempo-base da fase em segundos; nulo para jogo ainda sem tempo (tempos-jogos.mjs).
+  tempoBaseSegundos Int?   @map("tempo_base_segundos")
   versao       Int         @default(1)
   jogo         JogoDigital @relation(fields: [jogoId], references: [id])
 

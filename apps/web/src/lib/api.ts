@@ -1603,6 +1603,8 @@ export type FaseJogoResumo = {
   titulo: string;
   objetivo: string;
   estado: "nao_explorada" | "experimentada" | "concluida";
+  /** EST-01 a 05: melhor avaliação visual (1 a 3); `null` sem conclusão avaliada. */
+  melhorEstrelas: number | null;
 };
 
 export type JogoResumo = {
@@ -1791,17 +1793,34 @@ export type ConteudoPartida =
   | ConteudoClassificar
   | ConteudoDiferencas
   | ConteudoTracado;
+/** Tempo da tentativa (V2-PALCO 05, DIF): limite já com o acréscimo das expirações seguidas. */
+export type TempoPartida = {
+  baseSegundos: number;
+  limiteMs: number;
+  acrescimoPercentual: number;
+  expiracoesConsecutivas: number;
+};
+
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;
   conteudo: ConteudoPartida;
+  /** `null` enquanto o jogo não tem tempo (lotes seguintes do PALCO 05). */
+  tempo: TempoPartida | null;
+  melhorEstrelas: number | null;
 };
 
 export type ConclusaoPartida = {
   concluidaEm: string;
   versaoConclusao: number;
   primeiraDescoberta: boolean;
+  /** Avaliação desta tentativa; `null` em jogo sem tempo. */
+  estrelas: number | null;
+  melhorEstrelas: number | null;
 };
+
+/** Tentativa desta partida: tempo ativo congelado e se usou dica (EST-01 a 05). */
+export type ResultadoTentativa = { tempoAtivoMs: number; usouDica: boolean };
 
 async function requisitarJogo<T>(caminho: string, init: RequestInit): Promise<T> {
   const resposta = await fetchApi(caminho, init);
@@ -1826,13 +1845,23 @@ export function iniciarJogo(pessoaId: string, jogoId: string, fase: number, sign
 
 export function concluirJogo(
   pessoaId: string, jogoId: string, fase: number,
-  confirmacao: { versao: number; chave: string }, signal: AbortSignal,
+  confirmacao: { versao: number; chave: string } & Partial<ResultadoTentativa>, signal: AbortSignal,
 ) {
   return requisitarJogo<ConclusaoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/concluir", {
     method: "POST",
     signal,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(confirmacao),
+  });
+}
+
+/** Tempo esgotado (DIF): a chave da tentativa evita contar duas vezes no reenvio. */
+export function expirarJogo(pessoaId: string, jogoId: string, fase: number, chave: string, signal?: AbortSignal) {
+  return requisitarJogo<TempoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/expirar", {
+    method: "POST",
+    signal,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chave }),
   });
 }
 

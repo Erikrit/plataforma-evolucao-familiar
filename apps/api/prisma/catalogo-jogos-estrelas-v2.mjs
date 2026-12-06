@@ -1,6 +1,7 @@
 /**
  * Trilha das Estrelas, jogo 2D da V2 (V2-JOGOS-2D, ticket 02; RAP-01 a RAP-04; PixiJS pela ADR-018).
- * Sem relógio, sem vidas e sem perder (E5-F04): a pedra só bloqueia. 15 fases em três trilhas:
+ * Sem vidas e sem perder progresso: a pedra só bloqueia. O tempo da tentativa vem da partida
+ * compartilhada (V2-PALCO 05, DIF; tempos-jogos.mjs). 15 fases em três trilhas:
  * 1–5 área aberta e percurso de coleta mais longo; 6–10 com 1, 2, 3, 3 e 3 pedras e mais contorno;
  * 11–15 com três pedras fixas e uma que rola, de alcance crescente.
  * Coordenadas normalizadas na área 4:3, origem no alto à esquerda; pedras em (x, y, raio).
@@ -16,7 +17,7 @@ export const CATALOGO_JOGO_ESTRELAS_V2 = [{
   nome: "Trilha das Estrelas",
   descricao: "Guie a raposa pela floresta e recolha as cinco estrelas.",
   categoria: "coordenacao",
-  instrucoes: "Toque no chão para a raposa andar até lá, ou use as setas (ou W, A, S, D). Contorne as pedras e recolha as cinco estrelas. Sem pressa: dá para pausar e recomeçar.",
+  instrucoes: "Toque no chão para a raposa andar até lá, ou use as setas (ou W, A, S, D). Contorne as pedras e recolha as cinco estrelas antes de o tempo acabar. A pausa para o tempo.",
   tipoMecanica: "estrelas",
   versao: 1,
   faixaEtariaMin: 5,

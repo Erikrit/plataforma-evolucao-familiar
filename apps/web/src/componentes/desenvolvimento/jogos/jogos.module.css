@@ -898,6 +898,11 @@
   animation: surgirEstrela 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
+/* EST: lugar sem estrela na avaliação da fase; contorno visível sobre o painel claro. */
+.estrelaComemoracao[data-vazia] {
+  opacity: 0.55;
+}
+
 .trofeuComemoracao {
   position: relative;
   display: block;
@@ -1005,4 +1010,19 @@
   .miniaturaJogo:active .placaJogo[data-base] {
     transform: none;
   }
+}
+
+/* Sair na pausa e no tempo esgotado (V2-PALCO 05): mesmo alvo de toque dos botões do HUD. */
+.linkPausa {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+  font-weight: 700;
+  text-decoration: none;
 }

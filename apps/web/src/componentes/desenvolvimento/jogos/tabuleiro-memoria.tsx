@@ -12,6 +12,7 @@ export function TabuleiroMemoria({
   cartas,
   aoConcluir,
   registrarObterDica,
+  aoAgir,
 }: {
   cartas: readonly FiguraMemoria[];
 } & ContratoTabuleiro) {
@@ -51,6 +52,7 @@ export function TabuleiroMemoria({
 
   function virar(indice: number) {
     if (encontradas.includes(indice) || viradas.includes(indice)) return;
+    aoAgir?.();
 
     const anterior = viradas.length === 1 ? viradas[0] : undefined;
     if (anterior === undefined) {

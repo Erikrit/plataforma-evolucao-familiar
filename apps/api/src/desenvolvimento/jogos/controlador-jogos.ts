@@ -31,13 +31,26 @@ export class ControladorJogos {
     return this.jogos.iniciar(pessoaId, jogoId, fase, req.usuario!);
   }
 
+  /** Tempo esgotado na tentativa (V2-PALCO 05, DIF): conta para o acréscimo de tempo. */
+  @Post(":jogoId/fases/:fase/expirar")
+  @Header("Cache-Control", "private, no-store")
+  expirar(
+    @Param("pessoaId") pessoaId: string,
+    @Param("jogoId") jogoId: string,
+    @Param("fase", ParseIntPipe) fase: number,
+    @Body() entrada: { chave?: unknown },
+    @Req() req: Request & RequisicaoComUsuario,
+  ) {
+    return this.jogos.expirar(pessoaId, jogoId, fase, req.usuario!, entrada);
+  }
+
   @Post(":jogoId/fases/:fase/concluir")
   @Header("Cache-Control", "private, no-store")
   concluir(
     @Param("pessoaId") pessoaId: string,
     @Param("jogoId") jogoId: string,
     @Param("fase", ParseIntPipe) fase: number,
-    @Body() entrada: { versao?: unknown; chave?: unknown },
+    @Body() entrada: { versao?: unknown; chave?: unknown; tempoAtivoMs?: unknown; usouDica?: unknown },
     @Req() req: Request & RequisicaoComUsuario,
   ) {
     return this.jogos.concluir(pessoaId, jogoId, fase, req.usuario!, entrada);

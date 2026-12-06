@@ -1,0 +1,38 @@
+/**
+ * Tempos-base provisórios por fase (V2-PALCO 05, fatia 1; DIF-10: calibrar na homologação).
+ * Rodar: npm run test:regras-tempo -w @pef/api
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
+import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
+
+const tabela = (id) => {
+  const jogo = CATALOGO_JOGOS_E5.find((item) => item.id === id);
+  return jogo.fases.map((fase) => tempoBaseDaFase(jogo, fase));
+};
+
+test("Memória de figuras: 20 s + 12 s por par", () => {
+  assert.deepEqual(tabela("memoria"), [44, 56, 56, 68, 68, 80, 80, 92, 92, 104, 104, 116, 116, 128, 140]);
+});
+
+test("Ligue os pontos: 20 s + 4 s por ponto, 5 s por ponto quando conta de 2 em 2", () => {
+  assert.deepEqual(tabela("ligue-pontos"), [40, 44, 48, 52, 56, 60, 68, 76, 84, 92, 120, 130, 145, 155, 170]);
+});
+
+test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () => {
+  assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 49, 52, 55, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
+});
+
+test("tempo-base cresce ou se mantém de uma fase para a seguinte nos três títulos", () => {
+  for (const id of ["memoria", "ligue-pontos", "trilha-estrelas"]) {
+    const tempos = tabela(id);
+    tempos.forEach((tempo, i) => assert.ok(i === 0 || tempo >= tempos[i - 1], `${id} fase ${i + 1}`));
+  }
+});
+
+test("os demais jogos ficam sem tempo até o lote deles", () => {
+  const outros = CATALOGO_JOGOS_E5.filter((jogo) => !["memoria", "ligue-pontos", "trilha-estrelas"].includes(jogo.id));
+  assert.ok(outros.length > 0);
+  for (const jogo of outros) for (const fase of jogo.fases) assert.equal(tempoBaseDaFase(jogo, fase), null, jogo.id);
+});

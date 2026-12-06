@@ -1,0 +1,25 @@
+/**
+ * Tempo-base por fase (V2-PALCO 05, fatia 1; DIF-01 a 10 em E5-F04 do Módulo 03).
+ * Valores INICIAIS, por fórmula sobre o tamanho do conteúdo da fase (a maior variante conta).
+ * DIF-10: os tempos e a dificuldade de cada jogo são homologados pelo responsável antes de liberar;
+ * a calibração muda só as constantes abaixo e a carga oficial regrava o catálogo.
+ * Jogos fora da tabela ficam sem tempo (null) até o lote visual deles no PALCO 05.
+ */
+const maior = (valores) => Math.max(...valores);
+
+const FORMULAS = {
+  /** 20 s + 12 s por par. */
+  memoria: (config) => 20 + 12 * maior(config.conjuntos.map((cartas) => cartas.length)),
+  /** 20 s + 4 s por ponto; contar de 2 em 2 pede 5 s por ponto. */
+  "ligue-pontos": (config) =>
+    20 + maior(config.conjuntos.map((figura) => figura.pontos.length * (figura.passo > 1 ? 5 : 4))),
+  /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
+  "trilha-estrelas": (config, numero) =>
+    40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),
+};
+
+/** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */
+export function tempoBaseDaFase(jogo, fase) {
+  const formula = FORMULAS[jogo.id];
+  return formula ? formula(fase.configuracao, fase.numero) : null;
+}

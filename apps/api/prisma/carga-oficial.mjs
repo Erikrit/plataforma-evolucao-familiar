@@ -12,6 +12,7 @@ import {
   estaAtivo,
   TOTAIS_ATIVIDADES,
 } from "./catalogos-oficiais.mjs";
+import { tempoBaseDaFase } from "./tempos-jogos.mjs";
 import { trilhaDaFase } from "./trilhas-jogos.mjs";
 
 const PUBLICADO_EM = new Date("2026-11-22T00:00:00.000Z");
@@ -157,6 +158,7 @@ export async function carregarCatalogosOficiais(prisma) {
           objetivo: fase.objetivo,
           dificuldade: fase.dificuldade,
           configuracao: fase.configuracao,
+          tempoBaseSegundos: tempoBaseDaFase(jogo, fase),
           versao: jogo.versao,
         };
         await tx.faseJogoDigital.upsert({

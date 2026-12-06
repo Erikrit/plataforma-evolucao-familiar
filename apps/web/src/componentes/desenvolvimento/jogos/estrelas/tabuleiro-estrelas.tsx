@@ -64,6 +64,9 @@ export function TabuleiroEstrelas({
   aoConcluir,
   registrarObterDica,
   aoEscolherFase,
+  aoAgir,
+  aoMudarPausa,
+  aoReiniciar,
 }: { fase: FaseEstrelas } & ContratoTabuleiro) {
   const movimentoReduzido = useReducedMotion(false, { getInitialValueInEffect: false });
   const cena = useRef<HTMLDivElement>(null);
@@ -73,6 +76,8 @@ export function TabuleiroEstrelas({
   const pedidosDica = useRef({ coletadas: -1, nivel: 0 });
   const concluir = useRef(aoConcluir);
   concluir.current = aoConcluir;
+  const mudarPausa = useRef(aoMudarPausa);
+  mudarPausa.current = aoMudarPausa;
   const [estado, setEstado] = useState<EstadoEstrelas | null>(null);
   const [falha, setFalha] = useState(false);
   const [tentativa, setTentativa] = useState(0);
@@ -172,7 +177,9 @@ export function TabuleiroEstrelas({
     teclas.current.clear();
     pedidosDica.current = { coletadas: -1, nivel: 0 };
     controladorRef.current?.reiniciar();
-  }, []);
+    // DIF: Recomeçar abre outra tentativa, com o tempo do início e sem contar como expiração.
+    aoReiniciar?.();
+  }, [aoReiniciar]);
 
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
     if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
@@ -180,6 +187,7 @@ export function TabuleiroEstrelas({
     if (!evento.currentTarget.contains(evento.target as Node)) return;
     const tecla = evento.key.toLowerCase();
     if (tecla in DIRECOES) {
+      aoAgir?.();
       teclas.current.add(tecla);
       controladorRef.current?.direcionar(somarDirecoes(teclas.current, formatoRef.current));
     } else if (evento.key === " " && evento.target === evento.currentTarget) {
@@ -208,11 +216,18 @@ export function TabuleiroEstrelas({
     if (caixa.width === 0 || caixa.height === 0) return;
     // O mesmo encaixe que a cena desenha (PAL-05, PAL-11 e 01B): px do palco → ponto da fase.
     const campo = campoNoPalco(caixa.width, caixa.height, janelaNoAlvo(evento.currentTarget));
+    aoAgir?.();
     controladorRef.current?.tocar(naArea(campo, evento.clientX - caixa.left, evento.clientY - caixa.top));
   }
 
   const situacao = estado?.situacao ?? "pronta";
   const total = fase.estrelas.length;
+
+  // DIF: com a pausa aberta, o tempo da tentativa fica parado.
+  const pausada = situacao === "pausada";
+  useEffect(() => {
+    mudarPausa.current?.(pausada);
+  }, [pausada]);
 
   return (
     <Stack

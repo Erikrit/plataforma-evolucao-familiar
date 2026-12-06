@@ -53,6 +53,7 @@
     "check:m01-simp-cad": "node scripts/check-m01-simp-cad.mjs",
     "regua:jogos": "node scripts/regua-jogos.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",
+    "test:regras-tempo": "node --test scripts/regras-tempo.test.mjs scripts/tempos-jogos.test.mjs",
     "regua:atividades": "node scripts/regua-atividades.mjs",
     "test:regua-atividades": "node --test scripts/regua-atividades.test.mjs"
   },

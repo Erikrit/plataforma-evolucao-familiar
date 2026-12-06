@@ -12,7 +12,7 @@
 
 > **06/12/2026 · [Revisão vigente](04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 04B **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
+**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS — fatia 1 COMPLETED (DIF/EST em Trilha, Ligue os pontos e Memória; base b245e8a), homologação PENDING_HUMAN; lotes visuais pendentes · **Depende de:** 04B **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
@@ -35,3 +35,50 @@ Um ticket por sessão. `/implementar` este ticket (tdd, QG-1, revisao-codigo, ve
 **Pré-requisito:** ticket 01B e portão 04B homologados. **Opção A aprovada:** não reaplicar uma casca única com a mesma cor em onze motores. Compartilhar semântica e acessibilidade de Sair, Dica, Como jogar, progresso, pausa/reinício e estados, mas desenhar **paleta, cenário, aparência de controles e resposta visual coerentes por jogo**. Usar CSS/SVG/elementos próprios ou gratuitos com licença conferida, sem Pixi desnecessário nos jogos DOM. Abrir lotes por motor com demonstração real, capturas em retrato/paisagem e PAL-IM-ACE antes de avançar. O primeiro lote de prova (Ligue os pontos e Memória) **não** representa aprovação automática dos demais.
 
 Ordem proposta após aceite artístico por título e portão 04B, com validação por lote: Traçado (regressão) + Memória, Escolha + Contagem, Labirinto + Cores, Ordenação + Classificação, Sudoku + Robô + Diferenças. Resolver apresentação por jogo.id, compartilhar comportamento por motor.
+
+## Fatia 1 — DIF e EST em Trilha, Ligue os pontos e Memória (2026-12-06)
+
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PASS no ticket (gatilho `qg2NoTicket`: schema, migração, carga) · **Verificador:** PASS · **Fingerprint:** `sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af` · **Homologação:** PENDING_HUMAN.
+
+Entregue: tempo da tentativa com a mesma regra nos três títulos (largada na 1ª ação; pausa, dica, escolha de fase e segundo plano suspendem, sem dupla contagem); tempo esgotado encerra a tentativa com Tentar de novo e Sair; +20% do tempo-base a cada duas expirações seguidas, até +60%, zerado no sucesso (contagem no servidor); avaliação de 1 a 3 estrelas por fase (50%/75% do tempo-base, uma com dica), melhor resultado persistido, idempotente em reenvio e concorrência; saldo resgatável intacto. Pausa nova nos jogos DOM com tempo. Migração `20261206120000_tempo_estrelas_fase` só acrescenta colunas; fases concluídas antes ficam sem avaliação até a próxima conclusão.
+
+Evidências: `smoke:e5` 75 checagens; `test:regras-tempo` 13; `cronometro-jogo` 8; `e2e:tempo-jogos` 3 cenários; `e2e:partida-2d` 26/26; `check:peso-2d` sem regressão; verificar-tela nas partidas do Ligue os pontos e da Memória sem achado (320/390/1280).
+
+### Tempos-base iniciais (provisórios, `apps/api/prisma/tempos-jogos.mjs`)
+
+| Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Memória (20 s + 12 s/par) | 44 | 56 | 56 | 68 | 68 | 80 | 80 | 92 | 92 | 104 | 104 | 116 | 116 | 128 | 140 |
+| Ligue os pontos (20 s + 4 s/ponto; 5 s de 2 em 2) | 40 | 44 | 48 | 52 | 56 | 60 | 68 | 76 | 84 | 92 | 120 | 130 | 145 | 155 | 170 |
+| Trilha (40 s + 3 s × fase + 5 s/pedra) | 43 | 46 | 49 | 52 | 55 | 63 | 71 | 79 | 82 | 85 | 88 | 91 | 94 | 97 | 100 |
+
+### Roteiro de homologação (no celular)
+
+1. Em cada título, abrir a fase 1: o anel mostra o tempo-base e fica parado até o primeiro toque válido.
+2. Jogar alguns segundos, abrir Dica, Pausar e trocar de aplicativo: o tempo não anda em nenhum deles.
+3. Deixar o tempo zerar: aparece "O tempo acabou" com Tentar de novo e Sair; nada do progresso confirmado se perde.
+4. Esgotar duas vezes seguidas na mesma fase: a nova tentativa abre com +20%; quatro, +40%; seis ou mais, +60%. Recomeçar pela pausa não conta.
+5. Concluir rápido sem dica (até metade do tempo-base): 3 estrelas; concluir com dica: 1 estrela, e a melhor avaliação anterior continua.
+6. Na Trilha, conferir que as estrelas de avaliação (comemoração e Escolher fase) não se confundem com as cinco estrelas coletadas.
+7. Conferir que o saldo de estrelas das recompensas não muda depois de jogar.
+8. Julgar se cada tempo-base da tabela está justo por fase; os valores ajustados viram a calibração do DIF-10.
+9. Decidir: abrir "Como jogar" nos jogos DOM conta como dica (mesmo balão) e limita a 1 estrela. Manter assim ou separar?
+
+### Riscos e atalhos (comentados no código)
+
+- Limite da tentativa é o da última abertura por pessoa e fase: o reenvio tardio de uma repetição com tempo extra, depois de reabrir, pode voltar como tempo esgotado (a primeira conclusão é protegida).
+- Expiração sem rede não conta para o acréscimo.
+- O servidor confia no tempo ativo e no uso de dica informados pelo cliente; `/expirar` com chaves novas soma expirações.
+- Migração aplicada só no banco local (editada antes de versionar, checksum local ajustado); a VPS recebe pela primeira vez.
+
+**mensagemCommit:**
+
+```
+feat(jogos): tempo da tentativa e estrelas por fase em três títulos
+
+Trilha das Estrelas, Ligue os pontos e Memória ganham tempo obrigatório com
+pausas, expiração e acréscimo de até 60%, e avaliação de 1 a 3 estrelas com o
+melhor resultado persistido. Tempos-base provisórios, a calibrar na homologação.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

@@ -1,6 +1,7 @@
 /**
  * Simulação da Trilha das Estrelas (V2-JOGOS-2D, ticket 02; RAP-01 a RAP-04), sem biblioteca 2D.
- * Sem relógio, sem vidas e sem perder (E5-F04): a pedra só bloqueia o caminho.
+ * Sem vidas e sem perder progresso: a pedra só bloqueia o caminho. O tempo da tentativa é da
+ * partida compartilhada (V2-PALCO 05, DIF), não desta simulação.
  * Funções puras, testadas pelo check:e5.
  *
  * Coordenadas normalizadas na área jogável, origem no alto à esquerda. A área tem proporção

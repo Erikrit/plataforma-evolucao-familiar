@@ -76,8 +76,9 @@ try {
   const fase = `${catalogo}/memoria/fases/1`;
   const iniciar = (token = familia.token, caminho = fase) =>
     chamar(caminho + "/iniciar", { metodo: "POST", token });
-  const concluir = (chave, versao, token = familia.token, caminho = fase) =>
-    chamar(caminho + "/concluir", { metodo: "POST", token, corpo: { chave, versao } });
+  // V2-PALCO 05: fases com tempo pedem o tempo ativo e o uso de dica; sem tempo, os campos são ignorados.
+  const concluir = (chave, versao, token = familia.token, caminho = fase, tentativa = { tempoAtivoMs: 1_000, usouDica: false }) =>
+    chamar(caminho + "/concluir", { metodo: "POST", token, corpo: { chave, versao, ...tentativa } });
   const lerCatalogo = (token = familia.token) => chamar(catalogo, { token });
   const saldo = () => chamar(`/pessoas/${pessoaId}/estrelas`, { token: familia.token });
 
@@ -337,6 +338,137 @@ try {
   const previa = await chamar(caminhoPessoa + "/resumo-previa", { token: familia.token });
   conferir("Prévia conserva o recorte de exportação", previa.status === 200 && previa.dados.desenvolvimento
     && !Object.hasOwn(previa.dados.desenvolvimento, "jogos"));
+
+  // V2-PALCO 05, fatia 1 (DIF-01 a 10, EST-01 a 05): pessoa própria, para não misturar com o progresso acima.
+  const criarOutra = await chamar(`/familias/${familia.familiaId}/pessoas`, {
+    metodo: "POST", token: familia.token, corpo: { nome: "Pessoa fictícia para tempo" },
+  });
+  const pessoaTempo = criarOutra.dados.id;
+  const jogosTempo = `/pessoas/${pessoaTempo}/jogos`;
+  const saldoTempo = async () => (await chamar(`/pessoas/${pessoaTempo}/estrelas`, { token: familia.token })).dados.saldoDisponivel;
+  const saldoTempoAntes = await saldoTempo();
+  const memoria1 = `${jogosTempo}/memoria/fases/1`;
+  const expirar = (chave, caminho = memoria1, token = familia.token) =>
+    chamar(caminho + "/expirar", { metodo: "POST", token, corpo: { chave } });
+  const concluirTempo = (caminho, chave, tempoAtivoMs, usouDica = false) =>
+    concluir(chave, memoria.versao, familia.token, caminho, { tempoAtivoMs, usouDica });
+  const linhaTempo = (jogoId, numero) => prisma.progressoFaseJogo.findUniqueOrThrow({
+    where: { familiaId_pessoaId_jogoId_fase: { familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId, fase: numero } },
+  });
+
+  conferir("Expiração exige início persistido", (await expirar(novaChave())).status === 409);
+  const inicioTempo = await iniciar(familia.token, memoria1);
+  conferir("Início informa tempo-base, limite sem acréscimo e fase ainda sem avaliação", inicioTempo.status === 201
+    && inicioTempo.dados.tempo?.baseSegundos === 44 && inicioTempo.dados.tempo.limiteMs === 44_000
+    && inicioTempo.dados.tempo.acrescimoPercentual === 0 && inicioTempo.dados.melhorEstrelas === null);
+  conferir("Fase com tempo recusa conclusão sem tempo ativo ou uso de dica",
+    (await concluir(novaChave(), memoria.versao, familia.token, memoria1, {})).status === 400
+    && (await concluir(novaChave(), memoria.versao, familia.token, memoria1, { tempoAtivoMs: -1, usouDica: false })).status === 400
+    && (await concluir(novaChave(), memoria.versao, familia.token, memoria1, { tempoAtivoMs: 1_000, usouDica: "nao" })).status === 400);
+  conferir("Expiração recusa chave inválida", (await expirar("invalida")).status === 400);
+
+  const chaveExpirada = novaChave();
+  const expiracoesParalelas = await Promise.all([expirar(chaveExpirada), expirar(chaveExpirada)]);
+  conferir("Reenvio da mesma expiração conta uma vez, sem acréscimo na 1ª",
+    expiracoesParalelas.every((r) => r.status === 201)
+    && (await linhaTempo("memoria", 1)).expiracoesConsecutivas === 1
+    && expiracoesParalelas[0].dados.acrescimoPercentual === 0);
+  const segunda = await expirar(novaChave());
+  conferir("Duas expirações somam 20% do tempo-base", segunda.dados.expiracoesConsecutivas === 2
+    && segunda.dados.acrescimoPercentual === 20 && segunda.dados.limiteMs === 52_800);
+  const reabertaComAcrescimo = await iniciar(familia.token, memoria1);
+  conferir("Nova tentativa abre com o limite adaptado", reabertaComAcrescimo.dados.tempo.limiteMs === 52_800);
+  await expirar(novaChave());
+  const quarta = await expirar(novaChave());
+  await expirar(novaChave());
+  const sexta = await expirar(novaChave());
+  await expirar(novaChave());
+  const oitava = await expirar(novaChave());
+  conferir("Quatro, seis e oito expirações dão 40%, 60% e no máximo 60%",
+    quarta.dados.acrescimoPercentual === 40 && sexta.dados.acrescimoPercentual === 60
+    && oitava.dados.acrescimoPercentual === 60 && oitava.dados.limiteMs === 70_400);
+
+  const comAcrescimoMaximo = await iniciar(familia.token, memoria1);
+  conferir("A tentativa aberta depois de oito expirações tem o limite máximo", comAcrescimoMaximo.dados.tempo.limiteMs === 70_400);
+  const esgotada = await concluirTempo(memoria1, novaChave(), 70_401);
+  conferir("Tempo além do limite adaptado não conclui a fase", esgotada.status === 409
+    && esgotada.dados.codigo === "TEMPO_ESGOTADO" && (await linhaTempo("memoria", 1)).concluidaEm === null);
+  const chaveTempoExtra = novaChave();
+  const comTempoExtra = await concluirTempo(memoria1, chaveTempoExtra, 70_400);
+  const aposSucesso = await linhaTempo("memoria", 1);
+  conferir("Acima do tempo-base e dentro do limite adaptado: uma estrela, e a ajuda zera no sucesso",
+    comTempoExtra.status === 201 && comTempoExtra.dados.primeiraDescoberta
+    && comTempoExtra.dados.estrelas === 1 && comTempoExtra.dados.melhorEstrelas === 1
+    && aposSucesso.expiracoesConsecutivas === 0 && aposSucesso.melhorEstrelas === 1);
+  const dataTempo = comTempoExtra.dados.concluidaEm;
+  const tres = await concluirTempo(memoria1, novaChave(), 22_000);
+  conferir("Repetir melhor eleva a avaliação e preserva a primeira descoberta",
+    tres.status === 201 && !tres.dados.primeiraDescoberta && tres.dados.estrelas === 3
+    && tres.dados.melhorEstrelas === 3 && tres.dados.concluidaEm === dataTempo);
+  const comDica = await concluirTempo(memoria1, novaChave(), 1_000, true);
+  const reenvioPrimeira = await concluirTempo(memoria1, chaveTempoExtra, 70_400);
+  conferir("Repetir pior com dica dá uma estrela e mantém a melhor; o reenvio não rebaixa",
+    comDica.dados.estrelas === 1 && comDica.dados.melhorEstrelas === 3
+    && reenvioPrimeira.status === 201 && reenvioPrimeira.dados.primeiraDescoberta
+    && reenvioPrimeira.dados.melhorEstrelas === 3 && (await linhaTempo("memoria", 1)).melhorEstrelas === 3);
+
+  // Confirmação tardia: a fase foi reaberta depois (limite de volta ao tempo-base) e o reenvio da
+  // primeira conclusão chega com o tempo extra daquela tentativa.
+  await prisma.progressoFaseJogo.update({
+    where: { familiaId_pessoaId_jogoId_fase: { familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId: "memoria", fase: 1 } },
+    data: { limiteTentativaMs: 44_000 },
+  });
+  const tardia = await concluirTempo(memoria1, chaveTempoExtra, 70_400);
+  conferir("Reenvio tardio da primeira conclusão confirma mesmo com o limite já reaberto",
+    tardia.status === 201 && tardia.dados.primeiraDescoberta && tardia.dados.concluidaEm === dataTempo
+    && tardia.dados.melhorEstrelas === 3);
+
+  const memoria2 = `${jogosTempo}/memoria/fases/2`;
+  await iniciar(familia.token, memoria2);
+  const concorrentes = await Promise.all([
+    concluirTempo(memoria2, novaChave(), 42_001),
+    concluirTempo(memoria2, novaChave(), 28_000),
+    concluirTempo(memoria2, novaChave(), 42_000),
+  ]);
+  conferir("Conclusões concorrentes: limiares de 50% e 75% e a maior avaliação vence",
+    concorrentes.every((r) => r.status === 201)
+    && concorrentes.map((r) => r.dados.estrelas).join() === "1,3,2"
+    && concorrentes.filter((r) => r.dados.primeiraDescoberta).length === 1
+    && (await linhaTempo("memoria", 2)).melhorEstrelas === 3);
+
+  // Fase concluída antes da migração: sem avaliação até a próxima conclusão.
+  const antigo = new Date("2026-11-30T12:00:00.000Z");
+  const jogoLigue = antes.dados.jogos.find((jogo) => jogo.id === "ligue-pontos");
+  await prisma.progressoFaseJogo.create({
+    data: {
+      familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId: "ligue-pontos", fase: 1,
+      primeiraExploracaoEm: antigo, versaoPrimeiraExploracao: jogoLigue.versao, ultimaAberturaEm: antigo, versaoUltimaAbertura: jogoLigue.versao,
+      concluidaEm: antigo, versaoConclusao: jogoLigue.versao, chaveConclusao: "c".repeat(32),
+      nomeNaConclusao: "Ligue os pontos", categoriaNaConclusao: jogoLigue.categoria,
+    },
+  });
+  const catalogoTempo = (await chamar(jogosTempo, { token: familia.token })).dados.jogos;
+  const ligueAntes = catalogoTempo.find((jogo) => jogo.id === "ligue-pontos").fases[0];
+  conferir("Catálogo traz a melhor avaliação por fase; concluída antes da migração fica sem avaliação",
+    ligueAntes.estado === "concluida" && ligueAntes.melhorEstrelas === null
+    && catalogoTempo.find((jogo) => jogo.id === "memoria").fases[0].melhorEstrelas === 3);
+  const ligue1 = `${jogosTempo}/ligue-pontos/fases/1`;
+  const ligueAvaliada = await concluir(novaChave(), jogoLigue.versao, familia.token, ligue1, { tempoAtivoMs: 20_000, usouDica: false });
+  conferir("Nova conclusão da fase antiga avalia e preserva a data original",
+    ligueAvaliada.status === 201 && ligueAvaliada.dados.estrelas === 3 && !ligueAvaliada.dados.primeiraDescoberta
+    && new Date(ligueAvaliada.dados.concluidaEm).getTime() === antigo.getTime());
+
+  const labirinto1 = `${jogosTempo}/labirinto/fases/1`;
+  const semTempo = await iniciar(familia.token, labirinto1);
+  const fimSemTempo = await concluir(novaChave(), labirinto.versao, familia.token, labirinto1, {});
+  conferir("Jogo ainda sem tempo segue como antes, sem avaliação nem expiração",
+    semTempo.dados.tempo === null && fimSemTempo.status === 201 && fimSemTempo.dados.estrelas === null
+    && (await expirar(novaChave(), labirinto1)).status === 409);
+  const fasesTrilha = await prisma.faseJogoDigital.findMany({ where: { jogoId: "trilha-estrelas" }, orderBy: { numero: "asc" } });
+  conferir("Trilha das Estrelas tem tempo-base nas 15 fases, da 1ª à última",
+    fasesTrilha.length === 15 && fasesTrilha[0].tempoBaseSegundos === 43 && fasesTrilha[14].tempoBaseSegundos === 100);
+  conferir("Avaliação visual não movimenta o saldo resgatável", saldoTempoAntes === await saldoTempo()
+    && await prisma.movimentoEstrelas.count({ where: { pessoaId: pessoaTempo } }) === 0);
 
   conferir("Jogo não movimenta estrelas", antesSaldo === (await saldo()).dados.saldoDisponivel
     && await prisma.movimentoEstrelas.count({ where: { pessoaId } }) === 0);
