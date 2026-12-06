@@ -21,3 +21,20 @@
 3. Atlas 3×2, repouso 0 e corrida 1–5 por distância, espelhamento, desaceleração e sombra. Comparar arranque, inversão, diagonal, chegada e coleta em vídeo. Alinhar pivô, área de colisão e patas. Manter coordenadas do motor. Validar fase inicial antes de expandir. Aplicar o Bosque às 15 fases conforme DEC-05 revisada. Só a clareira e a raposa base têm referência anexada.
 4. Comparar capturas pareadas e gravações com o HTML nas seis dimensões PAL-ACE-01. Rodar regressão das 15 fases, dica, pausa, reinício, saída, retomada, falha e repetição de salvamento, saldo e histórico. Executar check:e5, smoke:e5, check:peso-2d, e2e:partida-2d e gates da esteira. Medir fase 13 com ?medir em Android/PWA, iPhone quando disponível. Registrar tempos, quadros e memória.
 5. Exigir PAL-IM-ACE-01 a 09 e aceite explícito no aparelho para fidelidade, controles integrados e conforto. Reprovação mantém propagação bloqueada. Abrir 05 somente após registro humano. Preservar ativação posterior do catálogo.
+
+## Evidência de homologação em celular — 06/12/2026
+
+O responsável aprovou a qualidade gráfica e o desempenho observados em um **Samsung Galaxy S26**, pelo navegador, com acesso direto pela URL. O teste foi executado sem instalação da PWA.
+
+**Trilha das Estrelas, fase 13 — Desafio da pedra móvel.** A captura do painel de medição cobre **17 s** de partida em retrato e foi feita antes da conclusão, com **4 de 5 estrelas coletadas**. [Captura enviada pelo responsável](evidencias/04b-s26-fase-13.jpeg).
+
+| Métrica | Resultado observado |
+|---|---:|
+| FPS médio | 59,6 fps |
+| p95 do tempo de quadro | 16,8 ms |
+| Maior tempo de quadro | 66,8 ms |
+| Quadros acima de 100 ms | 0 |
+| Escala de resolução | 2 |
+| Memória de texturas | 12,4 MB |
+
+Na amostra, a média atende ao mínimo de 55 fps, o p95 fica abaixo de 25 ms e as texturas ficam abaixo do teto de 64 MB da DEC-07. A média ficou 0,4 fps abaixo da meta de 60 fps. O registro de zero quadros acima de 100 ms cobre somente os 17 s observados. Para evidência integral do PAL-10 e PAL-ACE, seguem sem medição documentada a janela de 60 s em Android simples, a execução em PWA instalada e o tempo até habilitar o controle em cache frio e quente no aparelho. O aceite humano já registrado para o 04B permanece válido no contexto observado.
