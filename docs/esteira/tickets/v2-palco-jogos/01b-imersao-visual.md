@@ -1,6 +1,6 @@
 # 01B — Imersão visual: cena inteira e HUD temático por jogo
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING (revisão de UX aprovada em 2026-12-05) · **Depende de:** ticket 01 técnico concluído · **Risco:** médio/alto em responsividade e regressão de partida.
+**Demanda:** `V2-PALCO` · **Status:** PENDING (revisão de UX aprovada em 2026-12-05) · **Depende de:** ticket 01 técnico **COMPLETED** e ticket 02 **validado/QG-2 encerrado** (não editar o palco em paralelo ao 02) · **Risco:** médio/alto em responsividade e regressão de partida.
 
 **Origem:** o responsável aprovou a **Opção A — mundo visual próprio para cada jogo** e reprovou a sensação atual de “jogo encaixado numa tela de aplicativo”. Fonte canônica: [V2-PALCO §Revisão de Produto](spec.md#revisão-de-produto--opção-a-imersão-por-jogo-2026-12-05) e [ADR-020](../../../arquitetura/DECISOES.md#adr-020--palco-dos-jogos-partida-em-tela-cheia-sem-o-shell-do-app).
 
@@ -29,6 +29,6 @@ O ticket 01 já removeu visualmente o `AppShell` e ocupa `100dvh`, mas `palco.mo
 
 ## Plano e dependências
 
-O trabalho isolado dos tickets **02** (campo) e **03** (arte) pode continuar, mas sua integração com a Trilha deve incorporar 01B antes do portão humano do **04**. Após a aprovação da Trilha, aplicar a identidade visual própria aos demais motores no **05**; fechar no **07**.
+O ticket **02 já está IN_VALIDATION**; **não iniciar este 01B enquanto seu QG-2 estiver pendente**. O ticket **03 de arte está COMPLETED**. Depois de 02 validado, integrar o HUD aqui, fechar 04 com portão humano e só então distribuir a linguagem visual aos motores no 05. Após a aprovação da Trilha, aplicar a identidade visual própria aos demais motores no **05**; fechar no **07**.
 
 **Operação:** implementar somente após aprovação e integração desta revisão documental. Um ticket por sessão e pela esteira existente; não abrir outro projeto ou outra casca paralela. Commit/publicação conforme governança e instruções dos agentes.
