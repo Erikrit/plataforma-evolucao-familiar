@@ -1,6 +1,6 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Tickets planejados; nada implementado. O ticket 01 pode começar já; o 03 (arte em código) corre em paralelo.
+**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 entregue tecnicamente, mas a imersão visual ficou reprovada em avaliação de Produto; revisão de identidade por jogo aprovada para detalhamento. A execução corretiva 01B ainda não começou.
 
 **Origem:** relato do responsável em 2026-12-05. Os jogos parecem ruins no celular: a raposa não tem vida; no Ligue os pontos e na Trilha das Estrelas o quadro fica azulado ao toque e só depois o personagem se move; esperava-se que o jogo ocupasse a tela inteira, como um jogo de navegador ou de celular.
 
@@ -128,3 +128,56 @@ Se o portão do 04 não passar, replanejar a arte antes de seguir; os tickets 05
 ## Execução no Claude Code
 
 Os tickets já estão planejados; não é preciso `/sabatina` nem `/planejar` de novo. Começar por `/implementar` no ticket 01 e, em outra sessão, no 03 (arte). Um ticket por sessão. Commit e publicação são do humano.
+
+## Revisão de Produto — Opção A: imersão por jogo (2026-12-05)
+
+**Decisão L3: APROVADA explicitamente pelo responsável do Produto.** Cada jogo deve parecer uma experiência **autônoma**, com **mundo visual próprio** e controles de jogo **integrados ao cenário**. Esta revisão complementa PAL-00 e substitui a leitura de PAL-02 como "faixas superiores/inferiores obrigatórias". O aceite técnico do ticket 01 **não equivale** ao aceite da imersão visual. **Estado: especificação/revisão aprovada, implementação desta revisão NÃO INICIADA;** a etapa seguinte é homologar a correção em protótipo executável antes de replicar.
+
+### Objetivo verificável: "não parece um aplicativo com jogo encaixado"
+
+A cena cobre a viewport, inclusive **atrás de Sair, Dica, fase, ajuda e outros controles**. A jogabilidade permanece na área segura e visível, mas nenhuma barra opaca de navegador/plataforma, moldura branca ou cartão centralizado divide a tela em "aplicativo acima, jogo abaixo". **Cenário de borda a borda não significa esticar ou cortar o tabuleiro:** cenário cobre a área; o campo lógico mantém proporção e elementos interativos inteiros, centralizados e adaptados ao retrato/paisagem.
+
+### Requisitos adicionais da revisão (PAL-IM)
+
+- **PAL-IM-01 — Identidade por jogo.** Cada jogo possui paleta, cenário, elementos de apoio, microanimações e linguagem temática coerentes com sua mecânica. O sistema compartilha o **comportamento** de acessibilidade, saída, dica, pausa, reinício, progresso e estados, mas **não** uma casca visual universal. Não recriar motores nem impor Pixi a tabuleiros DOM.
+- **PAL-IM-02 — HUD dentro do mundo.** Sair (visível e identificável), Dica, Como jogar, progresso/fase e controles pertinentes são elementos **sobrepostos à cena**; usar composição de HUD responsiva e superfícies temáticas discretas quando necessário ao contraste. **Eliminar as faixas brancas permanentes** de `palco.module.css`; as ações não devem reduzir o tabuleiro a uma área entre barras. HUD não pode cobrir alvo, personagem, texto fundamental ou gesto essencial.
+- **PAL-IM-03 — Dicas diegéticas.** A dica aparece como componente do próprio mundo (p. ex. balão, carta, placa, personagem), sem a aparência padrão de `Modal`/formulário da plataforma. Mantém texto acessível, botão Fechar/dispensar, foco controlado, teclado, leitor de tela, modo movimento reduzido e conteúdo correto. Em modo restrito/erro a interação não se perde.
+- **PAL-IM-04 — Sair integrado e seguro.** Controle acessível visível desde a abertura, com nome acessível "Sair do jogo", alvo mínimo **44 × 44 CSS px**, respeito às safe areas e navegação de volta ao catálogo com categoria e filtros. Saída não informa progresso salvo enquanto o servidor não confirmou; não bloqueia saída indevidamente em falha, mas explica estado pendente se houver.
+- **PAL-IM-05 — Continuidade da experiência.** Carregamento, instruções, dicas, pausa/reinício quando existirem, confirmação, falhas recuperáveis e comemoração de fase/trilha usam a mesma linguagem visual do jogo; **não** retornam ao cabeçalho/rodapé do aplicativo ou a formulários genéricos entre fases. A identidade persiste da entrada até o retorno.
+- **PAL-IM-06 — Resposta viva e legível.** O mundo fornece feedback imediato e inteligível ao toque, acerto/erro, dicas e conclusão; animação ociosa não resolve objetivos sozinha nem impõe tempo/pressão. `prefers-reduced-motion` elimina movimento não essencial mantendo estados claros. Não esconder foco do teclado/leitor de tela.
+- **PAL-IM-07 — Responsividade real.** Retrato é prioritário, paisagem deve ser utilizável. Respeitar `100dvh`, safe areas, zoom e diferenças entre navegador/PWA; nunca prometer ocultar barra do sistema por Fullscreen API (especialmente iPhone). Uma cena pode ter áreas decorativas extras para preencher viewport, **sem diminuir a área jogável para acomodar controles**.
+- **PAL-IM-08 — Arquitetura mínima.** Contratos `iniciarJogo`/`concluirJogo`, idempotência, regras dos motores, progresso, estrelas e autorização permanecem iguais. Reutilizar o contrato de HUD com variação de tema por jogo; não duplicar lógica de navegação, autenticação ou salvamento. Arte apenas autoria própria em código ou licença gratuita conferida, conforme PAL-09; sem cópia de jogos ou imagens do Poki.
+- **PAL-IM-09 — Trilha como portão.** Construir e homologar a **Trilha das Estrelas** no aparelho real (Android/PWA; iPhone quando disponível) antes da propagação por motor. A aprovação é **visual + interativa + técnica**, com comparação antes/depois do mesmo jogo, não apenas e2e ou screenshot.
+- **PAL-IM-10 — Experiência de erro/retomada.** Sem conexão, sem permissão, carregamento lento, falha ao salvar e tentativa repetida devem preservar clareza sem afirmar sucesso falso; botões de recuperação devem manter a aparência temática e acessibilidade.
+
+### Contrato visual comum versus arte por jogo
+
+**Comum (uma implementação):** safe area, viewport, responsividade, camadas, posicionamento sem colisões, navegação e filtros de retorno, APIs de dica/pausa/estado, teclado/toque, regras de contraste, feedback de carregamento/erro, teste de peso e movimento reduzido.
+
+**Variável por jogo:** cena, paleta, cenário/objetos, personagem quando aplicável, animações, aparência dos controles, efeitos e linguagem das dicas/comemorações. Tema não pode mudar a semântica das ações; um controle reconhecível não precisa parecer botão Mantine.
+
+### Homologação obrigatória (PAL-IM-ACE)
+
+| ID | Critério de aceite observável | Evidência exigida |
+|---|---|---|
+| PAL-IM-ACE-01 | Em 320×568, 390×844, 412×915, 768×1024, 1280×800 e 844×390, a cena cobre a viewport **atrás** do HUD; sem barras brancas, `AppShell`, moldura de formulário ou scroll da página | Capturas e verificação por viewport automatizada; inspecionar Android/iPhone reais |
+| PAL-IM-ACE-02 | Sair, Dica e progresso parecem parte do **mundo da Trilha**; controles mantêm identidade própria nos outros jogos, não um template universal | Capturas comparativas e aceite humano explícito |
+| PAL-IM-ACE-03 | Sem colisão ou oclusão entre HUD e peças, personagem, dicas, objetivo ou áreas tocáveis; alvo mínimo 44×44 e safe areas respeitadas em retrato/paisagem | Inspeção visual + e2e de interação nos tamanhos extremos |
+| PAL-IM-ACE-04 | Dica e Como jogar surgem em painel/balão temático; funcionam com toque, teclado, foco e leitor de tela e fecham sem perder a partida | Teste manual de acessibilidade, navegação e recuperação |
+| PAL-IM-ACE-05 | A partir da miniatura: jogo → dica → jogar → concluir → comemorar → continuar/repetir → sair; a interface do aplicativo **não reaparece durante o percurso** | Teste humano ponta a ponta com gravação/capturas em aparelho |
+| PAL-IM-ACE-06 | Sair volta ao catálogo preservando filtros e não corrompe progresso; salvar e confirmar seguem no servidor; revogação, offline e retries não geram conquistas falsas | E2E + API/smokes de regressão |
+| PAL-IM-ACE-07 | Tema ocioso vivo e feedback imediato; movimento reduzido e teclado preservados; sem toque azul, scroll acidental nem bloqueio de controles | Testes de toque, preferência reduzida, teclado e aparelho real |
+| PAL-IM-ACE-08 | Respeita PAL-10 (peso/FPS/memória/latência) sem dependência Pixi para DOM; cena em aparelho simples não sacrifica jogabilidade | Saída medida de `check:peso-2d`, `e2e:partida-2d`, `check:e5`, `smoke:e5`, medições de FPS |
+| PAL-IM-ACE-09 | O responsável experimenta a Trilha em PWA instalada e declara separadamente: **"parece um jogo próprio"**, **"os controles fazem parte do jogo"**, **"é confortável jogar"** (APROVADO ou REPROVADO, com achados) | Registro explícito de homologação humana; não inferir aceite a partir de CI |
+
+**Critério de bloqueio:** CI verde, conformidade de `100dvh` ou ausência de `AppShell` **não bastam** para aprovar PAL-IM-ACE-09. Se a sensação ainda for "tela de aplicativo com jogo encaixado", reprovar e corrigir a Trilha antes de levar o padrão aos demais jogos.
+
+### Adendo à ordem de trabalho (não duplicar o ticket 01)
+
+- **01B — Imersão visual da casca (NOVO, PENDING):** manter o ticket 01 **COMPLETED tecnicamente**; remover barras e HUD genérico, prover overlay temático, dica integrada e ciclo de estados temáticos, usando Trilha e um jogo DOM como demonstração. **Não reimplementar** a lógica de fullscreen, sessões ou motor. Gate PAL-IM-ACE-01 a 05 preliminares.
+- **02 e 03** podem preparar adaptação do campo e arte da Trilha em paralelo ao 01B, mas a integração do HUD precisa estar harmonizada antes do 04.
+- **04 (PORTÃO HUMANO)** absorve PAL-IM-ACE-01 a 09 para a Trilha viva, em aparelho real. Nenhuma propagação a outros motores antes do aceite explícito.
+- **05** adapta cada motor DOM em lotes com **identidade temática própria** e regressão de PAL-IM-ACE; reutilizar o comportamento comum, não a mesma pintura de fundo.
+- **07** faz a homologação transversal e limpa artefatos obsoletos de `.claude/worktrees` conforme D8.
+
+**Fora do escopo:** aumentar número de jogos/fases, trocar tabela de estrelas, redesenhar autorização, introduzir sons obrigatórios, anúncios, ranking, microserviços ou dependência paga. Não alterar `apps/` nem iniciar a execução desta revisão até a documentação ser aceita para implementação.
