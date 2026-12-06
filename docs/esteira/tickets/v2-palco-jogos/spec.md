@@ -1,12 +1,15 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 entregue tecnicamente, mas a imersão visual ficou reprovada em avaliação de Produto; revisão de identidade por jogo aprovada para detalhamento. A execução corretiva 01B ainda não começou.
+**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 **COMPLETED técnico**, ticket 03 **COMPLETED** (arte em código), ticket 02 **IN_VALIDATION** (QG-2 pendente). Opção A **APROVADA**; ticket corretivo **01B PENDING**, não iniciar até fechar 02. Ordem atual em [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 
 **Origem:** relato do responsável em 2026-12-05. Os jogos parecem ruins no celular: a raposa não tem vida; no Ligue os pontos e na Trilha das Estrelas o quadro fica azulado ao toque e só depois o personagem se move; esperava-se que o jogo ocupasse a tela inteira, como um jogo de navegador ou de celular.
 
 **Base do diagnóstico:** `develop` `87c7e62` e o Laboratório observado em 2026-12-05. Tudo abaixo foi lido no código ou observado na página, salvo quando marcado como hipótese.
 
-## Diagnóstico
+## Diagnóstico (fotografia anterior ao ticket 01)
+
+Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do código. O ticket 01 retirou o AppShell, mas manteve faixas brancas e HUD com aparência de aplicativo; a revisão Opção A trata essa diferença de experiência. D8 (worktrees rastreadas) ainda depende de higiene.
+
 
 | ID | Achado | Onde |
 |---|---|---|
@@ -41,12 +44,12 @@
 ## Requisitos
 
 - **PAL-01 · Layout.** A rota `.../jogos/[jogoId]/fases/[fase]/jogar` ganha layout próprio, sem `AppShell`: `position: fixed; inset: 0`, altura `100dvh`, `overflow: hidden`, safe-area, fundo temático.
-- **PAL-02 · HUD.** Faixa superior compacta (Sair, título, contador) e controles de Dica, Pausa e Reiniciar. Alvos de pelo menos 44 px. Não cobre a área jogável. Encolhe em paisagem baixa.
+- **PAL-02 · HUD (revisada pela Opção A).** Controles de Sair, título/progresso, Dica, Como jogar e, quando disponíveis, Pausa/Reiniciar **sobrepostos à cena e integrados ao tema do jogo**, sem faixas brancas permanentes. Alvos de pelo menos 44 px e respeito às safe areas; não cobrir elementos jogáveis. Contrato comum, **identidade visual própria por jogo** (PAL-IM).
 - **PAL-03 · Toque.** Na partida: `touch-action: none`, `user-select: none`, `-webkit-touch-callout: none`, `-webkit-tap-highlight-color: transparent`, `overscroll-behavior: none`. Entrada por `pointerdown` em todos os jogos. Contorno de foco só para teclado. Menu de contexto bloqueado na cena.
 - **PAL-04 · Tela cheia.** `viewport-fit=cover`, `theme-color` e manifest `standalone`. Fullscreen API no Android por gesto, quando existir. Retrato como principal, paisagem com reflow, sem travar orientação.
 - **PAL-05 · Palco Pixi.** Uma `Application` por partida; mundo virtual escalado para cobrir a viewport, com cenário que se estende nas sobras (sem barras pretas); `ResizeObserver` e `orientationchange`; DPR até 2; pausa em `visibilitychange` e `pagehide`; destruição ao sair.
 - **PAL-06 · Vida.** Biblioteca procedural `vida`: ociosa (respirar, piscar, balançar cauda e orelhas), easing, antecipação, squash e stretch, sombra, poeira de passos, partículas de coleta, parallax lento, brilho das estrelas. Rig da raposa: corpo, cabeça, orelhas, cauda em 2 a 3 segmentos, quatro pernas com ciclo de marcha e olhos com piscar.
-- **PAL-07 · Jogos DOM.** Mesma moldura e fundo temático; peças com retorno em CSS (`transform` e `opacity`); sem PixiJS.
+- **PAL-07 · Jogos DOM.** Mesmo contrato de HUD, estados e acessibilidade, mas **cenário/controles temáticos individuais por jogo**; peças com retorno CSS (`transform` e `opacity`), sem PixiJS obrigatório.
 - **PAL-08 · Regressão e peso.** `check:peso-2d`, `e2e:partida-2d`, `check:e5` e `smoke:e5` sem regressão. Progresso, saldo e histórico idênticos (J2D-VIS-ACE-03).
 
 - **PAL-09 · Arte e licença (custo zero).**
@@ -91,14 +94,14 @@
 
 | # | Entrega | Depende de | Gate |
 |---|---|---|---|
-| 01 | Palco-casca: layout, HUD, toque, tela cheia, PWA; comemoração dentro do palco. | nada | PAL-ACE-01 a 03 |
-| **01B** | **Correção de imersão (Opção A): cenário sob o HUD, identidade temática, Sair/Dica integrados e estados do jogo sem UI da plataforma.** | 01 técnico completo | PAL-IM-ACE-01 a 05; homologação final no 04 |
-| 02 | Campo em pé e palco Pixi da Trilha, com a arte atual. | 01 | PAL-ACE-01, 02 e 10; régua nos dois formatos |
-| 03 | Arte da Trilha **em código** (cenário vetorial e rig da raposa), créditos e medição. **Paralelo a 01 e 02**; sem passo humano de produção de imagem. | só a spec | PAL-ACE-09; pesos de PAL-10 |
-| 04 | Trilha viva: `vida`, raposa articulada, governador, orçamento e cache. | 02 e 03 | PAL-ACE-04 a 06 e 08 e **aprovação do responsável no aparelho (portão)** |
-| 05 | Jogos em DOM no palco. **Absorve o ticket 01a de `V2-JOGOS-2D`.** | 04 aprovado | PAL-ACE-01, 02 e 05; J2D-VIS-ACE-01 a 03 |
+| 01 | Palco-casca: tela cheia, toque, sem AppShell — **COMPLETED técnico** | nada | PAL-ACE-01 a 03 (visual da Opção A segue em 01B) |
+| **01B** | **Correção da imersão Opção A (PENDING)**: cenário sob HUD, identidade temática, Sair/Dica e estados sem UI da plataforma | 01 **COMPLETED** + **02 QG-2 fechado**, para não conflitar com o mesmo palco | PAL-IM-ACE-01 a 05; portão humano no 04 |
+| 02 | Campo retrato + palco Pixi da Trilha — **IN_VALIDATION** | 01 COMPLETED | **Concluir QG-2 existente**, régua nos dois formatos e PAL-ACE-01, 02, 10 |
+| 03 | Arte vetorial/rig da raposa em código — **COMPLETED**; acabamento humano só no 04 | concluído | PAL-ACE-09, pesos e licença já verificados tecnicamente |
+| 04 | Trilha viva e **portão humano de imersão** (PAL-IM-ACE-09) | 01B, 02 e 03 concluídos | PAL-ACE-04 a 06 e 08, PAL-IM-ACE-01 a 09 e **aceite do responsável no aparelho** |
+| 05 | Jogos DOM com identidade por jogo, em **lotes de 2–3 motores**; absorve 2D 01a | 04 **homologado em aparelho** | PAL-ACE-01, 02, 05 e J2D-VIS-ACE-01 a 03 por motor |
 | 06 | Barquinho no palco. **Adiado** até o aceite próprio dele. | aceite do Barquinho | n/a |
-| 07 | Higiene (D8) e homologação do palco em aparelho. | 05 | PAL-ACE-01 a 07 |
+| 07 | Higiene D8 e **regressão técnica** do palco em aparelhos; NÃO repetir QG-3 integral | 05 | PAL-ACE-01 a 07, PAL-IM-ACE por amostra; QG-3 integral só no V2-EXPERIENCIA 07 |
 
 **O que mudou na revisão de ordem (2026-12-05):**
 - O antigo ticket 05 deste pacote (jogos novos no palco) **foi removido**: duplicava os tickets 03 a 06 de `V2-JOGOS-2D`, que continuam donos desses jogos e passam a depender do ticket 04 daqui.
@@ -109,10 +112,11 @@
 
 **Ordem de execução, incluindo as demandas vizinhas:**
 
-1. `V2-PALCO` 01 **já concluído tecnicamente**; **01B** corrige imersão antes da homologação visual; 03 (arte) pode seguir em paralelo.
-2. `V2-PALCO` 02 (campo) pode evoluir em paralelo a 01B; integrar ambos antes do 04.
-3. `V2-PALCO` 04, **portão humano PAL-IM-ACE-09**: o responsável aprova a Trilha no celular, além das métricas técnicas.
-4. `V2-PALCO` 05 (mundos próprios para jogos DOM), depois 07 (homologação transversal).
+1. **AGORA**: encerrar o QG-2 do **02 em IN_VALIDATION**. 01 e 03 estão concluídos; não refazê-los.
+2. **01B**: aplicar HUD temático/cena sem faixas **depois de 02 validado**, evitando duas sessões alterarem o palco ao mesmo tempo.
+3. **04 — portão PAL-IM-ACE-09:** Trilha viva no celular com aceite explícito e medições de desempenho.
+4. **05**: motores DOM por lotes de 2–3, após o portão, seguido do **07** (regressão técnica, não QG-3 global).
+5. Depois disso, V2-JOGOS-2D 03–07; **fechamento integral exclusivo V2-EXPERIENCIA 07**. Ver [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 5. `V2-JOGOS-2D` 03, 04, 05 e 06 (quatro jogos novos, já no palco), depois o 07 (homologa e ativa os cinco).
 6. `V2-EXPERIENCIA` 07 (fecha o Marco 1).
 
@@ -175,7 +179,7 @@ A cena cobre a viewport, inclusive **atrás de Sair, Dica, fase, ajuda e outros 
 
 ### Adendo à ordem de trabalho (não duplicar o ticket 01)
 
-- **01B — Imersão visual da casca (NOVO, PENDING):** manter o ticket 01 **COMPLETED tecnicamente**; remover barras e HUD genérico, prover overlay temático, dica integrada e ciclo de estados temáticos, usando Trilha e um jogo DOM como demonstração. **Não reimplementar** a lógica de fullscreen, sessões ou motor. Gate PAL-IM-ACE-01 a 05 preliminares.
+- **01B — Imersão visual da casca (PENDING, [ticket](01b-imersao-visual.md)):** manter o ticket 01 **COMPLETED tecnicamente**; **esperar o QG-2 do 02** antes de editar o mesmo palco. Remover barras e HUD genérico, criar overlay temático e dica integrada para Trilha + um DOM. Sem reimplementar fullscreen, sessão ou motor; gate PAL-IM-ACE-01 a 05.
 - **02 e 03** podem preparar adaptação do campo e arte da Trilha em paralelo ao 01B, mas a integração do HUD precisa estar harmonizada antes do 04.
 - **04 (PORTÃO HUMANO)** absorve PAL-IM-ACE-01 a 09 para a Trilha viva, em aparelho real. Nenhuma propagação a outros motores antes do aceite explícito.
 - **05** adapta cada motor DOM em lotes com **identidade temática própria** e regressão de PAL-IM-ACE; reutilizar o comportamento comum, não a mesma pintura de fundo.
