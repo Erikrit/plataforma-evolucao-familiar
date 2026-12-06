@@ -2,6 +2,8 @@
 
 **Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 02–06 e [V2-PALCO 07](../v2-palco-jogos/07-homologacao-higiene.md) · **Risco:** alto na ativação e na preservação de dados.
 
+**Fecha entrega:** sim
+
 **Entrega:** [aceite integrado J2D-ACE-01 a 07](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#aceite-integrado). Preparar a carga do lote em ambiente controlado com dados fictícios e manter os cinco inativos na carga distribuída até o aceite humano. Para ensaiar as partidas, ativá-las somente na carga de teste em banco descartável, usando as rotas normais de catálogo e partida.
 
 **Referência de tela:** para a comparação com o Laboratório (J2D-ACE-06), use [as cenas 2D Animado de cada jogo](referencia-laboratorio-2d-animado.md#2-cena-por-jogo-2d-animado) e resolva antes as [divergências da §3](referencia-laboratorio-2d-animado.md#3-conferência-com-jogos-2d-v2md).

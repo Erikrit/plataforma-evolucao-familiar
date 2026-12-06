@@ -2,6 +2,8 @@
 
 **Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 05 · **Risco:** alto.
 
+**Fecha entrega:** sim
+
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
 **Entrega:** Remover `.claude/worktrees` do versionamento (achado D8) com `.gitignore` e sem carregar duplicatas; medir FPS/peso e validar regressões de toque, teclado, movimento reduzido e amostra DOM/2D em Android/PWA (iPhone quando disponível). Conferir progresso e saldo (PAL-08) e PAL-IM. **Não repetir o QG-3 integral:** este ticket é gate **técnico do palco**, e o portão humano da Trilha foi feito no 04. A homologação integrada na VPS é propriedade única de **V2-EXPERIENCIA 07**.
@@ -10,7 +12,7 @@
 
 ## Execução no Claude Code
 
-Um ticket por sessão. `/implementar` este ticket com `tdd` nas costuras, QG-1, `verificador`, QG-2 e `revisao-codigo`. Preservar progresso, saldo e histórico. Commit e publicação são do humano.
+Um ticket por sessão. `/implementar` este ticket (tdd, QG-1, revisao-codigo, verificador; QG-2 só se casar com qg2NoTicket). Preservar progresso, saldo e histórico. Commit e publicação são do humano.
 
 ## Complemento de homologação — experiência completa (2026-12-05)
 

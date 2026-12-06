@@ -1,6 +1,6 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 **COMPLETED técnico**, ticket 03 **COMPLETED** (arte em código), ticket 02 **IN_VALIDATION** (QG-2 pendente). Opção A **APROVADA**; ticket corretivo **01B PENDING**, não iniciar até fechar 02. Ordem atual em [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
+**Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 **COMPLETED técnico**, ticket 03 **COMPLETED** (arte em código), ticket 02 **COMPLETED**. Opção A **APROVADA**; ticket corretivo **01B** é o próximo. Ordem atual em [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 
 **Origem:** relato do responsável em 2026-12-05. Os jogos parecem ruins no celular: a raposa não tem vida; no Ligue os pontos e na Trilha das Estrelas o quadro fica azulado ao toque e só depois o personagem se move; esperava-se que o jogo ocupasse a tela inteira, como um jogo de navegador ou de celular.
 
@@ -95,7 +95,7 @@ Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do
 | # | Entrega | Depende de | Gate |
 |---|---|---|---|
 | 01 | Palco-casca: tela cheia, toque, sem AppShell — **COMPLETED técnico** | nada | PAL-ACE-01 a 03 (visual da Opção A segue em 01B) |
-| **01B** | **Correção da imersão Opção A (PENDING)**: cenário sob HUD, identidade temática, Sair/Dica e estados sem UI da plataforma | 01 **COMPLETED** + **02 QG-2 fechado**, para não conflitar com o mesmo palco | PAL-IM-ACE-01 a 05; portão humano no 04 |
+| **01B** | **Correção da imersão Opção A (PENDING)**: cenário sob HUD, identidade temática, Sair/Dica e estados sem UI da plataforma | 01 **COMPLETED** + 02 **COMPLETED** | PAL-IM-ACE-01 a 05; portão humano no 04 |
 | 02 | Campo retrato + palco Pixi da Trilha — **COMPLETED** | 01 COMPLETED | **Concluir QG-2 existente**, régua nos dois formatos e PAL-ACE-01, 02, 10 |
 | 03 | Arte vetorial/rig da raposa em código — **COMPLETED**; acabamento humano só no 04 | concluído | PAL-ACE-09, pesos e licença já verificados tecnicamente |
 | 04 | Trilha viva e **portão humano de imersão** (PAL-IM-ACE-09) | 01B, 02 e 03 concluídos | PAL-ACE-04 a 06 e 08, PAL-IM-ACE-01 a 09 e **aceite do responsável no aparelho** |
@@ -179,7 +179,7 @@ A cena cobre a viewport, inclusive **atrás de Sair, Dica, fase, ajuda e outros 
 
 ### Adendo à ordem de trabalho (não duplicar o ticket 01)
 
-- **01B — Imersão visual da casca (PENDING, [ticket](01b-imersao-visual.md)):** manter o ticket 01 **COMPLETED tecnicamente**; **esperar o QG-2 do 02** antes de editar o mesmo palco. Remover barras e HUD genérico, criar overlay temático e dica integrada para Trilha + um DOM. Sem reimplementar fullscreen, sessão ou motor; gate PAL-IM-ACE-01 a 05.
+- **01B — Imersão visual da casca (PENDING, [ticket](01b-imersao-visual.md)):** manter o ticket 01 **COMPLETED tecnicamente**; o 02 já está **COMPLETED**. Remover barras e HUD genérico, criar overlay temático e dica integrada para Trilha + um DOM. Sem reimplementar fullscreen, sessão ou motor; gate PAL-IM-ACE-01 a 05.
 - **02 e 03** podem preparar adaptação do campo e arte da Trilha em paralelo ao 01B, mas a integração do HUD precisa estar harmonizada antes do 04.
 - **04 (PORTÃO HUMANO)** absorve PAL-IM-ACE-01 a 09 para a Trilha viva, em aparelho real. Nenhuma propagação a outros motores antes do aceite explícito.
 - **05** adapta cada motor DOM em lotes com **identidade temática própria** e regressão de PAL-IM-ACE; reutilizar o comportamento comum, não a mesma pintura de fundo.

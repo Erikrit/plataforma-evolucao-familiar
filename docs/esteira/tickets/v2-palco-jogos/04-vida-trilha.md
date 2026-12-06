@@ -1,6 +1,6 @@
 # 04 — Trilha das Estrelas viva: biblioteca `vida`, raposa articulada, orçamento e cache
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 02 (QG-2 concluído), 03 (COMPLETED) e 01B (imersão visual entregue) · **Risco:** alto.
+**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 02 COMPLETED, 03 (COMPLETED) e 01B (imersão visual entregue) · **Risco:** alto.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
@@ -12,7 +12,7 @@
 
 ## Execução no Claude Code
 
-Um ticket por sessão. `/implementar` este ticket com `tdd` nas costuras, QG-1, `verificador`, QG-2 e `revisao-codigo`. Preservar progresso, saldo e histórico. Commit e publicação são do humano.
+Um ticket por sessão. `/implementar` este ticket (tdd, QG-1, revisao-codigo, verificador; QG-2 só se casar com qg2NoTicket). Preservar progresso, saldo e histórico. Commit e publicação são do humano.
 
 ## Complemento obrigatório — aprovação de imersão (2026-12-05)
 
