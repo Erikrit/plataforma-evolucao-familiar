@@ -1,8 +1,8 @@
 /**
  * Tema do palco por motor (V2-PALCO, ticket 01B; PAL-IM-01, PAL-07 e PAL-IM-ACE-02). O HUD, a dica,
  * os estados e a comemoração são um só componente; o tema muda só a aparência, por variáveis CSS.
- * Cores sólidas: o contraste AA é verificado em `scripts/temas-palco.test.mjs`. Arte em código
- * (PAL-09): degradês e padrões CSS, sem imagem.
+ * Cores sólidas: o contraste AA é verificado em `scripts/temas-palco.test.mjs`. O cenário da Trilha
+ * é a arte aprovada no V2-PALCO 04B, pintada pela cena; aqui só a cor de fundo enquanto carrega.
  */
 
 export type TemaPalco = Readonly<{
@@ -21,18 +21,21 @@ export type TemaPalco = Readonly<{
   sombra: string;
 }>;
 
-/** Trilha das Estrelas: noite na floresta; controles de cristal sob a lua. */
+/**
+ * Trilha das Estrelas (V2-PALCO 04B): noite na clareira do protótipo aprovado. Painéis
+ * azul-petróleo com borda dourada; controles de madeira (degradê em palco.module.css).
+ */
 const ESTRELAS: TemaPalco = {
   id: "estrelas",
-  fundo: "#1d2350",
-  superficie: "#2a2160",
-  texto: "#fff4c2",
-  destaque: "#ffd23f",
-  textoDestaque: "#1b1530",
-  borda: "#b07cff",
-  raio: "999px",
+  fundo: "#052e39",
+  superficie: "#083938",
+  texto: "#fffbda",
+  destaque: "#ffdf95",
+  textoDestaque: "#48240e",
+  borda: "#ffe09a",
+  raio: "24px",
   estiloBorda: "solid",
-  sombra: "#120d2b",
+  sombra: "#713717",
 };
 
 /** Ligue os pontos: caderno pontilhado; controles de etiqueta de papel com traço de lápis. */

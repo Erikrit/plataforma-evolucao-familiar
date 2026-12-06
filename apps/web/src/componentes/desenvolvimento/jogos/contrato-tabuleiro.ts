@@ -15,4 +15,9 @@ export type ContratoTabuleiro = Readonly<{
    * para que a dica acompanhe o estado atual do tabuleiro.
    */
   registrarObterDica: (obter: ObterDica | null) => void;
+  /**
+   * Abre a escolha de fase, quando liberada (trilha inteira concluída). Só os jogos com pausa
+   * própria a usam (Trilha das Estrelas, V2-PALCO 04B, DEC-06); nos demais fica no HUD.
+   */
+  aoEscolherFase?: () => void;
 }>;

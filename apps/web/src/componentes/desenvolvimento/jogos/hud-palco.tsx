@@ -45,6 +45,8 @@ type PropsBotaoHud = {
   /** Ação principal do momento (Começar, Tentar de novo): cor de destaque do tema. */
   principal?: boolean;
   grande?: boolean;
+  /** Só o ícone à vista; o texto fica para o leitor de tela (Pausa da Trilha, V2-PALCO 04B). */
+  somenteIcone?: boolean;
   className?: string;
 };
 
@@ -52,18 +54,19 @@ type PropsBotaoHud = {
  * Controle do jogo com a aparência do tema (PAL-IM-02): alvo de 44 px, nome acessível pelo texto
  * visível, contorno de foco só para teclado (o palco cuida disso).
  */
-export function BotaoHud({ children, icone, onClick, disabled, principal, grande, className }: PropsBotaoHud) {
+export function BotaoHud({ children, icone, onClick, disabled, principal, grande, somenteIcone, className }: PropsBotaoHud) {
   return (
     <button
       type="button"
       className={[estilos.botaoHud, className].filter(Boolean).join(" ")}
       data-principal={principal ? "" : undefined}
       data-grande={grande ? "" : undefined}
+      data-icone={icone}
       onClick={onClick}
       disabled={disabled}
     >
       {icone ? <Icone nome={icone} /> : null}
-      <span>{children}</span>
+      <span className={somenteIcone ? estilos.somenteLeitor : undefined}>{children}</span>
     </button>
   );
 }

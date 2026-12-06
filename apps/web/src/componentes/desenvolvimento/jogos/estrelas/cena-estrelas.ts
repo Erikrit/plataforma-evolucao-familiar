@@ -1,7 +1,7 @@
 /**
  * O que o renderizador 2D da Trilha das Estrelas (PixiJS, ADR-018) recebe e devolve, e a geometria
  * do campo no palco (V2-PALCO, ticket 02). A cena só desenha: as regras ficam na simulação e o
- * estado no controlador. Arte original desenhada em código (J2D-VIS-01): sem imagens externas.
+ * estado no controlador. Arte: clareira e raposa aprovadas no V2-PALCO 04B (`arte/trilha/`).
  */
 import type { ControladorEstrelas } from "./controlador-estrelas";
 import type { Retangulo } from "../janela-jogo";

@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check:peso-2d": "node scripts/check-peso-2d.mjs",
     "e2e:partida-2d": "node scripts/e2e-partida-2d.mjs",
-    "test": "node --test scripts/plural.test.mjs scripts/cor-pessoa.test.mjs scripts/erro-validacao-cuidados.test.mjs scripts/relato-dose.test.mjs scripts/comemoracao-jogo.test.mjs scripts/areas-pessoa.test.mjs scripts/selos-estado.test.mjs scripts/compromissos-cuidados.test.mjs scripts/arquivo-exame.test.mjs scripts/palco-partida.test.mjs scripts/arte-trilha.test.mjs scripts/campo-estrelas.test.mjs scripts/janela-jogo.test.mjs scripts/temas-palco.test.mjs scripts/vida.test.mjs scripts/governador.test.mjs scripts/rig-raposa.test.mjs scripts/cache-palco.test.mjs"
+    "test": "node --test scripts/plural.test.mjs scripts/cor-pessoa.test.mjs scripts/erro-validacao-cuidados.test.mjs scripts/relato-dose.test.mjs scripts/comemoracao-jogo.test.mjs scripts/areas-pessoa.test.mjs scripts/selos-estado.test.mjs scripts/compromissos-cuidados.test.mjs scripts/arquivo-exame.test.mjs scripts/palco-partida.test.mjs scripts/campo-estrelas.test.mjs scripts/janela-jogo.test.mjs scripts/temas-palco.test.mjs scripts/vida.test.mjs scripts/governador.test.mjs scripts/cache-palco.test.mjs scripts/composicao-trilha.test.mjs scripts/orcamento-palco.test.mjs"
   },
   "dependencies": {
     "@mantine/core": "^8.3.18",

@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #1d2350;
+  background: #052e39;
   touch-action: none;
   cursor: pointer;
 }
@@ -27,36 +27,36 @@
   display: block;
 }
 
-/* Começar, Pausado, instrução e aviso ficam acima do canvas (seletor composto: vence o position do botão). */
-.moldura .comecar,
-.moldura .pausado,
+/* Instrução e aviso acima do canvas, sem pegar o toque: ele chega ao chão por baixo. */
 .moldura .instrucao,
 .moldura .aviso {
   position: absolute;
   z-index: 1;
 }
 
-/* Instrução e aviso não pegam o toque: ele chega ao chão por baixo. */
+/* Balão do protótipo aprovado (V2-PALCO 04B): azul-petróleo translúcido. */
 .instrucao,
 .aviso {
-  inset-inline: 0.5rem;
-  width: fit-content;
-  max-width: calc(100% - 1rem);
-  margin-inline: auto;
-  padding: 0.15rem 0.6rem;
-  border-radius: var(--mantine-radius-md);
-  background: rgb(27 21 48 / 75%);
-  color: #fff;
+  left: 50%;
+  width: max-content;
+  max-width: 85%;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: rgb(3 46 56 / 85%);
+  color: #fffbda;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
   text-align: center;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
-.instrucao {
-  top: calc(var(--hud-topo, 0px) + 0.4rem);
-}
-
+/* Rente à base da janela jogável (acima da Dica), onde cobre menos peças do campo. */
+.instrucao,
 .aviso {
-  bottom: calc(var(--hud-base, 0px) + 0.5rem);
+  bottom: calc(var(--hud-base, 0px) + 0.4rem);
 }
 
 /* A região de aviso continua no DOM para o leitor de tela anunciar; vazia, não aparece. */
@@ -65,37 +65,47 @@
   background: transparent;
 }
 
-/* Contador no HUD do palco. */
+/* Progresso local na placa de madeira do título (protótipo: "★ 0 / 5" em linha menor). */
 .selo {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: rgb(27 21 48 / 80%);
-  color: #ffd23f;
-  font-weight: 700;
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.15;
   pointer-events: none;
 }
 
-/* Centralizado sem transform: o botão do Mantine usa transform ao ser pressionado. */
-.comecar,
-.pausado {
-  inset: var(--hud-topo, 0px) 0 var(--hud-base, 0px);
-  width: fit-content;
-  height: fit-content;
-  margin: auto;
+/* Pausa: painel azul-petróleo com borda dourada, como o diálogo do protótipo. */
+.painelPausa:global(.mantine-Modal-content) {
+  padding: 20px;
+  border: 2px solid #ffe09a;
+  border-radius: 24px;
+  background: rgb(8 57 56 / 96%);
+  box-shadow: 0 10px 30px rgb(0 24 44 / 55%);
+  color: #fffbda;
+  text-align: center;
 }
 
-.pausado {
-  padding: 0.3rem 0.9rem;
-  border-radius: var(--mantine-radius-md);
-  background: rgb(27 21 48 / 85%);
-  color: #fff;
-  font-weight: 700;
-  pointer-events: none;
+.tituloPausa {
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: inherit;
+}
+
+.textoPausa {
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+}
+
+.acoesPausa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
 .grupo:focus-visible {
-  outline: 3px solid #244e95;
-  outline-offset: 4px;
+  outline: 3px solid #ffe09a;
+  outline-offset: -4px;
   border-radius: var(--mantine-radius-md);
 }

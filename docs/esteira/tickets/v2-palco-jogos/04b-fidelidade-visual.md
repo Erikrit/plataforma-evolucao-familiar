@@ -1,6 +1,6 @@
 # 04B — Fidelidade visual da Trilha das Estrelas
 
-**Demanda:** V2-PALCO · **Status:** READY · **Depende de:** entrega técnica 04 em 0d13fba · **Risco:** alto.
+**Demanda:** V2-PALCO · **Status:** PENDING_HUMAN (base 7b6c88d; QG-1 PASS sha256:bda7e45c…4b58; verificador PASS; qg2 PENDENTE_ENTREGA) · **Depende de:** entrega técnica 04 em 0d13fba · **Risco:** alto.
 
 ## Revisão de Produto L3 aprovada em 06/12/2026
 

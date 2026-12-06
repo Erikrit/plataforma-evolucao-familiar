@@ -37,6 +37,7 @@ import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
+import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
 
 const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -206,7 +207,8 @@ const FILA = {
   pedras: [],
   pedraMovel: { centro: 0.5, y: 0.85, alcance: 0.2, raio: 0.045, velocidade: 1.2 },
 };
-const MARCA_ESTRELAS = "Guie a raposa e recolha as cinco estrelas.";
+// V2-PALCO 04B: instrução do protótipo aprovado; some no primeiro gesto (DEC-06).
+const MARCA_ESTRELAS = "Toque na clareira para guiar a raposa.";
 
 async function contagem(pagina) {
   const texto = await pagina.getByText(/^Estrelas: \d de 5\./).textContent();
@@ -251,25 +253,34 @@ async function jogarEstrelas(navegador, { movimentoReduzido }) {
     await pagina.goto(urlPartida(ESTRELAS));
     await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
     await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
-    // Começa em repouso: nada anda antes da ação da criança.
-    assert.ok(await pagina.getByRole("button", { name: "Começar", exact: true }).isVisible(), `${modo}: sem Começar na abertura`);
+    // Sem botão Começar (protótipo aprovado): a instrução espera o primeiro gesto e some com ele.
+    assert.equal(await pagina.getByRole("button", { name: "Começar", exact: true }).count(), 0, `${modo}: Começar ainda aparece`);
     assert.equal(await contagem(pagina), 0);
 
     // Toque no chão: a raposa vai até a primeira estrela e ela conta uma vez.
     await tocarNaArea(pagina, FILA.estrelas[0]);
+    await pagina.getByText(MARCA_ESTRELAS).waitFor({ state: "detached", timeout: 5_000 });
     await esperarContagem(pagina, 1);
     console.log(`ok — ${modo}: toque leva a raposa até a estrela`);
 
     // Pausar congela; Continuar retoma (ação da criança).
     await tocarNaArea(pagina, [0.4, 0.2]);
     await pagina.getByRole("button", { name: "Pausar" }).click();
-    await pagina.getByText("Pausado").waitFor();
+    // DEC-06: a pausa é um painel do mundo da Trilha com continuar, recomeçar, como jogar e sair.
+    const painelPausa = pagina.getByRole("dialog", { name: "Pausa" });
+    await painelPausa.waitFor();
+    for (const acao of ["Continuar", "Recomeçar", "Como jogar"]) {
+      assert.ok(await painelPausa.getByRole("button", { name: acao }).isVisible(), `${modo}: pausa sem ${acao}`);
+    }
+    assert.ok((await painelPausa.getByRole("link", { name: "Sair" }).getAttribute("href"))?.endsWith(CONSULTA_CATALOGO), `${modo}: Sair da pausa perde os filtros`);
+    await painelPausa.getByRole("button", { name: "Como jogar" }).click();
+    assert.match(await painelPausa.textContent(), /recolha as cinco estrelas/, `${modo}: Como jogar sem a explicação`);
     const pausada = await pagina.getByText(/^Estrelas: /).textContent();
     await pagina.waitForTimeout(700);
     assert.equal(await pagina.getByText(/^Estrelas: /).textContent(), pausada, `${modo}: a pausa não congelou a cena`);
-    await pagina.getByRole("button", { name: "Continuar" }).click();
-    assert.equal(await pagina.getByText("Pausado").count(), 0);
-    console.log(`ok — ${modo}: pausa e retomada`);
+    await painelPausa.getByRole("button", { name: "Continuar" }).click();
+    await painelPausa.waitFor({ state: "hidden" });
+    console.log(`ok — ${modo}: painel de pausa (continuar, recomeçar, como jogar, sair) e retomada`);
 
     // Dica em dois níveis: orientação primeiro, depois a estrela indicada.
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
@@ -316,17 +327,24 @@ async function sairNoMeio(navegador) {
     await pagina.goto(urlPartida(ESTRELAS));
     await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
     await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
-    // Começar pelo botão sobre a cena (não pode ficar coberto pelo canvas).
-    await pagina.getByRole("button", { name: "Começar", exact: true }).click({ timeout: 5_000 });
-    assert.ok(await pagina.getByRole("button", { name: "Pausar" }).isEnabled(), "Começar não iniciou a partida");
+    // Recomeçar pela pausa: volta ao ponto inicial, com a instrução de novo.
+    await tocarNaArea(pagina, FILA.estrelas[0]);
+    await esperarContagem(pagina, 1);
+    await pagina.getByRole("button", { name: "Pausar" }).click();
+    await pagina.getByRole("dialog", { name: "Pausa" }).getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByRole("dialog", { name: "Pausa" }).waitFor({ state: "hidden" });
+    await esperarContagem(pagina, 0);
+    assert.ok(await pagina.getByText(MARCA_ESTRELAS).isVisible(), "Recomeçar não voltou ao início");
     await tocarNaArea(pagina, [0.9, 0.2]);
     await pagina.waitForTimeout(300);
-    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    // Sair também pela pausa (DEC-06), com os filtros do catálogo.
+    await pagina.getByRole("button", { name: "Pausar" }).click();
+    await pagina.getByRole("dialog", { name: "Pausa" }).getByRole("link", { name: "Sair" }).click();
     await pagina.waitForURL((url) => url.pathname.endsWith("/biblioteca/jogos") && url.search === CONSULTA_CATALOGO, { timeout: 15_000 });
     await pagina.waitForTimeout(500);
     assert.equal(conclusoes.length, 0, "sair no meio não conclui a fase");
     semErrosInesperados(erros, "saída");
-    console.log("ok — Começar sobre a cena; saída durante a partida volta ao catálogo com os filtros, sem conclusão");
+    console.log("ok — Recomeçar pela pausa volta ao início; Sair da pausa volta ao catálogo com os filtros, sem conclusão");
   } finally {
     await contexto.close();
   }
@@ -383,7 +401,6 @@ async function provarPalcoNaTela(navegador, [width, height]) {
       titulo: pagina.getByRole("heading", { level: 1, name: `${ESTRELAS.nome} · Fase 1` }),
       dica: pagina.getByRole("button", { name: "Dica" }),
       pausar: pagina.getByRole("button", { name: "Pausar" }),
-      recomecar: pagina.getByRole("button", { name: "Recomeçar" }),
       cena: pagina.locator("canvas"),
     };
     for (const [qual, alvo] of Object.entries(alvos)) {
@@ -503,7 +520,7 @@ async function provarToqueNaTrilha(navegador) {
     // PAL-05: a página saindo (pagehide) pausa a partida; retomar é ação da criança.
     assert.ok(await pagina.getByRole("button", { name: "Pausar" }).isEnabled(), "Trilha: o toque não começou a partida");
     await pagina.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
-    await pagina.getByText("Pausado").waitFor({ timeout: 5_000 });
+    await pagina.getByRole("dialog", { name: "Pausa" }).waitFor({ timeout: 5_000 });
     assert.ok(await pagina.getByRole("button", { name: "Continuar" }).isVisible(), "Trilha: pausada sem Continuar");
     semErrosInesperados(erros, "toque na Trilha");
     console.log(`ok — Trilha: sem realce de toque; destino desenhado ${atraso} quadro(s) depois do pointerdown; pagehide pausa`);
@@ -732,13 +749,13 @@ async function provarTrilhaViva(navegador, { movimentoReduzido }) {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(ESTRELAS));
     await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
-    await pagina.getByRole("button", { name: "Começar", exact: true }).waitFor();
+    await pagina.getByText(MARCA_ESTRELAS).waitFor();
     await pagina.waitForTimeout(1500);
     const vivos = await elementosVivos(pagina);
     if (movimentoReduzido) {
       assert.deepEqual(vivos, [], "movimento reduzido: elementos ainda se movem");
     } else {
-      const principais = vivos.filter((e) => ["raposa", "estrelas", "ceu", "cenario"].includes(e));
+      const principais = vivos.filter((e) => ["raposa", "estrelas", "vagalumes"].includes(e));
       assert.ok(principais.length >= 3 && vivos.includes("raposa"), "sem tocar, menos de três elementos se movem: " + vivos.join(", "));
     }
     await capturar(pagina, "trilha-viva" + (movimentoReduzido ? "-reduzido" : ""));
@@ -751,14 +768,14 @@ async function provarTrilhaViva(navegador, { movimentoReduzido }) {
 }
 
 // PAL-10: tetos da primeira abertura (bytes transferidos) e do tempo até o controle.
-const TETO_ABERTURA_BYTES = 800 * 1024;
-const META_ABERTURA_BYTES = 500 * 1024;
+// DEC-07 (06/12/2026): teto experimental de 2,5 MB transferidos na abertura fria; memória das
+// texturas medida à parte (64 MB). Tetos em orcamento-palco.mjs.
 const TETO_FRIO_MS = 3000;
 const TETO_QUENTE_MS = 1000;
 /** Quantas vezes a CPU do celular simulado é mais lenta que a desta máquina. */
 const LENTIDAO_CPU = Number(process.env.PEF_LENTIDAO_CPU ?? 4);
 
-/** Abre a fase e mede bytes do próprio site que vieram da rede e o tempo até o controle (Começar e cena). */
+/** Abre a fase e mede bytes do próprio site que vieram da rede e o tempo até o controle (instrução e cena). */
 async function abrirMedindo(contexto) {
   const pagina = await contexto.newPage();
   const cdp = await contexto.newCDPSession(pagina);
@@ -779,39 +796,48 @@ async function abrirMedindo(contexto) {
   const inicio = Date.now();
   await pagina.goto(urlPartida(ESTRELAS), { waitUntil: "commit" });
   await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
-  await pagina.getByRole("button", { name: "Começar", exact: true }).waitFor({ timeout: 30_000 });
+  await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
   const ms = Date.now() - inicio;
   return { pagina, cdp, ms, bytes: () => bytes, doCache: () => doCache };
 }
 
 /** PAL-ACE-08 (cache frio e quente) e quadros de referência para o PAL-ACE-06. */
 async function medirAbertura(navegador) {
+  // Cache frio sem o service worker: com ele, já a primeira abertura busca a arte pelo worker, e
+  // a página só vê "do worker, 0 bytes" (V2-PALCO 04B). Assim todo byte baixado conta na página.
+  const semWorker = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FASE_13 }], { serviceWorkers: "block" });
   const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FASE_13 }]);
   const kb = (b) => (b / 1024).toFixed(1) + " kB";
   try {
-    const frio = await abrirMedindo(contexto);
-    // O worker guarda o que a página baixou (e de novo depois de 5 s, com o PixiJS e a cena).
-    await frio.pagina.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 15_000 });
+    const frio = await abrirMedindo(semWorker.contexto);
     await frio.pagina.waitForTimeout(6000);
     const bytesFrio = frio.bytes();
-    await frio.pagina.close();
+    await semWorker.contexto.close();
+
+    // Cache quente: uma abertura para o worker guardar o palco (de novo depois de 5 s, com o
+    // PixiJS e a cena), depois a abertura medida.
+    const preparo = await abrirMedindo(contexto);
+    await preparo.pagina.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 15_000 });
+    await preparo.pagina.waitForTimeout(6000);
+    await preparo.pagina.close();
 
     const quente = await abrirMedindo(contexto);
     // Quadros da cena viva por 10 s, com a CPU 4× mais lenta: referência, não o aparelho.
     await quente.pagina.waitForTimeout(10_000);
     const quadros = await quente.pagina.evaluate(() => JSON.parse(document.querySelector("[data-campo]").dataset.quadros ?? "{}"));
     const bytesQuente = quente.bytes();
-    console.log("medida — abertura fria: " + kb(bytesFrio) + " em " + frio.ms + " ms (meta " + kb(META_ABERTURA_BYTES) + ", teto " + kb(TETO_ABERTURA_BYTES) + "; tempo teto " + TETO_FRIO_MS + " ms)");
+    console.log("medida — abertura fria: " + kb(bytesFrio) + " em " + frio.ms + " ms (teto DEC-07 " + kb(ORCAMENTO_PALCO.aberturaFria) + "; tempo teto " + TETO_FRIO_MS + " ms)");
     console.log("medida — abertura quente: " + kb(bytesQuente) + " da rede, " + quente.doCache() + " arquivos do cache, em " + quente.ms + " ms (teto " + TETO_QUENTE_MS + " ms)");
     console.log("medida — quadros (referência sem GPU, CPU 4×): " + JSON.stringify(quadros));
-    assert.ok(bytesFrio <= TETO_ABERTURA_BYTES, "abertura fria acima do teto do PAL-10: " + kb(bytesFrio));
+    console.log("medida — memória decodificada das texturas: " + kb(quadros.texturas ?? Number.NaN) + " (teto " + kb(ORCAMENTO_PALCO.texturas) + ")");
+    assert.deepEqual(foraDoOrcamento({ aberturaFria: bytesFrio, texturas: quadros.texturas }), [], "fora dos tetos do DEC-07");
     assert.ok(quente.doCache() > 0 && bytesQuente < bytesFrio / 4, "cache quente não serviu a arte: " + kb(bytesQuente) + " da rede");
     // PAL-ACE-08 (decisão do responsável, 2026-12-06): o tempo vale só medido no aparelho. Aqui é
     // comparado ao teto e informado, sem reprovar: nesta emulação (WebGL por software, sem GPU) a
     // própria base do ticket 04 levou 3,9 s a frio com CPU 4×.
     const veredito = (ms, teto) => (ms <= teto ? "dentro do teto" : "ACIMA do teto nesta emulação");
     console.log("medida — tempo até o controle: frio " + veredito(frio.ms, TETO_FRIO_MS) + ", quente " + veredito(quente.ms, TETO_QUENTE_MS));
-    console.log("ok — abertura da Trilha: peso dentro do teto do PAL-10 e segunda abertura servida do cache");
+    console.log("ok — abertura da Trilha: peso e texturas dentro dos tetos do DEC-07 e segunda abertura servida do cache");
   } finally {
     await contexto.close();
   }
@@ -831,7 +857,7 @@ try {
     jogo: ESTRELAS,
     conteudo: { tipo: "estrelas", ...ESTRELAS.fases[0].configuracao.cenarios[0] },
     marcaTabuleiro: MARCA_ESTRELAS,
-    marcaPedaco: "Guie a raposa e recolha",
+    marcaPedaco: "Toque na clareira para guiar",
   });
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });

@@ -31,6 +31,8 @@ export type TemaAplicado = Readonly<{ id: string; variaveis: Readonly<Record<str
 
 type Palco = {
   lugares: LugaresHud;
+  /** Catálogo para onde Sair volta (sem a consulta dos filtros). */
+  destino: string;
   /** Camada acima do HUD para dica, escolha de fase e comemoração, com as variáveis do tema. */
   camada: HTMLElement | null;
   definirTema: (tema: TemaAplicado | null) => void;
@@ -62,6 +64,16 @@ export function useTemaDoPalco(tema: TemaAplicado) {
 export function useCamadaDoPalco() {
   const camada = useContext(ContextoPalco)?.camada;
   return camada ? { target: camada } : undefined;
+}
+
+/**
+ * Endereço de Sair com os filtros do catálogo, para um jogo oferecer a saída também no próprio
+ * painel (V2-PALCO 04B, DEC-06: a pausa reúne continuar, reiniciar, ajuda e sair). Fora do palco, `null`.
+ */
+export function useSaidaDoPalco(): string | null {
+  const destino = useContext(ContextoPalco)?.destino;
+  const busca = useSearchParams();
+  return destino ? destino + (busca.size ? "?" + busca.toString() : "") : null;
 }
 
 /** Sair mantém categoria e filtros do catálogo (ADR-020, item 1). */
@@ -102,8 +114,8 @@ export function PalcoPartida({ destino, children }: { destino: string; children:
   const [elementoCamada, setElementoCamada] = useState<HTMLElement | null>(null);
   const [tema, setTema] = useState<TemaAplicado | null>(null);
   const contexto = useMemo<Palco>(
-    () => ({ lugares, camada: elementoCamada, definirTema: setTema }),
-    [lugares, elementoCamada],
+    () => ({ lugares, destino, camada: elementoCamada, definirTema: setTema }),
+    [lugares, destino, elementoCamada],
   );
 
   useEffect(() => {

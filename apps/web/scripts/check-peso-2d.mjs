@@ -11,12 +11,16 @@
  * 3. A partida (página `.../jogar`) não entra na folga de 2 kB das telas comuns: segue o orçamento
  *    de primeira abertura de um jogo do PAL-10 (meta 500 kB, teto 800 kB comprimidos, com o pedaço
  *    do PixiJS), por decisão do responsável em 2026-12-06 no V2-PALCO 01B.
+ * 4. Arte da Trilha V2 (V2-PALCO 04B, DEC-07): cada arquivo de cenário até 800 kB e de personagem
+ *    até 600 kB, pelos tetos de orcamento-palco.mjs. A abertura fria (2,5 MB transferidos) e a
+ *    memória das texturas (64 MB) são medidas no e2e:partida-2d.
  * Também informa o peso comprimido dos pedaços de cada biblioteca.
  */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
+import { foraDoOrcamento } from "./orcamento-palco.mjs";
 
 const FOLGA_BYTES = 2048;
 // PAL-10: primeira abertura de um jogo 2D (cache frio), em gzip, contando o PixiJS sob demanda.
@@ -74,6 +78,20 @@ for (const [rota, arquivos] of novas) {
   const abertura = pesoRota(pastaNova, arquivos) + pesos.pixi;
   console.log(`partida: primeira abertura ${kb(abertura)} com o PixiJS (meta ${kb(META_PARTIDA)}, teto ${kb(TETO_PARTIDA)})`);
   assert.ok(abertura <= TETO_PARTIDA, `partida acima do teto do PAL-10: ${kb(abertura)}`);
+}
+
+// DEC-07: arquivos de arte servidos pelo build (nome original + hash do Next).
+const ARTE = { cenario: /^clareira.[0-9a-f]+.webp$/, personagem: /^raposa.[0-9a-f]+.webp$/ };
+const midia = join(pastaNova, "static", "media");
+const arquivosMidia = existsSync(midia) ? readdirSync(midia) : [];
+for (const [medida, padrao] of Object.entries(ARTE)) {
+  const achados = arquivosMidia.filter((a) => padrao.test(a));
+  assert.ok(achados.length > 0, `arte da Trilha ausente do build: ${medida}`);
+  for (const arquivo of achados) {
+    const bytes = readFileSync(join(midia, arquivo)).length;
+    console.log(`arte ${medida}: ${arquivo} ${kb(bytes)}`);
+    assert.deepEqual(foraDoOrcamento({ [medida]: bytes }), [], `arte da Trilha acima do teto do DEC-07`);
+  }
 }
 
 if (pastaBase) {

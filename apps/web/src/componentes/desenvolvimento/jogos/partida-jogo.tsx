@@ -71,6 +71,7 @@ function Tabuleiro({
   conteudo,
   aoConcluir,
   registrarObterDica,
+  aoEscolherFase,
 }: {
   conteudo: ConteudoPartida;
 } & ContratoTabuleiro) {
@@ -185,6 +186,7 @@ function Tabuleiro({
           fase={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoEscolherFase={aoEscolherFase}
         />
       );
   }
@@ -235,6 +237,12 @@ export function PartidaJogo({
   const fasesNaTrilha = fasesDaTrilhaDe(jogo.fases, fase.numero).length;
   // JOG-V2-04: Rever uma fase abre a escolha de fase do catálogo, que recarrega o progresso confirmado.
   const hrefReverFase = `${retorno}${retorno.includes("?") ? "&" : "?"}escolher=${encodeURIComponent(jogo.id)}`;
+
+  // Ticket 15: Escolher fase só depois de concluir a trilha inteira. Na Trilha das Estrelas, fica
+  // dentro da pausa (V2-PALCO 04B, DEC-06); nos demais jogos, no HUD.
+  const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
+  const escolhaNaPausa = jogo.tipoMecanica === "estrelas";
+  const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
 
   const registrarObterDica = useCallback((obter: ObterDica | null) => {
     obterDicaRef.current = obter;
@@ -375,8 +383,7 @@ export function PartidaJogo({
         <p>{fase.titulo}</p>
       </TituloHud>
       <NoHud lugar="acoes">
-        {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
-        {jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida") ? (
+        {escolhaLiberada && !escolhaNaPausa ? (
           <BotaoHud icone="fases" onClick={() => setEscolhaFaseAberta(true)}>
             Escolher fase
           </BotaoHud>
@@ -518,6 +525,7 @@ export function PartidaJogo({
           conteudo={etapa.mesa.conteudo}
           aoConcluir={() => void salvar(etapa.mesa)}
           registrarObterDica={registrarObterDica}
+          aoEscolherFase={escolhaLiberada && escolhaNaPausa ? abrirEscolhaFase : undefined}
         />
       ) : null}
 

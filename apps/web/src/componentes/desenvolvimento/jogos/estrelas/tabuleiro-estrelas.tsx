@@ -9,10 +9,11 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Stack, Text, VisuallyHidden } from "@mantine/core";
+import Link from "next/link";
+import { Modal, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud } from "../palco-partida";
+import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import { janelaNoAlvo } from "../janela-jogo";
 import { criarControladorEstrelas, type ControladorEstrelas } from "./controlador-estrelas";
@@ -26,6 +27,11 @@ import {
   type Ponto,
 } from "./simulacao-estrelas";
 import estilos from "./estrelas.module.css";
+import estilosPalco from "../palco.module.css";
+
+/** Instrução do protótipo aprovado (V2-PALCO 04B): some no primeiro gesto (DEC-06). */
+const INSTRUCAO = "Toque na clareira para guiar a raposa.";
+const COMO_JOGAR = "Toque no chão ou nas estrelas para a raposa andar até lá. Setas ou W, A, S e D também guiam. Contorne as pedras e recolha as cinco estrelas.";
 
 // ADR-018: o PixiJS vira um pedaço separado, baixado só quando o jogo abre.
 const carregarCena = () => import("./renderizador-pixi").then((m) => m.montarCenaPixi);
@@ -57,6 +63,7 @@ export function TabuleiroEstrelas({
   fase,
   aoConcluir,
   registrarObterDica,
+  aoEscolherFase,
 }: { fase: FaseEstrelas } & ContratoTabuleiro) {
   const movimentoReduzido = useReducedMotion(false, { getInitialValueInEffect: false });
   const cena = useRef<HTMLDivElement>(null);
@@ -71,6 +78,9 @@ export function TabuleiroEstrelas({
   const [tentativa, setTentativa] = useState(0);
   const [formato, setFormato] = useState<FormatoCampo>("paisagem");
   const formatoRef = useRef<FormatoCampo>("paisagem");
+  const [comoJogar, setComoJogar] = useState(false);
+  const camada = useCamadaDoPalco();
+  const saida = useSaidaDoPalco();
 
   useEffect(() => {
     const alvo = cena.current;
@@ -146,7 +156,19 @@ export function TabuleiroEstrelas({
   }, [fase, registrarObterDica]);
 
   const alternarPausa = useCallback(() => controladorRef.current?.alternarPausa(), []);
+  /** Ⅱ abre a pausa a qualquer momento antes da vitória, também antes do primeiro gesto. */
+  const pausar = useCallback(() => {
+    const controlador = controladorRef.current;
+    if (!controlador) return;
+    if (controlador.estado.situacao === "pronta") controlador.alternarPausa();
+    controlador.pausar();
+  }, []);
+  const continuar = useCallback(() => {
+    setComoJogar(false);
+    if (controladorRef.current?.estado.situacao === "pausada") controladorRef.current.alternarPausa();
+  }, []);
   const reiniciar = useCallback(() => {
+    setComoJogar(false);
     teclas.current.clear();
     pedidosDica.current = { coletadas: -1, nivel: 0 };
     controladorRef.current?.reiniciar();
@@ -199,7 +221,7 @@ export function TabuleiroEstrelas({
       tabIndex={0}
       role="group"
       className={estilos.grupo}
-      aria-label="Trilha das Estrelas. Toque no chão para a raposa andar até lá. Setas ou W, A, S e D movem a raposa; espaço pausa ou continua."
+      aria-label="Trilha das Estrelas. Toque no chão para a raposa andar até lá. Setas ou W, A, S e D movem a raposa; espaço pausa."
       onKeyDown={peloTeclado}
       onKeyUp={aoSoltarTecla}
       onBlur={aoPerderFoco}
@@ -212,47 +234,63 @@ export function TabuleiroEstrelas({
           </BotaoHud>
         </PainelPalco>
       ) : null}
-      <NoHud lugar="contador">
+      {/* Progresso local na placa do título, como no protótipo; a contagem falada vem da descrição. */}
+      <NoHud lugar="titulo">
         <span className={estilos.selo} aria-hidden="true">
           ★ {estado?.coletadas.length ?? 0} / {total}
         </span>
       </NoHud>
-      <div className={estilos.moldura}>
-        <div ref={cena} className={estilos.cena} data-palco-pixi="" aria-hidden="true" onPointerDown={peloToque} />
-        {/* Sobre o céu, sem tomar altura do campo (PAL-ACE-10). */}
-        <Text fw={600} className={estilos.instrucao}>
-          Guie a raposa e recolha as cinco estrelas.
-        </Text>
-        {situacao === "pronta" ? (
-          <BotaoHud principal grande icone="continuar" className={estilos.comecar} onClick={alternarPausa}>
-            Começar
-          </BotaoHud>
-        ) : null}
-        {situacao === "pausada" ? (
-          <span className={estilos.pausado} aria-hidden="true">
-            Pausado
-          </span>
-        ) : null}
-        <Text size="sm" role="status" className={estilos.aviso} data-vazio={estado?.aviso ? undefined : ""}>
-          {estado?.aviso ?? ""}
-        </Text>
-      </div>
-      <NoHud lugar="jogo">
-        <BotaoHud
-          icone={situacao === "pausada" ? "continuar" : "pausar"}
-          onClick={alternarPausa}
-          disabled={situacao === "pronta" || situacao === "concluida"}
-        >
-          {situacao === "pausada" ? "Continuar" : "Pausar"}
-        </BotaoHud>
-        <BotaoHud
-          icone="recomecar"
-          onClick={reiniciar}
-          disabled={situacao === "pronta" || situacao === "concluida"}
-        >
-          Recomeçar
+      <NoHud lugar="contador">
+        <BotaoHud icone="pausar" somenteIcone onClick={pausar} disabled={situacao === "concluida" || situacao === "pausada"}>
+          Pausar
         </BotaoHud>
       </NoHud>
+      <div className={estilos.moldura}>
+        <div ref={cena} className={estilos.cena} data-palco-pixi="" aria-hidden="true" onPointerDown={peloToque} />
+        {/* Instrução do protótipo, sem tomar altura do campo; some no primeiro gesto (DEC-06). */}
+        {situacao === "pronta" ? <p className={estilos.instrucao}>{INSTRUCAO}</p> : null}
+        <Text size="sm" role="status" className={estilos.aviso} data-vazio={estado?.aviso && situacao !== "pronta" ? undefined : ""}>
+          {situacao === "pronta" ? "" : (estado?.aviso ?? "")}
+        </Text>
+      </div>
+      {/* Pausa (DEC-06): continuar, recomeçar, como jogar e sair, num painel do mundo da Trilha. */}
+      <Modal.Root
+        opened={situacao === "pausada"}
+        onClose={continuar}
+        centered
+        size="sm"
+        portalProps={camada}
+        transitionProps={{ transition: "pop", duration: 150 }}
+      >
+        <Modal.Overlay backgroundOpacity={0.45} />
+        <Modal.Content className={estilos.painelPausa}>
+          <Modal.Body p={0}>
+            <Modal.Title className={estilos.tituloPausa}>Pausa</Modal.Title>
+            {comoJogar ? <p className={estilos.textoPausa}>{COMO_JOGAR}</p> : null}
+            <div className={estilos.acoesPausa}>
+              <BotaoHud principal icone="continuar" onClick={continuar}>
+                Continuar
+              </BotaoHud>
+              <BotaoHud icone="recomecar" onClick={reiniciar}>
+                Recomeçar
+              </BotaoHud>
+              <BotaoHud icone="dica" onClick={() => setComoJogar((aberto) => !aberto)}>
+                Como jogar
+              </BotaoHud>
+              {aoEscolherFase ? (
+                <BotaoHud icone="fases" onClick={aoEscolherFase}>
+                  Escolher fase
+                </BotaoHud>
+              ) : null}
+              {saida ? (
+                <Link href={saida} className={estilosPalco.botaoHud}>
+                  Sair
+                </Link>
+              ) : null}
+            </div>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
       {estado ? (
         // A contagem já está no HUD; a direção da estrela mais perto é para o leitor de tela.
         <VisuallyHidden>
