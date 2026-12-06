@@ -4,9 +4,9 @@
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
-**Entrega:** Remover `.claude/worktrees` do versionamento (achado D8); medir fps e peso; homologar com o responsável, em Android e iPhone instalados, a Trilha e uma amostra dos jogos em DOM; confirmar progresso e saldo (PAL-08). Feito **antes** dos quatro jogos novos para achar defeitos do palco cedo.
+**Entrega:** Remover `.claude/worktrees` do versionamento (achado D8) com `.gitignore` e sem carregar duplicatas; medir FPS/peso e validar regressões de toque, teclado, movimento reduzido e amostra DOM/2D em Android/PWA (iPhone quando disponível). Conferir progresso e saldo (PAL-08) e PAL-IM. **Não repetir o QG-3 integral:** este ticket é gate **técnico do palco**, e o portão humano da Trilha foi feito no 04. A homologação integrada na VPS é propriedade única de **V2-EXPERIENCIA 07**.
 
-**Aceite:** PAL-08; PAL-ACE-01 a 07.
+**Aceite:** PAL-08; PAL-ACE-01 a 07 e PAL-IM-ACE por amostragem. A limpeza D8 pode ocorrer antes, como alteração isolada e com validação de arquivos, sem aguardar jogos DOM.
 
 ## Execução no Claude Code
 
