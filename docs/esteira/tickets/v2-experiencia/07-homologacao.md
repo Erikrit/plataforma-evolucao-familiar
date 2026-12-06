@@ -1,6 +1,6 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status: PENDING — **Dono único do QG-3 integral e do aceite da versão na VPS** após V2-PALCO 07 e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07 e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **O que entregar:** QG-3 sobre o conjunto integrado e roteiro com dados fictícios na versão identificada da VPS, cobrindo:
 - plurais;
