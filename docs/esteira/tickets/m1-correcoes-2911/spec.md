@@ -15,4 +15,4 @@
 
 ## Execução no Claude Code / Cursor
 
-Entregas 1 (com 01b) e 3 homologadas pelo responsável em 2026-12-04; ticket 02 cancelado; ticket 04 movido para o ticket 07 da V2. A demanda está encerrada.
+Entregas 1 (com 01b) e 3 homologadas pelo responsável em 2026-12-04; ticket 02 cancelado; ticket 04 movido para o ticket 07 da V2. A demanda está encerrada. O ticket **05** (contraste `dimmed`) é uma **proposta independente sem autorização de implementação**; mantém-se como backlog de acessibilidade, com triagem recomendada antes do QG-3 final (veja [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md)).

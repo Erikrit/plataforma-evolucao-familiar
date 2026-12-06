@@ -1,6 +1,6 @@
 # V2 — Experiência: textos, visual, erros em Cuidados e celebração dos jogos
 
-**Demanda:** `V2-EXPERIENCIA` · **Tipo:** melhoria de UX e visual · **Origem:** humano (testes da V1) · **Status:** tickets 01–04 e 11–15 COMPLETED; 05 e 06 PENDING (alinhar antes); 07 (homologação) PENDING até o desenvolvimento dos jogos 2D animados, por decisão do responsável em 2026-12-05.
+**Demanda:** `V2-EXPERIENCIA` · **Tipo:** melhoria de UX e visual · **Origem:** humano (testes da V1) · **Status reconciliado em 2026-12-05:** 01–06, 08 e 11–16 **COMPLETED tecnicamente**. 06, 08 e 16 ainda têm verificações humanas em aparelho **PENDING_HUMAN**. 07 **PENDING**, agora fechamento único após V2-PALCO 07 **e** V2-JOGOS-2D 07. Propostos 09/10 não estão aprovados como implementação. [Ordem única](../../PLANO-UNIFICADO-V2.md).
 **Aprovação:** L3 APROVADA em 2026-12-04. O responsável aprovou o protótipo do canvas *PEF V2 — Proposta visual* com o pedido de som só nas comemorações.
 
 **Fontes:**
@@ -31,17 +31,18 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
 | 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | COMPLETED | 03 |
 | 06 | Arquivos dos exames: encontrar e baixar, sem visualizar na aplicação | COMPLETED | 05 (ordem da fila) |
-| 07 | Homologação da V2, com o fechamento da M1-CORRECOES-2911 (QG-3 na VPS) | PENDING | 01 a 06, 08, 11 a 15 e V2-JOGOS-2D 01 a 06 |
+| 07 | **Único QG-3 integral** na VPS, com M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 incorporados | PENDING | 01–06, 08, **11–16**, V2-PALCO **07** e V2-JOGOS-2D **07**, inclusive pendências humanas 06/08/16 |
 | [08](08-proposto-herdados-acessibilidade.md) | Acessibilidade em Medicamentos e Gestão da família | COMPLETED | 06 (ordem da fila) |
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED | — |
 | 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED | — |
 | 13 | Família Viva em todas as telas: Desenvolvimento | COMPLETED | 12 |
 | 14 | Família Viva em todas as telas: página da pessoa, Histórico e Resumo | COMPLETED | 12 |
 | 15 | Família Viva em todas as telas: públicas, gestão e conta | COMPLETED | 12 |
+| [16](16-correcao-usabilidade-cuidados.md) | Correções do diagnóstico 05 (Cuidados) | **COMPLETED técnico**, humano PENDING_HUMAN | 05 |
 
 ## Ordem de execução (2026-12-05)
 
-Definida pelo responsável: **05 → 06 → 08 → [V2-JOGOS-2D](../v2-jogos-2d/spec.md) 01 a 06 → 07** (homologação da V2, com o fechamento da M1-CORRECOES-2911 e do Marco 1). O 06 segue o escopo aprovado a partir do diagnóstico do 05. Os propostos 09 e 10 ficam fora da fila até nova priorização.
+**Etapa anterior 05 → 06 → 08 já está concluída tecnicamente**; o 16 também foi entregue, com homologação humana parcial pendente. **Fila atual:** V2-PALCO 02 → 01B → 04 (portão humano) → 05 → 07 → V2-JOGOS-2D 03–07 → **este ticket 07**, fechamento integrado de Marco 1, correções e V2. O 06/08/16 não serão reimplementados: verificar no roteiro do 07. Os propostos 09 (resumo do Início) e 10 (smoke não determinístico) permanecem fora da execução, salvo nova priorização ou reprodução de falha. [Plano único](../../PLANO-UNIFICADO-V2.md).
 
 ## Decisões de implementação
 
@@ -100,4 +101,4 @@ Escolher a cor da pessoa, visualizador interno de exames, narração por voz, so
 /implementar docs/esteira/tickets/v2-experiencia/15-familia-viva-publicas-conta.md
 ```
 
-Cada um em sessão nova, com `/clear` ao fim. Os tickets 05 e 06 só começam depois da aprovação do responsável. O 07 (homologação da V2, com o fechamento da M1-CORRECOES-2911) só começa depois do desenvolvimento dos jogos 2D animados (V2-JOGOS-2D 01 a 06), por decisão do responsável em 2026-12-05.
+Cada um em sessão nova, com `/clear` ao fim. Os tickets 05, 06, 08 e 16 já estão concluídos tecnicamente; **não executar novamente comandos antigos desta lista**. O 07 fica reservado ao **único QG-3 final da V2 na VPS**, após PALCO 07 e JOGOS-2D 07, com aceite humano pendente de telas incorporado.

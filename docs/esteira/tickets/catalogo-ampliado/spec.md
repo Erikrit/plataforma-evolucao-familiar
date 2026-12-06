@@ -1,6 +1,6 @@
 # Catálogo ampliado — Marco 1, fundação
 
-**Demanda:** `DEV-CAT-M1` · **Tipo:** transversal · **Origem:** humano · **Status:** READY — divisão aprovada pelo responsável pelo Produto em 2026-11-25; tickets 05, 07 e 10 em NEEDS_DECISION até D1 a D3.
+**Demanda:** `DEV-CAT-M1` · **Tipo:** transversal · **Origem:** humano · **Status reconciliado:** **COMPLETED e homologado em 2026-11-26**; ticket 05 **descartado**, 07 e 10 concluídos. A linha READY abaixo é fotografia histórica da abertura, **não** ordem atual de implementação. Não reexecutar estes tickets. Fonte de fila: [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 
 ## Problema
 

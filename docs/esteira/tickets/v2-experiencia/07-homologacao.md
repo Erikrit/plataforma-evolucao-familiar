@@ -1,12 +1,14 @@
-# 07: Homologação da V2
+# 07: Homologação final integrada da V2 — único QG-3
 
-**O que entregar:** QG-3 sobre a demanda e um roteiro no celular, com dados fictícios, cobrindo:
+**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07 e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+
+**O que entregar:** QG-3 sobre o conjunto integrado e roteiro com dados fictícios na versão identificada da VPS, cobrindo:
 - plurais;
 - Início com cores por pessoa;
 - erro de horário repetido em pop-up;
 - comemorações de fase e de trilha, com som e com silenciar;
 - movimento reduzido;
-- [partida em palco e perfil 2D Animado](../v2-palco-jogos/spec.md), com amostra de jogo existente e jogo novo no celular, depois do V2-PALCO 07 e do ticket 07 de `V2-JOGOS-2D`.
+- [partida imersiva por jogo](../v2-palco-jogos/spec.md) (Opção A, PAL-IM), incluindo os cinco jogos 2D, um jogo DOM, Sair/Dica temáticos, acessibilidade, progresso e desempenho; **portão humano da Trilha registrado no PALCO 04**.
 
 **Inclui o fechamento da M1-CORRECOES-2911.** O ticket 04 dessa demanda foi movido para cá em 2026-12-04, por decisão do responsável:
 - identificar a versão instalada na VPS de testes;
@@ -18,9 +20,9 @@ A revisão de segurança e as condições de uso real seguem no STATUS §4.
 
 Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
-**Bloqueado por:** 01 a 06, 08, 11 a 15 e o desenvolvimento dos jogos 2D animados (`V2-JOGOS-2D` 01 a 06) — ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07
+**Bloqueado por:** V2-EXPERIENCIA **01–06, 08 e 11–16** concluídos no código; pendências humanas dos **06/08/16** no roteiro; **V2-PALCO 07** concluído e **V2-JOGOS-2D 07** concluído/ativação validada. M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 são **fechamentos transferidos, não pré-requisitos executáveis em paralelo**.
 
-**Status:** PENDING — por decisão do responsável em 2026-12-05, a homologação da V2 só acontece depois do desenvolvimento dos jogos 2D animados ([`V2-JOGOS-2D`](../v2-jogos-2d/spec.md) 01 a 06)
+**Critério de início:** completar V2-PALCO 07 e V2-JOGOS-2D 07. Não começar este QG-3 antes do portão humano da Trilha (PALCO 04).
 
 **Costura:** QG-3 e homologação humana
 
@@ -30,7 +32,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 - [ ] QG-3 PASS com fingerprint
 - [ ] V2-TXT, V2-VIS, CUI-V2-ACE e JOG-V2-ACE homologados pelo responsável
-- [ ] J2D-VIS-ACE-01 a 03 verificados conforme o ticket 01a.
+- [ ] J2D-VIS-ACE-01 a 03 verificados por motor via **V2-PALCO 05** (ticket 01a SUPERSEDED), além dos critérios PAL-IM da Opção A.
 - [ ] M1-CORR-05A — QG-3 PASS e aceite das correções vigentes da M1 na versão identificada na VPS
 - [ ] Ticket 12 do catálogo, `REGISTRO.md` e M03 §15 reconciliados
 - [ ] Nota de publicação entregue ao responsável

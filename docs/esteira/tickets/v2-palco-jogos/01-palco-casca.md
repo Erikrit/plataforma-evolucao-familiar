@@ -34,3 +34,7 @@ A partida ocupa a altura dinâmica com HUD (Sair, título, contador, Dica,
 pausa e reinício), sem realce de toque e com tela cheia por gesto no
 Android (PAL-01 a PAL-04). Prova no Ligue os pontos e na Trilha.
 ```
+
+## Revisão de UX de 2026-12-05 — sem reabrir o ticket técnico
+
+**Status técnico permanece COMPLETED; experiência de imersão NÃO APROVADA.** O palco fixo de `100dvh` foi entregue, mas as faixas brancas e botões genéricos do HUD ainda comunicam aplicativo. A correção é responsabilidade do **novo ticket 01B**, não refazer o 01. PAL-IM-ACE-01 a 05 e aceite humano da Trilha governam a passagem adiante. Ver [spec de imersão](spec.md#revisão-de-produto--opção-a-imersão-por-jogo-2026-12-05).

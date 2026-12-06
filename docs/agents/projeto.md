@@ -11,6 +11,7 @@ Carregar só o trecho que a demanda toca: localizar o ID com `grep -n` e ler a f
 | Assunto | Fonte |
 |---|---|
 | Estado, lacunas, homologação | `docs/produto/STATUS-E-ESCOPO.md` |
+| **Fila de tickets V2, dependências e prevenção de duplicações** | **`docs/esteira/PLANO-UNIFICADO-V2.md`**, conferir estado ativo em `atual.json` antes de executar |
 | Autoridade, níveis, CT | `docs/produto/GOVERNANCA.md` |
 | Visão e limites | `docs/produto/DOCUMENTO-MESTRE.md` |
 | Regra funcional e critérios de aceite | `docs/modulos/<id>/ESPECIFICACAO.md` |

@@ -1,6 +1,6 @@
 # Catálogo ampliado — Marco 1, conteúdo e jogo 2D
 
-**Demanda:** `DEV-CAT-M1-CONTEUDO` · **Tipo:** nova funcionalidade (conteúdo, motores e 2D) · **Origem:** humano · **Status:** READY — direção e divisão em tickets aprovadas pelo responsável pelo Produto em 2026-11-26.
+**Demanda:** `DEV-CAT-M1-CONTEUDO` · **Tipo:** nova funcionalidade (conteúdo, motores e 2D) · **Origem:** humano · **Status reconciliado:** conteúdo/motores entregues, tickets 01–10, 13 e 14 **COMPLETED**; ticket 11 (Barquinho) **REPROVADO/INATIVO**; ticket 12 teve **aceite humano PASS** e o **QG-3 final foi transferido para V2-EXPERIENCIA 07**. **Não executar a sequência histórica abaixo.** Fonte atual: [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 
 **Base:** `develop` @ `3dd147f` (fundação DEV-CAT-M1 concluída). **Fonte funcional:** Módulo 03 §15 v1.9 (Marcos, 12 jogos novos e Barquinho no rio).
 
