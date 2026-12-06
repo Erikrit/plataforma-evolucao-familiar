@@ -1,6 +1,6 @@
 # 04 — Trilha das Estrelas viva: biblioteca `vida`, raposa articulada, orçamento e cache
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 02 e 03 · **Risco:** alto.
+**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 02 (QG-2 concluído), 03 (COMPLETED) e 01B (imersão visual entregue) · **Risco:** alto.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
@@ -8,7 +8,7 @@
 
 **Aceite:** PAL-06, 10 e 12; PAL-ACE-04 a 06 e 08; **aprovação do sentimento e da adequação infantil pelo responsável no aparelho (portão)**.
 
-**Portão:** nenhum ticket depois deste começa sem a aprovação do responsável no celular. Sem aprovação, replanejar a arte (plano B da spec, sempre a custo zero) antes de seguir.
+**Portão:** nenhum ticket de **propagação visual** (PALCO 05 e Jogos 2D 03–06) começa sem a aprovação do responsável no celular, com os itens PAL-IM-ACE-01 a 09 e as métricas técnicas registradas. A limpeza D8 independente não precisa esperar este portão. Sem aprovação, replanejar a arte (plano B da spec, sempre a custo zero) antes de seguir.
 
 ## Execução no Claude Code
 
