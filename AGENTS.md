@@ -10,7 +10,7 @@ Branches: `develop` é a referência de desenvolvimento; `master` é a branch pa
 
 A tabela de fontes, a governança L1–L3/CT, os estados e as proibições estão em `docs/agents/projeto.md`. Ler status e governança só na **triagem de demanda nova**; ticket `READY` com aprovação registrada não os relê. Depois, só o trecho da demanda: requisito localizado pelo ID com `grep -n` e lido por faixa de linhas.
 
-**Antes de escolher o próximo ticket V2:** consultar [fila integrada](docs/esteira/PLANO-UNIFICADO-V2.md) e o campo de demanda ativa em `docs/esteira/estado/atual.json`. Executar somente o ticket sem bloqueios; o ticket V2-PALCO 02 está concluído e o próximo é o 01B. Decisões de cancelamento, absorção e transferência não autorizam reimplementar atividades antigas.
+**Antes de escolher o próximo ticket V2:** consultar [fila integrada](docs/esteira/PLANO-UNIFICADO-V2.md) e o campo de demanda ativa em `docs/esteira/estado/atual.json`. Executar somente o ticket sem bloqueios; consultar a demanda ativa para a sequência vigente. Decisões de cancelamento, absorção e transferência não autorizam reimplementar atividades antigas.
 
 O histórico fechado está no [snapshot Git da V1](https://github.com/Erikrit/plataforma-evolucao-familiar/tree/f58d029658499bdfc3807c0488662c0bc4557dae/docs), **não** na árvore atual; consultar somente para auditoria pontual.
 

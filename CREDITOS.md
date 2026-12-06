@@ -29,3 +29,7 @@ Regra de negócio: a arte não gera custo. Só entram elementos criados pelo pro
 | Raposa do Bosque (rig de 14 peças) | Autoria própria, em código: formas vetoriais desenhadas pelo projeto, sem arquivo de imagem | 2026-12-05 | Não se aplica: obra do projeto | Própria do projeto | `apps/web/src/componentes/desenvolvimento/jogos/arte/raposa.ts` (V2-PALCO 03) |
 | Vida da Trilha: estrelinhas que cintilam, névoa, vaga-lumes, poeira dos passos e faíscas da coleta | Autoria própria, em código: formas vetoriais desenhadas pelo projeto, sem arquivo de imagem | 2026-12-06 | Não se aplica: obra do projeto | Própria do projeto | `apps/web/src/componentes/desenvolvimento/jogos/estrelas/renderizador-pixi.ts` e `.../jogos/vida/vida.ts` (V2-PALCO 04) |
 | Sombra da raposa e animação do rig (respirar, piscar, cauda, orelhas, marcha, pulo, alegria) | Autoria própria, em código: formas vetoriais desenhadas pelo projeto, sem arquivo de imagem | 2026-12-06 | Não se aplica: obra do projeto | Própria do projeto | `apps/web/src/componentes/desenvolvimento/jogos/vida/` (V2-PALCO 04) |
+
+## Trilha V2 · 06/12/2026
+
+Arte original gerada com ChatGPT Image para o projeto, a partir da proposta central aprovada. Uso autorizado pelo responsável. [Acervo](docs/esteira/tickets/v2-palco-jogos/referencia-04b/). clareira.png → clareira.webp (compressão), raposa.png → raposa.webp (900×600, compressão com transparência). Trilha-v2.html incorpora esses WebPs. Sem licença CC0 atribuída às gerações.

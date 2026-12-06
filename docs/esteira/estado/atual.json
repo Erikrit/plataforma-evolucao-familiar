@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
+  "proximaAcao": "Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -60,51 +60,34 @@
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "A1, A2, A3, arte híbrida e orçamentos (ADR-020 itens 1–6) aprovados pelo responsável em 2026-12-05 (a484a0e)"
+      "referencia": "ADR-020 revisada em 2026-12-06 e V2-PALCO 04B"
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
+    "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Portão humano do ticket 04 no celular (PAL-IM-ACE-01..09, PAL-ACE-06 com ?medir, tempo no aparelho); propagação (PALCO 05, Jogos 2D 03–06) bloqueada até a aprovação.",
+    "proximaAcao": "Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
       "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)",
       "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado",
       "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px",
-      "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09"
+      "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09",
+      "2026-12-06: 04 em 0d13fba reprovado visualmente. Produto aprovou Trilha-v2.html, DEC-01–11, VIS-01–03 e correção 04B. Evidências técnicas do 04 no ticket anterior."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "04-vida-trilha",
-      "estado": "PENDING_HUMAN",
+      "ticket": "04b-fidelidade-visual",
+      "estado": "READY",
       "branch": "develop",
-      "base": "dfcbdc2",
-      "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/vida/",
-        "apps/web/src/componentes/desenvolvimento/jogos/arte/{cenario-trilha,pincel}.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/renderizador-pixi.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/{palco-pixi.ts,palco-partida.tsx}",
-        "apps/web/public/sw.js",
-        "apps/web/next.config.ts",
-        "apps/web/scripts/{vida,governador,rig-raposa}.test.mjs",
-        "apps/web/scripts/{e2e-partida-2d,check-peso-2d}.mjs",
-        "apps/web/package.json",
-        "CREDITOS.md"
-      ],
-      "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:48f5813a3c86ccf5b2e8cf1750e38aa3aeb1a40431bc9b6ff9244614889db9e9",
-      "verificador": "PASS (parte automatizada; portão humano pendente)",
-      "revisao": "Padrões: 0 violações (julgamentos aplicados: SW sem 206 e guarda por URL; assinatura do e2e a cada 250 ms; DPR único). Especificação: PAL-ACE-08 tempo sem asserção = decisão humana.",
-      "evidencias": "web 122/122; e2e:partida-2d 26/26 (build isolado :3010/:3011); abertura fria 308,3 kB, quente 7,2 kB da rede (39 do cache); tempo até controle 4,1 s frio / 3,6 s quente em Chromium sem GPU + CPU 4× (base dfcbdc2: 3,9 s frio na mesma emulação); check:peso-2d máx +617 B; QG-1 PASS",
-      "pendenteHumano": "PAL-IM-ACE-01..09 no celular (PWA), PAL-ACE-06 fps/p95 fase 13 com ?medir (no Chrome), tempo até o controle no aparelho (PAL-ACE-08), comparação com o Laboratório, memória de texturas",
-      "mensagemCommit": "feat(jogos): Trilha das Estrelas viva, com raposa articulada e cache do palco\n\nBiblioteca vida (respirar, piscar, cauda, marcha, pulo, paralaxe, vaga-lumes,\npartículas), rig da raposa montado em articulações, governador de qualidade e\nmedição ?medir (PAL-06, PAL-10); service worker só para /_next/static com versão\ne limpeza ao publicar (PAL-12). V2-PALCO 04; portão humano PAL-IM-ACE-09 pendente."
+      "base": "0d13fba",
+      "pendenteHumano": "Aceite em aparelho após implementar 04B"
     },
     "verificacao": {
       "qg1": {

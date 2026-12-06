@@ -1,5 +1,7 @@
 # V2 — Jogos 2D do Laboratório
 
+> **06/12/2026 · [Revisão vigente](../v2-palco-jogos/04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
+
 **Demanda:** `V2-JOGOS-2D` · **Tipo:** evolução de Jogos Digitais · **Origem:** aprovação dos cinco protótipos pelo responsável pelo Produto, com pedido de detalhamento em 2026-12-04.
 
 **Estado reconciliado em 2026-12-05:** **01 integração COMPLETED** e **02 Trilha COMPLETED**, 01a **SUPERSEDED** por V2-PALCO 05; **03–06 PENDING**, 07 homologação/ativação PENDING. A interface imersiva própria de cada jogo (Opção A) está aprovada e é especificada em V2-PALCO 01B/ADR-020. [Ordem vigente](../../PLANO-UNIFICADO-V2.md).

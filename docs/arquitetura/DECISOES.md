@@ -56,6 +56,20 @@ A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a 
 
 ## ADR-020 — Palco dos jogos: partida em tela cheia, sem o shell do app
 
+## Revisão de Produto L3 aprovada em 06/12/2026
+
+Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Esta revisão prevalece sobre as instruções anteriores de sequência, arte, HUD e orçamento. 01, 02, 03 e 01B concluídos tecnicamente. 06 Barquinho adiado. 07 após 05.
+
+**DEC-01 a 04 e VIS-01.** Cartoon 2.5D com ilustrações originais geradas por IA, camadas e animação híbrida. Priorizar sprites prontos ou modelos animados pré-renderizados, depois arte por partes e movimento procedural complementar. PAL-09 admite recursos gratuitos compatíveis com uso familiar não comercial, incluindo CC0, BY, SA, NC e licenças próprias. Conferir por arquivo modificação, distribuição no Git e no cliente, atribuição e compartilhamento pela mesma licença. Registrar origem, termos, data e alterações em CREDITOS.md. Excluir origem incerta ou uso incompatível. Reavaliar antes de comercializar. Custo adicional zero.
+
+**DEC-05, 06 e VIS-02, 03.** Catálogo com ícone, nome e apenas status de conclusão. Remover contagem de fases e percentual também de Continuar. Retomar diretamente a primeira pendência. Jornada e seleção dentro do jogo, preservando bloqueios e liberação vigente. Na Trilha, mundos de cinco fases com evolução da raposa (lenço, pingente lunar, cristal). Sair, progresso local, pausa e Dica visíveis. Pausa reúne continuar, reiniciar, ajuda, seleção quando liberada e sair. Instrução inicial dispensada no primeiro gesto. Preservar relatórios familiares, filtros, API e idempotência.
+
+**DEC-07.** PAL-10 e ADR-020 item 6 passam a tetos experimentais de 2,5 MB na abertura fria, 800 kB de cenário, 600 kB de personagem e 64 MB de texturas. Medir recursos transferidos e memória decodificada separadamente. Manter +2 kB gzip nas telas comuns, controle frio/quente em até 3 s/1 s no aparelho, média ≥55 fps, p95 ≤25 ms e demais critérios vigentes. Ajustar verificadores na implementação com testes de limite. Carregar por jogo e mundo.
+
+**DEC-08 a 11.** Escolher renderizador pela mecânica, PixiJS na Trilha, DOM/CSS/SVG nos tabuleiros. Acervo interno por origem, licença e título, sob demanda. Conceito → aceite visual → protótipo interativo → aceite de jogabilidade → implementação → homologação móvel. Referência de fidelidade da Trilha aprovada no laboratório V2. Cada título terá aprovação própria.
+
+### Texto anterior e requisitos complementares
+
 **Status:** **APROVADA** pelo responsável pelo Produto em 2026-12-05 (itens 1 a 6). Os orçamentos do item 6 são ponto de partida: o ticket 04 de V2-PALCO mede e ajusta, e subir um teto exige nova aprovação. Estende a ADR-018.
 
 ### Contexto

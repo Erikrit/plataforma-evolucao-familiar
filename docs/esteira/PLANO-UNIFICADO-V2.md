@@ -1,5 +1,18 @@
 # Fila integrada de tickets — V1 em testes / evolução V2
 
+## Revisão de Produto L3 aprovada em 06/12/2026
+
+Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Esta revisão prevalece sobre as instruções anteriores de sequência, arte, HUD e orçamento. 01, 02, 03 e 01B concluídos tecnicamente. 06 Barquinho adiado. 07 após 05.
+
+**DEC-01 a 04 e VIS-01.** Cartoon 2.5D com ilustrações originais geradas por IA, camadas e animação híbrida. Priorizar sprites prontos ou modelos animados pré-renderizados, depois arte por partes e movimento procedural complementar. PAL-09 admite recursos gratuitos compatíveis com uso familiar não comercial, incluindo CC0, BY, SA, NC e licenças próprias. Conferir por arquivo modificação, distribuição no Git e no cliente, atribuição e compartilhamento pela mesma licença. Registrar origem, termos, data e alterações em CREDITOS.md. Excluir origem incerta ou uso incompatível. Reavaliar antes de comercializar. Custo adicional zero.
+
+**DEC-05, 06 e VIS-02, 03.** Catálogo com ícone, nome e apenas status de conclusão. Remover contagem de fases e percentual também de Continuar. Retomar diretamente a primeira pendência. Jornada e seleção dentro do jogo, preservando bloqueios e liberação vigente. Na Trilha, mundos de cinco fases com evolução da raposa (lenço, pingente lunar, cristal). Sair, progresso local, pausa e Dica visíveis. Pausa reúne continuar, reiniciar, ajuda, seleção quando liberada e sair. Instrução inicial dispensada no primeiro gesto. Preservar relatórios familiares, filtros, API e idempotência.
+
+**DEC-07.** PAL-10 e ADR-020 item 6 passam a tetos experimentais de 2,5 MB na abertura fria, 800 kB de cenário, 600 kB de personagem e 64 MB de texturas. Medir recursos transferidos e memória decodificada separadamente. Manter +2 kB gzip nas telas comuns, controle frio/quente em até 3 s/1 s no aparelho, média ≥55 fps, p95 ≤25 ms e demais critérios vigentes. Ajustar verificadores na implementação com testes de limite. Carregar por jogo e mundo.
+
+**DEC-08 a 11.** Escolher renderizador pela mecânica, PixiJS na Trilha, DOM/CSS/SVG nos tabuleiros. Acervo interno por origem, licença e título, sob demanda. Conceito → aceite visual → protótipo interativo → aceite de jogabilidade → implementação → homologação móvel. Referência de fidelidade da Trilha aprovada no laboratório V2. Cada título terá aprovação própria.
+
+
 **Reconciliado em:** 2026-12-05 (horário do responsável, UTC−03).  
 **Base auditada:** `develop` `6bbd2f3` (código e estado da esteira). Este documento é um **mapa de ordem e de dependências**, não altera os critérios de negócio dos módulos nem substitui os tickets. Ao executar, consultar o HEAD e a demanda ativa novamente.
 **Produto:** V1 aprovada/homologada funcionalmente em VPS HTTPS de testes restritos, com dados fictícios. As entregas V2 permanecem em desenvolvimento/validação; **nenhum aceite da V1 implica homologação da V2**.
@@ -32,8 +45,9 @@
 | Ordem | Dono / ticket | Estado na auditoria | Regra de entrada e saída |
 |---|---|---|---|
 | **0** | **V2-PALCO 02** | **COMPLETED** | QG-1, QG-2 do ticket e verificador PASS em 2026-12-05; realce de toque em Android real fica para a homologação do 04/07. |
-| **1 — AGORA** | **V2-PALCO 01B — Imersão visual** | PENDING | Após 02 fechado (01/03 já completos), retirar barras brancas, integrar Sair/Dica/Como jogar ao cenário, sem alterar motores. **Demonstrar Trilha + um DOM**; não propagar todos os jogos aqui. |
-| **2 — PORTÃO** | **V2-PALCO 04 — Trilha viva** | PENDING | Combina 02, 03 e 01B: animação ociosa, arte, HUD imersivo, métricas e teste humano no **Android/PWA real** (iPhone quando disponível). **Se a pessoa ainda sentir “aplicativo com jogo dentro”, reprovar e corrigir antes dos demais motores**. |
+| 1 | 01B | COMPLETED | Integrado em dfcbdc2. |
+| 2 | 04 | BLOCKED | Reprovado no aparelho. |
+| 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | READY | Portão humano da correção. |
 | **3** | **V2-PALCO 05 — jogos DOM** | PENDING | Só após portão 04 aprovado. Migrar a identidade específica **em lotes pequenos de 2–3 motores**, utilizando HUD/contratos comuns. Ticket `V2-JOGOS-2D 01a` permanece superseded. |
 | **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
@@ -70,7 +84,7 @@
 
 ## 6. Portões e próximo comando
 
-**Próxima ação válida agora:** terminar a validação `V2-PALCO/02-campo-em-pe-palco-pixi` já aberta na esteira, base/fingerprint reconciliados com o HEAD da `develop`. O ticket 03 (arte) **já está concluído**. Depois executar `V2-PALCO/01b-imersao-visual`. O ticket 04 fecha a primeira experiência imersiva com aprovação humana no aparelho.
+Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06.
 
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.
 

@@ -1,5 +1,7 @@
 # V2 — Jogos 2D animados
 
+> **06/12/2026 · [Revisão vigente](../../esteira/tickets/v2-palco-jogos/04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
+
 **Referência aprovada de produto** — Laboratório de Jogos, versão 7, cenário **2D Animado**. Revisão do protótipo `b13e277bbebe92a093654a4faaa623cd1012c3be`. Os casos de referência abaixo fixam a jogabilidade observada nessa versão. As demais fases são conteúdo a produzir sob as mesmas regras e a homologar no catálogo.
 
 **Recorte da V2** — Trilha das Estrelas, Jardim dos Cristais, Cobrinha · Nó de Saída, Orquestra do Bosque e Feira do Quintal. Feira do Quintal ocupa a vaga de Histórias em Três Cenas no Laboratório. O pacote adiciona cinco jogos ao catálogo da Plataforma e preserva os jogos e o progresso já existentes. Ver [Módulo 03 §13, §15 e §16](ESPECIFICACAO.md) e [Guia de Experiência](../../ux-ui/GUIA-DE-EXPERIENCIA.md). Execução em [V2-JOGOS-2D](../../esteira/tickets/v2-jogos-2d/spec.md).
