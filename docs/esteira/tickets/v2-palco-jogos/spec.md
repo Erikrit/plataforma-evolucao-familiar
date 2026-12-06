@@ -92,6 +92,7 @@
 | # | Entrega | Depende de | Gate |
 |---|---|---|---|
 | 01 | Palco-casca: layout, HUD, toque, tela cheia, PWA; comemoração dentro do palco. | nada | PAL-ACE-01 a 03 |
+| **01B** | **Correção de imersão (Opção A): cenário sob o HUD, identidade temática, Sair/Dica integrados e estados do jogo sem UI da plataforma.** | 01 técnico completo | PAL-IM-ACE-01 a 05; homologação final no 04 |
 | 02 | Campo em pé e palco Pixi da Trilha, com a arte atual. | 01 | PAL-ACE-01, 02 e 10; régua nos dois formatos |
 | 03 | Arte da Trilha **em código** (cenário vetorial e rig da raposa), créditos e medição. **Paralelo a 01 e 02**; sem passo humano de produção de imagem. | só a spec | PAL-ACE-09; pesos de PAL-10 |
 | 04 | Trilha viva: `vida`, raposa articulada, governador, orçamento e cache. | 02 e 03 | PAL-ACE-04 a 06 e 08 e **aprovação do responsável no aparelho (portão)** |
@@ -108,10 +109,10 @@
 
 **Ordem de execução, incluindo as demandas vizinhas:**
 
-1. `V2-PALCO` 01, com o 03 (arte) em paralelo.
-2. `V2-PALCO` 02.
-3. `V2-PALCO` 04, **portão**: o responsável aprova no celular.
-4. `V2-PALCO` 05, depois o 07.
+1. `V2-PALCO` 01 **já concluído tecnicamente**; **01B** corrige imersão antes da homologação visual; 03 (arte) pode seguir em paralelo.
+2. `V2-PALCO` 02 (campo) pode evoluir em paralelo a 01B; integrar ambos antes do 04.
+3. `V2-PALCO` 04, **portão humano PAL-IM-ACE-09**: o responsável aprova a Trilha no celular, além das métricas técnicas.
+4. `V2-PALCO` 05 (mundos próprios para jogos DOM), depois 07 (homologação transversal).
 5. `V2-JOGOS-2D` 03, 04, 05 e 06 (quatro jogos novos, já no palco), depois o 07 (homologa e ativa os cinco).
 6. `V2-EXPERIENCIA` 07 (fecha o Marco 1).
 
@@ -127,7 +128,7 @@ Se o portão do 04 não passar, replanejar a arte antes de seguir; os tickets 05
 
 ## Execução no Claude Code
 
-Os tickets já estão planejados; não é preciso `/sabatina` nem `/planejar` de novo. Começar por `/implementar` no ticket 01 e, em outra sessão, no 03 (arte). Um ticket por sessão. Commit e publicação são do humano.
+Com a Opção A aprovada, **iniciar apenas após a revisão documental ser integrada**, pelo ticket **01B** (o 01 já está concluído tecnicamente). Os tickets 02 (campo) e 03 (arte) podem avançar separadamente conforme dependências; 04 consolida e exige aceite humano no aparelho. Um ticket por sessão. Commit e publicação conforme governança.
 
 ## Revisão de Produto — Opção A: imersão por jogo (2026-12-05)
 
