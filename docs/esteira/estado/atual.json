@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Commit do ticket 03 pelo responsável (sem .claude/worktrees/), /clear e /implementar V2-PALCO 02. Antes do QG-2 de entrega: reconciliar o banco local (trilha-estrelas ativa quebra smoke:e5) e atualizar origin/develop.",
+    "proximaAcao": "Implementar o ticket 02 (campo em pé e palco Pixi).",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -79,34 +79,29 @@
     "atualizadoEm": "2026-12-05",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "03-arte-trilha",
-      "estado": "COMPLETED",
+      "ticket": "02-campo-em-pe-palco-pixi",
+      "estado": "IN_VALIDATION",
       "branch": "develop",
-      "base": "d54bb96",
+      "base": "5d278b5",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/arte/",
-        "apps/web/scripts/arte-trilha.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/palco-pixi.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
+        "apps/web/scripts/campo-estrelas.test.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
         "apps/web/package.json",
-        "CREDITOS.md"
+        "apps/api/scripts/check-e5.mjs"
       ],
-      "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS",
-      "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8",
-      "revisao": "Padrões: 0 violações (julgamentos aplicados: clareiraDe/luaDe, CORTE_LATERAL, grupoDeCristais). Especificação: 0 faltas; créditos por elemento aplicados; chocalho só na Orquestra.",
-      "verificador": "PASS",
-      "evidencias": "QG-1 docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-49-31-701Z.json; npm test web 77/77 (arte-trilha 15/15); peso gzip cenário 2,8 kB, raposa 2,3 kB.",
-      "pendenteHumano": "Adequação infantil e aspecto no aparelho, no portão do 04",
-      "mensagemCommit": "feat(jogos): cenário da Trilha e raposa desenhados em código, a custo zero\n\nCéu, lua, montanhas, pinheiros e cantos com cristais e cogumelos em cinco\ncamadas, com a clareira livre, e raposa de 14 peças sem vão nas emendas\n(PAL-09). Créditos de autoria própria; ainda fora do palco até o ticket 04."
+      "qg2": "PENDENTE_ENTREGA"
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-05T21:49:31.701Z",
+        "em": "2026-12-06T00:30:30.596Z",
         "base": "d54bb9622450855effa72d17439c263a77696c9b",
-        "head": "d54bb9622450855effa72d17439c263a77696c9b",
-        "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8",
+        "head": "5d278b5244d0a8e78a7f917b4028dd96b54843f1",
+        "fingerprint": "sha256:b2e9667ea3b83467174fce89d641a6a468d24591dcdfc0fbbd7dd904cd76d38d",
         "checagens": [
           {
             "nome": "lint",
@@ -140,10 +135,10 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-05T21-49-31-701Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T00-30-30-596Z.json"
       }
     },
-    "fingerprint": "sha256:a5bcea4e1824d0d28c47a9c1daf92ef1eec1b680f6d8145bb76fa55497d868d8"
+    "fingerprint": "sha256:b2e9667ea3b83467174fce89d641a6a468d24591dcdfc0fbbd7dd904cd76d38d"
   },
   "demandasConcluidas": [
     {

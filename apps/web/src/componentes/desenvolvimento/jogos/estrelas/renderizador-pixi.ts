@@ -1,20 +1,26 @@
 /**
- * Cena da Trilha das Estrelas em PixiJS (V2-JOGOS-2D, ticket 02; J2D-VIS-01 e 02).
+ * Cena da Trilha das Estrelas em PixiJS (V2-JOGOS-2D, ticket 02; J2D-VIS-01 e 02), no palco Pixi
+ * comum (V2-PALCO, ticket 02; PAL-05 e PAL-11): o mundo cabe inteiro na tela, o céu e o chão cobrem
+ * as sobras e, no celular em pé, o campo fica em pé (x e y trocados).
  * Importado só por `import()` ao abrir o jogo: não entra no download das outras telas (ADR-018).
  * Floresta noturna em camadas, raposa, estrelas e pedras desenhadas em código (arte original).
  * Com movimento reduzido: sem caminhada, brilho nem explosão; a pedra móvel muda em passos e
  * um contorno pontilhado mostra o próximo trecho que ela vai ocupar.
  */
-import { Application, Container, Graphics } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
+import { criarPalcoPixi } from "../palco-pixi";
 import {
-  ALTURA_AREA,
-  ALTURA_CENA,
   CORES_ESTRELAS as COR,
   FAIXA_CEU,
-  LARGURA_CENA,
-  naCena,
+  LADO_CURTO,
+  LADO_LONGO,
+  campoNoPalco,
+  naMundo,
+  tamanhoDoMundo,
+  type Campo,
   type MontarCenaEstrelas,
 } from "./cena-estrelas";
+import type { FormatoCampo } from "./simulacao-estrelas";
 import { RAIO_RAPOSA, pedraMovelEm, proximaPedraMovel, type Pedra } from "./simulacao-estrelas";
 
 const DURACAO_EXPLOSAO = 0.45;
@@ -30,42 +36,56 @@ function pontosEstrela(raioFora: number, raioDentro: number) {
   return pontos;
 }
 
-function desenharFundo() {
-  const fundo = new Graphics();
-  // Céu, brilho do pôr do sol atrás das montanhas e lua cheia no alto à direita.
-  fundo.rect(0, 0, LARGURA_CENA, ALTURA_CENA).fill(COR.ceu);
-  fundo.rect(0, FAIXA_CEU * 0.45, LARGURA_CENA, FAIXA_CEU * 0.55).fill({ color: COR.ceuBaixo, alpha: 0.8 });
-  fundo.ellipse(LARGURA_CENA / 2, FAIXA_CEU, LARGURA_CENA * 0.55, FAIXA_CEU * 0.45).fill({ color: COR.brilho, alpha: 0.35 });
-  for (let k = 0; k < 14; k += 1) {
-    fundo.circle((k * 97) % LARGURA_CENA, 4 + ((k * 37) % (FAIXA_CEU * 0.5)), 0.8).fill({ color: COR.marca, alpha: 0.7 });
+/** Parte do mundo que a tela mostra, em unidades: o mundo inteiro mais as sobras. */
+type Visivel = Readonly<{ x: number; y: number; largura: number; altura: number }>;
+
+/** Padrão das montanhas (a largura do campo deitado), repetido pela largura visível. */
+const LARGURA_SERRA = LADO_LONGO;
+
+function desenharFundo(fundo: Graphics, formato: FormatoCampo, v: Visivel) {
+  const [mundoL] = tamanhoDoMundo(formato);
+  const [campoL, campoA] = formato === "retrato" ? [LADO_CURTO, LADO_LONGO] : [LADO_LONGO, LADO_CURTO];
+  const direita = v.x + v.largura;
+  fundo.clear();
+  // Céu, brilho do pôr do sol atrás das montanhas e lua cheia no alto.
+  fundo.rect(v.x, v.y, v.largura, v.altura).fill(COR.ceu);
+  fundo.rect(v.x, FAIXA_CEU * 0.45, v.largura, FAIXA_CEU * 0.55).fill({ color: COR.ceuBaixo, alpha: 0.8 });
+  fundo.ellipse(mundoL / 2, FAIXA_CEU, mundoL * 0.55, FAIXA_CEU * 0.45).fill({ color: COR.brilho, alpha: 0.35 });
+  const altoDoCeu = FAIXA_CEU * 0.5 - v.y;
+  const pontos = Math.round((14 * v.largura) / LARGURA_SERRA);
+  for (let k = 0; k < pontos; k += 1) {
+    const x = v.x + (((k * 97) % LARGURA_SERRA) / LARGURA_SERRA) * v.largura;
+    fundo.circle(x, v.y + 4 + (((k * 37) % 23) / 23) * altoDoCeu, 0.8).fill({ color: COR.marca, alpha: 0.7 });
   }
-  // A lua fica longe do selo do contador (canto superior direito, de tamanho fixo em px), entre as montanhas.
-  const lua = LARGURA_CENA * 0.4;
+  // A lua fica longe do selo do contador, entre as montanhas.
+  const lua = mundoL * 0.4;
   fundo.circle(lua, 16, 11).fill(COR.lua);
   fundo.circle(lua - 3, 13, 2.4).fill(COR.luaSombra);
   fundo.circle(lua + 4, 19, 1.8).fill(COR.luaSombra);
-  // Montanhas e árvores na faixa do horizonte.
-  fundo.poly([0, FAIXA_CEU, 70, 14, 150, FAIXA_CEU]).fill(COR.montanha);
-  fundo.poly([110, FAIXA_CEU, 210, 8, 310, FAIXA_CEU]).fill(COR.montanhaClara);
-  fundo.poly([250, FAIXA_CEU, 330, 18, LARGURA_CENA, FAIXA_CEU]).fill(COR.montanha);
-  for (const [x, altura] of [[12, 34], [30, 26], [LARGURA_CENA - 46, 28], [LARGURA_CENA - 22, 36]] as const) {
+  // Montanhas pela largura visível e árvores na faixa do horizonte.
+  for (let x0 = Math.floor(v.x / LARGURA_SERRA) * LARGURA_SERRA; x0 < direita; x0 += LARGURA_SERRA) {
+    fundo.poly([x0, FAIXA_CEU, x0 + 70, 14, x0 + 150, FAIXA_CEU]).fill(COR.montanha);
+    fundo.poly([x0 + 110, FAIXA_CEU, x0 + 210, 8, x0 + 310, FAIXA_CEU]).fill(COR.montanhaClara);
+    fundo.poly([x0 + 250, FAIXA_CEU, x0 + 330, 18, x0 + LARGURA_SERRA, FAIXA_CEU]).fill(COR.montanha);
+  }
+  for (const [x, altura] of [[12, 34], [30, 26], [mundoL - 46, 28], [mundoL - 22, 36]] as const) {
     fundo.rect(x - 2, FAIXA_CEU - 6, 4, 6).fill(COR.tronco);
     fundo.poly([x - 11, FAIXA_CEU - 4, x, FAIXA_CEU - altura, x + 11, FAIXA_CEU - 4]).fill(COR.arvore);
   }
-  // Chão lilás da área jogável, com manchas e cristais nos cantos de baixo.
-  fundo.rect(0, FAIXA_CEU, LARGURA_CENA, ALTURA_AREA).fill(COR.chao);
+  // Chão mais escuro nas sobras e a clareira lilás do campo, com manchas e cristais nos cantos de baixo.
+  fundo.rect(v.x, FAIXA_CEU, v.largura, v.y + v.altura - FAIXA_CEU).fill(COR.chaoEscuro);
+  fundo.rect(0, FAIXA_CEU, campoL, campoA).fill(COR.chao);
   for (let k = 0; k < 9; k += 1) {
     fundo
-      .ellipse(20 + ((k * 151) % 360), FAIXA_CEU + 24 + ((k * 89) % 250), 18, 5)
+      .ellipse(((20 + ((k * 151) % 360)) * campoL) / LADO_LONGO, FAIXA_CEU + ((24 + ((k * 89) % 250)) * campoA) / LADO_CURTO, 18, 5)
       .fill({ color: COR.chaoEscuro, alpha: 0.5 });
   }
-  for (const [x, lado] of [[8, 1], [LARGURA_CENA - 8, -1]] as const) {
-    const y = ALTURA_CENA - 4;
+  for (const [x, lado] of [[8, 1], [campoL - 8, -1]] as const) {
+    const y = FAIXA_CEU + campoA - 4;
     fundo.poly([x, y, x + lado * 4, y - 18, x + lado * 8, y]).fill(COR.cristal);
     fundo.poly([x + lado * 6, y, x + lado * 11, y - 12, x + lado * 15, y]).fill(COR.cristal);
     fundo.poly([x + lado * 2, y - 2, x + lado * 4, y - 14, x + lado * 5, y - 2]).fill(COR.cristalClaro);
   }
-  return fundo;
 }
 
 function desenharRaposa() {
@@ -102,7 +122,7 @@ function desenharRaposa() {
     .fill(COR.contorno);
   raiz.addChild(...pernas, corpo);
   // A raposa ocupa o raio da simulação.
-  raiz.scale.set((RAIO_RAPOSA * ALTURA_AREA * 2) / 24);
+  raiz.scale.set((RAIO_RAPOSA * LADO_CURTO * 2) / 24);
   return { raiz, pernas, corpo };
 }
 
@@ -135,24 +155,15 @@ function desenharProximoTrecho(raio: number) {
 }
 
 export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
-  const { controlador } = cena;
+  const { controlador, alvo } = cena;
   const { fase, movimentoReduzido } = controlador;
-  const escala = (largura: number) => largura / LARGURA_CENA;
-  const app = new Application();
-  await app.init({
-    width: cena.largura,
-    height: cena.largura * (ALTURA_CENA / LARGURA_CENA),
-    background: COR.ceu,
-    resolution: Math.min(window.devicePixelRatio || 1, 2),
-    autoDensity: true,
-    antialias: true,
-    preference: "webgl",
-  });
-  cena.alvo.appendChild(app.canvas);
   const mundo = new Container();
-  mundo.scale.set(escala(cena.largura));
-  app.stage.addChild(mundo);
-  mundo.addChild(desenharFundo());
+  const fundo = new Graphics();
+  mundo.addChild(fundo);
+  let campo: Campo = campoNoPalco(Math.max(alvo.clientWidth, 1), Math.max(alvo.clientHeight, 1));
+  const naCena = (ponto: readonly [number, number]) => naMundo(campo.formato, ponto);
+  /** Peças paradas da fase, reposicionadas quando o campo troca de formato. */
+  const fixas: { peca: Container; ponto: readonly [number, number] }[] = [];
 
   const destino = new Graphics()
     .circle(0, 0, 7)
@@ -163,21 +174,19 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   mundo.addChild(destino);
 
   for (const [x, y, raio] of fase.pedras) {
-    const pedra = desenharPedra(raio * ALTURA_AREA, false);
-    pedra.position.set(...naCena([x, y]));
+    const pedra = desenharPedra(raio * LADO_CURTO, false);
+    fixas.push({ peca: pedra, ponto: [x, y] });
     mundo.addChild(pedra);
   }
 
   const brilhos: Graphics[] = [];
   const estrelas = fase.estrelas.map((ponto) => {
-    const [x, y] = naCena(ponto);
     const brilho = new Graphics().circle(0, 0, 15).fill({ color: COR.estrela, alpha: 0.25 });
-    brilho.position.set(x, y);
     const estrela = new Graphics()
       .poly(pontosEstrela(11, 4.8))
       .fill(COR.estrela)
       .stroke({ width: TRACO, color: COR.estrelaContorno });
-    estrela.position.set(x, y);
+    fixas.push({ peca: brilho, ponto }, { peca: estrela, ponto });
     brilhos.push(brilho);
     mundo.addChild(brilho, estrela);
     return estrela;
@@ -189,7 +198,7 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   let pedraMovel: Graphics | null = null;
   let proximo: Graphics | null = null;
   if (fase.pedraMovel) {
-    const raio = fase.pedraMovel.raio * ALTURA_AREA;
+    const raio = fase.pedraMovel.raio * LADO_CURTO;
     if (movimentoReduzido) {
       proximo = desenharProximoTrecho(raio);
       mundo.addChild(proximo);
@@ -201,25 +210,70 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   const raposa = desenharRaposa();
   mundo.addChild(raposa.raiz);
 
-  const pausa = new Graphics().rect(0, 0, LARGURA_CENA, ALTURA_CENA).fill({ color: COR.contorno, alpha: 0.35 });
+  const pausa = new Graphics();
   pausa.visible = false;
   mundo.addChild(pausa);
 
   const explosoes: { anel: Graphics; inicio: number }[] = [];
+
+  /** PAL-05: o mundo cabe inteiro e centrado; fundo e véu da pausa cobrem a tela toda. */
+  const encaixar = (largura: number, altura: number) => {
+    const anterior = campo.formato;
+    campo = campoNoPalco(largura, altura);
+    mundo.scale.set(campo.escala);
+    mundo.position.set(campo.x, campo.y - FAIXA_CEU * campo.escala);
+    const visivel = {
+      x: -mundo.x / campo.escala,
+      y: -mundo.y / campo.escala,
+      largura: largura / campo.escala,
+      altura: altura / campo.escala,
+    };
+    desenharFundo(fundo, campo.formato, visivel);
+    pausa.clear().rect(visivel.x, visivel.y, visivel.largura, visivel.altura).fill({ color: COR.contorno, alpha: 0.35 });
+    for (const { peca, ponto } of fixas) peca.position.set(...naCena(ponto));
+    // Em pé, a pedra que rola anda na vertical da tela: as setas giram junto.
+    if (pedraMovel) pedraMovel.rotation = campo.formato === "retrato" ? Math.PI / 2 : 0;
+    if (campo.formato !== anterior) {
+      for (const { anel } of explosoes.splice(0)) anel.destroy();
+    }
+    alvo.dataset.formato = campo.formato;
+    alvo.dataset.campo = [campo.x, campo.y, campo.largura, campo.altura].map((n) => n.toFixed(2)).join(" ");
+    cena.aoRedimensionar?.(campo);
+  };
+
   let recolhidas = 0;
-  app.ticker.add((ticker) => {
+  let olharEmPe: -1 | 1 = 1;
+  let ultimaY = fase.raposa[1];
+  let destinoDesenhado = false;
+  const palco = await criarPalcoPixi({
+    alvo,
+    fundo: COR.ceu,
+    aoRedimensionar: encaixar,
+    aoOcultar: () => controlador.pausar(),
+  });
+  palco.app.stage.addChild(mundo);
+  palco.app.ticker.add((ticker) => {
     controlador.passo(ticker.deltaMS);
     const estado = controlador.estado;
     const [rx, ry] = naCena(estado.posicao);
     const caminhando = estado.andando && !movimentoReduzido;
     const balanco = caminhando ? Math.sin(estado.tempo * 16) : 0;
     raposa.raiz.position.set(rx, ry - Math.abs(balanco) * 1.2);
-    raposa.raiz.scale.x = Math.abs(raposa.raiz.scale.x) * estado.olhar;
+    // Em pé, o lado da tela é o y da fase: a raposa olha para onde anda na tela.
+    if (estado.andando && Math.abs(estado.posicao[1] - ultimaY) > 1e-6) olharEmPe = estado.posicao[1] > ultimaY ? 1 : -1;
+    ultimaY = estado.posicao[1];
+    raposa.raiz.scale.x = Math.abs(raposa.raiz.scale.x) * (campo.formato === "retrato" ? olharEmPe : estado.olhar);
     raposa.pernas[0].y = 4 + balanco * 1.8;
     raposa.pernas[1].y = 4 - balanco * 1.8;
 
     destino.visible = estado.destino != null && estado.situacao === "jogando";
     if (estado.destino) destino.position.set(...naCena(estado.destino));
+    // PAL-ACE-02: o e2e conta os quadros do toque até o destino aparecer.
+    if (destino.visible !== destinoDesenhado) {
+      destinoDesenhado = destino.visible;
+      if (destinoDesenhado) alvo.dataset.destino = "";
+      else delete alvo.dataset.destino;
+    }
 
     estrelas.forEach((estrela, k) => {
       const visivel = !estado.coletadas.includes(k);
@@ -269,10 +323,9 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   });
 
   return {
-    redimensionar: (largura) => {
-      app.renderer.resize(largura, largura * (ALTURA_CENA / LARGURA_CENA));
-      mundo.scale.set(escala(largura));
+    destruir: () => {
+      palco.destruir();
+      for (const atributo of ["formato", "campo", "destino"]) delete alvo.dataset[atributo];
     },
-    destruir: () => app.destroy(true, { children: true }),
   };
 };

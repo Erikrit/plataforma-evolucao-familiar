@@ -1,4 +1,7 @@
-/* No palco (PAL-01), a moldura toma a altura que sobra e a cena cabe nela sem distorcer. */
+/*
+ * No palco (PAL-01 e PAL-05), a moldura toma a altura que sobra e a cena a cobre inteira: o mundo
+ * cabe dentro dela e o cenário se estende nas sobras, sem barras nem borda (V2-PALCO 02).
+ */
 .grupo {
   flex: 1;
   min-height: 0;
@@ -8,17 +11,12 @@
   position: relative;
   flex: 1;
   min-height: 10rem;
-  container-type: size;
-  display: grid;
-  place-items: center;
 }
 
 .cena {
-  width: min(100cqw, calc(100cqh * 400 / 344), 40rem);
-  aspect-ratio: 400 / 344;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border: 2px solid #1b1530;
-  border-radius: var(--mantine-radius-md);
   background: #1d2350;
   touch-action: none;
   cursor: pointer;
@@ -28,11 +26,42 @@
   display: block;
 }
 
-/* Começar e Pausado ficam acima do canvas da cena (seletor composto: vence o position do botão). */
+/* Começar, Pausado, instrução e aviso ficam acima do canvas (seletor composto: vence o position do botão). */
 .moldura .comecar,
-.moldura .pausado {
+.moldura .pausado,
+.moldura .instrucao,
+.moldura .aviso {
   position: absolute;
   z-index: 1;
+}
+
+/* Instrução e aviso não pegam o toque: ele chega ao chão por baixo. */
+.instrucao,
+.aviso {
+  inset-inline: 0.5rem;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  margin-inline: auto;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--mantine-radius-md);
+  background: rgb(27 21 48 / 75%);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+
+.instrucao {
+  top: 0.4rem;
+}
+
+.aviso {
+  bottom: 0.5rem;
+}
+
+/* A região de aviso continua no DOM para o leitor de tela anunciar; vazia, não aparece. */
+.aviso[data-vazio] {
+  padding: 0;
+  background: transparent;
 }
 
 /* Contador no HUD do palco. */

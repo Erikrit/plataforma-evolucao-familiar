@@ -269,10 +269,16 @@ export function avancarEstrelas(
   return atual;
 }
 
-/** Onde fica o ponto em relação à raposa, em palavras. */
-export function direcaoEmPalavras(de: Ponto, para: Ponto) {
-  const dx = (para[0] - de[0]) * ASPECTO;
-  const dy = para[1] - de[1];
+/**
+ * Formato do campo na tela (V2-PALCO, PAL-11): em pé, x e y da fase aparecem trocados, e as
+ * palavras de direção seguem a tela.
+ */
+export type FormatoCampo = "paisagem" | "retrato";
+
+/** Onde fica o ponto em relação à raposa, em palavras, como aparece na tela. */
+export function direcaoEmPalavras(de: Ponto, para: Ponto, formato: FormatoCampo = "paisagem") {
+  const [fx, fy] = [(para[0] - de[0]) * ASPECTO, para[1] - de[1]];
+  const [dx, dy] = formato === "retrato" ? [fy, fx] : [fx, fy];
   const partes = [
     Math.abs(dy) > 0.08 ? (dy < 0 ? "acima" : "abaixo") : null,
     Math.abs(dx) > 0.08 ? (dx > 0 ? "à direita" : "à esquerda") : null,
@@ -295,7 +301,12 @@ function estrelaMaisPerto(estado: EstadoEstrelas, fase: FaseEstrelas) {
  * RAP-03: dica 1 orienta a contornar as pedras e observar o caminho; dica 2 indica a estrela
  * disponível mais perto (a régua prova que todas são alcançáveis no cenário).
  */
-export function dicaEstrelas(estado: EstadoEstrelas, fase: FaseEstrelas, nivel: number): DicaEstrelas | null {
+export function dicaEstrelas(
+  estado: EstadoEstrelas,
+  fase: FaseEstrelas,
+  nivel: number,
+  formato: FormatoCampo = "paisagem",
+): DicaEstrelas | null {
   if (estado.situacao === "concluida") return null;
   const estrela = estrelaMaisPerto(estado, fase);
   if (estrela === null) return null;
@@ -309,15 +320,15 @@ export function dicaEstrelas(estado: EstadoEstrelas, fase: FaseEstrelas, nivel: 
     };
   }
   return {
-    texto: `Vá até a estrela ${direcaoEmPalavras(estado.posicao, fase.estrelas[estrela])} da raposa. Ela está marcada na cena.`,
+    texto: `Vá até a estrela ${direcaoEmPalavras(estado.posicao, fase.estrelas[estrela], formato)} da raposa. Ela está marcada na cena.`,
     estrela,
   };
 }
 
 /** Resumo para o leitor de tela: contagem e a estrela mais perto. */
-export function descreverCena(estado: EstadoEstrelas, fase: FaseEstrelas) {
+export function descreverCena(estado: EstadoEstrelas, fase: FaseEstrelas, formato: FormatoCampo = "paisagem") {
   const contagem = `Estrelas: ${estado.coletadas.length} de ${fase.estrelas.length}.`;
   const estrela = estrelaMaisPerto(estado, fase);
   if (estrela === null) return contagem;
-  return `${contagem} Estrela mais perto: ${direcaoEmPalavras(estado.posicao, fase.estrelas[estrela])}.`;
+  return `${contagem} Estrela mais perto: ${direcaoEmPalavras(estado.posicao, fase.estrelas[estrela], formato)}.`;
 }

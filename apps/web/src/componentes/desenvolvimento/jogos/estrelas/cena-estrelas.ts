@@ -1,41 +1,86 @@
 /**
- * O que o renderizador 2D da Trilha das Estrelas (PixiJS, ADR-018) recebe e devolve.
- * A cena só desenha: as regras ficam na simulação e o estado no controlador.
- * Arte original desenhada em código (J2D-VIS-01): sem imagens externas.
+ * O que o renderizador 2D da Trilha das Estrelas (PixiJS, ADR-018) recebe e devolve, e a geometria
+ * do campo no palco (V2-PALCO, ticket 02). A cena só desenha: as regras ficam na simulação e o
+ * estado no controlador. Arte original desenhada em código (J2D-VIS-01): sem imagens externas.
  */
 import type { ControladorEstrelas } from "./controlador-estrelas";
+import type { FormatoCampo } from "./simulacao-estrelas";
 
 export type CenaEstrelas = Readonly<{
+  /** Elemento que o palco cobre inteiro; o canvas acompanha o tamanho dele. */
   alvo: HTMLElement;
   controlador: ControladorEstrelas;
-  /** Largura em pixels; a altura segue a proporção da cena (ALTURA_CENA / LARGURA_CENA). */
-  largura: number;
+  /** Avisado ao montar e a cada mudança de tamanho ou de orientação. */
+  aoRedimensionar?: (campo: Campo) => void;
 }>;
 
-export type RenderizadorEstrelas = Readonly<{
-  redimensionar: (largura: number) => void;
-  destruir: () => void;
-}>;
+export type RenderizadorEstrelas = Readonly<{ destruir: () => void }>;
 
 export type MontarCenaEstrelas = (cena: CenaEstrelas) => Promise<RenderizadorEstrelas>;
 
-/**
- * A cena é desenhada nesta grade e escalada para a largura real. Uma faixa de céu decorativa fica
- * acima da área jogável (o chão), que tem a proporção 4:3 da simulação.
+/*
+ * PAL-11: deitado, o campo é 4:3 como a simulação; em pé, é o mesmo campo com x e y trocados
+ * (3:4). A troca é um espelho na diagonal: preserva distâncias e, portanto, a solução da fase.
  */
-export const LARGURA_CENA = 400;
-export const FAIXA_CEU = 44;
-export const ALTURA_AREA = 300;
-export const ALTURA_CENA = FAIXA_CEU + ALTURA_AREA;
 
-/** Ponto normalizado da área jogável → coordenada da cena. */
-export function naCena([x, y]: readonly [number, number]): [number, number] {
-  return [x * LARGURA_CENA, FAIXA_CEU + y * ALTURA_AREA];
+/** Lados do campo em unidades do mundo; uma altura da simulação vale LADO_CURTO unidades. */
+export const LADO_LONGO = 400;
+export const LADO_CURTO = 300;
+/** Faixa de céu acima do campo, dentro do mundo que precisa caber na tela. */
+export const FAIXA_CEU = 44;
+
+/** Retângulo do campo na tela, em px do palco, e a escala do mundo. */
+export type Campo = Readonly<{
+  formato: FormatoCampo;
+  escala: number;
+  x: number;
+  y: number;
+  largura: number;
+  altura: number;
+}>;
+
+/** Tamanho do mundo (céu + campo) em unidades. */
+export function tamanhoDoMundo(formato: FormatoCampo): readonly [number, number] {
+  return formato === "retrato" ? [LADO_CURTO, FAIXA_CEU + LADO_LONGO] : [LADO_LONGO, FAIXA_CEU + LADO_CURTO];
 }
 
-/** Toque na cena (fração da largura e da altura do elemento) → ponto normalizado da área jogável. */
-export function naArea(fracaoX: number, fracaoY: number): [number, number] {
-  return [fracaoX, (fracaoY * ALTURA_CENA - FAIXA_CEU) / ALTURA_AREA];
+/**
+ * PAL-05: o mundo cabe inteiro no palco e fica centrado; o cenário cobre as sobras.
+ * Palco mais alto que largo usa o campo em pé.
+ */
+export function campoNoPalco(largura: number, altura: number): Campo {
+  const formato: FormatoCampo = altura > largura ? "retrato" : "paisagem";
+  const [mundoL, mundoA] = tamanhoDoMundo(formato);
+  const escala = Math.min(largura / mundoL, altura / mundoA);
+  const x = (largura - mundoL * escala) / 2;
+  const y = (altura - mundoA * escala) / 2 + FAIXA_CEU * escala;
+  const [campoL, campoA] = formato === "retrato" ? [LADO_CURTO, LADO_LONGO] : [LADO_LONGO, LADO_CURTO];
+  return { formato, escala, x, y, largura: campoL * escala, altura: campoA * escala };
+}
+
+/** Ponto normalizado da simulação → unidades do mundo (origem no canto do mundo, céu incluído). */
+export function naMundo(formato: FormatoCampo, [x, y]: readonly [number, number]): [number, number] {
+  return formato === "retrato"
+    ? [y * LADO_CURTO, FAIXA_CEU + x * LADO_LONGO]
+    : [x * LADO_LONGO, FAIXA_CEU + y * LADO_CURTO];
+}
+
+/** Ponto normalizado da simulação → px do palco. */
+export function naTela(campo: Campo, ponto: readonly [number, number]): [number, number] {
+  const [u, v] = campo.formato === "retrato" ? [ponto[1], ponto[0]] : ponto;
+  return [campo.x + u * campo.largura, campo.y + v * campo.altura];
+}
+
+/** Toque em px do palco → ponto normalizado da simulação (fora do campo, a simulação limita). */
+export function naArea(campo: Campo, px: number, py: number): [number, number] {
+  const u = (px - campo.x) / campo.largura;
+  const v = (py - campo.y) / campo.altura;
+  return campo.formato === "retrato" ? [v, u] : [u, v];
+}
+
+/** Setas valem na direção da tela: em pé, trocam os eixos como o campo. */
+export function direcaoNaArea(formato: FormatoCampo, [x, y]: readonly [number, number]): [number, number] {
+  return formato === "retrato" ? [y, x] : [x, y];
 }
 
 export const CORES_ESTRELAS = {

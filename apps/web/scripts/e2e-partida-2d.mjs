@@ -10,6 +10,10 @@
  *    dinâmica inteira, sem rolagem da página nem cabeçalho do app, com a cena e os controles do HUD
  *    visíveis; sem realce de toque; no Ligue os pontos, do `pointerdown` ao ponto ligado no máximo
  *    um quadro; a comemoração abre dentro da tela.
+ * 4. Campo em pé e palco Pixi da Trilha (V2-PALCO, ticket 02; PAL-05, PAL-11, PAL-ACE-02 e 10): no
+ *    celular em pé o campo vira 3:4 e ocupa pelo menos 60% da altura; o toque acha a estrela no
+ *    campo trocado; o canvas cobre o palco e acompanha a rotação; do `pointerdown` ao destino
+ *    desenhado, no máximo um quadro.
  *
  * Requer web (`next start`) e API locais com o seed: PEF_WEB_URL (padrão localhost:3000),
  * NEXT_PUBLIC_API_URL (padrão localhost:3001). Não grava no banco: o catálogo, o início e a
@@ -164,18 +168,34 @@ async function esperarContagem(pagina, valor) {
   await pagina.getByText(new RegExp(`^Estrelas: ${valor} de 5\\.`)).waitFor({ timeout: 15_000 });
 }
 
-/** Toque na área jogável em coordenadas normalizadas (a faixa de céu fica acima, como na cena). */
-async function tocarNaArea(pagina, [x, y]) {
-  const cena = pagina.locator("canvas").first();
-  const caixa = await cena.boundingBox();
-  const faixaCeu = 44 / 344;
-  await pagina.mouse.click(caixa.x + x * caixa.width, caixa.y + (faixaCeu + y * (1 - faixaCeu)) * caixa.height);
+/**
+ * Campo da Trilha na tela: o palco publica o retângulo do campo (`data-campo`, em px do palco) e o
+ * formato. Em pé, x e y da fase trocam (PAL-11).
+ */
+async function lerCampo(pagina) {
+  return pagina.locator("[data-campo]").evaluate((cena) => {
+    const caixa = cena.getBoundingClientRect();
+    const [x, y, largura, altura] = cena.dataset.campo.split(" ").map(Number);
+    return { formato: cena.dataset.formato, x: caixa.x + x, y: caixa.y + y, largura, altura, palco: { width: caixa.width, height: caixa.height } };
+  });
+}
+
+function naTelaDoCampo(campo, [x, y]) {
+  const [u, v] = campo.formato === "retrato" ? [y, x] : [x, y];
+  return [campo.x + u * campo.largura, campo.y + v * campo.altura];
+}
+
+/** Toque na área jogável em coordenadas normalizadas da fase. */
+async function tocarNaArea(pagina, ponto) {
+  await pagina.mouse.click(...naTelaDoCampo(await lerCampo(pagina), ponto));
 }
 
 async function jogarEstrelas(navegador, { movimentoReduzido }) {
   const modo = movimentoReduzido ? "movimento reduzido" : "movimento normal";
+  // Deitado (computador): as setas da tela coincidem com os eixos da fase.
   const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FILA }], {
     reducedMotion: movimentoReduzido ? "reduce" : "no-preference",
+    viewport: { width: 1280, height: 800 },
   });
   try {
     const { pagina, erros } = await novaPagina(contexto);
@@ -217,12 +237,14 @@ async function jogarEstrelas(navegador, { movimentoReduzido }) {
     await modal.waitFor({ state: "hidden" });
     console.log(`ok — ${modo}: dica em dois níveis`);
 
-    // Teclado com foco no jogo: segurar a seta para baixo e depois para a direita recolhe o resto.
+    // Teclado com foco no jogo: na fila, segurar a seta para a direita recolhe o resto. Sem relógio:
+    // o toque leva a raposa à segunda estrela e a cena tira o destino quando ela chega (quadros
+    // lentos no navegador sem tela não mudam o caminho).
+    await tocarNaArea(pagina, FILA.estrelas[1]);
+    await esperarContagem(pagina, 2);
+    await pagina.locator("[data-campo]:not([data-destino])").waitFor({ timeout: 10_000 });
     const grupo = pagina.getByRole("group", { name: /Trilha das Estrelas/ });
     await grupo.focus();
-    await pagina.keyboard.down("ArrowDown");
-    await pagina.waitForTimeout(800);
-    await pagina.keyboard.up("ArrowDown");
     await pagina.keyboard.down("ArrowRight");
     const comemoracao = pagina.getByRole("dialog", { name: "Muito bem!" });
     await comemoracao.waitFor({ timeout: 20_000 });
@@ -325,6 +347,108 @@ async function provarPalcoNaTela(navegador, [width, height]) {
     }
     semErrosInesperados(erros, nome);
     console.log(`ok — palco ${nome}: altura inteira, sem rolagem nem cabeçalho; HUD e cena visíveis`);
+  } finally {
+    await contexto.close();
+  }
+}
+
+/** Celulares em pé (PAL-ACE-10). */
+const TELAS_EM_PE = [
+  [320, 568],
+  [390, 844],
+  [412, 915],
+];
+
+/** O canvas cobre a área da cena inteira: sem barras, o cenário se estende nas sobras (PAL-05). */
+async function canvasCobreOPalco(pagina, nome) {
+  await pagina.waitForFunction(() => {
+    const cena = document.querySelector("[data-campo]");
+    const canvas = cena?.querySelector("canvas");
+    if (!canvas) return false;
+    const [a, b] = [cena.getBoundingClientRect(), canvas.getBoundingClientRect()];
+    return Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
+  }, null, { timeout: 5_000 }).catch(() => assert.fail(`${nome}: o canvas não cobre a área da cena`));
+}
+
+/**
+ * PAL-11 e PAL-ACE-10: em pé, campo 3:4 com pelo menos 60% da altura útil; tocar na estrela do campo
+ * trocado a recolhe. PAL-05: o canvas cobre a cena e acompanha a rotação.
+ */
+async function provarCampoEmPe(navegador, [width, height]) {
+  const nome = `${width}×${height}`;
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FILA }], { viewport: { width, height } });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(ESTRELAS));
+    await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
+    const campo = await lerCampo(pagina);
+    assert.equal(campo.formato, "retrato", `${nome}: em pé, o campo deveria ficar em pé`);
+    assert.ok(Math.abs(campo.altura / campo.largura - 4 / 3) < 0.01, `${nome}: o campo em pé não é 3:4`);
+    assert.ok(campo.altura >= 0.6 * height, `${nome}: o campo ocupa ${Math.round((campo.altura / height) * 100)}% da altura`);
+    await canvasCobreOPalco(pagina, nome);
+    await tocarNaArea(pagina, FILA.estrelas[0]);
+    await esperarContagem(pagina, 1);
+
+    // Girar o aparelho: o campo deita, o canvas acompanha e o toque continua acertando.
+    await pagina.setViewportSize({ width: height, height: width });
+    await pagina.waitForFunction(() => document.querySelector("[data-campo]")?.dataset.formato === "paisagem", null, { timeout: 5_000 });
+    await canvasCobreOPalco(pagina, `${nome} deitado`);
+    await tocarNaArea(pagina, FILA.estrelas[1]);
+    await esperarContagem(pagina, 2);
+    semErrosInesperados(erros, nome);
+    console.log(`ok — campo em pé ${nome}: 3:4 com ${Math.round((campo.altura / height) * 100)}% da altura; toque e rotação`);
+  } finally {
+    await contexto.close();
+  }
+}
+
+/** PAL-ACE-02 na Trilha: sem realce de toque; do pointerdown ao destino desenhado no máximo um quadro. */
+async function provarToqueNaTrilha(navegador) {
+  const { contexto } = await abrirContexto(navegador, [{ jogo: ESTRELAS, conteudo: FILA }], { hasTouch: true });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(ESTRELAS));
+    await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
+    const realce = await pagina.evaluate(() => getComputedStyle(document.querySelector("[data-palco-partida]")).getPropertyValue("-webkit-tap-highlight-color"));
+    assert.equal(realce, "rgba(0, 0, 0, 0)", "Trilha: realce de toque não está transparente");
+    await pagina.evaluate(() => {
+      window.__quadros = 0;
+      const contar = () => {
+        window.__quadros += 1;
+        requestAnimationFrame(contar);
+      };
+      requestAnimationFrame(contar);
+      window.__atraso = null;
+      const cena = document.querySelector("[data-campo]");
+      window.addEventListener(
+        "pointerdown",
+        () => {
+          const inicio = window.__quadros;
+          const observador = new MutationObserver(() => {
+            if (!("destino" in cena.dataset)) return;
+            window.__atraso = window.__quadros - inicio;
+            observador.disconnect();
+          });
+          observador.observe(cena, { attributes: true, attributeFilter: ["data-destino"] });
+        },
+        { capture: true, once: true },
+      );
+    });
+    const [x, y] = naTelaDoCampo(await lerCampo(pagina), [0.5, 0.2]);
+    await pagina.mouse.move(x, y);
+    await pagina.mouse.down();
+    await pagina.mouse.up();
+    await pagina.waitForFunction(() => window.__atraso !== null, null, { timeout: 5_000 });
+    const atraso = await pagina.evaluate(() => window.__atraso);
+    assert.ok(atraso <= 1, `Trilha: do toque ao destino desenhado passaram ${atraso} quadros`);
+
+    // PAL-05: a página saindo (pagehide) pausa a partida; retomar é ação da criança.
+    assert.ok(await pagina.getByRole("button", { name: "Pausar" }).isEnabled(), "Trilha: o toque não começou a partida");
+    await pagina.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
+    await pagina.getByText("Pausado").waitFor({ timeout: 5_000 });
+    assert.ok(await pagina.getByRole("button", { name: "Continuar" }).isVisible(), "Trilha: pausada sem Continuar");
+    semErrosInesperados(erros, "toque na Trilha");
+    console.log(`ok — Trilha: sem realce de toque; destino desenhado ${atraso} quadro(s) depois do pointerdown; pagehide pausa`);
   } finally {
     await contexto.close();
   }
@@ -451,9 +575,11 @@ try {
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await sairNoMeio(navegador);
   for (const tela of TELAS) await provarPalcoNaTela(navegador, tela);
+  for (const tela of TELAS_EM_PE) await provarCampoEmPe(navegador, tela);
+  await provarToqueNaTrilha(navegador);
   await provarToqueNoTracado(navegador);
   await provarTelaCheiaNoPrimeiroToque(navegador);
-  const total = 5 + TELAS.length + 2;
+  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
 } finally {
   await navegador.close();

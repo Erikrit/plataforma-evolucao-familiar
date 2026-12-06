@@ -534,6 +534,14 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.ok(!e.coletadas.includes(d2.estrela), "a dica 2 aponta uma estrela ainda disponível");
   assert.match(d2.texto, /estrela/i);
   assert.equal(sim.dicaEstrelas({ ...e, situacao: "concluida" }, fase, 2), null);
+
+  // V2-PALCO 02 (PAL-11): no campo em pé (x e y trocados), a dica e a descrição falam da tela.
+  const umaADireita = { raposa: [0.1, 0.5], estrelas: [[0.5, 0.5], [0.9, 0.1], [0.9, 0.9], [0.1, 0.1], [0.1, 0.9]], pedras: [] };
+  const soUma = { ...sim.criarPartidaEstrelas(umaADireita), coletadas: [1, 2, 3, 4] };
+  assert.match(sim.dicaEstrelas(soUma, umaADireita, 2).texto, /estrela à direita da raposa/);
+  assert.match(sim.dicaEstrelas(soUma, umaADireita, 2, "retrato").texto, /estrela abaixo da raposa/);
+  assert.match(sim.descreverCena(soUma, umaADireita), /Estrela mais perto: à direita\./);
+  assert.match(sim.descreverCena(soUma, umaADireita, "retrato"), /Estrela mais perto: abaixo\./);
 }
 
 // V2-JOGOS-2D, ticket 02: motor da Trilha das Estrelas no servidor. O conteúdo é o cenário sorteado
@@ -562,10 +570,18 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
 // V2-JOGOS-2D, ticket 02 (RAP-ACE): em todas as variantes das 15 fases, com e sem movimento reduzido,
 // a simulação da web recolhe as cinco estrelas indo por toques à rota da régua (que desvia das pedras
 // fixas) e esperando a pedra móvel passar; cada estrela conta uma vez e a vitória sai uma vez.
+// V2-PALCO 02 (PAL-11): o mesmo vale nos dois formatos do campo. O toque nasce em px da tela
+// (em pé, o x da fase desce e o y vai para a direita) e volta à fase pela conversão do jogo.
 {
   const sim = fonteWeb("componentes/desenvolvimento/jogos/estrelas/simulacao-estrelas");
   const { criarControladorEstrelas } = fonteWeb("componentes/desenvolvimento/jogos/estrelas/controlador-estrelas");
+  const cena = fonteWeb("componentes/desenvolvimento/jogos/estrelas/cena-estrelas");
   const { rotaEstrelas, MEDIDAS_ESTRELAS } = await import("./lib-regua-jogos.mjs");
+  const FORMATOS = [
+    { formato: "paisagem", campo: cena.campoNoPalco(800, 600), naTela: (c, [x, y]) => [c.x + x * c.largura, c.y + y * c.altura] },
+    { formato: "retrato", campo: cena.campoNoPalco(390, 600), naTela: (c, [x, y]) => [c.x + y * c.largura, c.y + x * c.altura] },
+  ];
+  for (const { formato, campo } of FORMATOS) assert.equal(campo.formato, formato, `palco de teste em ${formato}`);
   assert.deepEqual(
     [sim.ASPECTO, sim.RAIO_RAPOSA, sim.RAIO_COLETA, sim.TOTAL_ESTRELAS],
     [MEDIDAS_ESTRELAS.aspecto, MEDIDAS_ESTRELAS.raioRaposa, MEDIDAS_ESTRELAS.raioColeta, MEDIDAS_ESTRELAS.totalEstrelas],
@@ -580,21 +596,21 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
     for (const [variante, cenario] of fase.configuracao.cenarios.entries()) {
       // O servidor aceita o cenário do catálogo e o entrega igual à partida.
       assert.deepEqual(montarConteudoMotor("estrelas", fase.configuracao, () => variante), { tipo: "estrelas", ...cenario });
-      for (const movimentoReduzido of [false, true]) {
-        const onde = `fase ${fase.numero}, variante ${variante + 1}${movimentoReduzido ? ", movimento reduzido" : ""}`;
+      for (const [movimentoReduzido, { formato, campo, naTela }] of [false, true].flatMap((m) => FORMATOS.map((f) => [m, f]))) {
+        const onde = `fase ${fase.numero}, variante ${variante + 1}, ${formato}${movimentoReduzido ? ", movimento reduzido" : ""}`;
         const controlador = criarControladorEstrelas(cenario, { movimentoReduzido });
         let vitorias = 0;
         controlador.aoConcluir = () => { vitorias += 1; };
         let segundos = 0;
         while (controlador.estado.situacao !== "concluida" && segundos < 600) {
           const { estado } = controlador;
-          const dica = sim.dicaEstrelas(estado, cenario, 2);
+          const dica = sim.dicaEstrelas(estado, cenario, 2, formato);
           assert.ok(dica && dica.estrela !== null, `${onde}: sem dica antes da quinta estrela`);
           const rota = rotaEstrelas(cenario, estado.posicao, cenario.estrelas[dica.estrela]);
           assert.ok(rota, `${onde}: estrela ${dica.estrela + 1} sem rota a partir de ${estado.posicao}`);
           // Toca alguns passos à frente na rota; se a pedra móvel bloquear, espera e toca de novo.
           const alvo = rota[Math.min(rota.length - 1, 6)];
-          controlador.tocar(alvo);
+          controlador.tocar(cena.naArea(campo, ...naTela(campo, alvo)));
           for (let quadro = 0; quadro < 30 && controlador.estado.destino && controlador.estado.situacao !== "concluida"; quadro += 1) {
             controlador.passo(1000 / 30);
             segundos += 1 / 30;

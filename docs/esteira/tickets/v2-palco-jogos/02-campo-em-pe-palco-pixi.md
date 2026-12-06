@@ -1,6 +1,6 @@
 # 02 — Campo em pé e palco Pixi da Trilha das Estrelas
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 01 · **Risco:** alto.
+**Demanda:** `V2-PALCO` · **Status:** IN_VALIDATION (base `5d278b5`) · **Depende de:** 01 · **Risco:** alto.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 

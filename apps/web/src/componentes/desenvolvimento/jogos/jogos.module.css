@@ -20,6 +20,15 @@
   margin-inline: auto;
 }
 
+/* Jogo no palco Pixi (V2-PALCO, PAL-05): a cena vai de borda a borda, sem margem nem coluna. */
+.partida:has([data-palco-pixi]) {
+  padding: 0;
+}
+
+.mesaPartida:has([data-palco-pixi]) {
+  max-width: none;
+}
+
 .cartas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

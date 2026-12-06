@@ -9,17 +9,18 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Alert, Button, Stack, Text } from "@mantine/core";
+import { Alert, Button, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud } from "../palco-partida";
 import { criarControladorEstrelas, type ControladorEstrelas } from "./controlador-estrelas";
-import { naArea, type RenderizadorEstrelas } from "./cena-estrelas";
+import { campoNoPalco, direcaoNaArea, naArea, type RenderizadorEstrelas } from "./cena-estrelas";
 import {
   descreverCena,
   dicaEstrelas,
   type EstadoEstrelas,
   type FaseEstrelas,
+  type FormatoCampo,
   type Ponto,
 } from "./simulacao-estrelas";
 import estilos from "./estrelas.module.css";
@@ -39,14 +40,15 @@ const DIRECOES: Record<string, Ponto> = {
   d: [1, 0],
 };
 
-function somarDirecoes(teclas: ReadonlySet<string>): Ponto | null {
+/** Setas valem na direção da tela; em pé, o campo troca os eixos (PAL-11). */
+function somarDirecoes(teclas: ReadonlySet<string>, formato: FormatoCampo): Ponto | null {
   let x = 0;
   let y = 0;
   for (const tecla of teclas) {
     x += DIRECOES[tecla][0];
     y += DIRECOES[tecla][1];
   }
-  return x === 0 && y === 0 ? null : [x, y];
+  return x === 0 && y === 0 ? null : direcaoNaArea(formato, [x, y]);
 }
 
 export function TabuleiroEstrelas({
@@ -65,6 +67,8 @@ export function TabuleiroEstrelas({
   const [estado, setEstado] = useState<EstadoEstrelas | null>(null);
   const [falha, setFalha] = useState(false);
   const [tentativa, setTentativa] = useState(0);
+  const [formato, setFormato] = useState<FormatoCampo>("paisagem");
+  const formatoRef = useRef<FormatoCampo>("paisagem");
 
   useEffect(() => {
     const alvo = cena.current;
@@ -78,15 +82,21 @@ export function TabuleiroEstrelas({
     teclas.current.clear();
     setEstado(controlador.estado);
     setFalha(false);
-    const observador = new ResizeObserver(() => renderizador?.redimensionar(alvo.clientWidth));
+    const aoRedimensionar = ({ formato: novo }: { formato: FormatoCampo }) => {
+      if (novo === formatoRef.current) return;
+      // Girar com uma seta segurada: solta as teclas, para a direção não ficar no eixo antigo.
+      formatoRef.current = novo;
+      teclas.current.clear();
+      controlador.direcionar(null);
+      setFormato(novo);
+    };
 
     void (async () => {
       try {
         const montar = await carregarCena();
         if (cancelado) return;
-        renderizador = await montar({ alvo, controlador, largura: alvo.clientWidth });
+        renderizador = await montar({ alvo, controlador, aoRedimensionar });
         if (cancelado) renderizador.destruir();
-        else observador.observe(alvo);
       } catch {
         if (!cancelado) setFalha(true);
       }
@@ -94,7 +104,6 @@ export function TabuleiroEstrelas({
 
     return () => {
       cancelado = true;
-      observador.disconnect();
       renderizador?.destruir();
       controlador.aoMudar = null;
       controlador.aoConcluir = null;
@@ -127,7 +136,7 @@ export function TabuleiroEstrelas({
       const coletadas = controlador.estado.coletadas.length;
       pedidos.nivel = pedidos.coletadas === coletadas ? pedidos.nivel + 1 : 1;
       pedidos.coletadas = coletadas;
-      const dica = dicaEstrelas(controlador.estado, fase, pedidos.nivel);
+      const dica = dicaEstrelas(controlador.estado, fase, pedidos.nivel, formatoRef.current);
       controlador.dicaEstrela = dica?.estrela ?? null;
       return dica?.texto ?? null;
     });
@@ -148,7 +157,7 @@ export function TabuleiroEstrelas({
     const tecla = evento.key.toLowerCase();
     if (tecla in DIRECOES) {
       teclas.current.add(tecla);
-      controladorRef.current?.direcionar(somarDirecoes(teclas.current));
+      controladorRef.current?.direcionar(somarDirecoes(teclas.current, formatoRef.current));
     } else if (evento.key === " " && evento.target === evento.currentTarget) {
       alternarPausa();
     } else {
@@ -160,7 +169,7 @@ export function TabuleiroEstrelas({
   function aoSoltarTecla(evento: KeyboardEvent<HTMLDivElement>) {
     const tecla = evento.key.toLowerCase();
     if (!(tecla in DIRECOES) || !teclas.current.delete(tecla)) return;
-    controladorRef.current?.direcionar(somarDirecoes(teclas.current));
+    controladorRef.current?.direcionar(somarDirecoes(teclas.current, formatoRef.current));
   }
 
   function aoPerderFoco(evento: FocusEvent<HTMLDivElement>) {
@@ -173,9 +182,9 @@ export function TabuleiroEstrelas({
   function peloToque(evento: PointerEvent<HTMLDivElement>) {
     const caixa = evento.currentTarget.getBoundingClientRect();
     if (caixa.width === 0 || caixa.height === 0) return;
-    controladorRef.current?.tocar(
-      naArea((evento.clientX - caixa.left) / caixa.width, (evento.clientY - caixa.top) / caixa.height),
-    );
+    // O mesmo encaixe que a cena desenha (PAL-05 e PAL-11): px do palco → ponto da fase.
+    const campo = campoNoPalco(caixa.width, caixa.height);
+    controladorRef.current?.tocar(naArea(campo, evento.clientX - caixa.left, evento.clientY - caixa.top));
   }
 
   const situacao = estado?.situacao ?? "pronta";
@@ -193,7 +202,6 @@ export function TabuleiroEstrelas({
       onKeyUp={aoSoltarTecla}
       onBlur={aoPerderFoco}
     >
-      <Text fw={600}>Guie a raposa e recolha as cinco estrelas.</Text>
       {falha ? (
         <Alert color="red" role="alert">
           <Stack align="flex-start">
@@ -208,7 +216,11 @@ export function TabuleiroEstrelas({
         </span>
       </NoHud>
       <div className={estilos.moldura}>
-        <div ref={cena} className={estilos.cena} aria-hidden="true" onPointerDown={peloToque} />
+        <div ref={cena} className={estilos.cena} data-palco-pixi="" aria-hidden="true" onPointerDown={peloToque} />
+        {/* Sobre o céu, sem tomar altura do campo (PAL-ACE-10). */}
+        <Text fw={600} className={estilos.instrucao}>
+          Guie a raposa e recolha as cinco estrelas.
+        </Text>
         {situacao === "pronta" ? (
           <Button className={estilos.comecar} size="lg" onClick={alternarPausa}>
             Começar
@@ -219,6 +231,9 @@ export function TabuleiroEstrelas({
             Pausado
           </span>
         ) : null}
+        <Text size="sm" role="status" className={estilos.aviso} data-vazio={estado?.aviso ? undefined : ""}>
+          {estado?.aviso ?? ""}
+        </Text>
       </div>
       <NoHud lugar="jogo">
         <Button
@@ -241,12 +256,10 @@ export function TabuleiroEstrelas({
         </Button>
       </NoHud>
       {estado ? (
-        <>
-          <Text size="sm">{descreverCena(estado, fase)}</Text>
-          <Text size="sm" role="status">
-            {estado.aviso ?? ""}
-          </Text>
-        </>
+        // A contagem já está no HUD; a direção da estrela mais perto é para o leitor de tela.
+        <VisuallyHidden>
+          <Text size="sm">{descreverCena(estado, fase, formato)}</Text>
+        </VisuallyHidden>
       ) : null}
     </Stack>
   );
