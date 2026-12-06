@@ -38,7 +38,9 @@ Ordem proposta após aceite artístico por título e portão 04B, com validaçã
 
 ## Fatia 1 — DIF e EST em Trilha, Ligue os pontos e Memória (2026-12-06)
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PASS no ticket (gatilho `qg2NoTicket`: schema, migração, carga) · **Verificador:** PASS · **Fingerprint:** `sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af` · **Homologação:** PENDING_HUMAN.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PASS no ticket (gatilho `qg2NoTicket`: schema, migração, carga) · **Verificador:** PASS · **Fingerprint:** `sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af` · **Homologação:** APROVADA pelo responsável em 06/12/2026 para a entrega `dd9e746`.
+
+Preparar o protótipo visual de Memória de figuras e obter aceite artístico antes do lote visual de Traçado + Memória do PALCO 05. A aprovação foi comunicada sem novos valores para os tempos-base nem decisão específica sobre a classificação de **Como jogar** como dica.
 
 Entregue: tempo da tentativa com a mesma regra nos três títulos (largada na 1ª ação; pausa, dica, escolha de fase e segundo plano suspendem, sem dupla contagem); tempo esgotado encerra a tentativa com Tentar de novo e Sair; +20% do tempo-base a cada duas expirações seguidas, até +60%, zerado no sucesso (contagem no servidor); avaliação de 1 a 3 estrelas por fase (50%/75% do tempo-base, uma com dica), melhor resultado persistido, idempotente em reenvio e concorrência; saldo resgatável intacto. Pausa nova nos jogos DOM com tempo. Migração `20261206120000_tempo_estrelas_fase` só acrescenta colunas; fases concluídas antes ficam sem avaliação até a próxima conclusão.
 
