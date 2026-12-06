@@ -2,11 +2,11 @@
 
 ## Revisão de Produto L3 aprovada em 06/12/2026
 
-Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Esta revisão prevalece sobre as instruções anteriores de sequência, arte, HUD e orçamento. 01, 02, 03 e 01B concluídos tecnicamente. 06 Barquinho adiado. 07 após 05.
+04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.
 
 **DEC-01 a 04 e VIS-01.** Cartoon 2.5D com ilustrações originais geradas por IA, camadas e animação híbrida. Priorizar sprites prontos ou modelos animados pré-renderizados, depois arte por partes e movimento procedural complementar. PAL-09 admite recursos gratuitos compatíveis com uso familiar não comercial, incluindo CC0, BY, SA, NC e licenças próprias. Conferir por arquivo modificação, distribuição no Git e no cliente, atribuição e compartilhamento pela mesma licença. Registrar origem, termos, data e alterações em CREDITOS.md. Excluir origem incerta ou uso incompatível. Reavaliar antes de comercializar. Custo adicional zero.
 
-**DEC-05, 06 e VIS-02, 03.** Catálogo com ícone, nome e apenas status de conclusão. Remover contagem de fases e percentual também de Continuar. Retomar diretamente a primeira pendência. Jornada e seleção dentro do jogo, preservando bloqueios e liberação vigente. Na Trilha, mundos de cinco fases com evolução da raposa (lenço, pingente lunar, cristal). Sair, progresso local, pausa e Dica visíveis. Pausa reúne continuar, reiniciar, ajuda, seleção quando liberada e sair. Instrução inicial dispensada no primeiro gesto. Preservar relatórios familiares, filtros, API e idempotência.
+**DEC-05, 06 e VIS-02, 03.** Catálogo com ícone, nome e apenas status de conclusão. Remover contagem de fases e percentual também de Continuar. Retomar diretamente a primeira pendência. Jornada e seleção dentro do jogo, preservando bloqueios e liberação vigente. Um cenário por jogo nas 15 fases. Na Trilha, Bosque do Crepúsculo. Vale da Lua e Reino dos Cristais reservados para expansão. Ver E5-F04 e DIF-01 a 10 para tempo e bônus. Sair, progresso local, pausa e Dica visíveis. Pausa reúne continuar, reiniciar, ajuda, seleção quando liberada e sair. Instrução inicial dispensada no primeiro gesto. Preservar relatórios familiares, filtros, API e idempotência.
 
 **DEC-07.** PAL-10 e ADR-020 item 6 passam a tetos experimentais de 2,5 MB na abertura fria, 800 kB de cenário, 600 kB de personagem e 64 MB de texturas. Medir recursos transferidos e memória decodificada separadamente. Manter +2 kB gzip nas telas comuns, controle frio/quente em até 3 s/1 s no aparelho, média ≥55 fps, p95 ≤25 ms e demais critérios vigentes. Ajustar verificadores na implementação com testes de limite. Carregar por jogo e mundo.
 
@@ -47,8 +47,8 @@ Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente 
 | **0** | **V2-PALCO 02** | **COMPLETED** | QG-1, QG-2 do ticket e verificador PASS em 2026-12-05; realce de toque em Android real fica para a homologação do 04/07. |
 | 1 | 01B | COMPLETED | Integrado em dfcbdc2. |
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
-| 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | READY | Portão humano da correção. |
-| **3** | **V2-PALCO 05 — jogos DOM** | PENDING | Só após portão 04 aprovado. Migrar a identidade específica **em lotes pequenos de 2–3 motores**, utilizando HUD/contratos comuns. Ticket `V2-JOGOS-2D 01a` permanece superseded. |
+| 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
+| **3** | **V2-PALCO 05 — jogos DOM** | PENDING | Portão 04B aprovado. Incluir DIF-01 a 10. Migrar a identidade específica **em lotes pequenos de 2–3 motores**, utilizando HUD/contratos comuns. Ticket `V2-JOGOS-2D 01a` permanece superseded. |
 | **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03–06 e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
@@ -84,7 +84,7 @@ Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente 
 
 ## 6. Portões e próximo comando
 
-Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06.
+04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.
 
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.
 

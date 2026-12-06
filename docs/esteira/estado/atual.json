@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06.",
+  "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Homologar 04B no celular (PAL-IM-ACE-09). 05 e V2-JOGOS-2D 03–06 seguem bloqueados até o aceite.",
+    "proximaAcao": "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -79,16 +79,17 @@
       "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px",
       "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09",
       "2026-12-06: 04 em 0d13fba reprovado visualmente. Produto aprovou Trilha-v2.html, DEC-01–11, VIS-01–03 e correção 04B. Evidências técnicas do 04 no ticket anterior.",
-      "2026-12-06: 04B implementado (WebPs aprovados, HUD madeira/folha, Pausa com Escolher fase quando liberada); QG-1 PASS bda7e45c, verificador PASS; PENDING_HUMAN para PAL-IM-ACE-09. Catálogo DEC-05 e mundos/acessórios DEC-06 fora do 04B até aprovar artes."
+      "2026-12-06: 04B implementado (WebPs aprovados, HUD madeira/folha, Pausa com Escolher fase quando liberada); QG-1 PASS bda7e45c, verificador PASS; PENDING_HUMAN para PAL-IM-ACE-09. Catálogo DEC-05 e mundos/acessórios DEC-06 fora do 04B até aprovar artes.",
+      "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10. Fechar parâmetros do bônus antes do crédito."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
     "ticketAtivo": {
       "ticket": "04b-fidelidade-visual",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "branch": "develop",
       "base": "7b6c88d",
-      "pendenteHumano": "PAL-IM-ACE-09 no aparelho (3 declarações); ?medir na fase 13 em Android/iPhone; aprovar recorte deitado, pedras provisórias, texto da placa e Sair sem confirmação; smoke:e5 no fechamento (banco local com trilha-estrelas ativa)",
+      "pendenteHumano": null,
       "arquivos": [
         "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
         "apps/web/src/componentes/desenvolvimento/jogos/arte/trilha/",
