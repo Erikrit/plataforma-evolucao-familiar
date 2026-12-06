@@ -13,3 +13,7 @@
 ## Execução no Claude Code
 
 Um ticket por sessão. `/implementar` este ticket com `tdd` nas costuras, QG-1, `verificador`, QG-2 e `revisao-codigo`. Preservar progresso, saldo e histórico. Commit e publicação são do humano.
+
+## Complemento obrigatório — aprovação de imersão (2026-12-05)
+
+**Depende também do ticket 01B para integrar HUD e cena**, sem bloquear trabalho isolado de arte no 03 ou campo no 02. Além das métricas originais, este ticket é o **portão de aprovação visual e interativa PAL-IM-ACE-01 a 09** da Trilha em celular real. Não basta FPS, tela cheia ou animação: verificar Sair/Dica/Como jogar/comemoração com linguagem do mundo da Trilha e nenhum cabeçalho/rodapé do aplicativo. Registrar explicitamente aprovação ou reprovação humana; se reprovado, não iniciar 05 nem novos jogos que dependam deste palco.
