@@ -2,6 +2,8 @@
 
 Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e recomenda o próximo passo; você decide.
 
+**Na fase V2 atual:** antes de executar tickets, conferir a [fila integrada](PLANO-UNIFICADO-V2.md). Não seguir comandos antigos no fim das specs: alguns tickets estão concluídos, cancelados, absorvidos ou transferidos. **V2-PALCO 02 está em validação**; encerrar seu QG-2 antes de iniciar 01B. O encerramento QG-3 da versão na VPS pertence somente a V2-EXPERIENCIA 07.
+
 ## Fluxos
 
 | Demanda | Caminho |
