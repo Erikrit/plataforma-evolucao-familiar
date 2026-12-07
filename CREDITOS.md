@@ -46,3 +46,7 @@ Cenários Cartoon 2.5D gerados por IA para o projeto e aprovados em 07/12/2026. 
 ## Sudoku de figuras
 
 Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Cenário WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-sudoku/sudoku-ok.webp).
+
+## Do menor ao maior
+
+Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Cenário WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-ordenacao/pista-aprovada.webp).

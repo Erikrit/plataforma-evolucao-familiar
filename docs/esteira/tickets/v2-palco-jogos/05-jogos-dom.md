@@ -269,4 +269,4 @@ Próximo: homologar no aparelho esta dupla (e Letra inicial, se ainda pendente).
 
 ### Dupla Do menor ao maior e Sudoku de figuras
 
-O responsável aprovou o [protótipo Sudoku de figuras](referencia-05-sudoku/Sudoku-de-figuras.html) em 07/12/2026. Usar a [oficina de azulejos](referencia-05-sudoku/sudoku-ok.webp) como cenário e comparar as grades 4×4 e 6×6 em retrato e paisagem. Do menor ao maior aguarda aceite da versão corrigida antes da implementação conjunta.
+O responsável aprovou o [protótipo Sudoku de figuras](referencia-05-sudoku/Sudoku-de-figuras.html) em 07/12/2026. Usar a [oficina de azulejos](referencia-05-sudoku/sudoku-ok.webp) como cenário e comparar as grades 4×4 e 6×6 em retrato e paisagem. O responsável também aprovou [Do menor ao maior v2](referencia-05-ordenacao/Do-menor-ao-maior-v2.html), com [pista das placas](referencia-05-ordenacao/pista-aprovada.webp). Implementar a dupla com DIF/EST e verificar as fases 1 e 15 em retrato e paisagem, incluindo dez números de cinco dígitos e Sudoku 6×6.
