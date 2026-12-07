@@ -566,8 +566,11 @@ test("DEV-CAT-P01 e P03: Letra inicial e Adivinha pela pista com 15 fases aprova
   const novos = ids.map((id) => CATALOGO_JOGOS_E5.find((j) => j.id === id));
   assert.ok(novos.every(Boolean), "os dois jogos estão na carga");
   assert.deepEqual(avaliarCatalogo(novos).falhas, []);
-  assert.ok(novos.every((j) => estaAtivo(j) && j.fases.length === 15));
+  assert.ok(novos.every((j) => j.fases.length === 15));
   const [letra, pista] = novos;
+  // V2-PALCO 05A (CAT-01 A): Adivinha pela pista fica arquivada com as fases preservadas.
+  assert.equal(estaAtivo(letra), true);
+  assert.equal(estaAtivo(pista), false);
   for (const id of ["mae-filhote", "metades"]) assert.equal(CATALOGO_JOGOS_E5.some((j) => j.id === id), false, `${id} fora da carga`);
   // Escolha sem rótulo que entregue: nomes ocultos, regra declarada e dica de 1º nível curada.
   for (const [j, campo] of [[letra, "inicio"], [pista, "pista"]]) {
@@ -983,19 +986,23 @@ test("estrelas: variante que é só o espelho horizontal da outra reprova (Varie
 });
 
 
-// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO: 18 jogos ativos com 15 fases cada
-// (Barquinho no rio, ticket 11, e Trilha das Estrelas, V2-JOGOS-2D, estão desativados), todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03: catálogo carregado com 18 jogos ativos de 15 fases aprovado pela régua", () => {
+// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos:
+// 10 jogos ativos com 15 fases cada (Barquinho no rio, ticket 11, e Trilha das Estrelas, V2-JOGOS-2D, também
+// desativados), todos aprovados pela régua (modo estrito).
+test("DEV-CAT-P01 e P03, CAT-01 A: catálogo carregado com 10 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
   const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
   assert.deepEqual(jogosAtivos.map((j) => j.id).sort(), [
-    "ache-escondido", "adivinha-pista", "animais-habitat", "caminho-cores", "conte-toque", "encontre-diferencas", "entrega-jardim",
-    "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
-    "separar-lixo", "sudoku-figuras",
+    "entrega-jardim", "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria",
+    "menor-maior", "robo-setas", "sudoku-figuras",
   ]);
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
-  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia", "trilha-estrelas"]);
+  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 150);
+  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
+    "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
+    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "separar-lixo", "sequencia", "trilha-estrelas",
+  ]);
   assert.ok(CATALOGO_JOGOS_E5.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
   // Ticket 13: Histórias com nome até a fase 5, só figuras a partir da 6 e intrusas a partir da 11.
   const historias = CATALOGO_JOGOS_E5.find((j) => j.id === "historias-cenas");

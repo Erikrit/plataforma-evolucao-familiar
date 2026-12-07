@@ -45,8 +45,8 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Executar V2-PALCO 05A para retirar os oito jogos preservando histórico. Depois retomar PALCO 05 por Letra inicial, com DIF/EST.",
-  "atualizadoEm": "2026-12-06",
+  "proximaAcao": "Retomar V2-PALCO 05 pelo lote visual de Letra inicial, com DIF/EST no motor de Escolha.",
+  "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Executar V2-PALCO 05A para retirar os oito jogos preservando histórico. Depois retomar PALCO 05 por Letra inicial, com DIF/EST.",
+    "proximaAcao": "Retomar V2-PALCO 05 pelo lote visual de Letra inicial, com DIF/EST no motor de Escolha.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -90,35 +90,42 @@
       "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
       "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos.",
       "2026-12-07: responsável aprovou os protótipos de Letra inicial e Adivinha pela pista. Lote visual de dois títulos liberado à época.",
-      "CAT-01 A, CAT-02 A e CAT-03 A aprovadas em 2026-12-06 no horário do Produto. Próximo ticket 05A. Retomar 05 por Letra inicial. Os dois protótipos de reposição estão na fila V2-CURADORIA."
+      "CAT-01 A, CAT-02 A e CAT-03 A aprovadas em 2026-12-06 no horário do Produto. Próximo ticket 05A. Retomar 05 por Letra inicial. Os dois protótipos de reposição estão na fila V2-CURADORIA.",
+      "2026-12-07: 05A COMPLETED (fingerprint 570b27d1; QG-1, QG-2 do ticket e verificador PASS). Oito títulos arquivados pela carga; 10 ativos e 150 fases; histórico preservado. Próximo: 05 por Letra inicial."
     ],
-    "atualizadoEm": "2026-12-06",
+    "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05-jogos-dom (primeiro lote visual: Traçado + Memória)",
+      "ticket": "05a-retirada-catalogo",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "394af0f",
+      "base": "b3d779c",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/",
-        "apps/web/scripts/"
+        "apps/api/prisma/carga-oficial.mjs",
+        "apps/api/prisma/catalogo-jogos-*-e5.mjs",
+        "apps/api/scripts/qg-cat-trilhas.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/smoke-e5.mjs"
       ],
-      "qg1": "PASS — sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
-      "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+      "qg1": "PASS — sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
+      "qg2": "PASS no ticket — sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d (não fecha entrega)",
+      "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
       "verificador": "PASS",
-      "homologacaoHumana": "APROVADA para Memória de figuras pelo responsável; regressão de Ligue os pontos já verificada tecnicamente, sem relato humano específico.",
-      "mensagemCommit": "feat(jogos): dá à Memória a mesa aprovada no palco\n\nMemória de figuras passa a usar o cenário e os controles do protótipo, com cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos permanecem."
+      "evidencias": [
+        "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T02-09-07-721Z.json",
+        "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-07T02-13-36-006Z.json"
+      ],
+      "mensagemCommit": "feat(jogos): arquiva oito títulos antes do novo layout\n\nA carga oficial desativa os oito jogos da curadoria CAT-01 A e deixa 10 ativos e 150 fases. Fases, progresso, estrelas e histórico seguem preservados, e os títulos arquivados não abrem novas partidas."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T00:34:46.806Z",
-        "base": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
-        "head": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
-        "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+        "em": "2026-12-07T02:09:07.721Z",
+        "base": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
+        "head": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
+        "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
         "checagens": [
           {
             "nome": "lint",
@@ -139,6 +146,12 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -149,25 +162,37 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T00-34-46-806Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T02-09-07-721Z.json"
       },
       "qg2": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-06T23:17:08.691Z",
-        "base": "b245e8af006170301789c8135c61e8a01dc1ca1d",
-        "head": "b245e8af006170301789c8135c61e8a01dc1ca1d",
-        "fingerprint": "sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af",
+        "em": "2026-12-07T02:13:36.006Z",
+        "base": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
+        "head": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
+        "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
         "checagens": [
           {
             "nome": "build",
             "status": "PASS",
             "comando": "npm run build",
             "exit": 0,
-            "motivo": "reaproveitado: PASS em 2026-12-06T23:12:33.650Z com o mesmo fingerprint"
+            "motivo": "reaproveitado: PASS em 2026-12-07T02:12:20.782Z com o mesmo fingerprint"
           },
           {
             "nome": "testes",
@@ -188,21 +213,9 @@
             "exit": 0
           },
           {
-            "nome": "smoke-des",
-            "status": "PASS",
-            "comando": "npm run smoke:des -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "smoke-lan-sug",
             "status": "PASS",
             "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-historico-resumo",
-            "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
             "exit": 0
           },
           {
@@ -216,21 +229,9 @@
             "status": "PASS",
             "comando": "npm run smoke:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "e2e-partida-2d",
-            "status": "PASS",
-            "comando": "npm run e2e:partida-2d -w @pef/web",
-            "exit": 0
-          },
-          {
-            "nome": "verificar-tela",
-            "status": "PASS",
-            "comando": "npm run -s esteira:tela",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-06T23-17-08-691Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-07T02-13-36-006Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -278,7 +279,7 @@
       },
       "verifier": "PASS"
     },
-    "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591"
+    "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d"
   },
   "demandasConcluidas": [
     {

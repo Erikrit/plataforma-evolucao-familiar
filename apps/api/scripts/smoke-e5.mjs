@@ -100,7 +100,7 @@ try {
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
   conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
     && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 18
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 10
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
   conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
@@ -178,7 +178,7 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 18
+    recente === "labirinto" && depois.dados.jogos.length === 10
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
   const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
@@ -240,53 +240,45 @@ try {
   };
   const concluirFase1 = async ({ jogo }) => concluir(novaChave(), jogo.versao, familia.token, `${catalogo}/${jogo.id}/fases/1`);
   const letra = await abrirFase1("letra-inicial");
-  const pista = await abrirFase1("adivinha-pista");
-  conferir("Letra inicial e Adivinha pela pista abrem escolha com nomes ocultos e dica",
-    [letra, pista].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "linguagem"
-      && inicio.status === 201 && conteudo.tipo === "escolha" && conteudo.ocultarNomes === true
-      && typeof conteudo.dica === "string" && conteudo.opcoes.some((opcao) => opcao.id === conteudo.resposta)));
+  conferir("Letra inicial abre escolha com nomes ocultos e dica",
+    letra.jogo?.fases.length === 15 && letra.jogo.categoria === "linguagem"
+      && letra.inicio.status === 201 && letra.conteudo.tipo === "escolha" && letra.conteudo.ocultarNomes === true
+      && typeof letra.conteudo.dica === "string"
+      && letra.conteudo.opcoes.some((opcao) => opcao.id === letra.conteudo.resposta));
+  // V2-PALCO 05A (CAT-01 A): oito títulos arquivados saem do catálogo e não abrem novas partidas.
+  const arquivados = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
+    "animais-habitat", "encontre-diferencas", "ache-escondido"];
+  const iniciosArquivados = await Promise.all(arquivados.map((id) => iniciar(familia.token, `${catalogo}/${id}/fases/1`)));
+  conferir("Títulos arquivados ficam fora do catálogo e recusam nova partida por acesso direto",
+    arquivados.every((id) => !antes.dados.jogos.some((item) => item.id === id))
+    && iniciosArquivados.every((inicio) => inicio.status === 404));
+  // Conclusões anteriores à retirada (fixture): o registro continua; a retomada não oferece o título.
+  const editoriaisArquivados = await prisma.jogoDigital.findMany({
+    where: { id: { in: arquivados } }, select: { id: true, nome: true, categoria: true, versao: true },
+  });
+  const quandoArquivado = new Date();
+  for (const jogo of editoriaisArquivados) {
+    await prisma.progressoFaseJogo.create({
+      data: {
+        familiaId: familia.familiaId, pessoaId, jogoId: jogo.id, fase: 1,
+        primeiraExploracaoEm: quandoArquivado, versaoPrimeiraExploracao: jogo.versao,
+        ultimaAberturaEm: quandoArquivado, versaoUltimaAbertura: jogo.versao,
+        concluidaEm: quandoArquivado, versaoConclusao: jogo.versao, chaveConclusao: `05a-${jogo.id}`.padEnd(32, "0"),
+        nomeNaConclusao: jogo.nome, categoriaNaConclusao: jogo.categoria, melhorEstrelas: 2,
+      },
+    });
+  }
+  const aposArquivados = await lerCatalogo();
+  conferir("Retomada e destaques ignoram título arquivado aberto por último",
+    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 10
+    && !aposArquivados.dados.destaques.some((id) => arquivados.includes(id))
+    && (await iniciar(familia.token, `${catalogo}/adivinha-pista/fases/2`)).status === 404);
   // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
   conferir("Barquinho no rio desativado fica fora do catálogo da família",
     !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
   // V2-JOGOS-2D, ticket 02: a Trilha das Estrelas fica inativa até a ativação do lote (ticket 07).
   conferir("Trilha das Estrelas inativa fica fora do catálogo da família",
     !antes.dados.jogos.some((item) => item.id === "trilha-estrelas"));
-  // DEV-CAT-M1-CONTEUDO, ticket 05: Caminho de cores abre a grade, a cor indicada, a partida e a chegada.
-  const cores = await abrirFase1("caminho-cores");
-  conferir("Caminho de cores abre a grade com cor indicada, partida e chegada",
-    cores.jogo?.fases.length === 15 && cores.inicio.status === 201 && cores.conteudo.tipo === "cores"
-    && ["a", "v", "m", "r"].includes(cores.conteudo.cor)
-    && cores.conteudo.mapa[cores.conteudo.inicio.linha][cores.conteudo.inicio.coluna] === "I"
-    && cores.conteudo.mapa[cores.conteudo.chegada.linha][cores.conteudo.chegada.coluna] === "F");
-  // DEV-CAT-M1-CONTEUDO, ticket 06: motor contagem.
-  const conte = await abrirFase1("conte-toque");
-  const mais = await abrirFase1("qual-tem-mais");
-  conferir("Conte e toque e Qual tem mais? abrem contagem em Números",
-    [conte, mais].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "numeros"
-      && inicio.status === 201 && conteudo.tipo === "contagem")
-    && conte.conteudo.modo === "tocar" && Array.isArray(conte.conteudo.corretas)
-    // Homologação de 2026-11-27: sobram figuras do tipo pedido; é preciso contar e parar.
-    && conte.conteudo.corretas.length > conte.conteudo.alvo
-    && mais.conteudo.modo === "comparar" && mais.conteudo.grupos.some((g) => g.id === mais.conteudo.resposta));
-  // DEV-CAT-M1-CONTEUDO, ticket 07: motor classificar.
-  const lixo = await abrirFase1("separar-lixo");
-  const habitat = await abrirFase1("animais-habitat");
-  conferir("Separar o lixo e Animais por habitat abrem classificar em Autonomia",
-    [lixo, habitat].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "autonomia"
-      && inicio.status === 201 && conteudo.tipo === "classificar" && conteudo.caixas.length >= 2
-      && conteudo.itens.every((item) => conteudo.caixas.some((caixa) => caixa.id === item.caixa)))
-    && lixo.conteudo.caixas.every((caixa) => typeof caixa.cor === "string")
-    && habitat.conteudo.caixas.every((caixa) => typeof caixa.simbolo === "string"));
-  // DEV-CAT-M1-CONTEUDO, ticket 08: motor diferencas.
-  const difs = await abrirFase1("encontre-diferencas");
-  const esc = await abrirFase1("ache-escondido");
-  conferir("Encontre as diferenças e Ache o objeto escondido abrem diferencas em Memória e atenção",
-    [difs, esc].every(({ jogo, inicio, conteudo }) => jogo?.fases.length === 15 && jogo.categoria === "memoria_atencao"
-      && inicio.status === 201 && conteudo.tipo === "diferencas" && conteudo.colunas <= 5)
-    && difs.conteudo.modo === "diferencas" && difs.conteudo.diferencas.length === 3
-    && difs.conteudo.diferencas.every((i) => difs.conteudo.cenaA[i] !== difs.conteudo.cenaB[i])
-    && esc.conteudo.modo === "escondido" && esc.conteudo.cena[esc.conteudo.resposta] === esc.conteudo.alvo
-    && esc.conteudo.cena.filter((s) => s === esc.conteudo.alvo).length === 1);
   // DEV-CAT-M1-CONTEUDO, ticket 09: motor tracado.
   const ligue = await abrirFase1("ligue-pontos");
   conferir("Ligue os pontos abre tracado em Coordenação, de 1 em 1, com a figura escondida no enunciado",
@@ -294,8 +286,8 @@ try {
     && ligue.conteudo.tipo === "tracado" && ligue.conteudo.pontos.length === 5
     && ligue.conteudo.inicio === 1 && ligue.conteudo.passo === 1
     && !ligue.conteudo.enunciado.toLowerCase().includes(ligue.conteudo.nome.toLowerCase()));
-  const fimNovos = await Promise.all([letra, pista, cores, conte, mais, lixo, habitat, difs, esc, ligue].map(concluirFase1));
-  conferir("Os dez jogos novos concluem com descoberta",
+  const fimNovos = await Promise.all([letra, ligue].map(concluirFase1));
+  conferir("Letra inicial e Ligue os pontos concluem com descoberta",
     fimNovos.every((fim) => fim.status === 201 && fim.dados.primeiraDescoberta));
 
   // Fixture de uma descoberta gravada com outra versão do catálogo.
@@ -329,6 +321,10 @@ try {
     && jogosResumo.every((jogo) => jogo.totalFases === 15
       && jogo.concluidasAte === 1 && jogo.concluidasNoPeriodo === 1)
     && resumoAtual.dados.experiencias.length === 0);
+  // V2-PALCO 05A: histórico e resumo dos títulos arquivados seguem acessíveis, com o nome da conclusão.
+  conferir("Títulos arquivados conservam histórico e resumo",
+    arquivados.every((id) => eventos.some((item) => item.origemId === `${id}/1`)
+      && jogosResumo.some((jogo) => jogo.id === id && jogo.totalFases === 15)));
   const passado = "de=2000-01-01&ate=2000-01-02";
   conferir("Período anterior exclui descobertas futuras",
     (await historico(familia.token, "&" + passado)).dados.eventos.length === 0

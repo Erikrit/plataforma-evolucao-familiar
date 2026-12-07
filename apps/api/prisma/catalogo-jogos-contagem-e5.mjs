@@ -172,6 +172,8 @@ export const CATALOGO_JOGOS_CONTAGEM_E5 = [
     faixaEtariaMin: 5,
     faixaEtariaMax: 12,
     ordemEditorial: 19,
+    // V2-PALCO 05A (CAT-01 A): arquivado; fases e conquistas preservadas, sem novas partidas.
+    ativo: false,
     fases: fasesTocar(
       FRUTAS,
       ANIMAIS,
@@ -189,6 +191,8 @@ export const CATALOGO_JOGOS_CONTAGEM_E5 = [
     faixaEtariaMin: 5,
     faixaEtariaMax: 12,
     ordemEditorial: 20,
+    // V2-PALCO 05A (CAT-01 A): arquivado; fases e conquistas preservadas, sem novas partidas.
+    ativo: false,
     fases: fasesComparar(
       "Conte as figuras de cada grupo. Qual montinho é o maior?",
       "Conte as figuras de cada grupo. Qual montinho é o menor?",

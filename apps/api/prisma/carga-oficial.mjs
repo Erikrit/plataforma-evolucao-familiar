@@ -98,21 +98,10 @@ export async function carregarCatalogosOficiais(prisma) {
     "robo-setas",
     // DEV-CAT-M1-CONTEUDO, ticket 04.
     "letra-inicial",
-    "adivinha-pista",
-    // DEV-CAT-M1-CONTEUDO, ticket 05.
-    "caminho-cores",
-    // DEV-CAT-M1-CONTEUDO, ticket 06.
-    "conte-toque",
-    "qual-tem-mais",
-    // DEV-CAT-M1-CONTEUDO, ticket 07.
-    "separar-lixo",
-    "animais-habitat",
-    // DEV-CAT-M1-CONTEUDO, ticket 08.
-    "encontre-diferencas",
-    "ache-escondido",
     // DEV-CAT-M1-CONTEUDO, ticket 09.
     "ligue-pontos",
   ];
+  // V2-PALCO 05A (CAT-01 A): Adivinha pela pista e os títulos dos tickets 05–08 seguem na carga, arquivados.
   for (const id of idsEsperados) {
     if (!ativos(CATALOGO_JOGOS_E5).some((jogo) => jogo.id === id)) {
       throw new Error(`E5 oficial sem jogo obrigatório: ${id}`);
