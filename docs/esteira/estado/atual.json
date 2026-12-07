@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologar Histórias em cenas e Forme a palavra no aparelho; registrar Letra inicial se ainda pendente. Depois Do menor ao maior na próxima dupla de Ordenação.",
+  "proximaAcao": "Preparar a próxima dupla do PALCO 05 com Do menor ao maior. Registrar o resultado de Letra inicial quando informado. Executar PALCO 08 somente antes de V2-EXPERIENCIA 07, após os demais lotes e a ativação dos jogos 2D.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Homologar Histórias em cenas e Forme a palavra no aparelho; registrar Letra inicial se ainda pendente. Depois Do menor ao maior na próxima dupla de Ordenação.",
+    "proximaAcao": "Preparar a próxima dupla do PALCO 05 com Do menor ao maior. Registrar o resultado de Letra inicial quando informado. Executar PALCO 08 somente antes de V2-EXPERIENCIA 07, após os demais lotes e a ativação dos jogos 2D.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -98,7 +98,8 @@
       "2026-12-07: lote visual Labirinto COMPLETED (fingerprint a7095ae6; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempo-base provisório 20 s + 1 s por casa livre (31–173 s). Homologação conjunta com Letra inicial PENDING_HUMAN.",
       "2026-12-07: homologação humana de Caminhos e labirintos e Entrega no jardim aprovada na entrega ba7e031. Letra inicial segue com aceite pendente.",
       "2026-12-07: protótipos de Histórias em cenas e Forme a palavra aprovados pelo responsável.",
-      "2026-12-07: lote visual Ordenação COMPLETED (fingerprint d6c65d7a; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN. Letra inicial segue PENDING_HUMAN."
+      "2026-12-07: lote visual Ordenação COMPLETED (fingerprint d6c65d7a; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN. Letra inicial segue PENDING_HUMAN.",
+      "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
@@ -121,7 +122,7 @@
       "verificador": "PASS",
       "revisao": "Padrões: 0 violações (2 julgamentos leves de duplicação). Especificação: sem ausência de código; homologação PENDING_HUMAN.",
       "checagens": "smoke-e5 77/77; e2e:tempo-jogos 20/20; e2e:partida-2d 26/26; check:peso-2d 309,0 kB",
-      "homologacaoHumana": "PENDING_HUMAN — Histórias e Forme a palavra. Letra inicial segue PENDING_HUMAN.",
+      "homologacaoHumana": "APROVADA — Histórias em cenas e Forme a palavra (07/12/2026, cc101f2). Letra inicial segue PENDING_HUMAN.",
       "mensagemCommit": "feat(jogos): leva Histórias e Forme a palavra ao cinema e à oficina\n\nHistórias em cenas e Forme a palavra passam a usar os cenários aprovados, com\ntempo da tentativa e estrelas por fase no motor de Ordenação. Tempos-base\nprovisórios, a calibrar na homologação. Do menor ao maior fica para a próxima\ndupla."
     },
     "verificacao": {

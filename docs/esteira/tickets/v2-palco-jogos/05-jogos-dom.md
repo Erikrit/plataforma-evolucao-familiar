@@ -220,7 +220,7 @@ Aplicar DIF/EST ao motor de Ordenação para os dois títulos desta entrega. Pre
 
 ### Lote visual — Ordenação (Histórias em cenas + Forme a palavra)
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140` · **Homologação:** PENDING_HUMAN · **Base:** `0ca3e28` em `develop`.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140` · **Homologação:** APROVADA pelo responsável em 07/12/2026 para Histórias em cenas e Forme a palavra (`cc101f2`). · **Base:** `0ca3e28` em `develop`.
 
 Histórias em cenas usa o cinema de papel; Forme a palavra usa a oficina de tipos. Os dois compartilham o motor de Ordenação com tempo e estrelas. Peças excedentes, Desfazer, teclado e nomes ocultos do catálogo ficaram intactos. Do menor ao maior segue no tema padrão, sem tempo, até a próxima dupla. A placa mostra a fase; pausa, Como jogar e Escolher fase ficam na pausa; Dica fica em verde.
 

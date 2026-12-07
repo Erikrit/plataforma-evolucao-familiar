@@ -49,11 +49,12 @@
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
 | 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
 | **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | READY | Próxima sessão. Preservar o checkpoint concluído de Traçado e Memória. Validar catálogo de 10 ativos e histórico. |
-| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | IN_PROGRESS · retomada após 05A | Prototipar Histórias em cenas e Forme a palavra para o próximo lote de Ordenação; Do menor ao maior segue na próxima dupla. Registrar também o resultado pendente de Letra inicial. |
+| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | IN_PROGRESS · retomada após 05A | Histórias em cenas e Forme a palavra homologados. Preparar a próxima dupla com Do menor ao maior. Registrar o aceite pendente de Letra inicial. |
 | **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03–06 e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
-| **7 — ÚNICO FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Depois de PALCO 05A/07 e JOGOS-2D 07. QG-3 integral + versão real da VPS + homologação humana da V2, incluindo conferência humana pendente de V2-EXPERIENCIA 06/08/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12. Reconciliar STATUS/REGISTRO/M03, **sem reexecutar tickets concluídos**. |
+| **6A — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 05/07 e JOGOS-2D 07. Aplicar a todos os jogos da entrega V2 antes de V2-EXPERIENCIA 07. |
+| **7 — ÚNICO FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Depois de PALCO 05A/07/08 e JOGOS-2D 07. QG-3 integral + versão real da VPS + homologação humana da V2, incluindo conferência humana pendente de V2-EXPERIENCIA 06/08/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12. Reconciliar STATUS/REGISTRO/M03, **sem reexecutar tickets concluídos**. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
