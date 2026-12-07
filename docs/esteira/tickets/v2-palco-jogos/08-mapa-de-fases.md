@@ -2,7 +2,7 @@
 
 **Status:** PENDING por dependências. Protótipo v3 aprovado pelo responsável em 07/12/2026.
 
-**Ordem:** última implementação da V2, após os lotes e a regressão do PALCO 05/07 e após V2-JOGOS-2D 07. Entra no aceite integral de V2-EXPERIENCIA 07.
+**Ordem:** última implementação da V2, após PALCO 05/07, V2-JOGOS-2D 07 e a homologação das reposições de catálogo. Entra no aceite integral de V2-EXPERIENCIA 07.
 
 [Protótipo jogável aprovado da Trilha das Estrelas](referencia-08-mapa/Mapa-da-Trilha-das-Estrelas-v3.html)
 

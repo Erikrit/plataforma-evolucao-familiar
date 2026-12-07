@@ -49,13 +49,14 @@
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
 | 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
 | **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | COMPLETED | Oito títulos desativados com histórico preservado. |
-| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega no PALCO 07. |
+| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega após reposições e PALCO 08. |
 | **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | COMPLETED | Robô com setas arquivado. Catálogo-base com 9 títulos ativos e 135 fases. |
-| **4** | **V2-PALCO 07 — regressão técnica/higiene** | READY | Executar agora. Higiene D8, regressão técnica em aparelho e QG-2 de entrega. |
+| **4** | **V2-PALCO 07 — higienização** | READY | Somente limpeza do repositório e das referências obsoletas. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03–06 e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
-| **6A — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 05/07 e JOGOS-2D 07. Aplicar a todos os jogos da entrega V2 antes de V2-EXPERIENCIA 07. |
-| **7 — ÚNICO FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Depois de PALCO 05A/05B/07/08 e JOGOS-2D 07. QG-3 integral + versão real da VPS + homologação humana da V2, incluindo conferência humana pendente de V2-EXPERIENCIA 06/08/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12. Reconciliar STATUS/REGISTRO/M03, **sem reexecutar tickets concluídos**. |
+| **6A** | **Reposições de catálogo — V2-CURADORIA** | ADIADO | Retomar e homologar os substitutos antes do mapa e do fechamento, incluindo a vaga de Robô com setas. |
+| **6B — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 07, JOGOS-2D 07 e reposições. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após todas as reposições e PALCO 08. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
@@ -69,7 +70,7 @@
 | C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | READY para protótipo | CAT-03 A. Pode avançar em paralelo a C1 fora do código da aplicação. |
 | C3 | [V2-CURADORIA 03 — selecionar as duas vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | NEEDS_DECISION | Aceite de C1 e C2. Registrar os títulos e abrir os tickets de integração após decisão do Produto. |
 
-C1–C3 podem avançar em paralelo à fila principal. A integração das reposições fica depois do fechamento V2-EXPERIENCIA 07 e depende do aceite individual de jogabilidade. A retirada de 05A é obrigatória para a publicação do novo layout.
+C1–C3 podem avançar em paralelo como protótipos. A integração das reposições está adiada e antecede o fechamento V2-EXPERIENCIA 07.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 
@@ -97,7 +98,18 @@ C1–C3 podem avançar em paralelo à fila principal. A integração das reposi�
 
 ## 6. Portões e próximo comando
 
-Executar PALCO 07 em sessão nova. Após a regressão e o QG-2 de entrega, seguir as etapas 5, 6, 6A e 7 da fila.
+Executar somente V2-PALCO 07, com higienização do repositório e limpeza de referências obsoletas. A sequência de integração, resets e portões segue no plano unificado.
+
+### Ordem revisada de execução (07/12/2026)
+
+1. **Agora — PALCO 07:** higienizar o repositório e retirar referências obsoletas dos jogos desativados. Executar as verificações afetadas pela limpeza.
+2. **Na retomada — pacote 2D:** executar V2-JOGOS-2D 03–06 e a validação/ativação do 07. Retomar as reposições da curadoria e homologar cada substituto aprovado. Incluir a vaga de Robô com setas entre as reposições ainda a definir. A integração das reposições está adiada e é condição de fechamento da V2.
+3. **PALCO 08:** aplicar mapa interno e catálogo simplificado depois de estabilizar o catálogo com as reposições. Segue como última implementação funcional da V2.
+4. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
+5. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
+
+**Reset de dados de teste.** A decisão de Produto admite descartar os dados atuais dos bancos local e da VPS de homologação. Os resets são operações separadas da higienização. Conferir o destino e a versão em cada ambiente antes da operação, reconstruir o ambiente com migrações versionadas e carga oficial e validar o catálogo e o acesso após a carga.
+
 
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.
 

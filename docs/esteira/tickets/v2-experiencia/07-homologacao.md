@@ -1,8 +1,10 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07 e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08, V2-JOGOS-2D 07 e substituições homologadas. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **Fecha entrega:** sim
+
+**Antes do aceite em VPS:** recriar o banco local de testes, executar carga oficial, regressão do conjunto integrado e QG-2 de entrega. Depois, na janela de homologação, recriar o banco da VPS de testes, aplicar migrações e carga oficial da versão e preparar dados fictícios. Ver [fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **O que entregar:** QG-3 sobre o conjunto integrado e roteiro com dados fictícios na versão identificada da VPS, cobrindo:
 - plurais;
@@ -24,7 +26,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 **Bloqueado por:** V2-EXPERIENCIA **01–06, 08 e 11–16** concluídos no código; pendências humanas dos **06/08/16** no roteiro; **V2-PALCO 07** concluído e **V2-JOGOS-2D 07** concluído/ativação validada. M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 são **fechamentos transferidos, não pré-requisitos executáveis em paralelo**.
 
-**Critério de início:** completar V2-PALCO 07 e V2-JOGOS-2D 07. Não começar este QG-3 antes do portão humano da Trilha (PALCO 04).
+**Critério de início:** completar V2-PALCO 07/08, V2-JOGOS-2D 07 e as reposições do catálogo. Não começar este QG-3 antes do portão humano da Trilha (PALCO 04).
 
 **Costura:** QG-3 e homologação humana
 

@@ -1,20 +1,13 @@
-# 07 — Higiene, homologação do palco em aparelho e registro
+# 07 — Higienização do repositório
 
+**Status:** READY · **Depende de:** PALCO 05A, 05 e 05B concluídos.
 
-**Demanda:** `V2-PALCO` · **Status:** READY (05A, 05 e 05B COMPLETED em 07/12/2026) · **Depende de:** 05A, 05 e 05B · **Risco:** alto.
+**Fecha entrega:** não.
 
-**Fecha entrega:** sim
+## Escopo atual
 
-**Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
+- Remover a cópia duplicada de `.claude/worktrees` versionada (D8) e impedir reincidência. Revisar arquivos gerados, duplicados, protótipos e imagens sem função, documentação obsoleta e referências atuais aos jogos desativados.
+- Rastrear usos antes de remover. Preservar código e licenças compartilhados, créditos de recursos em uso, migrações aplicadas, evidências necessárias e referências canônicas da curadoria e dos títulos ativos. Manter informações históricas úteis no Git.
+- Conferir configuração, scripts e links remanescentes. Rodar QG-1 e as verificações afetadas pela limpeza.
 
-**Entrega:** Remover `.claude/worktrees` do versionamento (achado D8) com `.gitignore` e sem carregar duplicatas; medir FPS/peso e validar regressões de toque, teclado, movimento reduzido e amostra DOM/2D em Android/PWA (iPhone quando disponível). Conferir progresso e saldo (PAL-08) e PAL-IM. **Não repetir o QG-3 integral:** este ticket é gate **técnico do palco**, e o portão humano da Trilha foi feito no 04. A homologação integrada na VPS é propriedade única de **V2-EXPERIENCIA 07**.
-
-**Aceite:** PAL-08; PAL-ACE-01 a 07 e PAL-IM-ACE por amostragem. A limpeza D8 pode ocorrer antes, como alteração isolada e com validação de arquivos, sem aguardar jogos DOM.
-
-## Execução no Claude Code
-
-Um ticket por sessão. `/implementar` este ticket (tdd, QG-1, revisao-codigo, verificador; QG-2 de entrega conforme Fecha entrega). Preservar progresso, saldo e histórico. Commit e publicação são do humano.
-
-## Complemento de homologação — experiência completa (2026-12-05)
-
-Além das regressões existentes, exigir PAL-IM-ACE-01 a 10 em uma amostra representativa dos jogos DOM e 2D. Confirmar identidade própria, ausência de faixas brancas e modais com aparência de plataforma, HUD acessível e temático, cenas adaptadas ao celular e jornada sem saída inesperada ao aplicativo. O resultado humano deve ser explícito e separado do QG técnico. Histórico, pontuação e autorização não se alteram.
+A regressão integral em aparelho e o QG-2 de entrega passam para o fechamento após reposições e PALCO 08. Os resets de banco seguem a ordem do [plano unificado](../../PLANO-UNIFICADO-V2.md).
