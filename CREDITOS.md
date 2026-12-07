@@ -54,3 +54,7 @@ Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Ce
 ## Do menor ao maior
 
 Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Cenário WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-ordenacao/pista-aprovada.webp), copiado sem alteração para `apps/web/src/componentes/desenvolvimento/jogos/arte/ordenacao/pista.webp`.
+
+## Cobrinha · Nó de Saída
+
+O cenário `cobrinha/clareira.webp` reproduz o WebP incorporado ao protótipo Cobrinha-No-de-Saida-v4.html. A grade, os corpos, as caudas e as cabeças são desenhados em código a partir dessa referência original do projeto.

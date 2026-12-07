@@ -1,6 +1,6 @@
 # 04 — Cobrinha · Nó de Saída
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 01 e o portão do [V2-PALCO 04](../v2-palco-jogos/04-vida-trilha.md) · **Risco:** médio.
+**Demanda:** `V2-JOGOS-2D` · **Status:** COMPLETED · **Risco:** médio.
 
 **Fonte:** [regras, conteúdo e aceite COB](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#cobrinha--nó-de-saída).
 
@@ -8,9 +8,22 @@
 
 **Entrega:** integrar toque único, rota até a borda, bloqueio, saída animada e reinício ao contrato de tabuleiro, ao catálogo e à sessão compartilhada. Versionar e validar 15 fases de acordo com a matriz da fonte. Registrar arte original, cenas de referência e resultados da régua.
 
-- [ ] COB-ACE — Executar o caso roxa/laranja, inclusive toque pelo corpo e pela cauda, e o verificador de dependências para todos os tabuleiros.
-- [ ] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
-- [ ] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+- [x] COB-ACE — Executar o caso roxa/laranja, inclusive toque pelo corpo e pela cauda, e o verificador de dependências para todos os tabuleiros.
+- [x] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
+- [x] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+
+**Base:** `94ad768`  
+**QG-1:** PASS — `sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2`  
+**QG-2:** PENDENTE_ENTREGA  
+**Verificador:** PASS  
+**Fingerprint:** `sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2`  
+**Homologação humana:** PASS — responsável aprovou no aparelho em 07/12/2026. Ativação do lote permanece no ticket 07.
+
+**mensagemCommit:** |
+  feat(jogos): integrar Cobrinha · Nó de Saída ao tabuleiro 2D
+
+  Motor, 15 fases com a referência COB-03, Palco sob demanda e checagens
+  COB-ACE; permanece inativo até a ativação do lote no ticket 07.
 
 ### Revisão de protótipo — 07/12/2026
 

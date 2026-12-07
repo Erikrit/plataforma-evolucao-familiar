@@ -12,6 +12,7 @@ const COM_TEMPO = [
   "ligue-pontos",
   "trilha-estrelas",
   "jardim-cristais",
+  "cobrinha-no-saida",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -40,6 +41,10 @@ test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () =
 
 test("Jardim dos Cristais: 30 s + 4 s por cristal da meta", () => {
   assert.deepEqual(tabela("jardim-cristais"), [54, 66, 70, 74, 78, 78, 86, 90, 94, 102, 102, 110, 114, 122, 126]);
+});
+
+test("Cobrinha: tempo desde a primeira fase cresce com o número de cobras e a fase", () => {
+  assert.deepEqual(tabela("cobrinha-no-saida"), [47,49,51,53,55,62,64,66,68,70,77,79,81,83,85]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

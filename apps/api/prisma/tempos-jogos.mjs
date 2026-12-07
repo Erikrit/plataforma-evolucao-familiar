@@ -37,6 +37,8 @@ const FORMULAS = {
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),
   /** 30 s + 4 s por cristal da meta (provisório até a homologação DIF-10). */
   "jardim-cristais": (config) => 30 + 4 * config.meta,
+  // Planejamento de rotas por fase e por cobra. Calibração humana no DIF-10.
+  "cobrinha-no-saida": (config, numero) => 25 + 5 * config.cenarios[0].length + 2 * numero,
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

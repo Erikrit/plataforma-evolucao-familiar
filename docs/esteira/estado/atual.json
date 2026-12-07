@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Implementar V2-JOGOS-2D 04 (Cobrinha · Nó de Saída) — protótipo v4 aprovado. Depois 05–06 e 07.",
+  "proximaAcao": "Implementar V2-JOGOS-2D 05 (Orquestra do Bosque) — protótipo v2 aprovado. Depois 06 e 07.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 04–06 (jogos) e 07 (homologação/ativação). 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Implementar V2-JOGOS-2D 04 (Cobrinha · Nó de Saída) — protótipo v4 aprovado. Depois 05–06 e 07.",
+    "proximaAcao": "Implementar V2-JOGOS-2D 05 (Orquestra do Bosque) — protótipo v2 aprovado. Depois 06 e 07.",
     "decisoes": [
       "2026-12-07: PALCO 07 concluído; retomada do pacote 2D no passo 5 do plano unificado.",
       "2026-12-07: ticket 03 COMPLETED (base c463c83); queda visível = realce+snap para homologação no 07.",
@@ -82,11 +82,48 @@
       "2026-12-07: homologação humana 03A+03B APROVADA pelo responsável.",
       "2026-12-07: protótipo Feira do Quintal aprovado; Cobrinha e Orquestra reprovadas na primeira revisão. Versões v2 encaminhadas para novo aceite, com cabeças orientadas e sem lista lateral na Cobrinha e retorno visual de resposta na Orquestra.",
       "2026-12-07: Orquestra do Bosque v2 aprovada. Cobrinha v2 reprovada por forma, rigidez e leitura de direção; referência v3 em teste.",
-      "2026-12-07: Cobrinha v4 aprovada pelo responsável, com remoção da mancha amarela junto aos olhos na referência final."
+      "2026-12-07: Cobrinha v4 aprovada pelo responsável, com remoção da mancha amarela junto aos olhos na referência final.",
+      "2026-12-07: ticket 04 COMPLETED técnico (fingerprint c65339bd); ativo:false até 07; homologação aparelho PENDING_HUMAN.",
+      "2026-12-07: homologação humana 04 (Cobrinha) APROVADA pelo responsável; ativação do lote segue no 07."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
+      "ticket": "04-cobrinha-no-saida",
+      "estado": "COMPLETED",
+      "branch": "develop",
+      "base": "94ad768",
+      "arquivos": [
+        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/prisma/tempos-jogos.mjs",
+        "apps/api/scripts/check-cobrinha.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/tempos-jogos.test.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/src/desenvolvimento/jogos/tabuleiro-cobrinha.ts",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/catalogo-visual-jogos.ts",
+        "CREDITOS.md",
+        "eslint.config.mjs"
+      ],
+      "qg1": "PASS — sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2",
+      "verificador": "PASS",
+      "revisao": "Padrões: PainelPalco na falha Pixi. Especificação: COB-01..ACE ok; overflow paisagem mitigado.",
+      "checagens": "QG-1 PASS; check-cobrinha/COB-ACE; e2e --cobrinha 2/2; suite e2e flaky fora do escopo",
+      "mensagemCommit": "feat(jogos): integrar Cobrinha · Nó de Saída ao tabuleiro 2D\n\nMotor, 15 fases com a referência COB-03, Palco sob demanda e checagens\nCOB-ACE; permanece inativo até a ativação do lote no ticket 07.",
+      "homologacaoHumana": "PASS — responsável aprovou Cobrinha no aparelho em 2026-12-07. Ativação do lote no ticket 07."
+    },
+    "ticketAnterior": {
       "ticket": "03b-jardim-fidelidade-visual",
       "estado": "COMPLETED",
       "branch": "develop",
@@ -109,22 +146,15 @@
       "mensagemCommit": "fix(jogos): alinhar visual do Jardim ao protótipo e à Trilha\n\nTroca o desenho geométrico antigo por cenário webp, gemas com símbolo\ne chrome de madeira no estilo da Trilha das Estrelas.",
       "homologacaoHumana": "PASS — responsável aprovou 03A+03B no aparelho em 2026-12-07."
     },
-    "ticketAnterior": {
-      "ticket": "03a-jardim-cristais-hud-arraste",
-      "estado": "COMPLETED",
-      "homologacaoHumana": "PASS — absorvido no aceite 03B (2026-12-07).",
-      "fingerprint": "sha256:7338b277c5671232070a152dc096d11e11ba8356fe1196f8086775b2639e0e82",
-      "mensagemCommit": "fix(jogos): alinhar Jardim ao palco da Trilha com arraste e contador\n\nCorrige composição, HUD e safe areas reprovados no aparelho; troca por\narraste com Pointer Events e contador ✦ coletados/meta na placa."
-    },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T20:46:02.394Z",
-        "base": "52c7681900f61b73869a0126ae4b57c70b41a3d0",
-        "head": "52c7681900f61b73869a0126ae4b57c70b41a3d0",
-        "fingerprint": "sha256:43622f5754503272ce26d10ab7a3f1d272f1653726c57388c24006ceb8a909e1",
+        "em": "2026-12-07T21:44:22.490Z",
+        "base": "94ad7683778dd9a9d001d3b5f578d09c7d463224",
+        "head": "94ad7683778dd9a9d001d3b5f578d09c7d463224",
+        "fingerprint": "sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2",
         "checagens": [
           {
             "nome": "lint",
@@ -145,6 +175,12 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -155,33 +191,45 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-07T20-46-02-394Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-07T21-44-22-490Z.json"
       },
       "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
       "avulsas": {
         "e2e-partida-2d": {
           "status": "FAIL",
-          "nota": "jardim-cristais completo+reduzido PASS; falha depois em sairNoMeio/medirAbertura (Trilha), fora do 03B",
-          "em": "2026-12-07T20:35:22.349Z",
-          "base": "52c7681900f61b73869a0126ae4b57c70b41a3d0",
-          "head": "52c7681900f61b73869a0126ae4b57c70b41a3d0",
-          "fingerprint": "sha256:43622f5754503272ce26d10ab7a3f1d272f1653726c57388c24006ceb8a909e1",
+          "em": "2026-12-07T21:35:41.814Z",
+          "base": "94ad7683778dd9a9d001d3b5f578d09c7d463224",
+          "head": "94ad7683778dd9a9d001d3b5f578d09c7d463224",
+          "fingerprint": "sha256:b30a68b2e5353d3b74d999c3a19ad7df63edc0b94b11aba6ad15b04b55ea1b76",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
               "status": "FAIL",
               "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 1
+              "exit": 1,
+              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/checagem-e2e-partida-2d-2026-12-07T20-35-22-349Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/checagem-e2e-partida-2d-2026-12-07T21-35-41-814Z.json"
         }
       }
     },
-    "fingerprint": "sha256:43622f5754503272ce26d10ab7a3f1d272f1653726c57388c24006ceb8a909e1"
+    "fingerprint": "sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2"
   },
   "demandasConcluidas": [
     {

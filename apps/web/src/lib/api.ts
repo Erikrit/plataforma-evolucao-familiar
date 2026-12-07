@@ -1799,6 +1799,7 @@ export type ConteudoPartida =
   | ConteudoRobo
   | ConteudoBarquinho
   | ConteudoEstrelas
+  | { tipo: "cobrinha"; cobras: number[][] }
   | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem

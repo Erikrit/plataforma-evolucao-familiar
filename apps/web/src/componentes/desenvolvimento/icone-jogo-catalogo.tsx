@@ -28,6 +28,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "encontre-diferencas": { fundo: "#EEF0FF", traço: "#3B3FA0" },
   "ache-escondido": { fundo: "#FDEEE6", traço: "#9A3B12" },
   "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
+  "cobrinha-no-saida": { fundo: "#E7F5EC", traço: "#285D49" },
   "trilha-estrelas": { fundo: "#FFF1E3", traço: "#A8480A" },
 };
 
@@ -206,6 +207,13 @@ function desenho(jogoId: string) {
           <path d="M28 30h0M36 30h0M32 14v6M24 46l-6 4M40 46l6 4" />
         </>
       );
+    case "cobrinha-no-saida":
+      return <>
+        <path d="M10 44q5-12 15-7t11-5q1-5-7-8" strokeWidth="7" />
+        <ellipse cx="26" cy="22" rx="7" ry="5" fill="#78B779" />
+        <circle cx="23" cy="21" r="1" />
+        <path d="M39 19h13l-5-5m5 5-5 5" />
+      </>;
     case "trilha-estrelas":
       // V2-JOGOS-2D, ticket 02 (J2D-01): raposa e estrela, desenho original.
       return (

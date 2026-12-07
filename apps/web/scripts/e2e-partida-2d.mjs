@@ -36,6 +36,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGO_COBRINHA_V2 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
@@ -961,8 +962,60 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
   }
 }
 
+async function jogarCobrinha(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_COBRINHA_V2;
+  const conteudo = { tipo: "cobrinha", cobras: jogo.fases[12].configuracao.cenarios[0] };
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo }], {
+    reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true,
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const url = urlPartida(jogo);
+    const casa = n => pagina.locator(`[data-casa="${n}"]`);
+    await pagina.goto(url);
+    await casa(34).tap();
+    await pagina.getByText("A roxa está na frente da laranja.").waitFor();
+    await capturar(pagina, "cobrinha-bloqueio");
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    for (const texto of [/direção da cabeça/, /passagem livre/]) {
+      await dica.click();
+      assert.match(await pagina.getByRole("dialog").innerText(), texto);
+      await pagina.keyboard.press("Escape");
+    }
+    await casa(17).tap();
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByText("0 / 6 cobras saíram").waitFor();
+    await casa(0).focus();
+    await pagina.keyboard.press("ArrowDown");
+    assert.equal(await pagina.locator(":focus").getAttribute("data-casa"), "8");
+    await pagina.keyboard.press("Enter");
+    await casa(0).waitFor({ state: "detached" });
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL(url => url.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+    await pagina.goto(url);
+    for (const n of [41, 18, 19, 56, 43, 15]) {
+      await casa(n).tap();
+      await casa(n).waitFor({ state: "detached" });
+    }
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "cobrinha");
+    console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await contexto.unrouteAll({ behavior: "wait" });
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
+  await jogarCobrinha(navegador, false);
+  await jogarCobrinha(navegador, true);
+  if (process.argv.includes("--cobrinha")) {
+    console.log("e2e-partida-2d: Cobrinha 2/2");
+  } else {
   const [fase1Barquinho] = BARQUINHO.fases;
   await provarFalhaDeCarga(navegador, {
     jogo: BARQUINHO,
@@ -1000,8 +1053,9 @@ try {
   await provarTrilhaViva(navegador, { movimentoReduzido: true });
   await medirAbertura(navegador);
   // +3: falha de carga cristais + duas jogadas (completo / reduzido).
-  const total = 5 + 3 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
+  const total = 5 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
+  }
 } finally {
   await navegador.close();
 }

@@ -6,6 +6,7 @@
  * a resposta e variantes repetidas. Devolve métricas por fase e as falhas;
  * qualquer falha reprova o catálogo.
  */
+import { fonteApi } from "./lib-fonte-api.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /**
@@ -349,6 +350,7 @@ const METRICAS = {
   // longo, mais contorno ou pedra móvel com alcance maior. O alcance não volta a cair.
   estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
   // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
+  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1142,6 +1144,19 @@ const MOTORES = {
     avaliar: avaliarEstrelas,
     chave: (cenario) => chaveEstrelas(cenario),
     espelhos: (cenario) => [chaveEstrelas(cenario, true)],
+  },
+  cobrinha: {
+    variantes: config => config.cenarios ?? [],
+    avaliar(cenario) {
+      const resultado = fonteApi("desenvolvimento/jogos/tabuleiro-cobrinha").analisarCobras(cenario);
+      if (!resultado) return { metricas: {}, falhas: [["solucao", "rota inválida ou dependência circular"]] };
+      const m = resultado.metricas;
+      const ok = m.lados >= 2 && (m.quantidade !== 4 || m.livres >= 2)
+        && (m.quantidade !== 5 || m.profundidade >= 3)
+        && (m.quantidade !== 6 || (m.maxBloqueios >= 2 && m.lados === 4));
+      return { metricas: m, falhas: ok ? [] : [["solucao", "dependências fora da matriz COB"]] };
+    },
+    chave: cenario => JSON.stringify(cenario),
   },
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),

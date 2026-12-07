@@ -1000,7 +1000,7 @@ test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B: catálogo carregado com 9 jogos at
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
   assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 135);
   assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
-    "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
+    "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "cobrinha-no-saida", "conte-toque",
     "encontre-diferencas", "jardim-cristais", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo",
     "sequencia", "trilha-estrelas",
   ]);

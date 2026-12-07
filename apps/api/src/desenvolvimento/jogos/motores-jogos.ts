@@ -50,6 +50,8 @@ export type ConfigOrdenacao = Readonly<{
   }>[];
 }>;
 
+import { analisarCobras } from "./tabuleiro-cobrinha";
+
 export type MotorJogo<TConfig = unknown> = Readonly<{
   id: string;
   validarConfiguracao(config: unknown): TConfig;
@@ -1217,7 +1219,24 @@ const motorCristais: MotorJogo<ConfigCristais> = {
   },
 };
 
+const motorCobrinha: MotorJogo<number[][][]> = {
+  id: "cobrinha",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "cobrinha");
+    if (!Array.isArray(cenarios) || !cenarios.length) throw new BadRequestException("Fase sem cobras.");
+    return cenarios.map(cenario => {
+      const resultado = analisarCobras(cenario);
+      if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
+      return resultado.cobras;
+    });
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
+  cobrinha: motorCobrinha as MotorJogo,
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
   labirinto: motorLabirinto as MotorJogo,

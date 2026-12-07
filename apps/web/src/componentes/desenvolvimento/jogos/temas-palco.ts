@@ -161,6 +161,7 @@ const PADRAO: TemaPalco = {
 const POR_JOGO: Record<string, TemaPalco> = {
   "trilha-estrelas": ESTRELAS,
   "jardim-cristais": CRISTAIS,
+  "cobrinha-no-saida": CRISTAIS,
   "ligue-pontos": TRACADO,
   memoria: MEMORIA,
   "letra-inicial": LETRA,

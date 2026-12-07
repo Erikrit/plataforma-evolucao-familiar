@@ -1,0 +1,113 @@
+import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
+import { cores, direcao, ponto, type Ponto } from "./partida";
+
+function pose(corpo: number[], passos: number): Ponto[] {
+  const [dx, dy] = direcao(corpo);
+  const [x, y] = ponto(corpo[0]);
+  function posicao(i: number): Ponto {
+    return i < 0 ? [x - i * dx, y - i * dy] : ponto(corpo[i]);
+  }
+  const inteiro = Math.floor(passos);
+  const fracao = passos - inteiro;
+  return corpo.map((_, i) => {
+    const a = posicao(i - inteiro), b = posicao(i - inteiro - 1);
+    return [a[0] + (b[0] - a[0]) * fracao, a[1] + (b[1] - a[1]) * fracao];
+  });
+}
+
+const CELULA = 64;
+
+function criarRosto(cor: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Desenho da cabeça indisponível.");
+  ctx.setTransform(84, 0, 0, 84, 48, 48);
+  function oval(x: number, y: number, rx: number, ry: number, tinta: string | CanvasGradient) {
+    if (!ctx) return;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = tinta;
+    ctx.fill();
+  }
+  oval(.07,.02,.49,.38,"#0e2927");
+  oval(.08,0,.45,.34,cor);
+  const brilho = ctx.createLinearGradient(0,-.36,0,.36);
+  brilho.addColorStop(0,"#ffffff80");
+  brilho.addColorStop(.46,"#ffffff08");
+  brilho.addColorStop(1,"#132d314f");
+  oval(.08,0,.45,.34,brilho);
+  oval(.43,.076,.038,.032,"#50312d");
+  for (const [x,y] of [[.02,-.149],[.1,.09]]) {
+    oval(x,y,.12,.13,"#fff8e5");
+    oval(x+.042,y,.067,.087,"#1a2428");
+    oval(x+.07,y-.029,.027,.031,"white");
+  }
+  const rosto = new Sprite(Texture.from(canvas, true));
+  rosto.anchor.set(.5);
+  rosto.width = rosto.height = CELULA;
+  return rosto;
+}
+
+function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda: string, angulo: number) {
+  const pontos: Ponto[] = corpo.map(([x,y]) => [x * CELULA, y * CELULA]);
+  const cabeca = pontos[0], cauda = pontos[pontos.length - 1], anterior = pontos[pontos.length - 2];
+  const dx = anterior[0] - cauda[0], dy = anterior[1] - cauda[1];
+  function caminho() {
+    g.moveTo(...cabeca);
+    for (let i = 1; i < pontos.length - 1; i++) {
+      const [x, y] = pontos[i], a = pontos[i - 1], b = pontos[i + 1];
+      g.lineTo(x + (a[0] - x) * .25, y + (a[1] - y) * .25);
+      g.quadraticCurveTo(x, y, x + (b[0] - x) * .25, y + (b[1] - y) * .25);
+    }
+    g.lineTo(cauda[0] + dx * .30, cauda[1] + dy * .30);
+  }
+  caminho();
+  g.stroke({ width: .62 * CELULA, color: borda, cap: "round" });
+  caminho();
+  g.stroke({ width: .53 * CELULA, color: cor, cap: "round" });
+  g.poly([cauda[0] - dx * .23, cauda[1] - dy * .23,
+    cauda[0] + dx * .4 - dy * .24, cauda[1] + dy * .4 + dx * .24,
+    cauda[0] + dx * .4 + dy * .24, cauda[1] + dy * .4 - dx * .24]).fill(cor);
+  for (const [x, y] of pontos.slice(1, -1)) {
+    g.ellipse(x - 3, y + 6, 7.7, 4.5).fill({ color: "#183537", alpha: .24 });
+    g.ellipse(x + 4.5, y + 9, 4.2, 2.8).fill({ color: "white", alpha: .22 });
+  }
+  rosto.position.set(...cabeca);
+  rosto.rotation = angulo;
+}
+
+
+export async function montarCena(alvo: HTMLDivElement, corpos: number[][]) {
+  const app = new Application();
+  await app.init({ width: 512, height: 512, backgroundAlpha: 0, antialias: true, autoStart: false, preference: "webgl" });
+  alvo.appendChild(app.canvas);
+  const camada = new Container();
+  camada.position.set(32, 32);
+  app.stage.addChild(camada);
+  const pecas = corpos.map((_, id) => {
+    const g = new Graphics();
+    const rosto = criarRosto(cores[id]);
+    const grupo = new Container();
+    grupo.addChild(g, rosto);
+    camada.addChild(grupo);
+    return { g, rosto, grupo, bordaAnterior: "", passosAnteriores: -1 };
+  });
+  function pintar(presentes: number[], realces: number[], id = -1, passos = 0) {
+    for (const [i, peca] of pecas.entries()) {
+      const { g, rosto, grupo } = peca;
+      grupo.visible = presentes.includes(i);
+      if (!grupo.visible) continue;
+      const borda = realces.includes(i) ? "#fff0ba" : "#0e2927";
+      const avanco = i === id ? passos : 0;
+      if (borda === peca.bordaAnterior && avanco === peca.passosAnteriores) continue;
+      peca.bordaAnterior = borda;
+      peca.passosAnteriores = avanco;
+      g.clear();
+      const [dx, dy] = direcao(corpos[i]);
+      desenhar(g, rosto, pose(corpos[i], avanco), cores[i], borda, Math.atan2(dy, dx));
+    }
+    app.render();
+  }
+  return { pintar, destruir: () => app.destroy(true, { children: true, texture: true, textureSource: true }) };
+}

@@ -14,6 +14,7 @@ export default tseslint.config(
       ".cursor/**",
       ".codex/**",
       ".claude/**",
+      ".esteira-local/**",
       "scripts/**",
       "apps/**/scripts/**",
       "apps/**/prisma/**",
