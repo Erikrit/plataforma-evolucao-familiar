@@ -1,0 +1,164 @@
+/*
+ * Lote Labirinto (V2-PALCO 05): jardim com sebes do protótipo aprovado. Caminhos e labirintos (jardim
+ * lunar) e Entrega no jardim (jardim postal, data-entregas). O campo ocupa a janela medida pelo palco
+ * entre as placas do HUD; o mapa inteiro cabe nela, com as setas abaixo (retrato) ou ao lado (paisagem).
+ */
+.campo {
+  --seta: 52px;
+  --folga: 6px;
+  --vao: 12px;
+  /* Altura das setas em retrato: duas linhas de botão e o vão entre elas e o mapa. */
+  --altura-setas: calc(2 * var(--seta) + var(--folga) + var(--vao));
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* Mapa e setas juntos no meio da janela, como no protótipo. */
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+  gap: var(--vao);
+  container-type: size;
+  outline: none;
+}
+
+.campo:focus-visible .mapa {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.mapa {
+  --lado: min(100cqw, 520px, calc((100cqh - var(--altura-setas)) * var(--colunas) / var(--linhas)));
+  display: grid;
+  width: var(--lado);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  overflow: hidden;
+  border: 3px solid #dcb575;
+  border-radius: 9px;
+  background: #273c30;
+  box-shadow: 0 7px 20px #000b;
+}
+
+.casa {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #9b7e4f38;
+  background: #bba273;
+  font-size: calc(var(--lado) / var(--colunas) * 0.71);
+  line-height: 1;
+}
+
+/* Chão do jardim postal; a sebe e as casas abaixo vêm depois e o sobrepõem. */
+.mapa[data-entregas="true"] .casa {
+  background: #c18d65;
+}
+
+/* Sebe: arbusto arredondado com luz de cima. */
+.mapa .casa[data-tipo="sebe"] {
+  border: 1px solid #1a3f2c;
+  background: radial-gradient(circle at 35% 25%, #517e41, #254a2b 62%, #142f21);
+  box-shadow: inset 0 2px #91ac554f;
+}
+
+.mapa[data-entregas="true"] .casa[data-tipo="sebe"] {
+  background: radial-gradient(circle at 35% 25%, #829d65, #45694a 62%, #294a32);
+}
+
+.mapa .casa[data-tipo="saida"] {
+  background: #c68a43;
+}
+
+.mapa .casa[data-raposa="true"] {
+  z-index: 1;
+  background: #efe0a2;
+}
+
+/* Dica: próximo passo tracejado na própria casa. */
+.casa[data-dica="true"] {
+  outline: 2px dashed #fff7ba;
+  outline-offset: -2px;
+}
+
+/* Raposa da Trilha (atlas aprovado no 04B): quadro parado do canto superior esquerdo, olhando à direita. */
+.raposa {
+  position: absolute;
+  inset: -15%;
+  background: url("./arte/trilha/raposa.webp") 0 0 / 300% 200% no-repeat;
+  filter: drop-shadow(0 2px 2px #0009);
+  pointer-events: none;
+}
+
+.raposa[data-direcao="esquerda"] {
+  transform: scaleX(-1);
+}
+
+.setas {
+  display: grid;
+  grid-template-columns: repeat(3, var(--seta));
+  grid-template-areas: ". cima ." "esquerda baixo direita";
+  gap: var(--folga);
+}
+
+.seta {
+  min-width: 44px;
+  min-height: 44px;
+  height: var(--seta);
+  padding: 0;
+  border: 2px solid #ffdb8e;
+  border-radius: 14px;
+  background: linear-gradient(#ffe5a8, #dfa252);
+  box-shadow: 0 4px #683c21, 0 5px 10px #0009;
+  color: #44281b;
+  font: 700 22px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.seta:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.seta[data-dica="true"] {
+  outline: 3px dashed #fff7ba;
+  outline-offset: 2px;
+}
+
+.mensagem {
+  max-width: 70%;
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: #102620e8;
+  color: #fff2cd;
+  font: 600 14px/1.2 system-ui, sans-serif;
+}
+
+/* Telas baixas: setas no mínimo de toque (44 px) para sobrar altura ao mapa. */
+@media (max-height: 700px) {
+  .campo {
+    --seta: 44px;
+    --vao: 8px;
+  }
+}
+
+@media (orientation: landscape) {
+  .campo {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: normal;
+  }
+  .mapa {
+    --lado: min(calc(100cqw - 3 * var(--seta) - 2 * var(--folga) - 2 * var(--vao)), 640px,
+      calc(100cqh * var(--colunas) / var(--linhas)));
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .raposa {
+    transition: transform 120ms ease-out;
+  }
+}

@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 
-const COM_TEMPO = ["memoria", "ligue-pontos", "trilha-estrelas", "letra-inicial"];
+const COM_TEMPO = ["memoria", "ligue-pontos", "trilha-estrelas", "letra-inicial", "labirinto", "entrega-jardim"];
 
 const tabela = (id) => {
   const jogo = CATALOGO_JOGOS_E5.find((item) => item.id === id);
@@ -28,6 +28,12 @@ test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () =
 
 test("Letra inicial: 25 s + 5 s por figura", () => {
   assert.deepEqual(tabela("letra-inicial"), [35, 40, 40, 45, 45, 50, 50, 55, 55, 55, 60, 60, 65, 65, 65]);
+});
+
+test("Caminhos e labirintos e Entrega no jardim: 20 s + 1 s por casa livre do maior mapa", () => {
+  const esperado = [31, 35, 43, 51, 59, 69, 79, 91, 103, 117, 131, 145, 159, 173, 173];
+  assert.deepEqual(tabela("labirinto"), esperado);
+  assert.deepEqual(tabela("entrega-jardim"), esperado);
 });
 
 test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos com tempo", () => {

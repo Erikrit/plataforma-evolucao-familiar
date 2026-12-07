@@ -454,12 +454,25 @@ try {
     ligueAvaliada.status === 201 && ligueAvaliada.dados.estrelas === 3 && !ligueAvaliada.dados.primeiraDescoberta
     && new Date(ligueAvaliada.dados.concluidaEm).getTime() === antigo.getTime());
 
-  const labirinto1 = `${jogosTempo}/labirinto/fases/1`;
-  const semTempo = await iniciar(familia.token, labirinto1);
-  const fimSemTempo = await concluir(novaChave(), labirinto.versao, familia.token, labirinto1, {});
+  // Robô com setas segue sem tempo até o lote dele (PALCO 05).
+  const robo1 = `${jogosTempo}/robo-setas/fases/1`;
+  const semTempo = await iniciar(familia.token, robo1);
+  const fimSemTempo = await concluir(novaChave(), robo.versao, familia.token, robo1, {});
   conferir("Jogo ainda sem tempo segue como antes, sem avaliação nem expiração",
     semTempo.dados.tempo === null && fimSemTempo.status === 201 && fimSemTempo.dados.estrelas === null
-    && (await expirar(novaChave(), labirinto1)).status === 409);
+    && (await expirar(novaChave(), robo1)).status === 409);
+  // Lote Labirinto (PALCO 05): 20 s + 1 s por casa livre do maior mapa, nos dois títulos.
+  const temposLabirinto = await prisma.faseJogoDigital.findMany({
+    where: { jogoId: { in: ["labirinto", "entrega-jardim"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
+  });
+  const labirintoTempo = await iniciar(familia.token, `${jogosTempo}/labirinto/fases/1`);
+  conferir("Caminhos e labirintos e Entrega no jardim têm tempo-base de 31 s a 173 s e abrem a partida com tempo",
+    temposLabirinto.length === 30
+    && ["entrega-jardim", "labirinto"].every((id) => {
+      const fases = temposLabirinto.filter((item) => item.jogoId === id);
+      return fases[0].tempoBaseSegundos === 31 && fases[14].tempoBaseSegundos === 173;
+    })
+    && labirintoTempo.dados.tempo?.baseSegundos === 31);
   const fasesTrilha = await prisma.faseJogoDigital.findMany({ where: { jogoId: "trilha-estrelas" }, orderBy: { numero: "asc" } });
   conferir("Trilha das Estrelas tem tempo-base nas 15 fases, da 1ª à última",
     fasesTrilha.length === 15 && fasesTrilha[0].tempoBaseSegundos === 43 && fasesTrilha[14].tempoBaseSegundos === 100);

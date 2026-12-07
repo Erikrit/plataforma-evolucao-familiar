@@ -473,6 +473,58 @@
   color: #ffffff;
 }
 
+/* Lote Labirinto (PALCO 05): controles de madeira dourada e Dica verde de sebe, como nos protótipos. */
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .hud {
+  grid-template: "topo" auto "." minmax(0, 1fr) "controles" auto / minmax(0, 1fr);
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) :is(.topo, .controles) {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .botaoHud {
+  border: 2px solid #ffdb8e;
+  border-radius: 14px;
+  background: linear-gradient(#ffe5a8, #dfa252);
+  box-shadow: 0 4px #683c21, 0 5px 10px #0009;
+  color: #44281b;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .titulo {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .placaTitulo {
+  border-width: 2px;
+  border-color: #ffdb8e;
+  border-radius: 14px;
+  background: linear-gradient(#ffe5a8, #dfa252);
+  color: #44281b;
+  text-align: center;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .titulo h1 {
+  white-space: normal;
+  font: 700 clamp(15px, 4vw, 23px)/1.05 Georgia, serif;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .titulo p {
+  font: 600 13px/1.25 system-ui, sans-serif;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .botaoHud[data-icone="pausar"] {
+  padding-inline: 6px;
+}
+
+.palco:is([data-tema="labirinto"], [data-tema="jardim"]) .controles .botaoHud[data-icone="dica"] {
+  margin-left: auto;
+  background: linear-gradient(#487650, #234831);
+  color: #fff4cd;
+}
+
 /* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */
 .camada {
   position: absolute;

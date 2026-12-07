@@ -26,10 +26,16 @@ function contraste(a, b) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "letra-inicial", "pares-sombras"].map(temaDoJogo);
+const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "letra-inicial", "labirinto", "entrega-jardim", "pares-sombras"]
+  .map(temaDoJogo);
 
 test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por título, mesmo em motores compartilhados", () => {
-  const [estrelas, tracado, memoria, letra, sombras] = TEMAS;
+  const [estrelas, tracado, memoria, letra, lunar, postal, sombras] = TEMAS;
+  // Lote Labirinto (PALCO 05): mesmo motor, cenário próprio por título; o Robô com setas fica no padrão.
+  assert.equal(lunar.id, "labirinto");
+  assert.equal(postal.id, "jardim");
+  assert.notEqual(lunar.fundo, postal.fundo, "Caminhos e labirintos e Entrega no jardim com o mesmo cenário");
+  assert.equal(temaDoJogo("robo-setas").id, "padrao", "o mapa compartilhado não leva o jardim ao Robô com setas");
   assert.equal(letra.id, "letra");
   assert.equal(temaDoJogo("adivinha-pista").id, "padrao", "o motor de Escolha não leva a gráfica a outro título");
   assert.equal(estrelas.id, "estrelas");

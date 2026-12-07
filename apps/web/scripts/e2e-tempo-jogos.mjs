@@ -8,6 +8,9 @@
  * 3. Trilha das Estrelas: o indicador fica parado até o primeiro toque e durante a pausa da Trilha.
  * 4. Letra inicial: cartaz com a letra, nomes ocultos, largada na primeira escolha (mesmo errada) e
  *    conclusão com o tempo ativo; mesa com 2, 4, 6 e 8 figuras em seis telas.
+ * 5. Entrega no jardim: raposa da Trilha, largada no primeiro passo, caixa postal só depois das
+ *    entregas, direção da raposa e conclusão com o tempo ativo. Caminhos e labirintos e Entrega no
+ *    jardim nas fases 1 e 15, em seis telas: cenário, mapa inteiro visível, setas, dica na casa.
  *
  * Relógio do navegador controlado (Playwright clock). Não grava no banco: início, expiração e
  * conclusão são respondidos no navegador; as regras do servidor estão no smoke:e5.
@@ -23,6 +26,7 @@ import { CATALOGO_JOGOS_PILOTO_E5 } from "../../api/prisma/catalogo-jogos-piloto
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../../api/prisma/catalogo-jogos-memoria-escolha-e5.mjs";
+import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../../api/prisma/catalogo-jogos-expansao-e5.mjs";
 
 const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -340,6 +344,144 @@ async function provarMesaDeLetra(navegador, numero, quantidade) {
   }
 }
 
+const LABIRINTO = CATALOGO_JOGOS_PILOTO_E5.find((jogo) => jogo.id === "labirinto");
+const JARDIM = CATALOGO_JOGOS_EXPANSAO_E5.find((jogo) => jogo.id === "entrega-jardim");
+
+/** Conteúdo do motor de Labirinto montado a partir da variante 0 do catálogo. */
+function conteudoLabirinto(jogo, numero) {
+  const mapa = jogo.fases[numero - 1].configuracao.mapas[0];
+  const achar = (letra) => mapa.flatMap((linha, i) => [...linha].flatMap((celula, j) => (celula === letra ? [{ linha: i, coluna: j }] : [])));
+  return { tipo: "labirinto", mapa, inicio: achar("I")[0], chegada: achar("F")[0], pontos: achar("P") };
+}
+
+async function provarEntregaNoJardim(navegador) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    // Fase 1, variante 0: I(1,1) · P(1,3) · F(3,1); descer duas vezes chega à caixa postal sem a entrega.
+    const conteudo = conteudoLabirinto(JARDIM, 1);
+    const fase = `${API}/pessoas/${PESSOA}/jogos/${JARDIM.id}/fases/1`;
+    const conclusoes = [];
+    await contexto.route(`${fase}/iniciar`, (rota) => rota.fulfill({
+      status: 201, json: { versao: JARDIM.versao, tipoMecanica: "labirinto", conteudo, tempo: tempo(31), melhorEstrelas: null },
+    }));
+    await contexto.route(`${fase}/concluir`, (rota) => {
+      conclusoes.push(JSON.parse(rota.request().postData() ?? "{}"));
+      return rota.fulfill({ status: 201, json: {
+        concluidaEm: new Date().toISOString(), versaoConclusao: JARDIM.versao, primeiraDescoberta: true, estrelas: 3, melhorEstrelas: 3,
+      } });
+    });
+    const pagina = await contexto.newPage();
+    const erros = [];
+    pagina.on("pageerror", (erro) => erros.push(erro.message));
+    await pagina.clock.install();
+    await pagina.goto(urlPartida(JARDIM.id));
+    await pagina.getByRole("timer").waitFor();
+    const raposa = pagina.getByTestId("raposa");
+    await raposa.waitFor();
+    assert.equal(await pagina.getByTestId("caixa-postal").count(), 1, "caixa postal ausente");
+    assert.equal(await pagina.getByTestId("entrega").count(), 1, "entrega ausente");
+    await pagina.clock.runFor(5_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 31 segundos, parado", "contou antes do primeiro passo");
+
+    const mover = (nome) => pagina.getByRole("button", { name: `Mover para ${nome}` }).click();
+    await mover("a esquerda");
+    await pagina.getByRole("status").filter({ hasText: "Há uma sebe nesse lado." }).waitFor();
+    await pagina.clock.runFor(2_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 31 segundos, parado", "a sebe deu a largada");
+
+    await mover("baixo");
+    await mover("baixo");
+    await pagina.getByRole("status").filter({ hasText: "Passe pelas entregas antes de voltar à caixa postal." }).waitFor();
+    assert.equal(conclusoes.length, 0, "concluiu sem a entrega");
+    await pagina.clock.runFor(3_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 28 segundos", "o primeiro passo não deu a largada");
+
+    await mover("cima");
+    await mover("cima");
+    await mover("a direita");
+    await mover("a direita");
+    await pagina.getByRole("status").filter({ hasText: "Entrega feita. Faltam 0." }).waitFor();
+    assert.equal(await pagina.getByTestId("entrega").count(), 0, "a entrega continuou no mapa");
+    assert.equal(await raposa.getAttribute("data-direcao"), "direita");
+    await mover("a esquerda");
+    assert.equal(await raposa.getAttribute("data-direcao"), "esquerda", "a raposa não virou para onde anda");
+    await mover("a esquerda");
+    await mover("baixo");
+    await mover("baixo");
+    await pagina.getByRole("img", { name: "Avaliação da fase: 3 de 3 estrelas" }).waitFor({ timeout: 5_000 });
+    assert.equal(conclusoes.length, 1, "a conclusão não foi enviada uma vez");
+    assert.equal(conclusoes[0].usouDica, false);
+    assert.ok(conclusoes[0].tempoAtivoMs >= 3_000 && conclusoes[0].tempoAtivoMs < 4_000, `tempo ativo: ${conclusoes[0].tempoAtivoMs}`);
+    assert.deepEqual(erros, [], "erros na página");
+    console.log("PASS Entrega no jardim: raposa, largada no 1º passo, caixa postal depois da entrega e conclusão com tempo");
+  } finally {
+    await contexto.close();
+  }
+}
+
+async function provarCampoDoLabirinto(navegador, jogo, numero, cenario) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = conteudoLabirinto(jogo, numero);
+    await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${jogo.id}/fases/${numero}/iniciar`, (rota) =>
+      rota.fulfill({ status: 201, json: { versao: jogo.versao, conteudo, tempo: tempo(173) } }),
+    );
+    const pagina = await contexto.newPage();
+    await pagina.emulateMedia({ reducedMotion: "reduce" });
+    const fundo = pagina.waitForResponse((r) => r.url().includes(cenario) && r.ok(), { timeout: 10000 });
+    await Promise.all([fundo, pagina.goto(urlPartida(jogo.id, numero))]);
+    const mapa = pagina.getByTestId("mapa-labirinto");
+    await mapa.waitFor();
+    const setas = pagina.getByRole("group", { name: "Mover a raposa" }).getByRole("button");
+    assert.equal(await setas.count(), 4);
+    // Teclado: a seta move a raposa a partir do campo em foco.
+    const antes = await pagina.getByTestId("raposa").evaluate((el) => el.closest("[data-casa]").dataset.casa);
+    const aberta = ["ArrowDown", "ArrowRight"].find((tecla) => {
+      const [l, c] = [conteudo.inicio.linha + (tecla === "ArrowDown" ? 1 : 0), conteudo.inicio.coluna + (tecla === "ArrowRight" ? 1 : 0)];
+      return conteudo.mapa[l][c] !== "#";
+    });
+    await pagina.getByRole("group", { name: /^Labirinto/ }).focus();
+    await pagina.keyboard.press(aberta);
+    const depois = await pagina.getByTestId("raposa").evaluate((el) => el.closest("[data-casa]").dataset.casa);
+    assert.notEqual(depois, antes, "a seta do teclado não moveu a raposa");
+    await pagina.getByRole("button", { name: "Dica" }).click();
+    await pagina.locator("[data-casa][data-dica=\"true\"]").first().waitFor({ timeout: 5_000 });
+    // A dica abre o painel da partida; fechar antes de medir as setas.
+    await pagina.getByRole("button", { name: "Fechar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden", timeout: 5_000 });
+
+    for (const [width, height] of [[320, 568], [390, 844], [412, 915], [768, 1024], [1280, 800], [844, 390]]) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const caixa = await mapa.boundingBox();
+      assert.ok(caixa.x >= 0 && caixa.y >= 0 && caixa.x + caixa.width <= width + 0.5 && caixa.y + caixa.height <= height + 0.5,
+        `mapa fora da tela em ${width}×${height}: ${JSON.stringify(caixa)}`);
+      const casa = caixa.width / conteudo.mapa[0].length;
+      // Fase 15 (15×23) em 320×568 e no celular deitado fica perto de 10 px, como no protótipo aprovado.
+      assert.ok(casa >= 10, `casa pequena demais em ${width}×${height}: ${casa}`);
+      const caixas = await setas.evaluateAll((elementos) => elementos.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const livre = el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        return { x, y, width, height, livre };
+      }));
+      for (const c of caixas) {
+        assert.ok(c.width >= 44 && c.height >= 44 && c.x >= 0 && c.y >= 0 &&
+          c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
+        `seta inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
+        assert.ok(c.x + c.width <= caixa.x + 0.5 || c.x >= caixa.x + caixa.width - 0.5 || c.y >= caixa.y + caixa.height - 0.5 || c.y + c.height <= caixa.y + 0.5,
+          `seta sobre o mapa em ${width}×${height}`);
+      }
+      if (process.env.PEF_CAPTURAS_DIR) {
+        mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `${jogo.id}-${numero}-${width}x${height}.png`) });
+      }
+    }
+    console.log(`PASS ${jogo.nome} fase ${numero}: cenário, mapa inteiro em seis telas, setas livres, teclado e dica na casa`);
+  } finally {
+    await contexto.close();
+  }
+}
+
 async function provarTrilha(navegador) {
   const contexto = await contextoLogado(navegador);
   try {
@@ -381,7 +523,12 @@ try {
   await provarMesaDeLetra(navegador, 4, 4);
   await provarMesaDeLetra(navegador, 8, 6);
   await provarMesaDeLetra(navegador, 13, 8);
-  console.log("e2e-tempo-jogos: 10 cenários OK");
+  await provarEntregaNoJardim(navegador);
+  await provarCampoDoLabirinto(navegador, LABIRINTO, 1, "jardim-lunar");
+  await provarCampoDoLabirinto(navegador, LABIRINTO, 15, "jardim-lunar");
+  await provarCampoDoLabirinto(navegador, JARDIM, 1, "jardim-postal");
+  await provarCampoDoLabirinto(navegador, JARDIM, 15, "jardim-postal");
+  console.log("e2e-tempo-jogos: 15 cenários OK");
 } finally {
   await navegador.close();
 }

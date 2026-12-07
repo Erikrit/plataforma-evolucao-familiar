@@ -45,6 +45,15 @@
   background: #061620 url("./arte/letra/grafica.webp") center / cover no-repeat;
 }
 
+/* Lote Labirinto (PALCO 05): jardim lunar e jardim postal dos protótipos aprovados. */
+:global([data-tema="labirinto"]) .partida {
+  background: #0a221f url("./arte/labirinto/jardim-lunar.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="jardim"]) .partida {
+  background: #2b2a1c url("./arte/labirinto/jardim-postal.webp") center top / cover no-repeat;
+}
+
 :global([data-tema="memoria"]) .partida {
   background: #2a1a12 url("./arte/memoria/mesa-memoria.webp") center top / 100% 100% no-repeat;
 }

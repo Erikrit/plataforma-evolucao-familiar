@@ -6,7 +6,7 @@
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "memoria" | "letra" | "padrao";
+  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -80,6 +80,27 @@ const LETRA: TemaPalco = {
   sombra: "#62401a",
 };
 
+/**
+ * Lote Labirinto (PALCO 05): jardim à noite com sebes; a imagem vem do CSS da partida. Controles de
+ * madeira dourada e painéis verde-musgo do protótipo aprovado, iguais nos dois títulos do motor.
+ */
+const CONTROLES_JARDIM = {
+  superficie: "#12372f",
+  texto: "#fff1ce",
+  destaque: "#ffe5a8",
+  textoDestaque: "#44281b",
+  borda: "#ffc884",
+  raio: "14px",
+  estiloBorda: "solid",
+  sombra: "#683c21",
+} as const;
+
+/** Caminhos e labirintos: jardim lunar, a raposa procura o portão. */
+const LABIRINTO: TemaPalco = { id: "labirinto", fundo: "#0a221f", ...CONTROLES_JARDIM };
+
+/** Entrega no jardim: jardim postal, a raposa passa pelas entregas até a caixa postal. */
+const JARDIM: TemaPalco = { id: "jardim", fundo: "#2b2a1c", ...CONTROLES_JARDIM };
+
 /** Demais títulos até o seu lote visual: controles claros flutuando, sem faixas. */
 const PADRAO: TemaPalco = {
   id: "padrao",
@@ -98,6 +119,8 @@ const POR_JOGO: Record<string, TemaPalco> = {
   "ligue-pontos": TRACADO,
   memoria: MEMORIA,
   "letra-inicial": LETRA,
+  labirinto: LABIRINTO,
+  "entrega-jardim": JARDIM,
 };
 
 export function temaDoJogo(jogoId: string): TemaPalco {

@@ -168,3 +168,44 @@ Implementar Caminhos e labirintos + Entrega no jardim no PALCO 05. Depois homolo
 - Reutilizar o atlas aprovado da Trilha, o motor de Labirinto e as regras DIF/EST. Preservar mapas, variantes e objetivos oficiais. Comparar os dois títulos em retrato e paisagem, nas fases 1 e 15. Conferir a silhueta da raposa nas casas menores, direção do movimento, dica, identificação da saída e entregas.
 
 O lote Labirinto pode iniciar com o aceite artístico já registrado. Na rodada conjunta, executar os roteiros dos três títulos e registrar o resultado por jogo.
+
+### Lote visual — Labirinto (Caminhos e labirintos + Entrega no jardim)
+
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:a7095ae6f4ec820adab4b2dc364b9707d9e77df040572d9629d087de3e50684b` · **Homologação:** PENDING_HUMAN (rodada conjunta com Letra inicial) · **Base:** `8c23c33` em `develop`.
+
+Os dois títulos usam o motor de Labirinto e mostram a raposa da Trilha (atlas do 04B), que vira para o lado em que anda, entre sebes. Caminhos e labirintos usa o jardim lunar e o portão ⚑. Entrega no jardim usa o jardim postal, as entregas ✉️ e a caixa postal 📬, e só conclui depois das entregas. O cenário vem do tema por jogo.id. O visual postal vem das entregas do conteúdo. Robô com setas segue sem tempo e no tema padrão. A placa mostra a fase, a pausa fica junto ao relógio, Como jogar e Escolher fase ficam na pausa, e Dica fica em verde. A dica tracejada aparece na casa e na seta. O primeiro passo dá a largada no tempo; esbarrar na sebe não conta. Mapas, variantes e objetivos do catálogo ficaram intactos.
+
+Tempos-base provisórios: 20 s + 1 s por casa livre do maior mapa, iguais nos dois títulos.
+
+| Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Caminhos e Entrega | 31 | 35 | 43 | 51 | 59 | 69 | 79 | 91 | 103 | 117 | 131 | 145 | 159 | 173 | 173 |
+
+Evidências:
+- QG-1 (`qg1-2026-12-07T04-15-31-459Z.json`).
+- `smoke-e5` PASS no mesmo fingerprint, depois de `db:carga-oficial` no banco local (`checagem-smoke-e5-jogos-2026-12-07T04-15-46-868Z.json`).
+- Declaradas: `e2e:tempo-jogos` 15/15, `e2e:partida-2d` 26/26 e `check:peso-2d` 308,4 kB (meta 500), rodadas contra um build paralelo em :3002, porque o :3000 local está com um build antigo.
+- `e2e:tempo-jogos` novo cobre Entrega no jardim ponta a ponta e os dois títulos nas fases 1 e 15 em 320×568, 390×844, 412×915, 768×1024, 1280×800 e 844×390.
+
+Riscos:
+- Na fase 15 (15×23), em 320×568 e no celular deitado, as casas ficam perto de 10 px, como no protótipo aprovado. Conferir a silhueta da raposa no aparelho.
+- O catálogo segue dizendo "destino" e "ponto de entrega"; a tela diz "portão" e "caixa postal".
+- Com uma entrega pendente, a mensagem diz "Faltam 1", igual ao protótipo.
+
+### Roteiro de homologação (no celular): Caminhos e labirintos e Entrega no jardim
+
+1. Abrir Caminhos e labirintos nas fases 1 e 15, em retrato e paisagem. Conferir o jardim lunar, a raposa, as sebes e o portão. Na fase 15, a raposa precisa ser reconhecível nas casas pequenas.
+2. Andar pelas setas: a raposa vira para o lado em que anda. Esbarrar na sebe mostra um aviso e não dá a largada. O primeiro passo dá a largada no tempo.
+3. Pedir Dica: a casa e a seta do próximo passo ficam tracejadas. Pausa e Dica suspendem o tempo.
+4. Abrir Entrega no jardim nas fases 1 e 15: jardim postal, entregas ✉️ e caixa postal 📬. Chegar à caixa antes das entregas não conclui. Depois das entregas, a fase conclui com estrelas.
+5. Julgar se os dois jardins parecem os protótipos aprovados. Registrar o resultado por jogo, junto com o de Letra inicial.
+
+**mensagemCommit:**
+
+```
+feat(jogos): leva a raposa ao jardim em Caminhos e Entrega
+
+Caminhos e labirintos e Entrega no jardim passam a usar os jardins e a raposa
+da Trilha aprovados, com tempo da tentativa e estrelas por fase no motor de
+Labirinto. Tempos-base provisórios, a calibrar na homologação conjunta.
+```

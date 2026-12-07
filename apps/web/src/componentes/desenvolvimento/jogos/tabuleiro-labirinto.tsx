@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Button, Stack, Text } from "@mantine/core";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { VisuallyHidden } from "@mantine/core";
 import type { ConteudoLabirinto, PosicaoLabirinto } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { andar, DIRECOES_GRADE, type DirecaoGrade } from "./direcoes-grade";
-import estilos from "./jogos.module.css";
+import jardim from "./labirinto.module.css";
+import { NoHud } from "./palco-partida";
 import { palavraPlural, plural } from "@/lib/plural";
 
 function mesmaPosicao(a: PosicaoLabirinto, b: PosicaoLabirinto) {
@@ -43,17 +44,32 @@ function caminhoSugerido(
   }
 }
 
+/**
+ * Motor de Labirinto no jardim do protótipo aprovado (V2-PALCO 05, lote Labirinto): a raposa da
+ * Trilha anda entre sebes até o portão (Caminhos e labirintos) ou passa pelas entregas antes da
+ * caixa postal (Entrega no jardim, quando o mapa tem pontos). O cenário vem do tema do título.
+ */
 export function TabuleiroLabirinto({
   conteudo,
   aoConcluir,
   registrarObterDica,
+  aoAgir,
 }: {
   conteudo: ConteudoLabirinto;
 } & ContratoTabuleiro) {
   const pontos = conteudo.pontos ?? [];
+  const comEntregas = pontos.length > 0;
+  // O visual postal segue o conteúdo (só Entrega no jardim tem entregas); o cenário segue o tema do título.
+  const final = comEntregas
+    ? { nome: "caixa postal", icone: "📬", testid: "caixa-postal" }
+    : { nome: "portão", icone: "⚑", testid: "portao" };
   const [posicao, setPosicao] = useState(conteudo.inicio);
   const [coletados, setColetados] = useState<string[]>([]);
-  const [mensagem, setMensagem] = useState("");
+  const [direcao, setDirecao] = useState<"direita" | "esquerda">("direita");
+  const [concluiu, setConcluiu] = useState(false);
+  const [mensagem, setMensagem] = useState(
+    comEntregas ? `Passe pelas entregas e chegue à ${final.nome}.` : `Encontre o ${final.nome}.`,
+  );
   const [dica, setDica] = useState<DirecaoGrade["id"] | null>(null);
   const foco = useRef<HTMLDivElement>(null);
   const estado = useRef({ posicao, coletados });
@@ -74,136 +90,138 @@ export function TabuleiroLabirinto({
       if (!proxima) return null;
       setDica(proxima.id);
       const texto = pendente
-        ? `Vá para ${proxima.nome} até o próximo ponto de entrega.`
-        : `Tente ir para ${proxima.nome} até a chegada.`;
+        ? `Vá para ${proxima.nome} até a próxima entrega.`
+        : `Tente ir para ${proxima.nome} até ${comEntregas ? "a" : "o"} ${final.nome}.`;
       setMensagem(texto);
       return texto;
     });
     return () => registrarObterDica(null);
-  }, [conteudo, pontos, registrarObterDica]);
+  }, [conteudo, pontos, comEntregas, final.nome, registrarObterDica]);
 
-  function mover(direcao: DirecaoGrade) {
-    const destino = andar(posicao, direcao);
+  function mover(passo: DirecaoGrade) {
+    if (concluiu) return;
+    const destino = andar(posicao, passo);
     setDica(null);
     if (!podeAndar(conteudo.mapa, destino)) {
-      setMensagem("Há uma parede nessa direção. Procure outra passagem.");
+      setMensagem("Há uma sebe nesse lado.");
       return;
     }
+    // DIF: o primeiro passo dá a largada no tempo da tentativa; esbarrar na sebe não conta.
+    aoAgir?.();
+    if (passo.coluna !== 0) setDirecao(passo.coluna > 0 ? "direita" : "esquerda");
     const chave = chavePosicao(destino);
-    const novosColetados =
-      pontos.some((ponto) => mesmaPosicao(ponto, destino))
-      && !coletados.includes(chave)
-        ? [...coletados, chave]
-        : coletados;
+    const entregou =
+      pontos.some((ponto) => mesmaPosicao(ponto, destino)) && !coletados.includes(chave);
+    const novosColetados = entregou ? [...coletados, chave] : coletados;
     setColetados(novosColetados);
     setPosicao(destino);
+    const faltam = pontos.length - novosColetados.length;
     if (mesmaPosicao(destino, conteudo.chegada)) {
-      if (novosColetados.length < pontos.length) {
-        const faltam = pontos.length - novosColetados.length;
-        setMensagem(
-          `Ainda ${palavraPlural(faltam, "falta", "faltam")} ${plural(faltam, "ponto", "pontos")} de entrega.`,
-        );
+      if (faltam > 0) {
+        setMensagem(`Passe pelas entregas antes de voltar à ${final.nome}.`);
         return;
       }
-      setMensagem("");
+      setConcluiu(true);
+      setMensagem(comEntregas ? "Entregas concluídas!" : `Você encontrou o ${final.nome}!`);
       aoConcluir();
       return;
     }
-    setMensagem(
-      novosColetados.length > coletados.length
-        ? `Entrega feita (${novosColetados.length} de ${pontos.length}).`
-        : "",
-    );
+    if (entregou) setMensagem(`Entrega feita. Faltam ${faltam}.`);
   }
 
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
-    if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey)
-      return;
-    const direcao = DIRECOES_GRADE.find((item) => item.tecla === evento.key);
-    if (!direcao) return;
+    if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+    const passo = DIRECOES_GRADE.find((item) => item.tecla === evento.key);
+    if (!passo) return;
     evento.preventDefault();
-    mover(direcao);
+    mover(passo);
   }
 
-  const abertas = DIRECOES_GRADE.filter((direcao) =>
-    podeAndar(conteudo.mapa, andar(posicao, direcao)),
+  const abertas = DIRECOES_GRADE.filter((item) =>
+    podeAndar(conteudo.mapa, andar(posicao, item)),
   );
+  const casaDaDica = dica
+    ? chavePosicao(andar(posicao, DIRECOES_GRADE.find((item) => item.id === dica)!))
+    : null;
+  const faltam = pontos.length - coletados.length;
+  const medidas = {
+    "--colunas": conteudo.mapa[0].length,
+    "--linhas": conteudo.mapa.length,
+  } as CSSProperties;
 
   return (
-    <Stack
-      gap="md"
+    <div
+      className={jardim.campo}
       ref={foco}
       tabIndex={0}
       role="group"
-      aria-label="Labirinto. Use as setas para mover."
+      aria-label="Labirinto. Use as setas para mover a raposa."
       onKeyDown={peloTeclado}
     >
-      <Text fw={600}>
-        {pontos.length > 0
-          ? `Entregas ${coletados.length} de ${pontos.length}. Depois, chegue ao destino.`
-          : "Encontre a chegada"}
-      </Text>
       <div
-        className={estilos.mapa}
-        style={{
-          gridTemplateColumns: `repeat(${conteudo.mapa[0].length}, minmax(0, 1fr))`,
-        }}
+        className={jardim.mapa}
+        style={medidas}
+        data-entregas={comEntregas}
+        data-testid="mapa-labirinto"
         aria-hidden="true"
       >
         {conteudo.mapa.flatMap((linha, i) =>
           [...linha].map((celula, j) => {
+            const chave = `${i}/${j}`;
             const aqui = posicao.linha === i && posicao.coluna === j;
-            const ponto = pontos.some(
-              (item) => item.linha === i && item.coluna === j,
-            );
-            const entregue = coletados.includes(`${i}/${j}`);
-            const tipo = aqui
-              ? "jogador"
-              : celula === "#"
-                ? "parede"
-                : celula === "F"
-                  ? "chegada"
-                  : ponto
-                    ? entregue
-                      ? "entregaFeita"
-                      : "entrega"
-                    : "caminho";
+            const entrega =
+              pontos.some((item) => item.linha === i && item.coluna === j) &&
+              !coletados.includes(chave);
+            const saida = celula === "F";
             return (
-              <span className={estilos.celula} key={`${i}/${j}`} data-tipo={tipo}>
-                {aqui
-                  ? "●"
-                  : celula === "F"
-                    ? "⚑"
-                    : ponto
-                      ? entregue
-                        ? "✓"
-                        : "◆"
-                      : ""}
+              <span
+                className={jardim.casa}
+                key={chave}
+                data-casa={chave}
+                data-tipo={celula === "#" ? "sebe" : saida ? "saida" : "caminho"}
+                data-raposa={aqui || undefined}
+                data-dica={casaDaDica === chave || undefined}
+              >
+                {aqui ? (
+                  <span className={jardim.raposa} data-testid="raposa" data-direcao={direcao} />
+                ) : saida ? (
+                  <span data-testid={final.testid}>{final.icone}</span>
+                ) : entrega ? (
+                  <span data-testid="entrega">✉️</span>
+                ) : null}
               </span>
             );
           }),
         )}
       </div>
-      <div className={estilos.direcoes} role="group" aria-label="Mover a peça">
-        {DIRECOES_GRADE.map((direcao) => (
-          <Button
-            key={direcao.id}
-            className={estilos.seta}
-            style={{ gridArea: direcao.id }}
-            variant={dica === direcao.id ? "filled" : "light"}
-            aria-label={`Mover para ${direcao.nome}`}
-            onClick={() => mover(direcao)}
+      <div className={jardim.setas} role="group" aria-label="Mover a raposa">
+        {DIRECOES_GRADE.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={jardim.seta}
+            style={{ gridArea: item.id }}
+            data-dica={dica === item.id || undefined}
+            aria-label={`Mover para ${item.nome}`}
+            onClick={() => mover(item)}
           >
-            <span aria-hidden="true">{direcao.icone}</span>
-          </Button>
+            <span aria-hidden="true">{item.icone}</span>
+          </button>
         ))}
       </div>
-      <Text size="sm" role="status">
-        Linha {posicao.linha + 1}, coluna {posicao.coluna + 1}. Chegada na linha{" "}
-        {conteudo.chegada.linha + 1}, coluna {conteudo.chegada.coluna + 1}.{" "}
-        Passagens: {abertas.map((direcao) => direcao.nome).join(", ")}.
-        {mensagem ? " " + mensagem : ""}
-      </Text>
-    </Stack>
+      <NoHud lugar="jogo">
+        <p className={jardim.mensagem} role="status">
+          {mensagem}
+          <VisuallyHidden>
+            {` Linha ${posicao.linha + 1}, coluna ${posicao.coluna + 1}.`}
+            {` ${final.nome[0].toUpperCase()}${final.nome.slice(1)} na linha ${conteudo.chegada.linha + 1}, coluna ${conteudo.chegada.coluna + 1}.`}
+            {comEntregas
+              ? ` ${palavraPlural(faltam, "Falta", "Faltam")} ${plural(faltam, "entrega", "entregas")}.`
+              : ""}
+            {` Passagens: ${abertas.map((item) => item.nome).join(", ")}.`}
+          </VisuallyHidden>
+        </p>
+      </NoHud>
+    </div>
   );
 }

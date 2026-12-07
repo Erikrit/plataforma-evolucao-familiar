@@ -142,6 +142,7 @@ function Tabuleiro({
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
     case "sudoku":
@@ -257,8 +258,9 @@ export function PartidaJogo({
   useTemaDoPalco(tema);
   const mesaDeFiguras = tema.id === "memoria";
   const cartazDeLetra = tema.id === "letra";
-  // Memória e Letra inicial: placa com fase, pausa junto ao relógio, Como jogar e Escolher fase na pausa.
-  const placasDeMesa = mesaDeFiguras || cartazDeLetra;
+  // Memória, Letra inicial e o jardim do Labirinto: placa com fase, pausa junto ao relógio,
+  // Como jogar e Escolher fase na pausa.
+  const placasDeMesa = mesaDeFiguras || cartazDeLetra || tema.id === "labirinto" || tema.id === "jardim";
   const camada = useCamadaDoPalco();
 
   const consultaCatalogo = consultaCatalogoJogos({

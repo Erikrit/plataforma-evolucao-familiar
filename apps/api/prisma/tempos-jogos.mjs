@@ -6,6 +6,10 @@
  * Jogos fora da tabela ficam sem tempo (null) até o lote visual deles no PALCO 05.
  */
 const maior = (valores) => Math.max(...valores);
+/** Casas livres (tudo que não é sebe) do maior mapa: cresce com o labirinto, mesmo com entregas. */
+const casasLivres = (config) => maior(config.mapas.map((mapa) => mapa.join("").replaceAll("#", "").length));
+/** 20 s + 1 s por casa livre (lote visual do Labirinto: Caminhos e labirintos e Entrega no jardim). */
+const labirinto = (config) => 20 + casasLivres(config);
 
 const FORMULAS = {
   /** 20 s + 12 s por par. */
@@ -15,6 +19,8 @@ const FORMULAS = {
     20 + maior(config.conjuntos.map((figura) => figura.pontos.length * (figura.passo > 1 ? 5 : 4))),
   /** 25 s + 5 s por figura (lote visual de Letra inicial). */
   "letra-inicial": (config) => 25 + 5 * maior(config.conjuntos.map((conjunto) => conjunto.opcoes.length)),
+  labirinto,
+  "entrega-jardim": labirinto,
   /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
   "trilha-estrelas": (config, numero) =>
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),
