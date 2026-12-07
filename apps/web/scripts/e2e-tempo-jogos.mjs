@@ -6,6 +6,8 @@
  *    tempo, a expiração vai ao servidor com a chave da tentativa e a nova tentativa abre com o
  *    limite adaptado; a aba em segundo plano também suspende.
  * 3. Trilha das Estrelas: o indicador fica parado até o primeiro toque e durante a pausa da Trilha.
+ * 4. Letra inicial: cartaz com a letra, nomes ocultos, largada na primeira escolha (mesmo errada) e
+ *    conclusão com o tempo ativo; mesa com 2, 4, 6 e 8 figuras em seis telas.
  *
  * Relógio do navegador controlado (Playwright clock). Não grava no banco: início, expiração e
  * conclusão são respondidos no navegador; as regras do servidor estão no smoke:e5.
@@ -20,6 +22,7 @@ import { chromium } from "@playwright/test";
 import { CATALOGO_JOGOS_PILOTO_E5 } from "../../api/prisma/catalogo-jogos-piloto-e5.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../../api/prisma/catalogo-jogos-memoria-escolha-e5.mjs";
 
 const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -243,6 +246,100 @@ async function provarMesaDeMemoria(navegador, numero, quantidade) {
   }
 }
 
+const LETRA = CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5.find((jogo) => jogo.id === "letra-inicial");
+
+async function provarLetraInicial(navegador) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = { tipo: "escolha", ...LETRA.fases[0].configuracao.conjuntos[0] };
+    const errada = conteudo.opcoes.find((opcao) => opcao.id !== conteudo.resposta);
+    const certa = conteudo.opcoes.find((opcao) => opcao.id === conteudo.resposta);
+    const fase = `${API}/pessoas/${PESSOA}/jogos/${LETRA.id}/fases/1`;
+    const conclusoes = [];
+    await contexto.route(`${fase}/iniciar`, (rota) => rota.fulfill({
+      status: 201, json: { versao: LETRA.versao, tipoMecanica: "escolha", conteudo, tempo: tempo(35), melhorEstrelas: null },
+    }));
+    await contexto.route(`${fase}/concluir`, (rota) => {
+      conclusoes.push(JSON.parse(rota.request().postData() ?? "{}"));
+      return rota.fulfill({ status: 201, json: {
+        concluidaEm: new Date().toISOString(), versaoConclusao: LETRA.versao, primeiraDescoberta: true, estrelas: 3, melhorEstrelas: 3,
+      } });
+    });
+    const pagina = await contexto.newPage();
+    const erros = [];
+    pagina.on("pageerror", (erro) => erros.push(erro.message));
+    await pagina.clock.install();
+    await pagina.goto(urlPartida(LETRA.id));
+    await pagina.getByRole("timer").waitFor();
+    const cartaz = pagina.getByTestId("cartaz-letra");
+    assert.equal(await cartaz.locator("strong").textContent(), conteudo.inicio, "cartaz sem a letra pedida");
+    assert.equal(await pagina.getByText(errada.nome, { exact: true }).count(), 0, "nome visível antes do acerto");
+    await pagina.clock.runFor(5_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 35 segundos, parado", "contou antes da primeira escolha");
+
+    await pagina.getByRole("button", { name: `Figura 2: ${errada.nome}` }).or(pagina.getByRole("button", { name: `Figura 1: ${errada.nome}` })).click();
+    await pagina.getByRole("status").filter({ hasText: "Tente outra figura." }).waitFor();
+    await pagina.clock.runFor(4_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 31 segundos", "a escolha errada não deu a largada");
+
+    await pagina.getByRole("button", { name: new RegExp(`: ${certa.nome}$`) }).click();
+    await pagina.getByRole("img", { name: "Avaliação da fase: 3 de 3 estrelas" }).waitFor({ timeout: 5_000 });
+    assert.equal(conclusoes.length, 1, "a conclusão não foi enviada uma vez");
+    assert.equal(conclusoes[0].usouDica, false);
+    assert.ok(conclusoes[0].tempoAtivoMs >= 4_000 && conclusoes[0].tempoAtivoMs < 5_000, `tempo ativo: ${conclusoes[0].tempoAtivoMs}`);
+    assert.deepEqual(erros, [], "erros na página");
+    console.log("PASS Letra inicial: cartaz com a letra, nomes ocultos, largada na 1ª escolha e conclusão com tempo");
+  } finally {
+    await contexto.close();
+  }
+}
+
+async function provarMesaDeLetra(navegador, numero, quantidade) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = { tipo: "escolha", ...LETRA.fases[numero - 1].configuracao.conjuntos[0] };
+    await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${LETRA.id}/fases/${numero}/iniciar`, (rota) =>
+      rota.fulfill({ status: 201, json: { versao: LETRA.versao, conteudo, tempo: tempo(25 + 5 * quantidade) } }),
+    );
+    const pagina = await contexto.newPage();
+    await pagina.emulateMedia({ reducedMotion: "reduce" });
+    const cenario = pagina.waitForResponse((r) => r.url().includes("grafica") && r.ok(), { timeout: 10000 });
+    await Promise.all([cenario, pagina.goto(urlPartida(LETRA.id, numero))]);
+    const grade = pagina.getByRole("group", { name: "Figuras para escolher" });
+    const botoes = grade.getByRole("button");
+    await botoes.last().waitFor();
+    assert.equal(await botoes.count(), quantidade);
+    const errada = conteudo.opcoes.findIndex((opcao) => opcao.id !== conteudo.resposta);
+    await botoes.nth(errada).focus();
+    await pagina.keyboard.press("Enter");
+
+    for (const [width, height] of [[320, 568], [390, 844], [412, 915], [768, 1024], [1280, 800], [844, 390]]) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const cartaz = await pagina.getByTestId("cartaz-letra").boundingBox();
+      const caixas = await botoes.evaluateAll((elementos) => elementos.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const livre = el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        return { x, y, width, height, livre };
+      }));
+      for (const c of [...caixas, { ...cartaz, livre: true }]) {
+        assert.ok(c.width >= 44 && c.height >= 44 && c.x >= 0 && c.y >= 0 &&
+          c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
+        `alvo inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
+      }
+      assert.ok(await botoes.nth(errada).evaluate((el) => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"), "figura sem foco visível");
+      assert.equal(await botoes.nth(errada).getAttribute("data-errada"), "true", "escolha errada sem marca");
+      if (process.env.PEF_CAPTURAS_DIR) {
+        mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `letra-${quantidade}-${width}x${height}.png`) });
+      }
+    }
+    console.log(`PASS Letra inicial: ${quantidade} figuras em seis telas, cenário, cartaz, alvos, teclado e marca da escolha errada`);
+  } finally {
+    await contexto.close();
+  }
+}
+
 async function provarTrilha(navegador) {
   const contexto = await contextoLogado(navegador);
   try {
@@ -279,7 +376,12 @@ try {
   await provarTrilha(navegador);
   await provarMesaDeMemoria(navegador, 1, 4);
   await provarMesaDeMemoria(navegador, 15, 20);
-  console.log("e2e-tempo-jogos: 5 cenários OK");
+  await provarLetraInicial(navegador);
+  await provarMesaDeLetra(navegador, 1, 2);
+  await provarMesaDeLetra(navegador, 4, 4);
+  await provarMesaDeLetra(navegador, 8, 6);
+  await provarMesaDeLetra(navegador, 13, 8);
+  console.log("e2e-tempo-jogos: 10 cenários OK");
 } finally {
   await navegador.close();
 }

@@ -1648,6 +1648,8 @@ export type ConteudoEscolha = {
   dica?: string;
   /** Ticket 09: nomes só aparecem depois do acerto. */
   ocultarNomes?: boolean;
+  /** Letra inicial (V2-PALCO 05): letra ou sílaba pedida, mostrada no cartaz. */
+  inicio?: string;
 };
 export type ConteudoOrdenacao = {
   tipo: "ordenacao";

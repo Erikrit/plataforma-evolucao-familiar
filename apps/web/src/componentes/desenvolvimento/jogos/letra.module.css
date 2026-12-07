@@ -1,0 +1,121 @@
+/* Letra inicial (V2-PALCO 05): gráfica do protótipo aprovado; usa a janela medida pelo palco entre as placas do HUD. */
+.mesa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  outline: none;
+}
+
+.bancada {
+  display: grid;
+  width: min(100%, 640px);
+  gap: clamp(8px, 2dvh, 20px);
+  justify-items: center;
+}
+
+.cartaz {
+  width: 100%;
+  max-width: 480px;
+  padding: 10px 13px;
+  border: 2px solid #f4cd75;
+  border-radius: 11px;
+  background: #102347ed;
+  box-shadow: 0 5px 15px #000a;
+  color: #fff1c8;
+  font: 700 clamp(17px, 4.5vw, 25px)/1.23 Georgia, serif;
+  text-align: center;
+}
+
+.cartaz strong {
+  display: block;
+  margin: 1px auto 6px;
+  color: #ffe5a2;
+  font: 700 clamp(30px, 10vmin, 76px)/1 Georgia, serif;
+}
+
+.opcoes {
+  --espaco: clamp(5px, 1.6vw, 10px);
+  display: grid;
+  width: min(100%, 510px);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: var(--espaco);
+}
+
+/* Tipo de madeira: figura grande, nome só depois do acerto. */
+.tipo {
+  position: relative;
+  display: flex;
+  min-width: 44px;
+  min-height: 48px;
+  max-height: calc((100cqh - 140px) / 2);
+  aspect-ratio: 1;
+  padding: 3px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid #f4cd75;
+  border-radius: 8px;
+  background: linear-gradient(#fff1c6, #e7ba73);
+  box-shadow: 0 3px #62401a, 0 6px 12px #0008;
+  color: #35200e;
+  touch-action: manipulation;
+}
+
+.tipo > span:first-child {
+  font-size: clamp(23px, 6.8vmin, 52px);
+}
+
+.tipo:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+/* Acerto (aria-pressed) e dica: contorno por fora; escolha errada: tracejado por dentro, distinto do foco. */
+.tipo[aria-pressed="true"] {
+  outline: 3px solid #a9e69a;
+  outline-offset: 2px;
+}
+
+.tipo[data-dica="true"] {
+  outline: 3px dashed #ffedaa;
+  outline-offset: 2px;
+}
+
+.tipo[data-errada="true"]::after {
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed #8a2a0f;
+  border-radius: 5px;
+  content: "";
+  pointer-events: none;
+}
+
+.mensagem {
+  max-width: 70%;
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #122521e8;
+  color: #fff1c8;
+  font: 600 14px/1.2 system-ui, sans-serif;
+}
+
+@media (orientation: landscape) {
+  .bancada {
+    width: min(95vw, 950px);
+    grid-template-columns: minmax(150px, 3fr) 5fr;
+    align-items: center;
+  }
+  .opcoes {
+    grid-template-columns: repeat(var(--colunas-paisagem), minmax(0, 1fr));
+  }
+  .tipo {
+    aspect-ratio: auto;
+    height: clamp(48px, 30cqh, 140px);
+    max-height: calc((100cqh - var(--espaco)) / 2);
+  }
+}

@@ -126,12 +126,35 @@ cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos
 permanecem.
 ```
 
-### Próximo lote por título
+### Lote visual — Letra inicial
 
-Após 05A, implementar o lote visual de Letra inicial com DIF/EST no motor de Escolha.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PENDING_HUMAN · **Base:** `ce6a51e` em `develop`.
+
+Após 05A, Letra inicial ganhou a gráfica aprovada, DIF/EST no motor de Escolha compartilhado e o cartaz da letra. Nomes continuam ocultos até o acerto, com rótulo acessível. Tempos-base provisórios: 25 s + 5 s por opção (35–65 s). Adivinha pela pista permanece fora deste lote (arte só como evidência do aceite).
 
 ### Aceite artístico de Letra inicial e Adivinha pela pista (07/12/2026)
 
 O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html) e [Adivinha pela pista](referencia-05-escolha/Adivinha-pela-pista.html). Usar [gráfica](referencia-05-escolha/grafica.webp) para Letra inicial. A arte de Adivinha pela pista fica como evidência do aceite original.
 
 Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com a referência de Letra inicial. Em retrato e paisagem, validar letras e sílabas, alvos legíveis e fases de 2 a 8 figuras. Homologar Letra inicial no aparelho antes de fechar o lote.
+
+**Lote Letra inicial — Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PENDING_HUMAN · **Base:** `ce6a51e` em `develop`.
+
+### Roteiro de homologação (no celular) — Letra inicial
+
+1. Abrir Letra inicial, fases 1 e 15, em retrato e paisagem: gráfica, cartaz com a letra/sílaba, figuras sem nome até o acerto.
+2. Conferir que o tempo só começa na primeira escolha; Dica e Pausa suspendem; Como jogar na pausa.
+3. Errar uma figura: marca temporária; acertar: nome aparece e a conclusão segue com estrelas.
+4. Julgar se a gráfica e o cartaz parecem o protótipo aprovado.
+
+Evidências: QG-1 (fingerprint `2b1ebaed…`); `smoke:e5` 75; `check:peso-2d` 307,8 kB; `e2e:tempo-jogos` 10/10 (cartaz + 2/4/6/8 figuras); `e2e:partida-2d` 26/26.
+
+**mensagemCommit:**
+
+```
+feat(jogos): dá à Letra inicial a gráfica do palco
+
+Letra inicial passa a usar o cenário e o cartaz do protótipo, com tempo da
+tentativa e estrelas por fase no motor de Escolha. Os demais motores
+seguem nos próximos lotes.
+```

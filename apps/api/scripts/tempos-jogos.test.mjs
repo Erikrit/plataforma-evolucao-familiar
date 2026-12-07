@@ -7,6 +7,8 @@ import { test } from "node:test";
 import { CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 
+const COM_TEMPO = ["memoria", "ligue-pontos", "trilha-estrelas", "letra-inicial"];
+
 const tabela = (id) => {
   const jogo = CATALOGO_JOGOS_E5.find((item) => item.id === id);
   return jogo.fases.map((fase) => tempoBaseDaFase(jogo, fase));
@@ -24,15 +26,19 @@ test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () =
   assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 49, 52, 55, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
 });
 
-test("tempo-base cresce ou se mantém de uma fase para a seguinte nos três títulos", () => {
-  for (const id of ["memoria", "ligue-pontos", "trilha-estrelas"]) {
+test("Letra inicial: 25 s + 5 s por figura", () => {
+  assert.deepEqual(tabela("letra-inicial"), [35, 40, 40, 45, 45, 50, 50, 55, 55, 55, 60, 60, 65, 65, 65]);
+});
+
+test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos com tempo", () => {
+  for (const id of COM_TEMPO) {
     const tempos = tabela(id);
     tempos.forEach((tempo, i) => assert.ok(i === 0 || tempo >= tempos[i - 1], `${id} fase ${i + 1}`));
   }
 });
 
 test("os demais jogos ficam sem tempo até o lote deles", () => {
-  const outros = CATALOGO_JOGOS_E5.filter((jogo) => !["memoria", "ligue-pontos", "trilha-estrelas"].includes(jogo.id));
+  const outros = CATALOGO_JOGOS_E5.filter((jogo) => !COM_TEMPO.includes(jogo.id));
   assert.ok(outros.length > 0);
   for (const jogo of outros) for (const fase of jogo.fases) assert.equal(tempoBaseDaFase(jogo, fase), null, jogo.id);
 });

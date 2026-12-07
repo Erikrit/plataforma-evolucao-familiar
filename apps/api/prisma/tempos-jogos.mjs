@@ -13,6 +13,8 @@ const FORMULAS = {
   /** 20 s + 4 s por ponto; contar de 2 em 2 pede 5 s por ponto. */
   "ligue-pontos": (config) =>
     20 + maior(config.conjuntos.map((figura) => figura.pontos.length * (figura.passo > 1 ? 5 : 4))),
+  /** 25 s + 5 s por figura (lote visual de Letra inicial). */
+  "letra-inicial": (config) => 25 + 5 * maior(config.conjuntos.map((conjunto) => conjunto.opcoes.length)),
   /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
   "trilha-estrelas": (config, numero) =>
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),

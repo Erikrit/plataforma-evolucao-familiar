@@ -26,10 +26,12 @@ function contraste(a, b) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "pares-sombras"].map(temaDoJogo);
+const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "letra-inicial", "pares-sombras"].map(temaDoJogo);
 
-test("Trilha, Ligue os pontos e Memória de figuras têm tema por título, mesmo em motores compartilhados", () => {
-  const [estrelas, tracado, memoria, sombras] = TEMAS;
+test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por título, mesmo em motores compartilhados", () => {
+  const [estrelas, tracado, memoria, letra, sombras] = TEMAS;
+  assert.equal(letra.id, "letra");
+  assert.equal(temaDoJogo("adivinha-pista").id, "padrao", "o motor de Escolha não leva a gráfica a outro título");
   assert.equal(estrelas.id, "estrelas");
   assert.equal(tracado.id, "tracado");
   assert.equal(memoria.id, "memoria");

@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Retomar V2-PALCO 05 pelo lote visual de Letra inicial, com DIF/EST no motor de Escolha.",
+  "proximaAcao": "Homologar Letra inicial no aparelho (roteiro no ticket 05); depois lote Labirinto (Caminhos e labirintos, Entrega no jardim) após aceite artístico.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Retomar V2-PALCO 05 pelo lote visual de Letra inicial, com DIF/EST no motor de Escolha.",
+    "proximaAcao": "Homologar Letra inicial no aparelho (roteiro no ticket 05); depois lote Labirinto (Caminhos e labirintos, Entrega no jardim) após aceite artístico.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -91,41 +91,45 @@
       "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos.",
       "2026-12-07: responsável aprovou os protótipos de Letra inicial e Adivinha pela pista. Lote visual de dois títulos liberado à época.",
       "CAT-01 A, CAT-02 A e CAT-03 A aprovadas em 2026-12-06 no horário do Produto. Próximo ticket 05A. Retomar 05 por Letra inicial. Os dois protótipos de reposição estão na fila V2-CURADORIA.",
-      "2026-12-07: 05A COMPLETED (fingerprint 570b27d1; QG-1, QG-2 do ticket e verificador PASS). Oito títulos arquivados pela carga; 10 ativos e 150 fases; histórico preservado. Próximo: 05 por Letra inicial."
+      "2026-12-07: 05A COMPLETED (fingerprint 570b27d1; QG-1, QG-2 do ticket e verificador PASS). Oito títulos arquivados pela carga; 10 ativos e 150 fases; histórico preservado. Próximo: 05 por Letra inicial.",
+      "2026-12-07: lote visual Letra inicial COMPLETED (fingerprint 2b1ebaed; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
+      "2026-12-07: lote visual Letra inicial COMPLETED (fingerprint 2b1ebaed; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05a-retirada-catalogo",
+      "ticket": "05-jogos-dom (lote visual Letra inicial)",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "b3d779c",
+      "base": "ce6a51e",
       "arquivos": [
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/prisma/catalogo-jogos-*-e5.mjs",
-        "apps/api/scripts/qg-cat-trilhas.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/smoke-e5.mjs"
+        "apps/api/prisma/tempos-jogos.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/scripts/{tempos-jogos.test,check-e5,smoke-e5}.mjs",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/{tabuleiro-escolha.tsx,letra.module.css,temas-palco.ts,partida-jogo.tsx,jogos.module.css,palco.module.css}",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/letra/grafica.webp",
+        "apps/web/scripts/{e2e-tempo-jogos,temas-palco.test}.mjs"
       ],
-      "qg1": "PASS — sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
-      "qg2": "PASS no ticket — sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d (não fecha entrega)",
-      "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
+      "qg1": "PASS — sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce",
       "verificador": "PASS",
-      "evidencias": [
-        "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T02-09-07-721Z.json",
-        "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-07T02-13-36-006Z.json"
-      ],
-      "mensagemCommit": "feat(jogos): arquiva oito títulos antes do novo layout\n\nA carga oficial desativa os oito jogos da curadoria CAT-01 A e deixa 10 ativos e 150 fases. Fases, progresso, estrelas e histórico seguem preservados, e os títulos arquivados não abrem novas partidas."
+      "revisao": "Padrões 0 violações. Especificação ok; e2e 2/4/6/8 figuras.",
+      "checagens": "smoke-e5 75; e2e:tempo-jogos 10/10; e2e:partida-2d 26/26; check:peso-2d 307,8 kB",
+      "homologacaoHumana": "PENDING_HUMAN — roteiro no ticket 05 (Letra inicial)",
+      "mensagemCommit": "feat(jogos): dá à Letra inicial a gráfica do palco\n\nLetra inicial passa a usar o cenário e o cartaz do protótipo, com tempo da\ntentativa e estrelas por fase no motor de Escolha. Os demais títulos e a\nAdivinha pela pista ficam para os próximos lotes.",
+      "homologacao": "PENDING_HUMAN — roteiro Letra inicial no ticket"
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T02:09:07.721Z",
+        "em": "2026-12-07T02:48:59.642Z",
         "base": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
-        "head": "b3d779cf329c4c8de49acc303f1e794a9b61bdea",
-        "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d",
+        "head": "ce6a51ea35108ee8c297d463fbeb37b59c527073",
+        "fingerprint": "sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce",
         "checagens": [
           {
             "nome": "lint",
@@ -176,7 +180,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T02-09-07-721Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T02-48-59-642Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -236,10 +240,10 @@
       "avulsas": {
         "smoke-e5-jogos": {
           "status": "PASS",
-          "em": "2026-12-07T00:43:11.133Z",
-          "base": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
-          "head": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
-          "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+          "em": "2026-12-07T03:17:37.874Z",
+          "base": "ce6a51ea35108ee8c297d463fbeb37b59c527073",
+          "head": "ce6a51ea35108ee8c297d463fbeb37b59c527073",
+          "fingerprint": "sha256:6029706ee5d48f3688e6b22f5fa68b988f96244c148b9feaf1e01d564b1e2a27",
           "checagens": [
             {
               "nome": "smoke-e5-jogos",
@@ -248,14 +252,14 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T00-43-11-133Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T03-17-37-874Z.json"
         },
         "e2e-partida-2d": {
           "status": "PASS",
-          "em": "2026-12-06T19:56:59.899Z",
-          "base": "7b6c88d2583a266cec306567316e11ae1ad99534",
-          "head": "7b6c88d2583a266cec306567316e11ae1ad99534",
-          "fingerprint": "sha256:bda7e45c267ddae9408ed30709197b99898ce331e8dfc91464ea52bc5b874b58",
+          "em": "2026-12-07T03:20:07.396Z",
+          "base": "ce6a51ea35108ee8c297d463fbeb37b59c527073",
+          "head": "ce6a51ea35108ee8c297d463fbeb37b59c527073",
+          "fingerprint": "sha256:6029706ee5d48f3688e6b22f5fa68b988f96244c148b9feaf1e01d564b1e2a27",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
@@ -264,7 +268,7 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-e2e-partida-2d-2026-12-06T19-56-59-899Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-e2e-partida-2d-2026-12-07T03-20-07-396Z.json"
         }
       },
       "verificador": "PASS — lote visual Traçado + Memória; homologação no aparelho PENDING_HUMAN",
@@ -279,7 +283,7 @@
       },
       "verifier": "PASS"
     },
-    "fingerprint": "sha256:570b27d10621e285b8c498c9041be99fd0f43d404049b26ab681730ec8e3ea9d"
+    "fingerprint": "sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce"
   },
   "demandasConcluidas": [
     {

@@ -6,7 +6,7 @@
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "memoria" | "padrao";
+  id: "estrelas" | "tracado" | "memoria" | "letra" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -66,6 +66,20 @@ const MEMORIA: TemaPalco = {
   sombra: "#613418",
 };
 
+/** Letra inicial: gráfica de tipos móveis; a imagem vem do CSS da partida. Azul e dourado do protótipo. */
+const LETRA: TemaPalco = {
+  id: "letra",
+  fundo: "#061620",
+  superficie: "#182e58",
+  texto: "#fff0bb",
+  destaque: "#f4cd75",
+  textoDestaque: "#35200e",
+  borda: "#f4cd75",
+  raio: "14px",
+  estiloBorda: "solid",
+  sombra: "#62401a",
+};
+
 /** Demais títulos até o seu lote visual: controles claros flutuando, sem faixas. */
 const PADRAO: TemaPalco = {
   id: "padrao",
@@ -83,6 +97,7 @@ const POR_JOGO: Record<string, TemaPalco> = {
   "trilha-estrelas": ESTRELAS,
   "ligue-pontos": TRACADO,
   memoria: MEMORIA,
+  "letra-inicial": LETRA,
 };
 
 export function temaDoJogo(jogoId: string): TemaPalco {

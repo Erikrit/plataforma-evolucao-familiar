@@ -219,6 +219,12 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
           assert.equal(d1.texto, fase.configuracao.conjuntos[indice].dica);
           assert.equal(d1.destacar, null);
           assert.equal(dicaEscolha(conteudo, 2).destacar, conteudo.resposta);
+          // Letra inicial (PALCO 05): o cartaz mostra a letra ou sílaba do catálogo.
+          if (jogo.id === "letra-inicial") {
+            const certa = conteudo.opcoes.find((opcao) => opcao.id === conteudo.resposta);
+            assert.equal(conteudo.inicio, fase.configuracao.conjuntos[indice].inicio);
+            assert.ok(certa.nome.toUpperCase().startsWith(conteudo.inicio), `${jogo.id} fase ${fase.numero}`);
+          }
         }
       }
     }

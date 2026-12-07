@@ -41,6 +41,10 @@
   max-width: none;
 }
 
+:global([data-tema="letra"]) .partida {
+  background: #061620 url("./arte/letra/grafica.webp") center / cover no-repeat;
+}
+
 :global([data-tema="memoria"]) .partida {
   background: #2a1a12 url("./arte/memoria/mesa-memoria.webp") center top / 100% 100% no-repeat;
 }

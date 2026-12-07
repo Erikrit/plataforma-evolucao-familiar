@@ -240,10 +240,10 @@ try {
   };
   const concluirFase1 = async ({ jogo }) => concluir(novaChave(), jogo.versao, familia.token, `${catalogo}/${jogo.id}/fases/1`);
   const letra = await abrirFase1("letra-inicial");
-  conferir("Letra inicial abre escolha com nomes ocultos e dica",
+  conferir("Letra inicial abre escolha com nomes ocultos, letra do cartaz e dica",
     letra.jogo?.fases.length === 15 && letra.jogo.categoria === "linguagem"
       && letra.inicio.status === 201 && letra.conteudo.tipo === "escolha" && letra.conteudo.ocultarNomes === true
-      && typeof letra.conteudo.dica === "string"
+      && typeof letra.conteudo.dica === "string" && /^\p{Lu}{1,3}$/u.test(letra.conteudo.inicio ?? "")
       && letra.conteudo.opcoes.some((opcao) => opcao.id === letra.conteudo.resposta));
   // V2-PALCO 05A (CAT-01 A): oito títulos arquivados saem do catálogo e não abrem novas partidas.
   const arquivados = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
@@ -463,6 +463,10 @@ try {
   const fasesTrilha = await prisma.faseJogoDigital.findMany({ where: { jogoId: "trilha-estrelas" }, orderBy: { numero: "asc" } });
   conferir("Trilha das Estrelas tem tempo-base nas 15 fases, da 1ª à última",
     fasesTrilha.length === 15 && fasesTrilha[0].tempoBaseSegundos === 43 && fasesTrilha[14].tempoBaseSegundos === 100);
+  const fasesLetra = await prisma.faseJogoDigital.findMany({ where: { jogoId: "letra-inicial" }, orderBy: { numero: "asc" } });
+  conferir("Letra inicial tem tempo-base nas 15 fases, de 35 s a 65 s, e abre a partida com tempo",
+    fasesLetra.length === 15 && fasesLetra[0].tempoBaseSegundos === 35 && fasesLetra[14].tempoBaseSegundos === 65
+    && letra.inicio.dados.tempo?.baseSegundos === 35);
   conferir("Avaliação visual não movimenta o saldo resgatável", saldoTempoAntes === await saldoTempo()
     && await prisma.movimentoEstrelas.count({ where: { pessoaId: pessoaTempo } }) === 0);
 

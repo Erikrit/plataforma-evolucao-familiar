@@ -423,6 +423,56 @@
   color: #fffae1;
 }
 
+/* Letra inicial (PALCO 05): placa azul do tema, controles de tipo dourado e Dica verde, como no protótipo. */
+.palco[data-tema="letra"] .hud {
+  grid-template: "topo" auto "." minmax(0, 1fr) "controles" auto / minmax(0, 1fr);
+}
+
+.palco[data-tema="letra"] .topo,
+.palco[data-tema="letra"] .controles {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.palco[data-tema="letra"] .botaoHud {
+  border: 2px solid #f4cd75;
+  border-radius: 14px;
+  background: linear-gradient(#fff0b4, #f4cd75);
+  box-shadow: 0 3px #62401a, 0 6px 12px #0008;
+  color: #35200e;
+}
+
+.palco[data-tema="letra"] .titulo {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+.palco[data-tema="letra"] .placaTitulo {
+  border-width: 1px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.palco[data-tema="letra"] .titulo h1 {
+  white-space: normal;
+  font: 700 clamp(15px, 4vw, 24px)/1.05 Georgia, serif;
+}
+
+.palco[data-tema="letra"] .titulo p {
+  font: 600 13px/1.25 system-ui, sans-serif;
+}
+
+.palco[data-tema="letra"] .botaoHud[data-icone="pausar"] {
+  padding-inline: 6px;
+}
+
+.palco[data-tema="letra"] .controles .botaoHud[data-icone="dica"] {
+  margin-left: auto;
+  background: linear-gradient(#467d4a, #22482d);
+  color: #ffffff;
+}
+
 /* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */
 .camada {
   position: absolute;

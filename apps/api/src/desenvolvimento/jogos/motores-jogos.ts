@@ -33,6 +33,8 @@ export type ConfigEscolha = Readonly<{
     dica?: string;
     /** Palavra e figura (ticket 09): o nome da opção só aparece depois do acerto. */
     ocultarNomes?: boolean;
+    /** Letra inicial (V2-PALCO 05): letra ou sílaba pedida, mostrada no cartaz. */
+    inicio?: string;
   }>[];
 }>;
 export type CenaOrdenacao = Readonly<{ id: string; nome: string; simbolo: string }>;
@@ -350,12 +352,16 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       if (item.ocultarNomes != null && typeof item.ocultarNomes !== "boolean") {
         throw new BadRequestException("Configuração de nomes da escolha inválida.");
       }
+      if (item.inicio != null && (typeof item.inicio !== "string" || !/^\p{Lu}{1,3}$/u.test(item.inicio))) {
+        throw new BadRequestException("Início da escolha inválido.");
+      }
       return {
         enunciado: item.enunciado,
         opcoes,
         resposta: item.resposta,
         ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
         ...(item.ocultarNomes === true ? { ocultarNomes: true } : {}),
+        ...(typeof item.inicio === "string" ? { inicio: item.inicio } : {}),
       };
     });
     return { conjuntos };
@@ -369,6 +375,7 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       resposta: conjunto.resposta,
       ...(conjunto.dica ? { dica: conjunto.dica } : {}),
       ...(conjunto.ocultarNomes ? { ocultarNomes: true } : {}),
+      ...(conjunto.inicio ? { inicio: conjunto.inicio } : {}),
     };
   },
 };
