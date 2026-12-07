@@ -48,3 +48,5 @@ feat(jogos): arquiva oito títulos antes do novo layout
 
 A carga oficial desativa os oito jogos da curadoria CAT-01 A e deixa 10 ativos e 150 fases. Fases, progresso, estrelas e histórico seguem preservados, e os títulos arquivados não abrem novas partidas.
 ```
+
+A retirada posterior de Robô com setas é tratada no [PALCO 05B](05b-retirada-robo.md). Os totais desta evidência representam a conclusão do 05A.

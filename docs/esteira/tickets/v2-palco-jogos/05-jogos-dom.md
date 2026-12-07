@@ -38,7 +38,7 @@ Ordem após 05A, com aceite artístico por título e validação por lote:
 1. Escolha: Letra inicial.
 2. Labirinto: Caminhos e labirintos e Entrega no jardim.
 3. Ordenação: Histórias em cenas, Forme a palavra e Do menor ao maior.
-4. Sudoku + Robô: Sudoku de figuras e Robô com setas.
+4. Sudoku de figuras, entregue na dupla com Do menor ao maior. Robô com setas sai do catálogo no 05B.
 
 Traçado e Memória já foram tratados no primeiro lote. Contagem, Cores, Classificação e Diferenças deixam de ter jogos ativos após 05A e saem dos lotes visuais. Resolver apresentação por jogo.id e compartilhar comportamento por motor.
 
@@ -313,3 +313,7 @@ Do menor ao maior e Sudoku de figuras passam a usar os cenários aprovados, com
 tempo da tentativa e estrelas por fase. Tempos-base provisórios, a calibrar na
 homologação. Apagar casa fica na faixa de controles, junto da Dica.
 ```
+
+### Revisão de catálogo (07/12/2026)
+
+Robô com setas foi retirado do lote visual por sobreposição percebida com os jogos de percurso do jardim. [PALCO 05B](05b-retirada-robo.md) desativa o título. Seu protótipo fica arquivado. O substituto entra na curadoria com título a definir.

@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologar Do menor ao maior e Sudoku de figuras no aparelho (fases 1 e 15, retrato e paisagem); registrar Letra inicial se ainda pendente. Depois, Robô com setas e PALCO 08.",
+  "proximaAcao": "Executar PALCO 05B para desativar Robô com setas. Registrar a homologação pendente de Do menor ao maior, Sudoku de figuras e Letra inicial. Em seguida, fechar PALCO 05 e executar PALCO 07; Jardim dos Cristais abre o pacote V2-JOGOS-2D após a estabilização do palco.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Homologar Do menor ao maior e Sudoku de figuras no aparelho (fases 1 e 15, retrato e paisagem); registrar Letra inicial se ainda pendente. Depois, Robô com setas e PALCO 08.",
+    "proximaAcao": "Executar PALCO 05B para desativar Robô com setas. Registrar a homologação pendente de Do menor ao maior, Sudoku de figuras e Letra inicial. Em seguida, fechar PALCO 05 e executar PALCO 07; Jardim dos Cristais abre o pacote V2-JOGOS-2D após a estabilização do palco.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -102,7 +102,8 @@
       "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2.",
       "2026-12-07: protótipo de Sudoku de figuras aprovado. Do menor ao maior teve falha de abertura na versão inicial e aguarda aceite da versão corrigida.",
       "2026-12-07: responsável aprovou Do menor ao maior v2. Dupla com Sudoku de figuras liberada.",
-      "2026-12-07: dupla Do menor ao maior + Sudoku de figuras COMPLETED (fingerprint 273ea3d0; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempos provisórios 50–120 s e 52–220 s. Homologação PENDING_HUMAN; risco: casas do 6×6 com ~37 px no celular deitado."
+      "2026-12-07: dupla Do menor ao maior + Sudoku de figuras COMPLETED (fingerprint 273ea3d0; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempos provisórios 50–120 s e 52–220 s. Homologação PENDING_HUMAN; risco: casas do 6×6 com ~37 px no celular deitado.",
+      "2026-12-07: Produto retirou Robô com setas do escopo visual e do catálogo V2 por sobreposição com os jogos de percurso do jardim. Desativação no PALCO 05B e substituição futura na curadoria, com título a definir."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
