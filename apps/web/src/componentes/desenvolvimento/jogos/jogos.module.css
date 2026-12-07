@@ -41,6 +41,10 @@
   max-width: none;
 }
 
+:global([data-tema="memoria"]) .partida {
+  background: #2a1a12 url("./arte/memoria/mesa-memoria.webp") center top / 100% 100% no-repeat;
+}
+
 .cartas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

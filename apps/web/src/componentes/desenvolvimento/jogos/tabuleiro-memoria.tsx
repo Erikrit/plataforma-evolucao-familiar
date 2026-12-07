@@ -6,15 +6,19 @@ import type { FiguraMemoria } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaMemoria } from "./dicas-jogos";
 import { Figura } from "./figura";
+import { NoHud } from "./palco-partida";
+import mesa from "./memoria.module.css";
 import estilos from "./jogos.module.css";
 
 export function TabuleiroMemoria({
   cartas,
+  mesaDeFiguras,
   aoConcluir,
   registrarObterDica,
   aoAgir,
 }: {
   cartas: readonly FiguraMemoria[];
+  mesaDeFiguras: boolean;
 } & ContratoTabuleiro) {
   const [viradas, setViradas] = useState<number[]>([]);
   const [encontradas, setEncontradas] = useState<number[]>([]);
@@ -75,13 +79,23 @@ export function TabuleiroMemoria({
     if (pares.length === cartas.length) aoConcluir();
   }
 
+  const progresso = (
+    <Text size="sm" fw={600} aria-live="polite">
+      {mesaDeFiguras
+        ? `${encontradas.length / 2} / ${cartas.length / 2} pares`
+        : `Pares encontrados: ${encontradas.length / 2} de ${cartas.length / 2}`}
+    </Text>
+  );
+  const diferentes = viradas.length === 2;
+  const mensagem = diferentes ? "Essas figuras são diferentes. Escolha outra carta para continuar."
+    : viradas.length ? "Encontre a figura igual." : encontradas.length ? "Par encontrado!" : "Vire duas cartas e encontre os pares.";
+
   return (
-    <Stack gap="md">
-      <Text size="sm" fw={600} aria-live="polite">
-        Pares encontrados: {encontradas.length / 2} de {cartas.length / 2}
-      </Text>
+    <Stack gap="md" className={mesaDeFiguras ? mesa.mesa : undefined}
+      align={mesaDeFiguras ? "center" : undefined} justify={mesaDeFiguras ? "center" : undefined}>
+      {mesaDeFiguras ? <NoHud lugar="titulo">{progresso}</NoHud> : progresso}
       <div
-        className={estilos.cartas}
+        className={mesaDeFiguras ? mesa.cartas : estilos.cartas}
         data-colunas={cartas.length <= 4 ? 2 : cartas.length === 6 ? 3 : 4}
         role="group"
         aria-label="Cartas da memória"
@@ -90,40 +104,39 @@ export function TabuleiroMemoria({
           const encontrada = encontradas.includes(indice);
           const visivel = encontrada || viradas.includes(indice);
           const numero = indice + 1;
+          const face = visivel ? (
+            <>
+              <span className={estilos.figura} data-face={figura.face ?? "objeto"} aria-hidden="true">
+                <Figura simbolo={figura.simbolo} />
+              </span>
+              <span className={estilos.nomeFigura}>{figura.nome}</span>
+              {mesaDeFiguras && encontrada && <span className={mesa.marcaPar} aria-hidden="true">✓</span>}
+            </>
+          ) : (
+            <>
+              {mesaDeFiguras && <span className={mesa.folha} aria-hidden="true">❧</span>}
+              <span className={estilos.numeroCarta}>{numero}</span>
+            </>
+          );
           return (
             <UnstyledButton
               key={indice}
               ref={indice === 0 ? primeiraCarta : undefined}
-              className={estilos.carta}
+              className={mesaDeFiguras ? mesa.carta : estilos.carta}
               onClick={() => virar(indice)}
               aria-disabled={visivel}
               aria-label={`Carta ${numero}, ${visivel ? figura.nome : "virada para baixo"}${encontrada ? ", par encontrado" : ""}`}
               data-estado={encontrada ? "par" : visivel ? "virada" : "fechada"}
               data-dica={dica.includes(indice)}
             >
-              {visivel ? (
-                <>
-                  <span
-                    className={estilos.figura}
-                    data-face={figura.face ?? "objeto"}
-                    aria-hidden="true"
-                  >
-                    <Figura simbolo={figura.simbolo} />
-                  </span>
-                  <span className={estilos.nomeFigura}>{figura.nome}</span>
-                </>
-              ) : (
-                <span className={estilos.numeroCarta}>{numero}</span>
-              )}
+              {mesaDeFiguras ? <span className={mesa.face} data-aberta={visivel}>{face}</span> : face}
             </UnstyledButton>
           );
         })}
       </div>
-      {viradas.length === 2 ? (
-        <Text size="sm" role="status">
-          Essas figuras são diferentes. Escolha outra carta para continuar.
-        </Text>
-      ) : null}
+      {mesaDeFiguras ? (
+        <NoHud lugar="jogo"><p className={mesa.mensagem} role="status">{mensagem}</p></NoHud>
+      ) : diferentes && <Text size="sm" role="status">{mensagem}</Text>}
     </Stack>
   );
 }

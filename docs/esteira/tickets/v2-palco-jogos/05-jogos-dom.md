@@ -12,7 +12,7 @@
 
 > **06/12/2026 · [Revisão vigente](04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
 
-**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS — fatia 1 COMPLETED (DIF/EST em Trilha, Ligue os pontos e Memória; base b245e8a), homologação PENDING_HUMAN; lotes visuais pendentes · **Depende de:** 04B **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
+**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS. Fatia 1 de DIF/EST homologada em 06/12/2026. Primeiro lote visual (Traçado + Memória) concluído tecnicamente em 06/12/2026; homologação no aparelho pendente. Os demais motores seguem depois desse aceite. · **Depende de:** 04B **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
@@ -93,3 +93,29 @@ Protótipo de **Memória de figuras** aprovado pelo responsável. Usar o [HTML j
 - Reutilizar o motor, as figuras do catálogo, o cronômetro e a avaliação por fase. O HTML usa emojis de amostra e duas densidades de tabuleiro para demonstrar o visual.
 - Comparar a implementação e o protótipo com 4 e 20 cartas em retrato e paisagem. Validar legibilidade, alvos de toque, foco, marca persistente de par e movimento reduzido.
 - Em **Ligue os pontos**, verificar a regressão da referência entregue no 01B e das regras DIF/EST.
+
+### Primeiro lote visual — Traçado e Memória
+
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591` · **Homologação:** PENDING_HUMAN · **Base:** `394af0f` em `develop`.
+
+Memória de figuras usa o cenário WebP aprovado nas 15 fases. O número no verso permite seguir as dicas do catálogo. A frente mostra a figura local e seu nome, e o par encontrado mantém um visto. A placa exibe fase e pares, com pausa junto ao relógio e dica junto à mesa. O menu de pausa preserva o bloqueio da seleção de fase. Como jogar abre a dica já usada pela fatia 1 e a contagem continua suspensa até sair da pausa.
+
+Evidências: QG-1 (lint, typecheck, testes afetados, `check:e4`, `check:e5`); `smoke:e5` 75 checagens após recarga oficial; `check:peso-2d` 307,3 kB na primeira abertura (meta 500); `e2e:tempo-jogos` 5 cenários, com 4 e 20 cartas nos seis tamanhos. QG-2 fica para o fechamento da entrega.
+
+### Roteiro de homologação (no celular)
+
+1. Abrir Memória de figuras, fases 1 e 15, em retrato e paisagem: mesa de madeira, janela com luar, lanterna, cartas verde-petróleo, número no verso, figura e nome na frente, visto no par.
+2. Conferir placa (fase e pares), pausa junto ao relógio e dica junto à mesa. Em Como jogar, o tempo continua parado até Continuar.
+3. Com a trilha ainda incompleta, a pausa não oferece Escolher fase.
+4. Abrir Ligue os pontos e conferir se o caderno e o traço continuam como na referência do 01B, com o tempo da fatia 1.
+5. Julgar se a mesa parece o protótipo aprovado.
+
+**mensagemCommit:**
+
+```
+feat(jogos): dá à Memória a mesa aprovada no palco
+
+Memória de figuras passa a usar o cenário e os controles do protótipo, com
+cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos
+permanecem.
+```

@@ -86,6 +86,7 @@ function rotuloFase(item: FaseJogoResumo) {
 
 function Tabuleiro({
   conteudo,
+  mesaDeFiguras,
   aoConcluir,
   registrarObterDica,
   aoEscolherFase,
@@ -94,12 +95,14 @@ function Tabuleiro({
   aoReiniciar,
 }: {
   conteudo: ConteudoPartida;
+  mesaDeFiguras: boolean;
 } & ContratoTabuleiro) {
   switch (conteudo.tipo) {
     case "memoria":
       return (
         <TabuleiroMemoria
           cartas={conteudo.cartas}
+          mesaDeFiguras={mesaDeFiguras}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
           aoAgir={aoAgir}
@@ -244,10 +247,11 @@ export function PartidaJogo({
   const focoEstado = useRef<HTMLHeadingElement>(null);
   // PAL-IM-01: cenário, HUD, dica, estados e comemoração com a cara do jogo.
   const tema = useMemo(() => {
-    const doJogo = temaDoJogo(jogo.tipoMecanica);
+    const doJogo = temaDoJogo(jogo.id);
     return { id: doJogo.id, variaveis: variaveisDoTema(doJogo) };
-  }, [jogo.tipoMecanica]);
+  }, [jogo.id]);
   useTemaDoPalco(tema);
+  const mesaDeFiguras = tema.id === "memoria";
   const camada = useCamadaDoPalco();
 
   const consultaCatalogo = consultaCatalogoJogos({
@@ -267,12 +271,11 @@ export function PartidaJogo({
   // JOG-V2-04: Rever uma fase abre a escolha de fase do catálogo, que recarrega o progresso confirmado.
   const hrefReverFase = `${retorno}${retorno.includes("?") ? "&" : "?"}escolher=${encodeURIComponent(jogo.id)}`;
 
-  // Ticket 15: Escolher fase só depois de concluir a trilha inteira. Na Trilha das Estrelas, fica
-  // dentro da pausa (V2-PALCO 04B, DEC-06); nos demais jogos, no HUD.
+  // Ticket 15: Escolher fase só depois de concluir a trilha inteira.
   const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
   // A Trilha tem pausa própria (04B): Escolher fase e a pausa do tempo ficam com ela.
   const pausaPropria = jogo.tipoMecanica === "estrelas";
-  const escolhaNaPausa = pausaPropria;
+  const escolhaNaPausa = pausaPropria || mesaDeFiguras;
   const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
 
   const registrarObterDica = useCallback((obter: ObterDica | null) => {
@@ -453,23 +456,23 @@ export function PartidaJogo({
       {/* PAL-02 e 01B: título curto em placa sobre o cenário; Dica e Escolher fase nos controles. */}
       <TituloHud>
         <h1 ref={titulo} tabIndex={-1}>
-          {jogo.nome} · Fase {fase.numero}
+          {jogo.nome}{mesaDeFiguras ? null : ` · Fase ${fase.numero}`}
         </h1>
-        <p>{fase.titulo}</p>
+        <p>{mesaDeFiguras ? `Fase ${fase.numero}` : fase.titulo}</p>
       </TituloHud>
       {etapa.tipo === "jogando" && comTempo ? (
         <NoHud lugar="contador">
           <IndicadorTempo segundos={tempo.segundos} fracao={tempo.fracao} parado={tempo.parado} />
         </NoHud>
       ) : null}
-      <NoHud lugar="acoes">
-        {/* A Trilha tem a pausa dela (04B); os demais jogos com tempo ganham esta, junto da Dica,
-            para a placa do título caber em 320 px. */}
-        {etapa.tipo === "jogando" && comTempo && !pausaPropria ? (
-          <BotaoHud icone="pausar" onClick={() => setPausaAberta(true)} disabled={pausaAberta}>
+      {etapa.tipo === "jogando" && comTempo && !pausaPropria ? (
+        <NoHud lugar={mesaDeFiguras ? "contador" : "acoes"}>
+          <BotaoHud icone="pausar" somenteIcone={mesaDeFiguras} onClick={() => setPausaAberta(true)} disabled={pausaAberta}>
             Pausar
           </BotaoHud>
-        ) : null}
+        </NoHud>
+      ) : null}
+      <NoHud lugar="acoes">
         {escolhaLiberada && !escolhaNaPausa ? (
           <BotaoHud icone="fases" onClick={() => setEscolhaFaseAberta(true)}>
             Escolher fase
@@ -601,7 +604,7 @@ export function PartidaJogo({
 
       {/* Pausa dos jogos DOM com tempo (DIF): o tempo fica parado e o tabuleiro fica coberto. */}
       <Modal.Root
-        opened={pausaAberta && !pausaPropria}
+        opened={pausaAberta && !pausaPropria && !modalDicaAberto && !escolhaFaseAberta}
         onClose={() => setPausaAberta(false)}
         centered
         size="sm"
@@ -616,6 +619,16 @@ export function PartidaJogo({
               <BotaoHud principal icone="continuar" onClick={() => setPausaAberta(false)}>
                 Continuar
               </BotaoHud>
+              {mesaDeFiguras && (
+                <BotaoHud icone="dica" onClick={abrirDica} disabled={!podeAbrirDica}>
+                  Como jogar
+                </BotaoHud>
+              )}
+              {mesaDeFiguras && escolhaLiberada && (
+                <BotaoHud icone="fases" onClick={abrirEscolhaFase}>
+                  Escolher fase
+                </BotaoHud>
+              )}
               {/* Recomeçar abre outra tentativa: não conta como expiração. */}
               <BotaoHud icone="recomecar" onClick={() => void comecar()}>
                 Recomeçar
@@ -655,6 +668,7 @@ export function PartidaJogo({
       {etapa.tipo === "jogando" ? (
         <Tabuleiro
           conteudo={etapa.mesa.conteudo}
+          mesaDeFiguras={mesaDeFiguras}
           aoConcluir={() => aoAtingirObjetivo(etapa.mesa)}
           registrarObterDica={registrarObterDica}
           aoEscolherFase={escolhaLiberada && escolhaNaPausa ? abrirEscolhaFase : undefined}

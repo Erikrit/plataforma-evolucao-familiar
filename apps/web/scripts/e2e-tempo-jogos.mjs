@@ -14,7 +14,10 @@
  *   npm run e2e:tempo-jogos -w @pef/web
  */
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { CATALOGO_JOGOS_PILOTO_E5 } from "../../api/prisma/catalogo-jogos-piloto-e5.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 
@@ -63,7 +66,7 @@ async function catalogoCom(contexto, jogo) {
   });
 }
 
-const urlFase1 = (jogoId) => `${WEB}/f/${FAMILIA}/pessoas/${PESSOA}/desenvolvimento/biblioteca/jogos/${jogoId}/fases/1/jogar`;
+const urlPartida = (jogoId, numero = 1) => `${WEB}/f/${FAMILIA}/pessoas/${PESSOA}/desenvolvimento/biblioteca/jogos/${jogoId}/fases/${numero}/jogar`;
 const rotuloTempo = (pagina) => pagina.getByRole("timer").getAttribute("aria-label");
 
 async function provarLigueOsPontos(navegador) {
@@ -85,7 +88,7 @@ async function provarLigueOsPontos(navegador) {
     const erros = [];
     pagina.on("pageerror", (erro) => erros.push(erro.message));
     await pagina.clock.install();
-    await pagina.goto(urlFase1(TRACADO.id));
+    await pagina.goto(urlPartida(TRACADO.id));
     await pagina.getByRole("timer").waitFor();
     assert.equal(await rotuloTempo(pagina), "Tempo restante: 40 segundos, parado", "o tempo não espera a largada");
     await pagina.clock.runFor(5_000);
@@ -138,7 +141,7 @@ async function provarMemoria(navegador) {
     });
     const pagina = await contexto.newPage();
     await pagina.clock.install();
-    await pagina.goto(urlFase1("memoria"));
+    await pagina.goto(urlPartida("memoria"));
     await pagina.getByRole("timer").waitFor();
     await pagina.getByRole("button", { name: /^Carta 1,/ }).click();
     await pagina.clock.runFor(4_000);
@@ -148,6 +151,11 @@ async function provarMemoria(navegador) {
     await pagina.getByRole("dialog", { name: "Pausa" }).waitFor();
     await pagina.clock.runFor(120_000);
     assert.equal(await rotuloTempo(pagina), "Tempo restante: 40 segundos, parado", "a pausa não suspendeu");
+    await pagina.getByRole("button", { name: "Como jogar" }).click();
+    await pagina.getByRole("dialog", { name: "Memória de figuras" }).waitFor();
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog", { name: "Pausa" }).waitFor();
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 40 segundos, parado");
     await pagina.getByRole("button", { name: "Continuar" }).click();
 
     // Segundo plano: a aba escondida suspende; a volta retoma.
@@ -178,6 +186,63 @@ async function provarMemoria(navegador) {
   }
 }
 
+async function provarMesaDeMemoria(navegador, numero, quantidade) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const jogo = CATALOGO_JOGOS_PILOTO_E5.find((item) => item.id === "memoria");
+    const figuras = jogo.fases[numero - 1].configuracao.conjuntos[0];
+    const cartas = [...figuras, ...figuras];
+    const base = numero === 1 ? 44 : 140;
+    await contexto.route(`${API}/pessoas/${PESSOA}/jogos/memoria/fases/${numero}/iniciar`, (rota) =>
+      rota.fulfill({ status: 201, json: { versao: jogo.versao, conteudo: { tipo: "memoria", cartas }, tempo: tempo(base) } }),
+    );
+    const pagina = await contexto.newPage();
+    await pagina.emulateMedia({ reducedMotion: "reduce" });
+    const cenario = pagina.waitForResponse((r) => r.url().includes("mesa-memoria") && r.ok(), { timeout: 10000 });
+    await Promise.all([cenario, pagina.goto(urlPartida(jogo.id, numero))]);
+    const grade = pagina.getByRole("group", { name: "Cartas da memória" });
+    const botoes = grade.getByRole("button");
+    await botoes.last().waitFor();
+    assert.equal(await botoes.count(), quantidade);
+    await botoes.first().focus();
+    await pagina.keyboard.press("Enter");
+    await botoes.nth(figuras.length).focus();
+    await pagina.keyboard.press("Space");
+    await pagina.getByRole("button", { name: /Carta 1, .+, par encontrado/ }).waitFor();
+    await botoes.nth(1).focus();
+    await pagina.keyboard.press("Enter");
+
+    for (const [width, height] of [[320, 568], [390, 844], [412, 915], [768, 1024], [1280, 800], [844, 390]]) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const tabuleiro = await grade.boundingBox();
+      const janela = await pagina.locator("[data-janela-jogo]").evaluate((el) => el.getBoundingClientRect().toJSON());
+      assert.ok(Math.abs(tabuleiro.x + tabuleiro.width / 2 - width / 2) < 2, "cartas fora do centro da mesa");
+      assert.ok(Math.abs(tabuleiro.y + tabuleiro.height / 2 - janela.y - janela.height / 2) < 28, "cartas fora da mesa entre as placas");
+      const caixas = await botoes.evaluateAll((elementos) => elementos.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const livre = el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        return { x, y, width, height, livre };
+      }));
+      for (const c of caixas) {
+        assert.ok(c.width >= 44 && c.height >= 44 && c.x >= 0 && c.y >= 0 &&
+          c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
+        `carta inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
+      }
+      assert.equal(await botoes.first().getByText("✓", { exact: true }).isVisible(), true, "par sem marca persistente");
+      assert.ok(await botoes.nth(1).evaluate((el) => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"), "carta sem foco visível");
+      assert.equal(await botoes.nth(1).evaluate((el) => el.getAnimations({ subtree: true }).length), 0, "virada com movimento reduzido");
+      if (process.env.PEF_CAPTURAS_DIR) {
+        mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `memoria-${quantidade}-${width}x${height}.png`) });
+      }
+    }
+    console.log(`PASS Memória: ${quantidade} cartas em seis telas, cenário, par persistente, alvos, teclado e movimento reduzido`);
+  } finally {
+    await contexto.close();
+  }
+}
+
 async function provarTrilha(navegador) {
   const contexto = await contextoLogado(navegador);
   try {
@@ -188,7 +253,7 @@ async function provarTrilha(navegador) {
       status: 201, json: { versao: ESTRELAS.versao, tipoMecanica: "estrelas", conteudo, tempo: tempo(43), melhorEstrelas: null },
     }));
     const pagina = await contexto.newPage();
-    await pagina.goto(urlFase1(ESTRELAS.id));
+    await pagina.goto(urlPartida(ESTRELAS.id));
     await pagina.getByRole("timer").waitFor();
     await pagina.locator("[data-palco-pixi] canvas").waitFor({ timeout: 15_000 });
     assert.equal(await rotuloTempo(pagina), "Tempo restante: 43 segundos, parado", "a Trilha contou antes do primeiro toque");
@@ -212,7 +277,9 @@ try {
   await provarLigueOsPontos(navegador);
   await provarMemoria(navegador);
   await provarTrilha(navegador);
-  console.log("e2e-tempo-jogos: 3 cenários OK");
+  await provarMesaDeMemoria(navegador, 1, 4);
+  await provarMesaDeMemoria(navegador, 15, 20);
+  console.log("e2e-tempo-jogos: 5 cenários OK");
 } finally {
   await navegador.close();
 }

@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Executar o primeiro lote visual do PALCO 05: regressão de Ligue os pontos (Traçado) e identidade de Memória de figuras conforme protótipo aprovado pelo responsável.",
+  "proximaAcao": "Homologar no aparelho o lote visual de Memória e Ligue os pontos. Rodar /clear antes do próximo lote.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Executar o primeiro lote visual do PALCO 05: regressão de Ligue os pontos (Traçado) e identidade de Memória de figuras conforme protótipo aprovado pelo responsável.",
+    "proximaAcao": "Homologar no aparelho o lote visual de Memória e Ligue os pontos. Rodar /clear antes do próximo lote.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -86,36 +86,69 @@
       "2026-12-06: 05 fatiado pelo responsável. Fatia 1 = DIF e EST ponta a ponta em Trilha, Ligue os pontos e Memória com a arte atual; tempo-base por fórmula provisória versionada no catálogo; expirações consecutivas no servidor. Identidade de Memória vai a protótipo e aceite artístico antes.",
       "2026-12-06: 05 fatia 1 COMPLETED (fingerprint d51debc2; QG-1, QG-2 do ticket e verificador PASS). Homologação PENDING_HUMAN com roteiro no ticket. Próximo: homologar a fatia 1; depois protótipo artístico de Memória antes do lote visual.",
       "2026-12-06: homologação humana da fatia 1 do PALCO 05 aprovada pelo responsável, entrega dd9e746. Preparar protótipo e aceite artístico de Memória para o lote visual.",
-      "2026-12-06: responsável aprovou o protótipo visual de Memória de figuras. Referência do primeiro lote visual do PALCO 05 registrada no ticket."
+      "2026-12-06: responsável aprovou o protótipo visual de Memória de figuras. Referência do primeiro lote visual do PALCO 05 registrada no ticket.",
+      "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05-jogos-dom (fatia 1: DIF/EST em Trilha, Ligue os pontos e Memória)",
+      "ticket": "05-jogos-dom (primeiro lote visual: Traçado + Memória)",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "b245e8a",
-      "pendenteHumano": null,
+      "base": "394af0f",
       "arquivos": [
-        "apps/api/prisma/schema.prisma",
-        "apps/api/prisma/migrations/",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/src/desenvolvimento/jogos/",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/cronometro-jogo.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/"
+        "apps/web/src/componentes/desenvolvimento/jogos/",
+        "apps/web/scripts/"
       ],
-      "qg2": "PASS no ticket (gatilho qg2NoTicket) — sha256:d51debc2"
+      "qg1": "PASS — sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+      "verificador": "PASS",
+      "homologacaoHumana": "PENDING_HUMAN",
+      "mensagemCommit": "feat(jogos): dá à Memória a mesa aprovada no palco\n\nMemória de figuras passa a usar o cenário e os controles do protótipo, com cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos permanecem."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "fingerprint": "sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af",
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-06T23-07-52-490Z.json"
+        "em": "2026-12-07T00:34:46.806Z",
+        "base": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
+        "head": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
+        "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "PASS",
+            "comando": "npm run test:afetados",
+            "exit": 0
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T00-34-46-806Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -198,21 +231,20 @@
       },
       "avulsas": {
         "smoke-e5-jogos": {
-          "status": "FAIL",
-          "em": "2026-12-06T19:45:29.384Z",
-          "base": "7b6c88d2583a266cec306567316e11ae1ad99534",
-          "head": "7b6c88d2583a266cec306567316e11ae1ad99534",
-          "fingerprint": "sha256:84b16b14b7b0985d67568d9dcf92d9376aa7e93e1824d95b884b6de1f7d0af43",
+          "status": "PASS",
+          "em": "2026-12-07T00:43:11.133Z",
+          "base": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
+          "head": "394af0fbf439de02b7012133944fd1dd5a3a50d8",
+          "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
           "checagens": [
             {
               "nome": "smoke-e5-jogos",
-              "status": "FAIL",
+              "status": "PASS",
               "comando": "npm run smoke:e5 -w @pef/api",
-              "exit": 1,
-              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+              "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-06T19-45-29-384Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T00-43-11-133Z.json"
         },
         "e2e-partida-2d": {
           "status": "PASS",
@@ -231,10 +263,10 @@
           "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-e2e-partida-2d-2026-12-06T19-56-59-899Z.json"
         }
       },
-      "verificador": "PASS (parte automática; itens humanos pendentes)",
+      "verificador": "PASS — lote visual Traçado + Memória; homologação no aparelho PENDING_HUMAN",
       "checagens": {
         "e2e-partida-2d": "PASS 26/26, mesmo fingerprint",
-        "smoke-e5-jogos": "PENDING: falha de ambiente (19 jogos ativos no banco local; recarga travou no prisma generate), diff não toca apps/api"
+        "smoke-e5-jogos": "PASS após recarga oficial; a falha anterior era catálogo local (não 18 jogos) com o Prisma travado pela API"
       },
       "qg2Ticket": {
         "status": "PASS",
@@ -243,7 +275,7 @@
       },
       "verifier": "PASS"
     },
-    "fingerprint": "sha256:d51debc2204a913aba112316a3115694a31bd62595c94747157d6438f34706af"
+    "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591"
   },
   "demandasConcluidas": [
     {

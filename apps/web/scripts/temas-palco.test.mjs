@@ -26,14 +26,15 @@ function contraste(a, b) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-const TEMAS = ["estrelas", "tracado", "memoria", undefined].map(temaDoJogo);
+const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "pares-sombras"].map(temaDoJogo);
 
-test("Trilha e Ligue os pontos têm identidade própria; os outros motores, o tema padrão até o 05", () => {
-  const [estrelas, tracado, memoria, semTipo] = TEMAS;
+test("Trilha, Ligue os pontos e Memória de figuras têm tema por título, mesmo em motores compartilhados", () => {
+  const [estrelas, tracado, memoria, sombras] = TEMAS;
   assert.equal(estrelas.id, "estrelas");
   assert.equal(tracado.id, "tracado");
-  assert.equal(memoria.id, "padrao");
-  assert.equal(semTipo.id, "padrao");
+  assert.equal(memoria.id, "memoria");
+  assert.equal(sombras.id, "padrao");
+  assert.equal(temaDoJogo("constructor").id, "padrao");
   for (const campo of ["superficie", "texto", "destaque", "borda", "fundo"]) {
     assert.notEqual(estrelas[campo], tracado[campo], `Trilha e Ligue os pontos com o mesmo ${campo}`);
   }
@@ -49,9 +50,9 @@ test("texto do HUD e do botão principal com contraste AA (4,5:1) em todo tema",
 });
 
 test("o tema vira variáveis CSS do palco, sem regra de jogo", () => {
-  const vars = variaveisDoTema(temaDoJogo("estrelas"));
-  assert.equal(vars["--tema-superficie"], temaDoJogo("estrelas").superficie);
+  const vars = variaveisDoTema(temaDoJogo("trilha-estrelas"));
+  assert.equal(vars["--tema-superficie"], temaDoJogo("trilha-estrelas").superficie);
   assert.ok(Object.keys(vars).every((nome) => nome.startsWith("--tema-")));
   // O padrão deixa o fundo para o gradiente da cor do jogo (JOG-V2-02).
-  assert.equal(variaveisDoTema(temaDoJogo("memoria"))["--tema-fundo"], undefined);
+  assert.equal(variaveisDoTema(temaDoJogo("pares-sombras"))["--tema-fundo"], undefined);
 });

@@ -360,6 +360,69 @@
   overflow: visible;
 }
 
+.palco[data-tema="memoria"] .hud {
+  grid-template: "topo" auto "." minmax(0, 1fr) "controles" auto / minmax(0, 1fr);
+}
+
+.palco[data-tema="memoria"] .topo,
+.palco[data-tema="memoria"] .controles {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.palco[data-tema="memoria"] .titulo,
+.palco[data-tema="memoria"] .botaoHud {
+  border: 2px solid #ffdc90;
+  border-radius: 16px;
+  background: linear-gradient(#ffe3a0, #dba052);
+  box-shadow: 0 4px #613418, 0 7px 15px #0009;
+  color: #482408;
+}
+
+.palco[data-tema="memoria"] .titulo {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 4px;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+.palco[data-tema="memoria"] .placaTitulo {
+  display: contents;
+  color: inherit;
+}
+
+.palco[data-tema="memoria"] .titulo h1 {
+  grid-column: 1 / -1;
+  white-space: normal;
+  font: 700 clamp(15px, 4vw, 24px)/1.05 Georgia, serif;
+}
+
+.palco[data-tema="memoria"] .titulo p {
+  display: block;
+  color: inherit;
+  font: 600 13px/1.25 system-ui, sans-serif;
+}
+
+.palco[data-tema="memoria"] .placaTitulo p::after {
+  content: " ·";
+}
+
+.palco[data-tema="memoria"] .botaoHud[data-icone="pausar"] {
+  padding-inline: 6px;
+}
+
+.palco[data-tema="memoria"] .controles .botaoHud[data-icone="dica"] {
+  margin-left: auto;
+  border-radius: 24px 9px;
+  background: linear-gradient(#42794e, #20492e);
+  color: #fffae1;
+}
+
 /* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */
 .camada {
   position: absolute;

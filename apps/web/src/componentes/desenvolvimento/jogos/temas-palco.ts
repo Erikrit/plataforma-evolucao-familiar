@@ -1,12 +1,12 @@
 /**
- * Tema do palco por motor (V2-PALCO, ticket 01B; PAL-IM-01, PAL-07 e PAL-IM-ACE-02). O HUD, a dica,
+ * Tema do palco por título (V2-PALCO; PAL-IM-01, PAL-07 e PAL-IM-ACE-02). O HUD, a dica,
  * os estados e a comemoração são um só componente; o tema muda só a aparência, por variáveis CSS.
  * Cores sólidas: o contraste AA é verificado em `scripts/temas-palco.test.mjs`. O cenário da Trilha
  * é a arte aprovada no V2-PALCO 04B, pintada pela cena; aqui só a cor de fundo enquanto carrega.
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "padrao";
+  id: "estrelas" | "tracado" | "memoria" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -52,7 +52,21 @@ const TRACADO: TemaPalco = {
   sombra: "#d8c7a0",
 };
 
-/** Demais motores até o V2-PALCO 05: controles claros flutuando, sem faixas. */
+/** Mesa ao luar: a imagem vem do CSS da partida. O verde e o dourado vêm do protótipo aprovado. */
+const MEMORIA: TemaPalco = {
+  id: "memoria",
+  fundo: "#2a1a12",
+  superficie: "#13372f",
+  texto: "#fff1ce",
+  destaque: "#ffdc91",
+  textoDestaque: "#482408",
+  borda: "#e1b36a",
+  raio: "16px",
+  estiloBorda: "solid",
+  sombra: "#613418",
+};
+
+/** Demais títulos até o seu lote visual: controles claros flutuando, sem faixas. */
 const PADRAO: TemaPalco = {
   id: "padrao",
   superficie: "#ffffff",
@@ -65,11 +79,14 @@ const PADRAO: TemaPalco = {
   sombra: "#c9d3ee",
 };
 
-const POR_MOTOR: Record<string, TemaPalco> = { estrelas: ESTRELAS, tracado: TRACADO };
+const POR_JOGO: Record<string, TemaPalco> = {
+  "trilha-estrelas": ESTRELAS,
+  "ligue-pontos": TRACADO,
+  memoria: MEMORIA,
+};
 
-export function temaDoJogo(tipoMecanica: string | undefined): TemaPalco {
-  // Só chaves próprias: um tipo como "constructor" não pode cair no protótipo do objeto.
-  return tipoMecanica && Object.hasOwn(POR_MOTOR, tipoMecanica) ? POR_MOTOR[tipoMecanica] : PADRAO;
+export function temaDoJogo(jogoId: string): TemaPalco {
+  return Object.hasOwn(POR_JOGO, jogoId) ? POR_JOGO[jogoId] : PADRAO;
 }
 
 /** Variáveis CSS que o palco aplica; o fundo ausente deixa o degradê da cor do jogo. */
