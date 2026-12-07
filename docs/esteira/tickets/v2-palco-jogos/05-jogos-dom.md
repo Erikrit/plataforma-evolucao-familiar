@@ -266,3 +266,7 @@ dupla.
 ```
 
 Próximo: homologar no aparelho esta dupla (e Letra inicial, se ainda pendente). Depois, Do menor ao maior na próxima dupla de Ordenação.
+
+### Dupla Do menor ao maior e Sudoku de figuras
+
+O responsável aprovou o [protótipo Sudoku de figuras](referencia-05-sudoku/Sudoku-de-figuras.html) em 07/12/2026. Usar a [oficina de azulejos](referencia-05-sudoku/sudoku-ok.webp) como cenário e comparar as grades 4×4 e 6×6 em retrato e paisagem. Do menor ao maior aguarda aceite da versão corrigida antes da implementação conjunta.

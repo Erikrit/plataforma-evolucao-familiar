@@ -42,3 +42,7 @@ Cenários Cartoon 2.5D originais gerados por IA para o projeto e aprovados em 07
 ## Dupla de Ordenação do PALCO 05
 
 Cenários Cartoon 2.5D gerados por IA para o projeto e aprovados em 07/12/2026. [Protótipos e WebPs](docs/esteira/tickets/v2-palco-jogos/referencia-05-ordenacao/). `cinema.webp` e `oficina.webp` copiados sem alteração para `apps/web/src/componentes/desenvolvimento/jogos/arte/ordenacao/`.
+
+## Sudoku de figuras
+
+Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Cenário WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-sudoku/sudoku-ok.webp).

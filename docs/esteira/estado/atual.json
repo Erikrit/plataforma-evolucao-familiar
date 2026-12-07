@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Preparar a próxima dupla do PALCO 05 com Do menor ao maior. Registrar o resultado de Letra inicial quando informado. Executar PALCO 08 somente antes de V2-EXPERIENCIA 07, após os demais lotes e a ativação dos jogos 2D.",
+  "proximaAcao": "Validar o protótipo corrigido de Do menor ao maior, com Sudoku de figuras já aprovado para a dupla do PALCO 05. Registrar o resultado de Letra inicial quando informado.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Preparar a próxima dupla do PALCO 05 com Do menor ao maior. Registrar o resultado de Letra inicial quando informado. Executar PALCO 08 somente antes de V2-EXPERIENCIA 07, após os demais lotes e a ativação dos jogos 2D.",
+    "proximaAcao": "Validar o protótipo corrigido de Do menor ao maior, com Sudoku de figuras já aprovado para a dupla do PALCO 05. Registrar o resultado de Letra inicial quando informado.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -99,7 +99,8 @@
       "2026-12-07: homologação humana de Caminhos e labirintos e Entrega no jardim aprovada na entrega ba7e031. Letra inicial segue com aceite pendente.",
       "2026-12-07: protótipos de Histórias em cenas e Forme a palavra aprovados pelo responsável.",
       "2026-12-07: lote visual Ordenação COMPLETED (fingerprint d6c65d7a; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN. Letra inicial segue PENDING_HUMAN.",
-      "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2."
+      "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2.",
+      "2026-12-07: protótipo de Sudoku de figuras aprovado. Do menor ao maior teve falha de abertura na versão inicial e aguarda aceite da versão corrigida."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
