@@ -1,4 +1,8 @@
-/** Nomes curtos no catálogo; nome completo permanece para leitores de tela (UX-05). */
+/**
+ * Nomes curtos na superfície antes da partida (grade, Continuar, destaque).
+ * Todo jogo novo com nome longo entra aqui (primeiro nome ou abreviação) para
+ * evitar quebra de linha; o nome completo permanece para leitores de tela (E5-F01 / UX-05).
+ */
 export const NOMES_CURTOS_JOGOS: Record<string, string> = {
   memoria: "Memória",
   sequencia: "Sequência",
@@ -24,6 +28,7 @@ export const NOMES_CURTOS_JOGOS: Record<string, string> = {
   "ache-escondido": "Escondido",
   "ligue-pontos": "Pontos",
   "trilha-estrelas": "Estrelas",
+  "jardim-cristais": "Jardim",
 };
 
 export function nomeCurtoJogo(id: string, nomeCompleto: string) {

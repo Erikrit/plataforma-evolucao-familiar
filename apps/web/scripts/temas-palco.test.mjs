@@ -28,6 +28,7 @@ function contraste(a, b) {
 
 const TEMAS = [
   "trilha-estrelas",
+  "jardim-cristais",
   "ligue-pontos",
   "memoria",
   "letra-inicial",
@@ -41,7 +42,9 @@ const TEMAS = [
 ].map(temaDoJogo);
 
 test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por título, mesmo em motores compartilhados", () => {
-  const [estrelas, tracado, memoria, letra, lunar, postal, historias, palavra, menor, sudoku, sombras] = TEMAS;
+  const [estrelas, cristais, tracado, memoria, letra, lunar, postal, historias, palavra, menor, sudoku, sombras] = TEMAS;
+  assert.equal(cristais.id, "cristais");
+  assert.notEqual(estrelas.fundo, cristais.fundo, "Trilha e Jardim dos Cristais com o mesmo cenário");
   // Lote Labirinto (PALCO 05): mesmo motor, cenário próprio por título; o Robô com setas fica no padrão.
   assert.equal(lunar.id, "labirinto");
   assert.equal(postal.id, "jardim");

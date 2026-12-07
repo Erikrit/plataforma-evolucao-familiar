@@ -36,6 +36,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
 
@@ -45,6 +46,7 @@ const FAMILIA = "oliveira";
 const PESSOA = "pessoa_laurinha_seed";
 const [BARQUINHO] = CATALOGO_JOGO_BARQUINHO_E5;
 const [ESTRELAS] = CATALOGO_JOGO_ESTRELAS_V2;
+const [CRISTAIS] = CATALOGO_JOGO_CRISTAIS_V2;
 // Ligue os pontos já está ativo no catálogo oficial: só o início e a conclusão são respondidos aqui.
 const [TRACADO] = CATALOGO_JOGOS_TRACADO_E5;
 // Falhas de rede esperadas enquanto o pedaço do tabuleiro está bloqueado.
@@ -843,6 +845,80 @@ async function medirAbertura(navegador) {
   }
 }
 
+/** Tabuleiro curto do Jardim: uma troca válida basta para a meta 3 (CRI-ACE no fluxo comum). */
+const CRISTAIS_CURTO = {
+  tipo: "cristais",
+  tamanho: 5,
+  tipos: 4,
+  meta: 3,
+  celulas: [
+    [0, 0, 1, 2, 3],
+    [2, 3, 1, 0, 2],
+    [1, 2, 3, 1, 0],
+    [3, 0, 2, 3, 1],
+    [2, 1, 0, 2, 3],
+  ],
+  semente: 1,
+};
+const MARCA_CRISTAIS = "Toque em dois cristais vizinhos. Junte três ou mais iguais.";
+
+/** Clique no centro da célula, espelhando a geometria do renderizador Pixi. */
+async function clicarCelulaCristais(pagina, linha, coluna, tamanho = 5) {
+  const alvo = pagina.locator("[data-tabuleiro-cristais]");
+  const caixa = await alvo.boundingBox();
+  assert.ok(caixa, "área do Jardim ausente");
+  const lado = Math.min(caixa.width, caixa.height) * 0.92;
+  const celula = lado / tamanho;
+  const x = (caixa.width - lado) / 2 + (coluna + 0.5) * celula;
+  const y = (caixa.height - lado) / 2 + caixa.height * 0.02 + (linha + 0.5) * celula;
+  await alvo.click({ position: { x, y } });
+}
+
+async function jogarCristais(navegador, { movimentoReduzido }) {
+  const modo = movimentoReduzido ? "movimento reduzido" : "movimento completo";
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo: CRISTAIS, conteudo: CRISTAIS_CURTO }], {
+    reducedMotion: movimentoReduzido ? "reduce" : "no-preference",
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    await pagina.goto(urlPartida(CRISTAIS).replace("coordenacao", "raciocinio"));
+    await pagina.getByText(MARCA_CRISTAIS).waitFor({ timeout: 30_000 });
+    await pagina.locator("[data-tabuleiro-cristais] canvas").waitFor({ timeout: 15_000 });
+    await pagina.getByText("0/3", { exact: true }).waitFor();
+    // Dica em dois níveis (CRI-03) no fluxo comum; Esc fecha o painel (como na Trilha).
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    const painelDica = pagina.getByRole("dialog");
+    await painelDica.waitFor({ timeout: 5_000 });
+    assert.match(await painelDica.textContent(), /dois cristais iguais/i, `${modo}: dica 1`);
+    await pagina.keyboard.press("Escape");
+    await painelDica.waitFor({ state: "hidden" });
+    await dica.click();
+    await painelDica.waitFor({ timeout: 5_000 });
+    assert.match(await painelDica.textContent(), /destacados|Troque os dois/i, `${modo}: dica 2`);
+    await pagina.keyboard.press("Escape");
+    await painelDica.waitFor({ state: "hidden" });
+    // Teclado move o foco (CRI-01); o anúncio fica em VisuallyHidden (attached, não visible).
+    const tabuleiro = pagina.getByRole("application", { name: "Jardim dos Cristais" });
+    await tabuleiro.focus();
+    await pagina.keyboard.press("ArrowDown");
+    await pagina.waitForFunction(
+      () => /Foco na linha 2/i.test(document.querySelector('[aria-live="polite"]')?.textContent ?? ""),
+      null,
+      { timeout: 5_000 },
+    );
+    await clicarCelulaCristais(pagina, 2, 2);
+    await clicarCelulaCristais(pagina, 2, 3);
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor({ timeout: 15_000 });
+    assert.equal(conclusoes.length, 1, `${modo}: uma única conclusão`);
+    semErrosInesperados(erros, `cristais ${modo}`);
+    console.log(`ok — jardim-cristais: ${modo}: dica, teclado, toque e uma conclusão`);
+  } finally {
+    await contexto.unrouteAll({ behavior: "ignoreErrors" });
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   const [fase1Barquinho] = BARQUINHO.fases;
@@ -859,8 +935,16 @@ try {
     marcaTabuleiro: MARCA_ESTRELAS,
     marcaPedaco: "Toque na clareira para guiar",
   });
+  await provarFalhaDeCarga(navegador, {
+    jogo: CRISTAIS,
+    conteudo: CRISTAIS_CURTO,
+    marcaTabuleiro: MARCA_CRISTAIS,
+    marcaPedaco: "Toque em dois cristais vizinhos",
+  });
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
+  await jogarCristais(navegador, { movimentoReduzido: false });
+  await jogarCristais(navegador, { movimentoReduzido: true });
   await sairNoMeio(navegador);
   for (const tela of TELAS) await provarPalcoNaTela(navegador, tela);
   for (const tela of TELAS_EM_PE) await provarCampoEmPe(navegador, tela);
@@ -873,7 +957,8 @@ try {
   await provarTrilhaViva(navegador, { movimentoReduzido: false });
   await provarTrilhaViva(navegador, { movimentoReduzido: true });
   await medirAbertura(navegador);
-  const total = 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
+  // +3: falha de carga cristais + duas jogadas (completo / reduzido).
+  const total = 5 + 3 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
 } finally {
   await navegador.close();

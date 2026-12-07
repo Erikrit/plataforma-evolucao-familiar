@@ -54,6 +54,11 @@ const TabuleiroEstrelas = tabuleiroSobDemanda(
   () => import("./estrelas/tabuleiro-estrelas").then((m) => m.TabuleiroEstrelas),
   "Preparando a floresta…",
 );
+// V2-JOGOS-2D, ticket 03: Jardim dos Cristais.
+const TabuleiroCristais = tabuleiroSobDemanda(
+  () => import("./cristais/tabuleiro-cristais").then((m) => m.TabuleiroCristais),
+  "Preparando o jardim…",
+);
 
 const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
   nao_explorada: "Não explorada",
@@ -225,6 +230,15 @@ function Tabuleiro({
           aoAgir={aoAgir}
           aoMudarPausa={aoMudarPausa}
           aoReiniciar={aoReiniciar}
+        />
+      );
+    case "cristais":
+      return (
+        <TabuleiroCristais
+          fase={conteudo}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
   }

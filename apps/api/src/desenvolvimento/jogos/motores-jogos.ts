@@ -1146,6 +1146,77 @@ const motorEstrelas: MotorJogo<ConfigEstrelas> = {
   },
 };
 
+// ---------- Jardim dos Cristais (V2-JOGOS-2D, ticket 03): jogo 2D, ADR-018 ----------
+
+type GradeCristais = readonly (readonly number[])[];
+export type CenarioCristais = Readonly<{ celulas: GradeCristais; semente: number }>;
+export type ConfigCristais = Readonly<{
+  tamanho: number;
+  tipos: number;
+  meta: number;
+  cenarios: readonly CenarioCristais[];
+}>;
+
+function invalidoCristais(): never {
+  throw new BadRequestException("Cenário do Jardim dos Cristais inválido.");
+}
+
+function lerGradeCristais(valor: unknown, tamanho: number, tipos: number): GradeCristais {
+  if (!Array.isArray(valor) || valor.length !== tamanho) invalidoCristais();
+  return valor.map((linha) => {
+    if (!Array.isArray(linha) || linha.length !== tamanho) invalidoCristais();
+    return linha.map((celula) => {
+      if (typeof celula !== "number" || !Number.isInteger(celula) || celula < 0 || celula >= tipos) {
+        invalidoCristais();
+      }
+      return celula;
+    });
+  });
+}
+
+function lerCenarioCristais(valor: unknown, tamanho: number, tipos: number): CenarioCristais {
+  const bruto = exigirObjeto(valor, "cristais");
+  if (typeof bruto.semente !== "number" || !Number.isInteger(bruto.semente)) invalidoCristais();
+  return { celulas: lerGradeCristais(bruto.celulas, tamanho, tipos), semente: bruto.semente };
+}
+
+const motorCristais: MotorJogo<ConfigCristais> = {
+  id: "cristais",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "cristais");
+    const { tamanho, tipos, meta } = bruto;
+    if (typeof tamanho !== "number" || !Number.isInteger(tamanho) || tamanho < 5 || tamanho > 6) {
+      throw new BadRequestException("Grade do Jardim dos Cristais inválida.");
+    }
+    if (typeof tipos !== "number" || !Number.isInteger(tipos) || tipos < 4 || tipos > 6) {
+      throw new BadRequestException("Tipos do Jardim dos Cristais inválidos.");
+    }
+    if (typeof meta !== "number" || !Number.isInteger(meta) || meta < 1) {
+      throw new BadRequestException("Meta do Jardim dos Cristais inválida.");
+    }
+    if (!Array.isArray(bruto.cenarios) || bruto.cenarios.length === 0) {
+      throw new BadRequestException("Configuração do Jardim dos Cristais sem cenários.");
+    }
+    return {
+      tamanho,
+      tipos,
+      meta,
+      cenarios: bruto.cenarios.map((cenario: unknown) => lerCenarioCristais(cenario, tamanho, tipos)),
+    };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const cenario = config.cenarios[sortear(config.cenarios.length)];
+    return {
+      tipo: "cristais",
+      tamanho: config.tamanho,
+      tipos: config.tipos,
+      meta: config.meta,
+      celulas: cenario.celulas,
+      semente: cenario.semente,
+    };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
@@ -1156,6 +1227,7 @@ const MOTORES: Record<string, MotorJogo> = {
   robo: motorRobo as MotorJogo,
   barquinho: motorBarquinho as MotorJogo,
   estrelas: motorEstrelas as MotorJogo,
+  cristais: motorCristais as MotorJogo,
   cores: motorCores as MotorJogo,
   contagem: motorContagem as MotorJogo,
   classificar: motorClassificar as MotorJogo,

@@ -6,7 +6,7 @@
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "historias" | "palavra" | "menor" | "sudoku" | "padrao";
+  id: "estrelas" | "cristais" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "historias" | "palavra" | "menor" | "sudoku" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -36,6 +36,20 @@ const ESTRELAS: TemaPalco = {
   raio: "24px",
   estiloBorda: "solid",
   sombra: "#713717",
+};
+
+/** Jardim dos Cristais (V2-JOGOS-2D 03): crepúsculo violeta e acentos dourados. */
+const CRISTAIS: TemaPalco = {
+  id: "cristais",
+  fundo: "#2a1848",
+  superficie: "#3d2a5c",
+  texto: "#fff1da",
+  destaque: "#ffd98a",
+  textoDestaque: "#3a2410",
+  borda: "#e8c878",
+  raio: "16px",
+  estiloBorda: "solid",
+  sombra: "#5a3870",
 };
 
 /** Ligue os pontos: caderno pontilhado; controles de etiqueta de papel com traço de lápis. */
@@ -143,6 +157,7 @@ const PADRAO: TemaPalco = {
 
 const POR_JOGO: Record<string, TemaPalco> = {
   "trilha-estrelas": ESTRELAS,
+  "jardim-cristais": CRISTAIS,
   "ligue-pontos": TRACADO,
   memoria: MEMORIA,
   "letra-inicial": LETRA,

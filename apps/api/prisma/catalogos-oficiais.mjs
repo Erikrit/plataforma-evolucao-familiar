@@ -15,6 +15,7 @@ import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "./catalogo-jogos-classificar-e5.m
 import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "./catalogo-jogos-diferencas-e5.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "./catalogo-jogos-tracado-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "./catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGO_CRISTAIS_V2 } from "./catalogo-jogos-cristais-v2.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
 
@@ -32,6 +33,7 @@ export const CATALOGO_JOGOS_E5 = [
   ...CATALOGO_JOGOS_TRACADO_E5,
   // V2-JOGOS-2D: jogos 2D da V2, inativos até a ativação do lote (ticket 07).
   ...CATALOGO_JOGO_ESTRELAS_V2,
+  ...CATALOGO_JOGO_CRISTAIS_V2,
 ];
 
 /**

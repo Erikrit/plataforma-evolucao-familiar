@@ -266,9 +266,10 @@ try {
   // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
   conferir("Barquinho no rio desativado fica fora do catálogo da família",
     !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
-  // V2-JOGOS-2D, ticket 02: a Trilha das Estrelas fica inativa até a ativação do lote (ticket 07).
-  conferir("Trilha das Estrelas inativa fica fora do catálogo da família",
-    !antes.dados.jogos.some((item) => item.id === "trilha-estrelas"));
+  // V2-JOGOS-2D, tickets 02 e 03: Trilha e Jardim ficam inativos até a ativação do lote (ticket 07).
+  conferir("Trilha e Jardim dos Cristais inativos ficam fora do catálogo da família",
+    !antes.dados.jogos.some((item) => item.id === "trilha-estrelas")
+    && !antes.dados.jogos.some((item) => item.id === "jardim-cristais"));
   // DEV-CAT-M1-CONTEUDO, ticket 09: motor tracado.
   const ligue = await abrirFase1("ligue-pontos");
   conferir("Ligue os pontos abre tracado em Coordenação, de 1 em 1, com a figura escondida no enunciado",

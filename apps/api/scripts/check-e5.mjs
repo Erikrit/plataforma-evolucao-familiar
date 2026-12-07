@@ -634,6 +634,63 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   }
 }
 
+// V2-JOGOS-2D, ticket 03 (CRI-ACE): 15 fases × 2 variantes — percurso guloso até a meta;
+// motor monta o conteúdo; jogo permanece inativo até o ticket 07.
+{
+  const sim = fonteWeb("componentes/desenvolvimento/jogos/cristais/simulacao-cristais");
+  const { criarControladorCristais } = fonteWeb("componentes/desenvolvimento/jogos/cristais/controlador-cristais");
+  const { CATALOGO_JOGO_CRISTAIS_V2 } = await import("../prisma/catalogo-jogos-cristais-v2.mjs");
+  const [cristais] = CATALOGO_JOGO_CRISTAIS_V2;
+  assert.equal(cristais.fases.length, 15);
+  assert.equal(cristais.ativo, false, "a ativação do lote é do ticket 07");
+  assert.equal(cristais.tipoMecanica, "cristais");
+  assert.equal(cristais.categoria, "raciocinio");
+  for (const fase of cristais.fases) {
+    const { tamanho, tipos, meta, cenarios } = fase.configuracao;
+    assert.ok(cenarios.length >= 2, `fase ${fase.numero}: menos de duas variantes`);
+    for (const [variante, cenario] of cenarios.entries()) {
+      const conteudo = montarConteudoMotor("cristais", fase.configuracao, () => variante);
+      assert.deepEqual(conteudo, { tipo: "cristais", tamanho, tipos, meta, celulas: cenario.celulas, semente: cenario.semente });
+      const partida = { tamanho, tipos, meta, celulas: cenario.celulas, semente: cenario.semente };
+      const percurso = sim.percursoAteMeta(partida);
+      assert.ok(percurso, `fase ${fase.numero} variante ${variante + 1}: sem percurso até a meta`);
+      let estado = sim.criarPartidaCristais(partida);
+      let vitorias = 0;
+      const controlador = criarControladorCristais(partida, { movimentoReduzido: true });
+      controlador.aoConcluir = () => { vitorias += 1; };
+      for (const [a, b] of percurso) {
+        estado = sim.jogarTroca(estado, partida, a, b);
+        controlador.selecionar(a);
+        controlador.selecionar(b);
+        assert.deepEqual(controlador.estado.celulas, estado.celulas, `fase ${fase.numero} v${variante + 1}: controlador fora da simulação`);
+      }
+      assert.equal(estado.situacao, "concluida", `fase ${fase.numero} v${variante + 1}: simulação não concluiu`);
+      assert.ok(estado.coletados >= meta);
+      assert.equal(controlador.estado.situacao, "concluida", `fase ${fase.numero} v${variante + 1}: controlador não concluiu`);
+      assert.equal(vitorias, 1);
+    }
+  }
+  {
+    // Durante a resolução (sem movimento reduzido) um segundo toque não muda o tabuleiro.
+    const fase1 = cristais.fases[0].configuracao;
+    const partida = { ...fase1, ...fase1.cenarios[0] };
+    const lento = criarControladorCristais(partida, { movimentoReduzido: false });
+    const par = sim.encontrarTrocaValida(partida.celulas);
+    lento.selecionar(par[0]);
+    lento.selecionar(par[1]);
+    assert.equal(lento.estado.situacao, "resolvendo");
+    const congelado = lento.estado.celulas;
+    lento.selecionar([0, 0]);
+    assert.deepEqual(lento.estado.celulas, congelado);
+  }
+  const invalidos = [
+    { tamanho: 4, tipos: 4, meta: 6, cenarios: [{ celulas: [[0]], semente: 1 }] },
+    { tamanho: 5, tipos: 4, meta: 6, cenarios: [] },
+    { tamanho: 5, tipos: 4, meta: 0, cenarios: [{ celulas: Array.from({ length: 5 }, () => [0, 1, 2, 3, 0]), semente: 1 }] },
+  ];
+  for (const config of invalidos) assert.throws(() => montarConteudoMotor("cristais", config), JSON.stringify(config));
+}
+
 // DEV-CAT-M1-CONTEUDO, ticket 05: motor do Caminho de cores no servidor.
 {
   const mapas = [{ cor: "a", linhas: ["IaaV", "mmmv", "Fvvv"] }, { cor: "v", linhas: ["Ivva", "mmva", "Fvva"] }];

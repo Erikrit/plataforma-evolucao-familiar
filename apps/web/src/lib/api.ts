@@ -1766,6 +1766,15 @@ export type ConteudoEstrelas = {
   pedras: [number, number, number][];
   pedraMovel?: { centro: number; y: number; alcance: number; raio: number; velocidade: number };
 };
+/** V2-JOGOS-2D, ticket 03: Jardim dos Cristais (2D, PixiJS pela ADR-018). */
+export type ConteudoCristais = {
+  tipo: "cristais";
+  tamanho: number;
+  tipos: number;
+  meta: number;
+  celulas: number[][];
+  semente: number;
+};
 /** Ticket 12: Robô com setas. */
 export type ConteudoRobo = {
   tipo: "robo";
@@ -1790,6 +1799,7 @@ export type ConteudoPartida =
   | ConteudoRobo
   | ConteudoBarquinho
   | ConteudoEstrelas
+  | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem
   | ConteudoClassificar

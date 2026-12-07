@@ -1001,8 +1001,8 @@ test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B: catálogo carregado com 9 jogos at
   assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 135);
   assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
     "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
-    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo", "sequencia",
-    "trilha-estrelas",
+    "encontre-diferencas", "jardim-cristais", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo",
+    "sequencia", "trilha-estrelas",
   ]);
   // PALCO 05B: Robô com setas segue na carga com as 15 fases, arquivado.
   assert.equal(CATALOGO_JOGOS_E5.find((j) => j.id === "robo-setas").fases.length, 15);

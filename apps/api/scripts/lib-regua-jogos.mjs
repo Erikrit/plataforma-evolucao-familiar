@@ -348,6 +348,8 @@ const METRICAS = {
   // V2-JOGOS-2D, ticket 02 (RAP-04): mais pedras (a móvel conta uma); no empate, percurso de coleta mais
   // longo, mais contorno ou pedra móvel com alcance maior. O alcance não volta a cair.
   estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
+  // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
+  cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
   // aproximação não caem, senão a fase seguinte volta a ser "tocar todas" ou "ver de longe".
@@ -990,6 +992,70 @@ function chaveEstrelas({ raposa, estrelas = [], pedras = [], pedraMovel }, espel
   return [ponto(raposa), estrelas.map(ponto).sort().join(";"), pedras.map(ponto).sort().join(";"), movel].join("|");
 }
 
+/** CRI: combinação inicial e contagem de trocas válidas (espelho leve da simulação web). */
+function combinacaoCristais(celulas) {
+  const n = celulas.length;
+  const marcas = new Set();
+  for (let l = 0; l < n; l += 1) {
+    for (let c = 0; c < n; ) {
+      let f = c + 1;
+      while (f < n && celulas[l][f] === celulas[l][c]) f += 1;
+      if (f - c >= 3) for (let k = c; k < f; k += 1) marcas.add(`${l},${k}`);
+      c = f;
+    }
+  }
+  for (let c = 0; c < n; c += 1) {
+    for (let l = 0; l < n; ) {
+      let f = l + 1;
+      while (f < n && celulas[f][c] === celulas[l][c]) f += 1;
+      if (f - l >= 3) for (let k = l; k < f; k += 1) marcas.add(`${k},${c}`);
+      l = f;
+    }
+  }
+  return marcas.size;
+}
+
+function trocaCristaisGera(celulas, a, b) {
+  const g = celulas.map((linha) => [...linha]);
+  const t = g[a[0]][a[1]];
+  g[a[0]][a[1]] = g[b[0]][b[1]];
+  g[b[0]][b[1]] = t;
+  return combinacaoCristais(g) > 0;
+}
+
+function contarTrocasCristais(celulas) {
+  const n = celulas.length;
+  let total = 0;
+  for (let l = 0; l < n; l += 1) {
+    for (let c = 0; c < n; c += 1) {
+      for (const [dl, dc] of [[0, 1], [1, 0]]) {
+        const l2 = l + dl;
+        const c2 = c + dc;
+        if (l2 >= n || c2 >= n) continue;
+        if (trocaCristaisGera(celulas, [l, c], [l2, c2])) total += 1;
+      }
+    }
+  }
+  return total;
+}
+
+function avaliarCristais({ celulas, config }) {
+  const falhas = [];
+  const { tamanho, tipos, meta } = config;
+  const metricas = { meta: meta ?? 0, tipos: tipos ?? 0, tamanho: tamanho ?? 0, trocas: 0 };
+  if (!Array.isArray(celulas) || celulas.length !== tamanho || celulas.some((l) => l.length !== tamanho)) {
+    falhas.push(["solucao", `grade fora de ${tamanho}×${tamanho}`]);
+    return { metricas, falhas };
+  }
+  if (celulas.some((linha) => linha.some((v) => v < 0 || v >= tipos))) {
+    falhas.push(["solucao", "célula com tipo fora da faixa"]);
+  }
+  if (combinacaoCristais(celulas) > 0) falhas.push(["solucao", "combinação já na abertura"]);
+  metricas.trocas = contarTrocasCristais(celulas);
+  if (metricas.trocas < 1) falhas.push(["solucao", "sem troca válida na abertura"]);
+  return { metricas, falhas };
+}
+
 const MOTORES = {
   labirinto: {
     variantes: (config) => config.mapas ?? [],
@@ -1076,6 +1142,15 @@ const MOTORES = {
     avaliar: avaliarEstrelas,
     chave: (cenario) => chaveEstrelas(cenario),
     espelhos: (cenario) => [chaveEstrelas(cenario, true)],
+  },
+  cristais: {
+    variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),
+    avaliar: avaliarCristais,
+    chave: ({ celulas }) => celulas.map((linha) => linha.join(",")).join("/"),
+    espelhos: ({ celulas }) => [
+      celulas.map((linha) => [...linha].reverse().join(",")).join("/"),
+      [...celulas].reverse().map((linha) => linha.join(",")).join("/"),
+    ],
   },
   robo: {
     variantes: (config) => config.mapas ?? [],

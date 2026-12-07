@@ -11,6 +11,7 @@ const COM_TEMPO = [
   "memoria",
   "ligue-pontos",
   "trilha-estrelas",
+  "jardim-cristais",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -35,6 +36,10 @@ test("Ligue os pontos: 20 s + 4 s por ponto, 5 s por ponto quando conta de 2 em 
 
 test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () => {
   assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 49, 52, 55, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
+});
+
+test("Jardim dos Cristais: 30 s + 4 s por cristal da meta", () => {
+  assert.deepEqual(tabela("jardim-cristais"), [54, 66, 70, 74, 78, 78, 86, 90, 94, 102, 102, 110, 114, 122, 126]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

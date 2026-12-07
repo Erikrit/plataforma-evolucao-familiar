@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "PALCO 07 concluído. Executar somente V2-JOGOS-2D 03, o próximo da fila do plano unificado (passo 5).",
+  "proximaAcao": "Implementar V2-JOGOS-2D 04 — Cobrinha · Nó de Saída.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -53,94 +53,66 @@
     "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
   },
   "demanda": {
-    "id": "V2-PALCO",
-    "tipo": "melhoria",
+    "id": "V2-JOGOS-2D",
+    "tipo": "evolucao",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "ADR-020 revisada em 2026-12-06 e V2-PALCO 04B"
+      "referencia": "JOGOS-2D-V2.md e V2-JOGOS-2D spec; portão PALCO 04 aprovado"
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
-    "tickets": "docs/esteira/tickets/v2-palco-jogos/",
-    "risco": "alto",
-    "proximaAcao": "PALCO 07 concluído. Executar somente V2-JOGOS-2D 03, o próximo da fila do plano unificado (passo 5).",
+    "escopo": "Tickets 04–06 (jogos) e 07 (homologação/ativação). 01–03 concluídos; 01a absorvido pelo PALCO 05.",
+    "tickets": "docs/esteira/tickets/v2-jogos-2d/",
+    "risco": "medio",
+    "proximaAcao": "Implementar V2-JOGOS-2D 04 — Cobrinha · Nó de Saída.",
     "decisoes": [
-      "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
-      "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
-      "2026-12-05: ticket 03 concluído; módulo de arte fora do palco até o 04; chocalho adiado para a Orquestra (dossiê §4.2)",
-      "2026-12-05: ticket 02 concluído (código em 6bbd2f3); QG-2 do ticket PASS após reaplicar carga oficial no banco local, autorizado pelo responsável; 01B liberado",
-      "2026-12-06: ticket 01B concluído; check:peso-2d trata a partida pelo orçamento PAL-10 de primeira abertura (decisão do responsável); riscos para o 04: janela de área zero e instrução sobre o campo em 320 px",
-      "2026-12-06: PAL-ACE-08 — tempo até o controle vale só medido no aparelho (decisão do responsável, registrada na spec); ticket 04 em PENDING_HUMAN para o portão PAL-IM-ACE-09",
-      "2026-12-06: 04 em 0d13fba reprovado visualmente. Produto aprovou Trilha-v2.html, DEC-01–11, VIS-01–03 e correção 04B. Evidências técnicas do 04 no ticket anterior.",
-      "2026-12-06: 04B implementado (WebPs aprovados, HUD madeira/folha, Pausa com Escolher fase quando liberada); QG-1 PASS bda7e45c, verificador PASS; PENDING_HUMAN para PAL-IM-ACE-09. Catálogo DEC-05 e mundos/acessórios DEC-06 fora do 04B até aprovar artes.",
-      "04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.",
-      "2026-12-06: EST-01 a 05 (C/B/C/B/C) aprovadas. Avaliação visual por fase, até três estrelas pelo tempo-base, melhor resultado, conclusão com tempo adaptado e limite de uma estrela na tentativa com dica. Aplicar no PALCO 05.",
-      "2026-12-06: responsável aprovou qualidade gráfica e desempenho da Trilha no Galaxy S26 via URL, sem PWA instalada. Fase 13, captura aos 17 s antes do fim: 59,6 fps, p95 16,8 ms, máximo 66,8 ms, zero quadros >100 ms, escala 2 e 12,4 MB de texturas. Evidência e cobertura em docs/esteira/tickets/v2-palco-jogos/04b-fidelidade-visual.md.",
-      "2026-12-06: 05 fatiado pelo responsável. Fatia 1 = DIF e EST ponta a ponta em Trilha, Ligue os pontos e Memória com a arte atual; tempo-base por fórmula provisória versionada no catálogo; expirações consecutivas no servidor. Identidade de Memória vai a protótipo e aceite artístico antes.",
-      "2026-12-06: 05 fatia 1 COMPLETED (fingerprint d51debc2; QG-1, QG-2 do ticket e verificador PASS). Homologação PENDING_HUMAN com roteiro no ticket. Próximo: homologar a fatia 1; depois protótipo artístico de Memória antes do lote visual.",
-      "2026-12-06: homologação humana da fatia 1 do PALCO 05 aprovada pelo responsável, entrega dd9e746. Preparar protótipo e aceite artístico de Memória para o lote visual.",
-      "2026-12-06: responsável aprovou o protótipo visual de Memória de figuras. Referência do primeiro lote visual do PALCO 05 registrada no ticket.",
-      "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
-      "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos.",
-      "2026-12-07: responsável aprovou os protótipos de Letra inicial e Adivinha pela pista. Lote visual de dois títulos liberado à época.",
-      "CAT-01 A, CAT-02 A e CAT-03 A aprovadas em 2026-12-06 no horário do Produto. Próximo ticket 05A. Retomar 05 por Letra inicial. Os dois protótipos de reposição estão na fila V2-CURADORIA.",
-      "2026-12-07: 05A COMPLETED (fingerprint 570b27d1; QG-1, QG-2 do ticket e verificador PASS). Oito títulos arquivados pela carga; 10 ativos e 150 fases; histórico preservado. Próximo: 05 por Letra inicial.",
-      "2026-12-07: lote visual Letra inicial COMPLETED (fingerprint 2b1ebaed; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
-      "2026-12-07: aprovado o protótipo de Caminhos e labirintos e de Entrega no jardim. Usar a raposa da Trilha como peça jogável nos dois títulos, sem bolsa em Entrega no jardim.",
-      "2026-12-07: responsável definiu homologação humana conjunta de Letra inicial, Caminhos e labirintos e Entrega no jardim após a implementação do lote Labirinto.",
-      "2026-12-07: lote visual Labirinto COMPLETED (fingerprint a7095ae6; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempo-base provisório 20 s + 1 s por casa livre (31–173 s). Homologação conjunta com Letra inicial PENDING_HUMAN.",
-      "2026-12-07: homologação humana de Caminhos e labirintos e Entrega no jardim aprovada na entrega ba7e031. Letra inicial segue com aceite pendente.",
-      "2026-12-07: protótipos de Histórias em cenas e Forme a palavra aprovados pelo responsável.",
-      "2026-12-07: lote visual Ordenação COMPLETED (fingerprint d6c65d7a; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN. Letra inicial segue PENDING_HUMAN.",
-      "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2.",
-      "2026-12-07: protótipo de Sudoku de figuras aprovado. Do menor ao maior teve falha de abertura na versão inicial e aguarda aceite da versão corrigida.",
-      "2026-12-07: responsável aprovou Do menor ao maior v2. Dupla com Sudoku de figuras liberada.",
-      "2026-12-07: dupla Do menor ao maior + Sudoku de figuras COMPLETED (fingerprint 273ea3d0; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempos provisórios 50–120 s e 52–220 s. Homologação PENDING_HUMAN; risco: casas do 6×6 com ~37 px no celular deitado.",
-      "2026-12-07: Produto retirou Robô com setas do escopo visual e do catálogo V2 por sobreposição com os jogos de percurso do jardim. Desativação no PALCO 05B e substituição futura na curadoria, com título a definir.",
-      "2026-12-07: 05B COMPLETED (fingerprint 8c47e032; QG-1, QG-2 do ticket e verificador PASS). Robô com setas arquivado pela carga; 9 ativos e 135 fases; progresso preservado (md5 idêntico no banco local).",
-      "2026-12-07: responsável aprovou no aparelho Letra inicial, Do menor ao maior e Sudoku de figuras. PALCO 05 COMPLETED (QG-2 PENDENTE_ENTREGA); 07 READY.",
-      "2026-12-07: PALCO 07 restrito à higienização. Adiar QG-2 de entrega e fechamento até depois da substituição dos jogos desativados e PALCO 08. Produto permite recriar os bancos de teste local e VPS na respectiva janela de execução.",
-      "2026-12-07: PALCO 07 COMPLETED (fingerprint 7f388a62; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). D8 resolvido; script LAN-PREPARACAO removido. Remoção das pastas de tickets encerradas proposta para o fechamento da V2."
+      "2026-12-07: PALCO 07 concluído; retomada do pacote 2D no passo 5 do plano unificado.",
+      "2026-12-07: ticket 03 COMPLETED (base c463c83); queda visível = realce+snap para homologação no 07."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "07-homologacao-higiene",
+      "ticket": "03-jardim-cristais",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "c7a7a2c",
+      "base": "c463c83157977704da4f08c02d405b561d6ac987",
       "arquivos": [
-        ".gitignore",
-        ".dockerignore",
-        "GLOSSARIO.md",
-        "docs/esteira/tickets/v2-palco-jogos/spec.md",
-        ".claude/worktrees/base-v2-jogos-02/ (removida do Git, 440 arquivos)",
-        "verificar-preparacao-lancamento.sh (removido)"
+        "apps/web/src/componentes/desenvolvimento/jogos/cristais/",
+        "apps/api/prisma/catalogo-jogos-cristais-v2.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
+        "apps/api/prisma/tempos-jogos.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/scripts/simulacao-cristais.test.mjs"
       ],
+      "qg1": "PASS — sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2",
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS — sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
-      "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+      "fingerprint": "sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2",
       "verificador": "PASS",
-      "revisao": "Padrões: 0 violações. Especificação: sem ausências.",
-      "checagens": "testes esteira 51/51; links .md sem quebra; validar-esteira exit 1 preexistente (tickets abertos sem Fecha entrega: sim)",
-      "mensagemCommit": "chore(repo): remove cópia de worktree versionada e script obsoleto\n\nTira do Git a cópia .claude/worktrees/base-v2-jogos-02 (D8), ignora .claude/worktrees/ no Git e no Docker e remove o script avulso da LAN-PREPARACAO. O glossário marca Caminho de cores como arquivado."
+      "revisao": "Padrões: 0 violações. Especificação: CRI cobertos; queda animada = julgamento homologação.",
+      "checagens": "QG-1 PASS; e2e-partida-2d 29/29",
+      "mensagemCommit": "feat(jogos): Jardim dos Cristais com 15 fases, inativo até o lote\n\nMatch-3 de vizinhos ortogonais com cascata, dica em dois níveis e Pixi\nsó ao abrir (ADR-018). Catálogo e régua cobrem a matriz CRI; ativação\nfica no ticket 07."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T16:40:15.645Z",
-        "base": "c7a7a2cd634ca451b794b36ada90c8df830e2efc",
-        "head": "c7a7a2cd634ca451b794b36ada90c8df830e2efc",
-        "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+        "em": "2026-12-07T17:35:50.178Z",
+        "base": "c463c83157977704da4f08c02d405b561d6ac987",
+        "head": "c463c83157977704da4f08c02d405b561d6ac987",
+        "fingerprint": "sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2",
         "checagens": [
           {
             "nome": "lint",
@@ -159,31 +131,6 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T16-40-15-645Z.json"
-      },
-      "qg2": {
-        "status": "PASS",
-        "integral": false,
-        "entrega": false,
-        "em": "2026-12-07T15:16:35.421Z",
-        "base": "cbffb2acbd2e9c0b0d14167c66b2a897f8a75f0a",
-        "head": "cbffb2acbd2e9c0b0d14167c66b2a897f8a75f0a",
-        "fingerprint": "sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
-        "checagens": [
-          {
-            "nome": "build",
-            "status": "PASS",
-            "comando": "npm run build",
-            "exit": 0,
-            "motivo": "reaproveitado: PASS em 2026-12-07T15:15:16.681Z com o mesmo fingerprint"
-          },
-          {
-            "nome": "testes",
-            "status": "PASS",
-            "comando": "npm run test",
-            "exit": 0
           },
           {
             "nome": "authz",
@@ -192,9 +139,21 @@
             "exit": 0
           },
           {
-            "nome": "carga-trilhas",
+            "nome": "check-e4",
             "status": "PASS",
-            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
             "exit": 0
           },
           {
@@ -202,45 +161,19 @@
             "status": "PASS",
             "comando": "npm run smoke:lan-sug -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "smoke-e4-atividades",
-            "status": "PASS",
-            "comando": "npm run smoke:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e5-jogos",
-            "status": "PASS",
-            "comando": "npm run smoke:e5 -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-07T15-16-35-421Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-07T17-35-50-178Z.json"
       },
+      "qg2": "PENDENTE_ENTREGA",
+      "verificador": "PASS",
       "avulsas": {
-        "smoke-e5-jogos": {
-          "status": "PASS",
-          "em": "2026-12-07T14:20:53.197Z",
-          "base": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
-          "head": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
-          "fingerprint": "sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595",
-          "checagens": [
-            {
-              "nome": "smoke-e5-jogos",
-              "status": "PASS",
-              "comando": "npm run smoke:e5 -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T14-20-53-197Z.json"
-        },
         "e2e-partida-2d": {
           "status": "PASS",
-          "em": "2026-12-07T12:47:58.521Z",
-          "base": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-          "head": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-          "fingerprint": "sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140",
+          "em": "2026-12-07T17:47:06.509Z",
+          "base": "c463c83157977704da4f08c02d405b561d6ac987",
+          "head": "c463c83157977704da4f08c02d405b561d6ac987",
+          "fingerprint": "sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
@@ -249,35 +182,38 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-e2e-partida-2d-2026-12-07T12-47-58-521Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/checagem-e2e-partida-2d-2026-12-07T17-47-06-509Z.json"
         }
-      },
-      "verificador": "PASS — 05B retirada de Robô com setas",
-      "checagens": {
-        "e2e-partida-2d": "PASS 26/26, mesmo fingerprint",
-        "smoke-e5-jogos": "PASS 77/77 após carga oficial",
-        "e2e-tempo-jogos": "PASS 20/20 declarado",
-        "check-peso-2d": "PASS 309,0 kB declarado"
-      },
-      "qg2Ticket": {
-        "status": "PASS",
-        "fingerprint": "sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-07T15-16-35-421Z.json"
-      },
-      "verifier": "PASS"
+      }
     },
-    "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864"
+    "fingerprint": "sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2"
   },
   "demandasConcluidas": [
     {
-      "id": "V2-JOGOS-2D",
+      "id": "V2-PALCO",
       "status": "IN_PROGRESS",
-      "fingerprint": "sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242",
-      "nota": "Pausada em 2026-12-05: V2-PALCO vem antes (ordem da spec do V2-PALCO). Tickets 01 e 02 concluídos (QG-2 PENDENTE_ENTREGA); 01a absorvido pelo V2-PALCO 05; 03–06 esperam o portão do V2-PALCO 04; 07 ativa o lote depois do V2-PALCO 07. Antes do QG-2 de entrega, atualizar origin/develop.",
+      "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+      "nota": "Pausada em 2026-12-07 após PALCO 07: fila unificada segue em V2-JOGOS-2D 03–06 e 07; QG-2 de entrega e PALCO 08 depois da reposição do catálogo.",
       "ultimoTicket": {
-        "ticket": "02-trilha-estrelas",
-        "commit": "87c7e62",
-        "mensagemCommit": "feat(jogos): Trilha das Estrelas com 15 fases, inativa até o lote"
+        "ticket": "07-homologacao-higiene",
+        "estado": "COMPLETED",
+        "branch": "develop",
+        "base": "c7a7a2c",
+        "arquivos": [
+          ".gitignore",
+          ".dockerignore",
+          "GLOSSARIO.md",
+          "docs/esteira/tickets/v2-palco-jogos/spec.md",
+          ".claude/worktrees/base-v2-jogos-02/ (removida do Git, 440 arquivos)",
+          "verificar-preparacao-lancamento.sh (removido)"
+        ],
+        "qg2": "PENDENTE_ENTREGA",
+        "qg1": "PASS — sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+        "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+        "verificador": "PASS",
+        "revisao": "Padrões: 0 violações. Especificação: sem ausências.",
+        "checagens": "testes esteira 51/51; links .md sem quebra; validar-esteira exit 1 preexistente (tickets abertos sem Fecha entrega: sim)",
+        "mensagemCommit": "chore(repo): remove cópia de worktree versionada e script obsoleto\n\nTira do Git a cópia .claude/worktrees/base-v2-jogos-02 (D8), ignora .claude/worktrees/ no Git e no Docker e remove o script avulso da LAN-PREPARACAO. O glossário marca Caminho de cores como arquivado."
       }
     },
     {

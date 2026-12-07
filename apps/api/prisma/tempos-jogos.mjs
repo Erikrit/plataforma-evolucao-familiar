@@ -35,6 +35,8 @@ const FORMULAS = {
   /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
   "trilha-estrelas": (config, numero) =>
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),
+  /** 30 s + 4 s por cristal da meta (provisório até a homologação DIF-10). */
+  "jardim-cristais": (config) => 30 + 4 * config.meta,
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

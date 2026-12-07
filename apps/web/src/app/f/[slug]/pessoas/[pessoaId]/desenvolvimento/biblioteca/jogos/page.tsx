@@ -115,6 +115,7 @@ function CartaoContinuar({
   if (!continuar) return null;
   const { jogo, faseNumero, marcadores } = continuar;
   const cores = corDoJogo(jogo.id);
+  const nomeCurto = nomeCurtoJogo(jogo.id, jogo.nome);
   return (
     <UnstyledButton
       component={Link}
@@ -134,7 +135,7 @@ function CartaoContinuar({
           Continuar
         </Text>
         <Text fw={800} size="lg" lineClamp={1} ff="heading">
-          {jogo.nome}
+          {nomeCurto}
         </Text>
         <ul className={estilosJogos.marcadoresFase} aria-hidden="true">
           {marcadores.map((marcador) => (
@@ -403,7 +404,7 @@ function ListaJogos() {
                         return (
                           <Text key={jogo.id} size="sm">
                             <Text span fw={600}>
-                              {jogo.nome}
+                              {nomeCurtoJogo(jogo.id, jogo.nome)}
                             </Text>
                             {" · "}
                             {concluidas} de {plural(jogo.fases.length, "fase", "fases")}
