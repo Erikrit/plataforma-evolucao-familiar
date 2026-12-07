@@ -40,3 +40,6 @@ tmp/
 /docs/esteira/estado/*-stdout.txt
 /docs/esteira/estado/*-stderr.txt
 /docs/esteira/estado/*.err.txt
+
+# Worktrees locais do Claude Code (cópias do repositório; nunca versionar — D8)
+.claude/worktrees/

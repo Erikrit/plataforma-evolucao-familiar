@@ -19,7 +19,7 @@
 
 ## Diagnóstico (fotografia anterior ao ticket 01)
 
-Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do código. O ticket 01 retirou o AppShell, mas manteve faixas brancas e HUD com aparência de aplicativo; a revisão Opção A trata essa diferença de experiência. D8 (worktrees rastreadas) ainda depende de higiene.
+Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do código. O ticket 01 retirou o AppShell, mas manteve faixas brancas e HUD com aparência de aplicativo; a revisão Opção A trata essa diferença de experiência. D8 (worktrees rastreadas) resolvido no ticket 07: cópia removida do Git e `.claude/worktrees/` ignorada.
 
 
 | ID | Achado | Onde |

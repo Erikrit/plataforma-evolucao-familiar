@@ -18,6 +18,7 @@
 .vscode
 docs
 .cursor
+.claude/worktrees
 uploads
 private
 apps/api/scripts

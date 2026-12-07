@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Executar somente V2-PALCO 07, com higienização do repositório e limpeza de referências obsoletas. A sequência de integração, resets e portões segue no plano unificado.",
+  "proximaAcao": "PALCO 07 concluído. Executar somente V2-JOGOS-2D 03, o próximo da fila do plano unificado (passo 5).",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Executar somente V2-PALCO 07, com higienização do repositório e limpeza de referências obsoletas. A sequência de integração, resets e portões segue no plano unificado.",
+    "proximaAcao": "PALCO 07 concluído. Executar somente V2-JOGOS-2D 03, o próximo da fila do plano unificado (passo 5).",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -106,37 +106,41 @@
       "2026-12-07: Produto retirou Robô com setas do escopo visual e do catálogo V2 por sobreposição com os jogos de percurso do jardim. Desativação no PALCO 05B e substituição futura na curadoria, com título a definir.",
       "2026-12-07: 05B COMPLETED (fingerprint 8c47e032; QG-1, QG-2 do ticket e verificador PASS). Robô com setas arquivado pela carga; 9 ativos e 135 fases; progresso preservado (md5 idêntico no banco local).",
       "2026-12-07: responsável aprovou no aparelho Letra inicial, Do menor ao maior e Sudoku de figuras. PALCO 05 COMPLETED (QG-2 PENDENTE_ENTREGA); 07 READY.",
-      "2026-12-07: PALCO 07 restrito à higienização. Adiar QG-2 de entrega e fechamento até depois da substituição dos jogos desativados e PALCO 08. Produto permite recriar os bancos de teste local e VPS na respectiva janela de execução."
+      "2026-12-07: PALCO 07 restrito à higienização. Adiar QG-2 de entrega e fechamento até depois da substituição dos jogos desativados e PALCO 08. Produto permite recriar os bancos de teste local e VPS na respectiva janela de execução.",
+      "2026-12-07: PALCO 07 COMPLETED (fingerprint 7f388a62; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). D8 resolvido; script LAN-PREPARACAO removido. Remoção das pastas de tickets encerradas proposta para o fechamento da V2."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05b-retirada-robo",
+      "ticket": "07-homologacao-higiene",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "cbffb2a",
+      "base": "c7a7a2c",
       "arquivos": [
-        "apps/api/prisma/{carga-oficial,catalogo-jogos-marco1-e5}.mjs",
-        "apps/api/scripts/{qg-cat-trilhas,regua-jogos.test,smoke-e5}.mjs"
+        ".gitignore",
+        ".dockerignore",
+        "GLOSSARIO.md",
+        "docs/esteira/tickets/v2-palco-jogos/spec.md",
+        ".claude/worktrees/base-v2-jogos-02/ (removida do Git, 440 arquivos)",
+        "verificar-preparacao-lancamento.sh (removido)"
       ],
-      "qg1": "PASS — sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
-      "qg2": "PASS — ticket (gatilho carga-oficial.mjs), sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
-      "fingerprint": "sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
+      "qg2": "PENDENTE_ENTREGA",
+      "qg1": "PASS — sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
+      "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
       "verificador": "PASS",
-      "revisao": "Padrões: 0 violações (2 julgamentos leves). Especificação: sem ausências.",
-      "checagens": "qg:cat-trilhas carga ×2 9/135; banco local carga ×2 com md5 do progresso idêntico; smoke-e5 76/76",
-      "homologacaoHumana": "NOT_APPLICABLE — retirada sem mudança visual; conferência em VPS na homologação final da V2. Do menor ao maior, Sudoku de figuras e Letra inicial seguem PENDING_HUMAN.",
-      "mensagemCommit": "feat(jogos): arquiva Robô com setas por sobreposição com o jardim\n\nA carga oficial desativa Robô com setas e deixa 9 títulos ativos e 135 fases. Fases, progresso, estrelas e histórico seguem preservados, e o título arquivado não abre novas partidas."
+      "revisao": "Padrões: 0 violações. Especificação: sem ausências.",
+      "checagens": "testes esteira 51/51; links .md sem quebra; validar-esteira exit 1 preexistente (tickets abertos sem Fecha entrega: sim)",
+      "mensagemCommit": "chore(repo): remove cópia de worktree versionada e script obsoleto\n\nTira do Git a cópia .claude/worktrees/base-v2-jogos-02 (D8), ignora .claude/worktrees/ no Git e no Docker e remove o script avulso da LAN-PREPARACAO. O glossário marca Caminho de cores como arquivado."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T15:09:17.186Z",
-        "base": "cbffb2acbd2e9c0b0d14167c66b2a897f8a75f0a",
-        "head": "cbffb2acbd2e9c0b0d14167c66b2a897f8a75f0a",
-        "fingerprint": "sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b",
+        "em": "2026-12-07T16:40:15.645Z",
+        "base": "c7a7a2cd634ca451b794b36ada90c8df830e2efc",
+        "head": "c7a7a2cd634ca451b794b36ada90c8df830e2efc",
+        "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
         "checagens": [
           {
             "nome": "lint",
@@ -155,39 +159,9 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T15-09-17-186Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T16-40-15-645Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -292,7 +266,7 @@
       },
       "verifier": "PASS"
     },
-    "fingerprint": "sha256:8c47e032ac35dfb9ee3ac7b16245f1842c79cc211159f7a05e579d6731159e6b"
+    "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864"
   },
   "demandasConcluidas": [
     {
