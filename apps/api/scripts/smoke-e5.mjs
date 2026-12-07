@@ -100,7 +100,7 @@ try {
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
   conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
     && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 10
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 9
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
   conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
@@ -178,7 +178,7 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 10
+    recente === "labirinto" && depois.dados.jogos.length === 9
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
   const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
@@ -199,16 +199,6 @@ try {
     && numeros.cenas.length === 3 && ordem.every((v, i) => i === 0 || v > ordem[i - 1]));
   const fimMenor = await concluir(novaChave(), menor.versao, familia.token, `${catalogo}/menor-maior/fases/1`);
   conferir("Do menor ao maior conclui com descoberta", fimMenor.status === 201 && fimMenor.dados.primeiraDescoberta);
-
-  const robo = antes.dados.jogos.find((jogo) => jogo.id === "robo-setas");
-  const inicioRobo = await iniciar(familia.token, `${catalogo}/robo-setas/fases/1`);
-  const mapaRobo = inicioRobo.dados.conteudo;
-  conferir("Robô com setas abre mapa com início e chegada",
-    robo?.fases.length === 15 && inicioRobo.status === 201 && mapaRobo.tipo === "robo"
-    && mapaRobo.mapa[mapaRobo.inicio.linha][mapaRobo.inicio.coluna] === "I"
-    && mapaRobo.mapa[mapaRobo.chegada.linha][mapaRobo.chegada.coluna] === "F");
-  const fimRobo = await concluir(novaChave(), robo.versao, familia.token, `${catalogo}/robo-setas/fases/1`);
-  conferir("Robô com setas conclui com descoberta", fimRobo.status === 201 && fimRobo.dados.primeiraDescoberta);
 
   const jardim = antes.dados.jogos.find((jogo) => jogo.id === "entrega-jardim");
   const inicioJardim = await iniciar(familia.token, `${catalogo}/entrega-jardim/fases/1`);
@@ -245,9 +235,9 @@ try {
       && letra.inicio.status === 201 && letra.conteudo.tipo === "escolha" && letra.conteudo.ocultarNomes === true
       && typeof letra.conteudo.dica === "string" && /^\p{Lu}{1,3}$/u.test(letra.conteudo.inicio ?? "")
       && letra.conteudo.opcoes.some((opcao) => opcao.id === letra.conteudo.resposta));
-  // V2-PALCO 05A (CAT-01 A): oito títulos arquivados saem do catálogo e não abrem novas partidas.
+  // V2-PALCO 05A (CAT-01 A) e 05B (Robô com setas): títulos arquivados saem do catálogo e não abrem novas partidas.
   const arquivados = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
-    "animais-habitat", "encontre-diferencas", "ache-escondido"];
+    "animais-habitat", "encontre-diferencas", "ache-escondido", "robo-setas"];
   const iniciosArquivados = await Promise.all(arquivados.map((id) => iniciar(familia.token, `${catalogo}/${id}/fases/1`)));
   conferir("Títulos arquivados ficam fora do catálogo e recusam nova partida por acesso direto",
     arquivados.every((id) => !antes.dados.jogos.some((item) => item.id === id))
@@ -270,7 +260,7 @@ try {
   }
   const aposArquivados = await lerCatalogo();
   conferir("Retomada e destaques ignoram título arquivado aberto por último",
-    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 10
+    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 9
     && !aposArquivados.dados.destaques.some((id) => arquivados.includes(id))
     && (await iniciar(familia.token, `${catalogo}/adivinha-pista/fases/2`)).status === 404);
   // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
@@ -454,13 +444,10 @@ try {
     ligueAvaliada.status === 201 && ligueAvaliada.dados.estrelas === 3 && !ligueAvaliada.dados.primeiraDescoberta
     && new Date(ligueAvaliada.dados.concluidaEm).getTime() === antigo.getTime());
 
-  // Robô com setas segue sem tempo até o lote dele (PALCO 05).
-  const robo1 = `${jogosTempo}/robo-setas/fases/1`;
-  const semTempo = await iniciar(familia.token, robo1);
-  const fimSemTempo = await concluir(novaChave(), robo.versao, familia.token, robo1, {});
-  conferir("Jogo ainda sem tempo segue como antes, sem avaliação nem expiração",
-    semTempo.dados.tempo === null && fimSemTempo.status === 201 && fimSemTempo.dados.estrelas === null
-    && (await expirar(novaChave(), robo1)).status === 409);
+  // PALCO 05B: Robô com setas, o último jogo sem tempo, foi arquivado; todo jogo ativo tem tempo-base.
+  conferir("Todo jogo ativo tem tempo-base em todas as fases e o arquivado sem tempo não abre partida",
+    await prisma.faseJogoDigital.count({ where: { jogo: { ativo: true }, tempoBaseSegundos: null } }) === 0
+    && (await iniciar(familia.token, `${jogosTempo}/robo-setas/fases/1`)).status === 404);
   // Lote Labirinto (PALCO 05): 20 s + 1 s por casa livre do maior mapa, nos dois títulos.
   const temposLabirinto = await prisma.faseJogoDigital.findMany({
     where: { jogoId: { in: ["labirinto", "entrega-jardim"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
@@ -524,21 +511,21 @@ try {
   const momento = new Date();
   await prisma.progressoFaseJogo.createMany({
     data: Array.from({ length: 15 }, (_, i) => ({
-      familiaId: familia.familiaId, pessoaId, jogoId: "robo-setas", fase: i + 1,
-      primeiraExploracaoEm: momento, versaoPrimeiraExploracao: 1, ultimaAberturaEm: momento, versaoUltimaAbertura: 1,
-      concluidaEm: momento, versaoConclusao: 1, chaveConclusao: String(i).padStart(32, "b"),
-      nomeNaConclusao: "Robô com setas", categoriaNaConclusao: "raciocinio",
+      familiaId: familia.familiaId, pessoaId, jogoId: "menor-maior", fase: i + 1,
+      primeiraExploracaoEm: momento, versaoPrimeiraExploracao: menor.versao, ultimaAberturaEm: momento,
+      versaoUltimaAbertura: menor.versao, concluidaEm: momento, versaoConclusao: menor.versao,
+      chaveConclusao: String(i).padStart(32, "b"), nomeNaConclusao: menor.nome, categoriaNaConclusao: menor.categoria,
     })),
     skipDuplicates: true,
   });
   await prisma.progressoFaseJogo.updateMany({
-    where: { familiaId: familia.familiaId, pessoaId, jogoId: "robo-setas" },
+    where: { familiaId: familia.familiaId, pessoaId, jogoId: "menor-maior" },
     data: { concluidaEm: momento },
   });
-  const roboCompleto = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "robo-setas");
+  const menorCompleto = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "menor-maior");
   conferir("Com a trilha concluída, qualquer fase abre para repetir",
-    roboCompleto.fases.every((f) => f.liberada === true)
-    && (await iniciar(familia.token, `${catalogo}/robo-setas/fases/9`)).status === 201);
+    menorCompleto.fases.every((f) => f.liberada === true)
+    && (await iniciar(familia.token, `${catalogo}/menor-maior/fases/9`)).status === 201);
 
   // E5-ACE-12 (ticket 12): conquista de jogo arquivado continua no Histórico e no Resumo.
   const quando = new Date();

@@ -986,23 +986,26 @@ test("estrelas: variante que é só o espelho horizontal da outra reprova (Varie
 });
 
 
-// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos:
-// 10 jogos ativos com 15 fases cada (Barquinho no rio, ticket 11, e Trilha das Estrelas, V2-JOGOS-2D, também
-// desativados), todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03, CAT-01 A: catálogo carregado com 10 jogos ativos de 15 fases aprovado pela régua", () => {
+// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos
+// e o 05B arquiva Robô com setas: 9 jogos ativos com 15 fases cada (Barquinho no rio, ticket 11, e Trilha das
+// Estrelas, V2-JOGOS-2D, também desativados), todos aprovados pela régua (modo estrito).
+test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B: catálogo carregado com 9 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
   const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
   assert.deepEqual(jogosAtivos.map((j) => j.id).sort(), [
     "entrega-jardim", "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria",
-    "menor-maior", "robo-setas", "sudoku-figuras",
+    "menor-maior", "sudoku-figuras",
   ]);
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
-  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 150);
+  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 135);
   assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
     "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
-    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "separar-lixo", "sequencia", "trilha-estrelas",
+    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo", "sequencia",
+    "trilha-estrelas",
   ]);
+  // PALCO 05B: Robô com setas segue na carga com as 15 fases, arquivado.
+  assert.equal(CATALOGO_JOGOS_E5.find((j) => j.id === "robo-setas").fases.length, 15);
   assert.ok(CATALOGO_JOGOS_E5.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
   // Ticket 13: Histórias com nome até a fase 5, só figuras a partir da 6 e intrusas a partir da 11.
   const historias = CATALOGO_JOGOS_E5.find((j) => j.id === "historias-cenas");
