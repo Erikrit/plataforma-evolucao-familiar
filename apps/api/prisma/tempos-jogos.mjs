@@ -39,6 +39,9 @@ const FORMULAS = {
   "jardim-cristais": (config) => 30 + 4 * config.meta,
   // Planejamento de rotas por fase e por cobra. Calibração humana no DIF-10.
   "cobrinha-no-saida": (config, numero) => 25 + 5 * config.cenarios[0].length + 2 * numero,
+  // Três rodadas de memória. Calibração humana no DIF-10.
+  "orquestra-bosque": (config, numero) =>
+    30 + 4 * maior(config.cenarios.map((sequencias) => sequencias.join("").length)) + numero,
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

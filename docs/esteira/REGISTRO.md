@@ -16,6 +16,7 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-07 · V2-JOGOS-2D 05 COMPLETED técnico.** Orquestra do Bosque: motor, 15 fases, Palco Pixi sob demanda, ORQ-ACE. Fingerprint `sha256:90dad715…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; `ativo:false` até 07. Homologação PENDING_HUMAN. Próximo: Feira do Quintal (06).
 - **2026-12-07 · V2-JOGOS-2D 03A+03B homologação PASS.** Responsável aprovou o Jardim no aparelho. Próximo: protótipo da Cobrinha (04).
 - **2026-12-07 · V2-JOGOS-2D 03B COMPLETED técnico.** Visual do Jardim alinhado ao protótipo/Trilha (webp, gemas, madeira). Fingerprint `sha256:43622f57…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN. Próximo: aceite no aparelho; protótipo da Cobrinha (04).
 - **2026-12-07 · V2-JOGOS-2D 03A homologação FAIL (layout).** Mecânica ok; layout ainda antigo vs protótipo/Trilha. Ticket [03B](tickets/v2-jogos-2d/03b-jardim-fidelidade-visual.md) READY. Próximo: `/implementar` 03B.

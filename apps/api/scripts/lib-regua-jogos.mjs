@@ -351,6 +351,8 @@ const METRICAS = {
   estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
   // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
   cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
+  // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
+  orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1157,6 +1159,43 @@ const MOTORES = {
       return { metricas: m, falhas: ok ? [] : [["solucao", "dependências fora da matriz COB"]] };
     },
     chave: cenario => JSON.stringify(cenario),
+  },
+  orquestra: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar(sequencias) {
+      const falhas = [];
+      if (!Array.isArray(sequencias) || sequencias.length !== 3) {
+        return { metricas: { toques: 0, musicos: 0, ecos: 0, consecutivos: 0 }, falhas: [["solucao", "faltam três sequências"]] };
+      }
+      if (new Set(sequencias).size !== 3) falhas.push(["solucao", "sequências repetidas"]);
+      let consecutivos = 0;
+      let ecos = 0;
+      for (const seq of sequencias) {
+        if (typeof seq !== "string" || seq.length < 2 || !/^[SOCR]+$/.test(seq)) {
+          falhas.push(["solucao", "sequência inválida"]);
+          continue;
+        }
+        for (let i = 1; i < seq.length; i += 1) {
+          if (seq[i] === seq[i - 1]) consecutivos += 1;
+        }
+        for (let i = 0; i < seq.length; i += 1) {
+          for (let j = i + 2; j < seq.length; j += 1) {
+            if (seq[i] === seq[j]) ecos += 1;
+          }
+        }
+      }
+      const texto = sequencias.join("");
+      return {
+        metricas: {
+          toques: texto.length,
+          musicos: new Set(texto).size,
+          ecos,
+          consecutivos,
+        },
+        falhas,
+      };
+    },
+    chave: (sequencias) => sequencias.join("/"),
   },
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),

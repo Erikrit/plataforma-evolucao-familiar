@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import "./check-cobrinha.mjs";
+import "./check-orquestra.mjs";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { fileURLToPath } from "node:url";
 import { CATALOGO_JOGOS_PILOTO_E5 } from "../prisma/catalogo-jogos-piloto-e5.mjs";

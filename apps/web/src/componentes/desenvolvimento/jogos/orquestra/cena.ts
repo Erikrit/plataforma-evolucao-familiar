@@ -1,0 +1,123 @@
+import { Application, Container, Graphics, Text } from "pixi.js";
+import { INSTRUMENTOS, MUSICOS, NOMES, SIMBOLOS, type CodigoMusico } from "./partida";
+
+const LARGURA = 520;
+const ALTURA = 360;
+const CORES: Record<CodigoMusico, number> = {
+  S: 0x3f8f5a,
+  O: 0x7a6bb5,
+  C: 0x4a7fb5,
+  R: 0xd0783a,
+};
+
+export type PinturaOrquestra = {
+  aceso: CodigoMusico | null;
+  resposta: { codigo: CodigoMusico; certo: boolean } | null;
+  marcaEstatica: CodigoMusico | null;
+};
+
+function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number) {
+  const grupo = new Container();
+  grupo.position.set(x, y);
+  const fundo = new Graphics();
+  const titulo = new Text({
+    text: `${NOMES[codigo]}\n${SIMBOLOS[codigo]} ${INSTRUMENTOS[codigo]}`,
+    style: {
+      fill: 0xfff0c7,
+      fontFamily: "Segoe UI, system-ui, sans-serif",
+      fontSize: 22,
+      align: "center",
+      lineHeight: 28,
+    },
+  });
+  titulo.anchor.set(0.5);
+  titulo.position.set(w / 2, h / 2);
+  const marca = new Text({
+    text: "",
+    style: { fill: 0xffffff, fontFamily: "Segoe UI, system-ui, sans-serif", fontSize: 16 },
+  });
+  marca.anchor.set(1, 0);
+  marca.position.set(w - 10, 8);
+  grupo.addChild(fundo, titulo, marca);
+  return { grupo, fundo, marca, w, h, codigo };
+}
+
+export async function montarCena(alvo: HTMLDivElement) {
+  const app = new Application();
+  await app.init({
+    width: LARGURA,
+    height: ALTURA,
+    backgroundAlpha: 0,
+    antialias: true,
+    autoStart: false,
+    preference: "webgl",
+  });
+  alvo.appendChild(app.canvas);
+  const camada = new Container();
+  app.stage.addChild(camada);
+  const gap = 14;
+  const w = (LARGURA - gap * 3) / 2;
+  const h = (ALTURA - gap * 3) / 2;
+  const pecas = MUSICOS.map((codigo, i) => {
+    const col = i % 2;
+    const lin = Math.floor(i / 2);
+    const peca = cartao(codigo, gap + col * (w + gap), gap + lin * (h + gap), w, h);
+    camada.addChild(peca.grupo);
+    return peca;
+  });
+
+  function pintar({ aceso, resposta, marcaEstatica }: PinturaOrquestra) {
+    for (const peca of pecas) {
+      const { fundo, marca, w: lw, h: lh, codigo } = peca;
+      fundo.clear();
+      let cor = CORES[codigo];
+      let borda = 0xfff0c7;
+      let traco = 3;
+      let alpha = 0.92;
+      if (aceso === codigo) {
+        cor = 0xbc7a26;
+        borda = 0xfff0ad;
+        traco = 5;
+      } else if (marcaEstatica === codigo) {
+        cor = 0x8a6230;
+        borda = 0xffe08a;
+        traco = 4;
+      } else if (resposta?.codigo === codigo) {
+        if (resposta.certo) {
+          cor = 0x558a43;
+          borda = 0xd7ff9d;
+        } else {
+          cor = 0x9f553d;
+          borda = 0xffd1a3;
+          traco = 4;
+        }
+      } else {
+        alpha = 0.88;
+      }
+      fundo.roundRect(0, 0, lw, lh, 16).fill({ color: cor, alpha });
+      if (resposta?.codigo === codigo && !resposta.certo) {
+        fundo.stroke({ width: traco, color: borda, alpha: 1 });
+        // contorno tracejado aproximado
+        fundo.roundRect(4, 4, lw - 8, lh - 8, 12).stroke({ width: 2, color: borda, alpha: 0.9 });
+      } else {
+        fundo.stroke({ width: traco, color: borda, alpha: 1 });
+      }
+      if (resposta?.codigo === codigo) {
+        marca.text = resposta.certo ? "✓" : "×";
+        marca.style.fill = resposta.certo ? 0xd7ff9d : 0xffd1a3;
+      } else if (marcaEstatica === codigo) {
+        marca.text = "♪";
+        marca.style.fill = 0xffe08a;
+      } else {
+        marca.text = "";
+      }
+    }
+    app.render();
+  }
+
+  pintar({ aceso: null, resposta: null, marcaEstatica: null });
+  return {
+    pintar,
+    destruir: () => app.destroy(true, { children: true, texture: true, textureSource: true }),
+  };
+}

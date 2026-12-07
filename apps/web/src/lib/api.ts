@@ -1800,6 +1800,7 @@ export type ConteudoPartida =
   | ConteudoBarquinho
   | ConteudoEstrelas
   | { tipo: "cobrinha"; cobras: number[][] }
+  | { tipo: "orquestra"; sequencias: string[] }
   | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem

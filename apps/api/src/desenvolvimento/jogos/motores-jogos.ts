@@ -1235,8 +1235,46 @@ const motorCobrinha: MotorJogo<number[][][]> = {
   },
 };
 
+const CODIGOS_ORQUESTRA = new Set(["S", "O", "C", "R"]);
+
+function lerSequenciasOrquestra(bruto: unknown): string[] {
+  if (!Array.isArray(bruto) || bruto.length !== 3) {
+    throw new BadRequestException("Orquestra precisa de três sequências.");
+  }
+  const lidas = bruto.map((item) => {
+    if (typeof item !== "string" || item.length < 2 || !/^[SOCR]+$/.test(item)) {
+      throw new BadRequestException("Sequência da Orquestra inválida.");
+    }
+    for (const codigo of item) {
+      if (!CODIGOS_ORQUESTRA.has(codigo)) {
+        throw new BadRequestException("Código de músico inválido.");
+      }
+    }
+    return item;
+  });
+  if (new Set(lidas).size !== 3) {
+    throw new BadRequestException("As três sequências da Orquestra precisam ser distintas.");
+  }
+  return lidas;
+}
+
+const motorOrquestra: MotorJogo<string[][]> = {
+  id: "orquestra",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "orquestra");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Orquestra sem cenários.");
+    }
+    return cenarios.map(lerSequenciasOrquestra);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "orquestra", sequencias: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
   cobrinha: motorCobrinha as MotorJogo,
+  orquestra: motorOrquestra as MotorJogo,
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
   labirinto: motorLabirinto as MotorJogo,

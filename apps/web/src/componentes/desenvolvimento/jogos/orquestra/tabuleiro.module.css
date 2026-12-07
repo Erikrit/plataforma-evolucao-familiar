@@ -1,0 +1,106 @@
+.raiz {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4rem;
+  padding: var(--hud-topo, 3.5rem) .5rem var(--hud-base, 3.5rem);
+  background: #102726 url("./bosque.webp") center top / cover;
+  color: #fff3cf;
+  overflow-x: hidden;
+}
+
+.palco {
+  width: min(92vw, 58dvh, 520px);
+  aspect-ratio: 520 / 360;
+  position: relative;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px #000a;
+}
+
+.arte,
+.arte canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.musicos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2.6%;
+  padding: 2.6%;
+}
+
+.musicos button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: transparent;
+}
+
+.musicos button:focus-visible {
+  outline: 3px dashed #fff0ad;
+  outline-offset: -4px;
+}
+
+.musicos button:disabled {
+  cursor: default;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  justify-content: center;
+  max-width: 32rem;
+}
+
+.acoes button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .4rem .9rem;
+  border-radius: 10px;
+  border: 1px solid #ffe4a3;
+  background: #29487d;
+  color: #fff0c7;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.acoes button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.aviso {
+  max-width: 32rem;
+  text-align: center;
+  margin: 0;
+  background: #122521ef;
+  border-radius: 9px;
+  padding: .28rem .6rem;
+  font-size: .86rem;
+}
+
+@media (max-height: 500px) {
+  .raiz {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, min(200px, 40vw));
+    align-items: center;
+  }
+  .palco {
+    width: min(62vw, 58dvh, 520px);
+    grid-row: span 3;
+  }
+}

@@ -65,6 +65,11 @@ const TabuleiroCobrinha = tabuleiroSobDemanda(
   "Preparando a clareira…",
 );
 
+const TabuleiroOrquestra = tabuleiroSobDemanda(
+  () => import("./orquestra/tabuleiro").then((m) => m.TabuleiroOrquestra),
+  "Preparando o bosque…",
+);
+
 const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
   nao_explorada: "Não explorada",
   experimentada: "Experimentada",
@@ -241,6 +246,18 @@ function Tabuleiro({
       return <TabuleiroCobrinha cobras={conteudo.cobras} aoConcluir={aoConcluir}
         registrarObterDica={registrarObterDica} aoAgir={aoAgir} aoMudarPausa={aoMudarPausa}
         aoEscolherFase={aoEscolherFase} aoReiniciar={aoReiniciar} />;
+    case "orquestra":
+      return (
+        <TabuleiroOrquestra
+          sequencias={conteudo.sequencias}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoEscolherFase={aoEscolherFase}
+          aoReiniciar={aoReiniciar}
+        />
+      );
     case "cristais":
       return (
         <TabuleiroCristais
@@ -323,7 +340,8 @@ export function PartidaJogo({
   // Ticket 15: Escolher fase só depois de concluir a trilha inteira.
   const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
   // Trilha (04B) e Jardim (03A): pausa própria no HUD; Escolher fase também fica no painel.
-  const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais" || jogo.tipoMecanica === "cobrinha";
+  const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais"
+    || jogo.tipoMecanica === "cobrinha" || jogo.tipoMecanica === "orquestra";
   const escolhaNaPausa = pausaPropria || placasDeMesa;
   const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
 

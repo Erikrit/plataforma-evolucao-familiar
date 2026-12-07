@@ -37,6 +37,7 @@ import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGO_COBRINHA_V2 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
+import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
@@ -1009,13 +1010,81 @@ async function jogarCobrinha(navegador, reduzido) {
   }
 }
 
+async function jogarOrquestra(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_ORQUESTRA_V2;
+  const sequencias = jogo.fases[2].configuracao.cenarios[0];
+  const conteudo = { tipo: "orquestra", sequencias };
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo }], {
+    reducedMotion: reduzido ? "reduce" : "no-preference",
+    hasTouch: true,
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const url = urlPartida(jogo);
+    const musico = (codigo) => pagina.locator(`[data-musico="${codigo}"]`);
+    const mostrar = () => pagina.getByRole("button", { name: /Mostrar sequência|Tentar de novo|Próxima rodada|Repetir sequência/ });
+    await pagina.goto(url);
+    await pagina.getByText("Rodada 1 / 3").waitFor();
+    await capturar(pagina, "orquestra-pronta");
+    assert.equal(await musico("S").isDisabled(), true);
+    await mostrar().click();
+    await pagina.getByText("Observe a sequência.").waitFor();
+    assert.equal(await musico("S").isDisabled(), true, "toque durante apresentação descartado");
+    await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+    await musico("S").tap();
+    await musico("C").tap();
+    await pagina.getByText(/Quase/).waitFor();
+    await capturar(pagina, "orquestra-erro");
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /animal e o símbolo|Mostrar sequência|Repetir/);
+    await pagina.keyboard.press("Escape");
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /Este botão mostra/);
+    await pagina.keyboard.press("Escape");
+    await mostrar().click();
+    await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+    await musico("S").focus();
+    await pagina.keyboard.press("Enter");
+    await musico("O").focus();
+    await pagina.keyboard.press("Enter");
+    await pagina.getByText("Rodada concluída!").waitFor();
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByText("Rodada 1 / 3 · 0 /").waitFor();
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+    await pagina.goto(url);
+    for (const [i, seq] of sequencias.entries()) {
+      await mostrar().click();
+      await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+      for (const codigo of seq) await musico(codigo).tap();
+      if (i < 2) await pagina.getByText("Rodada concluída!").waitFor();
+    }
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima|três rodadas/i).first().waitFor();
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "orquestra");
+    console.log(`ok — orquestra: referência, erro, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await contexto.unrouteAll({ behavior: "wait" });
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
+  if (process.argv.includes("--cobrinha")) {
+    await jogarCobrinha(navegador, false);
+    await jogarCobrinha(navegador, true);
+    console.log("e2e-partida-2d: Cobrinha 2/2");
+  } else if (process.argv.includes("--orquestra")) {
+    await jogarOrquestra(navegador, false);
+    await jogarOrquestra(navegador, true);
+    console.log("e2e-partida-2d: Orquestra 2/2");
+  } else {
   await jogarCobrinha(navegador, false);
   await jogarCobrinha(navegador, true);
-  if (process.argv.includes("--cobrinha")) {
-    console.log("e2e-partida-2d: Cobrinha 2/2");
-  } else {
   const [fase1Barquinho] = BARQUINHO.fases;
   await provarFalhaDeCarga(navegador, {
     jogo: BARQUINHO,
@@ -1036,6 +1105,8 @@ try {
     marcaTabuleiro: MARCA_CRISTAIS,
     marcaPedaco: "Toque em dois cristais vizinhos",
   });
+  await jogarOrquestra(navegador, false);
+  await jogarOrquestra(navegador, true);
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await jogarCristais(navegador, { movimentoReduzido: false });

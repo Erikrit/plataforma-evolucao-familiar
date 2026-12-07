@@ -58,3 +58,7 @@ Cenário Cartoon 2.5D gerado por IA para o projeto e aprovado em 07/12/2026. [Ce
 ## Cobrinha · Nó de Saída
 
 O cenário `cobrinha/clareira.webp` reproduz o WebP incorporado ao protótipo Cobrinha-No-de-Saida-v4.html. A grade, os corpos, as caudas e as cabeças são desenhados em código a partir dessa referência original do projeto.
+
+## Orquestra do Bosque
+
+O cenário `orquestra/bosque.webp` reproduz o WebP incorporado ao protótipo Orquestra-do-Bosque-v2.html. Os quatro músicos (animal, instrumento e símbolo) e os realces de apresentação/resposta são desenhados em código a partir dessa referência original do projeto.
