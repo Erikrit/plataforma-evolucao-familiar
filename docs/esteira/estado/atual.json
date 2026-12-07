@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologar no aparelho o lote visual de Memória e Ligue os pontos. Rodar /clear antes do próximo lote.",
+  "proximaAcao": "Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Homologar no aparelho o lote visual de Memória e Ligue os pontos. Rodar /clear antes do próximo lote.",
+    "proximaAcao": "Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -87,7 +87,8 @@
       "2026-12-06: 05 fatia 1 COMPLETED (fingerprint d51debc2; QG-1, QG-2 do ticket e verificador PASS). Homologação PENDING_HUMAN com roteiro no ticket. Próximo: homologar a fatia 1; depois protótipo artístico de Memória antes do lote visual.",
       "2026-12-06: homologação humana da fatia 1 do PALCO 05 aprovada pelo responsável, entrega dd9e746. Preparar protótipo e aceite artístico de Memória para o lote visual.",
       "2026-12-06: responsável aprovou o protótipo visual de Memória de figuras. Referência do primeiro lote visual do PALCO 05 registrada no ticket.",
-      "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN."
+      "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
+      "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],
@@ -104,7 +105,7 @@
       "qg2": "PENDENTE_ENTREGA",
       "fingerprint": "sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591",
       "verificador": "PASS",
-      "homologacaoHumana": "PENDING_HUMAN",
+      "homologacaoHumana": "APROVADA para Memória de figuras pelo responsável; regressão de Ligue os pontos já verificada tecnicamente, sem relato humano específico.",
       "mensagemCommit": "feat(jogos): dá à Memória a mesa aprovada no palco\n\nMemória de figuras passa a usar o cenário e os controles do protótipo, com cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos permanecem."
     },
     "verificacao": {

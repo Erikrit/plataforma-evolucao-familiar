@@ -96,7 +96,7 @@ Protótipo de **Memória de figuras** aprovado pelo responsável. Usar o [HTML j
 
 ### Primeiro lote visual — Traçado e Memória
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591` · **Homologação:** PENDING_HUMAN · **Base:** `394af0f` em `develop`.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:fcc6c0c94c9cd79dfaf75af9672245eec5ac4ded3d636fc7bebe52e4b068d591` · **Homologação:** Memória de figuras aprovada pelo responsável em 07/12/2026 na entrega `7fe49cd`. A verificação de Ligue os pontos consta nas evidências técnicas, sem relato humano específico. · **Base:** `394af0f` em `develop`.
 
 Memória de figuras usa o cenário WebP aprovado nas 15 fases. O número no verso permite seguir as dicas do catálogo. A frente mostra a figura local e seu nome, e o par encontrado mantém um visto. A placa exibe fase e pares, com pausa junto ao relógio e dica junto à mesa. O menu de pausa preserva o bloqueio da seleção de fase. Como jogar abre a dica já usada pela fatia 1 e a contagem continua suspensa até sair da pausa.
 
@@ -119,3 +119,7 @@ Memória de figuras passa a usar o cenário e os controles do protótipo, com
 cartas, visto do par e pausa na mesa. O motor, o tempo e o Ligue os pontos
 permanecem.
 ```
+
+### Próximo lote por título
+
+Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05. Ambos compartilham o motor de Escolha e terão cenário e composição próprios.
