@@ -1,6 +1,6 @@
 # 03 — Jardim dos Cristais
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** COMPLETED (base `c463c83`) · **Risco:** médio.
+**Demanda:** `V2-JOGOS-2D` · **Status:** COMPLETED técnico (base `c463c83`) · **Homologação humana:** REPROVADA (07/12/2026) · **Risco:** médio.
 
 **Fonte:** [regras, conteúdo e aceite CRI](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#jardim-dos-cristais).
 
@@ -35,3 +35,7 @@ Match-3 de vizinhos ortogonais com cascata, dica em dois níveis e Pixi
 só ao abrir (ADR-018). Catálogo e régua cobrem a matriz CRI; ativação
 fica no ticket 07.
 ```
+
+### Reprovação em aparelho
+
+Teste via URL. O palco divergiu da Trilha, o arraste não funcionou e o contador ficou escondido. A correção e o aceite estão no [03A](03a-jardim-cristais-hud-arraste.md).

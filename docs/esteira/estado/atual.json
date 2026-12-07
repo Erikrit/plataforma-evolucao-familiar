@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Implementar V2-JOGOS-2D 04 — Cobrinha · Nó de Saída.",
+  "proximaAcao": "Homologar o protótipo do Jardim dos Cristais e executar V2-JOGOS-2D 03A após o aceite. Preparar e aprovar protótipos dos jogos 04–06 antes das respectivas implementações.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,10 +70,11 @@
     "escopo": "Tickets 04–06 (jogos) e 07 (homologação/ativação). 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Implementar V2-JOGOS-2D 04 — Cobrinha · Nó de Saída.",
+    "proximaAcao": "Homologar o protótipo do Jardim dos Cristais e executar V2-JOGOS-2D 03A após o aceite. Preparar e aprovar protótipos dos jogos 04–06 antes das respectivas implementações.",
     "decisoes": [
       "2026-12-07: PALCO 07 concluído; retomada do pacote 2D no passo 5 do plano unificado.",
-      "2026-12-07: ticket 03 COMPLETED (base c463c83); queda visível = realce+snap para homologação no 07."
+      "2026-12-07: ticket 03 COMPLETED (base c463c83); queda visível = realce+snap para homologação no 07.",
+      "2026-12-07: Jardim dos Cristais reprovado em teste via URL (layout, arraste e contador). Correção 03A e protótipos prévios para novos jogos."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
@@ -102,7 +103,8 @@
       "verificador": "PASS",
       "revisao": "Padrões: 0 violações. Especificação: CRI cobertos; queda animada = julgamento homologação.",
       "checagens": "QG-1 PASS; e2e-partida-2d 29/29",
-      "mensagemCommit": "feat(jogos): Jardim dos Cristais com 15 fases, inativo até o lote\n\nMatch-3 de vizinhos ortogonais com cascata, dica em dois níveis e Pixi\nsó ao abrir (ADR-018). Catálogo e régua cobrem a matriz CRI; ativação\nfica no ticket 07."
+      "mensagemCommit": "feat(jogos): Jardim dos Cristais com 15 fases, inativo até o lote\n\nMatch-3 de vizinhos ortogonais com cascata, dica em dois níveis e Pixi\nsó ao abrir (ADR-018). Catálogo e régua cobrem a matriz CRI; ativação\nfica no ticket 07.",
+      "homologacaoHumana": "REPROVADA — composição divergente, arraste inoperante via URL e contador encoberto. Correção em 03A."
     },
     "verificacao": {
       "qg1": {

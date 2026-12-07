@@ -174,3 +174,7 @@ Versionar os pedidos como quantidades inteiras por tipo, com soma de 1 a 12, zer
 | J2D-ACE-05 | Toque, teclado, foco, símbolos, ajuda e movimento reduzido nos cinco jogos. Conferir áudio e ritmo contra a seção correspondente. Validar saída durante animação, troca de aba, remontagem e novo foco. |
 | J2D-ACE-06 | Revisão no celular de cada jogo ao lado do Laboratório, incluindo a saída da Cobrinha, coleta da raposa, combinação dos cristais, repetição da Orquestra e correção de cesta. Registrar versão, aparelho, resultado e aceite com dados fictícios. |
 | J2D-ACE-07 | Aplicar a régua a todas as 75 fases. Medir peso dos recursos por jogo, bytes com cache frio/quente, tempo até controle disponível e estabilidade de quadros em aparelho da homologação. Aplicar ADR-018 e comprovar que catálogo e demais telas não baixam PixiJS ou recursos dos jogos. |
+
+### Padrão de palco e validação visual (07/12/2026)
+
+A Trilha das Estrelas homologada é referência de composição e controles para jogos antigos e novos. Reutilizar a organização de HUD, safe areas e estados, com arte própria por título. Jogos novos exigem protótipo interativo aprovado antes de implementar. Divergências nos jogos existentes são avaliadas na regressão do PALCO 08 e no fechamento da V2.
