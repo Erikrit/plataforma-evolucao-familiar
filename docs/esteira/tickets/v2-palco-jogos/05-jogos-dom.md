@@ -11,7 +11,7 @@
 
 
 
-**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS. Fatia 1 de DIF/EST homologada em 06/12/2026. Primeiro lote visual (Traçado + Memória) concluído tecnicamente. Memória foi aprovada em aparelho pelo responsável e Ligue os pontos tem regressão técnica registrada. · **Depende de:** 04B homologado, 01B integrado e 05A para retomar · **Risco:** médio.
+**Demanda:** `V2-PALCO` · **Status:** COMPLETED em 07/12/2026: todos os lotes visuais homologados no aparelho pelo responsável; QG-2 PENDENTE_ENTREGA (fecha no 07). Fatia 1 de DIF/EST homologada em 06/12/2026. Primeiro lote visual (Traçado + Memória) concluído tecnicamente. Memória foi aprovada em aparelho pelo responsável e Ligue os pontos tem regressão técnica registrada. · **Depende de:** 04B homologado, 01B integrado e 05A para retomar · **Risco:** médio.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
@@ -128,7 +128,7 @@ permanecem.
 
 ### Lote visual — Letra inicial
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PENDING_HUMAN · **Base:** `ce6a51e` em `develop`.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PASS — responsável, 07/12/2026 · **Base:** `ce6a51e` em `develop`.
 
 Após 05A, Letra inicial ganhou a gráfica aprovada, DIF/EST no motor de Escolha compartilhado e o cartaz da letra. Nomes continuam ocultos até o acerto, com rótulo acessível. Tempos-base provisórios: 25 s + 5 s por opção (35–65 s). Adivinha pela pista permanece fora deste lote (arte só como evidência do aceite).
 
@@ -138,7 +138,7 @@ O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html)
 
 Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com a referência de Letra inicial. Em retrato e paisagem, validar letras e sílabas, alvos legíveis e fases de 2 a 8 figuras. Homologar Letra inicial no aparelho na rodada conjunta com Caminhos e labirintos e Entrega no jardim.
 
-**Lote Letra inicial — Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PENDING_HUMAN · **Base:** `ce6a51e` em `develop`.
+**Lote Letra inicial — Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PASS — responsável, 07/12/2026 · **Base:** `ce6a51e` em `develop`.
 
 ### Roteiro de homologação (no celular) — Letra inicial
 
@@ -242,9 +242,9 @@ Riscos:
 - Destaque visual da dica nível 2 é extra em relação ao motor textual antigo.
 - Tempos-base provisórios, a calibrar na homologação (DIF-10).
 
-### Resultado pendente — Letra inicial
+### Resultado — Letra inicial
 
-Homologação humana de Letra inicial segue **PENDING_HUMAN** (entrega `2b1ebaed` / commit da gráfica). Caminhos e labirintos e Entrega no jardim já foram aprovados em 07/12/2026 (`ba7e031`). Registrar o aceite ou o achado de Letra inicial na próxima rodada no aparelho.
+Homologação humana de Letra inicial aprovada pelo responsável em 07/12/2026 (entrega `2b1ebaed`). Caminhos e labirintos e Entrega no jardim já tinham sido aprovados em 07/12/2026 (`ba7e031`).
 
 ### Roteiro de homologação (no celular): Histórias em cenas e Forme a palavra
 
@@ -273,7 +273,7 @@ O responsável aprovou o [protótipo Sudoku de figuras](referencia-05-sudoku/Sud
 
 ### Lote visual — Do menor ao maior + Sudoku de figuras
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595` · **Homologação:** PENDING_HUMAN · **Base:** `00120a3` em `develop`.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595` · **Homologação:** PASS — responsável, 07/12/2026 · **Base:** `00120a3` em `develop`.
 
 Do menor ao maior usa a pista das placas: enunciado e faixa azuis, placas douradas e algarismos alinhados no motor de Ordenação (variante `menor`). Sudoku de figuras usa a oficina de azulejos: mosaico verde-petróleo com casas creme, casas fixas em verde-claro, blocos marcados e bandeja de figuras. A primeira casa vazia já vem escolhida. Apagar casa e a mensagem ficam na faixa de controles, junto da Dica, como no rodapé do protótipo. Em paisagem, a bandeja fica numa coluna ao lado do mosaico. Colocar ou apagar uma figura dá a largada no tempo. Placa com a fase, pausa junto ao relógio, Como jogar e Escolher fase na pausa.
 
@@ -317,3 +317,7 @@ homologação. Apagar casa fica na faixa de controles, junto da Dica.
 ### Revisão de catálogo (07/12/2026)
 
 Robô com setas foi retirado do lote visual por sobreposição percebida com os jogos de percurso do jardim. [PALCO 05B](05b-retirada-robo.md) desativa o título. Seu protótipo fica arquivado. O substituto entra na curadoria com título a definir.
+
+### Homologação final do ticket (07/12/2026)
+
+O responsável aprovou no aparelho Letra inicial, Do menor ao maior e Sudoku de figuras. Com isso, todos os títulos ativos do palco DOM estão homologados e o ticket fica COMPLETED. QG-2 segue PENDENTE_ENTREGA e roda no [07](07-homologacao-higiene.md).

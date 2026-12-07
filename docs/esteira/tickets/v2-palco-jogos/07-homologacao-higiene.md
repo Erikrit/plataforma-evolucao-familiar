@@ -1,7 +1,7 @@
 # 07 — Higiene, homologação do palco em aparelho e registro
 
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 05A, 05 e 05B · **Risco:** alto.
+**Demanda:** `V2-PALCO` · **Status:** READY (05A, 05 e 05B COMPLETED em 07/12/2026) · **Depende de:** 05A, 05 e 05B · **Risco:** alto.
 
 **Fecha entrega:** sim
 
