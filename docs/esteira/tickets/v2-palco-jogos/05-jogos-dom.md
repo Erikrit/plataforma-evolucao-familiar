@@ -171,7 +171,7 @@ O lote Labirinto pode iniciar com o aceite artístico já registrado. Na rodada 
 
 ### Lote visual — Labirinto (Caminhos e labirintos + Entrega no jardim)
 
-**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:a7095ae6f4ec820adab4b2dc364b9707d9e77df040572d9629d087de3e50684b` · **Homologação:** PENDING_HUMAN (rodada conjunta com Letra inicial) · **Base:** `8c23c33` em `develop`.
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:a7095ae6f4ec820adab4b2dc364b9707d9e77df040572d9629d087de3e50684b` · **Homologação:** APROVADA para Caminhos e labirintos e Entrega no jardim em 07/12/2026 (`ba7e031`) · **Base:** `8c23c33` em `develop`.
 
 Os dois títulos usam o motor de Labirinto e mostram a raposa da Trilha (atlas do 04B), que vira para o lado em que anda, entre sebes. Caminhos e labirintos usa o jardim lunar e o portão ⚑. Entrega no jardim usa o jardim postal, as entregas ✉️ e a caixa postal 📬, e só conclui depois das entregas. O cenário vem do tema por jogo.id. O visual postal vem das entregas do conteúdo. Robô com setas segue sem tempo e no tema padrão. A placa mostra a fase, a pausa fica junto ao relógio, Como jogar e Escolher fase ficam na pausa, e Dica fica em verde. A dica tracejada aparece na casa e na seta. O primeiro passo dá a largada no tempo; esbarrar na sebe não conta. Mapas, variantes e objetivos do catálogo ficaram intactos.
 
@@ -209,3 +209,5 @@ Caminhos e labirintos e Entrega no jardim passam a usar os jardins e a raposa
 da Trilha aprovados, com tempo da tentativa e estrelas por fase no motor de
 Labirinto. Tempos-base provisórios, a calibrar na homologação conjunta.
 ```
+
+Prototipar Histórias em cenas e Forme a palavra para o próximo lote de Ordenação; Do menor ao maior segue na próxima dupla. Registrar também o resultado pendente de Letra inicial.
