@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Prototipar Histórias em cenas e Forme a palavra para o próximo lote de Ordenação; Do menor ao maior segue na próxima dupla. Registrar também o resultado pendente de Letra inicial.",
+  "proximaAcao": "Implementar Histórias em cenas + Forme a palavra no PALCO 05 com as referências aprovadas e DIF/EST no motor de Ordenação. Do menor ao maior segue na próxima dupla. Registrar o resultado pendente de Letra inicial.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Prototipar Histórias em cenas e Forme a palavra para o próximo lote de Ordenação; Do menor ao maior segue na próxima dupla. Registrar também o resultado pendente de Letra inicial.",
+    "proximaAcao": "Implementar Histórias em cenas + Forme a palavra no PALCO 05 com as referências aprovadas e DIF/EST no motor de Ordenação. Do menor ao maior segue na próxima dupla. Registrar o resultado pendente de Letra inicial.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -96,7 +96,8 @@
       "2026-12-07: aprovado o protótipo de Caminhos e labirintos e de Entrega no jardim. Usar a raposa da Trilha como peça jogável nos dois títulos, sem bolsa em Entrega no jardim.",
       "2026-12-07: responsável definiu homologação humana conjunta de Letra inicial, Caminhos e labirintos e Entrega no jardim após a implementação do lote Labirinto.",
       "2026-12-07: lote visual Labirinto COMPLETED (fingerprint a7095ae6; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempo-base provisório 20 s + 1 s por casa livre (31–173 s). Homologação conjunta com Letra inicial PENDING_HUMAN.",
-      "2026-12-07: homologação humana de Caminhos e labirintos e Entrega no jardim aprovada na entrega ba7e031. Letra inicial segue com aceite pendente."
+      "2026-12-07: homologação humana de Caminhos e labirintos e Entrega no jardim aprovada na entrega ba7e031. Letra inicial segue com aceite pendente.",
+      "2026-12-07: protótipos de Histórias em cenas e Forme a palavra aprovados pelo responsável."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],

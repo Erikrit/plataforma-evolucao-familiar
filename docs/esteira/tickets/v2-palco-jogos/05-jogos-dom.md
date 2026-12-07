@@ -210,4 +210,10 @@ da Trilha aprovados, com tempo da tentativa e estrelas por fase no motor de
 Labirinto. Tempos-base provisórios, a calibrar na homologação conjunta.
 ```
 
-Prototipar Histórias em cenas e Forme a palavra para o próximo lote de Ordenação; Do menor ao maior segue na próxima dupla. Registrar também o resultado pendente de Letra inicial.
+Implementar Histórias em cenas + Forme a palavra no PALCO 05 com as referências aprovadas e DIF/EST no motor de Ordenação. Do menor ao maior segue na próxima dupla. Registrar o resultado pendente de Letra inicial.
+
+### Aceite artístico da dupla de Ordenação (07/12/2026)
+
+O responsável aprovou [Histórias em cenas](referencia-05-ordenacao/Historias-em-cenas.html), com [cinema de papel](referencia-05-ordenacao/cinema.webp), e [Forme a palavra](referencia-05-ordenacao/Forme-a-palavra.html), com [oficina de tipos](referencia-05-ordenacao/oficina.webp). Os WebPs foram extraídos dos HTMLs aprovados.
+
+Aplicar DIF/EST ao motor de Ordenação para os dois títulos desta entrega. Preservar as 15 fases, variantes e regras do catálogo, incluindo peças excedentes e desfazer. Os símbolos dos protótipos são demonstrativos. Comparar as fases 1 e 15 em retrato e paisagem. Cobrir oito cenas entre dez e nove letras entre doze, encaixes legíveis, toque, teclado e correção da ordem. Homologar os dois títulos no aparelho.

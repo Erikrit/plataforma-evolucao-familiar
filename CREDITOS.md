@@ -38,3 +38,7 @@ Cenários Cartoon 2.5D gerados por IA para a plataforma e aprovados em 07/12/202
 ## Lote Labirinto do PALCO 05
 
 Cenários Cartoon 2.5D originais gerados por IA para o projeto e aprovados em 07/12/2026. [WebPs e protótipos](docs/esteira/tickets/v2-palco-jogos/referencia-05-labirinto/). Mascote reutilizado da Trilha das Estrelas.
+
+## Dupla de Ordenação do PALCO 05
+
+Cenários Cartoon 2.5D gerados por IA para o projeto e aprovados em 07/12/2026. [Protótipos e WebPs](docs/esteira/tickets/v2-palco-jogos/referencia-05-ordenacao/).
