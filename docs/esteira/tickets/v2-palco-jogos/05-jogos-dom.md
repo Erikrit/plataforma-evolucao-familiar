@@ -122,4 +122,10 @@ permanecem.
 
 ### Próximo lote por título
 
-Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05. Ambos compartilham o motor de Escolha e terão cenário e composição próprios.
+Implementar o lote visual de Letra inicial e Adivinha pela pista no PALCO 05, com DIF/EST no motor de Escolha e os dois protótipos aprovados. Ambos compartilham o motor de Escolha e terão cenário e composição próprios.
+
+### Aceite artístico de Letra inicial e Adivinha pela pista (07/12/2026)
+
+O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html) e [Adivinha pela pista](referencia-05-escolha/Adivinha-pela-pista.html). Usar [gráfica](referencia-05-escolha/grafica.webp) e [arquivo](referencia-05-escolha/arquivo.webp), extraídos dos HTMLs aprovados.
+
+Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com ambas as referências. Em retrato e paisagem, validar letra ou pista longa e fases de 2, 8 e 11 figuras conforme o título. Homologar os dois jogos no aparelho antes de fechar o lote.

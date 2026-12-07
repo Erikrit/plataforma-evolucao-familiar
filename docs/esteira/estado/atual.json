@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05.",
+  "proximaAcao": "Implementar o lote visual de Letra inicial e Adivinha pela pista no PALCO 05, com DIF/EST no motor de Escolha e os dois protótipos aprovados.",
   "atualizadoEm": "2026-12-06",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05 e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Preparar e homologar os protótipos de Letra inicial e Adivinha pela pista para a próxima implementação de dois títulos do PALCO 05.",
+    "proximaAcao": "Implementar o lote visual de Letra inicial e Adivinha pela pista no PALCO 05, com DIF/EST no motor de Escolha e os dois protótipos aprovados.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -88,7 +88,8 @@
       "2026-12-06: homologação humana da fatia 1 do PALCO 05 aprovada pelo responsável, entrega dd9e746. Preparar protótipo e aceite artístico de Memória para o lote visual.",
       "2026-12-06: responsável aprovou o protótipo visual de Memória de figuras. Referência do primeiro lote visual do PALCO 05 registrada no ticket.",
       "2026-12-06: lote visual Traçado + Memória COMPLETED (fingerprint fcc6c0c9; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
-      "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos."
+      "2026-12-07: responsável aprovou a implementação visual de Memória de figuras (7fe49cd). Próximo lote visual reúne Letra inicial e Adivinha pela pista após aceite dos protótipos.",
+      "2026-12-07: responsável aprovou os protótipos de Letra inicial e Adivinha pela pista. Lote visual de dois títulos liberado."
     ],
     "atualizadoEm": "2026-12-06",
     "bloqueios": [],

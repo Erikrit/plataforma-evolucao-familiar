@@ -30,3 +30,7 @@ Na aplicação (V2-PALCO 04B, 06/12/2026): `clareira.webp` e `raposa.webp` copia
 ## Memória de figuras (PALCO 05)
 
 Arte 2.5D original gerada por IA para o projeto e aprovada pelo responsável em 06/12/2026. [Cenário otimizado em WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-memoria/mesa-memoria.webp).
+
+## Letra inicial e Adivinha pela pista
+
+Cenários Cartoon 2.5D gerados por IA para a plataforma e aprovados em 07/12/2026. Os WebPs correspondem às imagens embutidas nos [protótipos aprovados](docs/esteira/tickets/v2-palco-jogos/referencia-05-escolha/).
