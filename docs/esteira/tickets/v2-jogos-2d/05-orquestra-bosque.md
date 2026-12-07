@@ -11,3 +11,7 @@
 - [ ] ORQ-ACE — Exercitar a reapresentação no erro, dois sinais seguidos do mesmo personagem, áudio segundo a regra vigente e conclusão da terceira rodada.
 - [ ] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
 - [ ] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+
+### Revisão de protótipo — 07/12/2026
+
+Primeira versão reprovada por falta de resposta visual no toque. [Versão v2](referencia-04-06/Orquestra-do-Bosque-v2.html) destaca o músico acionado com confirmação e contagem no acerto ou contorno tracejado e marca no erro. O sinal da apresentação fica visualmente distinto do sinal da resposta. Validação v2 pendente.

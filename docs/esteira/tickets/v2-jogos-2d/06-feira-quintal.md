@@ -11,3 +11,7 @@
 - [ ] FEI-ACE — Conferir erro com total igual e tipos diferentes, troca de rodada, remoção por teclado e contagem única ao arrastar.
 - [ ] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
 - [ ] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+
+### Aceite de protótipo — 07/12/2026
+
+O responsável aprovou o [protótipo jogável](referencia-04-06/Feira-do-Quintal.html). Usar como referência visual e de interação na implementação, seguindo a ordem da fila. O WebP do cenário está embutido no HTML.

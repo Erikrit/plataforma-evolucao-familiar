@@ -11,3 +11,7 @@
 - [ ] COB-ACE — Executar o caso roxa/laranja, inclusive toque pelo corpo e pela cauda, e o verificador de dependências para todos os tabuleiros.
 - [ ] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
 - [ ] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+
+### Revisão de protótipo — 07/12/2026
+
+Primeira versão reprovada pela forma das cobras e pela lista lateral. [Versão v2](referencia-04-06/Cobrinha-No-de-Saida-v2.html) demonstra cabeça, corpo e cauda, direção pela cabeça e toque direto no tabuleiro. Validação v2 pendente. Rever os alvos dos segmentos e o foco na cabeça em tela estreita sem a lista lateral.
