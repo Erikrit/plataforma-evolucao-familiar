@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Executar V2-PALCO 07 (higiene D8, homologação técnica do palco em aparelho e QG-2 de entrega) em sessão nova com /implementar. Depois PALCO 08; Jardim dos Cristais abre o pacote V2-JOGOS-2D após a estabilização do palco.",
+  "proximaAcao": "Executar V2-PALCO 07 em sessão nova (higiene D8, regressão em aparelho e QG-2 de entrega). Depois: V2-JOGOS-2D 03–06, V2-JOGOS-2D 07, PALCO 08 e fechamento V2-EXPERIENCIA 07.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Executar V2-PALCO 07 (higiene D8, homologação técnica do palco em aparelho e QG-2 de entrega) em sessão nova com /implementar. Depois PALCO 08; Jardim dos Cristais abre o pacote V2-JOGOS-2D após a estabilização do palco.",
+    "proximaAcao": "Executar V2-PALCO 07 em sessão nova (higiene D8, regressão em aparelho e QG-2 de entrega). Depois: V2-JOGOS-2D 03–06, V2-JOGOS-2D 07, PALCO 08 e fechamento V2-EXPERIENCIA 07.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",

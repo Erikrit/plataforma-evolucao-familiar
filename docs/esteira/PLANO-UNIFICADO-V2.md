@@ -14,7 +14,7 @@
 
 
 **Reconciliado em:** 2026-12-06 (horário do responsável, UTC−03).
-**Base auditada:** `develop` `4856fdb` (código e estado da esteira). Este documento é um **mapa de ordem e de dependências**, não altera os critérios de negócio dos módulos nem substitui os tickets. Ao executar, consultar o HEAD e a demanda ativa novamente.
+**Base auditada:** `develop` `c3acf81` (código e estado da esteira). Este documento é um **mapa de ordem e de dependências**, não altera os critérios de negócio dos módulos nem substitui os tickets. Ao executar, consultar o HEAD e a demanda ativa novamente.
 **Produto:** V1 aprovada/homologada funcionalmente em VPS HTTPS de testes restritos, com dados fictícios. As entregas V2 permanecem em desenvolvimento/validação; **nenhum aceite da V1 implica homologação da V2**.
 
 ## 1. Fonte de verdade e regras da fila
@@ -48,10 +48,10 @@
 | 1 | 01B | COMPLETED | Integrado em dfcbdc2. |
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
 | 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
-| **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | READY | Próxima sessão. Preservar o checkpoint concluído de Traçado e Memória. Validar catálogo de 10 ativos e histórico. |
-| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | IN_PROGRESS · retomada após 05A | Histórias em cenas e Forme a palavra homologados. Preparar a próxima dupla com Do menor ao maior. Registrar o aceite pendente de Letra inicial. |
-| **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | READY | Desativar o título preservando histórico. Concluir antes de PALCO 07. |
-| **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05 e 05B, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |
+| **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | COMPLETED | Oito títulos desativados com histórico preservado. |
+| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega no PALCO 07. |
+| **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | COMPLETED | Robô com setas arquivado. Catálogo-base com 9 títulos ativos e 135 fases. |
+| **4** | **V2-PALCO 07 — regressão técnica/higiene** | READY | Executar agora. Higiene D8, regressão técnica em aparelho e QG-2 de entrega. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03–06 e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
 | **6A — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 05/07 e JOGOS-2D 07. Aplicar a todos os jogos da entrega V2 antes de V2-EXPERIENCIA 07. |
