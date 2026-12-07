@@ -1,8 +1,7 @@
 # 07 — Higiene, homologação do palco em aparelho e registro
 
-> **06/12/2026 · [Revisão vigente](04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
 
-**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 05 · **Risco:** alto.
+**Demanda:** `V2-PALCO` · **Status:** PENDING · **Depende de:** 05A e 05 · **Risco:** alto.
 
 **Fecha entrega:** sim
 

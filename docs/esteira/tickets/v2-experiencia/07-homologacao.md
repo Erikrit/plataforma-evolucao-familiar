@@ -30,6 +30,10 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 **Risco:** medio
 
+## Recorte de catálogo na publicação
+
+Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Validar 15 ativos e 225 fases após a ativação do pacote V2-JOGOS-2D. As reposições de V2-CURADORIA têm aceite e integração posteriores.
+
 ## Critérios
 
 - [ ] QG-3 PASS com fingerprint

@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-06 (horário do Produto) · curadoria L3.** CAT-01 A, CAT-02 A e CAT-03 A aprovadas. PALCO 05A é a próxima sessão. Retomar 05 por Letra inicial. Canais do Jardim e Oficina das Pontes seguem para protótipos independentes. [Fila integrada](PLANO-UNIFICADO-V2.md).
+
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
 
 **2026-12-04 — V2-EXPERIENCIA ticket 03 homologado com achado:** responsável aprovou a homologação humana do pop-up de erros. Achado: reseleção de dose na Rotina oferece “Informou que tomou” indevido e falha ao alterar (POST em vez de PATCH). Ticket `11-correcao-relato-dose` READY. Próxima: `/clear` e `/implementar` o 11 (ou o 04, se o responsável priorizar comemorações).

@@ -2,7 +2,7 @@
 
 ## Revisão de Produto L3 aprovada em 06/12/2026
 
-04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.
+04B aprovado pelo responsável no celular em 06/12/2026. A curadoria CAT-01 A, CAT-02 A e CAT-03 A insere a retirada dos oito títulos antes da retomada visual do PALCO 05. O pacote 2D aprovado continua na sequência integrada.
 
 **DEC-01 a 04 e VIS-01.** Cartoon 2.5D com ilustrações originais geradas por IA, camadas e animação híbrida. Priorizar sprites prontos ou modelos animados pré-renderizados, depois arte por partes e movimento procedural complementar. PAL-09 admite recursos gratuitos compatíveis com uso familiar não comercial, incluindo CC0, BY, SA, NC e licenças próprias. Conferir por arquivo modificação, distribuição no Git e no cliente, atribuição e compartilhamento pela mesma licença. Registrar origem, termos, data e alterações em CREDITOS.md. Excluir origem incerta ou uso incompatível. Reavaliar antes de comercializar. Custo adicional zero.
 
@@ -13,8 +13,8 @@
 **DEC-08 a 11.** Escolher renderizador pela mecânica, PixiJS na Trilha, DOM/CSS/SVG nos tabuleiros. Acervo interno por origem, licença e título, sob demanda. Conceito → aceite visual → protótipo interativo → aceite de jogabilidade → implementação → homologação móvel. Referência de fidelidade da Trilha aprovada no laboratório V2. Cada título terá aprovação própria.
 
 
-**Reconciliado em:** 2026-12-05 (horário do responsável, UTC−03).  
-**Base auditada:** `develop` `6bbd2f3` (código e estado da esteira). Este documento é um **mapa de ordem e de dependências**, não altera os critérios de negócio dos módulos nem substitui os tickets. Ao executar, consultar o HEAD e a demanda ativa novamente.
+**Reconciliado em:** 2026-12-06 (horário do responsável, UTC−03).
+**Base auditada:** `develop` `4856fdb` (código e estado da esteira). Este documento é um **mapa de ordem e de dependências**, não altera os critérios de negócio dos módulos nem substitui os tickets. Ao executar, consultar o HEAD e a demanda ativa novamente.
 **Produto:** V1 aprovada/homologada funcionalmente em VPS HTTPS de testes restritos, com dados fictícios. As entregas V2 permanecem em desenvolvimento/validação; **nenhum aceite da V1 implica homologação da V2**.
 
 ## 1. Fonte de verdade e regras da fila
@@ -35,7 +35,7 @@
 | `LAN-PREPARACAO` | 01–03 concluídos e aceitos; 05 encerrado, não reabrir | **04 revisão de segurança NÃO EXECUTADA**: portão **antes de dados reais/lançamento**, independente do palco |
 | `V2-EXPERIENCIA` | 01–06, 08, 11–16 **COMPLETED** no código; 06, 08 e 16 possuem **testes humanos em aparelho pendentes** | **07** fechamento final integrado; **09** resumo por área proposto sem decisão; **10** smoke instável proposto, corrigir somente se reproduzido |
 | `V2-JOGOS-2D` | 01 integração e 02 Trilha **COMPLETED**; 01a **SUPERSEDED/absorvido por PALCO 05** | 03 Jardim, 04 Cobrinha, 05 Orquestra, 06 Feira e 07 homologação/ativação |
-| `V2-PALCO` | 01 tela cheia **COMPLETED tecnicamente, sem aceite imersivo**; 03 arte em código **COMPLETED** | **02 COMPLETED**; **01B** correção imersiva aprovada/documentada; **04** Trilha viva/portão humano; **05** motores DOM; **07** regressão/higiene; **06 Barquinho BLOCKED/adiado** |
+| `V2-PALCO` | 01 tela cheia **COMPLETED tecnicamente, sem aceite imersivo**; 03 arte em código **COMPLETED** | **02 COMPLETED**; **01B** correção imersiva aprovada/documentada; **04** Trilha viva/portão humano; **05A** retirada, **05** motores DOM ativos; **07** regressão/higiene; **06 Barquinho BLOCKED/adiado** |
 | Esteira `EST-V2-CLAUDE-CODE` | Ferramentas da esteira v2 em uso; apontamento antigo de Fase 5.2/aceite parcial em histórico | **Passivo histórico sem ticket atual acionável**: só abrir correção se falha reproduzida por `esteira:validar`/`esteira:testar` ou governança. Não reabrir automaticamente |
 
 **Observações:** a V1 original tinha 8 jogos/40 fases, mas o **Marco 1 do catálogo** versionado na `develop` passou a **18 jogos ativos/270 fases e 60 atividades reais** (aceite humano do catálogo em 28/11; fechamento QG-3 ainda aberto). A VPS pode estar em outro commit; verificar na homologação final. A Trilha foi construída, mas sua ativação no catálogo depende do pacote V2-JOGOS-2D 07.
@@ -48,15 +48,26 @@
 | 1 | 01B | COMPLETED | Integrado em dfcbdc2. |
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
 | 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
-| **3** | **V2-PALCO 05 — jogos DOM** | PENDING | Portão 04B aprovado. Incluir DIF-01 a 10. Migrar a identidade específica **em lotes pequenos de 2–3 motores**, utilizando HUD/contratos comuns. Ticket `V2-JOGOS-2D 01a` permanece superseded. |
+| **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | READY | Próxima sessão. Preservar o checkpoint concluído de Traçado e Memória. Validar catálogo de 10 ativos e histórico. |
+| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | IN_PROGRESS · retomada após 05A | Próximo lote: Letra inicial. Depois seguir a ordem dos motores restantes no ticket, com DIF/EST e aceites por título. |
 | **4** | **V2-PALCO 07 — regressão técnica/higiene** | PENDING | Após 05, revisar acessibilidade e exemplos de todos os motores, performance, crédito/licenças e retirar `.claude/worktrees` do versionamento (D8), **sem repetir o QG-3 final**. A higiene D8 pode ser isolada mais cedo, se não interferir com 02/01B; não criar novo plano funcional. |
 | **5** | **V2-JOGOS-2D 03 → 04 → 05 → 06** | PENDING | Só após 04 aprovado e interface comum estabilizada (preferencialmente após 05/07 para evitar colisão em `partida-jogo.tsx`). Um jogo/ticket por sessão, com identidade própria. Não refazer Trilha (02 concluído) nem integração (01 concluída). |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03–06 e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
-| **7 — ÚNICO FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Depois de PALCO 07 e JOGOS-2D 07. QG-3 integral + versão real da VPS + homologação humana da V2, incluindo conferência humana pendente de V2-EXPERIENCIA 06/08/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12. Reconciliar STATUS/REGISTRO/M03, **sem reexecutar tickets concluídos**. |
+| **7 — ÚNICO FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Depois de PALCO 05A/07 e JOGOS-2D 07. QG-3 integral + versão real da VPS + homologação humana da V2, incluindo conferência humana pendente de V2-EXPERIENCIA 06/08/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12. Reconciliar STATUS/REGISTRO/M03, **sem reexecutar tickets concluídos**. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
 **Operação em paralelo permitida sem colisão de código:** checar contraste e isolamento dos smokes; revisão documental de segurança; higiene D8 antes do 07 caso seja claramente isolada. **Não iniciar desenvolvimento simultâneo de PALCO 01B/02 nem dos jogos que editam o mesmo arquivo central de partida.**
+
+### Curadoria e reposição em paralelo
+
+| Ordem | Ticket | Estado | Dependência |
+|---|---|---|---|
+| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | READY para protótipo | CAT-03 A |
+| C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | READY para protótipo | CAT-03 A. Pode avançar em paralelo a C1 fora do código da aplicação. |
+| C3 | [V2-CURADORIA 03 — selecionar as duas vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | NEEDS_DECISION | Aceite de C1 e C2. Registrar os títulos e abrir os tickets de integração após decisão do Produto. |
+
+C1–C3 podem avançar em paralelo à fila principal. A integração das reposições fica depois do fechamento V2-EXPERIENCIA 07 e depende do aceite individual de jogabilidade. A retirada de 05A é obrigatória para a publicação do novo layout.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 

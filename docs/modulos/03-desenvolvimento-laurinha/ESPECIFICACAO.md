@@ -341,6 +341,14 @@ Aplicar as seis fichas da seção 14 na carga oficial após verificar IDs, vers�
 
 ## 15. Catálogo ampliado — Jogos Digitais e Atividades Reais (direção aprovada em 2026-11-25)
 
+### Curadoria aprovada em 06/12/2026 — CAT-01 A, CAT-02 A e CAT-03 A
+
+- **CAT-01 A.** Antes de implantar o novo layout, desativar Adivinha pela pista, Caminho de cores, Conte e toque, Qual tem mais?, Separar o lixo, Animais por habitat, Encontre as diferenças e Ache o objeto escondido. Preservar identificadores, fases, progresso, histórico, estrelas e recompensas já registradas. Cada novo título recebe identificador próprio.
+- **CAT-02 A.** A primeira reposição tem quatro vagas. A implantação do layout pode prosseguir após a retirada dos oito títulos, conforme a fila da V2.
+- **CAT-03 A.** Prototipar Canais do Jardim e Oficina das Pontes primeiro, com três fases representativas por jogo e aceite de jogabilidade no celular. Selecionar os outros dois depois dessa rodada. A ativação de cada reposição exige aceite próprio.
+
+O Marco 1 de 18 ativos e 270 fases continua como referência histórica. O recorte após a retirada terá 10 ativos e 150 fases. Com a ativação do pacote 2D já aprovado da V2, serão 15 ativos e 225 fases, antes das reposições. A [fila integrada](../../esteira/PLANO-UNIFICADO-V2.md) define a ordem.
+
 **Decisão L3 aprovada pelo responsável do Produto em 2026-11-25** (DEV-CAT-P01 a P09). Esta seção define a direção e as regras-alvo. **As seções 12 e 13 continuam vigentes até a implementação homologada de cada incremento.** Ao entrar em vigor, cada regra abaixo substitui expressamente o trecho indicado.
 
 **Motivação.** O catálogo atual (24 atividades, 8 jogos e 40 fases) tem pouca variedade, progressão curta e falhas de curadoria. A meta de longo prazo é de **pelo menos 200 Atividades Reais e 100 Jogos Digitais** para crianças de **5 a 12 anos**, com qualidade verificável. A meta é atingida em marcos; cada marco só avança após homologação.

@@ -1,6 +1,6 @@
 # V2 — Palco dos jogos (tela cheia, toque e vida)
 
-04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.
+04B aprovado pelo responsável no celular em 06/12/2026. A próxima sessão é [05A — retirada do catálogo](05a-retirada-catalogo.md). Depois, retomar 05 por lotes com DIF-01 a 10 nos jogos ativos.
 
 **Dificuldade progressiva · decisão L3 de 06/12/2026 · DIF-01 a 10 (A/A/A/C/B/A/B/A/A/B).** Esta revisão prevalece sobre regras anteriores de mundos e tempo. Um cenário por título, 15 fases iniciais e dificuldade crescente. Bosque do Crepúsculo nas 15 fases da Trilha, com obstáculos e percursos existentes. Vale da Lua e Reino dos Cristais ficam para expansão. O catálogo exibe apenas conclusão. A seleção e a retomada ficam no jogo.
 
@@ -10,7 +10,6 @@
 - DIF-10: desenvolver a contagem compartilhada junto aos lotes visuais do 05. Incluir a Trilha na integração e regressão da mesma entrega. Testar primeira e última fase, limite exato, pausas sobrepostas, 2/4/6/8 expirações, retomada, teclado e confirmação tardia. Homologar tempos e dificuldade por jogo antes de liberar.
 
 
-> **06/12/2026 · [Revisão vigente](04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
 
 **Demanda:** `V2-PALCO` · **Tipo:** evolução de Jogos Digitais · **Governança:** L3 (altera J2D-01, J2D-VIS-02 e estende a ADR-018) · **Estado:** **A1, A2, A3 e os orçamentos (item 6 da ADR-020) APROVADOS** pelo responsável em 2026-12-05; no mesmo dia, a **regra de custo zero** substituiu a arte híbrida por **arte em código, nossa ou de licença gratuita** (PAL-09). Ticket 01 **COMPLETED técnico**, ticket 03 **COMPLETED** (arte em código), ticket 02 **COMPLETED**. Opção A **APROVADA**; ticket corretivo **01B** é o próximo. Ordem atual em [PLANO-UNIFICADO-V2](../../PLANO-UNIFICADO-V2.md).
 
@@ -111,7 +110,8 @@ Os achados D1–D7 descrevem o diagnóstico original, **não** o estado atual do
 | 02 | Campo retrato + palco Pixi da Trilha — **COMPLETED** | 01 COMPLETED | **Concluir QG-2 existente**, régua nos dois formatos e PAL-ACE-01, 02, 10 |
 | 03 | Arte vetorial/rig da raposa em código — **COMPLETED**; acabamento humano só no 04 | concluído | PAL-ACE-09, pesos e licença já verificados tecnicamente |
 | 04 | Trilha viva e **portão humano de imersão** (PAL-IM-ACE-09) | 01B, 02 e 03 concluídos | PAL-ACE-04 a 06 e 08, PAL-IM-ACE-01 a 09 e **aceite do responsável no aparelho** |
-| 05 | Jogos DOM com identidade por jogo, em **lotes de 2–3 motores**; absorve 2D 01a | 04 **homologado em aparelho** | PAL-ACE-01, 02, 05 e J2D-VIS-ACE-01 a 03 por motor |
+| [05A](05a-retirada-catalogo.md) | Retirar oito jogos da vitrine antes do novo layout | Decisão CAT-01 A | Carga repetível e histórico preservado |
+| 05 | Jogos DOM ativos com identidade por jogo; absorve 2D 01a | 04B homologado e 05A concluído para retomar | PAL-ACE-01, 02, 05 e J2D-VIS-ACE-01 a 03 por motor |
 | 06 | Barquinho no palco. **Adiado** até o aceite próprio dele. | aceite do Barquinho | n/a |
 | 07 | Higiene D8 e **regressão técnica** do palco em aparelhos; NÃO repetir QG-3 integral | 05 | PAL-ACE-01 a 07, PAL-IM-ACE por amostra; QG-3 integral só no V2-EXPERIENCIA 07 |
 

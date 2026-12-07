@@ -1,6 +1,6 @@
 # 05 — Jogos em DOM no palco (absorve o ticket 01a de V2-JOGOS-2D)
 
-04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.
+04B aprovado pelo responsável no celular em 06/12/2026. Retomar este ticket após [V2-PALCO 05A](05a-retirada-catalogo.md). O próximo lote visual cobre Letra inicial, com DIF/EST no motor de Escolha. O aceite artístico anterior de Adivinha pela pista permanece como registro.
 
 **Dificuldade progressiva · decisão L3 de 06/12/2026 · DIF-01 a 10 (A/A/A/C/B/A/B/A/A/B).** Esta revisão prevalece sobre regras anteriores de mundos e tempo. Um cenário por título, 15 fases iniciais e dificuldade crescente. Bosque do Crepúsculo nas 15 fases da Trilha, com obstáculos e percursos existentes. Vale da Lua e Reino dos Cristais ficam para expansão. O catálogo exibe apenas conclusão. A seleção e a retomada ficam no jogo.
 
@@ -10,13 +10,12 @@
 - DIF-10: desenvolver a contagem compartilhada junto aos lotes visuais do 05. Incluir a Trilha na integração e regressão da mesma entrega. Testar primeira e última fase, limite exato, pausas sobrepostas, 2/4/6/8 expirações, retomada, teclado e confirmação tardia. Homologar tempos e dificuldade por jogo antes de liberar.
 
 
-> **06/12/2026 · [Revisão vigente](04b-fidelidade-visual.md)** — Executar somente V2-PALCO 04B (04b-fidelidade-visual). 04 reprovado visualmente no celular. Aguardar aceite humano da implementação 04B antes de 05 e V2-JOGOS-2D 03–06. Prevalece sobre trechos anteriores sobre ordem, arte, catálogo e orçamento.
 
-**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS. Fatia 1 de DIF/EST homologada em 06/12/2026. Primeiro lote visual (Traçado + Memória) concluído tecnicamente em 06/12/2026; homologação no aparelho pendente. Os demais motores seguem depois desse aceite. · **Depende de:** 04B **homologado pelo responsável no aparelho** e 01B integrado · **Risco:** médio.
+**Demanda:** `V2-PALCO` · **Status:** IN_PROGRESS. Fatia 1 de DIF/EST homologada em 06/12/2026. Primeiro lote visual (Traçado + Memória) concluído tecnicamente. Memória foi aprovada em aparelho pelo responsável e Ligue os pontos tem regressão técnica registrada. · **Depende de:** 04B homologado, 01B integrado e 05A para retomar · **Risco:** médio.
 
 **Fonte:** [spec](spec.md) e [ADR-020](../../../arquitetura/DECISOES.md).
 
-**Entrega:** Tema, cena de borda a borda, controles imersivos e retorno em CSS/SVG por motor (PAL-07 + PAL-IM), em lotes, **sem barra superior/inferior genérica**. A tabela de motores e jogos cobertos é a do [ticket 01a](../v2-jogos-2d/01a-perfil-jogos-existentes.md), agora absorvido aqui: memória, labirinto, ordenação, sudoku, robô, escolha, cores, contagem, classificação, diferenças e traçado. Primeiro lote de referência: Ligue os pontos e Memória de figuras (o 01B terá feito a prova de encaixe; **não reimplementar o mesmo HUD/tema**). Seguir com os demais motores em **lotes de 2–3**, validação curta por motor e identidade temática própria, sem reutilizar a mesma arte genérica.
+**Entrega:** Tema, cena de borda a borda, controles imersivos e retorno em CSS/SVG por motor (PAL-07 + PAL-IM), em lotes, **sem barra superior/inferior genérica**. A tabela histórica de motores e jogos é a do [ticket 01a](../v2-jogos-2d/01a-perfil-jogos-existentes.md), agora absorvido aqui: memória, labirinto, ordenação, sudoku, robô, escolha, cores, contagem, classificação, diferenças e traçado. O recorte vigente segue os lotes de jogos ativos abaixo. Primeiro lote de referência: Ligue os pontos e Memória de figuras (o 01B terá feito a prova de encaixe; **não reimplementar o mesmo HUD/tema**). Seguir com os demais motores em **lotes de 2–3**, validação curta por motor e identidade temática própria, sem reutilizar a mesma arte genérica.
 
 **Aceite:** PAL-07; PAL-ACE-01, 02 e 05; **J2D-VIS-ACE-01 a 03** em cada motor (transferidos do 01a); `check:e5`, `smoke:e5` e `check:peso-2d` sem regressão.
 
@@ -34,7 +33,14 @@ Um ticket por sessão. `/implementar` este ticket (tdd, QG-1, revisao-codigo, ve
 
 **Pré-requisito:** ticket 01B e portão 04B homologados. **Opção A aprovada:** não reaplicar uma casca única com a mesma cor em onze motores. Compartilhar semântica e acessibilidade de Sair, Dica, Como jogar, progresso, pausa/reinício e estados, mas desenhar **paleta, cenário, aparência de controles e resposta visual coerentes por jogo**. Usar CSS/SVG/elementos próprios ou gratuitos com licença conferida, sem Pixi desnecessário nos jogos DOM. Abrir lotes por motor com demonstração real, capturas em retrato/paisagem e PAL-IM-ACE antes de avançar. O primeiro lote de prova (Ligue os pontos e Memória) **não** representa aprovação automática dos demais.
 
-Ordem proposta após aceite artístico por título e portão 04B, com validação por lote: Traçado (regressão) + Memória, Escolha + Contagem, Labirinto + Cores, Ordenação + Classificação, Sudoku + Robô + Diferenças. Resolver apresentação por jogo.id, compartilhar comportamento por motor.
+Ordem após 05A, com aceite artístico por título e validação por lote:
+
+1. Escolha: Letra inicial.
+2. Labirinto: Caminhos e labirintos e Entrega no jardim.
+3. Ordenação: Histórias em cenas, Forme a palavra e Do menor ao maior.
+4. Sudoku + Robô: Sudoku de figuras e Robô com setas.
+
+Traçado e Memória já foram tratados no primeiro lote. Contagem, Cores, Classificação e Diferenças deixam de ter jogos ativos após 05A e saem dos lotes visuais. Resolver apresentação por jogo.id e compartilhar comportamento por motor.
 
 ## Fatia 1 — DIF e EST em Trilha, Ligue os pontos e Memória (2026-12-06)
 
@@ -122,10 +128,10 @@ permanecem.
 
 ### Próximo lote por título
 
-Implementar o lote visual de Letra inicial e Adivinha pela pista no PALCO 05, com DIF/EST no motor de Escolha e os dois protótipos aprovados. Ambos compartilham o motor de Escolha e terão cenário e composição próprios.
+Após 05A, implementar o lote visual de Letra inicial com DIF/EST no motor de Escolha.
 
 ### Aceite artístico de Letra inicial e Adivinha pela pista (07/12/2026)
 
-O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html) e [Adivinha pela pista](referencia-05-escolha/Adivinha-pela-pista.html). Usar [gráfica](referencia-05-escolha/grafica.webp) e [arquivo](referencia-05-escolha/arquivo.webp), extraídos dos HTMLs aprovados.
+O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html) e [Adivinha pela pista](referencia-05-escolha/Adivinha-pela-pista.html). Usar [gráfica](referencia-05-escolha/grafica.webp) para Letra inicial. A arte de Adivinha pela pista fica como evidência do aceite original.
 
-Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com ambas as referências. Em retrato e paisagem, validar letra ou pista longa e fases de 2, 8 e 11 figuras conforme o título. Homologar os dois jogos no aparelho antes de fechar o lote.
+Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com a referência de Letra inicial. Em retrato e paisagem, validar letras e sílabas, alvos legíveis e fases de 2 a 8 figuras. Homologar Letra inicial no aparelho antes de fechar o lote.
