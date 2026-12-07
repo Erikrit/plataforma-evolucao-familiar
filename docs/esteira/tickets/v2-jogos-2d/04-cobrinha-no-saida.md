@@ -15,3 +15,7 @@
 ### Revisão de protótipo — 07/12/2026
 
 Primeira versão reprovada pela forma das cobras e pela lista lateral. [Versão v2](referencia-04-06/Cobrinha-No-de-Saida-v2.html) demonstra cabeça, corpo e cauda, direção pela cabeça e toque direto no tabuleiro. Validação v2 pendente. Rever os alvos dos segmentos e o foco na cabeça em tela estreita sem a lista lateral.
+
+### Nova revisão da Cobrinha
+
+O responsável reprovou a v2. [Protótipo v3](referencia-04-06/Cobrinha-No-de-Saida-v3.html) apresenta corpos contínuos e curvos, cabeças expressivas, setas coloridas nas saídas e saída interpolada. Aguardar aceite visual da v3.

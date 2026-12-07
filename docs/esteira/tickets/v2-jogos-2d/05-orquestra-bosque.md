@@ -15,3 +15,7 @@
 ### Revisão de protótipo — 07/12/2026
 
 Primeira versão reprovada por falta de resposta visual no toque. [Versão v2](referencia-04-06/Orquestra-do-Bosque-v2.html) destaca o músico acionado com confirmação e contagem no acerto ou contorno tracejado e marca no erro. O sinal da apresentação fica visualmente distinto do sinal da resposta. Validação v2 pendente.
+
+### Aceite do protótipo
+
+O responsável aprovou a [Orquestra do Bosque v2](referencia-04-06/Orquestra-do-Bosque-v2.html) em 07/12/2026.
