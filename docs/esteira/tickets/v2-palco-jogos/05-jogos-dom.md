@@ -136,7 +136,7 @@ Após 05A, Letra inicial ganhou a gráfica aprovada, DIF/EST no motor de Escolha
 
 O responsável aprovou [Letra inicial](referencia-05-escolha/Letra-inicial.html) e [Adivinha pela pista](referencia-05-escolha/Adivinha-pela-pista.html). Usar [gráfica](referencia-05-escolha/grafica.webp) para Letra inicial. A arte de Adivinha pela pista fica como evidência do aceite original.
 
-Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com a referência de Letra inicial. Em retrato e paisagem, validar letras e sílabas, alvos legíveis e fases de 2 a 8 figuras. Homologar Letra inicial no aparelho antes de fechar o lote.
+Aplicar DIF/EST ao motor de Escolha compartilhado. Preservar as 15 fases, variantes, figuras e dicas de catálogo. Tempos e emojis dos HTMLs são demonstrativos. Manter nomes ocultos visualmente até o acerto, com rótulos acessíveis. Comparar abertura, escolha, dica e conclusão com a referência de Letra inicial. Em retrato e paisagem, validar letras e sílabas, alvos legíveis e fases de 2 a 8 figuras. Homologar Letra inicial no aparelho na rodada conjunta com Caminhos e labirintos e Entrega no jardim.
 
 **Lote Letra inicial — Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:2b1ebaedf512203576f1f37cbc1495641989ba86cd67ebe52652aac50029b8ce` · **Homologação:** PENDING_HUMAN · **Base:** `ce6a51e` em `develop`.
 
@@ -161,8 +161,10 @@ seguem nos próximos lotes.
 
 ### Aceite artístico do lote Labirinto (07/12/2026)
 
-Homologar Letra inicial no aparelho; em seguida implementar Caminhos e labirintos + Entrega no jardim com os protótipos aprovados do PALCO 05.
+Implementar Caminhos e labirintos + Entrega no jardim no PALCO 05. Depois homologar no celular os três títulos juntos: Letra inicial, Caminhos e labirintos e Entrega no jardim.
 
 - [Caminhos e labirintos](referencia-05-labirinto/Caminhos-e-labirintos-raposa.html) usa [jardim lunar](referencia-05-labirinto/jardim-lunar.webp) e a raposa da Trilha para chegar ao portão.
 - [Entrega no jardim](referencia-05-labirinto/Entrega-no-jardim-raposa-sem-bolsa.html) usa [jardim postal](referencia-05-labirinto/jardim-postal.webp) e a mesma raposa, sem bolsa. Passar pelas entregas antes de chegar à caixa postal.
 - Reutilizar o atlas aprovado da Trilha, o motor de Labirinto e as regras DIF/EST. Preservar mapas, variantes e objetivos oficiais. Comparar os dois títulos em retrato e paisagem, nas fases 1 e 15. Conferir a silhueta da raposa nas casas menores, direção do movimento, dica, identificação da saída e entregas.
+
+O lote Labirinto pode iniciar com o aceite artístico já registrado. Na rodada conjunta, executar os roteiros dos três títulos e registrar o resultado por jogo.

@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologar Letra inicial no aparelho; em seguida implementar Caminhos e labirintos + Entrega no jardim com os protótipos aprovados do PALCO 05.",
+  "proximaAcao": "Implementar Caminhos e labirintos + Entrega no jardim no PALCO 05. Depois homologar no celular os três títulos juntos: Letra inicial, Caminhos e labirintos e Entrega no jardim.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Homologar Letra inicial no aparelho; em seguida implementar Caminhos e labirintos + Entrega no jardim com os protótipos aprovados do PALCO 05.",
+    "proximaAcao": "Implementar Caminhos e labirintos + Entrega no jardim no PALCO 05. Depois homologar no celular os três títulos juntos: Letra inicial, Caminhos e labirintos e Entrega no jardim.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -94,7 +94,8 @@
       "2026-12-07: 05A COMPLETED (fingerprint 570b27d1; QG-1, QG-2 do ticket e verificador PASS). Oito títulos arquivados pela carga; 10 ativos e 150 fases; histórico preservado. Próximo: 05 por Letra inicial.",
       "2026-12-07: lote visual Letra inicial COMPLETED (fingerprint 2b1ebaed; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
       "2026-12-07: lote visual Letra inicial COMPLETED (fingerprint 2b1ebaed; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN.",
-      "2026-12-07: aprovado o protótipo de Caminhos e labirintos e de Entrega no jardim. Usar a raposa da Trilha como peça jogável nos dois títulos, sem bolsa em Entrega no jardim."
+      "2026-12-07: aprovado o protótipo de Caminhos e labirintos e de Entrega no jardim. Usar a raposa da Trilha como peça jogável nos dois títulos, sem bolsa em Entrega no jardim.",
+      "2026-12-07: responsável definiu homologação humana conjunta de Letra inicial, Caminhos e labirintos e Entrega no jardim após a implementação do lote Labirinto."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
