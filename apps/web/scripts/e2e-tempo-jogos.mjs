@@ -13,6 +13,9 @@
  *    jardim nas fases 1 e 15, em seis telas: cenário, mapa inteiro visível, setas, dica na casa.
  * 6. Forme a palavra: oficina, largada na primeira peça, Desfazer e conclusão com tempo. Histórias
  *    em cenas e Forme a palavra nas fases 1 e 15, em seis telas: cenário, encaixes e teclado.
+ * 7. Sudoku de figuras: oficina de azulejos, primeira casa vazia já escolhida, largada na primeira
+ *    figura, Apagar casa e conclusão com tempo. Sudoku (4×4 e 6×6) e Do menor ao maior (três números
+ *    e dez números de cinco algarismos) nas fases 1 e 15, em seis telas.
  *
  * Relógio do navegador controlado (Playwright clock). Não grava no banco: início, expiração e
  * conclusão são respondidos no navegador; as regras do servidor estão no smoke:e5.
@@ -610,6 +613,117 @@ async function provarMesaDeOrdenacao(navegador, jogo, numero, cenario, tempoBase
   }
 }
 
+const MENOR = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "menor-maior");
+const SUDOKU = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "sudoku-figuras");
+const CAIXAS_SUDOKU = { 4: { linhas: 2, colunas: 2 }, 6: { linhas: 2, colunas: 3 } };
+
+/** Conteúdo do motor de Sudoku a partir da grade 0 do catálogo ("." vira casa vazia). */
+function conteudoSudoku(numero) {
+  const { tamanho, simbolos, grades } = SUDOKU.fases[numero - 1].configuracao;
+  const ler = (linhas) => linhas.map((linha) => [...linha].map((v) => (v === "." ? 0 : Number(v))));
+  return { tipo: "sudoku", tamanho, caixa: CAIXAS_SUDOKU[tamanho], simbolos, inicial: ler(grades[0].inicial), solucao: ler(grades[0].solucao) };
+}
+
+async function provarSudoku(navegador) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = conteudoSudoku(1);
+    const fase = `${API}/pessoas/${PESSOA}/jogos/${SUDOKU.id}/fases/1`;
+    const conclusoes = [];
+    await contexto.route(`${fase}/iniciar`, (rota) => rota.fulfill({
+      status: 201, json: { versao: SUDOKU.versao, tipoMecanica: "sudoku", conteudo, tempo: tempo(52), melhorEstrelas: null },
+    }));
+    await contexto.route(`${fase}/concluir`, (rota) => {
+      conclusoes.push(JSON.parse(rota.request().postData() ?? "{}"));
+      return rota.fulfill({ status: 201, json: {
+        concluidaEm: new Date().toISOString(), versaoConclusao: SUDOKU.versao, primeiraDescoberta: true, estrelas: 3, melhorEstrelas: 3,
+      } });
+    });
+    const pagina = await contexto.newPage();
+    const erros = [];
+    pagina.on("pageerror", (erro) => erros.push(erro.message));
+    await pagina.clock.install();
+    await pagina.goto(urlPartida(SUDOKU.id));
+    await pagina.getByRole("timer").waitFor();
+    await pagina.getByTestId("mesa-sudoku").waitFor();
+    await pagina.clock.runFor(5_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 52 segundos, parado", "contou antes da primeira figura");
+
+    const vazias = [];
+    conteudo.inicial.forEach((linha, l) => linha.forEach((v, c) => { if (!v) vazias.push([l, c]); }));
+    const casa = (l, c) => pagina.getByRole("gridcell", { name: new RegExp(`^Linha ${l + 1}, coluna ${c + 1}:`) });
+    const figura = (l, c) => conteudo.simbolos[conteudo.solucao[l][c] - 1].nome;
+    const [l0, c0] = vazias[0];
+    assert.equal(await casa(l0, c0).getAttribute("aria-selected"), "true", "a primeira casa vazia não veio escolhida");
+    assert.ok(await pagina.getByRole("button", { name: "Apagar casa" }).isDisabled(), "Apagar casa ativo numa casa vazia");
+    await pagina.getByRole("button", { name: `Colocar ${figura(l0, c0)}` }).click();
+    await pagina.clock.runFor(3_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 49 segundos", "a primeira figura não deu a largada");
+    await pagina.getByRole("button", { name: "Apagar casa" }).click();
+    assert.match(await casa(l0, c0).getAttribute("aria-label"), /vazia$/, "Apagar casa não esvaziou a casa");
+    assert.equal(await pagina.getByRole("gridcell", { name: /, fixa$/ }).first().getAttribute("aria-disabled"), "true");
+
+    for (const [l, c] of vazias) {
+      await casa(l, c).click();
+      await pagina.getByRole("button", { name: `Colocar ${figura(l, c)}` }).click();
+    }
+    await pagina.getByRole("img", { name: "Avaliação da fase: 3 de 3 estrelas" }).waitFor({ timeout: 5_000 });
+    assert.equal(conclusoes.length, 1, "a conclusão não foi enviada uma vez");
+    assert.equal(conclusoes[0].usouDica, false);
+    assert.ok(conclusoes[0].tempoAtivoMs >= 3_000 && conclusoes[0].tempoAtivoMs < 4_000, `tempo ativo: ${conclusoes[0].tempoAtivoMs}`);
+    assert.deepEqual(erros, [], "erros na página");
+    console.log("PASS Sudoku de figuras: azulejos, largada na 1ª figura, Apagar casa e conclusão com tempo");
+  } finally {
+    await contexto.close();
+  }
+}
+
+async function provarMesaDeSudoku(navegador, numero, tempoBase) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = conteudoSudoku(numero);
+    await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${SUDOKU.id}/fases/${numero}/iniciar`, (rota) =>
+      rota.fulfill({ status: 201, json: { versao: SUDOKU.versao, conteudo, tempo: tempo(tempoBase) } }),
+    );
+    const pagina = await contexto.newPage();
+    await pagina.emulateMedia({ reducedMotion: "reduce" });
+    const fundo = pagina.waitForResponse((r) => r.url().includes("azulejos") && r.ok(), { timeout: 10_000 });
+    await Promise.all([fundo, pagina.goto(urlPartida(SUDOKU.id, numero))]);
+    await pagina.getByTestId("mesa-sudoku").waitFor();
+    const n = conteudo.tamanho;
+    assert.equal(await pagina.getByRole("gridcell").count(), n * n);
+    assert.equal(await pagina.getByRole("row").count(), n);
+
+    for (const [width, height] of [[320, 568], [390, 844], [412, 915], [768, 1024], [1280, 800], [844, 390]]) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      // Celular deitado: a altura limita o mosaico 6×6 (casas de ~37 px, acima dos 24 px da WCAG 2.2 AA).
+      const minimoCasa = height < 500 ? 36 : 44;
+      const medir = (locator, minimo) => locator.evaluateAll((elementos, min) => elementos.map((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        return { x, y, width: w, height: h, min, livre: el.contains(document.elementFromPoint(x + w / 2, y + h / 2)) };
+      }), minimo);
+      const caixas = [
+        ...(await medir(pagina.getByRole("gridcell"), minimoCasa)),
+        ...(await medir(pagina.getByRole("group", { name: "Figuras para colocar" }).getByRole("button"), 44)),
+        ...(await medir(pagina.getByRole("button", { name: "Apagar casa" }), 44)),
+      ];
+      for (const c of caixas) {
+        assert.ok(c.width >= c.min && c.height >= c.min && c.x >= 0 && c.y >= 0 &&
+          c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
+        `alvo inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
+      }
+      if (process.env.PEF_CAPTURAS_DIR) {
+        mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `${SUDOKU.id}-${numero}-${width}x${height}.png`) });
+      }
+    }
+    console.log(`PASS Sudoku de figuras: fase ${numero} (${n}×${n}) em seis telas, azulejos e alvos de toque`);
+  } finally {
+    await contexto.close();
+  }
+}
+
 async function provarTrilha(navegador) {
   const contexto = await contextoLogado(navegador);
   try {
@@ -661,7 +775,12 @@ try {
   await provarMesaDeOrdenacao(navegador, HISTORIAS, 15, "cinema", 100);
   await provarMesaDeOrdenacao(navegador, FORME, 1, "oficina", 50);
   await provarMesaDeOrdenacao(navegador, FORME, 15, "oficina", 110);
-  console.log("e2e-tempo-jogos: 20 cenários OK");
+  await provarMesaDeOrdenacao(navegador, MENOR, 1, "pista", 50);
+  await provarMesaDeOrdenacao(navegador, MENOR, 15, "pista", 120);
+  await provarSudoku(navegador);
+  await provarMesaDeSudoku(navegador, 1, 52);
+  await provarMesaDeSudoku(navegador, 15, 220);
+  console.log("e2e-tempo-jogos: 25 cenários OK");
 } finally {
   await navegador.close();
 }

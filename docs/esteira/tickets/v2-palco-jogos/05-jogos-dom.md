@@ -270,3 +270,46 @@ Próximo: homologar no aparelho esta dupla (e Letra inicial, se ainda pendente).
 ### Dupla Do menor ao maior e Sudoku de figuras
 
 O responsável aprovou o [protótipo Sudoku de figuras](referencia-05-sudoku/Sudoku-de-figuras.html) em 07/12/2026. Usar a [oficina de azulejos](referencia-05-sudoku/sudoku-ok.webp) como cenário e comparar as grades 4×4 e 6×6 em retrato e paisagem. O responsável também aprovou [Do menor ao maior v2](referencia-05-ordenacao/Do-menor-ao-maior-v2.html), com [pista das placas](referencia-05-ordenacao/pista-aprovada.webp). Implementar a dupla com DIF/EST e verificar as fases 1 e 15 em retrato e paisagem, incluindo dez números de cinco dígitos e Sudoku 6×6.
+
+### Lote visual — Do menor ao maior + Sudoku de figuras
+
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595` · **Homologação:** PENDING_HUMAN · **Base:** `00120a3` em `develop`.
+
+Do menor ao maior usa a pista das placas: enunciado e faixa azuis, placas douradas e algarismos alinhados no motor de Ordenação (variante `menor`). Sudoku de figuras usa a oficina de azulejos: mosaico verde-petróleo com casas creme, casas fixas em verde-claro, blocos marcados e bandeja de figuras. A primeira casa vazia já vem escolhida. Apagar casa e a mensagem ficam na faixa de controles, junto da Dica, como no rodapé do protótipo. Em paisagem, a bandeja fica numa coluna ao lado do mosaico. Colocar ou apagar uma figura dá a largada no tempo. Placa com a fase, pausa junto ao relógio, Como jogar e Escolher fase na pausa.
+
+Tempos-base provisórios: Do menor ao maior com a regra da Ordenação (20 s + 10 s por número); Sudoku com 20 s + 8 s por casa vazia da maior grade.
+
+| Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Do menor ao maior | 50 | 50 | 60 | 60 | 70 | 70 | 80 | 80 | 90 | 90 | 100 | 100 | 110 | 110 | 120 |
+| Sudoku de figuras | 52 | 60 | 68 | 76 | 84 | 116 | 132 | 148 | 164 | 180 | 188 | 196 | 204 | 212 | 220 |
+
+Evidências:
+- QG-1 (`qg1-2026-12-07T14-20-36-856Z.json`).
+- `smoke-e5` PASS no mesmo fingerprint, depois de `db:carga-oficial` no banco local (`checagem-smoke-e5-jogos-2026-12-07T14-20-53-197Z.json`).
+- Declaradas: `e2e:tempo-jogos` 25/25, `e2e:partida-2d` 26/26 e `check:peso-2d` 309,0 kB (meta 500), contra build paralelo em :3002 e API em :3003. O :3000 local tem build antigo e a API :3001 só aceita essa origem.
+- `e2e:tempo-jogos` cobre o Sudoku ponta a ponta (largada, Apagar casa, estrelas) e os dois títulos nas fases 1 e 15 em seis telas (inclui dez números de cinco algarismos e o 6×6).
+
+Riscos:
+- No celular deitado (844×390), as casas do 6×6 ficam com cerca de 37 px, porque a altura limita o mosaico. Isso passa do mínimo de 24 px da WCAG 2.2 AA, mas fica abaixo da meta de 44 px. O e2e exige 36 px só nessa tela.
+- Tempos-base provisórios, a calibrar na homologação (DIF-10).
+- Apagar casa e a mensagem dependem das áreas de grade que `palco.module.css` define para o tema `sudoku`.
+
+### Roteiro de homologação (no celular): Do menor ao maior e Sudoku de figuras
+
+1. Abrir Do menor ao maior nas fases 1 e 15, em retrato e paisagem: pista, enunciado azul e placas douradas. Na fase 15, dez números de cinco algarismos legíveis.
+2. Colocar o primeiro número: o tempo dá a largada. Ordem errada mostra o aviso; Desfazer devolve a placa. Concluir rápido sem dica: 3 estrelas.
+3. Abrir Sudoku de figuras nas fases 1 (4×4) e 15 (6×6), em retrato e paisagem: oficina de azulejos, casas fixas em verde, blocos marcados, primeira casa vazia já escolhida.
+4. Tocar uma figura: o tempo dá a largada. Apagar casa esvazia a casa. Dica aponta a casa. Pausa e Dica suspendem o tempo. Concluir: estrelas.
+5. No 6×6 com o celular deitado, julgar se as casas estão fáceis de tocar.
+6. Julgar se pista e azulejos parecem os protótipos. Registrar o resultado por jogo e o de Letra inicial, se ainda pendente.
+
+**mensagemCommit:**
+
+```
+feat(jogos): leva Do menor ao maior à pista e o Sudoku aos azulejos
+
+Do menor ao maior e Sudoku de figuras passam a usar os cenários aprovados, com
+tempo da tentativa e estrelas por fase. Tempos-base provisórios, a calibrar na
+homologação. Apagar casa fica na faixa de controles, junto da Dica.
+```

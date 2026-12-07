@@ -525,18 +525,18 @@
   color: #fff4cd;
 }
 
-/* Lote Ordenação (PALCO 05): controles de madeira dourada e Dica verde, como nos protótipos. */
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .hud {
+/* Lote Ordenação e dupla Do menor ao maior + Sudoku (PALCO 05): madeira dourada e Dica verde, como nos protótipos. */
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .hud {
   grid-template: "topo" auto "." minmax(0, 1fr) "controles" auto / minmax(0, 1fr);
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) :is(.topo, .controles) {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) :is(.topo, .controles) {
   justify-content: space-between;
   gap: 6px;
   padding: 10px 12px;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .botaoHud {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .botaoHud {
   border: 2px solid #ffdc8b;
   border-radius: 12px;
   background: linear-gradient(#ffe7ad, #e6aa58);
@@ -544,12 +544,12 @@
   color: #43250e;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .titulo {
   flex: 0 1 auto;
   justify-content: center;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .placaTitulo {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .placaTitulo {
   border-width: 2px;
   border-color: #ffdc8b;
   border-radius: 12px;
@@ -558,23 +558,41 @@
   text-align: center;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo h1 {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .titulo h1 {
   white-space: normal;
   font: 700 clamp(15px, 4vw, 23px)/1.05 Georgia, serif;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo p {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .titulo p {
   font: 600 13px/1.25 system-ui, sans-serif;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .botaoHud[data-icone="pausar"] {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .botaoHud[data-icone="pausar"] {
   padding-inline: 6px;
 }
 
-.palco:is([data-tema="historias"], [data-tema="palavra"]) .controles .botaoHud[data-icone="dica"] {
+.palco:is([data-tema="historias"], [data-tema="palavra"], [data-tema="menor"], [data-tema="sudoku"]) .controles .botaoHud[data-icone="dica"] {
   margin-left: auto;
   background: linear-gradient(#466c48, #25432c);
   color: #fff9d9;
+}
+
+/* Sudoku: Apagar casa e Dica na mesma linha, mensagem embaixo; em paisagem, tudo numa linha só. */
+.palco[data-tema="sudoku"] .controles {
+  display: grid;
+  grid-template: "apagar dica" auto "mensagem mensagem" auto / auto auto;
+  align-items: center;
+}
+
+.palco[data-tema="sudoku"] .controles .botaoHud[data-icone="dica"] {
+  grid-area: dica;
+  justify-self: end;
+}
+
+@media (orientation: landscape) {
+  .palco[data-tema="sudoku"] .controles {
+    grid-template: "apagar mensagem dica" auto / auto minmax(0, 1fr) auto;
+  }
 }
 
 /* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */

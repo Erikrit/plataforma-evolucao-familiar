@@ -480,7 +480,7 @@ try {
   conferir("Letra inicial tem tempo-base nas 15 fases, de 35 s a 65 s, e abre a partida com tempo",
     fasesLetra.length === 15 && fasesLetra[0].tempoBaseSegundos === 35 && fasesLetra[14].tempoBaseSegundos === 65
     && letra.inicio.dados.tempo?.baseSegundos === 35);
-  // Lote Ordenação (PALCO 05): 20 s + 10 s por peça do maior conjunto; Do menor ao maior fica sem tempo.
+  // Lote Ordenação (PALCO 05): 20 s + 10 s por peça do maior conjunto.
   const temposOrdenacao = await prisma.faseJogoDigital.findMany({
     where: { jogoId: { in: ["historias-cenas", "forme-palavra"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
   });
@@ -494,6 +494,19 @@ try {
     && temposOrdenacao.filter((item) => item.jogoId === "forme-palavra")[14].tempoBaseSegundos === 110
     && historiasTempo.dados.tempo?.baseSegundos === 40
     && formeTempo.dados.tempo?.baseSegundos === 50);
+  // Dupla Do menor ao maior + Sudoku de figuras (PALCO 05): 50–120 s e 52–220 s.
+  const temposDupla = await prisma.faseJogoDigital.findMany({
+    where: { jogoId: { in: ["menor-maior", "sudoku-figuras"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
+  });
+  const temposDe = (id) => temposDupla.filter((item) => item.jogoId === id).map((item) => item.tempoBaseSegundos);
+  const menorTempo = await iniciar(familia.token, `${jogosTempo}/menor-maior/fases/1`);
+  const sudokuTempo = await iniciar(familia.token, `${jogosTempo}/sudoku-figuras/fases/1`);
+  conferir("Do menor ao maior e Sudoku de figuras têm tempo-base e abrem a partida com tempo",
+    temposDupla.length === 30
+    && temposDe("menor-maior")[0] === 50 && temposDe("menor-maior")[14] === 120
+    && temposDe("sudoku-figuras")[0] === 52 && temposDe("sudoku-figuras")[14] === 220
+    && menorTempo.dados.tempo?.baseSegundos === 50
+    && sudokuTempo.dados.tempo?.baseSegundos === 52);
   conferir("Avaliação visual não movimenta o saldo resgatável", saldoTempoAntes === await saldoTempo()
     && await prisma.movimentoEstrelas.count({ where: { pessoaId: pessoaTempo } }) === 0);
 

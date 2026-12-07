@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Implementar Do menor ao maior e Sudoku de figuras na próxima dupla do PALCO 05 com os protótipos aprovados. Registrar o resultado de Letra inicial quando informado.",
+  "proximaAcao": "Homologar Do menor ao maior e Sudoku de figuras no aparelho (fases 1 e 15, retrato e paisagem); registrar Letra inicial se ainda pendente. Depois, Robô com setas e PALCO 08.",
   "atualizadoEm": "2026-12-07",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 01–05, 05A e 07 (06 Barquinho adiado). Depois V2-JOGOS-2D 03–07 e V2-EXPERIENCIA 07. Correção 04B antes da propagação.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "Implementar Do menor ao maior e Sudoku de figuras na próxima dupla do PALCO 05 com os protótipos aprovados. Registrar o resultado de Letra inicial quando informado.",
+    "proximaAcao": "Homologar Do menor ao maior e Sudoku de figuras no aparelho (fases 1 e 15, retrato e paisagem); registrar Letra inicial se ainda pendente. Depois, Robô com setas e PALCO 08.",
     "decisoes": [
       "2026-12-05: V2-PALCO passa a demanda ativa; V2-JOGOS-2D pausada depois do ticket 02",
       "2026-12-05: ticket 01 concluído; jogos DOM ainda podem rolar na área (touch-action pan-y) até o V2-PALCO 05; Pausa e Reiniciar no HUD só na Trilha",
@@ -101,41 +101,42 @@
       "2026-12-07: lote visual Ordenação COMPLETED (fingerprint d6c65d7a; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Homologação no aparelho PENDING_HUMAN. Letra inicial segue PENDING_HUMAN.",
       "2026-12-07: homologação da dupla Histórias em cenas e Forme a palavra e protótipo v3 do mapa aprovados. PALCO 08 será a última implementação antes do fechamento da V2.",
       "2026-12-07: protótipo de Sudoku de figuras aprovado. Do menor ao maior teve falha de abertura na versão inicial e aguarda aceite da versão corrigida.",
-      "2026-12-07: responsável aprovou Do menor ao maior v2. Dupla com Sudoku de figuras liberada."
+      "2026-12-07: responsável aprovou Do menor ao maior v2. Dupla com Sudoku de figuras liberada.",
+      "2026-12-07: dupla Do menor ao maior + Sudoku de figuras COMPLETED (fingerprint 273ea3d0; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA). Tempos provisórios 50–120 s e 52–220 s. Homologação PENDING_HUMAN; risco: casas do 6×6 com ~37 px no celular deitado."
     ],
     "atualizadoEm": "2026-12-07",
     "bloqueios": [],
     "ticketAtivo": {
-      "ticket": "05-jogos-dom (lote visual Ordenação)",
+      "ticket": "05-jogos-dom (dupla Do menor ao maior + Sudoku de figuras)",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "0ca3e28",
+      "base": "00120a3",
       "arquivos": [
         "apps/api/prisma/tempos-jogos.mjs",
         "apps/api/scripts/{tempos-jogos.test,smoke-e5}.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/{tabuleiro-ordenacao.tsx,ordenacao.module.css,temas-palco.ts,partida-jogo.tsx,jogos.module.css,palco.module.css}",
-        "apps/web/src/componentes/desenvolvimento/jogos/arte/ordenacao/{cinema,oficina}.webp",
+        "apps/web/src/componentes/desenvolvimento/jogos/{tabuleiro-ordenacao.tsx,ordenacao.module.css,tabuleiro-sudoku.tsx,sudoku.module.css,temas-palco.ts,partida-jogo.tsx,jogos.module.css,palco.module.css}",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/{ordenacao/pista,sudoku/azulejos}.webp",
         "apps/web/scripts/{e2e-tempo-jogos,temas-palco.test}.mjs",
         "CREDITOS.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS — sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140",
-      "fingerprint": "sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140",
+      "qg1": "PASS — sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595",
+      "fingerprint": "sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595",
       "verificador": "PASS",
-      "revisao": "Padrões: 0 violações (2 julgamentos leves de duplicação). Especificação: sem ausência de código; homologação PENDING_HUMAN.",
-      "checagens": "smoke-e5 77/77; e2e:tempo-jogos 20/20; e2e:partida-2d 26/26; check:peso-2d 309,0 kB",
-      "homologacaoHumana": "APROVADA — Histórias em cenas e Forme a palavra (07/12/2026, cc101f2). Letra inicial segue PENDING_HUMAN.",
-      "mensagemCommit": "feat(jogos): leva Histórias e Forme a palavra ao cinema e à oficina\n\nHistórias em cenas e Forme a palavra passam a usar os cenários aprovados, com\ntempo da tentativa e estrelas por fase no motor de Ordenação. Tempos-base\nprovisórios, a calibrar na homologação. Do menor ao maior fica para a próxima\ndupla."
+      "revisao": "Padrões: 0 violações (4 julgamentos; tipo VarianteOrdenacao extraído). Especificação: sem ausências.",
+      "checagens": "smoke-e5 PASS (após carga oficial local); e2e:tempo-jogos 25/25, e2e:partida-2d 26/26, check:peso-2d 309,0 kB declarados (build paralelo :3002 + API :3003)",
+      "homologacaoHumana": "PENDING_HUMAN — Do menor ao maior e Sudoku de figuras. Letra inicial segue PENDING_HUMAN.",
+      "mensagemCommit": "feat(jogos): leva Do menor ao maior à pista e o Sudoku aos azulejos\n\nDo menor ao maior e Sudoku de figuras passam a usar os cenários aprovados, com\ntempo da tentativa e estrelas por fase. Tempos-base provisórios, a calibrar na\nhomologação. Apagar casa fica na faixa de controles, junto da Dica."
     },
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T12:41:39.331Z",
-        "base": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-        "head": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-        "fingerprint": "sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140",
+        "em": "2026-12-07T14:20:36.856Z",
+        "base": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
+        "head": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
+        "fingerprint": "sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595",
         "checagens": [
           {
             "nome": "lint",
@@ -180,7 +181,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T12-41-39-331Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-07T14-20-36-856Z.json"
       },
       "qg2": {
         "status": "PASS",
@@ -240,10 +241,10 @@
       "avulsas": {
         "smoke-e5-jogos": {
           "status": "PASS",
-          "em": "2026-12-07T12:39:47.855Z",
-          "base": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-          "head": "0ca3e284bc50045aa4383e7ad6313d31e740ec0c",
-          "fingerprint": "sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140",
+          "em": "2026-12-07T14:20:53.197Z",
+          "base": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
+          "head": "00120a37b5b25fa42aa5bb800940b2b4ebb67ac4",
+          "fingerprint": "sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595",
           "checagens": [
             {
               "nome": "smoke-e5-jogos",
@@ -252,7 +253,7 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T12-39-47-855Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-07T14-20-53-197Z.json"
         },
         "e2e-partida-2d": {
           "status": "PASS",
@@ -285,7 +286,7 @@
       },
       "verifier": "PASS"
     },
-    "fingerprint": "sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140"
+    "fingerprint": "sha256:273ea3d0022b6acd5d579b11ac3cb7160e5156585a7fb029a5107c5344f6f595"
   },
   "demandasConcluidas": [
     {

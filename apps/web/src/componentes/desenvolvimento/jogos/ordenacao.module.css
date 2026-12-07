@@ -1,5 +1,6 @@
 /*
- * Lote Ordenação (V2-PALCO 05): cinema de papel (Histórias) e oficina de tipos (Forme a palavra).
+ * Lote Ordenação (V2-PALCO 05): cinema de papel (Histórias), oficina de tipos (Forme a palavra)
+ * e pista das placas (Do menor ao maior: números em placas azuis, algarismos alinhados).
  * Usa a janela medida pelo palco entre as placas do HUD.
  */
 .mesa {
@@ -161,6 +162,29 @@
   color: #fff2d0;
   font: 600 14px/1.25 system-ui, sans-serif;
   text-align: center;
+}
+
+.mesa[data-variante="menor"] .enunciado {
+  background: #172e56ec;
+}
+
+.mesa[data-variante="menor"] .fila {
+  border: 0;
+  border-radius: 6px;
+  background: #263d66;
+}
+
+.mesa[data-variante="menor"] :is(.slot, .peca) {
+  font-size: clamp(16px, 4vw, 26px);
+  font-variant-numeric: tabular-nums;
+}
+
+.mesa[data-variante="menor"] .slot {
+  color: #ffecb6;
+}
+
+.mesa[data-variante="menor"] .peca {
+  background: linear-gradient(#fff0b2, #edaa55);
 }
 
 @media (orientation: landscape) {

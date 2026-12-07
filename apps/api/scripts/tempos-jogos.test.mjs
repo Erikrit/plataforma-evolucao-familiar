@@ -16,6 +16,8 @@ const COM_TEMPO = [
   "entrega-jardim",
   "historias-cenas",
   "forme-palavra",
+  "menor-maior",
+  "sudoku-figuras",
 ];
 
 const tabela = (id) => {
@@ -48,6 +50,14 @@ test("Caminhos e labirintos e Entrega no jardim: 20 s + 1 s por casa livre do ma
 test("Histórias em cenas e Forme a palavra: 20 s + 10 s por peça do maior conjunto", () => {
   assert.deepEqual(tabela("historias-cenas"), [40, 50, 50, 60, 60, 60, 70, 70, 80, 80, 80, 90, 90, 100, 100]);
   assert.deepEqual(tabela("forme-palavra"), [50, 60, 60, 70, 70, 70, 80, 80, 80, 90, 90, 90, 100, 100, 110]);
+});
+
+test("Do menor ao maior: mesma regra da Ordenação, 20 s + 10 s por número", () => {
+  assert.deepEqual(tabela("menor-maior"), [50, 50, 60, 60, 70, 70, 80, 80, 90, 90, 100, 100, 110, 110, 120]);
+});
+
+test("Sudoku de figuras: 20 s + 8 s por casa vazia da maior grade", () => {
+  assert.deepEqual(tabela("sudoku-figuras"), [52, 60, 68, 76, 84, 116, 132, 148, 164, 180, 188, 196, 204, 212, 220]);
 });
 
 test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos com tempo", () => {

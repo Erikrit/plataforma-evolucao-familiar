@@ -6,7 +6,7 @@
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "historias" | "palavra" | "padrao";
+  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "historias" | "palavra" | "menor" | "sudoku" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -122,6 +122,12 @@ const HISTORIAS: TemaPalco = { id: "historias", fundo: "#171421", ...CONTROLES_O
 /** Forme a palavra: oficina de tipos. */
 const PALAVRA: TemaPalco = { id: "palavra", fundo: "#171421", ...CONTROLES_ORDENACAO };
 
+/** Do menor ao maior: pista das placas (mesmo motor de Ordenação; números em placas azuis). */
+const MENOR: TemaPalco = { id: "menor", fundo: "#171421", ...CONTROLES_ORDENACAO };
+
+/** Sudoku de figuras: oficina de azulejos; mesmos controles de madeira dourada do protótipo. */
+const SUDOKU: TemaPalco = { id: "sudoku", fundo: "#171421", ...CONTROLES_ORDENACAO };
+
 /** Demais títulos até o seu lote visual: controles claros flutuando, sem faixas. */
 const PADRAO: TemaPalco = {
   id: "padrao",
@@ -144,6 +150,8 @@ const POR_JOGO: Record<string, TemaPalco> = {
   "entrega-jardim": JARDIM,
   "historias-cenas": HISTORIAS,
   "forme-palavra": PALAVRA,
+  "menor-maior": MENOR,
+  "sudoku-figuras": SUDOKU,
 };
 
 export function temaDoJogo(jogoId: string): TemaPalco {

@@ -24,7 +24,7 @@ import { agruparPorTrilha } from "@/lib/trilhas-jogos";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
 import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
-import { TabuleiroOrdenacao } from "./tabuleiro-ordenacao";
+import { TabuleiroOrdenacao, type VarianteOrdenacao } from "./tabuleiro-ordenacao";
 import { TabuleiroLabirinto } from "./tabuleiro-labirinto";
 import { TabuleiroSudoku } from "./tabuleiro-sudoku";
 import { TabuleiroRobo } from "./tabuleiro-robo";
@@ -99,7 +99,7 @@ function Tabuleiro({
   conteudo: ConteudoPartida;
   mesaDeFiguras: boolean;
   cartazDeLetra: boolean;
-  varianteOrdenacao?: "historias" | "palavra";
+  varianteOrdenacao?: VarianteOrdenacao;
 } & ContratoTabuleiro) {
   switch (conteudo.tipo) {
     case "memoria":
@@ -155,6 +155,7 @@ function Tabuleiro({
           conteudo={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
     case "robo":
@@ -262,16 +263,18 @@ export function PartidaJogo({
   useTemaDoPalco(tema);
   const mesaDeFiguras = tema.id === "memoria";
   const cartazDeLetra = tema.id === "letra";
-  const varianteOrdenacao =
-    tema.id === "historias" || tema.id === "palavra" ? tema.id : undefined;
-  // Memória, Letra, Labirinto e Ordenação: placa com fase, pausa junto ao relógio,
+  const varianteOrdenacao: VarianteOrdenacao | undefined =
+    tema.id === "historias" || tema.id === "palavra" || tema.id === "menor" ? tema.id : undefined;
+  const oficinaDeAzulejos = tema.id === "sudoku";
+  // Memória, Letra, Labirinto, Ordenação e Sudoku: placa com fase, pausa junto ao relógio,
   // Como jogar e Escolher fase na pausa.
   const placasDeMesa =
     mesaDeFiguras ||
     cartazDeLetra ||
     tema.id === "labirinto" ||
     tema.id === "jardim" ||
-    Boolean(varianteOrdenacao);
+    Boolean(varianteOrdenacao) ||
+    oficinaDeAzulejos;
   const camada = useCamadaDoPalco();
 
   const consultaCatalogo = consultaCatalogoJogos({

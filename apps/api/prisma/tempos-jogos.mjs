@@ -12,6 +12,8 @@ const casasLivres = (config) => maior(config.mapas.map((mapa) => mapa.join("").r
 const labirinto = (config) => 20 + casasLivres(config);
 /** 20 s + 10 s por peça do maior conjunto, inclusive as excedentes (lote Ordenação). */
 const ordenacao = (config) => 20 + 10 * maior(config.conjuntos.map((conjunto) => conjunto.cenas.length));
+/** Casas vazias ("." no catálogo) da maior grade: cresce com o tamanho e com as casas a completar. */
+const casasVazias = (config) => maior(config.grades.map((grade) => grade.inicial.join("").replaceAll(/[^.]/g, "").length));
 
 const FORMULAS = {
   /** 20 s + 12 s por par. */
@@ -23,9 +25,13 @@ const FORMULAS = {
   "letra-inicial": (config) => 25 + 5 * maior(config.conjuntos.map((conjunto) => conjunto.opcoes.length)),
   labirinto,
   "entrega-jardim": labirinto,
-  /** Lote Ordenação (PALCO 05): Histórias em cenas e Forme a palavra; Do menor ao maior fica para a próxima dupla. */
+  /** Lote Ordenação (PALCO 05): Histórias em cenas e Forme a palavra. */
   "historias-cenas": ordenacao,
   "forme-palavra": ordenacao,
+  /** Dupla Do menor ao maior + Sudoku de figuras (PALCO 05). */
+  "menor-maior": ordenacao,
+  /** 20 s + 8 s por casa vazia da maior grade. */
+  "sudoku-figuras": (config) => 20 + 8 * casasVazias(config),
   /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
   "trilha-estrelas": (config, numero) =>
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),

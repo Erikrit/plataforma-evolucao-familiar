@@ -11,6 +11,9 @@ import { NoHud } from "./palco-partida";
 import cena from "./ordenacao.module.css";
 import estilos from "./jogos.module.css";
 
+/** Cenário do motor de Ordenação por título (id do tema do palco). */
+export type VarianteOrdenacao = "historias" | "palavra" | "menor";
+
 /** Letra ou número: a peça já mostra o próprio nome (Forme a palavra, Do menor ao maior). */
 function autodescritiva(cenaItem: CenaOrdenacao) {
   return cenaItem.nome === cenaItem.simbolo;
@@ -21,8 +24,8 @@ function mesmaOrdem(a: readonly string[], b: readonly string[]) {
 }
 
 /**
- * Motor de Ordenação (V2-PALCO 05, lote visual): Histórias em cenas (cinema) e Forme a palavra
- * (oficina) ganham cenário e DIF/EST; Do menor ao maior segue no layout padrão até a próxima dupla.
+ * Motor de Ordenação (V2-PALCO 05, lotes visuais): Histórias em cenas (cinema), Forme a palavra
+ * (oficina) e Do menor ao maior (pista das placas) com cenário próprio e DIF/EST.
  */
 export function TabuleiroOrdenacao({
   conteudo,
@@ -32,8 +35,8 @@ export function TabuleiroOrdenacao({
   aoAgir,
 }: {
   conteudo: ConteudoOrdenacao;
-  /** `historias` = cinema de papel; `palavra` = oficina de tipos; omitido = layout padrão. */
-  varianteOrdenacao?: "historias" | "palavra";
+  /** `historias` = cinema; `palavra` = oficina de tipos; `menor` = pista das placas; omitido = layout padrão. */
+  varianteOrdenacao?: VarianteOrdenacao;
 } & ContratoTabuleiro) {
   const [fila, setFila] = useState<CenaOrdenacao[]>([]);
   const [mensagem, setMensagem] = useState("");
