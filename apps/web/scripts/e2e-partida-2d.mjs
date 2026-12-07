@@ -862,16 +862,48 @@ const CRISTAIS_CURTO = {
 };
 const MARCA_CRISTAIS = "Toque em dois cristais vizinhos. Junte três ou mais iguais.";
 
-/** Clique no centro da célula, espelhando a geometria do renderizador Pixi. */
+/** Centro da célula em coords da página, espelhando `gradeNoPalco` + janela do HUD (03A). */
+async function pontoCelulaCristais(pagina, linha, coluna, tamanho = 5) {
+  const ponto = await pagina.evaluate(
+    ({ linha, coluna, tamanho }) => {
+      const alvo = document.querySelector("[data-tabuleiro-cristais]");
+      if (!alvo) return null;
+      const caixa = alvo.getBoundingClientRect();
+      const janela = alvo.closest("[data-palco-partida]")?.querySelector("[data-janela-jogo]")?.getBoundingClientRect();
+      const area = janela
+        ? { x: janela.left - caixa.left, y: janela.top - caixa.top, largura: janela.width, altura: janela.height }
+        : { x: 0, y: 0, largura: caixa.width, altura: caixa.height };
+      const lado = Math.min(area.largura, area.altura) * 0.92;
+      const celula = lado / tamanho;
+      const ox = area.x + (area.largura - lado) / 2;
+      const oy = area.y + (area.altura - lado) / 2;
+      return {
+        x: caixa.x + ox + (coluna + 0.5) * celula,
+        y: caixa.y + oy + (linha + 0.5) * celula,
+        localX: ox + (coluna + 0.5) * celula,
+        localY: oy + (linha + 0.5) * celula,
+      };
+    },
+    { linha, coluna, tamanho },
+  );
+  assert.ok(ponto, "área do Jardim ausente");
+  return ponto;
+}
+
+/** Clique no centro da célula. */
 async function clicarCelulaCristais(pagina, linha, coluna, tamanho = 5) {
-  const alvo = pagina.locator("[data-tabuleiro-cristais]");
-  const caixa = await alvo.boundingBox();
-  assert.ok(caixa, "área do Jardim ausente");
-  const lado = Math.min(caixa.width, caixa.height) * 0.92;
-  const celula = lado / tamanho;
-  const x = (caixa.width - lado) / 2 + (coluna + 0.5) * celula;
-  const y = (caixa.height - lado) / 2 + caixa.height * 0.02 + (linha + 0.5) * celula;
-  await alvo.click({ position: { x, y } });
+  const ponto = await pontoCelulaCristais(pagina, linha, coluna, tamanho);
+  await pagina.locator("[data-tabuleiro-cristais]").click({ position: { x: ponto.localX, y: ponto.localY } });
+}
+
+/** Arraste ortogonal entre duas células (Pointer Events do ticket 03A). */
+async function arrastarCelulaCristais(pagina, de, para, tamanho = 5) {
+  const a = await pontoCelulaCristais(pagina, de[0], de[1], tamanho);
+  const b = await pontoCelulaCristais(pagina, para[0], para[1], tamanho);
+  await pagina.mouse.move(a.x, a.y);
+  await pagina.mouse.down();
+  await pagina.mouse.move(b.x, b.y, { steps: 8 });
+  await pagina.mouse.up();
 }
 
 async function jogarCristais(navegador, { movimentoReduzido }) {
@@ -884,7 +916,12 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
     await pagina.goto(urlPartida(CRISTAIS).replace("coordenacao", "raciocinio"));
     await pagina.getByText(MARCA_CRISTAIS).waitFor({ timeout: 30_000 });
     await pagina.locator("[data-tabuleiro-cristais] canvas").waitFor({ timeout: 15_000 });
-    await pagina.getByText("0/3", { exact: true }).waitFor();
+    // Contador na placa superior (03A): coletados / meta, legível e anunciado.
+    const contador = pagina.getByText("✦ 0 / 3", { exact: true });
+    await contador.waitFor();
+    const caixaContador = await contador.boundingBox();
+    assert.ok(caixaContador && caixaContador.y < 120, `${modo}: contador fora da placa superior`);
+    await pagina.getByRole("button", { name: "Pausar" }).first().waitFor();
     // Dica em dois níveis (CRI-03) no fluxo comum; Esc fecha o painel (como na Trilha).
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     await dica.click();
@@ -899,7 +936,7 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
     await pagina.keyboard.press("Escape");
     await painelDica.waitFor({ state: "hidden" });
     // Teclado move o foco (CRI-01); o anúncio fica em VisuallyHidden (attached, não visible).
-    const tabuleiro = pagina.getByRole("application", { name: "Jardim dos Cristais" });
+    const tabuleiro = pagina.getByRole("application", { name: /Jardim dos Cristais/ });
     await tabuleiro.focus();
     await pagina.keyboard.press("ArrowDown");
     await pagina.waitForFunction(
@@ -907,12 +944,17 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
       null,
       { timeout: 5_000 },
     );
-    await clicarCelulaCristais(pagina, 2, 2);
-    await clicarCelulaCristais(pagina, 2, 3);
+    // Um modo prova toque em dois passos; o outro prova arraste ortogonal (03A).
+    if (movimentoReduzido) {
+      await arrastarCelulaCristais(pagina, [2, 2], [2, 3]);
+    } else {
+      await clicarCelulaCristais(pagina, 2, 2);
+      await clicarCelulaCristais(pagina, 2, 3);
+    }
     await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor({ timeout: 15_000 });
     assert.equal(conclusoes.length, 1, `${modo}: uma única conclusão`);
     semErrosInesperados(erros, `cristais ${modo}`);
-    console.log(`ok — jardim-cristais: ${modo}: dica, teclado, toque e uma conclusão`);
+    console.log(`ok — jardim-cristais: ${modo}: HUD, dica, teclado, ${movimentoReduzido ? "arraste" : "toque"} e uma conclusão`);
   } finally {
     await contexto.unrouteAll({ behavior: "ignoreErrors" });
     await contexto.close();

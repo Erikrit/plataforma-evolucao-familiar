@@ -238,7 +238,10 @@ function Tabuleiro({
           fase={conteudo}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoEscolherFase={aoEscolherFase}
           aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoReiniciar={aoReiniciar}
         />
       );
   }
@@ -310,8 +313,8 @@ export function PartidaJogo({
 
   // Ticket 15: Escolher fase só depois de concluir a trilha inteira.
   const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
-  // A Trilha tem pausa própria (04B): Escolher fase e a pausa do tempo ficam com ela.
-  const pausaPropria = jogo.tipoMecanica === "estrelas";
+  // Trilha (04B) e Jardim (03A): pausa própria no HUD; Escolher fase também fica no painel.
+  const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais";
   const escolhaNaPausa = pausaPropria || placasDeMesa;
   const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
 

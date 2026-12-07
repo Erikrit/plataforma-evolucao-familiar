@@ -27,6 +27,10 @@ Arte original gerada com ChatGPT Image para o projeto, a partir da proposta cent
 
 Na aplicação (V2-PALCO 04B, 06/12/2026): `clareira.webp` e `raposa.webp` copiados sem alteração (mesmo SHA-256 do acervo) para `apps/web/src/componentes/desenvolvimento/jogos/arte/trilha/`, distribuídos no Git e servidos ao cliente pelo build. Na tela, a clareira é recortada e esfumada em tempo de execução (sem esticar), sem mudar o arquivo. Substituem a arte em código do V2-PALCO 03 (céu, lua, montanhas, pinheiros, chão lilás, cristais, cogumelos, folhagem e raposa em peças), removida.
 
+## Jardim dos Cristais (JOGOS-2D 03B)
+
+Cenário do protótipo aprovado `Jardim-dos-Cristais-v2.html` (07/12/2026), extraído do WebP embutido e copiado para `apps/web/src/componentes/desenvolvimento/jogos/arte/cristais/jardim.webp`. Uso autorizado pelo responsável. Sem licença CC0 atribuída à geração.
+
 ## Memória de figuras (PALCO 05)
 
 Arte 2.5D original gerada por IA para o projeto e aprovada pelo responsável em 06/12/2026. [Cenário otimizado em WebP](docs/esteira/tickets/v2-palco-jogos/referencia-05-memoria/mesa-memoria.webp).

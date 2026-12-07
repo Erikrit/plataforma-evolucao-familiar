@@ -1,3 +1,7 @@
+/*
+ * Palco do Jardim (ticket 03A): cena até as bordas, grade na janela jogável,
+ * instrução acima da Dica — mesma organização da Trilha homologada.
+ */
 .raiz {
   position: absolute;
   inset: 0;
@@ -18,13 +22,18 @@
   min-height: 0;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  /* Fallback do cenário enquanto o Pixi monta o webp do protótipo (03B). */
+  background: #171421 url("../arte/cristais/jardim.webp") center top / cover no-repeat;
 }
 
 .cena canvas {
   display: block;
   width: 100%;
   height: 100%;
-  /* Toques/cliques sobem ao container React (seleção e teclado). */
+  /* Toques/cliques sobem ao container React (seleção, arraste e teclado). */
   pointer-events: none;
 }
 
@@ -36,39 +45,33 @@
   pointer-events: none;
 }
 
-.instrucao {
+.moldura .instrucao,
+.moldura .aviso {
   position: absolute;
-  left: 50%;
-  bottom: 12%;
   z-index: 1;
+}
+
+.instrucao,
+.aviso {
+  left: 50%;
+  width: max-content;
   max-width: min(22rem, 90%);
   margin: 0;
   padding: 0.45rem 0.75rem;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--tema-placa) 88%, transparent);
-  color: var(--tema-texto);
+  background: color-mix(in srgb, var(--tema-superficie, #083938) 88%, transparent);
+  color: var(--tema-texto, #fffbda);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
   transform: translateX(-50%);
   pointer-events: none;
+  bottom: calc(var(--hud-base, 0px) + 0.4rem);
 }
 
 .aviso {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  z-index: 1;
-  max-width: min(22rem, 90%);
-  margin: 0;
-  padding: 0.35rem 0.65rem;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--tema-placa) 88%, transparent);
-  color: var(--tema-destaque);
-  text-align: center;
-  transform: translateX(-50%);
-  pointer-events: none;
+  color: var(--tema-destaque, #ffd98a);
 }
 
 .aviso[data-vazio] {
@@ -76,6 +79,37 @@
   background: transparent;
 }
 
-.falha {
-  margin: 1rem;
+.painelPausa:global(.mantine-Modal-content) {
+  padding: 20px;
+  border: 2px solid #ffe09a;
+  border-radius: 24px;
+  background: rgb(8 57 56 / 96%);
+  box-shadow: 0 10px 30px rgb(0 24 44 / 55%);
+  color: #fffbda;
+  text-align: center;
+}
+
+.tituloPausa {
+  margin: 0 0 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: inherit;
+}
+
+.textoPausa {
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+}
+
+.acoesPausa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.raiz:focus-visible {
+  outline: 3px solid #e8c878;
+  outline-offset: -4px;
+  border-radius: var(--mantine-radius-md);
 }

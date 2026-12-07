@@ -3,6 +3,7 @@
  * para o renderizador Pixi animar a resolução sem re-renderizar a página.
  */
 import {
+  aplicarGesto,
   ativarFoco,
   criarPartidaCristais,
   dicaCristais,
@@ -13,6 +14,7 @@ import {
   type Celula,
   type EstadoCristais,
   type FaseCristais,
+  type ResultadoGesto,
 } from "./simulacao-cristais";
 
 /** Tempo do realce da combinação antes de estabilizar (ms). */
@@ -25,6 +27,8 @@ export type ControladorCristais = {
   /** Avança o realce; com movimento reduzido estabiliza na hora. */
   passo(ms: number): void;
   selecionar(celula: Celula): void;
+  /** Toque ou arraste classificado (ticket 03A). */
+  gesticular(gesto: ResultadoGesto): void;
   moverFoco(deltaLinha: number, deltaColuna: number): void;
   ativarFoco(): void;
   reiniciar(): void;
@@ -70,6 +74,19 @@ export function criarControladorCristais(
     controlador.aoAgir?.();
   };
 
+  const publicarJogada = (novo: EstadoCristais, antes: EstadoCristais) => {
+    if (novo === antes) return;
+    if (novo.selecionada !== antes.selecionada || novo.situacao === "resolvendo" || novo.aviso !== antes.aviso) {
+      if (novo.selecionada !== antes.selecionada || novo.situacao === "resolvendo") marcarAcao();
+    }
+    if (novo.situacao === "resolvendo" && reduzido) {
+      publicar(estabilizarCristais(novo, fase));
+      return;
+    }
+    esperaRealce = 0;
+    publicar(novo);
+  };
+
   const controlador: ControladorCristais = {
     fase,
     movimentoReduzido: reduzido,
@@ -89,16 +106,11 @@ export function criarControladorCristais(
     },
     selecionar(celula) {
       if (estado.situacao !== "jogando") return;
-      const antes = estado;
-      const novo = selecionarCristal(estado, fase, celula);
-      if (novo === antes) return;
-      if (novo.selecionada !== antes.selecionada || novo.situacao === "resolvendo") marcarAcao();
-      if (novo.situacao === "resolvendo" && reduzido) {
-        publicar(estabilizarCristais(novo, fase));
-        return;
-      }
-      esperaRealce = 0;
-      publicar(novo);
+      publicarJogada(selecionarCristal(estado, fase, celula), estado);
+    },
+    gesticular(gesto) {
+      if (estado.situacao !== "jogando") return;
+      publicarJogada(aplicarGesto(estado, fase, gesto), estado);
     },
     moverFoco(deltaLinha, deltaColuna) {
       publicar(moverFoco(estado, fase, deltaLinha, deltaColuna));
@@ -118,6 +130,7 @@ export function criarControladorCristais(
       if (estado.situacao === "concluida") return;
       avisado = false;
       esperaRealce = 0;
+      agiu = false;
       publicar(reiniciarCristais(fase));
     },
     pedirDica(nivel) {
@@ -129,4 +142,4 @@ export function criarControladorCristais(
   };
 
   return controlador;
-}
+};

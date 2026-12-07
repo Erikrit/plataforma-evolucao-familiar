@@ -16,6 +16,10 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-07 · V2-JOGOS-2D 03A+03B homologação PASS.** Responsável aprovou o Jardim no aparelho. Próximo: protótipo da Cobrinha (04).
+- **2026-12-07 · V2-JOGOS-2D 03B COMPLETED técnico.** Visual do Jardim alinhado ao protótipo/Trilha (webp, gemas, madeira). Fingerprint `sha256:43622f57…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN. Próximo: aceite no aparelho; protótipo da Cobrinha (04).
+- **2026-12-07 · V2-JOGOS-2D 03A homologação FAIL (layout).** Mecânica ok; layout ainda antigo vs protótipo/Trilha. Ticket [03B](tickets/v2-jogos-2d/03b-jardim-fidelidade-visual.md) READY. Próximo: `/implementar` 03B.
+- **2026-12-07 · V2-JOGOS-2D 03A COMPLETED técnico.** Palco/HUD alinhados à Trilha, arraste Pointer Events e contador na placa. Fingerprint `sha256:7338b277…`; QG-1, e2e e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (URL + PWA). Próximo: aceite no aparelho; protótipo da Cobrinha (04).
 - **2026-12-07 · V2-PALCO 05 dupla Do menor ao maior + Sudoku COMPLETED técnico.** Pista das placas e oficina de azulejos, DIF/EST e tempos 50–120 / 52–220. Fingerprint `sha256:273ea3d0…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (Letra inicial também).
 - **2026-12-07 · V2-PALCO 05 lote Ordenação COMPLETED técnico.** Histórias em cenas + Forme a palavra com cinema/oficina, DIF/EST e tempos 40–100 / 50–110. Fingerprint `sha256:d6c65d7a…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (Letra inicial também). Próximo: aparelho; depois Do menor ao maior.
 - **2026-12-06 (horário do Produto) · curadoria L3.** CAT-01 A, CAT-02 A e CAT-03 A aprovadas. PALCO 05A é a próxima sessão. Retomar 05 por Letra inicial. Canais do Jardim e Oficina das Pontes seguem para protótipos independentes. [Fila integrada](PLANO-UNIFICADO-V2.md).

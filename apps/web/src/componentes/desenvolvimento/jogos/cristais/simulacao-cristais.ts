@@ -41,6 +41,19 @@ export type DicaCristais = Readonly<{ texto: string; par: readonly [Celula, Celu
 export const TENTATIVAS_GERACAO = 80;
 export const AVISO_TROCA_INVALIDA = "Junte três ou mais cristais iguais em linha ou coluna.";
 export const AVISO_DIAGONAL = "Troque só cristais vizinhos de lado, não na diagonal.";
+/** Arraste sem vizinho ortogonal (ticket 03A / protótipo). */
+export const AVISO_ARRASTE_INVALIDO = "Arraste para um cristal vizinho de lado.";
+/** Distância mínima (px) para tratar o gesto como arraste. */
+export const LIMIAR_ARRASTE_PX = 12;
+
+export type ResultadoGesto =
+  | { tipo: "toque"; celula: Celula }
+  | { tipo: "arraste"; de: Celula; para: Celula }
+  | { tipo: "nulo" };
+
+export type GradeNaTela = Readonly<{ origemX: number; origemY: number; lado: number }>;
+
+export type JanelaGrade = Readonly<{ x: number; y: number; largura: number; altura: number }>;
 
 const LCG_A = 1664525;
 const LCG_C = 1013904223;
@@ -372,6 +385,60 @@ function aposEstabilizar(estado: EstadoCristais, fase: FaseCristais, celulas: Gr
     return reembaralharPreservandoContador(base, fase);
   }
   return { ...base, aviso: removidos > 0 ? `+${removidos} cristais` : null };
+}
+
+/** Distingue toque, arraste e cancelamento (soltura fora / sem destino). */
+export function classificarGesto({
+  inicio,
+  fim,
+  dx,
+  dy,
+  limiar = LIMIAR_ARRASTE_PX,
+}: {
+  inicio: Celula;
+  fim: Celula | null;
+  dx: number;
+  dy: number;
+  limiar?: number;
+}): ResultadoGesto {
+  const deslocou = Math.hypot(dx, dy) >= limiar;
+  // Protótipo: deslocamento curto no mesmo cristal = toque; destino diferente = troca
+  // (mesmo abaixo do limiar); deslocamento longo sem mudar de célula = cancelado.
+  if (!deslocou && (!fim || mesmaCelula(inicio, fim))) return { tipo: "toque", celula: inicio };
+  if (fim && !mesmaCelula(inicio, fim)) return { tipo: "arraste", de: inicio, para: fim };
+  return { tipo: "nulo" };
+}
+
+/**
+ * Aplica o gesto como no protótipo: toque seleciona; arraste entre vizinhos troca;
+ * arraste sem vizinhança ortogonal só avisa.
+ */
+export function aplicarGesto(
+  estado: EstadoCristais,
+  fase: FaseCristais,
+  gesto: ResultadoGesto,
+): EstadoCristais {
+  if (gesto.tipo === "nulo" || estado.situacao !== "jogando") return estado;
+  if (gesto.tipo === "toque") return selecionarCristal(estado, fase, gesto.celula);
+  if (!saoVizinhos(gesto.de, gesto.para)) {
+    return { ...estado, aviso: AVISO_ARRASTE_INVALIDO, dica: null, combinacao: [] };
+  }
+  const limpo: EstadoCristais = { ...estado, selecionada: null, aviso: null, dica: null, combinacao: [] };
+  return selecionarCristal(selecionarCristal(limpo, fase, gesto.de), fase, gesto.para);
+}
+
+/**
+ * Grade centrada na janela jogável (PAL-IM-02): o cenário cobre o palco; as peças ficam
+ * na área que o HUD não cobre.
+ */
+export function gradeNoPalco(largura: number, altura: number, janela?: JanelaGrade): GradeNaTela {
+  const area = janela ?? { x: 0, y: 0, largura, altura };
+  const lado = Math.min(area.largura, area.altura) * 0.92;
+  return {
+    lado,
+    origemX: area.x + (area.largura - lado) / 2,
+    origemY: area.y + (area.altura - lado) / 2,
+  };
 }
 
 /**

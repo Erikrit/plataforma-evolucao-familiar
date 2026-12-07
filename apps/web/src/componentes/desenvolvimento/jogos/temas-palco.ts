@@ -38,18 +38,21 @@ const ESTRELAS: TemaPalco = {
   sombra: "#713717",
 };
 
-/** Jardim dos Cristais (V2-JOGOS-2D 03): crepúsculo violeta e acentos dourados. */
+/**
+ * Jardim dos Cristais (V2-JOGOS-2D 03B): chrome de madeira como a Trilha;
+ * o cenário webp e as gemas ficam na cena. Fundo #171421 enquanto carrega.
+ */
 const CRISTAIS: TemaPalco = {
   id: "cristais",
-  fundo: "#2a1848",
-  superficie: "#3d2a5c",
-  texto: "#fff1da",
-  destaque: "#ffd98a",
-  textoDestaque: "#3a2410",
-  borda: "#e8c878",
-  raio: "16px",
+  fundo: "#171421",
+  superficie: "#083938",
+  texto: "#fffbda",
+  destaque: "#ffdf95",
+  textoDestaque: "#48240e",
+  borda: "#ffdc8c",
+  raio: "24px",
   estiloBorda: "solid",
-  sombra: "#5a3870",
+  sombra: "#713717",
 };
 
 /** Ligue os pontos: caderno pontilhado; controles de etiqueta de papel com traço de lápis. */
