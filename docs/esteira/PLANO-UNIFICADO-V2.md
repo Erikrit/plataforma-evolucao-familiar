@@ -52,7 +52,7 @@
 | **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega após reposições e PALCO 08. |
 | **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | COMPLETED | Robô com setas arquivado. Catálogo-base com 9 títulos ativos e 135 fases. |
 | **4** | **V2-PALCO 07 — higienização** | COMPLETED | D8 resolvido e script obsoleto removido; QG-2 PENDENTE_ENTREGA. |
-| **5** | **V2-JOGOS-2D 03A → 04 → 05 → 06** | PENDING | Corrigir e homologar Jardim dos Cristais; aprovar um protótipo por título antes das implementações 04–06. |
+| **5** | **V2-JOGOS-2D 03A → 04 → 05 → 06** | 03A READY · 04–06 PENDING | Corrigir e homologar Jardim dos Cristais; aprovar um protótipo por título antes das implementações 04–06. |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03A e 04–06 homologados e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
 | **6A** | **Reposições de catálogo — V2-CURADORIA** | ADIADO | Retomar e homologar os substitutos antes do mapa e do fechamento, incluindo a vaga de Robô com setas. |
 | **6B — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 07, JOGOS-2D 07 e reposições. |
@@ -98,7 +98,7 @@ C1–C3 podem avançar em paralelo como protótipos. A integração das reposiç
 
 ## 6. Portões e próximo comando
 
-Homologar o protótipo do Jardim dos Cristais e executar V2-JOGOS-2D 03A após o aceite. Preparar e aprovar protótipos dos jogos 04–06 antes das respectivas implementações.
+Executar V2-JOGOS-2D 03A — corrigir palco, arraste e contador do Jardim dos Cristais com o protótipo aprovado. Depois homologar a implementação no aparelho via URL e PWA instalada.
 
 ### Ordem revisada de execução (07/12/2026)
 
