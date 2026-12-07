@@ -217,3 +217,52 @@ Implementar Histórias em cenas + Forme a palavra no PALCO 05 com as referência
 O responsável aprovou [Histórias em cenas](referencia-05-ordenacao/Historias-em-cenas.html), com [cinema de papel](referencia-05-ordenacao/cinema.webp), e [Forme a palavra](referencia-05-ordenacao/Forme-a-palavra.html), com [oficina de tipos](referencia-05-ordenacao/oficina.webp). Os WebPs foram extraídos dos HTMLs aprovados.
 
 Aplicar DIF/EST ao motor de Ordenação para os dois títulos desta entrega. Preservar as 15 fases, variantes e regras do catálogo, incluindo peças excedentes e desfazer. Os símbolos dos protótipos são demonstrativos. Comparar as fases 1 e 15 em retrato e paisagem. Cobrir oito cenas entre dez e nove letras entre doze, encaixes legíveis, toque, teclado e correção da ordem. Homologar os dois títulos no aparelho.
+
+### Lote visual — Ordenação (Histórias em cenas + Forme a palavra)
+
+**Estado:** COMPLETED · **QG-1:** PASS · **QG-2:** PENDENTE_ENTREGA · **Verificador:** PASS · **Fingerprint:** `sha256:d6c65d7ab02701edc273a27c93817cd4501c53089ec224814bb0ecbf0d969140` · **Homologação:** PENDING_HUMAN · **Base:** `0ca3e28` em `develop`.
+
+Histórias em cenas usa o cinema de papel; Forme a palavra usa a oficina de tipos. Os dois compartilham o motor de Ordenação com tempo e estrelas. Peças excedentes, Desfazer, teclado e nomes ocultos do catálogo ficaram intactos. Do menor ao maior segue no tema padrão, sem tempo, até a próxima dupla. A placa mostra a fase; pausa, Como jogar e Escolher fase ficam na pausa; Dica fica em verde.
+
+Tempos-base provisórios: 20 s + 10 s por peça do maior conjunto (inclusive excedentes).
+
+| Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Histórias em cenas | 40 | 50 | 50 | 60 | 60 | 60 | 70 | 70 | 80 | 80 | 80 | 90 | 90 | 100 | 100 |
+| Forme a palavra | 50 | 60 | 60 | 70 | 70 | 70 | 80 | 80 | 80 | 90 | 90 | 90 | 100 | 100 | 110 |
+
+Evidências:
+- QG-1 (`qg1-2026-12-07T12-41-39-331Z.json`).
+- `smoke-e5` 77/77 PASS no mesmo fingerprint, depois de `db:carga-oficial` (`checagem-smoke-e5-jogos-2026-12-07T12-39-47-855Z.json`).
+- `e2e:tempo-jogos` 20/20, `e2e:partida-2d` 26/26 e `check:peso-2d` 309,0 kB (meta 500), no build em :3000.
+- `e2e:tempo-jogos` cobre Forme a palavra ponta a ponta (largada, ordem errada, Desfazer, estrelas) e os dois títulos nas fases 1 e 15 em seis telas.
+
+Riscos:
+- Na fase 15 (8 cenas / 9 letras), em 320×568 as peças ficam no mínimo de 44 px; conferir legibilidade no aparelho.
+- Destaque visual da dica nível 2 é extra em relação ao motor textual antigo.
+- Tempos-base provisórios, a calibrar na homologação (DIF-10).
+
+### Resultado pendente — Letra inicial
+
+Homologação humana de Letra inicial segue **PENDING_HUMAN** (entrega `2b1ebaed` / commit da gráfica). Caminhos e labirintos e Entrega no jardim já foram aprovados em 07/12/2026 (`ba7e031`). Registrar o aceite ou o achado de Letra inicial na próxima rodada no aparelho.
+
+### Roteiro de homologação (no celular): Histórias em cenas e Forme a palavra
+
+1. Abrir Histórias em cenas nas fases 1 e 15, em retrato e paisagem: cinema de papel, enunciado, espaços e cenas. Na fase 15, oito peças com intrusas e nomes ocultos.
+2. Colocar uma peça: o tempo dá a largada. Encher fora de ordem mostra o aviso; Desfazer devolve as peças. Concluir rápido sem dica: 3 estrelas.
+3. Pedir Dica duas vezes: o segundo nível aponta a próxima peça. Pausa e Dica suspendem o tempo.
+4. Abrir Forme a palavra nas fases 1 e 15: oficina de tipos, letras em madeira. Na fase 15, nove letras com excedentes. Teclado (setas, Enter, Backspace) e toque.
+5. Julgar se cinema e oficina parecem os protótipos. Registrar o resultado por jogo e o de Letra inicial, se ainda pendente.
+
+**mensagemCommit:**
+
+```
+feat(jogos): leva Histórias e Forme a palavra ao cinema e à oficina
+
+Histórias em cenas e Forme a palavra passam a usar os cenários aprovados, com
+tempo da tentativa e estrelas por fase no motor de Ordenação. Tempos-base
+provisórios, a calibrar na homologação. Do menor ao maior fica para a próxima
+dupla.
+```
+
+Próximo: homologar no aparelho esta dupla (e Letra inicial, se ainda pendente). Depois, Do menor ao maior na próxima dupla de Ordenação.

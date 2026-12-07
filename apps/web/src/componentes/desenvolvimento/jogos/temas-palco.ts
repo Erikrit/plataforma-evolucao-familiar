@@ -6,7 +6,7 @@
  */
 
 export type TemaPalco = Readonly<{
-  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "padrao";
+  id: "estrelas" | "tracado" | "memoria" | "letra" | "labirinto" | "jardim" | "historias" | "palavra" | "padrao";
   /** Cenário atrás de tudo (valor de `background`); sem ele, fica o degradê da cor do jogo. */
   fundo?: string;
   superficie: string;
@@ -101,6 +101,27 @@ const LABIRINTO: TemaPalco = { id: "labirinto", fundo: "#0a221f", ...CONTROLES_J
 /** Entrega no jardim: jardim postal, a raposa passa pelas entregas até a caixa postal. */
 const JARDIM: TemaPalco = { id: "jardim", fundo: "#2b2a1c", ...CONTROLES_JARDIM };
 
+/**
+ * Lote Ordenação (PALCO 05): madeira dourada e painéis do protótipo; a imagem vem do CSS da partida.
+ * Mesmos controles nos dois títulos; o enunciado e as peças diferem no módulo do tabuleiro.
+ */
+const CONTROLES_ORDENACAO = {
+  superficie: "#251926",
+  texto: "#fff2d0",
+  destaque: "#ffe7ad",
+  textoDestaque: "#43250e",
+  borda: "#ffdc8b",
+  raio: "12px",
+  estiloBorda: "solid",
+  sombra: "#664123",
+} as const;
+
+/** Histórias em cenas: cinema de papel. */
+const HISTORIAS: TemaPalco = { id: "historias", fundo: "#171421", ...CONTROLES_ORDENACAO };
+
+/** Forme a palavra: oficina de tipos. */
+const PALAVRA: TemaPalco = { id: "palavra", fundo: "#171421", ...CONTROLES_ORDENACAO };
+
 /** Demais títulos até o seu lote visual: controles claros flutuando, sem faixas. */
 const PADRAO: TemaPalco = {
   id: "padrao",
@@ -121,6 +142,8 @@ const POR_JOGO: Record<string, TemaPalco> = {
   "letra-inicial": LETRA,
   labirinto: LABIRINTO,
   "entrega-jardim": JARDIM,
+  "historias-cenas": HISTORIAS,
+  "forme-palavra": PALAVRA,
 };
 
 export function temaDoJogo(jogoId: string): TemaPalco {

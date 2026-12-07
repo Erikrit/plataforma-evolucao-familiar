@@ -525,6 +525,58 @@
   color: #fff4cd;
 }
 
+/* Lote Ordenação (PALCO 05): controles de madeira dourada e Dica verde, como nos protótipos. */
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .hud {
+  grid-template: "topo" auto "." minmax(0, 1fr) "controles" auto / minmax(0, 1fr);
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) :is(.topo, .controles) {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .botaoHud {
+  border: 2px solid #ffdc8b;
+  border-radius: 12px;
+  background: linear-gradient(#ffe7ad, #e6aa58);
+  box-shadow: 0 4px #664123, 0 5px 10px #0009;
+  color: #43250e;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .placaTitulo {
+  border-width: 2px;
+  border-color: #ffdc8b;
+  border-radius: 12px;
+  background: linear-gradient(#ffe7ad, #e6aa58);
+  color: #43250e;
+  text-align: center;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo h1 {
+  white-space: normal;
+  font: 700 clamp(15px, 4vw, 23px)/1.05 Georgia, serif;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .titulo p {
+  font: 600 13px/1.25 system-ui, sans-serif;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .botaoHud[data-icone="pausar"] {
+  padding-inline: 6px;
+}
+
+.palco:is([data-tema="historias"], [data-tema="palavra"]) .controles .botaoHud[data-icone="dica"] {
+  margin-left: auto;
+  background: linear-gradient(#466c48, #25432c);
+  color: #fff9d9;
+}
+
 /* Painéis em portal (dica, escolha de fase, comemoração): acima do HUD, herdando o tema. */
 .camada {
   position: absolute;

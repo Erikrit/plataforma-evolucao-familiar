@@ -16,6 +16,7 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-07 · V2-PALCO 05 lote Ordenação COMPLETED técnico.** Histórias em cenas + Forme a palavra com cinema/oficina, DIF/EST e tempos 40–100 / 50–110. Fingerprint `sha256:d6c65d7a…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (Letra inicial também). Próximo: aparelho; depois Do menor ao maior.
 - **2026-12-06 (horário do Produto) · curadoria L3.** CAT-01 A, CAT-02 A e CAT-03 A aprovadas. PALCO 05A é a próxima sessão. Retomar 05 por Letra inicial. Canais do Jardim e Oficina das Pontes seguem para protótipos independentes. [Fila integrada](PLANO-UNIFICADO-V2.md).
 
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.

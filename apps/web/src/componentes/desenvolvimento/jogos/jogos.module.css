@@ -58,6 +58,15 @@
   background: #2a1a12 url("./arte/memoria/mesa-memoria.webp") center top / 100% 100% no-repeat;
 }
 
+/* Lote Ordenação (PALCO 05): cinema de papel e oficina de tipos dos protótipos aprovados. */
+:global([data-tema="historias"]) .partida {
+  background: #171421 url("./arte/ordenacao/cinema.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="palavra"]) .partida {
+  background: #171421 url("./arte/ordenacao/oficina.webp") center top / cover no-repeat;
+}
+
 .cartas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

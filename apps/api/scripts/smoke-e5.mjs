@@ -480,6 +480,20 @@ try {
   conferir("Letra inicial tem tempo-base nas 15 fases, de 35 s a 65 s, e abre a partida com tempo",
     fasesLetra.length === 15 && fasesLetra[0].tempoBaseSegundos === 35 && fasesLetra[14].tempoBaseSegundos === 65
     && letra.inicio.dados.tempo?.baseSegundos === 35);
+  // Lote Ordenação (PALCO 05): 20 s + 10 s por peça do maior conjunto; Do menor ao maior fica sem tempo.
+  const temposOrdenacao = await prisma.faseJogoDigital.findMany({
+    where: { jogoId: { in: ["historias-cenas", "forme-palavra"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
+  });
+  const historiasTempo = await iniciar(familia.token, `${jogosTempo}/historias-cenas/fases/1`);
+  const formeTempo = await iniciar(familia.token, `${jogosTempo}/forme-palavra/fases/1`);
+  conferir("Histórias em cenas e Forme a palavra têm tempo-base e abrem a partida com tempo",
+    temposOrdenacao.length === 30
+    && temposOrdenacao.filter((item) => item.jogoId === "historias-cenas")[0].tempoBaseSegundos === 40
+    && temposOrdenacao.filter((item) => item.jogoId === "historias-cenas")[14].tempoBaseSegundos === 100
+    && temposOrdenacao.filter((item) => item.jogoId === "forme-palavra")[0].tempoBaseSegundos === 50
+    && temposOrdenacao.filter((item) => item.jogoId === "forme-palavra")[14].tempoBaseSegundos === 110
+    && historiasTempo.dados.tempo?.baseSegundos === 40
+    && formeTempo.dados.tempo?.baseSegundos === 50);
   conferir("Avaliação visual não movimenta o saldo resgatável", saldoTempoAntes === await saldoTempo()
     && await prisma.movimentoEstrelas.count({ where: { pessoaId: pessoaTempo } }) === 0);
 

@@ -10,6 +10,8 @@ const maior = (valores) => Math.max(...valores);
 const casasLivres = (config) => maior(config.mapas.map((mapa) => mapa.join("").replaceAll("#", "").length));
 /** 20 s + 1 s por casa livre (lote visual do Labirinto: Caminhos e labirintos e Entrega no jardim). */
 const labirinto = (config) => 20 + casasLivres(config);
+/** 20 s + 10 s por peça do maior conjunto, inclusive as excedentes (lote Ordenação). */
+const ordenacao = (config) => 20 + 10 * maior(config.conjuntos.map((conjunto) => conjunto.cenas.length));
 
 const FORMULAS = {
   /** 20 s + 12 s por par. */
@@ -21,6 +23,9 @@ const FORMULAS = {
   "letra-inicial": (config) => 25 + 5 * maior(config.conjuntos.map((conjunto) => conjunto.opcoes.length)),
   labirinto,
   "entrega-jardim": labirinto,
+  /** Lote Ordenação (PALCO 05): Histórias em cenas e Forme a palavra; Do menor ao maior fica para a próxima dupla. */
+  "historias-cenas": ordenacao,
+  "forme-palavra": ordenacao,
   /** 40 s + 3 s por número da fase + 5 s por pedra (cinco estrelas em todas). */
   "trilha-estrelas": (config, numero) =>
     40 + 3 * numero + 5 * maior(config.cenarios.map((cena) => cena.pedras.length)),

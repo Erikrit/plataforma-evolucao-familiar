@@ -26,11 +26,20 @@ function contraste(a, b) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-const TEMAS = ["trilha-estrelas", "ligue-pontos", "memoria", "letra-inicial", "labirinto", "entrega-jardim", "pares-sombras"]
-  .map(temaDoJogo);
+const TEMAS = [
+  "trilha-estrelas",
+  "ligue-pontos",
+  "memoria",
+  "letra-inicial",
+  "labirinto",
+  "entrega-jardim",
+  "historias-cenas",
+  "forme-palavra",
+  "pares-sombras",
+].map(temaDoJogo);
 
 test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por título, mesmo em motores compartilhados", () => {
-  const [estrelas, tracado, memoria, letra, lunar, postal, sombras] = TEMAS;
+  const [estrelas, tracado, memoria, letra, lunar, postal, historias, palavra, sombras] = TEMAS;
   // Lote Labirinto (PALCO 05): mesmo motor, cenário próprio por título; o Robô com setas fica no padrão.
   assert.equal(lunar.id, "labirinto");
   assert.equal(postal.id, "jardim");
@@ -38,6 +47,10 @@ test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por
   assert.equal(temaDoJogo("robo-setas").id, "padrao", "o mapa compartilhado não leva o jardim ao Robô com setas");
   assert.equal(letra.id, "letra");
   assert.equal(temaDoJogo("adivinha-pista").id, "padrao", "o motor de Escolha não leva a gráfica a outro título");
+  // Lote Ordenação: tema por título; Do menor ao maior fica no padrão até a próxima dupla.
+  assert.equal(historias.id, "historias");
+  assert.equal(palavra.id, "palavra");
+  assert.equal(temaDoJogo("menor-maior").id, "padrao", "o motor de Ordenação não leva o cinema a Do menor ao maior");
   assert.equal(estrelas.id, "estrelas");
   assert.equal(tracado.id, "tracado");
   assert.equal(memoria.id, "memoria");

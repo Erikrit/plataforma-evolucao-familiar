@@ -7,39 +7,51 @@ import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaOrdenacao } from "./dicas-jogos";
 import { Figura, TextoComFiguras } from "./figura";
 import { objetoDaFigura } from "@/lib/objetos-figuras";
+import { NoHud } from "./palco-partida";
+import cena from "./ordenacao.module.css";
 import estilos from "./jogos.module.css";
 
 /** Letra ou número: a peça já mostra o próprio nome (Forme a palavra, Do menor ao maior). */
-function autodescritiva(cena: CenaOrdenacao) {
-  return cena.nome === cena.simbolo;
+function autodescritiva(cenaItem: CenaOrdenacao) {
+  return cenaItem.nome === cenaItem.simbolo;
 }
 
 function mesmaOrdem(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((id, indice) => id === b[indice]);
 }
 
+/**
+ * Motor de Ordenação (V2-PALCO 05, lote visual): Histórias em cenas (cinema) e Forme a palavra
+ * (oficina) ganham cenário e DIF/EST; Do menor ao maior segue no layout padrão até a próxima dupla.
+ */
 export function TabuleiroOrdenacao({
   conteudo,
+  varianteOrdenacao,
   aoConcluir,
   registrarObterDica,
+  aoAgir,
 }: {
   conteudo: ConteudoOrdenacao;
+  /** `historias` = cinema de papel; `palavra` = oficina de tipos; omitido = layout padrão. */
+  varianteOrdenacao?: "historias" | "palavra";
 } & ContratoTabuleiro) {
   const [fila, setFila] = useState<CenaOrdenacao[]>([]);
   const [mensagem, setMensagem] = useState("");
   const [focoDisponivel, setFocoDisponivel] = useState(0);
+  const [destacada, setDestacada] = useState<string | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const concluiu = useRef(false);
+  const imersivo = Boolean(varianteOrdenacao);
 
   const pecas = conteudo.cenas.every(autodescritiva);
-  const rotuloCena = (cena: CenaOrdenacao) =>
+  const rotuloCena = (cenaItem: CenaOrdenacao) =>
     conteudo.ocultarNomes
-      ? (objetoDaFigura(cena.simbolo) ?? `Cena ${conteudo.cenas.findIndex((c) => c.id === cena.id) + 1}`)
-      : cena.nome;
-  const mostrarNome = (cena: CenaOrdenacao) => !conteudo.ocultarNomes && !autodescritiva(cena);
+      ? (objetoDaFigura(cenaItem.simbolo) ?? `Cena ${conteudo.cenas.findIndex((c) => c.id === cenaItem.id) + 1}`)
+      : cenaItem.nome;
+  const mostrarNome = (cenaItem: CenaOrdenacao) => !conteudo.ocultarNomes && !autodescritiva(cenaItem);
 
   const disponiveis = useMemo(
-    () => conteudo.cenas.filter((cena) => !fila.some((item) => item.id === cena.id)),
+    () => conteudo.cenas.filter((cenaItem) => !fila.some((item) => item.id === cenaItem.id)),
     [conteudo.cenas, fila],
   );
 
@@ -60,27 +72,34 @@ export function TabuleiroOrdenacao({
 
   useEffect(() => {
     registrarObterDica(() => {
-      const colocadas = filaAtual.current.map((cena) => cena.id);
+      const colocadas = filaAtual.current.map((cenaItem) => cenaItem.id);
       const chave = colocadas.join(",");
       const pedidos = pedidosDica.current;
       pedidos.nivel = pedidos.chave === chave ? pedidos.nivel + 1 : 1;
       pedidos.chave = chave;
       const texto = dicaOrdenacao(conteudo, colocadas, pedidos.nivel);
       setMensagem(texto);
+      let certas = 0;
+      while (certas < colocadas.length && colocadas[certas] === conteudo.ordemCorreta[certas]) certas += 1;
+      const proxima = conteudo.ordemCorreta[certas];
+      setDestacada(proxima && pedidos.nivel >= 2 ? proxima : null);
       return texto;
     });
     return () => registrarObterDica(null);
   }, [conteudo, registrarObterDica]);
 
-  function colocar(cena: CenaOrdenacao) {
+  function colocar(cenaItem: CenaOrdenacao) {
     // Com intrusas sobra peça: a fila não passa do número de espaços.
-    if (concluiu.current || fila.length >= conteudo.ordemCorreta.length || fila.some((item) => item.id === cena.id)) {
+    if (concluiu.current || fila.length >= conteudo.ordemCorreta.length || fila.some((item) => item.id === cenaItem.id)) {
       if (fila.length >= conteudo.ordemCorreta.length) setMensagem("Todos os espaços estão ocupados. Use Desfazer para trocar.");
       return;
     }
-    const proxima = [...fila, cena];
+    // DIF: a primeira peça colocada dá a largada no tempo da tentativa.
+    aoAgir?.();
+    const proxima = [...fila, cenaItem];
     setFila(proxima);
     setMensagem("");
+    setDestacada(null);
     if (proxima.length !== conteudo.ordemCorreta.length) return;
     if (mesmaOrdem(proxima.map((item) => item.id), conteudo.ordemCorreta)) {
       concluiu.current = true;
@@ -94,6 +113,7 @@ export function TabuleiroOrdenacao({
     if (concluiu.current || fila.length === 0) return;
     setFila((atual) => atual.slice(0, -1));
     setMensagem("");
+    setDestacada(null);
   }
 
   function aoTeclado(evento: KeyboardEvent<HTMLDivElement>) {
@@ -115,9 +135,108 @@ export function TabuleiroOrdenacao({
     }
     if (evento.key === "Enter" || evento.key === " ") {
       evento.preventDefault();
-      const cena = disponiveis[focoDisponivel];
-      if (cena) colocar(cena);
+      const cenaItem = disponiveis[focoDisponivel];
+      if (cenaItem) colocar(cenaItem);
     }
+  }
+
+  const alertaIntrusas = conteudo.intrusas
+    ? pecas
+      ? conteudo.intrusas === 1
+        ? "Atenção: uma peça sobra e fica de fora."
+        : `Atenção: ${conteudo.intrusas} peças sobram e ficam de fora.`
+      : conteudo.intrusas === 1
+        ? "Atenção: uma cena não faz parte da história e fica de fora."
+        : `Atenção: ${conteudo.intrusas} cenas não fazem parte da história e ficam de fora.`
+    : null;
+
+  if (imersivo) {
+    return (
+      <div
+        className={cena.mesa}
+        data-variante={varianteOrdenacao}
+        data-testid="mesa-ordenacao"
+        ref={raiz}
+        tabIndex={0}
+        onKeyDown={aoTeclado}
+      >
+        <div className={cena.bancada}>
+          <p className={cena.enunciado}>
+            <TextoComFiguras texto={conteudo.enunciado} />
+          </p>
+
+          <ol
+            className={cena.fila}
+            aria-label={pecas ? "Peças na ordem escolhida" : "Cenas na ordem escolhida"}
+          >
+            {conteudo.ordemCorreta.map((_, indice) => {
+              const item = fila[indice];
+              return (
+                <li
+                  key={`slot-${indice}`}
+                  className={cena.slot}
+                  data-preenchido={Boolean(item)}
+                >
+                  {item ? (
+                    <>
+                      <span aria-hidden={!pecas}>
+                        <Figura simbolo={item.simbolo} />
+                      </span>
+                      {mostrarNome(item) ? <VisuallyHidden>{item.nome}</VisuallyHidden> : null}
+                      {conteudo.ocultarNomes ? <VisuallyHidden>{rotuloCena(item)}</VisuallyHidden> : null}
+                    </>
+                  ) : (
+                    <span aria-hidden="true">{indice + 1}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {alertaIntrusas ? <p className={cena.alerta}>{alertaIntrusas}</p> : null}
+
+          <div
+            className={cena.pecas}
+            role="group"
+            aria-label={pecas ? "Peças para ordenar" : "Cenas para ordenar"}
+          >
+            {disponiveis.map((item, indice) => (
+              <UnstyledButton
+                key={item.id}
+                className={cena.peca}
+                data-foco={indice === focoDisponivel}
+                data-dica={destacada === item.id}
+                onClick={() => {
+                  setFocoDisponivel(indice);
+                  colocar(item);
+                }}
+                aria-label={`Colocar ${rotuloCena(item)}`}
+              >
+                <span aria-hidden="true">
+                  <Figura simbolo={item.simbolo} />
+                </span>
+                {mostrarNome(item) ? <span className={cena.nome}>{item.nome}</span> : null}
+              </UnstyledButton>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className={cena.desfazer}
+            onClick={desfazer}
+            disabled={fila.length === 0 || concluiu.current}
+          >
+            Desfazer
+          </button>
+
+          <NoHud lugar="jogo">
+            <p className={cena.mensagem} role="status">
+              {mensagem}
+            </p>
+          </NoHud>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -132,17 +251,17 @@ export function TabuleiroOrdenacao({
         </Text>
         <ol className={estilos.filaOrdenacao} aria-label={pecas ? "Peças na ordem escolhida" : "Cenas na ordem escolhida"}>
           {conteudo.ordemCorreta.map((_, indice) => {
-            const cena = fila[indice];
+            const item = fila[indice];
             return (
-              <li key={`slot-${indice}`} className={estilos.slotOrdenacao} data-preenchido={Boolean(cena)}>
+              <li key={`slot-${indice}`} className={estilos.slotOrdenacao} data-preenchido={Boolean(item)}>
                 <span className={estilos.numeroCarta}>{indice + 1}</span>
-                {cena ? (
+                {item ? (
                   <>
                     <span className={estilos.figura} aria-hidden={!pecas}>
-                      <Figura simbolo={cena.simbolo} />
+                      <Figura simbolo={item.simbolo} />
                     </span>
-                    {mostrarNome(cena) ? <span className={estilos.nomeFigura}>{cena.nome}</span> : null}
-                    {conteudo.ocultarNomes ? <VisuallyHidden>{rotuloCena(cena)}</VisuallyHidden> : null}
+                    {mostrarNome(item) ? <span className={estilos.nomeFigura}>{item.nome}</span> : null}
+                    {conteudo.ocultarNomes ? <VisuallyHidden>{rotuloCena(item)}</VisuallyHidden> : null}
                   </>
                 ) : (
                   <span className={estilos.nomeFigura}>Espaço livre</span>
@@ -157,33 +276,27 @@ export function TabuleiroOrdenacao({
         <Text size="sm" fw={600}>
           {pecas ? "Peças disponíveis" : "Cenas disponíveis"}
         </Text>
-        {conteudo.intrusas ? (
+        {alertaIntrusas ? (
           <Text size="sm" c="dimmed">
-            {pecas
-              ? conteudo.intrusas === 1
-                ? "Atenção: uma peça sobra e fica de fora."
-                : `Atenção: ${conteudo.intrusas} peças sobram e ficam de fora.`
-              : conteudo.intrusas === 1
-                ? "Atenção: uma cena não faz parte da história e fica de fora."
-                : `Atenção: ${conteudo.intrusas} cenas não fazem parte da história e ficam de fora.`}
+            {alertaIntrusas}
           </Text>
         ) : null}
         <div className={estilos.gradePecas} role="group" aria-label={pecas ? "Peças para ordenar" : "Cenas para ordenar"}>
-          {disponiveis.map((cena, indice) => (
+          {disponiveis.map((item, indice) => (
             <UnstyledButton
-              key={cena.id}
+              key={item.id}
               className={estilos.pecaAcao}
               data-foco={indice === focoDisponivel}
               onClick={() => {
                 setFocoDisponivel(indice);
-                colocar(cena);
+                colocar(item);
               }}
-              aria-label={`Colocar ${rotuloCena(cena)}`}
+              aria-label={`Colocar ${rotuloCena(item)}`}
             >
               <span className={estilos.figura} aria-hidden="true">
-                <Figura simbolo={cena.simbolo} />
+                <Figura simbolo={item.simbolo} />
               </span>
-              {mostrarNome(cena) ? <span className={estilos.nomeFigura}>{cena.nome}</span> : null}
+              {mostrarNome(item) ? <span className={estilos.nomeFigura}>{item.nome}</span> : null}
             </UnstyledButton>
           ))}
           {disponiveis.length === 0 ? (

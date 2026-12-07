@@ -88,6 +88,7 @@ function Tabuleiro({
   conteudo,
   mesaDeFiguras,
   cartazDeLetra,
+  varianteOrdenacao,
   aoConcluir,
   registrarObterDica,
   aoEscolherFase,
@@ -98,6 +99,7 @@ function Tabuleiro({
   conteudo: ConteudoPartida;
   mesaDeFiguras: boolean;
   cartazDeLetra: boolean;
+  varianteOrdenacao?: "historias" | "palavra";
 } & ContratoTabuleiro) {
   switch (conteudo.tipo) {
     case "memoria":
@@ -132,8 +134,10 @@ function Tabuleiro({
       return (
         <TabuleiroOrdenacao
           conteudo={conteudo}
+          varianteOrdenacao={varianteOrdenacao}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
         />
       );
     case "labirinto":
@@ -258,9 +262,16 @@ export function PartidaJogo({
   useTemaDoPalco(tema);
   const mesaDeFiguras = tema.id === "memoria";
   const cartazDeLetra = tema.id === "letra";
-  // Memória, Letra inicial e o jardim do Labirinto: placa com fase, pausa junto ao relógio,
+  const varianteOrdenacao =
+    tema.id === "historias" || tema.id === "palavra" ? tema.id : undefined;
+  // Memória, Letra, Labirinto e Ordenação: placa com fase, pausa junto ao relógio,
   // Como jogar e Escolher fase na pausa.
-  const placasDeMesa = mesaDeFiguras || cartazDeLetra || tema.id === "labirinto" || tema.id === "jardim";
+  const placasDeMesa =
+    mesaDeFiguras ||
+    cartazDeLetra ||
+    tema.id === "labirinto" ||
+    tema.id === "jardim" ||
+    Boolean(varianteOrdenacao);
   const camada = useCamadaDoPalco();
 
   const consultaCatalogo = consultaCatalogoJogos({
@@ -679,6 +690,7 @@ export function PartidaJogo({
           conteudo={etapa.mesa.conteudo}
           mesaDeFiguras={mesaDeFiguras}
           cartazDeLetra={cartazDeLetra}
+          varianteOrdenacao={varianteOrdenacao}
           aoConcluir={() => aoAtingirObjetivo(etapa.mesa)}
           registrarObterDica={registrarObterDica}
           aoEscolherFase={escolhaLiberada && escolhaNaPausa ? abrirEscolhaFase : undefined}

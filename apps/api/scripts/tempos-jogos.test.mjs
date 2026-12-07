@@ -7,7 +7,16 @@ import { test } from "node:test";
 import { CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 
-const COM_TEMPO = ["memoria", "ligue-pontos", "trilha-estrelas", "letra-inicial", "labirinto", "entrega-jardim"];
+const COM_TEMPO = [
+  "memoria",
+  "ligue-pontos",
+  "trilha-estrelas",
+  "letra-inicial",
+  "labirinto",
+  "entrega-jardim",
+  "historias-cenas",
+  "forme-palavra",
+];
 
 const tabela = (id) => {
   const jogo = CATALOGO_JOGOS_E5.find((item) => item.id === id);
@@ -34,6 +43,11 @@ test("Caminhos e labirintos e Entrega no jardim: 20 s + 1 s por casa livre do ma
   const esperado = [31, 35, 43, 51, 59, 69, 79, 91, 103, 117, 131, 145, 159, 173, 173];
   assert.deepEqual(tabela("labirinto"), esperado);
   assert.deepEqual(tabela("entrega-jardim"), esperado);
+});
+
+test("Histórias em cenas e Forme a palavra: 20 s + 10 s por peça do maior conjunto", () => {
+  assert.deepEqual(tabela("historias-cenas"), [40, 50, 50, 60, 60, 60, 70, 70, 80, 80, 80, 90, 90, 100, 100]);
+  assert.deepEqual(tabela("forme-palavra"), [50, 60, 60, 70, 70, 70, 80, 80, 80, 90, 90, 90, 100, 100, 110]);
 });
 
 test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos com tempo", () => {

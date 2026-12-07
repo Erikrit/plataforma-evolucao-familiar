@@ -1,0 +1,170 @@
+/*
+ * Lote Ordenação (V2-PALCO 05): cinema de papel (Histórias) e oficina de tipos (Forme a palavra).
+ * Usa a janela medida pelo palco entre as placas do HUD.
+ */
+.mesa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  outline: none;
+}
+
+.mesa:focus-visible {
+  outline: none;
+}
+
+.bancada {
+  display: grid;
+  width: min(100%, 610px);
+  gap: clamp(8px, 2dvh, 16px);
+  justify-items: stretch;
+}
+
+.enunciado {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #f2bf75;
+  border-radius: 12px;
+  background: #3a2039ec;
+  color: #fff2d0;
+  font: 700 clamp(18px, 4vw, 26px)/1.25 Georgia, serif;
+  text-align: center;
+}
+
+.mesa[data-variante="palavra"] .enunciado {
+  background: #172e56ec;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: #251926e8;
+  border-block: 5px dotted #ca9b68;
+}
+
+.mesa[data-variante="palavra"] .fila {
+  border: 0;
+  border-radius: 6px;
+  background: #eed3a1;
+  color: #482d15;
+}
+
+.slot {
+  display: grid;
+  min-width: 44px;
+  min-height: 46px;
+  place-items: center;
+  padding: 2px 5px;
+  border: 1px dashed currentColor;
+  border-radius: 6px;
+  color: #fff2d0;
+  font-size: clamp(19px, 5vw, 32px);
+}
+
+.mesa[data-variante="palavra"] .slot {
+  color: #482d15;
+}
+
+.slot[data-preenchido="true"] {
+  border-style: solid;
+}
+
+.pecas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.alerta {
+  margin: 0;
+  color: #fff2d0;
+  font: 600 14px/1.3 system-ui, sans-serif;
+  text-align: center;
+}
+
+.peca {
+  display: grid;
+  min-width: 44px;
+  min-height: 46px;
+  place-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border: 2px solid #ffdc8b;
+  border-radius: 6px;
+  background: linear-gradient(#fbe7bf, #bb9068);
+  box-shadow: 0 3px #664123;
+  color: #43250e;
+  font-size: clamp(19px, 5vw, 32px);
+  touch-action: manipulation;
+}
+
+.nome {
+  max-width: 5.5rem;
+  font: 600 11px/1.15 system-ui, sans-serif;
+  text-align: center;
+}
+
+.mesa[data-variante="palavra"] .peca {
+  font-family: Georgia, serif;
+  background: linear-gradient(#fff3c6, #e3a754);
+}
+
+.peca:focus-visible,
+.peca[data-foco="true"] {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.peca[data-dica="true"] {
+  outline: 3px dashed #ffedaa;
+  outline-offset: 2px;
+}
+
+.desfazer {
+  justify-self: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border: 2px solid #ffdc8b;
+  border-radius: 12px;
+  background: linear-gradient(#ffe7ad, #e6aa58);
+  box-shadow: 0 4px #664123;
+  color: #43250e;
+  font: 600 16px/1.2 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+
+.desfazer:disabled {
+  opacity: 0.45;
+}
+
+.desfazer:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.mensagem {
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #211926dc;
+  color: #fff2d0;
+  font: 600 14px/1.25 system-ui, sans-serif;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  .bancada {
+    width: min(95vw, 900px);
+  }
+}

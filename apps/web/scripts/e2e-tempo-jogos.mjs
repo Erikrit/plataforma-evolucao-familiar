@@ -11,6 +11,8 @@
  * 5. Entrega no jardim: raposa da Trilha, largada no primeiro passo, caixa postal só depois das
  *    entregas, direção da raposa e conclusão com o tempo ativo. Caminhos e labirintos e Entrega no
  *    jardim nas fases 1 e 15, em seis telas: cenário, mapa inteiro visível, setas, dica na casa.
+ * 6. Forme a palavra: oficina, largada na primeira peça, Desfazer e conclusão com tempo. Histórias
+ *    em cenas e Forme a palavra nas fases 1 e 15, em seis telas: cenário, encaixes e teclado.
  *
  * Relógio do navegador controlado (Playwright clock). Não grava no banco: início, expiração e
  * conclusão são respondidos no navegador; as regras do servidor estão no smoke:e5.
@@ -27,6 +29,7 @@ import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-traca
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "../../api/prisma/catalogo-jogos-memoria-escolha-e5.mjs";
 import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../../api/prisma/catalogo-jogos-expansao-e5.mjs";
+import { CATALOGO_JOGOS_E5 } from "../../api/prisma/catalogos-oficiais.mjs";
 
 const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -482,6 +485,131 @@ async function provarCampoDoLabirinto(navegador, jogo, numero, cenario) {
   }
 }
 
+const HISTORIAS = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "historias-cenas");
+const FORME = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "forme-palavra");
+
+/** Conteúdo do motor de Ordenação a partir da variante 0 do catálogo (ordem correta, peças embaralhadas). */
+function conteudoOrdenacao(jogo, numero) {
+  const conjunto = jogo.fases[numero - 1].configuracao.conjuntos[0];
+  const ordemCorreta = conjunto.cenas.map((cena) => cena.id);
+  const extras = conjunto.intrusas ?? [];
+  // Embaralha de forma estável: última peça primeiro, para o teste não depender de Math.random.
+  const cenas = [...conjunto.cenas.slice(1), ...extras, conjunto.cenas[0]];
+  return {
+    tipo: "ordenacao",
+    enunciado: conjunto.enunciado,
+    cenas,
+    ordemCorreta,
+    ...(conjunto.ocultarNomes ? { ocultarNomes: true } : {}),
+    ...(extras.length ? { intrusas: extras.length } : {}),
+  };
+}
+
+async function provarFormeAPalavra(navegador) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = conteudoOrdenacao(FORME, 1);
+    const fase = `${API}/pessoas/${PESSOA}/jogos/${FORME.id}/fases/1`;
+    const conclusoes = [];
+    await contexto.route(`${fase}/iniciar`, (rota) => rota.fulfill({
+      status: 201, json: { versao: FORME.versao, tipoMecanica: "ordenacao", conteudo, tempo: tempo(50), melhorEstrelas: null },
+    }));
+    await contexto.route(`${fase}/concluir`, (rota) => {
+      conclusoes.push(JSON.parse(rota.request().postData() ?? "{}"));
+      return rota.fulfill({ status: 201, json: {
+        concluidaEm: new Date().toISOString(), versaoConclusao: FORME.versao, primeiraDescoberta: true, estrelas: 3, melhorEstrelas: 3,
+      } });
+    });
+    const pagina = await contexto.newPage();
+    const erros = [];
+    pagina.on("pageerror", (erro) => erros.push(erro.message));
+    await pagina.clock.install();
+    await pagina.goto(urlPartida(FORME.id));
+    await pagina.getByRole("timer").waitFor();
+    await pagina.getByTestId("mesa-ordenacao").waitFor();
+    await pagina.clock.runFor(5_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 50 segundos, parado", "contou antes da primeira peça");
+
+    const pecas = pagina.getByRole("group", { name: /para ordenar$/ }).getByRole("button");
+    // Conteúdo embaralhado: preencher na ordem da grade enche a fila fora da resposta.
+    const total = conteudo.ordemCorreta.length;
+    await pecas.first().click();
+    await pagina.clock.runFor(3_000);
+    assert.equal(await rotuloTempo(pagina), "Tempo restante: 47 segundos", "a primeira peça não deu a largada");
+    for (let i = 1; i < total; i += 1) await pecas.first().click();
+    await pagina.getByRole("status").filter({ hasText: "Ainda não está na ordem" }).waitFor();
+    for (let i = 0; i < total; i += 1) await pagina.getByRole("button", { name: "Desfazer" }).click();
+    assert.equal(await pecas.count(), conteudo.cenas.length, "Desfazer não devolveu as peças");
+
+    for (const id of conteudo.ordemCorreta) {
+      const cena = conteudo.cenas.find((item) => item.id === id);
+      await pagina.getByRole("button", { name: `Colocar ${cena.nome}` }).click();
+    }
+    await pagina.getByRole("img", { name: "Avaliação da fase: 3 de 3 estrelas" }).waitFor({ timeout: 5_000 });
+    assert.equal(conclusoes.length, 1, "a conclusão não foi enviada uma vez");
+    assert.equal(conclusoes[0].usouDica, false);
+    assert.ok(conclusoes[0].tempoAtivoMs >= 3_000 && conclusoes[0].tempoAtivoMs < 4_000, `tempo ativo: ${conclusoes[0].tempoAtivoMs}`);
+    assert.deepEqual(erros, [], "erros na página");
+    console.log("PASS Forme a palavra: oficina, largada na 1ª peça, Desfazer e conclusão com tempo");
+  } finally {
+    await contexto.close();
+  }
+}
+
+async function provarMesaDeOrdenacao(navegador, jogo, numero, cenario, tempoBase) {
+  const contexto = await contextoLogado(navegador);
+  try {
+    const conteudo = conteudoOrdenacao(jogo, numero);
+    await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${jogo.id}/fases/${numero}/iniciar`, (rota) =>
+      rota.fulfill({ status: 201, json: { versao: jogo.versao, conteudo, tempo: tempo(tempoBase) } }),
+    );
+    const pagina = await contexto.newPage();
+    await pagina.emulateMedia({ reducedMotion: "reduce" });
+    const fundo = pagina.waitForResponse((r) => r.url().includes(cenario) && r.ok(), { timeout: 10_000 });
+    await Promise.all([fundo, pagina.goto(urlPartida(jogo.id, numero))]);
+    const mesa = pagina.getByTestId("mesa-ordenacao");
+    await mesa.waitFor();
+    const pecas = pagina.getByRole("group", { name: /para ordenar$/ }).getByRole("button");
+    await pecas.first().waitFor();
+    assert.equal(await pecas.count(), conteudo.cenas.length);
+    await mesa.focus();
+    await pagina.keyboard.press("ArrowRight");
+    await pagina.keyboard.press("Enter");
+    assert.equal(await pecas.count(), conteudo.cenas.length - 1, "o teclado não colocou a peça");
+    await pagina.getByRole("button", { name: "Desfazer" }).click();
+
+    for (const [width, height] of [[320, 568], [390, 844], [412, 915], [768, 1024], [1280, 800], [844, 390]]) {
+      await pagina.setViewportSize({ width, height });
+      await pagina.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const slots = pagina.getByRole("list", { name: /ordem escolhida$/ }).locator("li");
+      const botoes = pagina.getByRole("group", { name: /para ordenar$/ }).getByRole("button");
+      const caixas = [
+        ...(await slots.evaluateAll((elementos) => elementos.map((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return { x, y, width, height, livre: true };
+        }))),
+        ...(await botoes.evaluateAll((elementos) => elementos.map((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          const livre = el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+          return { x, y, width, height, livre };
+        }))),
+      ];
+      for (const c of caixas) {
+        assert.ok(c.width >= 44 && c.height >= 44 && c.x >= 0 && c.y >= 0 &&
+          c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
+        `alvo inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
+      }
+      if (process.env.PEF_CAPTURAS_DIR) {
+        mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `${jogo.id}-${numero}-${width}x${height}.png`) });
+      }
+    }
+    console.log(`PASS ${jogo.nome}: fase ${numero} em seis telas, cenário ${cenario}, encaixes e teclado`);
+  } finally {
+    await contexto.close();
+  }
+}
+
 async function provarTrilha(navegador) {
   const contexto = await contextoLogado(navegador);
   try {
@@ -528,7 +656,12 @@ try {
   await provarCampoDoLabirinto(navegador, LABIRINTO, 15, "jardim-lunar");
   await provarCampoDoLabirinto(navegador, JARDIM, 1, "jardim-postal");
   await provarCampoDoLabirinto(navegador, JARDIM, 15, "jardim-postal");
-  console.log("e2e-tempo-jogos: 15 cenários OK");
+  await provarFormeAPalavra(navegador);
+  await provarMesaDeOrdenacao(navegador, HISTORIAS, 1, "cinema", 40);
+  await provarMesaDeOrdenacao(navegador, HISTORIAS, 15, "cinema", 100);
+  await provarMesaDeOrdenacao(navegador, FORME, 1, "oficina", 50);
+  await provarMesaDeOrdenacao(navegador, FORME, 15, "oficina", 110);
+  console.log("e2e-tempo-jogos: 20 cenários OK");
 } finally {
   await navegador.close();
 }
