@@ -97,9 +97,7 @@ C1–C3 podem avançar em paralelo à fila principal. A integração das reposi�
 
 ## 6. Portões e próximo comando
 
-Executar PALCO 05B para desativar Robô com setas. Registrar a homologação pendente de Do menor ao maior, Sudoku de figuras e Letra inicial. Em seguida, fechar PALCO 05 e executar PALCO 07; Jardim dos Cristais abre o pacote V2-JOGOS-2D após a estabilização do palco.
-
-04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.
+Executar PALCO 07 em sessão nova. Após a regressão e o QG-2 de entrega, seguir as etapas 5, 6, 6A e 7 da fila.
 
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.
 
