@@ -158,3 +158,11 @@ Letra inicial passa a usar o cenário e o cartaz do protótipo, com tempo da
 tentativa e estrelas por fase no motor de Escolha. Os demais motores
 seguem nos próximos lotes.
 ```
+
+### Aceite artístico do lote Labirinto (07/12/2026)
+
+Homologar Letra inicial no aparelho; em seguida implementar Caminhos e labirintos + Entrega no jardim com os protótipos aprovados do PALCO 05.
+
+- [Caminhos e labirintos](referencia-05-labirinto/Caminhos-e-labirintos-raposa.html) usa [jardim lunar](referencia-05-labirinto/jardim-lunar.webp) e a raposa da Trilha para chegar ao portão.
+- [Entrega no jardim](referencia-05-labirinto/Entrega-no-jardim-raposa-sem-bolsa.html) usa [jardim postal](referencia-05-labirinto/jardim-postal.webp) e a mesma raposa, sem bolsa. Passar pelas entregas antes de chegar à caixa postal.
+- Reutilizar o atlas aprovado da Trilha, o motor de Labirinto e as regras DIF/EST. Preservar mapas, variantes e objetivos oficiais. Comparar os dois títulos em retrato e paisagem, nas fases 1 e 15. Conferir a silhueta da raposa nas casas menores, direção do movimento, dica, identificação da saída e entregas.

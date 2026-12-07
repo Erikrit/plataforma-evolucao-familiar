@@ -34,3 +34,7 @@ Arte 2.5D original gerada por IA para o projeto e aprovada pelo responsável em 
 ## Letra inicial e Adivinha pela pista
 
 Cenários Cartoon 2.5D gerados por IA para a plataforma e aprovados em 07/12/2026. Os WebPs correspondem às imagens embutidas nos [protótipos aprovados](docs/esteira/tickets/v2-palco-jogos/referencia-05-escolha/).
+
+## Lote Labirinto do PALCO 05
+
+Cenários Cartoon 2.5D originais gerados por IA para o projeto e aprovados em 07/12/2026. [WebPs e protótipos](docs/esteira/tickets/v2-palco-jogos/referencia-05-labirinto/). Mascote reutilizado da Trilha das Estrelas.
