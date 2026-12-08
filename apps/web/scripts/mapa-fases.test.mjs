@@ -19,6 +19,8 @@ const {
   pontosDoCaminho,
   NIVEIS_MAPA,
   rotuloNivel,
+  niveisLiberados,
+  nivelParaContinuar,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 
 const fase = (numero, estado = "nao_explorada", liberada = false, melhorEstrelas = null) => ({
@@ -62,11 +64,73 @@ test("após concluir mostra Ver trilha e Próxima quando houver", () => {
   assert.deepEqual(acoesAposConcluirFase({ temProxima: true }), {
     verTrilha: true,
     proximaFase: true,
+    jogarNoProximoNivel: null,
   });
   assert.deepEqual(acoesAposConcluirFase({ temProxima: false }), {
     verTrilha: true,
     proximaFase: false,
+    jogarNoProximoNivel: null,
   });
+});
+
+test("REJ-02: última fase do nível oferecee Jogar no próximo com Ver trilha", () => {
+  assert.deepEqual(
+    acoesAposConcluirFase({ temProxima: false, proximoNivel: "medio" }),
+    { verTrilha: true, proximaFase: false, jogarNoProximoNivel: "medio" },
+  );
+  assert.deepEqual(
+    acoesAposConcluirFase({ temProxima: false, proximoNivel: "dificil" }),
+    { verTrilha: true, proximaFase: false, jogarNoProximoNivel: "dificil" },
+  );
+});
+
+test("REJ-02: inicia em Fácil e libera o próximo ao concluir todas as fases", () => {
+  assert.deepEqual(niveisLiberados({ totalFases: 3, concluidasPorNivel: {}, comConteudo: ["facil", "medio"] }), [
+    "facil",
+  ]);
+  assert.deepEqual(
+    niveisLiberados({
+      totalFases: 3,
+      concluidasPorNivel: { facil: [1, 2, 3] },
+      comConteudo: ["facil", "medio", "dificil"],
+    }),
+    ["facil", "medio"],
+  );
+  assert.deepEqual(
+    niveisLiberados({
+      totalFases: 3,
+      concluidasPorNivel: { facil: [1, 2, 3], medio: [1, 2, 3] },
+      comConteudo: ["facil", "medio", "dificil"],
+    }),
+    ["facil", "medio", "dificil"],
+  );
+});
+
+test("REJ-02: continuar no nível liberado com pendência, senão o mais alto liberado", () => {
+  assert.equal(
+    nivelParaContinuar({
+      liberados: ["facil", "medio"],
+      totalFases: 3,
+      concluidasPorNivel: { facil: [1, 2, 3], medio: [1] },
+    }),
+    "medio",
+  );
+  assert.equal(
+    nivelParaContinuar({
+      liberados: ["facil"],
+      totalFases: 3,
+      concluidasPorNivel: { facil: [1] },
+    }),
+    "facil",
+  );
+  assert.equal(
+    nivelParaContinuar({
+      liberados: ["facil", "medio"],
+      totalFases: 3,
+      concluidasPorNivel: { facil: [1, 2, 3], medio: [1, 2, 3] },
+    }),
+    "medio",
+  );
 });
 
 test("caminho do mapa cobre as 15 fases do protótipo", () => {

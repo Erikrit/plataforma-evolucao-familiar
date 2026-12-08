@@ -38,7 +38,10 @@ const FORMULAS = {
   /** 30 s + 4 s por cristal da meta (provisório até a homologação DIF-10). */
   "jardim-cristais": (config) => 30 + 4 * config.meta,
   // Planejamento de rotas por fase e por cobra. Calibração humana no DIF-10.
-  "cobrinha-no-saida": (config, numero) => 25 + 5 * config.cenarios[0].length + 2 * numero,
+  "cobrinha-no-saida": (config, numero) => {
+    const cenarios = config.cenarios ?? config.niveis?.facil?.cenarios;
+    return 25 + 5 * cenarios[0].length + 2 * numero;
+  },
   // Três rodadas de memória. Calibração humana no DIF-10.
   "orquestra-bosque": (config, numero) =>
     30 + 4 * maior(config.cenarios.map((sequencias) => sequencias.join("").length)) + numero,

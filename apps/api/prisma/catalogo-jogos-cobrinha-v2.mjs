@@ -62,6 +62,12 @@ const tabuleiros = [
   ],
 ];
 
+/** Médio: mesma quantidade de variantes, tabuleiros ~5 fases à frente (teto 15). */
+function cenariosMedio(indiceFacil) {
+  const indice = Math.min(indiceFacil + 5, tabuleiros.length - 1);
+  return tabuleiros[indice];
+}
+
 export const CATALOGO_JOGO_COBRINHA_V2 = [{
   id: "cobrinha-no-saida",
   nome: "Cobrinha · Nó de Saída",
@@ -79,6 +85,10 @@ export const CATALOGO_JOGO_COBRINHA_V2 = [{
     titulo: i === 12 ? "Nó de saída" : `Caminhos da clareira ${i + 1}`,
     objetivo: `Libere as ${cenarios[0].length} cobras.`,
     dificuldade: i < 5 ? "simples" : i < 10 ? "media" : "avancada",
-    configuracao: { cenarios },
+    // REJ: Fácil na raiz (régua/checks); Médio em niveis (piloto 08A).
+    configuracao: {
+      cenarios,
+      niveis: { medio: { cenarios: cenariosMedio(i) } },
+    },
   })),
 }];

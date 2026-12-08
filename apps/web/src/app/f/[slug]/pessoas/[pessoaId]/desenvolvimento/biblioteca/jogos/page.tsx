@@ -67,11 +67,16 @@ function CartaoContinuar({
   const { jogo, faseNumero } = continuar;
   const cores = corDoJogo(jogo.id);
   const nomeCurto = nomeCurtoJogo(jogo.id, jogo.nome);
+  const consultaNivel = consultaCatalogoJogos({
+    categoria: new URLSearchParams(consulta.startsWith("?") ? consulta.slice(1) : consulta).get("categoria"),
+    fases: new URLSearchParams(consulta.startsWith("?") ? consulta.slice(1) : consulta).get("fases"),
+    nivel: jogo.nivelContinuar ?? "facil",
+  });
   // PALCO 08: sem números/marcadores de fase na tela do catálogo; só nome e ícone.
   return (
     <UnstyledButton
       component={Link}
-      href={`${biblioteca}/${jogo.id}/fases/${faseNumero}/jogar${consulta}`}
+      href={`${biblioteca}/${jogo.id}/fases/${faseNumero}/jogar${consultaNivel}`}
       className={estilosJogos.cartaoContinuar}
       style={{
         ["--fundo-jogo" as string]: cores.fundo,
@@ -110,16 +115,21 @@ function ItemCatalogoJogo({
 
   function aoTocarIcone() {
     const destino = destinoAberturaDoJogo(jogo.fases);
+    const consultaNivel = consultaCatalogoJogos({
+      categoria: new URLSearchParams(consulta.startsWith("?") ? consulta.slice(1) : consulta).get("categoria"),
+      fases: new URLSearchParams(consulta.startsWith("?") ? consulta.slice(1) : consulta).get("fases"),
+      nivel: jogo.nivelContinuar ?? "facil",
+    });
     if (destino.tipo === "mapa") {
       const faseBase = jogo.fases[0]?.numero ?? 1;
       router.push(
-        `${biblioteca}/${jogo.id}/fases/${faseBase}/jogar${consultaComMapa(consulta)}`,
+        `${biblioteca}/${jogo.id}/fases/${faseBase}/jogar${consultaComMapa(consultaNivel)}`,
       );
       return;
     }
     router.push(
       `${biblioteca}/${jogo.id}/fases/${destino.numero}/jogar${
-        abrirMapa ? consultaComMapa(consulta) : consulta
+        abrirMapa ? consultaComMapa(consultaNivel) : consultaNivel
       }`,
     );
   }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Stack, Text, UnstyledButton } from "@mantine/core";
 import { gravarSomLigado, lerSomLigado, type TipoComemoracao } from "@/lib/comemoracao-jogo";
-import { acoesAposConcluirFase } from "@/lib/mapa-fases";
+import { acoesAposConcluirFase, type NivelMapa } from "@/lib/mapa-fases";
 import { pararSomComemoracao, tocarSomComemoracao } from "@/lib/som-comemoracao";
 import { plural } from "@/lib/plural";
 import estilos from "./jogos.module.css";
@@ -112,6 +112,7 @@ export function ComemoracaoJogo({
   aoJogarDeNovo,
   aoVerTrilha,
   hrefProxima,
+  hrefJogarNoProximoNivel = null,
   hrefOutroJogo,
   hrefReverFase,
   portalProps,
@@ -126,6 +127,8 @@ export function ComemoracaoJogo({
   /** V2-PALCO 08: abre o mapa interno; repetir fase é pelo mapa. */
   aoVerTrilha?: () => void;
   hrefProxima: string | null;
+  /** REJ-02: última fase do nível libera o próximo. */
+  hrefJogarNoProximoNivel?: { href: string; rotulo: string; nivel: NivelMapa } | null;
   hrefOutroJogo: string;
   hrefReverFase: string;
   /** Camada do palco: a comemoração fica no mundo do jogo, com o tema dele (PAL-IM-05). */
@@ -161,9 +164,13 @@ export function ComemoracaoJogo({
   const rotuloEstrelas = avaliada
     ? `Avaliação da fase: ${avaliacao.estrelas} de 3 estrelas`
     : plural(estrelas, "estrela", "estrelas");
-  // PALCO 08: Ver trilha + Próxima; repetir é no mapa. Sem aoVerTrilha, mantém JOG-V2-03/04.
+  // PALCO 08/08A: Ver trilha + Próxima ou Jogar no próximo nível; repetir é no mapa.
+  const temProximoNivel = Boolean(hrefJogarNoProximoNivel);
   const mapaAposConcluir = aoVerTrilha
-    ? acoesAposConcluirFase({ temProxima: Boolean(hrefProxima) })
+    ? acoesAposConcluirFase({
+        temProxima: Boolean(hrefProxima),
+        proximoNivel: hrefJogarNoProximoNivel?.nivel ?? null,
+      })
     : null;
   const acoes: Acao[] = mapaAposConcluir
     ? [
@@ -171,10 +178,17 @@ export function ComemoracaoJogo({
           rotulo: "Ver trilha",
           icone: "verTrilha",
           aoTocar: aoVerTrilha,
-          principal: !mapaAposConcluir.proximaFase,
+          principal: !mapaAposConcluir.proximaFase && !temProximoNivel,
         },
         ...(mapaAposConcluir.proximaFase && hrefProxima
           ? [{ rotulo: "Próxima fase", icone: "proxima" as const, href: hrefProxima, principal: true }]
+          : temProximoNivel && hrefJogarNoProximoNivel
+            ? [{
+                rotulo: hrefJogarNoProximoNivel.rotulo,
+                icone: "proxima" as const,
+                href: hrefJogarNoProximoNivel.href,
+                principal: true,
+              }]
           : trilha
             ? [{ rotulo: "Outro jogo", icone: "outroJogo" as const, href: hrefOutroJogo }]
             : []),

@@ -1,6 +1,8 @@
 # 08A — Progressão por nível e piloto na Cobrinha
 
-**Demanda:** V2-PALCO · **Status:** READY · **Depende de:** 08 + 08C (homologados) · **Risco:** alto (persistência).
+**Demanda:** V2-PALCO · **Status:** COMPLETED · **Depende de:** 08 + 08C (homologados) · **Risco:** alto (persistência).
+
+**Base:** 39b7065 · **Costura:** `mapa-fases` (ações/desbloqueio) + `regras-niveis` (API) + motor Cobrinha + partida/mapa.
 
 [Protótipo visual aprovado — Trilha com seletor de nível](https://chatgpt.com/library?file_id=libfile_6c3ff7f325b881919c474aa8ef428ead&account_id=personal).
 
@@ -17,3 +19,19 @@ Conferir retomada, reentrada, consulta sem perder a tentativa, bloqueios, desblo
 ## Execução no Claude Code
 
 Executar /implementar após 08. Usar o contrato comum e o motor já existente.
+
+**QG-1:** PASS — `sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011` ([evidência](../../evidencias/V2-PALCO/qg1-2026-12-08T19-33-51-069Z.json))
+
+**QG-2:** PASS — ticket (`qg2NoTicket`: schema + migração `progresso_nivel`); mesmo fingerprint ([evidência](../../evidencias/V2-PALCO/qg2-2026-12-08T19-53-48-820Z.json)). Não fecha entrega da demanda.
+
+**Verificador:** PASS — REJ-01/02/03, piloto Cobrinha, mapa/HUD; fingerprint conferido.
+
+**Homologação:** PASS — responsável aprovou o piloto no celular em 2026-12-08 (confirmação nesta conversa).
+
+**Fingerprint:** `sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011`
+
+**mensagemCommit:** |
+  feat(jogos): progressão por nível com piloto na Cobrinha
+
+  Persiste progresso por nível (legado como Fácil), sorteia variantes
+  sem repetir a anterior e libera o próximo nível ao completar a trilha.

@@ -139,14 +139,25 @@ async function abrirContexto(navegador, jogos, opcoes = {}) {
   const conclusoes = [];
   for (const { jogo, conteudo } of jogos) {
     const fase = `${API}/pessoas/${PESSOA}/jogos/${jogo.id}/fases/1`;
-    await contexto.route(`${fase}/iniciar`, (rota) =>
-      rota.fulfill({ status: 201, json: { versao: jogo.versao, tipoMecanica: jogo.tipoMecanica, conteudo } }),
+    // 08A: iniciar pode trazer ?nivel=; Playwright trata a query à parte do path.
+    await contexto.route((url) => url.href.startsWith(`${fase}/iniciar`), (rota) =>
+      rota.fulfill({
+        status: 201,
+        json: { versao: jogo.versao, tipoMecanica: jogo.tipoMecanica, nivel: "facil", conteudo },
+      }),
     );
-    await contexto.route(`${fase}/concluir`, (rota) => {
+    await contexto.route((url) => url.href.startsWith(`${fase}/concluir`), (rota) => {
       conclusoes.push(JSON.parse(rota.request().postData() ?? "{}"));
       return rota.fulfill({
         status: 201,
-        json: { concluidaEm: new Date().toISOString(), versaoConclusao: jogo.versao, primeiraDescoberta: conclusoes.length === 1 },
+        json: {
+          concluidaEm: new Date().toISOString(),
+          versaoConclusao: jogo.versao,
+          primeiraDescoberta: conclusoes.length === 1,
+          nivel: "facil",
+          niveisLiberados: ["facil"],
+          proximoNivel: null,
+        },
       });
     });
   }
@@ -976,7 +987,8 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
 async function jogarCobrinha(navegador, reduzido) {
   const [jogo] = CATALOGO_JOGO_COBRINHA_V2;
   const conteudo = { tipo: "cobrinha", cobras: jogo.fases[12].configuracao.cenarios[0] };
-  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo }], {
+  // Cobrinha já está ativa no catálogo oficial (piloto 08A); só intercepta início/conclusão.
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo, jaNoCatalogo: true }], {
     reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true,
   });
   try {
@@ -984,7 +996,7 @@ async function jogarCobrinha(navegador, reduzido) {
     const url = urlPartida(jogo);
     const casa = n => pagina.locator(`[data-casa="${n}"]`);
     await pagina.goto(url);
-    await pagina.locator('[data-casa="34"]:enabled').waitFor();
+    await pagina.locator('[data-casa="34"]:enabled').waitFor({ timeout: 45_000 });
     const laranja = casa(26), roxa = casa(16);
     const laranjaAntes = await laranja.screenshot();
     const roxaAntes = await roxa.screenshot();

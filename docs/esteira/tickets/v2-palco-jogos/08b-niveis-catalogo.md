@@ -1,6 +1,6 @@
 # 08B — Aplicar níveis e variantes ao catálogo
 
-**Demanda:** V2-PALCO · **Status:** PENDING · **Depende de:** 08A com aceite do piloto.
+**Demanda:** V2-PALCO · **Status:** READY · **Depende de:** 08A com aceite do piloto (homologado 2026-12-08).
 **Fecha entrega:** sim
 
 Completar os quatro níveis e as 15 fases da Cobrinha. Estender o contrato do 08A a todos os jogos ativos DOM e 2D em lotes por motor. Reutilizar mapa, seletor, regras de progressão, persistência e testes comuns. Cada motor fornece as variantes e a calibração por nível. Manter um único mapa por título, com sua identidade visual.

@@ -56,8 +56,8 @@
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | Implementado, aceite humano pendente | Concluir aceite de Orquestra, Feira e Trilha. |
 | **6A** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | COMPLETED técnico; homologação REPROVADA | Achados no aparelho: sobreposição, dois Sair, paisagem ausente. |
 | **6A.0** | [V2-PALCO 08C — camadas e paisagem do mapa](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) | COMPLETED + homologação PASS | Portal na camada + paisagem v3; MAP-08C-04 aprovado. |
-| **6A.1 — PRÓXIMA** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | READY | Após 08/08C homologados. Validar o contrato compartilhado antes da expansão. |
-| **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | PENDING | Após o aceite do piloto. Completar níveis e variantes dos títulos ativos. |
+| **6A.1** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | COMPLETED + homologação PASS | Contrato compartilhado validado no celular em 2026-12-08. |
+| **6A.2 — PRÓXIMA** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | READY | Após o aceite do piloto. Completar níveis e variantes dos títulos ativos. |
 | **6B** | [V2-CURADORIA 04 — integrar Canais do Jardim](tickets/v2-curadoria/04-integracao-canais-do-jardim.md) | PENDING | Jogo já prototipado e aprovado. Integrar após PALCO 08B. |
 | **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B e Canais do Jardim. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
@@ -106,7 +106,7 @@ Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D 
 ### Ordem revisada de execução (07/12/2026)
 
 1. **Agora — PALCO 08:** implementar o mapa comum em paralelo aos protótipos da Curadoria e ao aceite humano do pacote 2D.
-2. **PALCO 08A:** validar níveis, sorteio e persistência compartilhados com a Cobrinha.
+2. **PALCO 08A:** níveis, sorteio e persistência compartilhados com a Cobrinha — homologado no celular em 2026-12-08.
 3. **PALCO 08B e Canais do Jardim:** aplicar o contrato aos jogos ativos e integrar Canais do Jardim com a mesma referência, em sessões separadas.
 4. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
 5. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.

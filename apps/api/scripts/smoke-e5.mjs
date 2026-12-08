@@ -111,7 +111,7 @@ try {
   const primeira = iniciadas[0];
   conferir("Início concorrente da fase 1 fornece rodada íntegra", iniciadas.every((r) => r.status === 201)
     && primeira.dados.conteudo.tipo === "memoria" && primeira.dados.conteudo.cartas.length === 4);
-  const linha = { familiaId: familia.familiaId, pessoaId, jogoId: "memoria", fase: 1 };
+  const linha = { familiaId: familia.familiaId, pessoaId, jogoId: "memoria", fase: 1, nivel: "facil" };
   conferir("Aberturas simultâneas geram um progresso experimentado",
     await prisma.progressoFaseJogo.count({ where: linha }) === 1
     && (await lerCatalogo()).dados.jogos.find((item) => item.id === "memoria").fases[0].estado === "experimentada");
@@ -284,7 +284,7 @@ try {
   // Fixture de uma descoberta gravada com outra versão do catálogo.
   const versaoHistorica = memoria.versao + 1;
   await prisma.progressoFaseJogo.update({
-    where: { familiaId_pessoaId_jogoId_fase: linha },
+    where: { familiaId_pessoaId_jogoId_fase_nivel: linha },
     data: { versaoConclusao: versaoHistorica, nomeNaConclusao: "Memória de uma edição anterior" },
   });
   await iniciar();
@@ -340,7 +340,11 @@ try {
   const concluirTempo = (caminho, chave, tempoAtivoMs, usouDica = false) =>
     concluir(chave, memoria.versao, familia.token, caminho, { tempoAtivoMs, usouDica });
   const linhaTempo = (jogoId, numero) => prisma.progressoFaseJogo.findUniqueOrThrow({
-    where: { familiaId_pessoaId_jogoId_fase: { familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId, fase: numero } },
+    where: {
+      familiaId_pessoaId_jogoId_fase_nivel: {
+        familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId, fase: numero, nivel: "facil",
+      },
+    },
   });
 
   conferir("Expiração exige início persistido", (await expirar(novaChave())).status === 409);
@@ -402,7 +406,11 @@ try {
   // Confirmação tardia: a fase foi reaberta depois (limite de volta ao tempo-base) e o reenvio da
   // primeira conclusão chega com o tempo extra daquela tentativa.
   await prisma.progressoFaseJogo.update({
-    where: { familiaId_pessoaId_jogoId_fase: { familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId: "memoria", fase: 1 } },
+    where: {
+      familiaId_pessoaId_jogoId_fase_nivel: {
+        familiaId: familia.familiaId, pessoaId: pessoaTempo, jogoId: "memoria", fase: 1, nivel: "facil",
+      },
+    },
     data: { limiteTentativaMs: 44_000 },
   });
   const tardia = await concluirTempo(memoria1, chaveTempoExtra, 70_400);
@@ -527,6 +535,54 @@ try {
   conferir("Com a trilha concluída, qualquer fase abre para repetir",
     menorCompleto.fases.every((f) => f.liberada === true)
     && (await iniciar(familia.token, `${catalogo}/menor-maior/fases/9`)).status === 201);
+
+  // V2-PALCO 08A · REJ-02/03: Cobrinha — Fácil legado; Médio bloqueado até concluir as 15.
+  const pessoaNivel = (await chamar(`/familias/${familia.familiaId}/pessoas`, {
+    metodo: "POST", token: familia.token, corpo: { nome: "Pessoa fictícia níveis" },
+  })).dados.id;
+  const jogosNivel = `/pessoas/${pessoaNivel}/jogos`;
+  const cobrinha = `${jogosNivel}/cobrinha-no-saida`;
+  const catalogoNivel = async () => {
+    const resposta = await chamar(jogosNivel, { token: familia.token });
+    assert.equal(resposta.status, 200, "catálogo de níveis");
+    return resposta.dados.jogos.find((jogo) => jogo.id === "cobrinha-no-saida");
+  };
+  const cobrinhaAntes = await catalogoNivel();
+  conferir("Cobrinha começa só com Fácil liberado e Médio no conteúdo",
+    cobrinhaAntes?.niveisComConteudo?.includes("facil") && cobrinhaAntes.niveisComConteudo.includes("medio")
+    && cobrinhaAntes.niveisLiberados?.length === 1 && cobrinhaAntes.niveisLiberados[0] === "facil"
+    && cobrinhaAntes.nivelContinuar === "facil");
+  const iniciarNivel = (fase, nivel) =>
+    chamar(`${cobrinha}/fases/${fase}/iniciar?nivel=${nivel}`, { metodo: "POST", token: familia.token });
+  conferir("Médio bloqueado antes de concluir o Fácil",
+    (await iniciarNivel(1, "medio")).status === 409);
+  const agoraNivel = new Date();
+  for (let fase = 1; fase <= 15; fase += 1) {
+    await prisma.progressoFaseJogo.create({
+      data: {
+        familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida",
+        fase, nivel: "facil",
+        primeiraExploracaoEm: agoraNivel, versaoPrimeiraExploracao: 1,
+        ultimaAberturaEm: agoraNivel, versaoUltimaAbertura: 1,
+        concluidaEm: agoraNivel, versaoConclusao: 1, chaveConclusao: `n${fase}`.padEnd(32, "0"),
+        nomeNaConclusao: "Cobrinha · Nó de Saída", categoriaNaConclusao: "raciocinio",
+      },
+    });
+  }
+  const cobrinhaApos = await catalogoNivel();
+  conferir("Concluir as 15 do Fácil libera Médio sem exigir estrelas",
+    cobrinhaApos?.niveisLiberados?.includes("medio") && cobrinhaApos.nivelContinuar === "medio");
+  const inicioMedio = await iniciarNivel(1, "medio");
+  conferir("Médio abre partida com conteúdo próprio após o desbloqueio",
+    inicioMedio.status === 201 && inicioMedio.dados.nivel === "medio"
+    && inicioMedio.dados.conteudo?.tipo === "cobrinha");
+  conferir("Progresso do Fácil permanece sem duplicar ao abrir Médio",
+    await prisma.progressoFaseJogo.count({
+      where: {
+        familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida",
+        nivel: "facil", concluidaEm: { not: null },
+      },
+    }) === 15);
 
   // E5-ACE-12 (ticket 12): conquista de jogo arquivado continua no Histórico e no Resumo.
   const quando = new Date();

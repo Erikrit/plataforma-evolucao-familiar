@@ -8,12 +8,13 @@ import { PartidaJogo } from "@/componentes/desenvolvimento/jogos/partida-jogo";
 import { corDoJogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
 import estilos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 import { EstadoCarregando, EstadoVazio } from "@/componentes/feedback";
-import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
+import { consultaCatalogoJogos, nivelDosJogos } from "@/lib/filtros-jogos";
 
 function FaseDoJogo() {
   const params = useParams<{ jogoId: string; fase: string }>();
   const { caminho } = useDesenvolvimento();
   const busca = useSearchParams();
+  const nivel = nivelDosJogos(busca.get("nivel"));
   const catalogo =
     caminho +
     "/biblioteca/jogos" +
@@ -30,17 +31,18 @@ function FaseDoJogo() {
       <CatalogoJogosAutorizado>
         {({ jogos }) => {
           const jogo = jogos.find((item) => item.id === params.jogoId);
-          const fase = jogo?.fases.find(
-            (item) => String(item.numero) === params.fase,
-          );
+          const fasesDoNivel =
+            jogo?.fasesPorNivel?.[nivel] ?? (nivel === (jogo?.nivelContinuar ?? "facil") ? jogo?.fases : undefined);
+          const fase = fasesDoNivel?.find((item) => String(item.numero) === params.fase);
           if (!jogo || !fase) {
             return <EstadoVazio area="desenvolvimento" titulo="Fase indisponível" />;
           }
           return (
             <PartidaJogo
-              key={jogo.id + "/" + fase.numero}
+              key={`${jogo.id}/${nivel}/${fase.numero}`}
               jogo={jogo}
               fase={fase}
+              nivel={nivel}
               retorno={catalogo}
             />
           );

@@ -6,11 +6,22 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import type { ProgressoFaseJogo } from "@prisma/client";
+import { randomInt } from "node:crypto";
 import { ServicoAutorizacoes } from "../../autorizacoes/servico-autorizacoes";
 import type { UsuarioAutenticado } from "../../comum/tipos-requisicao";
 import { ServicoPrisma } from "../../prisma/servico-prisma";
 import { selecionarDestaquesJogos } from "./destaques-jogos";
 import { obterMotor } from "./motores-jogos";
+import {
+  configDoNivel,
+  criarSorteioSemRepetir,
+  ehNivelJogo,
+  nivelParaContinuar,
+  niveisComConteudoNasFases,
+  niveisLiberados,
+  proximoNivelLiberavel,
+  type NivelJogo,
+} from "./regras-niveis";
 import { acrescimoPercentual, avaliarTentativa, limiteDaTentativaMs } from "./regras-tempo";
 
 const CHAVE_OPERACAO = /^[a-f0-9]{32}$/;
@@ -37,6 +48,12 @@ export function faseLiberada(numero: number, numeros: readonly number[], conclui
   return pendente === undefined || numero === pendente;
 }
 
+function lerNivel(valor: unknown): NivelJogo {
+  if (valor == null || valor === "") return "facil";
+  if (!ehNivelJogo(valor)) throw new BadRequestException("Nível inválido.");
+  return valor;
+}
+
 @Injectable()
 export class ServicoJogos {
   constructor(
@@ -49,7 +66,14 @@ export class ServicoJogos {
     const [progresso, catalogo] = await Promise.all([
       this.prisma.progressoFaseJogo.findMany({
         where: escopo,
-        select: { jogoId: true, fase: true, concluidaEm: true, ultimaAberturaEm: true, melhorEstrelas: true },
+        select: {
+          jogoId: true,
+          fase: true,
+          nivel: true,
+          concluidaEm: true,
+          ultimaAberturaEm: true,
+          melhorEstrelas: true,
+        },
       }),
       this.prisma.jogoDigital.findMany({
         where: { ativo: true },
@@ -59,50 +83,67 @@ export class ServicoJogos {
         },
       }),
     ]);
-    const porFase = new Map(progresso.map((item) => [`${item.jogoId}/${item.fase}`, item]));
     return {
       destaques: selecionarDestaquesJogos(catalogo, progresso),
-      jogos: catalogo.map((jogo) => ({
-        id: jogo.id,
-        nome: jogo.nome,
-        descricao: jogo.descricao,
-        categoria: jogo.categoria,
-        instrucoes: jogo.instrucoes,
-        versao: jogo.versao,
-        tipoMecanica: jogo.tipoMecanica,
-        fases: jogo.fases.map((fase) => {
-          const progressoFase = porFase.get(`${jogo.id}/${fase.numero}`);
-          const concluidas = new Set(
-            jogo.fases.filter((f) => porFase.get(`${jogo.id}/${f.numero}`)?.concluidaEm).map((f) => f.numero),
-          );
-          return {
-            liberada: faseLiberada(fase.numero, jogo.fases.map((f) => f.numero), concluidas),
-            numero: fase.numero,
-            trilha: fase.trilha,
-            titulo: fase.titulo,
-            objetivo: fase.objetivo,
-            estado: progressoFase?.concluidaEm
-              ? "concluida"
-              : progressoFase
-                ? "experimentada"
-                : "nao_explorada",
-            // EST-01 a 05: melhor avaliação visual da fase; nula se ainda não houve conclusão avaliada.
-            melhorEstrelas: progressoFase?.melhorEstrelas ?? null,
-          };
-        }),
-      })),
+      jogos: catalogo.map((jogo) => {
+        const progressoDoJogo = progresso.filter((item) => item.jogoId === jogo.id);
+        const comConteudo = niveisComConteudoNasFases(jogo.fases);
+        const concluidasPorNivel = this.concluidasPorNivel(progressoDoJogo);
+        const liberados = niveisLiberados({
+          totalFases: jogo.fases.length,
+          concluidasPorNivel,
+          comConteudo,
+        });
+        const nivelAtual = nivelParaContinuar({
+          liberados,
+          totalFases: jogo.fases.length,
+          concluidasPorNivel,
+        });
+        const fasesDoNivel = this.fasesDoNivel(jogo, progressoDoJogo, nivelAtual);
+        return {
+          id: jogo.id,
+          nome: jogo.nome,
+          descricao: jogo.descricao,
+          categoria: jogo.categoria,
+          instrucoes: jogo.instrucoes,
+          versao: jogo.versao,
+          tipoMecanica: jogo.tipoMecanica,
+          niveisComConteudo: comConteudo,
+          niveisLiberados: liberados,
+          nivelContinuar: nivelAtual,
+          fases: fasesDoNivel,
+          fasesPorNivel: Object.fromEntries(
+            comConteudo.map((nivel) => [nivel, this.fasesDoNivel(jogo, progressoDoJogo, nivel)]),
+          ),
+        };
+      }),
     };
   }
 
-  async iniciar(pessoaId: string, jogoId: string, numero: number, usuario: UsuarioAutenticado) {
+  async iniciar(
+    pessoaId: string,
+    jogoId: string,
+    numero: number,
+    usuario: UsuarioAutenticado,
+    nivelEntrada?: unknown,
+  ) {
+    const nivel = lerNivel(nivelEntrada);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
     const { jogo, fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: true });
-    await this.exigirFaseLiberada(escopo, jogoId, numero);
+    const fasesDoJogo = await this.prisma.faseJogoDigital.findMany({
+      where: { jogoId },
+      select: { configuracao: true },
+    });
+    const comConteudo = niveisComConteudoNasFases(fasesDoJogo);
+    await this.exigirNivelLiberado(escopo, jogoId, nivel, fasesDoJogo.length, comConteudo);
+    const configBruta = configDoNivel(fase.configuracao, nivel);
+    if (configBruta == null) throw new NotFoundException("Este nível ainda não tem esta fase.");
+    await this.exigirFaseLiberada(escopo, jogoId, numero, nivel);
     const motor = obterMotor(jogo.tipoMecanica);
-    const configuracao = motor.validarConfiguracao(fase.configuracao);
-    const identidade = { ...escopo, jogoId, fase: numero };
+    const configuracao = motor.validarConfiguracao(configBruta);
+    const identidade = { ...escopo, jogoId, fase: numero, nivel };
     const agora = new Date();
-    const progresso = await this.prisma.$transaction(async (tx) => {
+    const { progresso, conteudo } = await this.prisma.$transaction(async (tx) => {
       await tx.progressoFaseJogo.createMany({
         data: {
           ...identidade,
@@ -118,22 +159,31 @@ export class ServicoJogos {
         data: { ultimaAberturaEm: agora, versaoUltimaAbertura: jogo.versao },
       });
       const registro = await tx.progressoFaseJogo.findUniqueOrThrow({
-        where: { familiaId_pessoaId_jogoId_fase: identidade },
-        select: { expiracoesConsecutivas: true, melhorEstrelas: true },
+        where: { familiaId_pessoaId_jogoId_fase_nivel: identidade },
+        select: { expiracoesConsecutivas: true, melhorEstrelas: true, ultimaVarianteIndice: true },
       });
       if (fase.tempoBaseSegundos != null) {
-        // A conclusão desta tentativa é medida contra o limite com que ela abriu.
         await tx.progressoFaseJogo.update({
-          where: { familiaId_pessoaId_jogoId_fase: identidade },
+          where: { familiaId_pessoaId_jogoId_fase_nivel: identidade },
           data: { limiteTentativaMs: limiteDaTentativaMs(fase.tempoBaseSegundos, registro.expiracoesConsecutivas) },
         });
       }
-      return registro;
+      const sorteio = criarSorteioSemRepetir(registro.ultimaVarianteIndice, randomInt);
+      const montado = motor.montarConteudo(configuracao, sorteio.sortear);
+      const indiceVariante = sorteio.indiceVariante();
+      if (indiceVariante != null) {
+        await tx.progressoFaseJogo.update({
+          where: { familiaId_pessoaId_jogoId_fase_nivel: identidade },
+          data: { ultimaVarianteIndice: indiceVariante },
+        });
+      }
+      return { progresso: registro, conteudo: montado };
     });
     return {
       versao: jogo.versao,
       tipoMecanica: jogo.tipoMecanica,
-      conteudo: motor.montarConteudo(configuracao),
+      nivel,
+      conteudo,
       tempo: tempoDaTentativa(fase.tempoBaseSegundos, progresso.expiracoesConsecutivas),
       melhorEstrelas: progresso.melhorEstrelas,
     };
@@ -148,8 +198,9 @@ export class ServicoJogos {
     jogoId: string,
     numero: number,
     usuario: UsuarioAutenticado,
-    entrada: { chave?: unknown } | undefined,
+    entrada: { chave?: unknown; nivel?: unknown } | undefined,
   ) {
+    const nivel = lerNivel(entrada?.nivel);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
     const { fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: false });
     const chave = entrada?.chave;
@@ -157,15 +208,14 @@ export class ServicoJogos {
       throw new BadRequestException("Tentativa inválida.");
     }
     if (fase.tempoBaseSegundos == null) throw new ConflictException("Esta fase não tem tempo.");
-    const identidade = { ...escopo, jogoId, fase: numero };
+    const identidade = { ...escopo, jogoId, fase: numero, nivel };
     return this.prisma.$transaction(async (tx) => {
-      // Condição na própria atualização: duas chamadas com a mesma chave contam uma vez.
       await tx.progressoFaseJogo.updateMany({
         where: { ...identidade, OR: [{ chaveUltimaExpiracao: null }, { chaveUltimaExpiracao: { not: chave } }] },
         data: { expiracoesConsecutivas: { increment: 1 }, chaveUltimaExpiracao: chave },
       });
       const atual = await tx.progressoFaseJogo.findUnique({
-        where: { familiaId_pessoaId_jogoId_fase: identidade },
+        where: { familiaId_pessoaId_jogoId_fase_nivel: identidade },
         select: { expiracoesConsecutivas: true },
       });
       if (!atual) throw new ConflictException("Comece a fase antes.");
@@ -178,8 +228,15 @@ export class ServicoJogos {
     jogoId: string,
     numero: number,
     usuario: UsuarioAutenticado,
-    entrada: { versao?: unknown; chave?: unknown; tempoAtivoMs?: unknown; usouDica?: unknown } | undefined,
+    entrada: {
+      versao?: unknown;
+      chave?: unknown;
+      tempoAtivoMs?: unknown;
+      usouDica?: unknown;
+      nivel?: unknown;
+    } | undefined,
   ) {
+    const nivel = lerNivel(entrada?.nivel);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
     const { jogo, fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: false });
     const { versao, chave, tempoAtivoMs, usouDica } = entrada ?? {};
@@ -192,8 +249,8 @@ export class ServicoJogos {
       || tempoAtivoMs < 0 || tempoAtivoMs > TEMPO_ATIVO_MAXIMO_MS || typeof usouDica !== "boolean")) {
       throw new BadRequestException("Confirmação da fase inválida.");
     }
-    const identidade = { ...escopo, jogoId, fase: numero };
-    const where = { familiaId_pessoaId_jogoId_fase: identidade };
+    const identidade = { ...escopo, jogoId, fase: numero, nivel };
+    const where = { familiaId_pessoaId_jogoId_fase_nivel: identidade };
 
     return this.prisma.$transaction(async (tx) => {
       const atual = await tx.progressoFaseJogo.findUnique({ where });
@@ -217,8 +274,6 @@ export class ServicoJogos {
       if (!reenvioDaPrimeira && (versao !== jogo.versao || atual.versaoUltimaAbertura !== versao)) {
         throw new ConflictException("A fase foi atualizada. Abra a fase novamente para jogar.");
       }
-      // Reenvio da primeira conclusão já gravada nunca vira "tempo esgotado": a confirmação tardia
-      // devolve o registro, mesmo que uma reabertura tenha trocado o limite gravado.
       if (comTempo && estrelas == null && !reenvioDaPrimeira) {
         throw new ConflictException({
           statusCode: 409,
@@ -228,7 +283,6 @@ export class ServicoJogos {
       }
 
       if (!atual.concluidaEm) {
-        // A primeira atualização vence. Inícios e reenvios seguintes preservam este registro.
         await tx.progressoFaseJogo.updateMany({
           where: { ...identidade, concluidaEm: null, versaoUltimaAbertura: versao },
           data: {
@@ -241,12 +295,10 @@ export class ServicoJogos {
         });
       }
       if (estrelas != null) {
-        // Só sobe: a condição na atualização preserva o maior resultado em reenvio e concorrência.
         await tx.progressoFaseJogo.updateMany({
           where: { ...identidade, OR: [{ melhorEstrelas: null }, { melhorEstrelas: { lt: estrelas } }] },
           data: { melhorEstrelas: estrelas },
         });
-        // DIF: a ajuda de tempo vale até o sucesso.
         await tx.progressoFaseJogo.updateMany({
           where: { ...identidade, expiracoesConsecutivas: { gt: 0 } },
           data: { expiracoesConsecutivas: 0 },
@@ -256,19 +308,133 @@ export class ServicoJogos {
       if (!salvo.concluidaEm) {
         throw new ConflictException("A fase foi atualizada. Abra a fase novamente para jogar.");
       }
-      return { ...this.confirmacao(salvo, chave, versao), estrelas, melhorEstrelas: salvo.melhorEstrelas };
+
+      const fases = await tx.faseJogoDigital.findMany({
+        where: { jogoId },
+        select: { numero: true, configuracao: true },
+        orderBy: { numero: "asc" },
+      });
+      const progressoNivel = await tx.progressoFaseJogo.findMany({
+        where: { ...escopo, jogoId, nivel, concluidaEm: { not: null } },
+        select: { fase: true },
+      });
+      const comConteudo = niveisComConteudoNasFases(fases);
+      const concluidasPorNivel = {
+        [nivel]: progressoNivel.map((item) => item.fase),
+      } as Partial<Record<NivelJogo, number[]>>;
+      // Completar mapa de conclusões dos outros níveis para liberação correta.
+      const demais = await tx.progressoFaseJogo.findMany({
+        where: { ...escopo, jogoId, concluidaEm: { not: null }, NOT: { nivel } },
+        select: { fase: true, nivel: true },
+      });
+      for (const item of demais) {
+        if (!ehNivelJogo(item.nivel)) continue;
+        const lista = concluidasPorNivel[item.nivel] ?? (concluidasPorNivel[item.nivel] = []);
+        lista.push(item.fase);
+      }
+      const liberados = niveisLiberados({
+        totalFases: fases.length,
+        concluidasPorNivel,
+        comConteudo,
+      });
+      const proximoNivel = proximoNivelLiberavel(nivel, liberados, comConteudo);
+
+      return {
+        ...this.confirmacao(salvo, chave, versao),
+        estrelas,
+        melhorEstrelas: salvo.melhorEstrelas,
+        nivel,
+        niveisLiberados: liberados,
+        proximoNivel,
+      };
     });
+  }
+
+  private fasesDoNivel(
+    jogo: { id: string; fases: readonly { numero: number; trilha: string; titulo: string; objetivo: string }[] },
+    progressoDoJogo: readonly {
+      fase: number;
+      nivel: string;
+      concluidaEm: Date | null;
+      melhorEstrelas: number | null;
+    }[],
+    nivel: NivelJogo,
+  ) {
+    const porFase = new Map(
+      progressoDoJogo.filter((item) => item.nivel === nivel).map((item) => [item.fase, item]),
+    );
+    const concluidas = new Set(
+      [...porFase.values()].filter((item) => item.concluidaEm).map((item) => item.fase),
+    );
+    const numeros = jogo.fases.map((fase) => fase.numero);
+    return jogo.fases.map((fase) => {
+      const progressoFase = porFase.get(fase.numero);
+      return {
+        liberada: faseLiberada(fase.numero, numeros, concluidas),
+        numero: fase.numero,
+        trilha: fase.trilha,
+        titulo: fase.titulo,
+        objetivo: fase.objetivo,
+        estado: progressoFase?.concluidaEm
+          ? "concluida"
+          : progressoFase
+            ? "experimentada"
+            : "nao_explorada",
+        melhorEstrelas: progressoFase?.melhorEstrelas ?? null,
+      };
+    });
+  }
+
+  private concluidasPorNivel(
+    progressoDoJogo: readonly { fase: number; nivel: string; concluidaEm: Date | null }[],
+  ): Partial<Record<NivelJogo, number[]>> {
+    const mapa: Partial<Record<NivelJogo, number[]>> = {};
+    for (const item of progressoDoJogo) {
+      if (!item.concluidaEm || !ehNivelJogo(item.nivel)) continue;
+      const lista = mapa[item.nivel] ?? (mapa[item.nivel] = []);
+      lista.push(item.fase);
+    }
+    return mapa;
+  }
+
+  private async exigirNivelLiberado(
+    escopo: { familiaId: string; pessoaId: string },
+    jogoId: string,
+    nivel: NivelJogo,
+    totalFases: number,
+    comConteudo: readonly NivelJogo[],
+  ) {
+    if (!comConteudo.includes(nivel)) {
+      throw new NotFoundException("Este nível ainda não está disponível neste jogo.");
+    }
+    const progresso = await this.prisma.progressoFaseJogo.findMany({
+      where: { ...escopo, jogoId, concluidaEm: { not: null } },
+      select: { fase: true, nivel: true, concluidaEm: true },
+    });
+    const liberados = niveisLiberados({
+      totalFases,
+      concluidasPorNivel: this.concluidasPorNivel(progresso),
+      comConteudo,
+    });
+    if (!liberados.includes(nivel)) {
+      throw new ConflictException({
+        statusCode: 409,
+        message: "Conclua o nível anterior para liberar este.",
+        codigo: "NIVEL_BLOQUEADO",
+      });
+    }
   }
 
   private async exigirFaseLiberada(
     escopo: { familiaId: string; pessoaId: string },
     jogoId: string,
     numero: number,
+    nivel: NivelJogo,
   ) {
     const [fases, concluidas] = await Promise.all([
       this.prisma.faseJogoDigital.findMany({ where: { jogoId }, select: { numero: true } }),
       this.prisma.progressoFaseJogo.findMany({
-        where: { ...escopo, jogoId, concluidaEm: { not: null } },
+        where: { ...escopo, jogoId, nivel, concluidaEm: { not: null } },
         select: { fase: true },
       }),
     ]);

@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-08 · V2-PALCO 08A homologação PASS.** Responsável aprovou o piloto no celular; 08B READY. Próximo: `/clear` e `/implementar` 08B.
+- **2026-12-08 · V2-PALCO 08A COMPLETED técnico.** Progressão por nível (PK com `nivel`, legado Fácil), variantes sem repetir a anterior, piloto Cobrinha Fácil/Médio. QG-1/QG-2/verificador PASS (`sha256:6ef1f699…`); piloto celular PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08B.
 - **2026-12-08 · V2-PALCO 08C homologação PASS.** MAP-08C-04 aprovado no aparelho; 08 reaceito após correção. Ticket 08A READY. Próximo: `/clear` e `/implementar` 08A.
 - **2026-12-08 · V2-PALCO 08C COMPLETED técnico.** Mapa em portal na `.camada` (acima do HUD) + paisagem do protótipo v3 no tabuleiro. QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; MAP-08C-04 PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08A.
 - **2026-12-08 · V2-PALCO 08 homologação REPROVADA.** Sobreposição mapa/jogo, dois Sair, paisagem sumindo na reentrada (caminho ok). Ticket [08C](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) READY. 08A permanece após o 08C. Próximo: `/clear` e `/implementar` 08C.

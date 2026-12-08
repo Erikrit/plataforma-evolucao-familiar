@@ -25,9 +25,18 @@ export function faseCorrespondeAoFiltro(
   return true;
 }
 
+const NIVEIS = new Set(["facil", "medio", "dificil", "expert"]);
+
+export function nivelDosJogos(entrada: string | null): "facil" | "medio" | "dificil" | "expert" {
+  return entrada && NIVEIS.has(entrada)
+    ? (entrada as "facil" | "medio" | "dificil" | "expert")
+    : "facil";
+}
+
 export function consultaCatalogoJogos(opcoes: {
   categoria?: string | null;
   fases?: string | null;
+  nivel?: string | null;
 }) {
   const parametros = new URLSearchParams();
   const categoria = categoriaDosJogos(opcoes.categoria ?? null);
@@ -37,6 +46,10 @@ export function consultaCatalogoJogos(opcoes: {
   const fases = filtroFasesDosJogos(opcoes.fases ?? null);
   if (fases !== "todas") {
     parametros.set("fases", fases);
+  }
+  const nivel = nivelDosJogos(opcoes.nivel ?? null);
+  if (nivel !== "facil") {
+    parametros.set("nivel", nivel);
   }
   const texto = parametros.toString();
   return texto ? `?${texto}` : "";

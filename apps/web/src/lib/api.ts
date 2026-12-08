@@ -1607,6 +1607,8 @@ export type FaseJogoResumo = {
   melhorEstrelas: number | null;
 };
 
+export type NivelJogo = "facil" | "medio" | "dificil" | "expert";
+
 export type JogoResumo = {
   id: string;
   nome: string;
@@ -1615,7 +1617,12 @@ export type JogoResumo = {
   instrucoes: string;
   versao: number;
   tipoMecanica?: string;
+  /** Progresso do nível de continuidade (catálogo / Continuar). */
   fases: FaseJogoResumo[];
+  niveisComConteudo?: NivelJogo[];
+  niveisLiberados?: NivelJogo[];
+  nivelContinuar?: NivelJogo;
+  fasesPorNivel?: Partial<Record<NivelJogo, FaseJogoResumo[]>>;
 };
 
 export type CatalogoJogos = { jogos: JogoResumo[]; destaques: string[] };
@@ -1819,6 +1826,7 @@ export type TempoPartida = {
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;
+  nivel?: NivelJogo;
   conteudo: ConteudoPartida;
   /** `null` enquanto o jogo não tem tempo (lotes seguintes do PALCO 05). */
   tempo: TempoPartida | null;
@@ -1832,6 +1840,9 @@ export type ConclusaoPartida = {
   /** Avaliação desta tentativa; `null` em jogo sem tempo. */
   estrelas: number | null;
   melhorEstrelas: number | null;
+  nivel?: NivelJogo;
+  niveisLiberados?: NivelJogo[];
+  proximoNivel?: NivelJogo | null;
 };
 
 /** Tentativa desta partida: tempo ativo congelado e se usou dica (EST-01 a 05). */
@@ -1851,16 +1862,29 @@ function caminhoFaseJogo(pessoaId: string, jogoId: string, fase: number) {
   return `/pessoas/${encodeURIComponent(pessoaId)}/jogos/${encodeURIComponent(jogoId)}/fases/${fase}`;
 }
 
-export function iniciarJogo(pessoaId: string, jogoId: string, fase: number, signal: AbortSignal) {
-  return requisitarJogo<InicioPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/iniciar", {
-    method: "POST",
-    signal,
-  });
+function comNivelNaQuery(caminho: string, nivel: NivelJogo | undefined) {
+  if (!nivel || nivel === "facil") return caminho;
+  const sep = caminho.includes("?") ? "&" : "?";
+  return `${caminho}${sep}nivel=${encodeURIComponent(nivel)}`;
+}
+
+export function iniciarJogo(
+  pessoaId: string,
+  jogoId: string,
+  fase: number,
+  signal: AbortSignal,
+  nivel: NivelJogo = "facil",
+) {
+  return requisitarJogo<InicioPartida>(
+    comNivelNaQuery(caminhoFaseJogo(pessoaId, jogoId, fase) + "/iniciar", nivel),
+    { method: "POST", signal },
+  );
 }
 
 export function concluirJogo(
   pessoaId: string, jogoId: string, fase: number,
-  confirmacao: { versao: number; chave: string } & Partial<ResultadoTentativa>, signal: AbortSignal,
+  confirmacao: { versao: number; chave: string; nivel?: NivelJogo } & Partial<ResultadoTentativa>,
+  signal: AbortSignal,
 ) {
   return requisitarJogo<ConclusaoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/concluir", {
     method: "POST",
@@ -1871,12 +1895,19 @@ export function concluirJogo(
 }
 
 /** Tempo esgotado (DIF): a chave da tentativa evita contar duas vezes no reenvio. */
-export function expirarJogo(pessoaId: string, jogoId: string, fase: number, chave: string, signal?: AbortSignal) {
+export function expirarJogo(
+  pessoaId: string,
+  jogoId: string,
+  fase: number,
+  chave: string,
+  signal?: AbortSignal,
+  nivel: NivelJogo = "facil",
+) {
   return requisitarJogo<TempoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/expirar", {
     method: "POST",
     signal,
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chave }),
+    body: JSON.stringify({ chave, nivel }),
   });
 }
 

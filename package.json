@@ -12,7 +12,7 @@
     "typecheck": "npm run typecheck -w @pef/api && npm run typecheck -w @pef/web",
     "lint": "eslint .",
     "test": "npm run test -w @pef/web && npm run test:regras-tempo -w @pef/api",
-    "test:afetados": "npm run test -w @pef/web && npm run test:regras-tempo -w @pef/api",
+    "test:afetados": "npm run test -w @pef/web && npm run test:regras-tempo -w @pef/api && npm run test:regras-niveis -w @pef/api",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "db:generate": "npm run prisma:generate -w @pef/api",

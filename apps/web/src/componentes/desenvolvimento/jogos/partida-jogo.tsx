@@ -15,11 +15,13 @@ import {
   type FaseJogoResumo,
   type InicioPartida,
   type JogoResumo,
+  type NivelJogo,
   type ResultadoTentativa,
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
 import { primeiraFasePendente } from "@/lib/catalogo-visual-jogos";
+import { rotuloNivel, type NivelMapa } from "@/lib/mapa-fases";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
 import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
@@ -83,9 +85,13 @@ type Etapa =
   | { tipo: "abrindo" | "salvando" }
   | { tipo: "jogando"; mesa: Mesa }
   | { tipo: "pendente"; mesa: Mesa; erro: string }
-  | { tipo: "salva"; avaliacao: Avaliacao | null }
+  | { tipo: "salva"; avaliacao: Avaliacao | null; proximoNivel: NivelJogo | null }
   | { tipo: "esgotada" }
   | { tipo: "indisponivel" };
+
+function fasesParaNivel(jogo: JogoResumo, nivel: NivelJogo): FaseJogoResumo[] {
+  return jogo.fasesPorNivel?.[nivel] ?? (nivel === (jogo.nivelContinuar ?? "facil") ? jogo.fases : jogo.fases);
+}
 
 function Tabuleiro({
   conteudo,
@@ -276,10 +282,12 @@ function Tabuleiro({
 export function PartidaJogo({
   jogo,
   fase,
+  nivel = "facil",
   retorno,
 }: {
   jogo: JogoResumo;
   fase: FaseJogoResumo;
+  nivel?: NivelJogo;
   retorno: string;
 }) {
   const { pessoaId, caminho } = useDesenvolvimento();
@@ -288,10 +296,16 @@ export function PartidaJogo({
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
   const [modalDicaAberto, setModalDicaAberto] = useState(false);
   const [mapaAberto, setMapaAberto] = useState(() => busca.get("mapa") === "1");
-  const [fasesMapa, setFasesMapa] = useState(jogo.fases);
+  const [nivelMapa, setNivelMapa] = useState<NivelJogo>(nivel);
+  const [niveisLiberados, setNiveisLiberados] = useState<NivelJogo[]>(
+    () => jogo.niveisLiberados ?? ["facil"],
+  );
+  const [fasesMapa, setFasesMapa] = useState(() => fasesParaNivel(jogo, nivel));
   useEffect(() => {
-    setFasesMapa(jogo.fases);
-  }, [jogo.fases]);
+    setNivelMapa(nivel);
+    setNiveisLiberados(jogo.niveisLiberados ?? ["facil"]);
+    setFasesMapa(fasesParaNivel(jogo, nivel));
+  }, [jogo, nivel]);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);
   const [dicaPronta, setDicaPronta] = useState(false);
   const [pausaAberta, setPausaAberta] = useState(false);
@@ -327,14 +341,21 @@ export function PartidaJogo({
   const consultaCatalogo = consultaCatalogoJogos({
     categoria: busca.get("categoria"),
     fases: busca.get("fases"),
+    nivel,
   });
   const proximaFase = useMemo(
-    () => jogo.fases.find((item) => item.numero === fase.numero + 1) ?? null,
-    [jogo.fases, fase.numero],
+    () => fasesMapa.find((item) => item.numero === fase.numero + 1) ?? null,
+    [fasesMapa, fase.numero],
   );
   const hrefProximaFase = proximaFase
     ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
+  const hrefJogarNoNivel = (proximo: NivelJogo) =>
+    `${caminho}/biblioteca/jogos/${jogo.id}/fases/1/jogar${consultaCatalogoJogos({
+      categoria: busca.get("categoria"),
+      fases: busca.get("fases"),
+      nivel: proximo,
+    })}`;
   /** Comemora a trilha só quando todas as fases dela estão confirmadas (E5-ACE-13, JOG-V2-04). */
   const comemoracao = tipoComemoracao(fasesMapa, fase.numero);
   const fasesNaTrilha = fasesDaTrilhaDe(fasesMapa, fase.numero).length;
@@ -363,7 +384,7 @@ export function PartidaJogo({
     if (!mesa) return;
     // Reenvio com a mesma chave conta uma vez no servidor. atalho: sem rede, a expiração não
     // conta para o acréscimo; evoluir com fila de reenvio se a homologação pedir.
-    expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave).catch(() => undefined);
+    expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
     setEtapa({ tipo: "esgotada" });
     setModalDicaAberto(false);
     setPausaAberta(false);
@@ -420,6 +441,7 @@ export function PartidaJogo({
         jogo.id,
         fase.numero,
         controle.signal,
+        nivel,
       );
       if (!controle.signal.aborted) {
         setEtapa({
@@ -443,20 +465,34 @@ export function PartidaJogo({
     } finally {
       if (requisicao.current === controle) requisicao.current = null;
     }
-  }, [pessoaId, jogo.id, fase.numero]);
+  }, [pessoaId, jogo.id, fase.numero, nivel]);
 
   const irParaFaseDoMapa = useCallback(
     (numero: number) => {
       setMapaAberto(false);
-      if (numero === fase.numero) {
+      const consultaNivel = consultaCatalogoJogos({
+        categoria: busca.get("categoria"),
+        fases: busca.get("fases"),
+        nivel: nivelMapa,
+      });
+      if (numero === fase.numero && nivelMapa === nivel) {
         void comecar();
         return;
       }
       router.push(
-        `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaCatalogo}`,
+        `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaNivel}`,
       );
     },
-    [caminho, comecar, consultaCatalogo, fase.numero, jogo.id, router],
+    [busca, caminho, comecar, fase.numero, jogo.id, nivel, nivelMapa, router],
+  );
+
+  const escolherNivelDoMapa = useCallback(
+    (escolhido: NivelMapa) => {
+      if (!niveisLiberados.includes(escolhido)) return;
+      setNivelMapa(escolhido);
+      setFasesMapa(fasesParaNivel(jogo, escolhido));
+    },
+    [jogo, niveisLiberados],
   );
 
   useEffect(() => {
@@ -480,13 +516,14 @@ export function PartidaJogo({
         pessoaId,
         jogo.id,
         fase.numero,
-        { versao: mesa.versao, chave: mesa.chave, ...mesa.resultado },
+        { versao: mesa.versao, chave: mesa.chave, nivel, ...mesa.resultado },
         controle.signal,
       );
       if (!controle.signal.aborted) {
         // JOG-V2-07: a comemoração só abre depois da confirmação do servidor.
-        const { estrelas, melhorEstrelas } = confirmacao;
+        const { estrelas, melhorEstrelas, niveisLiberados: liberados, proximoNivel } = confirmacao;
         const melhor = melhorEstrelas ?? estrelas ?? null;
+        if (liberados) setNiveisLiberados(liberados);
         setFasesMapa((anteriores) => {
           const atualizadas = anteriores.map((item) => {
             if (item.numero !== fase.numero) return item;
@@ -509,6 +546,7 @@ export function PartidaJogo({
         setEtapa({
           tipo: "salva",
           avaliacao: estrelas != null ? { estrelas, melhor: melhorEstrelas ?? estrelas } : null,
+          proximoNivel: proximoNivel ?? null,
         });
       }
     } catch (erro) {
@@ -593,8 +631,11 @@ export function PartidaJogo({
         titulo={jogo.nome}
         fases={fasesMapa}
         faseAtual={faseAtualNoMapa}
+        nivelAtual={nivelMapa}
+        niveisLiberados={niveisLiberados}
         aoFechar={() => setMapaAberto(false)}
         aoEscolherFase={irParaFaseDoMapa}
+        aoEscolherNivel={escolherNivelDoMapa}
       />
 
       {/* PAL-IM-03: a dica é um balão do mundo do jogo; o Modal só cuida de foco, Esc e leitor de tela. */}
@@ -740,6 +781,15 @@ export function PartidaJogo({
         aoJogarDeNovo={() => void comecar()}
         aoVerTrilha={abrirMapa}
         hrefProxima={hrefProximaFase}
+        hrefJogarNoProximoNivel={
+          etapa.tipo === "salva" && etapa.proximoNivel
+            ? {
+                href: hrefJogarNoNivel(etapa.proximoNivel),
+                rotulo: `Jogar no ${rotuloNivel(etapa.proximoNivel)}`,
+                nivel: etapa.proximoNivel,
+              }
+            : null
+        }
         hrefOutroJogo={retorno}
         hrefReverFase={hrefReverFase}
         portalProps={camada}

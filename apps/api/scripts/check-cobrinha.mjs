@@ -5,15 +5,23 @@ import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
 const [jogo] = CATALOGO_JOGO_COBRINHA_V2;
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+const { configDoNivel, niveisComConteudo } = fonteApi("desenvolvimento/jogos/regras-niveis");
 assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
 for (const fase of jogo.fases) {
-  for (const [i, cenario] of fase.configuracao.cenarios.entries()) {
+  assert.deepEqual(niveisComConteudo(fase.configuracao), ["facil", "medio"]);
+  const facil = configDoNivel(fase.configuracao, "facil");
+  const medio = configDoNivel(fase.configuracao, "medio");
+  for (const [i, cenario] of facil.cenarios.entries()) {
     assert.equal(cenario.length, 4 + Math.floor((fase.numero - 1) / 5));
-    assert.deepEqual(montarConteudoMotor("cobrinha", fase.configuracao, () => i), { tipo: "cobrinha", cobras: cenario });
+    assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario });
+  }
+  assert.ok(medio.cenarios.length >= 2, `médio fase ${fase.numero} precisa de variantes`);
+  for (const [i, cenario] of medio.cenarios.entries()) {
+    assert.deepEqual(montarConteudoMotor("cobrinha", medio, () => i), { tipo: "cobrinha", cobras: cenario });
   }
 }
 const { criarPartida } = fonteWeb("componentes/desenvolvimento/jogos/cobrinha/partida");
-const referencia = jogo.fases[12].configuracao.cenarios[0];
+const referencia = configDoNivel(jogo.fases[12].configuracao, "facil").cenarios[0];
 assert.deepEqual(referencia, [
   [43,44,45,53,61,62,54,55,47,46], [0,8,16,17,25,33,32,40,41],
   [56,48,49,57,58,59,51,50,42], [9,10,18,26,27,35,34],
