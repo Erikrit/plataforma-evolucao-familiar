@@ -68,14 +68,16 @@ const progresso = (prisma) =>
   prisma.progressoFaseJogo.findMany({ where: { familiaId: "familia_trilhas" }, orderBy: [{ jogoId: "asc" }, { fase: "asc" }] });
 
 /**
- * V2-PALCO 05A (CAT-01 A) e 05B: base carregada com os nove títulos ainda ativos e progresso fictício neles.
- * Carga ×2: 9 ativos e 135 fases ativas nas duas execuções; títulos, fases, progresso, estrelas,
- * tentativas e saldo dos nove ficam como estavam.
+ * V2-PALCO 05A (CAT-01 A) e 05B: base carregada com os títulos arquivados ativos e progresso fictício neles.
+ * Carga ×2: N ativos (catálogo oficial) e N×15 fases ativas; títulos, fases, progresso, estrelas,
+ * tentativas e saldo dos arquivados ficam como estavam.
  */
 const ARQUIVADOS_CAT01 = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
   "animais-habitat", "encontre-diferencas", "ache-escondido", "robo-setas"];
 
 async function retiradaCat01(prisma) {
+  const nAtivos = ativos(CATALOGO_JOGOS_E5).length;
+  const nFases = nAtivos * 15;
   await prisma.jogoDigital.updateMany({ where: { id: { in: ARQUIVADOS_CAT01 } }, data: { ativo: true } });
   for (const [indice, jogoId] of ARQUIVADOS_CAT01.entries()) {
     await prisma.progressoFaseJogo.create({
@@ -104,8 +106,8 @@ async function retiradaCat01(prisma) {
   ]));
   const antes = await retrato();
   const ativosBase = await prisma.jogoDigital.count({ where: { ativo: true } });
-  conferir("05A/05B: base com os nove títulos ainda ativos",
-    ativosBase === ativos(CATALOGO_JOGOS_E5).length + ARQUIVADOS_CAT01.length, { ativosBase });
+  conferir("05A/05B: base com os títulos oficiais mais os arquivados ainda ativos",
+    ativosBase === nAtivos + ARQUIVADOS_CAT01.length, { ativosBase, nAtivos });
 
   for (const execucao of [1, 2]) {
     const resultado = carga();
@@ -116,8 +118,8 @@ async function retiradaCat01(prisma) {
       prisma.faseJogoDigital.count({ where: { jogo: { ativo: true } } }),
       prisma.jogoDigital.findMany({ where: { id: { in: ARQUIVADOS_CAT01 } }, select: { id: true, ativo: true } }),
     ]);
-    conferir(`05A/05B: carga ${execucao} deixa 9 ativos e 135 fases ativas`, jogosAtivos === 9 && fasesAtivas === 135,
-      { jogosAtivos, fasesAtivas });
+    conferir(`05A/05B: carga ${execucao} deixa ${nAtivos} ativos e ${nFases} fases ativas`,
+      jogosAtivos === nAtivos && fasesAtivas === nFases, { jogosAtivos, fasesAtivas });
     conferir(`05A/05B: carga ${execucao} arquiva os nove títulos sem apagar`,
       arquivados.length === ARQUIVADOS_CAT01.length && arquivados.every((jogo) => jogo.ativo === false));
     conferir(`05A/05B: carga ${execucao} preserva fases, progresso, estrelas, tentativas e saldo`, (await retrato()) === antes);

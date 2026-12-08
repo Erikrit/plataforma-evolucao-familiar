@@ -11,6 +11,7 @@ Ideias de terceiros adaptadas na esteira (`.claude/`). Nenhum código foi copiad
 | Som | Origem | Licença | Onde |
 |---|---|---|---|
 | Comemoração de fase (3 notas) e de trilha (6 notas) | Autoria própria: notas sintetizadas no aparelho com Web Audio, sem arquivo de áudio nem biblioteca | Própria do projeto | `apps/web/src/lib/som-comemoracao.ts` (JOG-V2-05) |
+| Orquestra do Bosque — tom curto por músico (S/O/C/R) | Autoria própria: quatro frequências distintas no Web Audio, sem arquivo | Própria do projeto | `apps/web/src/lib/som-orquestra.ts` (exceção JOG-V2-05 / Ritmo e áudio) |
 
 ## Imagens dos jogos
 

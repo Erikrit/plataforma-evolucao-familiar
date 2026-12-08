@@ -86,7 +86,7 @@ Regras de negócio, fluxos, campos, permissões e textos de regra não mudam. A 
 
 ## Fora do escopo
 
-Escolher a cor da pessoa, visualizador interno de exames, narração por voz, sons fora das comemorações, novos jogos, mudança em regras de estrelas, clínicas ou de permissão.
+Escolher a cor da pessoa, visualizador interno de exames, narração por voz, novos jogos, mudança em regras de estrelas, clínicas ou de permissão. Sons fora das comemorações permaneceram fora deste pacote; exceções por jogo passam a ser autorizadas em [JOGOS-2D-V2 · Ritmo e áudio](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#ritmo-e-áudio) (2026-12-08).
 
 ## Execução no Claude Code
 

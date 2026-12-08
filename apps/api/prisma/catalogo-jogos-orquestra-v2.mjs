@@ -73,7 +73,6 @@ const CENARIOS = [
 
 export const CATALOGO_JOGO_ORQUESTRA_V2 = [{
   id: "orquestra-bosque",
-  ativo: false,
   nome: "Orquestra do Bosque",
   descricao: "Observe os bichos e toque neles na mesma ordem.",
   instrucoes: "Observe os bichos. Depois toque neles na mesma ordem.",

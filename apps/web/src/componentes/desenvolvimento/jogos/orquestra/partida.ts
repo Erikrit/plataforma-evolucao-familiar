@@ -34,6 +34,14 @@ export const SIMBOLOS: Record<CodigoMusico, string> = {
   R: "✦",
 };
 
+/** Personagens do protótipo aprovado (emoji + nome + instrumento + símbolo). */
+export const EMOJIS: Record<CodigoMusico, string> = {
+  S: "🐸",
+  O: "🦉",
+  C: "🐇",
+  R: "🦊",
+};
+
 export function criarPartida(sequencias: readonly string[]) {
   let rodada = 0;
   let cursor = 0;

@@ -13,7 +13,7 @@ const [jogo] = CATALOGO_JOGO_ORQUESTRA_V2;
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
 const { criarPartida } = fonteWeb("componentes/desenvolvimento/jogos/orquestra/partida");
 
-assert.equal(jogo.ativo, false, "ativação do lote é do ticket 07");
+assert.notEqual(jogo.ativo, false, "lote 2D ativo no ticket 07");
 assert.equal(jogo.tipoMecanica, "orquestra");
 assert.equal(jogo.categoria, "memoria_atencao");
 assert.equal(jogo.fases.length, 15);

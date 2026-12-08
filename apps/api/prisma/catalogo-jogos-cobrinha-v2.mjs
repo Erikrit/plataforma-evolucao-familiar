@@ -64,7 +64,6 @@ const tabuleiros = [
 
 export const CATALOGO_JOGO_COBRINHA_V2 = [{
   id: "cobrinha-no-saida",
-  ativo: false,
   nome: "Cobrinha · Nó de Saída",
   descricao: "Observe as cabeças e encontre a ordem para liberar as cobras.",
   instrucoes: "Toque em uma cobra para ela sair. Libere primeiro quem está na frente.",

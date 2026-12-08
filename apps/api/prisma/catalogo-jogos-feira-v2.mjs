@@ -67,7 +67,6 @@ const CENARIOS = [
 
 export const CATALOGO_JOGO_FEIRA_V2 = [{
   id: "feira-quintal",
-  ativo: false,
   nome: "Feira do Quintal",
   descricao: "Coloque na cesta o que está no pedido.",
   instrucoes: "Coloque na cesta o que está no pedido.",

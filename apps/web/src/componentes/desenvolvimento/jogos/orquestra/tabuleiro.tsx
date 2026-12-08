@@ -9,6 +9,7 @@ import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import {
   criarPartida,
+  EMOJIS,
   INSTRUMENTOS,
   MUSICOS,
   NOMES,
@@ -17,9 +18,11 @@ import {
   type EstadoOrquestra,
 } from "./partida";
 import { montarCena, type PinturaOrquestra } from "./cena";
+import { pararTonsOrquestra, prepararSomOrquestra, tocarTomMusico } from "@/lib/som-orquestra";
 import estilos from "./tabuleiro.module.css";
 
-const INSTRUCAO = "Observe os bichos. Depois toque neles na mesma ordem.";
+const COMO_JOGAR =
+  "Observe os bichos. Depois toque neles na mesma ordem. Os bichos acendem e tocam na apresentação. No modo de movimento reduzido, uma marca estática indica cada sinal. O som da partida respeita o silencioso do aparelho e o botão de silenciar das comemorações.";
 const SINAL_MS = 410;
 const PAUSA_MS = 230;
 const SINAL_REDUZIDO_MS = 700;
@@ -44,7 +47,6 @@ export function TabuleiroOrquestra({
   const [estado, setEstado] = useState(partida.estado);
   const [rodada, setRodada] = useState(0);
   const [cursor, setCursor] = useState(0);
-  const [aviso, informar] = useState(INSTRUCAO);
   const [pausa, pausar] = useState(false);
   const [erroCena, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
@@ -81,12 +83,10 @@ export function TabuleiroOrquestra({
 
   const interromper = useCallback(() => {
     limparTimers();
+    pararTonsOrquestra();
     partida.interromperApresentacao();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     sincronizar();
-    if (partida.estado() === "pronta") {
-      informar("Mostre a sequência novamente para continuar.");
-    }
   }, [limparTimers, partida, pintar, sincronizar]);
 
   useEffect(() => {
@@ -96,7 +96,6 @@ export function TabuleiroOrquestra({
     dicas.current = 0;
     partida.reiniciar();
     sincronizar();
-    informar(INSTRUCAO);
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     if (!alvo.current) return;
     void montarCena(alvo.current).then((cena) => {
@@ -117,7 +116,12 @@ export function TabuleiroOrquestra({
       cancelada = true;
       document.removeEventListener("visibilitychange", visibilidade);
       limparTimers();
-      desenho.current?.destruir();
+      pararTonsOrquestra();
+      try {
+        desenho.current?.destruir();
+      } catch {
+        // Destroy do Pixi não pode derrubar a comemoração.
+      }
       desenho.current = null;
     };
   }, [sequencias, partida, pintar, sincronizar, interromper, limparTimers, tentativa]);
@@ -149,8 +153,8 @@ export function TabuleiroOrquestra({
     if (!pronta || pausa) return;
     const token = partida.iniciarApresentacao();
     if (token == null) return;
+    prepararSomOrquestra();
     aoAgir?.();
-    informar("Observe a sequência.");
     sincronizar();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     const sequencia = partida.sequenciaAtual();
@@ -158,11 +162,13 @@ export function TabuleiroOrquestra({
       const musico = codigo as CodigoMusico;
       if (reduzido) {
         pintar({ aceso: null, resposta: null, marcaEstatica: musico });
+        tocarTomMusico(musico);
         if (!(await esperar(SINAL_REDUZIDO_MS, token))) return;
         pintar({ aceso: null, resposta: null, marcaEstatica: null });
         if (!(await esperar(PAUSA_MS, token))) return;
       } else {
         pintar({ aceso: musico, resposta: null, marcaEstatica: null });
+        tocarTomMusico(musico);
         if (!(await esperar(SINAL_MS, token))) return;
         pintar({ aceso: null, resposta: null, marcaEstatica: null });
         if (!(await esperar(PAUSA_MS, token))) return;
@@ -170,13 +176,13 @@ export function TabuleiroOrquestra({
     }
     if (!partida.finalizarApresentacao(token)) return;
     sincronizar();
-    informar("Sua vez. Toque na mesma ordem.");
   }
 
   function tocar(codigo: CodigoMusico) {
     if (!pronta || pausa) return;
     const resultado = partida.tocar(codigo);
     if (!resultado) return;
+    prepararSomOrquestra();
     aoAgir?.();
     pintar({
       aceso: null,
@@ -184,20 +190,11 @@ export function TabuleiroOrquestra({
       marcaEstatica: null,
     });
     sincronizar();
-    if (!resultado.certo) {
-      informar("Quase! Tente de novo com a mesma sequência.");
-      return;
-    }
+    if (!resultado.certo) return;
+    tocarTomMusico(codigo);
     if (partida.estado() === "concluida") {
-      informar("As três rodadas foram concluídas!");
       aoConcluir();
-      return;
     }
-    if (partida.estado() === "rodada_ok") {
-      informar("Rodada concluída!");
-      return;
-    }
-    informar(`Acertos: ${resultado.cursor} / ${partida.sequenciaAtual().length}`);
   }
 
   function mudarPausa(aberta: boolean) {
@@ -209,11 +206,11 @@ export function TabuleiroOrquestra({
   function reiniciar() {
     mudarPausa(false);
     limparTimers();
+    pararTonsOrquestra();
     partida.reiniciar();
     dicas.current = 0;
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     sincronizar();
-    informar(INSTRUCAO);
     aoReiniciar?.();
   }
 
@@ -260,12 +257,11 @@ export function TabuleiroOrquestra({
               }
               onClick={() => tocar(codigo)}
             >
-              {NOMES[codigo]}
+              <span aria-hidden="true">{EMOJIS[codigo]}</span>
             </button>
           ))}
         </div>
       </div>
-      {!erroCena && <p className={estilos.aviso} role="status">{aviso}</p>}
       {!erroCena && (
         <div className={estilos.acoes}>
           <button
@@ -281,10 +277,7 @@ export function TabuleiroOrquestra({
       <Modal opened={pausa} onClose={() => mudarPausa(false)} title="Pausa" centered portalProps={camada}>
         <details>
           <summary>Como jogar</summary>
-          <p>
-            {INSTRUCAO} Os bichos acendem na apresentação. No modo de movimento reduzido, uma marca
-            estática indica cada sinal. Sem som durante a partida.
-          </p>
+          <p>{COMO_JOGAR}</p>
         </details>
         <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>
           Continuar

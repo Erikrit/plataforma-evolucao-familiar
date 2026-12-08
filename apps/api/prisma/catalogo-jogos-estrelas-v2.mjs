@@ -9,11 +9,10 @@
  * Demais variantes geradas de forma determinística e congeladas; a régua prova caminho para as
  * cinco estrelas e a progressão (npm run regua:jogos -w @pef/api -- --estrito).
  *
- * INATIVO (ativo: false): a ativação do lote é do ticket 07, após a homologação humana.
+ * Ativo no ticket 07 (ensaio local / carga oficial do lote 2D).
  */
 export const CATALOGO_JOGO_ESTRELAS_V2 = [{
   id: "trilha-estrelas",
-  ativo: false,
   nome: "Trilha das Estrelas",
   descricao: "Guie a raposa pela floresta e recolha as cinco estrelas.",
   categoria: "coordenacao",

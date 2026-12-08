@@ -11,11 +11,12 @@ import { criarPartida, nomes, nomeDirecao, ponto } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
 
-const instrucao = "Toque em uma cobra para ela sair. Libere primeiro quem está na frente.";
+const COMO_JOGAR =
+  "Toque em uma cobra para ela sair. Libere primeiro quem está na frente. Toque na cabeça, no corpo ou na cauda. Use as setas para mover o foco e Enter ou Espaço para tentar a saída.";
+
 export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, aoReiniciar, aoEscolherFase, registrarObterDica }: ContratoTabuleiro & { cobras: number[][] }) {
   const partida = useMemo(() => criarPartida(cobras), [cobras]);
   const [presentes, atualizar] = useState(partida.restantes);
-  const [aviso, informar] = useState(instrucao);
   const [pausa, pausar] = useState(false);
   const [erro, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
@@ -75,13 +76,12 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
 
   function tentar(casa: number) {
     if (!pronta || pausa) return;
-    const tentativa = partida.tentar(casa);
-    if (!tentativa) return;
+    const tentativaAtual = partida.tentar(casa);
+    if (!tentativaAtual) return;
     aoAgir?.();
-    const { cobra, bloqueador } = tentativa;
+    const { cobra, bloqueador } = tentativaAtual;
     if (bloqueador !== null) {
       realces.current = [cobra, bloqueador];
-      informar(`A ${nomes[bloqueador].toLowerCase()} está na frente da ${nomes[cobra].toLowerCase()}.`);
       pintar();
       return;
     }
@@ -98,10 +98,9 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
         quadro.current = requestAnimationFrame(avancar);
         return;
       }
-      if (!tentativa || !partida.finalizar(tentativa)) return;
+      if (!tentativaAtual || !partida.finalizar(tentativaAtual)) return;
       atualizar(partida.restantes());
       pintar();
-      informar(`A ${nomes[cobra].toLowerCase()} encontrou a saída!`);
       if (!partida.restantes().length) aoConcluir();
       else if (grade.current?.contains(document.activeElement)) {
         grade.current.querySelector<HTMLButtonElement>(`[data-casa="${cobras[partida.restantes()[0]][0]}"]`)?.focus();
@@ -120,7 +119,6 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     realces.current = [];
     dicas.current = 0;
     atualizar(partida.restantes());
-    informar(instrucao);
     pintar();
     aoReiniciar?.();
   }
@@ -156,13 +154,9 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}
     </div>
-    {!erro && <p className={estilos.aviso} role="status">{aviso}</p>}
-    {!erro && <div className={estilos.alternativas}>{presentes.map(id => <button key={id} disabled={!pronta} onClick={() => tentar(cobras[id][0])}>
-      {nomes[id]} · {nomeDirecao(cobras[id])}
-    </button>)}</div>}
     <Modal opened={pausa} onClose={() => mudarPausa(false)} title="Pausa" centered portalProps={camada}>
       <details><summary>Como jogar</summary>
-        <p>{instrucao} Toque na cabeça, no corpo ou na cauda. Use as setas para mover o foco e Enter ou Espaço para tentar a saída.</p>
+        <p>{COMO_JOGAR}</p>
       </details>
       <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>Continuar</BotaoHud>
       <BotaoHud icone="recomecar" onClick={reiniciar}>Recomeçar</BotaoHud>

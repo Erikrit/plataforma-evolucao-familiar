@@ -4,11 +4,10 @@
  * 6–10 em 6×6/5 tipos; 11–15 em 6×6/6 tipos. Tabuleiros gerados de forma determinística e
  * congelados; a régua e o check:e5 provam percurso até a meta.
  *
- * INATIVO (ativo: false): a ativação do lote é do ticket 07, após a homologação humana.
+ * Ativo no ticket 07 (ensaio local / carga oficial do lote 2D).
  */
 export const CATALOGO_JOGO_CRISTAIS_V2 = [{
   id: "jardim-cristais",
-  ativo: false,
   nome: "Jardim dos Cristais",
   descricao: "Troque cristais vizinhos e junte três ou mais iguais.",
   categoria: "raciocinio",

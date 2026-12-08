@@ -1,6 +1,29 @@
 # 07 — Homologação e ativação dos cinco jogos 2D
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 02–06 e [V2-PALCO 07](../v2-palco-jogos/07-homologacao-higiene.md) · **Risco:** alto na ativação e na preservação de dados.
+**Demanda:** `V2-JOGOS-2D` · **Status:** IN_PROGRESS · **Risco:** alto na ativação e na preservação de dados.
+
+**Base:** `6986644`
+
+**Ativação:** responsável manteve a carga oficial ativa (2026-12-07).
+
+**Homologação no aparelho (2026-12-07):**
+- Feira do Quintal — **APROVADA**
+- Cobrinha — **REPROVADA** (textos “toque…”, nomes/cores/direção na tela); correção: sem explicação na tela; dúvidas na ajuda
+- Orquestra — **APROVADA** no aparelho (2026-12-08), com correção do crash ao concluir fase (`cena.destruir` não pode ler `app.canvas` após `destroy`)
+- Regra geral do lote: sem explicação na tela nos cinco jogos; Dica/Pausa concentram a ajuda
+- Trilha — ainda a confirmar no aparelho após a remoção das instruções na tela
+
+### Áudio Orquestra (código)
+
+- [x] Implementar áudio curto por músico na Orquestra (apresentação e resposta), conforme [Ritmo e áudio](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#ritmo-e-áudio) e ORQ-ACE; silêncio do sistema e preferência de silenciar das comemorações.
+
+**Fatia áudio:** QG-1 PASS · fingerprint `sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf` · verificador PASS · QG-2 PENDENTE_ENTREGA
+
+**mensagemCommit (fatia):** |
+  feat(jogos): tons por músico na Orquestra do Bosque
+
+  Áudio curto S/O/C/R na apresentação e no toque válido, com a mesma
+  preferência de silenciar das comemorações; reteste no aparelho no 07.
 
 **Fecha entrega:** sim
 

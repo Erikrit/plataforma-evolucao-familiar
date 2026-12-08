@@ -100,7 +100,7 @@ try {
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
   conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
     && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 9
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 14
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
   conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
@@ -178,7 +178,7 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 9
+    recente === "labirinto" && depois.dados.jogos.length === 14
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
   const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
@@ -260,16 +260,16 @@ try {
   }
   const aposArquivados = await lerCatalogo();
   conferir("Retomada e destaques ignoram título arquivado aberto por último",
-    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 9
+    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 14
     && !aposArquivados.dados.destaques.some((id) => arquivados.includes(id))
     && (await iniciar(familia.token, `${catalogo}/adivinha-pista/fases/2`)).status === 404);
   // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
   conferir("Barquinho no rio desativado fica fora do catálogo da família",
     !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
-  // V2-JOGOS-2D, tickets 02 e 03: Trilha e Jardim ficam inativos até a ativação do lote (ticket 07).
-  conferir("Trilha e Jardim dos Cristais inativos ficam fora do catálogo da família",
-    !antes.dados.jogos.some((item) => item.id === "trilha-estrelas")
-    && !antes.dados.jogos.some((item) => item.id === "jardim-cristais"));
+  // V2-JOGOS-2D ticket 07: lote 2D ativo na Biblioteca da família.
+  const idsLote2d = ["trilha-estrelas", "jardim-cristais", "cobrinha-no-saida", "orquestra-bosque", "feira-quintal"];
+  conferir("Lote 2D ativo aparece no catálogo da família",
+    idsLote2d.every((id) => antes.dados.jogos.some((item) => item.id === id)));
   // DEV-CAT-M1-CONTEUDO, ticket 09: motor tracado.
   const ligue = await abrirFase1("ligue-pontos");
   conferir("Ligue os pontos abre tracado em Coordenação, de 1 em 1, com a figura escondida no enunciado",

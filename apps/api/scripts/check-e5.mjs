@@ -599,7 +599,7 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   const { CATALOGO_JOGO_ESTRELAS_V2 } = await import("../prisma/catalogo-jogos-estrelas-v2.mjs");
   const [estrelas] = CATALOGO_JOGO_ESTRELAS_V2;
   assert.equal(estrelas.fases.length, 15);
-  assert.equal(estrelas.ativo, false, "a ativação do lote é do ticket 07");
+  assert.notEqual(estrelas.ativo, false, "lote 2D ativo no ticket 07");
   const pertoDe = (a, b, raio) => Math.hypot((b[0] - a[0]) * sim.ASPECTO, b[1] - a[1]) <= raio;
   for (const fase of estrelas.fases) {
     for (const [variante, cenario] of fase.configuracao.cenarios.entries()) {
@@ -638,14 +638,14 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
 }
 
 // V2-JOGOS-2D, ticket 03 (CRI-ACE): 15 fases × 2 variantes — percurso guloso até a meta;
-// motor monta o conteúdo; jogo permanece inativo até o ticket 07.
+// motor monta o conteúdo; lote ativo no ticket 07.
 {
   const sim = fonteWeb("componentes/desenvolvimento/jogos/cristais/simulacao-cristais");
   const { criarControladorCristais } = fonteWeb("componentes/desenvolvimento/jogos/cristais/controlador-cristais");
   const { CATALOGO_JOGO_CRISTAIS_V2 } = await import("../prisma/catalogo-jogos-cristais-v2.mjs");
   const [cristais] = CATALOGO_JOGO_CRISTAIS_V2;
   assert.equal(cristais.fases.length, 15);
-  assert.equal(cristais.ativo, false, "a ativação do lote é do ticket 07");
+  assert.notEqual(cristais.ativo, false, "lote 2D ativo no ticket 07");
   assert.equal(cristais.tipoMecanica, "cristais");
   assert.equal(cristais.categoria, "raciocinio");
   for (const fase of cristais.fases) {

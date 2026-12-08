@@ -20,7 +20,6 @@ import { classificarGesto, type EstadoCristais, type FaseCristais } from "./simu
 import estilos from "./cristais.module.css";
 import estilosPalco from "../palco.module.css";
 
-const INSTRUCAO = "Toque em dois cristais vizinhos. Junte três ou mais iguais.";
 const COMO_JOGAR =
   "Toque em dois cristais vizinhos ou arraste de um para o outro. Junte três ou mais iguais em linha ou coluna. Setas ou W, A, S e D movem o foco; Enter ou Espaço seleciona.";
 
@@ -59,7 +58,6 @@ export function TabuleiroCristais({
   const [estado, setEstado] = useState<EstadoCristais | null>(null);
   const [falha, setFalha] = useState(false);
   const [tentativa, setTentativa] = useState(0);
-  const [instrucao, setInstrucao] = useState(true);
   const [pausada, setPausada] = useState(false);
   const [comoJogar, setComoJogar] = useState(false);
   const camada = useCamadaDoPalco();
@@ -79,14 +77,12 @@ export function TabuleiroCristais({
     controlador.aoMudar = (novo) => setEstado(novo);
     controlador.aoConcluir = () => concluir.current();
     controlador.aoAgir = () => {
-      setInstrucao(false);
       agir.current?.();
     };
     pedidosDica.current = 0;
     gestoRef.current = null;
     setEstado(controlador.estado);
     setFalha(false);
-    setInstrucao(true);
     setPausada(false);
     setComoJogar(false);
 
@@ -145,7 +141,6 @@ export function TabuleiroCristais({
   const reiniciar = useCallback(() => {
     setComoJogar(false);
     setPausada(false);
-    setInstrucao(true);
     pedidosDica.current = 0;
     controladorRef.current?.reiniciar();
     aoReiniciar?.();
@@ -271,14 +266,9 @@ export function TabuleiroCristais({
           onPointerUp={aoPonteiroFim}
           onPointerCancel={aoPonteiroCancelar}
         />
-        {instrucao ? <p className={estilos.instrucao}>{INSTRUCAO}</p> : null}
-        <Text
-          size="sm"
-          role="status"
-          className={estilos.aviso}
-          data-vazio={estado?.aviso && !instrucao ? undefined : ""}
-        >
-          {instrucao ? "" : (estado?.aviso ?? "")}
+        {/* Sem explicação na tela: dúvidas ficam em Dica / Como jogar. */}
+        <Text size="sm" role="status" className={estilos.aviso} data-vazio="">
+          {""}
         </Text>
       </div>
       <Modal.Root

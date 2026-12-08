@@ -33,13 +33,13 @@
 Em 2026-12-05, o responsável pelo Produto estendeu o perfil **2D Animado** do Laboratório v7 às partidas dos jogos já existentes. O padrão vale para os jogos ativos da Plataforma, os cinco novos e o **Barquinho no Rio** quando sua revisão for retomada. A experiência de catálogo e celebração segue Família Viva e JOG-V2-01 a 08.
 
 - **J2D-VIS-01 · Cena.** Usar fundo temático próprio de cada jogo, com camadas de cenário, área jogável e controles que se leem à primeira vista. Em grades e jogos de cartas, a arte fica no fundo e na moldura, com espaço visual para as peças. Em jogos com deslocamento, o personagem ou veículo, a rota e o objetivo têm silhuetas distintas. Usar cor acompanhada por forma, símbolo ou texto. Servir ilustrações e efeitos próprios ou licenciados localmente e registrar seus créditos.
-- **J2D-VIS-02 · Movimento.** *(Revisado e aprovado em 2026-12-05, V2-PALCO A2.)* Ao abrir, personagens e cenário têm animação ociosa viva (respirar, piscar, brilho, movimento lento do cenário), com contador circular discreto e segundos desde a fase 1, iniciado na primeira ação válida conforme [E5-F04](ESPECIFICACAO.md), sem avanço automático; com movimento reduzido, pose estática. A ação da criança recebe retorno breve e legível, como encaixe de peça, virada de carta, realce de seleção, percurso ou marca de acerto. O efeito reforça o resultado calculado pelo motor e mantém a próxima ação disponível conforme as regras da partida. Símbolos, contorno e texto dão retorno estático com **reduzir movimento**. Em jogos cujo movimento integra a regra, mostrar posições discretas e sinais legíveis sem interpolação. Pausar ou descartar efeitos ao sair, ocultar a aba ou trocar de fase. Usar áudio só nas comemorações compartilhadas.
+- **J2D-VIS-02 · Movimento.** *(Revisado e aprovado em 2026-12-05, V2-PALCO A2.)* Ao abrir, personagens e cenário têm animação ociosa viva (respirar, piscar, brilho, movimento lento do cenário), com contador circular discreto e segundos desde a fase 1, iniciado na primeira ação válida conforme [E5-F04](ESPECIFICACAO.md), sem avanço automático; com movimento reduzido, pose estática. A ação da criança recebe retorno breve e legível, como encaixe de peça, virada de carta, realce de seleção, percurso ou marca de acerto. O efeito reforça o resultado calculado pelo motor e mantém a próxima ação disponível conforme as regras da partida. Símbolos, contorno e texto dão retorno estático com **reduzir movimento**. Em jogos cujo movimento integra a regra, mostrar posições discretas e sinais legíveis sem interpolação. Pausar ou descartar efeitos ao sair, ocultar a aba ou trocar de fase. Áudio da partida: regra geral e exceções em [Ritmo e áudio](#ritmo-e-áudio); comemorações compartilhadas seguem JOG-V2-05.
 - **J2D-VIS-03 · Integração.** Manter identificação, categorias, fases, progressão, controles, mecânicas e registros dos títulos existentes. Aplicar o perfil com os renderizadores atuais, incluindo os componentes React/CSS dos tabuleiros e o PixiJS do Barquinho no Rio. ADR-018 e ADR-020 regem recursos 2D sob demanda e o orçamento da partida. Na revisão do Barquinho, deixar casco e direção visíveis, distinguir margens, pedras e folhas, sinalizar o desvio e manter a indicação de chegada disponível. Preservar a correnteza como regra da partida e usar apenas efeitos visuais vinculados ao controle e às interações. A ativação depende do aceite específico da revisão.
 
 | ID | Resultado verificável |
 |---|---|
 | J2D-VIS-ACE-01 | Cada jogo oferece fundo e peças coerentes com seu tema, com objetivo, seleção e retorno de ação legíveis por toque e teclado. Conferir em 320/390/1280 px e usar o Laboratório v7 como referência de acabamento. |
-| J2D-VIS-ACE-02 | Após abertura, ação e retorno ao estado ocioso, a partida apresenta os estados esperados. Com movimento reduzido, preserva leitura e controle. A partida é silenciosa e a celebração compartilhada continua após confirmação. |
+| J2D-VIS-ACE-02 | Após abertura, ação e retorno ao estado ocioso, a partida apresenta os estados esperados. Com movimento reduzido, preserva leitura e controle. A partida é silenciosa **salvo jogos listados em [Ritmo e áudio](#ritmo-e-áudio)**; a celebração compartilhada continua após confirmação. |
 | J2D-VIS-ACE-03 | Repetir o mesmo percurso antes e depois da revisão produz o mesmo resultado de jogo e progresso. Catálogo e telas comuns preservam o carregamento sob demanda e a folga definida na ADR-018. |
 
 ## Trilha das Estrelas
@@ -138,7 +138,7 @@ Conferir caminhos ortogonais, sem sobreposição, direção válida, comprimento
 
 Para fases com comprimentos iguais, variar quantidade de músicos, repetições e distância na ordem visual. Introduzir repetições não consecutivas e depois consecutivas nas fases avançadas. Usar três sequências distintas em cada fase. Verificar que o mesmo músico consecutivo continua distinguível no roteiro visual.
 
-**ORQ-ACE** — Toque durante apresentação é descartado. Errar no segundo toque recupera a mesma rodada desde o primeiro. Repetição preserva ordem e não avança. A fase termina após a terceira rodada resolvida. O modo visual com movimento reduzido é suficiente para memorizar e reproduzir a sequência. Aba oculta e saída não deixam sinais pendentes.
+**ORQ-ACE** — Toque durante apresentação é descartado. Errar no segundo toque recupera a mesma rodada desde o primeiro. Repetição preserva ordem e não avança. A fase termina após a terceira rodada resolvida. O modo visual com movimento reduzido é suficiente para memorizar e reproduzir a sequência. Aba oculta e saída não deixam sinais pendentes. Com a exceção de áudio autorizada: cada sinal da apresentação e cada toque válido na resposta emitem o tom do músico; silêncio do sistema ou preferência de silenciar anula o áudio sem mudar a jogabilidade.
 
 ## Feira do Quintal
 
@@ -160,8 +160,17 @@ Versionar os pedidos como quantidades inteiras por tipo, com soma de 1 a 12, zer
 
 ## Ritmo e áudio
 
-- **Trilha das Estrelas** — aplicar E5-F04 em todas as fases no Bosque do Crepúsculo. Calibrar o tempo conforme os obstáculos.
-- **Orquestra do Bosque** — aplicar JOG-V2-05. Durante a sequência e a resposta, usar realce visual, instrumento e símbolo. O áudio fica nas comemorações compartilhadas da V2. Os demais jogos também usam o som compartilhado exclusivamente nessas telas.
+**Regra geral (JOG-V2-05):** a partida é silenciosa; o som compartilhado da V2 toca só nas comemorações de fase e de trilha.
+
+**Exceções autorizadas pelo responsável pelo Produto (2026-12-08):** som **durante a partida** só nos jogos explicitamente listados abaixo. Cada novo título exige nova autorização de Produto antes de emitir áudio na partida. Demais jogos do pacote e do catálogo continuam silenciosos na partida.
+
+| Jogo | Som na partida | Estado |
+|---|---|---|
+| Orquestra do Bosque | Autorizado | **Implementado** (`som-orquestra.ts`; ticket 07) |
+| Trilha das Estrelas, Jardim dos Cristais, Cobrinha · Nó de Saída, Feira do Quintal | Não autorizado | Partida silenciosa |
+
+- **Trilha das Estrelas** — aplicar E5-F04 em todas as fases no Bosque do Crepúsculo. Calibrar o tempo conforme os obstáculos. Sem áudio na partida.
+- **Orquestra do Bosque** — *(exceção 2026-12-08.)* Durante a apresentação e a resposta, emitir um tom curto e distinto por músico (S/O/C/R), alinhado ao realce visual, instrumento e símbolo. O tom reforça a sequência; não substitui o retorno visual. Respeitar o modo silencioso do sistema e a preferência de silenciar já usada nas comemorações (mesmo lembrete no aparelho). Pausar, sair, ocultar a aba ou reiniciar cancela tons pendentes. A comemoração de fase/trilha continua pelas regras JOG-V2-05.
 
 ## Aceite integrado
 

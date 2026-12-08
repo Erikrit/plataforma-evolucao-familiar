@@ -9,7 +9,7 @@ const { criarPartida, diferencaPedido, LIMITE_CESTA } = fonteWeb(
   "componentes/desenvolvimento/jogos/feira/partida",
 );
 
-assert.equal(jogo.ativo, false, "ativação do lote é do ticket 07");
+assert.notEqual(jogo.ativo, false, "lote 2D ativo no ticket 07");
 assert.equal(jogo.tipoMecanica, "feira");
 assert.equal(jogo.categoria, "numeros");
 assert.equal(jogo.fases.length, 15);

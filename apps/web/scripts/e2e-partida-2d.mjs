@@ -192,7 +192,11 @@ async function provarFalhaDeCarga(navegador, { jogo, conteudo, marcaTabuleiro, m
 
     bloquear = false;
     await falha.getByRole("button", { name: "Tentar novamente" }).click();
-    await pagina.getByText(marcaTabuleiro).waitFor({ timeout: 30_000 });
+    await pagina
+      .getByRole("button", { name: marcaTabuleiro })
+      .or(pagina.getByText(marcaTabuleiro))
+      .first()
+      .waitFor({ timeout: 30_000 });
     assert.equal(await falha.count(), 0, `${jogo.id}: a mensagem de falha continua depois de carregar`);
     semErrosInesperados(erros, jogo.id);
     console.log(`ok — ${jogo.id}: nova tentativa carrega o tabuleiro`);
@@ -212,8 +216,8 @@ const FILA = {
   pedras: [],
   pedraMovel: { centro: 0.5, y: 0.85, alcance: 0.2, raio: 0.045, velocidade: 1.2 },
 };
-// V2-PALCO 04B: instrução do protótipo aprovado; some no primeiro gesto (DEC-06).
-const MARCA_ESTRELAS = "Toque na clareira para guiar a raposa.";
+// Pronto quando o HUD e o canvas da Trilha estão no palco (sem texto de instrução na tela).
+const MARCA_ESTRELAS = "Pausar";
 
 async function contagem(pagina) {
   const texto = await pagina.getByText(/^Estrelas: \d de 5\./).textContent();
@@ -256,15 +260,15 @@ async function jogarEstrelas(navegador, { movimentoReduzido }) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(ESTRELAS));
-    await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
+    await pagina.getByRole("button", { name: MARCA_ESTRELAS }).first().waitFor({ timeout: 30_000 });
+    await pagina.locator("[data-palco-pixi] canvas").first().waitFor({ timeout: 15_000 });
     await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
-    // Sem botão Começar (protótipo aprovado): a instrução espera o primeiro gesto e some com ele.
+    // Sem botão Começar (protótipo aprovado): o primeiro gesto inicia sem texto de instrução.
     assert.equal(await pagina.getByRole("button", { name: "Começar", exact: true }).count(), 0, `${modo}: Começar ainda aparece`);
     assert.equal(await contagem(pagina), 0);
 
     // Toque no chão: a raposa vai até a primeira estrela e ela conta uma vez.
     await tocarNaArea(pagina, FILA.estrelas[0]);
-    await pagina.getByText(MARCA_ESTRELAS).waitFor({ state: "detached", timeout: 5_000 });
     await esperarContagem(pagina, 1);
     console.log(`ok — ${modo}: toque leva a raposa até a estrela`);
 
@@ -330,16 +334,17 @@ async function sairNoMeio(navegador) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(ESTRELAS));
-    await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
+    await pagina.getByRole("button", { name: MARCA_ESTRELAS }).first().waitFor({ timeout: 30_000 });
+    await pagina.locator("[data-palco-pixi] canvas").first().waitFor({ timeout: 15_000 });
     await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
-    // Recomeçar pela pausa: volta ao ponto inicial, com a instrução de novo.
+    // Recomeçar pela pausa: volta ao ponto inicial (contador zerado).
     await tocarNaArea(pagina, FILA.estrelas[0]);
     await esperarContagem(pagina, 1);
     await pagina.getByRole("button", { name: "Pausar" }).click();
     await pagina.getByRole("dialog", { name: "Pausa" }).getByRole("button", { name: "Recomeçar" }).click();
     await pagina.getByRole("dialog", { name: "Pausa" }).waitFor({ state: "hidden" });
     await esperarContagem(pagina, 0);
-    assert.ok(await pagina.getByText(MARCA_ESTRELAS).isVisible(), "Recomeçar não voltou ao início");
+    assert.ok(await pagina.getByRole("button", { name: "Pausar" }).first().isVisible(), "Recomeçar não voltou ao início");
     await tocarNaArea(pagina, [0.9, 0.2]);
     await pagina.waitForTimeout(300);
     // Sair também pela pausa (DEC-06), com os filtros do catálogo.
@@ -378,7 +383,8 @@ async function provarPalcoNaTela(navegador, [width, height]) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(ESTRELAS));
-    await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
+    await pagina.getByRole("button", { name: MARCA_ESTRELAS }).first().waitFor({ timeout: 30_000 });
+    await pagina.locator("[data-palco-pixi] canvas").first().waitFor({ timeout: 15_000 });
     await pagina.locator("canvas").first().waitFor({ timeout: 30_000 });
     const medida = await pagina.evaluate(() => {
       const palco = document.querySelector("[data-palco-partida]");
@@ -754,7 +760,7 @@ async function provarTrilhaViva(navegador, { movimentoReduzido }) {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(ESTRELAS));
     await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
-    await pagina.getByText(MARCA_ESTRELAS).waitFor();
+    await pagina.getByRole("button", { name: MARCA_ESTRELAS }).first().waitFor();
     await pagina.waitForTimeout(1500);
     const vivos = await elementosVivos(pagina);
     if (movimentoReduzido) {
@@ -801,7 +807,7 @@ async function abrirMedindo(contexto) {
   const inicio = Date.now();
   await pagina.goto(urlPartida(ESTRELAS), { waitUntil: "commit" });
   await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
-  await pagina.getByText(MARCA_ESTRELAS).waitFor({ timeout: 30_000 });
+  await pagina.getByRole("button", { name: MARCA_ESTRELAS }).first().waitFor({ timeout: 30_000 });
   const ms = Date.now() - inicio;
   return { pagina, cdp, ms, bytes: () => bytes, doCache: () => doCache };
 }
@@ -863,7 +869,7 @@ const CRISTAIS_CURTO = {
   ],
   semente: 1,
 };
-const MARCA_CRISTAIS = "Toque em dois cristais vizinhos. Junte três ou mais iguais.";
+const MARCA_CRISTAIS = "Pausar";
 
 /** Centro da célula em coords da página, espelhando `gradeNoPalco` + janela do HUD (03A). */
 async function pontoCelulaCristais(pagina, linha, coluna, tamanho = 5) {
@@ -917,7 +923,7 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(CRISTAIS).replace("coordenacao", "raciocinio"));
-    await pagina.getByText(MARCA_CRISTAIS).waitFor({ timeout: 30_000 });
+    await pagina.getByRole("button", { name: MARCA_CRISTAIS }).first().waitFor({ timeout: 30_000 });
     await pagina.locator("[data-tabuleiro-cristais] canvas").waitFor({ timeout: 15_000 });
     // Contador na placa superior (03A): coletados / meta, legível e anunciado.
     const contador = pagina.getByText("✦ 0 / 3", { exact: true });
@@ -1026,15 +1032,19 @@ async function jogarOrquestra(navegador, reduzido) {
     const mostrar = () => pagina.getByRole("button", { name: /Mostrar sequência|Tentar de novo|Próxima rodada|Repetir sequência/ });
     await pagina.goto(url);
     await pagina.getByText("Rodada 1 / 3").waitFor();
+    await pagina.locator("[data-palco-pixi] canvas").first().waitFor({ timeout: 15_000 });
     await capturar(pagina, "orquestra-pronta");
     assert.equal(await musico("S").isDisabled(), true);
     await mostrar().click();
-    await pagina.getByText("Observe a sequência.").waitFor();
     assert.equal(await musico("S").isDisabled(), true, "toque durante apresentação descartado");
-    await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+    await musico("S").waitFor({ state: "attached" });
+    await pagina.waitForFunction(() => {
+      const b = document.querySelector('[data-musico="S"]');
+      return b instanceof HTMLButtonElement && !b.disabled;
+    }, null, { timeout: 15_000 });
     await musico("S").tap();
     await musico("C").tap();
-    await pagina.getByText(/Quase/).waitFor();
+    await pagina.getByRole("button", { name: "Tentar de novo" }).waitFor();
     await capturar(pagina, "orquestra-erro");
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     await dica.click();
@@ -1044,12 +1054,15 @@ async function jogarOrquestra(navegador, reduzido) {
     assert.match(await pagina.getByRole("dialog").innerText(), /Este botão mostra/);
     await pagina.keyboard.press("Escape");
     await mostrar().click();
-    await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+    await pagina.waitForFunction(() => {
+      const b = document.querySelector('[data-musico="S"]');
+      return b instanceof HTMLButtonElement && !b.disabled;
+    }, null, { timeout: 15_000 });
     await musico("S").focus();
     await pagina.keyboard.press("Enter");
     await musico("O").focus();
     await pagina.keyboard.press("Enter");
-    await pagina.getByText("Rodada concluída!").waitFor();
+    await pagina.getByRole("button", { name: "Próxima rodada" }).waitFor();
     await pagina.getByRole("button", { name: "Pausar" }).first().click();
     await pagina.getByRole("button", { name: "Recomeçar" }).click();
     await pagina.getByText("Rodada 1 / 3 · 0 /").waitFor();
@@ -1059,11 +1072,14 @@ async function jogarOrquestra(navegador, reduzido) {
     await pagina.goto(url);
     for (const [i, seq] of sequencias.entries()) {
       await mostrar().click();
-      await pagina.getByText("Sua vez. Toque na mesma ordem.").waitFor({ timeout: 15_000 });
+      await pagina.waitForFunction(() => {
+        const b = document.querySelector('[data-musico="S"]');
+        return b instanceof HTMLButtonElement && !b.disabled;
+      }, null, { timeout: 15_000 });
       for (const codigo of seq) await musico(codigo).tap();
-      if (i < 2) await pagina.getByText("Rodada concluída!").waitFor();
+      if (i < 2) await pagina.getByRole("button", { name: "Próxima rodada" }).waitFor();
     }
-    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima|três rodadas/i).first().waitFor();
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
     assert.equal(conclusoes.length, 1);
     semErrosInesperados(erros, "orquestra");
     console.log(`ok — orquestra: referência, erro, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
@@ -1167,7 +1183,7 @@ try {
     jogo: ESTRELAS,
     conteudo: { tipo: "estrelas", ...ESTRELAS.fases[0].configuracao.cenarios[0] },
     marcaTabuleiro: MARCA_ESTRELAS,
-    marcaPedaco: "Toque na clareira para guiar",
+    marcaPedaco: "recolha as cinco estrelas",
   });
   await provarFalhaDeCarga(navegador, {
     jogo: CRISTAIS,

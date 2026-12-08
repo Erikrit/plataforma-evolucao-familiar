@@ -40,7 +40,7 @@ export function TabuleiroFeira({
 }: ContratoTabuleiro & { pedidos: Pedido[] }) {
   const partida = useMemo(() => criarPartida(pedidos), [pedidos]);
   const [, forcar] = useState(0);
-  const [aviso, informar] = useState(INSTRUCAO);
+  const [aviso, informar] = useState("");
   const [pausa, pausar] = useState(false);
   const [sobreCesta, setSobreCesta] = useState(false);
   const arraste = useRef<number | null>(null);
@@ -54,7 +54,7 @@ export function TabuleiroFeira({
 
   useEffect(() => {
     partida.reiniciar();
-    informar(INSTRUCAO);
+    informar("");
     sincronizar();
   }, [partida, sincronizar]);
 
@@ -107,7 +107,7 @@ export function TabuleiroFeira({
       sincronizar();
       return;
     }
-    informar("Feira concluída!");
+    informar("");
     sincronizar();
     aoConcluir();
   }
@@ -120,7 +120,7 @@ export function TabuleiroFeira({
   function reiniciar() {
     mudarPausa(false);
     partida.reiniciar();
-    informar(INSTRUCAO);
+    informar("");
     sincronizar();
     aoReiniciar?.();
   }

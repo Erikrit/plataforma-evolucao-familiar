@@ -29,8 +29,6 @@ import {
 import estilos from "./estrelas.module.css";
 import estilosPalco from "../palco.module.css";
 
-/** Instrução do protótipo aprovado (V2-PALCO 04B): some no primeiro gesto (DEC-06). */
-const INSTRUCAO = "Toque na clareira para guiar a raposa.";
 const COMO_JOGAR = "Toque no chão ou nas estrelas para a raposa andar até lá. Setas ou W, A, S e D também guiam. Contorne as pedras e recolha as cinco estrelas.";
 
 // ADR-018: o PixiJS vira um pedaço separado, baixado só quando o jogo abre.
@@ -262,10 +260,9 @@ export function TabuleiroEstrelas({
       </NoHud>
       <div className={estilos.moldura}>
         <div ref={cena} className={estilos.cena} data-palco-pixi="" aria-hidden="true" onPointerDown={peloToque} />
-        {/* Instrução do protótipo, sem tomar altura do campo; some no primeiro gesto (DEC-06). */}
-        {situacao === "pronta" ? <p className={estilos.instrucao}>{INSTRUCAO}</p> : null}
-        <Text size="sm" role="status" className={estilos.aviso} data-vazio={estado?.aviso && situacao !== "pronta" ? undefined : ""}>
-          {situacao === "pronta" ? "" : (estado?.aviso ?? "")}
+        {/* Sem explicação na tela: dúvidas ficam em Dica / Como jogar. */}
+        <Text size="sm" role="status" className={estilos.aviso} data-vazio="">
+          {""}
         </Text>
       </div>
       {/* Pausa (DEC-06): continuar, recomeçar, como jogar e sair, num painel do mundo da Trilha. */}

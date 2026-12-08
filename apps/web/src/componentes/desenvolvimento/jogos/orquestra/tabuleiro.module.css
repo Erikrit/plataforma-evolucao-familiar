@@ -47,6 +47,13 @@
   cursor: pointer;
   touch-action: manipulation;
   color: transparent;
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  line-height: 1;
+}
+
+.musicos button span {
+  /* Emoji no botão reforça o personagem se o canvas falhar; o Pixi desenha a carta. */
+  opacity: 0;
 }
 
 .musicos button:focus-visible {
@@ -82,16 +89,6 @@
 .acoes button:disabled {
   opacity: .55;
   cursor: default;
-}
-
-.aviso {
-  max-width: 32rem;
-  text-align: center;
-  margin: 0;
-  background: #122521ef;
-  border-radius: 9px;
-  padding: .28rem .6rem;
-  font-size: .86rem;
 }
 
 @media (max-height: 500px) {

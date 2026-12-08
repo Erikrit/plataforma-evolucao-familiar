@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
-import { INSTRUMENTOS, MUSICOS, NOMES, SIMBOLOS, type CodigoMusico } from "./partida";
+import { EMOJIS, INSTRUMENTOS, MUSICOS, NOMES, SIMBOLOS, type CodigoMusico } from "./partida";
 
 const LARGURA = 520;
 const ALTURA = 360;
@@ -20,26 +20,32 @@ function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number
   const grupo = new Container();
   grupo.position.set(x, y);
   const fundo = new Graphics();
+  const emoji = new Text({
+    text: EMOJIS[codigo],
+    style: { fontSize: Math.min(64, h * 0.42), align: "center" },
+  });
+  emoji.anchor.set(0.5);
+  emoji.position.set(w / 2, h * 0.38);
   const titulo = new Text({
     text: `${NOMES[codigo]}\n${SIMBOLOS[codigo]} ${INSTRUMENTOS[codigo]}`,
     style: {
       fill: 0xfff0c7,
       fontFamily: "Segoe UI, system-ui, sans-serif",
-      fontSize: 22,
+      fontSize: 16,
       align: "center",
-      lineHeight: 28,
+      lineHeight: 20,
     },
   });
   titulo.anchor.set(0.5);
-  titulo.position.set(w / 2, h / 2);
+  titulo.position.set(w / 2, h * 0.78);
   const marca = new Text({
     text: "",
-    style: { fill: 0xffffff, fontFamily: "Segoe UI, system-ui, sans-serif", fontSize: 16 },
+    style: { fill: 0xffffff, fontFamily: "Segoe UI, system-ui, sans-serif", fontSize: 18 },
   });
   marca.anchor.set(1, 0);
   marca.position.set(w - 10, 8);
-  grupo.addChild(fundo, titulo, marca);
-  return { grupo, fundo, marca, w, h, codigo };
+  grupo.addChild(fundo, emoji, titulo, marca);
+  return { grupo, fundo, marca, emoji, w, h, codigo };
 }
 
 export async function montarCena(alvo: HTMLDivElement) {
@@ -68,16 +74,18 @@ export async function montarCena(alvo: HTMLDivElement) {
 
   function pintar({ aceso, resposta, marcaEstatica }: PinturaOrquestra) {
     for (const peca of pecas) {
-      const { fundo, marca, w: lw, h: lh, codigo } = peca;
+      const { fundo, marca, emoji, w: lw, h: lh, codigo } = peca;
       fundo.clear();
       let cor = CORES[codigo];
       let borda = 0xfff0c7;
       let traco = 3;
       let alpha = 0.92;
+      emoji.scale.set(1);
       if (aceso === codigo) {
         cor = 0xbc7a26;
         borda = 0xfff0ad;
         traco = 5;
+        emoji.scale.set(1.12);
       } else if (marcaEstatica === codigo) {
         cor = 0x8a6230;
         borda = 0xffe08a;
@@ -97,7 +105,6 @@ export async function montarCena(alvo: HTMLDivElement) {
       fundo.roundRect(0, 0, lw, lh, 16).fill({ color: cor, alpha });
       if (resposta?.codigo === codigo && !resposta.certo) {
         fundo.stroke({ width: traco, color: borda, alpha: 1 });
-        // contorno tracejado aproximado
         fundo.roundRect(4, 4, lw - 8, lh - 8, 12).stroke({ width: 2, color: borda, alpha: 0.9 });
       } else {
         fundo.stroke({ width: traco, color: borda, alpha: 1 });
@@ -118,6 +125,13 @@ export async function montarCena(alvo: HTMLDivElement) {
   pintar({ aceso: null, resposta: null, marcaEstatica: null });
   return {
     pintar,
-    destruir: () => app.destroy(true, { children: true, texture: true, textureSource: true }),
+    /** Solta o Pixi sem tocar no canvas depois do destroy (evita exceção no unmount ao concluir). */
+    destruir() {
+      try {
+        app.destroy(true, { children: true, texture: true, textureSource: true });
+      } catch {
+        // WebGL/canvas já soltos: a partida segue para a comemoração.
+      }
+    },
   };
 }

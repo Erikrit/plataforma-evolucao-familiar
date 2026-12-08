@@ -45,8 +45,8 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Implementar V2-JOGOS-2D 07 (homologação/ativação do lote). Jogos 04–06 com QG-2 PENDENTE_ENTREGA.",
-  "atualizadoEm": "2026-12-07",
+  "proximaAcao": "V2-JOGOS-2D 07: retestar Orquestra (áudio) no aparelho; Cobrinha/Trilha; fechar QG e aceite.",
+  "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
     "status": "COMPLETED",
@@ -70,8 +70,46 @@
     "escopo": "Tickets 04–06 (jogos) e 07 (homologação/ativação). 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Implementar V2-JOGOS-2D 07 (homologação/ativação do lote).",
+    "proximaAcao": "Retestar no aparelho Orquestra (áudio), Cobrinha e Trilha; depois fechar QG-2 de entrega do 07.",
     "ticketAtivo": {
+      "ticket": "07-homologacao",
+      "estado": "IN_PROGRESS",
+      "branch": "develop",
+      "base": "6986644",
+      "arquivos": [
+        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-cristais-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-orquestra-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-feira-v2.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/check-feira.mjs",
+        "apps/api/scripts/check-orquestra.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/smoke-e5.mjs",
+        "apps/api/scripts/qg-cat-trilhas.mjs",
+        "apps/web/src/lib/som-orquestra.ts",
+        "apps/web/scripts/som-orquestra.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cristais/tabuleiro-cristais.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/package.json",
+        "CREDITOS.md",
+        "docs/modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md"
+      ],
+      "qg1": "PASS — sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
+      "verificador": "PASS — fatia áudio Orquestra",
+      "checagens": "QG-1 PASS sha256:c89585…; som-orquestra 3/3; revisão 0; verificador PASS (áudio)",
+      "homologacaoHumana": "Homologação aparelho APROVADA (2026-12-08); crash ao concluir fase Orquestra corrigido (destroy Pixi)",
+      "mensagemCommit": "feat(jogos): tons por músico na Orquestra do Bosque\n\nÁudio curto S/O/C/R na apresentação e no toque válido, com a mesma\npreferência de silenciar das comemorações; reteste no aparelho no 07."
+    },
+    "ticketAnterior": {
       "ticket": "06-feira-quintal",
       "estado": "COMPLETED",
       "branch": "develop",
@@ -104,39 +142,6 @@
       "mensagemCommit": "feat(jogos): integrar Feira do Quintal ao tabuleiro 2D\n\nMotor, 15 fases com as referências FEI-03, Palco sob demanda e checagens\nFEI-ACE; permanece inativo até a ativação do lote no ticket 07.",
       "homologacaoHumana": "PENDING_HUMAN — aparelho no ticket 07 / aceite local"
     },
-    "ticketAnterior": {
-      "ticket": "05-orquestra-bosque",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "e593e4c",
-      "arquivos": [
-        "apps/api/prisma/catalogo-jogos-orquestra-v2.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/scripts/check-orquestra.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
-        "CREDITOS.md"
-      ],
-      "qg1": "PASS — sha256:90dad7156a3b5167814a9ce87a7d364acdbc0859b6c252c840a54a577e43b33f",
-      "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0. Especificação: ORQ-01..ACE ok; dica 2 foca botão; teclado no e2e.",
-      "fingerprint": "sha256:90dad7156a3b5167814a9ce87a7d364acdbc0859b6c252c840a54a577e43b33f",
-      "verificador": "PASS",
-      "checagens": "QG-1 PASS; check-orquestra/ORQ-ACE; e2e --orquestra 2/2",
-      "mensagemCommit": "feat(jogos): integrar Orquestra do Bosque ao tabuleiro 2D\n\nMotor, 15 fases com as referências ORQ-03, Palco sob demanda e checagens\nORQ-ACE; permanece inativo até a ativação do lote no ticket 07.",
-      "homologacaoHumana": "PENDING_HUMAN — aparelho no ticket 07 / aceite local"
-    },
     "decisoes": [
       "2026-12-07: PALCO 07 concluído; retomada do pacote 2D no passo 5 do plano unificado.",
       "2026-12-07: ticket 03 COMPLETED (base c463c83); queda visível = realce+snap para homologação no 07.",
@@ -152,19 +157,25 @@
       "2026-12-07: ticket 04 COMPLETED técnico (fingerprint c65339bd); ativo:false até 07; homologação aparelho PENDING_HUMAN.",
       "2026-12-07: homologação humana 04 (Cobrinha) APROVADA pelo responsável; ativação do lote segue no 07.",
       "2026-12-07: ticket 05 COMPLETED técnico (fingerprint 90dad715); ativo:false até 07; homologação aparelho PENDING_HUMAN.",
-      "2026-12-07: ticket 06 COMPLETED técnico (fingerprint 3b0b187d); ativo:false até 07; homologação aparelho PENDING_HUMAN."
+      "2026-12-07: ticket 06 COMPLETED técnico (fingerprint 3b0b187d); ativo:false até 07; homologação aparelho PENDING_HUMAN.",
+      "2026-12-07: ticket 07 NEEDS_DECISION — 75 fases ok na régua; ativação bloqueada até aceite aparelho de Orquestra, Feira e Trilha.",
+      "2026-12-07: responsável pediu ativar os cinco localmente para teste; lote 2D passa a ativo no catálogo (ticket 07).",
+      "2026-12-07: homologação 07 — Feira APROVADA; Cobrinha REPROVADA (textos/cores na tela); Orquestra REPROVADA (sem personagens vs protótipo); carga oficial permanece ativa; regra: sem explicação na tela (ajuda na Dica/Pausa).",
+      "2026-12-08: Produto autoriza som na partida só em jogos listados; primeiro = Orquestra. Documentado em JOGOS-2D-V2, M03 §16 JOG-V2-05 e Guia 2.6.",
+      "2026-12-08: fatia áudio Orquestra COMPLETED técnico (fingerprint c89585f1); ticket 07 segue IN_PROGRESS para reteste aparelho e demais checkboxes.",
+      "2026-12-08: homologação aparelho APROVADA; crash Application error ao concluir fase Orquestra = destruir lia app.canvas após destroy; corrigido."
     ],
-    "atualizadoEm": "2026-12-07",
+    "atualizadoEm": "2026-12-08",
     "bloqueios": [],
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-07T23:10:33.664Z",
-        "base": "c62dfb02d8c1fb571f85970159224b93243686c8",
-        "head": "c62dfb02d8c1fb571f85970159224b93243686c8",
-        "fingerprint": "sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac",
+        "em": "2026-12-08T11:23:15.875Z",
+        "base": "6986644a857a49774a4576e01c5e23fa4f79b83e",
+        "head": "6986644a857a49774a4576e01c5e23fa4f79b83e",
+        "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
         "checagens": [
           {
             "nome": "lint",
@@ -215,7 +226,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-07T23-10-33-664Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-08T11-23-15-875Z.json"
       },
       "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
@@ -239,7 +250,7 @@
         }
       }
     },
-    "fingerprint": "sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac"
+    "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf"
   },
   "demandasConcluidas": [
     {
