@@ -1,6 +1,6 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08, V2-JOGOS-2D 07 e substituições homologadas. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08/08A/08B, V2-JOGOS-2D 07 e Canais do Jardim homologado. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **Fecha entrega:** sim
 
@@ -26,7 +26,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 **Bloqueado por:** V2-EXPERIENCIA **01–06, 08 e 11–16** concluídos no código; pendências humanas dos **06/08/16** no roteiro; **V2-PALCO 07** concluído e **V2-JOGOS-2D 07** concluído/ativação validada. M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 são **fechamentos transferidos, não pré-requisitos executáveis em paralelo**.
 
-**Critério de início:** completar V2-PALCO 07/08, V2-JOGOS-2D 07 e as reposições do catálogo. Não começar este QG-3 antes do portão humano da Trilha (PALCO 04).
+**Critério de início:** completar V2-PALCO 07/08/08A/08B, V2-JOGOS-2D 07 e a integração homologada de Canais do Jardim. Não começar este QG-3 antes do portão humano da Trilha (PALCO 04).
 
 **Costura:** QG-3 e homologação humana
 
@@ -34,7 +34,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 ## Recorte de catálogo na publicação
 
-Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Conferir a lista final de jogos ativos e fases após a ativação do pacote V2-JOGOS-2D e as reposições. Exigir conclusão do PALCO 08/08A/08B e validar mapa, níveis, variantes e progresso em todos os títulos ativos, incluindo as reposições aprovadas.
+Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Conferir a lista final de jogos ativos e fases após a ativação do pacote V2-JOGOS-2D e Canais do Jardim. Exigir conclusão do PALCO 08/08A/08B e validar mapa, níveis, variantes e progresso em todos os títulos ativos, incluindo Canais do Jardim.
 
 ## Critérios
 

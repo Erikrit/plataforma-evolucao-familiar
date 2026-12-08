@@ -49,7 +49,7 @@
 | 2 | 04 | BLOCKED | Reprovado no aparelho. |
 | 2B | [04B](tickets/v2-palco-jogos/04b-fidelidade-visual.md) | COMPLETED | Aceite humano informado. |
 | **3A** | [V2-PALCO 05A — retirar oito jogos](tickets/v2-palco-jogos/05a-retirada-catalogo.md) | COMPLETED | Oito títulos desativados com histórico preservado. |
-| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega após reposições e PALCO 08. |
+| **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega no fechamento da V2. |
 | **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | COMPLETED | Robô com setas arquivado. Catálogo-base com 9 títulos ativos e 135 fases. |
 | **4** | **V2-PALCO 07 — higienização** | COMPLETED | D8 resolvido e script obsoleto removido; QG-2 PENDENTE_ENTREGA. |
 | **5** | **V2-JOGOS-2D 03A → 03B → 04 → 05 → 06** | Implementados | Jardim e Cobrinha com aceite registrado. |
@@ -58,22 +58,22 @@
 | **6A.0** | [V2-PALCO 08C — camadas e paisagem do mapa](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) | COMPLETED + homologação PASS | Portal na camada + paisagem v3; MAP-08C-04 aprovado. |
 | **6A.1 — PRÓXIMA** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | READY | Após 08/08C homologados. Validar o contrato compartilhado antes da expansão. |
 | **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | PENDING | Após o aceite do piloto. Completar níveis e variantes dos títulos ativos. |
-| **6B** | **Reposições de catálogo — V2-CURADORIA** | Protótipos em paralelo ao PALCO 08 | Após o contrato do 08A, integrar e homologar cada substituto aprovado com níveis e variantes desde a primeira implementação, incluindo a vaga de Robô com setas. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após todas as reposições e PALCO 08/08A/08B. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
+| **6B** | [V2-CURADORIA 04 — integrar Canais do Jardim](tickets/v2-curadoria/04-integracao-canais-do-jardim.md) | PENDING | Jogo já prototipado e aprovado. Integrar após PALCO 08B. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B e Canais do Jardim. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
 **Operação em paralelo permitida sem colisão de código:** checar contraste e isolamento dos smokes; revisão documental de segurança; higiene D8 antes do 07 caso seja claramente isolada. **Não iniciar desenvolvimento simultâneo de PALCO 01B/02 nem dos jogos que editam o mesmo arquivo central de partida.**
 
-### Curadoria e reposição em paralelo
+### Curadoria de reposições
 
 | Ordem | Ticket | Estado | Dependência |
 |---|---|---|---|
 | C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo aprovado | Integração em ticket próprio. |
 | C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | Protótipo reprovado | Escolher substituto em C3. |
-| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | NEEDS_DECISION | Escolher a reposição de Oficina das Pontes e as duas vagas já abertas. |
+| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | ADIADO para pós-V2 | Escolher a reposição de Oficina das Pontes e as duas vagas já abertas. |
 
-C1–C3 podem avançar em paralelo como protótipos. A integração das reposições está adiada e antecede o fechamento V2-EXPERIENCIA 07.
+Por decisão de Produto de 08/12/2026, novas escolhas e protótipos de reposição ficam para depois da entrega da V2. Canais do Jardim já tem protótipo aprovado e segue no escopo de fechamento. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 
@@ -107,7 +107,7 @@ Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D 
 
 1. **Agora — PALCO 08:** implementar o mapa comum em paralelo aos protótipos da Curadoria e ao aceite humano do pacote 2D.
 2. **PALCO 08A:** validar níveis, sorteio e persistência compartilhados com a Cobrinha.
-3. **PALCO 08B e reposições:** aplicar o contrato aos jogos ativos e integrar cada novo título com a mesma referência, em sessões sem sobreposição nos arquivos comuns.
+3. **PALCO 08B e Canais do Jardim:** aplicar o contrato aos jogos ativos e integrar Canais do Jardim com a mesma referência, em sessões separadas.
 4. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
 5. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
 

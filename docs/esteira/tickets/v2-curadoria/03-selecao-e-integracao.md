@@ -1,6 +1,6 @@
 # 03 — Completar as quatro vagas de reposição
 
-**Demanda:** V2-CURADORIA · **Status:** NEEDS_DECISION · **Decisão:** CAT-02 A.
+**Demanda:** V2-CURADORIA · **Status:** ADIADO para pós-V2 · **Decisão:** CAT-02 A.
 
 **Fecha entrega:** sim (planejamento da reposição).
 
@@ -10,4 +10,4 @@ Registrar as escolhas e abrir tickets individuais de integração. Cada título 
 
 ## Execução no Claude Code
 
-A decisão das três vagas restantes cabe ao Produto. A implementação de cada jogo depende do aceite individual e do contrato validado em [PALCO 08A](../v2-palco-jogos/08a-niveis-piloto.md). A homologação de cada reposição com o mapa e os quatro níveis antecede V2-EXPERIENCIA 07, na [fila integrada](../../PLANO-UNIFICADO-V2.md).
+A decisão das três vagas restantes cabe ao Produto. A implementação de cada jogo depende do aceite individual e do contrato validado em [PALCO 08A](../v2-palco-jogos/08a-niveis-piloto.md). A seleção, a prototipação e a integração destas três vagas ficam para depois da entrega da V2. Canais do Jardim segue em [ticket próprio](04-integracao-canais-do-jardim.md).
