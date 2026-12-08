@@ -14,6 +14,7 @@ const COM_TEMPO = [
   "jardim-cristais",
   "cobrinha-no-saida",
   "orquestra-bosque",
+  "feira-quintal",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -50,6 +51,10 @@ test("Cobrinha: tempo desde a primeira fase cresce com o número de cobras e a f
 
 test("Orquestra: tempo cresce com os toques das três rodadas e a fase", () => {
   assert.deepEqual(tabela("orquestra-bosque"), [59,64,69,74,79,80,85,86,87,92,97,102,103,112,117]);
+});
+
+test("Feira: tempo cresce com os itens dos três pedidos e a fase", () => {
+  assert.deepEqual(tabela("feira-quintal"), [41,45,61,65,66,76,80,84,91,95,99,106,110,114,127]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

@@ -62,3 +62,7 @@ O cenário `cobrinha/clareira.webp` reproduz o WebP incorporado ao protótipo Co
 ## Orquestra do Bosque
 
 O cenário `orquestra/bosque.webp` reproduz o WebP incorporado ao protótipo Orquestra-do-Bosque-v2.html. Os quatro músicos (animal, instrumento e símbolo) e os realces de apresentação/resposta são desenhados em código a partir dessa referência original do projeto.
+
+## Feira do Quintal
+
+O cenário `feira/feira.webp` reproduz o WebP incorporado ao protótipo Feira-do-Quintal.html. Banca, cesta e conferência por tipo seguem essa referência original do projeto.

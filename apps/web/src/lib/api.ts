@@ -1801,6 +1801,7 @@ export type ConteudoPartida =
   | ConteudoEstrelas
   | { tipo: "cobrinha"; cobras: number[][] }
   | { tipo: "orquestra"; sequencias: string[] }
+  | { tipo: "feira"; pedidos: [number, number, number][] }
   | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem

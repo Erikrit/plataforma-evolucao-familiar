@@ -30,6 +30,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
   "cobrinha-no-saida": { fundo: "#E7F5EC", traço: "#285D49" },
   "orquestra-bosque": { fundo: "#EEF0FF", traço: "#3B3FA0" },
+  "feira-quintal": { fundo: "#FFF6E0", traço: "#8A5A00" },
   "trilha-estrelas": { fundo: "#FFF1E3", traço: "#A8480A" },
 };
 
@@ -221,6 +222,14 @@ function desenho(jogoId: string) {
         <ellipse cx="42" cy="28" rx="10" ry="12" />
         <path d="M18 44h28M22 18v-6M42 18v-6" />
         <circle cx="32" cy="48" r="3" fill="#FFD23F" stroke="none" />
+      </>;
+    case "feira-quintal":
+      return <>
+        <ellipse cx="22" cy="34" rx="8" ry="8" />
+        <path d="M22 26c0-6 4-10 8-10" />
+        <path d="M34 40h14l-2-10H36Z" />
+        <circle cx="40" cy="24" r="5" />
+        <path d="M14 44h36" />
       </>;
     case "trilha-estrelas":
       // V2-JOGOS-2D, ticket 02 (J2D-01): raposa e estrela, desenho original.

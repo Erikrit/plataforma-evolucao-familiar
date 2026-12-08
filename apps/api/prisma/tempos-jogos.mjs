@@ -42,6 +42,9 @@ const FORMULAS = {
   // Três rodadas de memória. Calibração humana no DIF-10.
   "orquestra-bosque": (config, numero) =>
     30 + 4 * maior(config.cenarios.map((sequencias) => sequencias.join("").length)) + numero,
+  // Três pedidos de cesta. Calibração humana no DIF-10.
+  "feira-quintal": (config, numero) =>
+    25 + 3 * maior(config.cenarios.map((pedidos) => pedidos.reduce((s, p) => s + p.reduce((a, b) => a + b, 0), 0))) + numero,
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

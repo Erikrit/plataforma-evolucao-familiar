@@ -353,6 +353,8 @@ const METRICAS = {
   cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
   // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
   orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"] },
+  // V2-JOGOS-2D, ticket 06 (FEI-03): soma dos itens; no empate, mistos, pico e triplos.
+  feira: { principal: "itens", secundarias: ["mistos", "pico", "triplos"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1196,6 +1198,37 @@ const MOTORES = {
       };
     },
     chave: (sequencias) => sequencias.join("/"),
+  },
+  feira: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar(pedidos) {
+      const falhas = [];
+      if (!Array.isArray(pedidos) || pedidos.length !== 3) {
+        return { metricas: { itens: 0, mistos: 0, pico: 0, triplos: 0 }, falhas: [["solucao", "faltam três pedidos"]] };
+      }
+      if (new Set(pedidos.map((p) => (Array.isArray(p) ? p.join(",") : ""))).size !== 3) {
+        falhas.push(["solucao", "pedidos repetidos"]);
+      }
+      let itens = 0;
+      let mistos = 0;
+      let pico = 0;
+      let triplos = 0;
+      for (const pedido of pedidos) {
+        if (!Array.isArray(pedido) || pedido.length !== 3) {
+          falhas.push(["solucao", "pedido inválido"]);
+          continue;
+        }
+        const soma = pedido.reduce((a, b) => a + (Number.isInteger(b) ? b : 0), 0);
+        if (soma < 1 || soma > 12) falhas.push(["solucao", "soma fora de 1 a 12"]);
+        itens += soma;
+        pico = Math.max(pico, soma);
+        const tipos = pedido.filter((n) => n > 0).length;
+        if (tipos >= 2) mistos += 1;
+        if (tipos === 3) triplos += 1;
+      }
+      return { metricas: { itens, mistos, pico, triplos }, falhas };
+    },
+    chave: (pedidos) => pedidos.map((p) => p.join(",")).join("/"),
   },
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),

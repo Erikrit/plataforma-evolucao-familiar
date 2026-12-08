@@ -38,6 +38,7 @@ import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barq
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGO_COBRINHA_V2 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
+import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
@@ -1072,6 +1073,71 @@ async function jogarOrquestra(navegador, reduzido) {
   }
 }
 
+async function jogarFeira(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_FEIRA_V2;
+  const pedidos = jogo.fases[2].configuracao.cenarios[0];
+  const conteudo = { tipo: "feira", pedidos };
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo }], {
+    reducedMotion: reduzido ? "reduce" : "no-preference",
+    hasTouch: true,
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const url = urlPartida(jogo);
+    const produto = (nome) => pagina.getByRole("button", { name: `Acrescentar ${nome}` });
+    const conferir = () => pagina.getByRole("button", { name: /Conferir pedido|Próximo pedido/ });
+    await pagina.goto(url);
+    await pagina.getByText("Pedido 1 / 3").waitFor();
+    await capturar(pagina, "feira-pronta");
+    // FEI-ACE: total igual com tipos errados falha (4 maçãs ≠ 3M).
+    for (let i = 0; i < 4; i += 1) await produto("maçã").tap();
+    await conferir().click();
+    await pagina.getByText(/Retire 1 maçã/).waitFor();
+    await capturar(pagina, "feira-erro");
+    await pagina.getByRole("button", { name: "Retirar maçã" }).first().tap();
+    await conferir().click();
+    await pagina.getByText("Pedido certo!").waitFor();
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /Compare cada figura|pedido/);
+    await pagina.keyboard.press("Escape");
+    await conferir().click();
+    await pagina.getByText("Novo pedido.").waitFor();
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByText("Pedido 1 / 3").waitFor();
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+    await pagina.goto(url);
+    // Três pedidos da referência: 3M / 4C / 2M+2P (toque + teclado no último).
+    for (let i = 0; i < 3; i += 1) await produto("maçã").tap();
+    await conferir().click();
+    await pagina.getByText("Pedido certo!").waitFor();
+    await conferir().click();
+    for (let i = 0; i < 4; i += 1) await produto("cenoura").tap();
+    await conferir().click();
+    await pagina.getByText("Pedido certo!").waitFor();
+    await conferir().click();
+    await produto("maçã").focus();
+    await pagina.keyboard.press("Enter");
+    await produto("maçã").focus();
+    await pagina.keyboard.press("Enter");
+    await produto("pera").focus();
+    await pagina.keyboard.press("Enter");
+    await produto("pera").focus();
+    await pagina.keyboard.press("Enter");
+    await conferir().click();
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima|Feira concluída/i).first().waitFor();
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "feira");
+    console.log(`ok — feira: referência, erro, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await contexto.unrouteAll({ behavior: "wait" });
+    await contexto.close();
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   if (process.argv.includes("--cobrinha")) {
@@ -1082,6 +1148,10 @@ try {
     await jogarOrquestra(navegador, false);
     await jogarOrquestra(navegador, true);
     console.log("e2e-partida-2d: Orquestra 2/2");
+  } else if (process.argv.includes("--feira")) {
+    await jogarFeira(navegador, false);
+    await jogarFeira(navegador, true);
+    console.log("e2e-partida-2d: Feira 2/2");
   } else {
   await jogarCobrinha(navegador, false);
   await jogarCobrinha(navegador, true);
@@ -1107,6 +1177,8 @@ try {
   });
   await jogarOrquestra(navegador, false);
   await jogarOrquestra(navegador, true);
+  await jogarFeira(navegador, false);
+  await jogarFeira(navegador, true);
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await jogarCristais(navegador, { movimentoReduzido: false });

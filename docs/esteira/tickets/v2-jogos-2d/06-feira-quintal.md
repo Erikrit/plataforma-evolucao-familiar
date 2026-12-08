@@ -1,6 +1,6 @@
 # 06 — Feira do Quintal
 
-**Demanda:** `V2-JOGOS-2D` · **Status:** aguarda 01 e o portão do [V2-PALCO 04](../v2-palco-jogos/04-vida-trilha.md) · **Risco:** médio.
+**Demanda:** `V2-JOGOS-2D` · **Status:** COMPLETED · **Risco:** médio.
 
 **Fonte:** [regras, conteúdo e aceite FEI](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#feira-do-quintal).
 
@@ -8,9 +8,22 @@
 
 **Entrega:** integrar seleção de produtos, cesta editável e conferência por tipo ao contrato de tabuleiro, ao catálogo e à sessão compartilhada. Versionar e validar 15 fases de acordo com a matriz da fonte. Registrar arte original, cenas de referência e resultados da régua.
 
-- [ ] FEI-ACE — Conferir erro com total igual e tipos diferentes, troca de rodada, remoção por teclado e contagem única ao arrastar.
-- [ ] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
-- [ ] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+- [x] FEI-ACE — Conferir erro com total igual e tipos diferentes, troca de rodada, remoção por teclado e contagem única ao arrastar.
+- [x] Validar toque, teclado, movimento reduzido, dica, saída durante a partida e uma única conclusão no fluxo existente.
+- [x] Verificar o jogo no build 2D sob demanda e deixar a ativação do lote para o ticket 07.
+
+**Base:** `c62dfb0`  
+**QG-1:** PASS — `sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac`  
+**QG-2:** PENDENTE_ENTREGA  
+**Verificador:** PASS  
+**Fingerprint:** `sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac`  
+**Homologação humana:** PENDING_HUMAN — aparelho / ativação no ticket 07.
+
+**mensagemCommit:** |
+  feat(jogos): integrar Feira do Quintal ao tabuleiro 2D
+
+  Motor, 15 fases com as referências FEI-03, Palco sob demanda e checagens
+  FEI-ACE; permanece inativo até a ativação do lote no ticket 07.
 
 ### Aceite de protótipo — 07/12/2026
 

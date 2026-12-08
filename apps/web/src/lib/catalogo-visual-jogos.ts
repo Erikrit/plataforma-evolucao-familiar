@@ -31,6 +31,7 @@ export const NOMES_CURTOS_JOGOS: Record<string, string> = {
   "jardim-cristais": "Jardim",
   "cobrinha-no-saida": "Cobrinha",
   "orquestra-bosque": "Orquestra",
+  "feira-quintal": "Feira",
 };
 
 export function nomeCurtoJogo(id: string, nomeCompleto: string) {

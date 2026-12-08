@@ -1272,9 +1272,50 @@ const motorOrquestra: MotorJogo<string[][]> = {
   },
 };
 
+function lerPedidosFeira(bruto: unknown): number[][] {
+  if (!Array.isArray(bruto) || bruto.length !== 3) {
+    throw new BadRequestException("Feira precisa de três pedidos.");
+  }
+  const lidos = bruto.map((item) => {
+    if (!Array.isArray(item) || item.length !== 3) {
+      throw new BadRequestException("Pedido da Feira inválido.");
+    }
+    const pedido = item.map((n) => {
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 0) {
+        throw new BadRequestException("Quantidade da Feira inválida.");
+      }
+      return n;
+    });
+    const soma = pedido.reduce((a, b) => a + b, 0);
+    if (soma < 1 || soma > 12) {
+      throw new BadRequestException("Soma do pedido da Feira fora de 1 a 12.");
+    }
+    return pedido;
+  });
+  if (new Set(lidos.map((p) => p.join(","))).size !== 3) {
+    throw new BadRequestException("Os três pedidos da Feira precisam ser distintos.");
+  }
+  return lidos;
+}
+
+const motorFeira: MotorJogo<number[][][]> = {
+  id: "feira",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "feira");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Feira sem cenários.");
+    }
+    return cenarios.map(lerPedidosFeira);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "feira", pedidos: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
   cobrinha: motorCobrinha as MotorJogo,
   orquestra: motorOrquestra as MotorJogo,
+  feira: motorFeira as MotorJogo,
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
   labirinto: motorLabirinto as MotorJogo,
