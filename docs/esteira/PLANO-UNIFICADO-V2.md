@@ -52,10 +52,10 @@
 | **3B** | [V2-PALCO 05 — jogos DOM ativos](tickets/v2-palco-jogos/05-jogos-dom.md) | COMPLETED | Lotes visuais homologados. QG-2 de entrega após reposições e PALCO 08. |
 | **3C** | [V2-PALCO 05B — retirar Robô com setas](tickets/v2-palco-jogos/05b-retirada-robo.md) | COMPLETED | Robô com setas arquivado. Catálogo-base com 9 títulos ativos e 135 fases. |
 | **4** | **V2-PALCO 07 — higienização** | COMPLETED | D8 resolvido e script obsoleto removido; QG-2 PENDENTE_ENTREGA. |
-| **5** | **V2-JOGOS-2D 03A → 03B → 04 → 05 → 06** | 03A+03B COMPLETED e homologados · protótipos 04–06 aprovados · implementação 04–06 PENDING | Implementar 04 (Cobrinha v4); depois 05–06. |
-| **6** | **V2-JOGOS-2D 07 — homologar/ativar** | PENDING | Após 03A e 04–06 homologados e PALCO 07; verificar catálogo, carga oficial repetível, regressão de fases, jogos desativados, autorização e aceite dos quatro jogos novos + Trilha. **Não executar reset/deploy da VPS pelo agente.** |
-| **6A** | **Reposições de catálogo — V2-CURADORIA** | ADIADO | Retomar e homologar os substitutos antes do mapa e do fechamento, incluindo a vaga de Robô com setas. |
-| **6B — ÚLTIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | PENDING | Após PALCO 07, JOGOS-2D 07 e reposições. |
+| **5** | **V2-JOGOS-2D 03A → 03B → 04 → 05 → 06** | Implementados | Jardim e Cobrinha com aceite registrado. |
+| **6** | **V2-JOGOS-2D 07 — homologar/ativar** | Implementado, aceite humano pendente | Concluir aceite de Orquestra, Feira e Trilha. |
+| **6A — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | READY | Começar em paralelo à prototipação das reposições e ao aceite humano do pacote 2D. |
+| **6B** | **Reposições de catálogo — V2-CURADORIA** | Protótipos em paralelo ao PALCO 08 | Implementar e homologar os substitutos aprovados, incluindo a vaga de Robô com setas, antes do fechamento. |
 | **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após todas as reposições e PALCO 08. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
@@ -98,13 +98,13 @@ C1–C3 podem avançar em paralelo como protótipos. A integração das reposiç
 
 ## 6. Portões e próximo comando
 
-Implementar V2-JOGOS-2D 04 (Cobrinha · Nó de Saída) — protótipo v4 aprovado. Depois 05–06 e 07.
+Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D aguarda aceite humano.
 
 ### Ordem revisada de execução (07/12/2026)
 
 1. **Agora — PALCO 07:** higienizar o repositório e retirar referências obsoletas dos jogos desativados. Executar as verificações afetadas pela limpeza.
-2. **Na retomada — pacote 2D:** executar V2-JOGOS-2D 03–06 e a validação/ativação do 07. Retomar as reposições da curadoria e homologar cada substituto aprovado. Incluir a vaga de Robô com setas entre as reposições ainda a definir. A integração das reposições está adiada e é condição de fechamento da V2.
-3. **PALCO 08:** aplicar mapa interno e catálogo simplificado depois de estabilizar o catálogo com as reposições. Segue como última implementação funcional da V2.
+2. **PALCO 08:** implementar mapa interno e catálogo simplificado em paralelo à prototipação das reposições e ao aceite humano do pacote 2D.
+3. **Reposições:** integrar e homologar os substitutos aprovados com o mapa interno antes do fechamento da V2.
 4. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
 5. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
 

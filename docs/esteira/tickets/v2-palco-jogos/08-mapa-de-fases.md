@@ -1,8 +1,8 @@
 # 08 — Mapa de fases dentro dos jogos e catálogo simplificado
 
-**Status:** PENDING por dependências. Protótipo v3 aprovado pelo responsável em 07/12/2026.
+**Status:** READY. Protótipo v3 aprovado pelo responsável em 07/12/2026.
 
-**Ordem:** última implementação da V2, após PALCO 05/07, V2-JOGOS-2D 07 e a homologação das reposições de catálogo. Entra no aceite integral de V2-EXPERIENCIA 07.
+**Ordem:** iniciar após PALCO 05/07 e a entrega técnica do V2-JOGOS-2D 07, em paralelo à prototipação das reposições e ao aceite humano do pacote 2D. Validar o mapa também nas reposições durante sua integração e consolidar o aceite em V2-EXPERIENCIA 07.
 
 [Protótipo jogável aprovado da Trilha das Estrelas](referencia-08-mapa/Mapa-da-Trilha-das-Estrelas-v3.html)
 

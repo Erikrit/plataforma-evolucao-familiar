@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Consultar a fila integrada para a curadoria de reposições antes do mapa de fases.",
+  "proximaAcao": "Iniciar V2-PALCO 08 em paralelo à prototipação das reposições e ao aceite humano pendente do V2-JOGOS-2D 07.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 04–06 e 07 (homologação); 08 corrige QG-2 de entrega. 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Consultar a fila integrada para a curadoria de reposições antes do mapa de fases.",
+    "proximaAcao": "Iniciar V2-PALCO 08 em paralelo à prototipação das reposições e ao aceite humano pendente do V2-JOGOS-2D 07.",
     "ticketAtivo": {
       "ticket": "08-correcao-qg2-entrega",
       "estado": "COMPLETED",
@@ -336,7 +336,7 @@
       "id": "V2-PALCO",
       "status": "IN_PROGRESS",
       "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
-      "nota": "Pausada em 2026-12-07 após PALCO 07: fila unificada segue em V2-JOGOS-2D 03–06 e 07; QG-2 de entrega e PALCO 08 depois da reposição do catálogo.",
+      "nota": "Pausada em 2026-12-07 após PALCO 07: PALCO 08 é o próximo ticket técnico; protótipos das reposições em paralelo. QG-2 de entrega após reposições e PALCO 08.",
       "ultimoTicket": {
         "ticket": "07-homologacao-higiene",
         "estado": "COMPLETED",
