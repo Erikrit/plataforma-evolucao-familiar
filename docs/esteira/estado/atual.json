@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/homologar 08B; depois /clear e V2-CURADORIA 04",
+  "proximaAcao": "/homologar 08B; depois /clear e /implementar 08D",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "08B níveis no catálogo; QG-2 de entrega fechado; homologação 08B pendente.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "alto",
-    "proximaAcao": "/homologar 08B em lotes; depois /clear e V2-CURADORIA 04",
+    "proximaAcao": "/homologar 08B em lotes; depois /clear e /implementar 08D",
     "ticketAtivo": {
       "ticket": "08b-niveis-catalogo",
       "estado": "COMPLETED",
@@ -140,7 +140,7 @@
       "2026-12-08: 08A COMPLETED técnico; QG-2 no ticket PASS (schema/migração); piloto celular PENDING_HUMAN.",
       "2026-12-08: 08A homologação PASS no celular; 08B READY.",
       "2026-12-08: 08B COMPLETED técnico; QG-2 de entrega PASS; calibração +5/+8/+10 até homologação pedir por motor.",
-      "2026-12-08: homologação 08B em lotes PENDING_HUMAN; próximo técnico V2-CURADORIA 04."
+      "2026-12-08: homologação 08B em lotes PENDING_HUMAN; por decisão de Produto, CURADORIA 04 adiado para pós-V2 e próximo técnico PALCO 08D."
     ],
     "atualizadoEm": "2026-12-08",
     "bloqueios": [],

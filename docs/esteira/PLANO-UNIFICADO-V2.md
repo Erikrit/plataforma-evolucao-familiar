@@ -58,9 +58,8 @@
 | **6A.0** | [V2-PALCO 08C — camadas e paisagem do mapa](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) | COMPLETED + homologação PASS | Portal na camada + paisagem v3; MAP-08C-04 aprovado. |
 | **6A.1** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | COMPLETED + homologação PASS | Contrato compartilhado validado no celular em 2026-12-08. |
 | **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | COMPLETED técnico; QG-2 entrega PASS | 14 ativos com 4 níveis; homologação em lotes PENDING_HUMAN. |
-| **6B — PRÓXIMA** | [V2-CURADORIA 04 — integrar Canais do Jardim](tickets/v2-curadoria/04-integracao-canais-do-jardim.md) | PENDING | Jogo já prototipado e aprovado. Integrar após PALCO 08B. |
-| **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | PENDING | Protótipo aprovado. Aplicar após 08B e integração de Canais do Jardim, antes do fechamento da V2. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B/08D e Canais do Jardim. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
+| **6C — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | PENDING | Protótipo aprovado. Aplicar após homologação do 08B, antes do fechamento da V2. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B/08D. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
@@ -70,11 +69,11 @@
 
 | Ordem | Ticket | Estado | Dependência |
 |---|---|---|---|
-| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo aprovado | Integração em ticket próprio. |
+| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo anterior aprovado | Revisão de mecânica e integração pós-V2 em CURADORIA 04. |
 | C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | Protótipo reprovado | Escolher substituto em C3. |
 | C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | ADIADO para pós-V2 | Após a V2, selecionar três títulos no [acervo de protótipos aprovados](tickets/v2-curadoria/referencias-aprovadas/README.md). |
 
-O acervo já registra os protótipos aprovados. A seleção das vagas restantes e a integração desses títulos ficam para depois da entrega da V2. Canais do Jardim já tem protótipo aprovado e segue no escopo de fechamento. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
+O acervo já registra os protótipos aprovados. A seleção das vagas restantes e a integração desses títulos ficam para depois da entrega da V2. Canais do Jardim fica para depois da V2, junto da curadoria dos outros jogos. A mecânica será revisada e homologada antes da integração. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 
@@ -108,8 +107,8 @@ Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D 
 
 1. **Agora — PALCO 08:** implementar o mapa comum em paralelo aos protótipos da Curadoria e ao aceite humano do pacote 2D.
 2. **PALCO 08A:** níveis, sorteio e persistência compartilhados com a Cobrinha — homologado no celular em 2026-12-08.
-3. **PALCO 08B** (técnico fechado) **e Canais do Jardim:** homologar níveis em lotes; integrar Canais do Jardim com a mesma referência, em sessões separadas.
-4. **PALCO 08D:** visual do catálogo de Jogos Digitais, após Canais do Jardim e antes do fechamento da V2.
+3. **PALCO 08B** (técnico fechado): homologar níveis em lotes.
+4. **PALCO 08D:** visual do catálogo de Jogos Digitais, após a homologação do 08B e antes do fechamento da V2.
 5. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
 6. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
 
