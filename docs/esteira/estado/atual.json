@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Iniciar V2-PALCO 08 em paralelo à prototipação das reposições e ao aceite humano pendente do V2-JOGOS-2D 07.",
+  "proximaAcao": "Iniciar V2-PALCO 08 pelo mapa comum. Depois executar 08A (piloto) e 08B (expansão). Protótipos da Curadoria e aceite humano do pacote 2D em paralelo.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Tickets 04–06 e 07 (homologação); 08 corrige QG-2 de entrega. 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Iniciar V2-PALCO 08 em paralelo à prototipação das reposições e ao aceite humano pendente do V2-JOGOS-2D 07.",
+    "proximaAcao": "Iniciar V2-PALCO 08 pelo mapa comum. Depois executar 08A (piloto) e 08B (expansão). Protótipos da Curadoria e aceite humano do pacote 2D em paralelo.",
     "ticketAtivo": {
       "ticket": "08-correcao-qg2-entrega",
       "estado": "COMPLETED",

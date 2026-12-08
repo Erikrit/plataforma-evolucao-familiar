@@ -10,4 +10,4 @@ Registrar as escolhas e abrir tickets individuais de integração. Cada título 
 
 ## Execução no Claude Code
 
-A decisão das duas últimas vagas cabe ao Produto. A implementação de cada jogo depende do aceite individual e do fechamento V2-EXPERIENCIA 07, na [fila integrada](../../PLANO-UNIFICADO-V2.md).
+A decisão das duas últimas vagas cabe ao Produto. A implementação de cada jogo depende do aceite individual e do contrato validado em [PALCO 08A](../v2-palco-jogos/08a-niveis-piloto.md). A homologação de cada reposição com o mapa e os quatro níveis antecede V2-EXPERIENCIA 07, na [fila integrada](../../PLANO-UNIFICADO-V2.md).

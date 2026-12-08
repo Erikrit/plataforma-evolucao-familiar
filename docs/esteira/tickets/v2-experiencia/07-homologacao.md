@@ -34,7 +34,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 ## Recorte de catálogo na publicação
 
-Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Validar 15 ativos e 225 fases após a ativação do pacote V2-JOGOS-2D. As reposições de V2-CURADORIA têm aceite e integração posteriores.
+Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Conferir a lista final de jogos ativos e fases após a ativação do pacote V2-JOGOS-2D e as reposições. Exigir conclusão do PALCO 08/08A/08B e validar mapa, níveis, variantes e progresso em todos os títulos ativos, incluindo as reposições aprovadas.
 
 ## Critérios
 

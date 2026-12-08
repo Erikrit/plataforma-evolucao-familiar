@@ -6,6 +6,12 @@
 
 [Protótipo jogável aprovado da Trilha das Estrelas](referencia-08-mapa/Mapa-da-Trilha-das-Estrelas-v3.html)
 
+## Referência de nível aprovada em 08/12/2026
+
+[Protótipo visual aprovado — Trilha com seletor de nível](https://chatgpt.com/library?file_id=libfile_6c3ff7f325b881919c474aa8ef428ead&account_id=personal). A seleção fica somente no cabeçalho do mapa, em um botão com o nível atual que abre as quatro opções. As fases seguem o caminho ilustrado do mapa v3. O catálogo continua sem seletor. No palco, a entrada para essa área continua sendo **Ver trilha** ou o controle de mapa.
+
+Neste ticket, entregar a navegação comum e a estrutura do mapa capaz de apresentar o nível e as fases recebidos. O [08A](08a-niveis-piloto.md) conecta o seletor à progressão real com a Cobrinha. O [08B](08b-niveis-catalogo.md) estende o mesmo fluxo ao catálogo. Validar a referência no celular antes de copiar integrações.
+
 ## Entrega
 
 - Aplicar o perfil a todos os jogos digitais da entrega V2, inclusive aos títulos ativados no pacote 2D. Compartilhar a navegação do mapa e tematizar cada jogo. Preservar IDs, fases, estrelas, regras de desbloqueio e progresso persistido.

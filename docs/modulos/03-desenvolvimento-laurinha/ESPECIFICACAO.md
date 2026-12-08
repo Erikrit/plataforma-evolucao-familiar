@@ -343,6 +343,12 @@ Aplicar as seis fichas da seção 14 na carga oficial após verificar IDs, vers�
 
 ## 15. Catálogo ampliado — Jogos Digitais e Atividades Reais (direção aprovada em 2026-11-25)
 
+### Níveis e mapa de fases — aprovado em 08/12/2026
+
+Todos os jogos digitais ativos e novos seguem a mesma navegação. As fases aparecem como caminho no mapa. O seletor de dificuldade fica no cabeçalho do mapa e abre Fácil, Médio, Difícil e Expert. Cada nível tem progresso e melhores estrelas próprios. Concluir as 15 fases libera o seguinte. Cada nova entrada sorteia uma variante da fase no nível escolhido. Consultar a trilha e voltar preserva a tentativa. Jogos digitais não têm pontos resgatáveis.
+
+[Protótipo visual aprovado — Trilha com seletor de nível](https://chatgpt.com/library?file_id=libfile_6c3ff7f325b881919c474aa8ef428ead&account_id=personal). [Sequência de implementação e aceites](../../esteira/PLANO-UNIFICADO-V2.md).
+
 ### Curadoria aprovada em 06/12/2026 — CAT-01 A, CAT-02 A e CAT-03 A
 
 - **CAT-01 A.** Antes de implantar o novo layout, desativar Adivinha pela pista, Caminho de cores, Conte e toque, Qual tem mais?, Separar o lixo, Animais por habitat, Encontre as diferenças e Ache o objeto escondido. Preservar identificadores, fases, progresso, histórico, estrelas e recompensas já registradas. Cada novo título recebe identificador próprio.
