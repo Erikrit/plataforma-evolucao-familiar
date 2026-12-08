@@ -14,7 +14,7 @@
 
 **Base:** `c62dfb0`  
 **QG-1:** PASS — `sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac`  
-**QG-2:** PENDENTE_ENTREGA  
+**QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1
 **Verificador:** PASS  
 **Fingerprint:** `sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac`  
 **Homologação humana:** PENDING_HUMAN — aparelho / ativação no ticket 07.

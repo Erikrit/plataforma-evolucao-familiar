@@ -29,7 +29,7 @@
 - **Leitura a confirmar na homologação:** com movimento reduzido a raposa continua andando de forma contínua (RAP-02 pede trajeto sem teletransporte), sem caminhada, brilho nem explosão; só a pedra móvel muda em passos, com o próximo trecho pontilhado (RAP-03). J2D-VIS-02 admitiria posições discretas também para a raposa.
 - **Fora do escopo:** `check:catalogo-visual` já falha na base (`jogoCompletoAposEstaFase` ausente em `partida-jogo.tsx`); não está em portão. Julgamentos da revisão sem mudança: medidas repetidas entre motor, régua e simulação (o `check:e5` confere régua × simulação), laço de quadros longo no renderizador, `catch` da cena sem log (como no Barquinho).
 - **QG-1:** PASS — `sha256:79c43a62d618ff1bc2a63afd9290c61e451457929ffb50337da2117fb47a5242`. **Revisão:** Padrões 0 violações; Especificação 0 faltas.
-- **QG-2:** PENDENTE_ENTREGA
+- **QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1
 - **Verificador:** PASS. Pendente humano (ticket 07): comparar as três cenas com o Laboratório e confirmar a leitura de movimento reduzido da raposa.
 
 **mensagemCommit:**

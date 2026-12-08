@@ -14,7 +14,7 @@
 
 **Base:** `94ad768`  
 **QG-1:** PASS — `sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2`  
-**QG-2:** PENDENTE_ENTREGA  
+**QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1
 **Verificador:** PASS  
 **Fingerprint:** `sha256:c65339bdd35b401979e1d3459388b9a5267205d94fcc1bfd28973a09d47f71b2`  
 **Homologação humana:** PASS — responsável aprovou no aparelho em 07/12/2026. Ativação do lote permanece no ticket 07.

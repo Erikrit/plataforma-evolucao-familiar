@@ -23,7 +23,7 @@
 - **Julgamento para homologação:** “queda visível” = realce ~280 ms + snap da grade após estabilizar (sem interpolação célula a célula). Comparar com o Laboratório no ticket 07.
 - **Revisão:** Padrões 0 violações (julgamentos leves: espelho régua/simulação; nome `celula` em px). Especificação: CRI cobertos; queda animada fica no julgamento acima.
 - **QG-1:** PASS — `sha256:bb9c0c294b0dc100c19b35db0a255aaaa3d8407e1ad3fcbc15f01fe287c615f2`.
-- **QG-2:** PENDENTE_ENTREGA
+- **QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1
 - **Verificador:** PASS. e2e `checagem-e2e-partida-2d-2026-12-07T17-47-06-509Z.json`.
 
 **mensagemCommit:**

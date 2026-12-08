@@ -28,3 +28,5 @@
 - [ ] Revisar toque e teclado em 320 e 390 px e no desktop. Garantir estado visual compreensível também quando a cor não é distinguível. Capturar evidência por motor e comparar pelo menos um jogo de cena e um de tabuleiro com o Laboratório.
 - [ ] Verificar a regressão de fases, progresso, histórico e saldo com `check:e5` e `smoke:e5`. Conferir o carregamento sob demanda com `check:peso-2d` e validar que efeitos de animação não atrasam a confirmação do jogo.
 - [ ] Registrar a situação do Barquinho no Rio. O refinamento de sua cena entra na revisão já prevista no [ticket do Barquinho](../catalogo-marco1-conteudo/11-barquinho-no-rio.md), com novo aceite próprio antes de voltar ao catálogo.
+
+**QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1

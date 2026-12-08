@@ -1,6 +1,6 @@
 # 03B — Jardim dos Cristais: fidelidade visual ao protótipo / Trilha
 
-**Status:** COMPLETED (base `52c7681`) · **Homologação humana:** PASS — responsável em 07/12/2026 · **QG-2:** PENDENTE_ENTREGA · **Fingerprint:** `sha256:43622f5754503272ce26d10ab7a3f1d272f1653726c57388c24006ceb8a909e1`
+**Status:** COMPLETED (base `52c7681`) · **Homologação humana:** PASS — responsável em 07/12/2026 · **QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1 · **Fingerprint:** `sha256:43622f5754503272ce26d10ab7a3f1d272f1653726c57388c24006ceb8a909e1`
 
 **Origem:** homologação humana 07/12/2026 — jogo ok, layout antigo.
 

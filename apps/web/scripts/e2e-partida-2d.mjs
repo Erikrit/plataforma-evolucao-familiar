@@ -153,6 +153,11 @@ async function abrirContexto(navegador, jogos, opcoes = {}) {
   return { contexto, conclusoes };
 }
 
+async function fecharContexto(contexto) {
+  await contexto.unrouteAll({ behavior: "wait" });
+  await contexto.close();
+}
+
 async function novaPagina(contexto) {
   const pagina = await contexto.newPage();
   const erros = [];
@@ -202,8 +207,7 @@ async function provarFalhaDeCarga(navegador, { jogo, conteudo, marcaTabuleiro, m
     console.log(`ok — ${jogo.id}: nova tentativa carrega o tabuleiro`);
   } finally {
     // Pedaços ainda em curso não devem falhar depois do fim do teste.
-    await contexto.unrouteAll({ behavior: "ignoreErrors" });
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -324,7 +328,7 @@ async function jogarEstrelas(navegador, { movimentoReduzido }) {
     semErrosInesperados(erros, modo);
     console.log(`ok — ${modo}: teclado recolhe as estrelas; uma conclusão e a comemoração após a confirmação`);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -356,7 +360,7 @@ async function sairNoMeio(navegador) {
     semErrosInesperados(erros, "saída");
     console.log("ok — Recomeçar pela pausa volta ao início; Sair da pausa volta ao catálogo com os filtros, sem conclusão");
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -434,7 +438,7 @@ async function provarPalcoNaTela(navegador, [width, height]) {
     semErrosInesperados(erros, nome);
     console.log(`ok — palco ${nome}: altura inteira, sem rolagem nem cabeçalho; cena atrás do HUD sem faixas, controles fora do campo`);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -484,7 +488,7 @@ async function provarCampoEmPe(navegador, [width, height]) {
     semErrosInesperados(erros, nome);
     console.log(`ok — campo em pé ${nome}: 3:4 com ${Math.round((campo.altura / height) * 100)}% da altura; toque e rotação`);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -536,7 +540,7 @@ async function provarToqueNaTrilha(navegador) {
     semErrosInesperados(erros, "toque na Trilha");
     console.log(`ok — Trilha: sem realce de toque; destino desenhado ${atraso} quadro(s) depois do pointerdown; pagehide pausa`);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -612,7 +616,7 @@ async function provarToqueNoTracado(navegador) {
     semErrosInesperados(erros, "Ligue os pontos");
     console.log("ok — Ligue os pontos: comemoração e Continuar dentro do palco, uma conclusão");
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -665,7 +669,7 @@ async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
     semErrosInesperados(erros, nome);
     console.log(`ok — ${nome}: caderno atrás do HUD sem faixas; quadro e enunciado livres; tema próprio`);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -705,7 +709,7 @@ async function provarDicaTematica(navegador) {
     semErrosInesperados(erros, "dica temática");
     console.log("ok — Ligue os pontos: dica em balão do caderno pelo teclado; Esc fecha, foco volta, partida segue");
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -718,7 +722,7 @@ async function fundoDoSairNaTrilha(navegador) {
     await pagina.locator("[data-campo] canvas").waitFor({ timeout: 30_000 });
     return await pagina.getByRole("link", { name: "Sair do jogo" }).evaluate((el) => getComputedStyle(el).backgroundColor);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -743,7 +747,7 @@ async function provarTelaCheiaNoPrimeiroToque(navegador) {
     semErrosInesperados(erros, "tela cheia");
     console.log("ok — toque: tela cheia já no primeiro gesto");
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -774,7 +778,7 @@ async function provarTrilhaViva(navegador, { movimentoReduzido }) {
     const modo = movimentoReduzido ? "movimento reduzido: cena parada" : "sem tocar, se movem: " + vivos.join(", ");
     console.log("ok — Trilha viva, fase 13, " + modo);
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -823,7 +827,7 @@ async function medirAbertura(navegador) {
     const frio = await abrirMedindo(semWorker.contexto);
     await frio.pagina.waitForTimeout(6000);
     const bytesFrio = frio.bytes();
-    await semWorker.contexto.close();
+    await fecharContexto(semWorker.contexto);
 
     // Cache quente: uma abertura para o worker guardar o palco (de novo depois de 5 s, com o
     // PixiJS e a cena), depois a abertura medida.
@@ -850,7 +854,7 @@ async function medirAbertura(navegador) {
     console.log("medida — tempo até o controle: frio " + veredito(frio.ms, TETO_FRIO_MS) + ", quente " + veredito(quente.ms, TETO_QUENTE_MS));
     console.log("ok — abertura da Trilha: peso e texturas dentro dos tetos do DEC-07 e segunda abertura servida do cache");
   } finally {
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -965,8 +969,7 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
     semErrosInesperados(erros, `cristais ${modo}`);
     console.log(`ok — jardim-cristais: ${modo}: HUD, dica, teclado, ${movimentoReduzido ? "arraste" : "toque"} e uma conclusão`);
   } finally {
-    await contexto.unrouteAll({ behavior: "ignoreErrors" });
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -981,8 +984,15 @@ async function jogarCobrinha(navegador, reduzido) {
     const url = urlPartida(jogo);
     const casa = n => pagina.locator(`[data-casa="${n}"]`);
     await pagina.goto(url);
+    await pagina.locator('[data-casa="34"]:enabled').waitFor();
+    const laranja = casa(26), roxa = casa(16);
+    const laranjaAntes = await laranja.screenshot();
+    const roxaAntes = await roxa.screenshot();
     await casa(34).tap();
-    await pagina.getByText("A roxa está na frente da laranja.").waitFor();
+    assert.notDeepEqual(await laranja.screenshot(), laranjaAntes, "Realce da cobra bloqueada");
+    assert.notDeepEqual(await roxa.screenshot(), roxaAntes, "Realce da cobra bloqueadora");
+    assert.ok(await casa(34).isEnabled());
+    assert.ok(await pagina.getByText("0 / 6 cobras saíram").isVisible());
     await capturar(pagina, "cobrinha-bloqueio");
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     for (const texto of [/direção da cabeça/, /passagem livre/]) {
@@ -1012,8 +1022,7 @@ async function jogarCobrinha(navegador, reduzido) {
     semErrosInesperados(erros, "cobrinha");
     console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
   } finally {
-    await contexto.unrouteAll({ behavior: "wait" });
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -1084,8 +1093,7 @@ async function jogarOrquestra(navegador, reduzido) {
     semErrosInesperados(erros, "orquestra");
     console.log(`ok — orquestra: referência, erro, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
   } finally {
-    await contexto.unrouteAll({ behavior: "wait" });
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 
@@ -1149,8 +1157,7 @@ async function jogarFeira(navegador, reduzido) {
     semErrosInesperados(erros, "feira");
     console.log(`ok — feira: referência, erro, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
   } finally {
-    await contexto.unrouteAll({ behavior: "wait" });
-    await contexto.close();
+    await fecharContexto(contexto);
   }
 }
 

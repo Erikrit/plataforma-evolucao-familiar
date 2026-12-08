@@ -13,7 +13,7 @@
 - **Costura:** `tabuleiro-sob-demanda.tsx` carrega o tabuleiro 2D por `import()`; falha de carga mostra "Não foi possível carregar o jogo." com **Tentar novamente**, e a partida e **Sair do jogo** (com filtros) continuam (J2D-04). O Barquinho já usa a costura. O ticket 02 a reusa.
 - **Evidência:** `npm run e2e:partida-2d -w @pef/web` (vermelho antes: *Application error*; verde depois). `check:peso-2d` contra o build da base: 40 rotas sem aumento acima de 2 kB, jogar +137 B, PixiJS 112 kB só sob demanda. Servidor intocado: `smoke:e5` 54/54 (inclui início sem nascimento, versão, reenvio, outra família e revogação), `smoke:ff-nasc` 20/20, `smoke:authz`, `check:e5`, `test:regua`.
 - **QG-1:** PASS — `sha256:1b91d3b2ce2ccaace67e04326921694b83ea0ff3c266b4f75d39c18760bf77cc`. **Revisão:** Padrões 0 violações; Especificação 0 faltas. **Verificador:** PASS.
-- **QG-2:** PENDENTE_ENTREGA
+- **QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1
 - **Limite:** falha de renderização do tabuleiro também mostra o aviso de carga. Confirmação (J2D-03) sem teste de cliente novo; coberta pelo `smoke:e5` e pelo código inalterado.
 
 **mensagemCommit:**

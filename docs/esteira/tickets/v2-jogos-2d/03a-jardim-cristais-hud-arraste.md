@@ -1,6 +1,6 @@
 # 03A — Jardim dos Cristais: palco, arraste e progresso
 
-**Status:** COMPLETED técnico (base `52c7681`) · **Homologação humana:** PENDING — aparelho via URL e PWA · **QG-2:** PENDENTE_ENTREGA · **Fingerprint:** `sha256:7338b277c5671232070a152dc096d11e11ba8356fe1196f8086775b2639e0e82`
+**Status:** COMPLETED técnico (base `52c7681`) · **Homologação humana:** PENDING — aparelho via URL e PWA · **QG-2:** PASS — entrega sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1 · **Fingerprint:** `sha256:7338b277c5671232070a152dc096d11e11ba8356fe1196f8086775b2639e0e82`
 
 **Base técnica:** `c466c71`. **Origem:** homologação reprovada em 07/12/2026. Protótipo aprovado em 07/12/2026.
 
