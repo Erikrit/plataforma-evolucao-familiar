@@ -5,7 +5,7 @@
 **Base:** `75badad`
 
 **QG-1:** PASS — `sha256:abd1d0821b4a7a2b5d7b342963dec9e6d84cd406dc4959c3c4f3bc3c1af37f24`  
-**QG-2:** PENDENTE_ENTREGA  
+**QG-2:** PASS — entrega `sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f` (fechada no 08B)  
 **Verificador:** PASS  
 **Homologação humana:** PASS — responsável aprovou MAP-08C-04 no aparelho em 2026-12-08
 

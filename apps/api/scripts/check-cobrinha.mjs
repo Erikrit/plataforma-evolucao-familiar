@@ -1,23 +1,28 @@
 import assert from "node:assert/strict";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { CATALOGO_JOGO_COBRINHA_V2 } from "../prisma/catalogo-jogos-cobrinha-v2.mjs";
+import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
-const [jogo] = CATALOGO_JOGO_COBRINHA_V2;
+const [bruto] = CATALOGO_JOGO_COBRINHA_V2;
+const jogo = { ...bruto, fases: enriquecerFasesComNiveis(bruto.fases) };
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
-const { configDoNivel, niveisComConteudo } = fonteApi("desenvolvimento/jogos/regras-niveis");
+const { NIVEIS_JOGO, configDoNivel, niveisComConteudo } = fonteApi("desenvolvimento/jogos/regras-niveis");
 assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
 for (const fase of jogo.fases) {
-  assert.deepEqual(niveisComConteudo(fase.configuracao), ["facil", "medio"]);
+  assert.deepEqual(niveisComConteudo(fase.configuracao), [...NIVEIS_JOGO]);
   const facil = configDoNivel(fase.configuracao, "facil");
-  const medio = configDoNivel(fase.configuracao, "medio");
   for (const [i, cenario] of facil.cenarios.entries()) {
     assert.equal(cenario.length, 4 + Math.floor((fase.numero - 1) / 5));
     assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario });
   }
-  assert.ok(medio.cenarios.length >= 2, `médio fase ${fase.numero} precisa de variantes`);
-  for (const [i, cenario] of medio.cenarios.entries()) {
-    assert.deepEqual(montarConteudoMotor("cobrinha", medio, () => i), { tipo: "cobrinha", cobras: cenario });
+  for (const nivel of NIVEIS_JOGO) {
+    if (nivel === "facil") continue;
+    const config = configDoNivel(fase.configuracao, nivel);
+    assert.ok(config.cenarios.length >= 2, `${nivel} fase ${fase.numero} precisa de variantes`);
+    for (const [i, cenario] of config.cenarios.entries()) {
+      assert.deepEqual(montarConteudoMotor("cobrinha", config, () => i), { tipo: "cobrinha", cobras: cenario });
+    }
   }
 }
 const { criarPartida } = fonteWeb("componentes/desenvolvimento/jogos/cobrinha/partida");

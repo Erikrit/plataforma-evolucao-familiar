@@ -20,10 +20,12 @@ import { CATALOGO_JOGO_CRISTAIS_V2 } from "./catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGO_COBRINHA_V2 } from "./catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "./catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "./catalogo-jogos-feira-v2.mjs";
+import { enriquecerCatalogoComNiveis } from "./niveis-catalogo.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
 
-export const CATALOGO_JOGOS_E5 = [
+/** Bruto editorial; a carga e os checks usam `CATALOGO_JOGOS_E5` com níveis. */
+const CATALOGO_JOGOS_E5_BRUTO = [
   ...CATALOGO_JOGOS_PILOTO_E5,
   ...CATALOGO_JOGOS_EXPANSAO_E5,
   ...CATALOGO_JOGOS_HISTORIAS_E5,
@@ -42,6 +44,9 @@ export const CATALOGO_JOGOS_E5 = [
   ...CATALOGO_JOGO_ORQUESTRA_V2,
   ...CATALOGO_JOGO_FEIRA_V2,
 ];
+
+/** V2-PALCO 08B: ativos ganham Médio/Difícil/Expert por deslocamento de fase. */
+export const CATALOGO_JOGOS_E5 = enriquecerCatalogoComNiveis(CATALOGO_JOGOS_E5_BRUTO);
 
 /**
  * Atividades Reais do Marco 1 (M03 §15): 60 ativas, igual a LIMITE_CATALOGO_ATIVO

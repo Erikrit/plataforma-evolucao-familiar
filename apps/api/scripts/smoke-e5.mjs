@@ -532,11 +532,16 @@ try {
     data: { concluidaEm: momento },
   });
   const menorCompleto = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "menor-maior");
-  conferir("Com a trilha concluída, qualquer fase abre para repetir",
-    menorCompleto.fases.every((f) => f.liberada === true)
-    && (await iniciar(familia.token, `${catalogo}/menor-maior/fases/9`)).status === 201);
+  conferir("Com a trilha do Fácil concluída, qualquer fase desse nível abre e o Médio passa a ser o continuar",
+    menorCompleto.fasesPorNivel?.facil?.every((f) => f.liberada === true)
+    && menorCompleto.nivelContinuar === "medio"
+    && menorCompleto.niveisLiberados?.includes("medio")
+    && (await iniciar(familia.token, `${catalogo}/menor-maior/fases/9`)).status === 201
+    && (await chamar(`${catalogo}/menor-maior/fases/1/iniciar?nivel=medio`, {
+      metodo: "POST", token: familia.token,
+    })).status === 201);
 
-  // V2-PALCO 08A · REJ-02/03: Cobrinha — Fácil legado; Médio bloqueado até concluir as 15.
+  // V2-PALCO 08B · REJ-02/03: quatro níveis nos ativos; Cobrinha libera em cadeia.
   const pessoaNivel = (await chamar(`/familias/${familia.familiaId}/pessoas`, {
     metodo: "POST", token: familia.token, corpo: { nome: "Pessoa fictícia níveis" },
   })).dados.id;
@@ -545,38 +550,63 @@ try {
   const catalogoNivel = async () => {
     const resposta = await chamar(jogosNivel, { token: familia.token });
     assert.equal(resposta.status, 200, "catálogo de níveis");
-    return resposta.dados.jogos.find((jogo) => jogo.id === "cobrinha-no-saida");
+    return resposta.dados.jogos;
   };
-  const cobrinhaAntes = await catalogoNivel();
-  conferir("Cobrinha começa só com Fácil liberado e Médio no conteúdo",
-    cobrinhaAntes?.niveisComConteudo?.includes("facil") && cobrinhaAntes.niveisComConteudo.includes("medio")
-    && cobrinhaAntes.niveisLiberados?.length === 1 && cobrinhaAntes.niveisLiberados[0] === "facil"
-    && cobrinhaAntes.nivelContinuar === "facil");
+  const jogosAntes = await catalogoNivel();
+  const cobrinhaAntes = jogosAntes.find((jogo) => jogo.id === "cobrinha-no-saida");
+  const memoriaAntes = jogosAntes.find((jogo) => jogo.id === "memoria");
+  conferir("Ativos expõem os quatro níveis no catálogo",
+    jogosAntes.length >= 14
+    && jogosAntes.every((jogo) =>
+      Array.isArray(jogo.niveisComConteudo)
+      && jogo.niveisComConteudo.join(",") === "facil,medio,dificil,expert"));
+  conferir("Cobrinha e Memória começam só com Fácil liberado",
+    cobrinhaAntes?.niveisLiberados?.length === 1 && cobrinhaAntes.niveisLiberados[0] === "facil"
+    && cobrinhaAntes.nivelContinuar === "facil"
+    && memoriaAntes?.niveisLiberados?.[0] === "facil");
   const iniciarNivel = (fase, nivel) =>
     chamar(`${cobrinha}/fases/${fase}/iniciar?nivel=${nivel}`, { metodo: "POST", token: familia.token });
   conferir("Médio bloqueado antes de concluir o Fácil",
     (await iniciarNivel(1, "medio")).status === 409);
   const agoraNivel = new Date();
-  for (let fase = 1; fase <= 15; fase += 1) {
-    await prisma.progressoFaseJogo.create({
-      data: {
+  const gravarNivel = async (nivel, prefixo) => {
+    await prisma.progressoFaseJogo.createMany({
+      data: Array.from({ length: 15 }, (_, i) => ({
         familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida",
-        fase, nivel: "facil",
+        fase: i + 1, nivel,
         primeiraExploracaoEm: agoraNivel, versaoPrimeiraExploracao: 1,
         ultimaAberturaEm: agoraNivel, versaoUltimaAbertura: 1,
-        concluidaEm: agoraNivel, versaoConclusao: 1, chaveConclusao: `n${fase}`.padEnd(32, "0"),
+        concluidaEm: agoraNivel, versaoConclusao: 1, chaveConclusao: `${prefixo}${i + 1}`.padEnd(32, "0"),
         nomeNaConclusao: "Cobrinha · Nó de Saída", categoriaNaConclusao: "raciocinio",
-      },
+      })),
+      skipDuplicates: true,
     });
-  }
-  const cobrinhaApos = await catalogoNivel();
+    await prisma.progressoFaseJogo.updateMany({
+      where: { familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida", nivel },
+      data: { concluidaEm: agoraNivel, versaoConclusao: 1 },
+    });
+  };
+  await gravarNivel("facil", "n");
+  const cobrinhaAposFacil = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
   conferir("Concluir as 15 do Fácil libera Médio sem exigir estrelas",
-    cobrinhaApos?.niveisLiberados?.includes("medio") && cobrinhaApos.nivelContinuar === "medio");
+    cobrinhaAposFacil?.niveisLiberados?.includes("medio") && cobrinhaAposFacil.nivelContinuar === "medio");
   const inicioMedio = await iniciarNivel(1, "medio");
   conferir("Médio abre partida com conteúdo próprio após o desbloqueio",
     inicioMedio.status === 201 && inicioMedio.dados.nivel === "medio"
     && inicioMedio.dados.conteudo?.tipo === "cobrinha");
-  conferir("Progresso do Fácil permanece sem duplicar ao abrir Médio",
+  await gravarNivel("medio", "m");
+  const cobrinhaAposMedio = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
+  conferir("Concluir Médio libera Difícil",
+    cobrinhaAposMedio?.niveisLiberados?.includes("dificil") && cobrinhaAposMedio.nivelContinuar === "dificil");
+  await gravarNivel("dificil", "d");
+  const cobrinhaAposDificil = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
+  conferir("Concluir Difícil libera Expert",
+    cobrinhaAposDificil?.niveisLiberados?.includes("expert") && cobrinhaAposDificil.nivelContinuar === "expert");
+  const inicioExpert = await iniciarNivel(1, "expert");
+  conferir("Expert abre partida após a cadeia completa",
+    inicioExpert.status === 201 && inicioExpert.dados.nivel === "expert"
+    && inicioExpert.dados.conteudo?.tipo === "cobrinha");
+  conferir("Progresso do Fácil permanece sem duplicar ao abrir níveis seguintes",
     await prisma.progressoFaseJogo.count({
       where: {
         familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida",

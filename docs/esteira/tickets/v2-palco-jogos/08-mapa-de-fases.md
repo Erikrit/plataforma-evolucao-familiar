@@ -6,7 +6,7 @@
 
 **QG-1:** PASS — `sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e` (`qg1-2026-12-08T17-25-41-258Z.json`)
 
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega `sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f` (fechada no 08B)
 
 **Verificador:** PASS
 

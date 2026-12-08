@@ -22,7 +22,7 @@ Executar /implementar após 08. Usar o contrato comum e o motor já existente.
 
 **QG-1:** PASS — `sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011` ([evidência](../../evidencias/V2-PALCO/qg1-2026-12-08T19-33-51-069Z.json))
 
-**QG-2:** PASS — ticket (`qg2NoTicket`: schema + migração `progresso_nivel`); mesmo fingerprint ([evidência](../../evidencias/V2-PALCO/qg2-2026-12-08T19-53-48-820Z.json)). Não fecha entrega da demanda.
+**QG-2:** PASS — entrega `sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f` (fechada no 08B; ticket tinha QG-2 de schema em `qg2-2026-12-08T19-53-48-820Z.json`).
 
 **Verificador:** PASS — REJ-01/02/03, piloto Cobrinha, mapa/HUD; fingerprint conferido.
 

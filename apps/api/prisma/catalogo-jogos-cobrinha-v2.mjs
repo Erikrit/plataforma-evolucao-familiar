@@ -62,7 +62,7 @@ const tabuleiros = [
   ],
 ];
 
-/** Médio: mesma quantidade de variantes, tabuleiros ~5 fases à frente (teto 15). */
+/** Médio (piloto 08A): tabuleiros ~5 fases à frente. Difícil/Expert vêm do enriquecimento 08B. */
 function cenariosMedio(indiceFacil) {
   const indice = Math.min(indiceFacil + 5, tabuleiros.length - 1);
   return tabuleiros[indice];

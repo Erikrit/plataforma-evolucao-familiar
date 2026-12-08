@@ -15,7 +15,7 @@ A regressão integral em aparelho e o QG-2 de entrega passam para o fechamento a
 ## Conclusão (07/12/2026)
 
 **QG-1:** PASS — `sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864` ([evidência](../../evidencias/V2-PALCO/qg1-2026-12-07T16-40-15-645Z.json)); fingerprint conferido.
-**QG-2:** PENDENTE_ENTREGA (gatilho `qg2NoTicket` sem arquivos). **Verificador:** PASS. **Revisão:** Padrões sem violação; Especificação sem ausência.
+**QG-2:** PASS — entrega `sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f` (fechada no 08B). **Verificador:** PASS. **Revisão:** Padrões sem violação; Especificação sem ausência.
 
 - [x] D8: `.claude/worktrees/base-v2-jogos-02/` (440 arquivos) saiu do Git. `.claude/worktrees/` agora está em `.gitignore` e em `.dockerignore`.
 - [x] Removido `verificar-preparacao-lancamento.sh`, script avulso da LAN-PREPARACAO (encerrada em 04/12), sem chamadores.
