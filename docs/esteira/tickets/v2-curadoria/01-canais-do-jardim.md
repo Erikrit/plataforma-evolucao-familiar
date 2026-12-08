@@ -1,6 +1,6 @@
 # 01 — Protótipo de Canais do Jardim
 
-**Demanda:** V2-CURADORIA · **Status:** READY para protótipo · **Decisão:** CAT-03 A.
+**Demanda:** V2-CURADORIA · **Status:** Protótipo aprovado · **Decisão:** CAT-03 A.
 
 Criar protótipo jogável independente para celular. Tocar gira uma peça, tocar na comporta libera a água e o percurso animado mostra onde ela chegou. A tentativa mantém a montagem editável.
 
@@ -15,3 +15,5 @@ Validar no celular se a criança entende o objetivo, identifica o efeito de cada
 ## Execução no Claude Code
 
 O trabalho autorizado é o protótipo independente. A integração com a aplicação terá ticket próprio e seguirá as regras vigentes de catálogo, DIF e EST.
+
+**Resultado de Produto em 08/12/2026.** Protótipo aprovado. [Protótipo avaliado](https://chatgpt.com/library?file_id=libfile_b227c4f80b0481919d2bd2428987c685&account_id=personal).

@@ -69,9 +69,9 @@
 
 | Ordem | Ticket | Estado | Dependência |
 |---|---|---|---|
-| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | READY para protótipo | CAT-03 A |
-| C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | READY para protótipo | CAT-03 A. Pode avançar em paralelo a C1 fora do código da aplicação. |
-| C3 | [V2-CURADORIA 03 — selecionar as duas vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | NEEDS_DECISION | Aceite de C1 e C2. Registrar os títulos e abrir os tickets de integração após decisão do Produto. |
+| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo aprovado | Integração em ticket próprio. |
+| C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | Protótipo reprovado | Escolher substituto em C3. |
+| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | NEEDS_DECISION | Escolher a reposição de Oficina das Pontes e as duas vagas já abertas. |
 
 C1–C3 podem avançar em paralelo como protótipos. A integração das reposições está adiada e antecede o fechamento V2-EXPERIENCIA 07.
 
