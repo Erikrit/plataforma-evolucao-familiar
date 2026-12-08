@@ -72,9 +72,9 @@
 |---|---|---|---|
 | C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo aprovado | Integração em ticket próprio. |
 | C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | Protótipo reprovado | Escolher substituto em C3. |
-| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | ADIADO para pós-V2 | Escolher a reposição de Oficina das Pontes e as duas vagas já abertas. |
+| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | ADIADO para pós-V2 | Após a V2, selecionar três títulos no [acervo de protótipos aprovados](tickets/v2-curadoria/referencias-aprovadas/README.md). |
 
-Por decisão de Produto de 08/12/2026, novas escolhas e protótipos de reposição ficam para depois da entrega da V2. Canais do Jardim já tem protótipo aprovado e segue no escopo de fechamento. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
+O acervo já registra os protótipos aprovados. A seleção das vagas restantes e a integração desses títulos ficam para depois da entrega da V2. Canais do Jardim já tem protótipo aprovado e segue no escopo de fechamento. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 

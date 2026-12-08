@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farol da Clareira</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#2d3c58,#111a30 85%);color:#fff4d9;font:16px system-ui,sans-serif}main{width:min(94vw,600px);margin:auto;padding:16px 0 22px}h1{font:700 clamp(29px,7vw,44px)/1 Georgia;margin:4px 0 8px}p{margin:7px 0 13px;color:#e3e4f2}svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}.scene{overflow:hidden;border-radius:22px;border:1px solid #8186a6;box-shadow:0 13px 34px #0a1027a3}.control{cursor:pointer}.control:focus{outline:none}.control:focus-visible .ring,.selected .ring{stroke:#ffe68d;stroke-width:4}.beam{filter:url(#glow)}.label{font:700 13px system-ui;fill:#e6eafa;letter-spacing:.04em}.actions{display:flex;gap:8px;margin-top:12px}button{font:inherit;font-weight:700;min-height:44px;padding:8px 13px;border-radius:11px;background:#344165;color:#fff4d9;border:1px solid #a0a6c0;cursor:pointer}button:focus-visible{outline:3px solid #ffe68d}#status{min-height:42px}
+</style>
+<main>
+<h1>Farol da Clareira</h1>
+<p>Coloque os espelhos nas bases e toque neles para virar o feixe até o farol.</p>
+<div class="scene"><svg id="scene" viewBox="0 0 500 442" role="group" aria-label="Clareira com fonte de luz, espelhos e farol">
+<defs>
+<linearGradient id="night" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#243658"/><stop offset="1" stop-color="#315450"/></linearGradient>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="500" height="442" fill="url(#night)"/>
+<circle cx="413" cy="58" r="34" fill="#e7e4cc"/><circle cx="429" cy="48" r="32" fill="#273b57"/>
+<path d="M0 116L72 62L126 113L187 69L240 131L305 76L381 127L455 89L500 112V399H0Z" fill="#30465b"/>
+<path d="M0 217Q144 157 245 229T500 200V400H0Z" fill="#2d504d"/>
+<path d="M0 327Q134 287 241 328T500 309V401H0Z" fill="#385d4e"/>
+<g fill="#bacfc7" opacity=".55"><circle cx="82" cy="56" r="2"/><circle cx="127" cy="52" r="2"/><circle cx="273" cy="43" r="2"/><circle cx="348" cy="72" r="2"/><circle cx="468" cy="174" r="2"/><circle cx="82" cy="242" r="2"/><circle cx="218" cy="273" r="2"/></g>
+<path d="M0 379Q250 359 500 379V442H0Z" fill="#192b3f"/>
+<text class="label" x="22" y="414">Espelhos</text>
+<g id="ray" aria-hidden="true"></g><g id="objects"></g>
+</svg></div>
+<div class="actions"><button id="reset">Recomeçar</button><button id="hint">Dica</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),scene=$('scene'),ns='http://www.w3.org/2000/svg';
+const source={x:51,y:307},target={x:442,y:232};
+const sockets=[{x:147,y:307},{x:147,y:125},{x:330,y:125},{x:330,y:232}];
+const stock=[{x:215,y:408},{x:325,y:408}];
+let mirrors,selected,drag;
+function trace(arr){
+ let p=source,dx=1,dy=0;
+ const points=[source],seen=new Set();
+ for(let step=0;step<20;step++){
+  const edge={x:dx===1?492:dx===-1?8:p.x,y:dy===1?364:dy===-1?8:p.y};
+  const options=[...sockets.map((socket,i)=>({...socket,index:i})).filter(s=>arr[s.index]!==null),{...target,index:-1}];
+  const hit=options.map(o=>({...o,d:(o.x-p.x)*dx+(o.y-p.y)*dy,cross:(o.x-p.x)*dy-(o.y-p.y)*dx}))
+    .filter(o=>o.d>0&&o.cross===0).sort((a,b)=>a.d-b.d)[0];
+  if(!hit){points.push(edge);return{points,won:false};}
+  points.push(hit);
+  if(hit.index===-1)return{points,won:true};
+  const key=hit.index+':'+dx+':'+dy;
+  if(seen.has(key))break;
+  seen.add(key);
+  [dx,dy]=arr[hit.index]===0?[-dy,-dx]:[dy,dx];
+  p=hit;
+ }
+ return{points,won:false};
+}
+function make(tag,attrs,parent){const el=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el;}
+function group(p,label,action,focused=false){
+ const g=make('g',{transform:`translate(${p.x} ${p.y})`,...(action?{class:'control'+(focused?' selected':''),role:'button',tabindex:'0','aria-label':label}:{})},$('objects'));
+ if(action){
+  g.onclick=action;
+  g.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();action();}};
+ }
+ return g;
+}
+function ring(g,fill){make('circle',{r:24,fill,stroke:'#b9bbaf','stroke-width':2,class:'ring'},g);}
+function glass(g,orientation){
+ const d=orientation===0?'M-16 16L16-16':'M-16-16L16 16';
+ for(const [w,c]of [[10,'#4d4d6a'],[6,'#d1d4ef'],[2,'#f2f7fa']])make('path',{d,stroke:c,'stroke-width':w,'stroke-linecap':'round'},g);
+}
+function setStatus(message){$('status').textContent=message;}
+function playSocket(i){
+ if(mirrors[i]!==null){mirrors[i]=1-mirrors[i];render('base-'+i);return;}
+ if(selected===null){setStatus('Escolha um espelho e depois toque nesta base.');return;}
+ mirrors[i]=selected;
+ used.add(selected);selected=null;render('base-'+i);
+}
+const used=new Set();
+function render(focus){
+ const {points,won}=trace(mirrors);
+ const ray=$('ray');ray.replaceChildren();$('objects').replaceChildren();
+ const d=points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
+ for(const [w,c,cls]of [[16,'#ffbc57','beam'],[6,'#e8a65f',''],[2.7,'#fff5bf','']])make('path',{d,fill:'none',stroke:c,'stroke-width':w,class:cls,'stroke-linecap':'round','stroke-linejoin':'round'},ray);
+ const lamp=group(source);
+ ring(lamp,'#675979');make('circle',{r:13,fill:'#ffe29c',stroke:'#fff8ce','stroke-width':3},lamp);
+ const tower=group(target);
+ if(won)make('circle',{r:35,fill:'#ffe989',class:'beam'},tower);
+ make('path',{d:'M-15 22L-10-8L10-8L15 22Z',fill:'#d9b282',stroke:'#463c59','stroke-width':2},tower);
+ make('path',{d:'M-16-8L0-24L16-8Z',fill:'#d48c83',stroke:'#463c59','stroke-width':2},tower);
+ make('circle',{r:8,cy:-5,fill:won?'#fff5bd':'#5c5778'},tower);
+ const controls=new Map();
+ sockets.forEach((p,i)=>{
+  const g=group(p,mirrors[i]===null?'Base vazia '+(i+1):'Girar espelho '+(i+1),()=>playSocket(i));
+  ring(g,mirrors[i]===null?'#3c5262':'#666388');
+  if(mirrors[i]===null)make('path',{d:'M-7 0H7M0-7V7',stroke:'#d7dddf','stroke-width':2},g);
+  else glass(g,mirrors[i]);
+  controls.set('base-'+i,g);
+ });
+ stock.forEach((p,i)=>{
+  if(used.has(i))return;
+  const pick=()=>{selected=i;render('stock-'+i);setStatus('Espelho selecionado. Toque em uma base vazia.');};
+  const g=group(p,'Selecionar espelho '+(i+1),pick,selected===i);
+  ring(g,'#616686');glass(g,i);
+  g.onpointerdown=e=>{
+   if(e.button!==0||drag)return;
+   const p=coords(e);drag={i,x:p.x,y:p.y,moved:false,pointer:e.pointerId};
+   scene.setPointerCapture(e.pointerId);
+  };
+  controls.set('stock-'+i,g);
+ });
+ setStatus(won?'Farol aceso! Você guiou a luz pela clareira.':'Siga o feixe e ajuste os espelhos até a luz chegar ao farol.');
+ if(focus)controls.get(focus)?.focus({preventScroll:true});
+}
+function coords(e){
+ const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(scene.getScreenCTM().inverse());
+}
+scene.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const p=coords(e);
+ if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<7)return;
+ drag.moved=true;drag.ghost?.remove();
+ drag.ghost=group(p);drag.ghost.setAttribute('pointer-events','none');ring(drag.ghost,'#635f83');glass(drag.ghost,drag.i);
+};
+scene.onpointerup=e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const {i,moved,ghost}=drag;drag=null;ghost?.remove();
+ if(!moved){selected=i;render('stock-'+i);setStatus('Espelho selecionado. Toque em uma base vazia.');return;}
+ const p=coords(e),index=sockets.findIndex((q,i)=>mirrors[i]===null&&Math.hypot(q.x-p.x,q.y-p.y)<37);
+ if(index>=0){selected=i;playSocket(index);}
+ else setStatus('Solte o espelho sobre uma base vazia.');
+};
+scene.onpointercancel=()=>{drag?.ghost?.remove();drag=null;};
+function reset(){mirrors=[1,null,0,null];used.clear();selected=null;drag=null;render();}
+$('reset').onclick=reset;
+$('hint').onclick=()=>setStatus(trace(mirrors).won?'O farol já está aceso.':'Comece pelo primeiro espelho: vire-o para mandar a luz para cima.');
+reset();
+</script>
+</html>

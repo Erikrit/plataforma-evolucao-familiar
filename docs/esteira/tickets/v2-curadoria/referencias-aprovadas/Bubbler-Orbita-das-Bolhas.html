@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Órbita das Bolhas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#2c3158,#100e23 80%);color:#fff2db;font:16px system-ui,sans-serif}main{width:min(94vw,470px);margin:auto;padding:14px 0 22px}h1{font:700 clamp(27px,7vw,42px)/1 Georgia;margin:4px 0 8px}p{margin:6px 0 10px;color:#e1e2f7}.viewport{position:relative;border-radius:22px;overflow:hidden;border:1px solid #8a84b7;box-shadow:0 14px 40px #0b071eaa}canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}canvas:focus-visible,button:focus-visible{outline:3px solid #ffe5a5;outline-offset:-4px}footer{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px}.actions{display:flex;gap:6px;flex-wrap:wrap}button{min-height:44px;padding:8px 11px;border-radius:10px;border:1px solid #9d94bf;background:#353357;color:#fff2db;font:700 15px system-ui;cursor:pointer}#status{min-height:22px}#finish{position:absolute;inset:auto 9% 31%;background:#18142deb;border:1px solid #a79cc8;padding:16px;border-radius:18px;text-align:center;box-shadow:0 10px 26px #0a071c}#finish strong{font:700 27px Georgia}#finish button{background:#f8cf8b;color:#21172b;margin-top:7px}[hidden]{display:none!important}
+</style>
+<main>
+<h1>Órbita das Bolhas</h1>
+<p>Mire e solte para juntar três bolhas iguais.</p>
+<div class="viewport">
+<canvas id="sky" width="420" height="520" tabindex="0" aria-label="Jogo de bolhas. Use setas para mirar e Enter para lançar."></canvas>
+<div id="finish" hidden><strong id="result"></strong><p id="resultText"></p><button id="again">Jogar de novo</button></div>
+</div>
+<footer><span id="total">Fase única</span><div class="actions"><button id="swap" aria-label="Trocar a bolha atual pela próxima">Trocar bolha</button><button id="restart">Recomeçar</button></div></footer>
+<p id="status" role="status">Toque para disparar ou arraste para ajustar a mira.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('sky'),ctx=canvas.getContext('2d');
+const width=420,height=520,radius=19,step=40,rowHeight=35,origin={x:210,y:476};
+const palette=[
+ {name:'coral',light:'#ffd0a1',base:'#eb6f7b',dark:'#85304f',glyph:'●'},
+ {name:'turquesa',light:'#dbfff5',base:'#44c6c7',dark:'#226484',glyph:'✦'},
+ {name:'dourada',light:'#fff8b7',base:'#efbc56',dark:'#936032',glyph:'☾'}
+];
+const map=[[0,0,1,1,2,2,1,1,0,0],[0,0,1,1,2,2,1,0,0],[null,0,1,1,2,2,1,1,0,null],[null,null,1,2,2,1,1,null,null]];
+const stars=Array.from({length:95},(_,i)=>[12+(i*113)%396,12+(i*i*29+i*17)%495,(i%9===0?1.8:.8)]);
+const id=(row,col)=>row+':'+col;
+function position(row,col){return{x:30+col*step+(row%2)*20,y:29+row*rowHeight};}
+function neighbors(row,col){
+ const adjacent=row%2?[col,col+1]:[col-1,col];
+ return [[row,col-1],[row,col+1],...[row-1,row+1].flatMap(r=>adjacent.map(c=>[r,c]))]
+ .filter(([r,c])=>r>=0&&r<=11&&c>=0&&c<10-r%2);
+}
+function collect(board,seeds,include){
+ const found=new Set(),queue=seeds.slice();
+ for(const key of queue){
+  if(found.has(key))continue;
+  const bubble=board.get(key);
+  if(!bubble||!include(bubble))continue;
+  found.add(key);
+  for(const coords of neighbors(bubble.row,bubble.col)){
+   const next=id(...coords);if(!found.has(next))queue.push(next);
+  }
+ }
+ return found;
+}
+function resolve(board,bubble){
+ const key=id(bubble.row,bubble.col);board.set(key,bubble);
+ const match=collect(board,[key],item=>item.color===bubble.color);
+ if(match.size<3)return [];
+ const gone=[...match].map(key=>board.get(key));
+ for(const key of match)board.delete(key);
+ const hanging=collect(board,[...board].filter(([,b])=>b.row===0).map(([key])=>key),()=>true);
+ for(const [key,b] of board)if(!hanging.has(key)){gone.push(b);board.delete(key);}
+ return gone;
+}
+let board,current,next,colorIndex,angle,shot,removed,effects,finished,pointer;
+const sequence=[2,1,0,0,2,1,2,0,1];
+function nextColor(){
+ const live=new Set([...board.values()].map(b=>b.color));
+ if(!live.size)return 0;
+ while(true){const color=sequence[colorIndex++%sequence.length];if(live.has(color))return color;}
+}
+function reset(){
+ board=new Map();map.forEach((row,r)=>row.forEach((color,c)=>{if(color!==null)board.set(id(r,c),{row:r,col:c,color});}));
+ colorIndex=0;current=nextColor();next=nextColor();angle=0;shot=null;removed=0;effects=[];finished=false;pointer=null;
+ $('finish').hidden=true;$('swap').disabled=false;
+ $('status').textContent='Toque para disparar ou arraste para ajustar a mira.';
+ updateTotal();
+}
+function updateTotal(){$('total').textContent='Bolhas restantes: '+board.size;}
+function point(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*width/b.width,y:(e.clientY-b.top)*height/b.height};}
+function aim(p){angle=Math.max(-1.22,Math.min(1.22,Math.atan2(p.x-origin.x,Math.max(15,origin.y-p.y))));}
+function fire(){
+ if(shot||finished)return;
+ shot={...origin,vx:Math.sin(angle)*7.8,vy:-Math.cos(angle)*7.8,color:current};
+ $('swap').disabled=true;
+}
+function travel(p,dx,dy){
+ p.x+=dx;p.y+=dy;
+ if(p.x<radius){p.x=2*radius-p.x;return true;}
+ if(p.x>width-radius){p.x=2*(width-radius)-p.x;return true;}
+ return false;
+}
+function collision(p){
+ for(const bubble of board.values()){
+  const q=position(bubble.row,bubble.col);
+  if((q.x-p.x)**2+(q.y-p.y)**2<=(2*radius-1)**2)return bubble;
+ }
+ return null;
+}
+function finish(win){
+ finished=true;$('swap').disabled=true;
+ $('result').textContent=win?'Céu limpo!':'A órbita ficou cheia';
+ $('resultText').textContent=win?'Você liberou todas as bolhas.':'Tente usar as paredes para alcançar outros grupos.';
+ $('finish').hidden=false;
+}
+function land(hit){
+ const s=shot;shot=null;
+ const candidates=hit?neighbors(hit.row,hit.col):Array.from({length:10},(_,c)=>[0,c]);
+ const open=candidates.filter(coords=>!board.has(id(...coords))).map(([row,col])=>{
+  const p=position(row,col);return{row,col,color:s.color,distance:(p.x-s.x)**2+(p.y-s.y)**2};
+ }).sort((a,b)=>a.distance-b.distance);
+ if(!open.length||open[0].row>=11){finish(false);return;}
+ const gone=resolve(board,open[0]);removed+=gone.length;
+ for(const bubble of gone)effects.push({...position(bubble.row,bubble.col),color:bubble.color,t:1});
+ updateTotal();
+ if(!board.size){finish(true);return;}
+ current=[...board.values()].some(b=>b.color===next)?next:nextColor();
+ next=nextColor();$('swap').disabled=false;
+ $('status').textContent=gone.length?gone.length+' bolhas liberadas!':'Combine pelo menos três bolhas com o mesmo símbolo.';
+}
+function bubble(x,y,color,r=radius){
+ const p=palette[color],g=ctx.createRadialGradient(x-r*.34,y-r*.45,1,x,y,r);
+ g.addColorStop(0,p.light);g.addColorStop(.53,p.base);g.addColorStop(1,p.dark);
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+ ctx.strokeStyle=p.light;ctx.lineWidth=1.1;ctx.stroke();
+ ctx.fillStyle=p.dark;ctx.font='bold '+Math.round(r*.83)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.glyph,x,y+1);
+}
+function guide(){
+ const p={...origin},dy=-Math.cos(angle)*5;
+ let dx=Math.sin(angle)*5;
+ ctx.fillStyle='#fbedd6b0';
+ for(let i=0;i<125;i++){
+  if(travel(p,dx,dy))dx=-dx;
+  if(p.y<=29||collision(p))break;
+  if(i>6&&i%3===0){ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();}
+ }
+}
+function frame(){
+ const bg=ctx.createLinearGradient(0,0,420,520);bg.addColorStop(0,'#231c49');bg.addColorStop(1,'#11162e');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+ ctx.fillStyle='#f4e9ff82';for(const [x,y,r] of stars){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ ctx.beginPath();ctx.ellipse(315,333,122,28,-.5,0,Math.PI*2);ctx.strokeStyle='#8dc1ef26';ctx.lineWidth=5;ctx.stroke();
+ if(shot){
+  for(let i=0;i<2&&shot;i++){
+   if(travel(shot,shot.vx/2,shot.vy/2))shot.vx=-shot.vx;
+   const hit=collision(shot);if(hit||shot.y<=29)land(hit);
+  }
+ }
+ if(!shot&&!finished)guide();
+ for(const b of board.values()){const p=position(b.row,b.col);bubble(p.x,p.y,b.color);}
+ for(const e of effects){
+  ctx.globalAlpha=e.t;bubble(e.x,e.y+(1-e.t)*41,e.color,radius*e.t);e.t-=.055;
+ }
+ ctx.globalAlpha=1;effects=effects.filter(e=>e.t>0);
+ ctx.beginPath();ctx.arc(origin.x,origin.y,28,0,Math.PI*2);ctx.strokeStyle='#b3a9d7';ctx.lineWidth=3;ctx.stroke();
+ if(shot)bubble(shot.x,shot.y,shot.color);else if(!finished)bubble(origin.x,origin.y,current);
+ if(!finished){bubble(320,481,next,13);ctx.fillStyle='#e2e0f6';ctx.font='12px system-ui';ctx.fillText('Próxima',320,505);}
+ requestAnimationFrame(frame);
+}
+canvas.onpointerdown=e=>{if(e.button!==0||pointer!==null||shot||finished)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);aim(point(e));};
+canvas.onpointermove=e=>{if(pointer===e.pointerId||(pointer===null&&e.pointerType==='mouse'&&!shot&&!finished))aim(point(e));};
+canvas.onpointerup=e=>{if(pointer!==e.pointerId)return;pointer=null;aim(point(e));fire();};
+canvas.onpointercancel=e=>{if(pointer===e.pointerId)pointer=null;};
+canvas.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','Enter',' '].includes(e.key))return;
+ e.preventDefault();if(finished||shot)return;
+ if(e.key==='Enter'||e.key===' ')fire();
+ else angle=Math.max(-1.22,Math.min(1.22,angle+(e.key==='ArrowLeft'?-.07:.07)));
+};
+$('swap').onclick=()=>{if(shot||finished)return;[current,next]=[next,current];$('status').textContent='Bolha atual: '+palette[current].name+'.';};
+$('restart').onclick=$('again').onclick=reset;
+reset();requestAnimationFrame(frame);
+</script>
+</html>

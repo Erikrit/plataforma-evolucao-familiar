@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tangram · Pipa do Céu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#35546a,#172d42 85%);color:#fff2d6;font:16px system-ui,sans-serif;min-height:100dvh}main{width:min(94vw,590px);margin:auto;padding:16px 0 20px}h1{font:700 clamp(29px,7vw,45px)/1 Georgia;margin:4px 0 8px}p{margin:7px 0 12px;color:#e3edf3}.scene{border:1px solid #a2b5b8;border-radius:21px;overflow:hidden;box-shadow:0 15px 35px #122337a8}svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:inherit;font-weight:700;min-height:44px;padding:8px 12px;color:#fff4db;background:#2d4962;border:1px solid #a7bec9;border-radius:11px;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,g:focus-visible{outline:3px solid #fff0a1;outline-offset:2px}.piece{cursor:grab}.piece:active{cursor:grabbing}.piece polygon{stroke:#273849;stroke-width:2;stroke-linejoin:round}.piece.selected polygon{stroke:#fff1a5;stroke-width:4}.slot{cursor:pointer}.slot polygon{fill:transparent;stroke:#e9f2db;stroke-width:1.4;stroke-dasharray:5 4;stroke-opacity:.58}.no-guides .slot polygon{stroke:none}.placed polygon{stroke:#2b4052;stroke-width:1.4;stroke-linejoin:round}#status{min-height:24px}.tray-title{font:bold 13px system-ui;fill:#e9f2ee}
+</style>
+<main>
+<h1>Tangram · Pipa do Céu</h1>
+<p>Monte a pipa com sete peças. Arraste ou toque na peça e no encaixe. Use ↻ para girar.</p>
+<div class="scene"><svg id="scene" viewBox="0 0 500 490" role="group" aria-label="Silhueta de pipa e sete peças de tangram">
+<defs><linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#5e8fad"/><stop offset="1" stop-color="#c9ded8"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-opacity=".45"/></filter></defs>
+<rect width="500" height="490" fill="url(#sky)"/>
+<g fill="#e4f1eb" opacity=".65"><path d="M32 118q8-25 37-19q23-21 44 2q24-4 35 17Z"/><path d="M328 79q10-26 39-22q19-18 43 4q29-2 40 18Z"/><path d="M346 246q12-20 38-19q21-15 37 2q18-1 28 17Z"/></g>
+<path d="M250 280Q267 308 298 299T331 318" fill="none" stroke="#4b6875" stroke-width="3"/>
+<path d="M279 296l-8-13 18 5 7 14Zm33 4 1-13 15 8-6 10Z" fill="#efa991"/>
+<path d="M250 39L371 160L250 281L129 160Z" fill="#416478" stroke="#eaf1d4" stroke-width="3"/>
+<path d="M0 339Q247 311 500 342V490H0Z" fill="#233a50"/>
+<text x="20" y="363" class="tray-title">Peças do tangram</text>
+<g id="slots"></g><g id="pieces"></g>
+</svg></div>
+<div class="actions"><button id="rotate" disabled>↻ Girar peça</button><button id="guides" aria-pressed="true">Guias de encaixe</button><button id="reset">Recomeçar</button></div>
+<p id="status" role="status">0 de 7 peças encaixadas.</p>
+</main>
+<script>
+'use strict';
+const shapes=[
+ [[0,0],[4,0],[2,2]],[[0,0],[2,2],[0,4]],[[4,4],[4,2],[2,4]],[[0,4],[2,4],[1,3]],
+ [[1,3],[2,2],[3,3],[2,4]],[[2,2],[3,1],[3,3]],[[3,1],[4,0],[4,2],[3,3]]
+];
+const colors=['#ee8590','#f9bd73','#86c7d9','#d7a4db','#a9d78a','#ffdf83','#96aeea'];
+const names=['Triângulo grande coral','Triângulo grande dourado','Triângulo médio azul','Triângulo pequeno lilás','Quadrado verde','Triângulo pequeno amarelo','Paralelogramo azul'];
+const tray=[[66,399],[189,400],[310,401],[451,389],[398,439],[64,459],[224,460]];
+const initial=[90,180,45,135,45,270,90];
+const mapPoint=([x,y])=>[250+(x-y)*30.25,39+(x+y)*30.25];
+const slots=shapes.map(shape=>{const pts=shape.map(mapPoint);const center=[0,1].map(axis=>pts.reduce((sum,p)=>sum+p[axis],0)/pts.length);return{center,local:pts.map(p=>p.map((v,i)=>v-center[i]))};});
+const $=id=>document.getElementById(id),scene=$('scene'),ns='http://www.w3.org/2000/svg';
+let selected=null,drag=null,pieces=[],filled=new Set(),guides=true;
+const toPoints=pts=>pts.map(p=>p.join(',')).join(' ');
+function rotated(points,degrees){const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return points.map(([x,y])=>[x*c-y*s,x*s+y*c]);}
+function fits(piece,target){
+ const a=rotated(slots[piece.index].local,piece.angle),b=slots[target].local;
+ return a.length===b.length&&a.every(p=>b.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.1));
+}
+function element(tag,attrs,parent){const el=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el;}
+function status(message=''){const count=filled.size;$('status').textContent=count===7?'Pipa completa! As sete peças estão no lugar.':(message?message+' ':'')+count+' de 7 peças encaixadas.';}
+function transform(piece,p=tray[piece.index],scale=.47){piece.el.setAttribute('transform',`translate(${p[0]} ${p[1]}) rotate(${piece.angle}) scale(${scale})`);}
+function select(piece){selected=piece;for(const p of pieces)p.el.classList.toggle('selected',p===piece);$('rotate').disabled=!piece;}
+function rotate(){
+ if(!selected)return;
+ selected.angle=(selected.angle+45)%360;transform(selected);status('Peça girada.');
+}
+function place(piece,index){
+ if(filled.has(index)||!fits(piece,index)){
+  transform(piece);status('Experimente girar a peça ou tente outro encaixe.');return;
+ }
+ filled.add(index);piece.placed=true;transform(piece,slots[index].center,1);
+ piece.el.classList.add('placed');piece.el.style.pointerEvents='none';piece.el.removeAttribute('tabindex');piece.el.removeAttribute('role');
+ $('slots').children[index].setAttribute('tabindex','-1');
+ select(null);status();
+}
+function activation(el,action){el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();action();}};}
+function coords(e){const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(scene.getScreenCTM().inverse());}
+function reset(){
+ drag=null;selected=null;filled=new Set();
+ $('slots').replaceChildren();$('pieces').replaceChildren();
+ for(const [i,slot]of slots.entries()){
+  const g=element('g',{class:'slot',role:'button',tabindex:'0','aria-label':'Encaixe '+(i+1),transform:`translate(${slot.center.join(' ')})`},$('slots'));
+  element('polygon',{points:toPoints(slot.local)},g);
+  const action=()=>{if(selected)place(selected,i);else status('Escolha uma peça primeiro.');};g.onclick=action;activation(g,action);
+ }
+ pieces=slots.map((slot,index)=>{
+  const el=element('g',{class:'piece',role:'button',tabindex:'0','aria-label':names[index],filter:'url(#shadow)'},$('pieces'));
+  element('polygon',{points:toPoints(slot.local),fill:colors[index]},el);
+  const p={index,el,angle:initial[index],placed:false};transform(p);
+  activation(el,()=>select(p));
+  el.onpointerdown=e=>{
+   if(e.button!==0||drag||p.placed)return;
+   const point=coords(e);drag={p,id:e.pointerId,x:point.x,y:point.y,moved:false};
+   $('pieces').append(el);el.setPointerCapture(e.pointerId);select(p);
+  };
+  return p;
+ });
+ select(null);status();
+}
+scene.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const p=coords(e);
+ if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<6)return;
+ drag.moved=true;transform(drag.p,[p.x,p.y-15],1);
+};
+scene.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const {p,moved}=drag;drag=null;if(!moved)return;
+ const point=coords(e);
+ const near=slots.map((s,i)=>({i,d:Math.hypot(s.center[0]-point.x,s.center[1]-(point.y-15))})).filter(s=>s.d<42&&!filled.has(s.i)).sort((a,b)=>a.d-b.d);
+ const match=near.find(s=>fits(p,s.i));
+ if(match)place(p,match.i);else{transform(p);status('Ajuste o encaixe ou gire a peça.');}
+};
+scene.onpointercancel=()=>{if(drag)transform(drag.p);drag=null;};
+$('rotate').onclick=rotate;
+$('guides').onclick=()=>{guides=!guides;scene.classList.toggle('no-guides',!guides);$('guides').setAttribute('aria-pressed',String(guides));};
+$('reset').onclick=reset;
+reset();
+</script>
+</html>

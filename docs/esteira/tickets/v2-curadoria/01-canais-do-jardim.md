@@ -16,4 +16,4 @@ Validar no celular se a criança entende o objetivo, identifica o efeito de cada
 
 O trabalho autorizado é o protótipo independente. A integração com a aplicação terá ticket próprio e seguirá as regras vigentes de catálogo, DIF e EST.
 
-**Resultado de Produto em 08/12/2026.** Protótipo aprovado. [Protótipo avaliado](https://chatgpt.com/library?file_id=libfile_b227c4f80b0481919d2bd2428987c685&account_id=personal).
+**Resultado de Produto em 08/12/2026.** Protótipo aprovado. A [versão jogável desta rodada](referencias-aprovadas/Canais-do-Jardim.html) mostra três fases com fluxo imediato ao alinhar os canos. As comportas e a distribuição limitada continuam como desafios previstos para a integração do ticket 04. [Protótipo avaliado](https://chatgpt.com/library?file_id=libfile_b227c4f80b0481919d2bd2428987c685&account_id=personal).
