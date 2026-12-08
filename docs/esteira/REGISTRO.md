@@ -16,8 +16,9 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-08 · V2-JOGOS-2D 07 QG-2 entrega FAIL.** Homologação aparelho APROVADA; QG-1 `sha256:232cfeb7…` PASS (áudio + destroy Orquestra). QG-2 `--entrega --integral` FAIL: e2e Cobrinha (`data-casa=34` timeout) e smoke-lan-ope (LAN-OPE-03 / EPERM prisma). Ticket [08](tickets/v2-jogos-2d/08-correcao-qg2-entrega.md) READY. Demais smokes e5/carga/peso PASS.
 - **2026-12-08 · Som na partida (exceção).** Responsável autorizou áudio só em jogos listados; primeiro = Orquestra. Fontes: JOGOS-2D-V2 · Ritmo e áudio, M03 JOG-V2-05, Guia 2.6.
-- **2026-12-08 · Áudio Orquestra (código).** Ticket 07: tons S/O/C/R em apresentação e toque válido (`som-orquestra.ts`); mesma preferência `pef.jogos.som`; reteste aparelho pendente.
+- **2026-12-08 · Áudio Orquestra (código).** Ticket 07: tons S/O/C/R em apresentação e toque válido (`som-orquestra.ts`); mesma preferência `pef.jogos.som`; homologação aparelho APROVADA; crash ao concluir corrigido.
 - **2026-12-07 · V2-JOGOS-2D 07 homologação parcial.** Feira APROVADA; Cobrinha e Orquestra REPROVADAS no aparelho. Correção: sem texto de explicação na tela (lote 2D); Orquestra com personagens do protótipo (emoji). Carga oficial permanece ativa. Trilha ainda pendente.
 - **2026-12-07 · V2-JOGOS-2D 07 NEEDS_DECISION.** Lote 2D: 75 fases (15×5) sem falha na régua; jogos ainda `ativo:false`. Ativação na carga oficial espera aceite no aparelho de Orquestra, Feira e Trilha (Jardim e Cobrinha já aprovados).
 - **2026-12-07 · V2-JOGOS-2D 05 COMPLETED técnico.** Orquestra do Bosque: motor, 15 fases, Palco Pixi sob demanda, ORQ-ACE. Fingerprint `sha256:90dad715…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; `ativo:false` até 07. Homologação PENDING_HUMAN. Próximo: Feira do Quintal (06).

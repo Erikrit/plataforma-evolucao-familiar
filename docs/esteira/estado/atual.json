@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "V2-JOGOS-2D 07: retestar Orquestra (áudio) no aparelho; Cobrinha/Trilha; fechar QG e aceite.",
+  "proximaAcao": "V2-JOGOS-2D 08: corrigir e2e Cobrinha e smoke-lan-ope; refechar QG-2 de entrega.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,11 +67,29 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Tickets 04–06 (jogos) e 07 (homologação/ativação). 01–03 concluídos; 01a absorvido pelo PALCO 05.",
+    "escopo": "Tickets 04–06 e 07 (homologação); 08 corrige QG-2 de entrega. 01–03 concluídos; 01a absorvido pelo PALCO 05.",
     "tickets": "docs/esteira/tickets/v2-jogos-2d/",
     "risco": "medio",
-    "proximaAcao": "Retestar no aparelho Orquestra (áudio), Cobrinha e Trilha; depois fechar QG-2 de entrega do 07.",
+    "proximaAcao": "Implementar 08-correcao-qg2-entrega; depois refechar QG-2 de entrega do 07.",
     "ticketAtivo": {
+      "ticket": "08-correcao-qg2-entrega",
+      "estado": "READY",
+      "branch": "develop",
+      "base": null,
+      "arquivos": [
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/",
+        "apps/api/scripts/smoke-lan-ope.mjs"
+      ],
+      "qg1": null,
+      "qg2": null,
+      "fingerprint": null,
+      "verificador": null,
+      "checagens": "Aberto pelo FAIL do QG-2 de entrega do 07",
+      "homologacaoHumana": null,
+      "mensagemCommit": null
+    },
+    "ticketAnterior": {
       "ticket": "07-homologacao",
       "estado": "IN_PROGRESS",
       "branch": "develop",
@@ -91,6 +109,7 @@
         "apps/api/scripts/qg-cat-trilhas.mjs",
         "apps/web/src/lib/som-orquestra.ts",
         "apps/web/scripts/som-orquestra.test.mjs",
+        "apps/web/scripts/orquestra-destruir.test.mjs",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/",
         "apps/web/src/componentes/desenvolvimento/jogos/orquestra/",
         "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
@@ -101,46 +120,14 @@
         "CREDITOS.md",
         "docs/modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md"
       ],
-      "qg1": "PASS — sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
-      "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
-      "verificador": "PASS — fatia áudio Orquestra",
-      "checagens": "QG-1 PASS sha256:c89585…; som-orquestra 3/3; revisão 0; verificador PASS (áudio)",
-      "homologacaoHumana": "Homologação aparelho APROVADA (2026-12-08); crash ao concluir fase Orquestra corrigido (destroy Pixi)",
-      "mensagemCommit": "feat(jogos): tons por músico na Orquestra do Bosque\n\nÁudio curto S/O/C/R na apresentação e no toque válido, com a mesma\npreferência de silenciar das comemorações; reteste no aparelho no 07."
-    },
-    "ticketAnterior": {
-      "ticket": "06-feira-quintal",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "c62dfb0",
-      "arquivos": [
-        "apps/api/prisma/catalogo-jogos-feira-v2.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/scripts/check-feira.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/feira/",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
-        "CREDITOS.md"
-      ],
-      "qg1": "PASS — sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac",
-      "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0. Especificação: FEI-01..ACE ok; fase 5 alinhada à faixa 1–5.",
-      "fingerprint": "sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac",
-      "verificador": "PASS",
-      "checagens": "QG-1 PASS; check-feira/FEI-ACE; e2e --feira 2/2",
-      "mensagemCommit": "feat(jogos): integrar Feira do Quintal ao tabuleiro 2D\n\nMotor, 15 fases com as referências FEI-03, Palco sob demanda e checagens\nFEI-ACE; permanece inativo até a ativação do lote no ticket 07.",
-      "homologacaoHumana": "PENDING_HUMAN — aparelho no ticket 07 / aceite local"
+      "qg1": "PASS — sha256:232cfeb7a77e4cf64deb3ae7911e678f81152705dcc42f8efa4dd1f8ea6f1735",
+      "qg2": "FAIL — entrega 2026-12-08 (e2e Cobrinha + smoke-lan-ope); ver 08",
+      "fingerprint": "sha256:232cfeb7a77e4cf64deb3ae7911e678f81152705dcc42f8efa4dd1f8ea6f1735",
+      "verificador": "PASS — fatia áudio; revalidação crash no QG-1; verificador de entrega pendente do 08",
+      "revisao": "Padrões: 0. Espec.: ORQ-ACE tom no toque válido ok; checkboxes carga/75/VIS/humano ok; regressão e2e aberta",
+      "checagens": "QG-1 PASS sha256:232cfeb7…; peso-2d PASS; cat-trilhas PASS; smoke-e5 PASS; e2e FAIL; lan-ope FAIL",
+      "homologacaoHumana": "Homologação aparelho APROVADA (2026-12-08); crash Orquestra corrigido",
+      "mensagemCommit": "feat(jogos): tons por músico na Orquestra do Bosque\n\nÁudio curto S/O/C/R na apresentação e no toque válido, com a mesma\npreferência de silenciar das comemorações; destroy Pixi seguro ao concluir."
     },
     "decisoes": [
       "2026-12-07: PALCO 07 concluído; retomada do pacote 2D no passo 5 do plano unificado.",
@@ -163,7 +150,8 @@
       "2026-12-07: homologação 07 — Feira APROVADA; Cobrinha REPROVADA (textos/cores na tela); Orquestra REPROVADA (sem personagens vs protótipo); carga oficial permanece ativa; regra: sem explicação na tela (ajuda na Dica/Pausa).",
       "2026-12-08: Produto autoriza som na partida só em jogos listados; primeiro = Orquestra. Documentado em JOGOS-2D-V2, M03 §16 JOG-V2-05 e Guia 2.6.",
       "2026-12-08: fatia áudio Orquestra COMPLETED técnico (fingerprint c89585f1); ticket 07 segue IN_PROGRESS para reteste aparelho e demais checkboxes.",
-      "2026-12-08: homologação aparelho APROVADA; crash Application error ao concluir fase Orquestra = destruir lia app.canvas após destroy; corrigido."
+      "2026-12-08: homologação aparelho APROVADA; crash Application error ao concluir fase Orquestra = destruir lia app.canvas após destroy; corrigido.",
+      "2026-12-08: QG-1 revalidado sha256:232cfeb7…; QG-2 entrega FAIL (e2e Cobrinha + smoke-lan-ope). Abre ticket 08; 07 permanece IN_PROGRESS com Fecha entrega bloqueado."
     ],
     "atualizadoEm": "2026-12-08",
     "bloqueios": [],
@@ -172,10 +160,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-08T11:23:15.875Z",
+        "em": "2026-12-08T14:19:23.067Z",
         "base": "6986644a857a49774a4576e01c5e23fa4f79b83e",
-        "head": "6986644a857a49774a4576e01c5e23fa4f79b83e",
-        "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf",
+        "head": "f3ac36b5b531e4fb95034bbee386839c90b64ccc",
+        "fingerprint": "sha256:232cfeb7a77e4cf64deb3ae7911e678f81152705dcc42f8efa4dd1f8ea6f1735",
         "checagens": [
           {
             "nome": "lint",
@@ -226,31 +214,132 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-08T11-23-15-875Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg1-2026-12-08T14-19-23-067Z.json"
       },
-      "qg2": "PENDENTE_ENTREGA",
-      "verificador": "PASS",
-      "avulsas": {
-        "e2e-partida-2d": {
-          "status": "FAIL",
-          "em": "2026-12-07T23:16:25.119Z",
-          "base": "c62dfb02d8c1fb571f85970159224b93243686c8",
-          "head": "c62dfb02d8c1fb571f85970159224b93243686c8",
-          "fingerprint": "sha256:3b0b187df8cc66cff0dcdb8152918d5be08040cc0649f4609c939c41316e0fac",
-          "checagens": [
-            {
-              "nome": "e2e-partida-2d",
-              "status": "FAIL",
-              "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 1,
-              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/checagem-e2e-partida-2d-2026-12-07T23-16-25-119Z.json"
-        }
-      }
+      "qg2": {
+        "status": "FAIL",
+        "integral": true,
+        "entrega": true,
+        "em": "2026-12-08T14:29:27.885Z",
+        "base": "f3ac36b5b531e4fb95034bbee386839c90b64ccc",
+        "head": "f3ac36b5b531e4fb95034bbee386839c90b64ccc",
+        "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "checagens": [
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "PASS",
+            "comando": "npm run test",
+            "exit": 0
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-ff-nasc",
+            "status": "PASS",
+            "comando": "npm run smoke:ff-nasc -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-des",
+            "status": "PASS",
+            "comando": "npm run smoke:des -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-entrada",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-ope",
+            "status": "FAIL",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 1,
+            "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e2-acessos",
+            "status": "PASS",
+            "comando": "npm run smoke:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e3-cuidados",
+            "status": "PASS",
+            "comando": "npm run smoke:e3 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e4-atividades",
+            "status": "PASS",
+            "comando": "npm run smoke:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e5-jogos",
+            "status": "PASS",
+            "comando": "npm run smoke:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "e2e-partida-2d",
+            "status": "FAIL",
+            "comando": "npm run e2e:partida-2d -w @pef/web",
+            "exit": 1
+          },
+          {
+            "nome": "verificar-tela",
+            "status": "PASS",
+            "comando": "npm run -s esteira:tela",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-JOGOS-2D/qg2-2026-12-08T14-29-27-885Z.json"
+      },
+      "verificador": "PASS — fatia áudio/crash no 07; entrega pendente do 08"
     },
-    "fingerprint": "sha256:c89585f12859c5b77c21edb2b7aec3002f2f9de9827b2cc5e3341306613ff9cf"
+    "fingerprint": "sha256:232cfeb7a77e4cf64deb3ae7911e678f81152705dcc42f8efa4dd1f8ea6f1735"
   },
   "demandasConcluidas": [
     {
