@@ -3,7 +3,7 @@
  * Rodar: npm run test -w @pef/web -- scripts/mapa-fases.test.mjs
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
 
@@ -85,4 +85,33 @@ test("níveis do seletor seguem a ordem aprovada", () => {
   assert.deepEqual(NIVEIS_MAPA, ["facil", "medio", "dificil", "expert"]);
   assert.equal(rotuloNivel("facil"), "Fácil");
   assert.equal(rotuloNivel("expert"), "Expert");
+});
+
+test("MAP-08C: paisagem do protótipo v3 está na arte do mapa", () => {
+  const arquivo = new URL(
+    "../src/componentes/desenvolvimento/jogos/arte/mapa/paisagem-trilha.webp",
+    import.meta.url,
+  );
+  assert.ok(existsSync(arquivo), "paisagem-trilha.webp ausente");
+  const bytes = readFileSync(arquivo);
+  assert.ok(bytes.length > 10_000, "webp pequeno demais");
+  assert.equal(bytes.slice(0, 4).toString(), "RIFF");
+});
+
+test("MAP-08C: tabuleiro do mapa usa a paisagem sob o caminho", () => {
+  const css = readFileSync(
+    new URL("../src/componentes/desenvolvimento/jogos/mapa-fases.module.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(css, /paisagem-trilha\.webp/);
+  assert.match(css, /center\s*\/\s*100%\s+100%/);
+});
+
+test("MAP-08C: mapa abre na camada do palco acima do HUD", () => {
+  const tsx = readFileSync(
+    new URL("../src/componentes/desenvolvimento/jogos/mapa-fases.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(tsx, /createPortal/);
+  assert.match(tsx, /useCamadaDoPalco/);
 });

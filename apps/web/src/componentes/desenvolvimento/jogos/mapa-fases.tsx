@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   estadoNoMapa,
   mensagemBloqueio,
@@ -11,6 +12,7 @@ import {
   type NivelMapa,
 } from "@/lib/mapa-fases";
 import estilos from "./mapa-fases.module.css";
+import { useCamadaDoPalco } from "./palco-partida";
 
 type Props = {
   aberto: boolean;
@@ -52,6 +54,8 @@ export function MapaFases({
   const [seletorAberto, setSeletorAberto] = useState(false);
   const [aviso, setAviso] = useState<{ titulo: string; texto: string } | null>(null);
   const pontos = useMemo(() => pontosDoCaminho(fases.length), [fases.length]);
+  // Mesmo alvo de dica/pausa/comemoração: acima do HUD (MAP-08C).
+  const alvoCamada = useCamadaDoPalco()?.target;
 
   useEffect(() => {
     if (!aberto) {
@@ -71,13 +75,15 @@ export function MapaFases({
   }, [aberto, faseAtual, fases.length]);
 
   if (!aberto) return null;
+  // Sem camada ainda (primeira pintura do palco): não montar dentro de `.area`.
+  if (!alvoCamada) return null;
 
   const status = aviso ?? {
     titulo: "Escolha uma fase",
     texto: "Toque numa fase liberada para jogar.",
   };
 
-  return (
+  return createPortal(
     <section
       className={estilos.mapa}
       aria-labelledby={tituloId}
@@ -228,6 +234,7 @@ export function MapaFases({
           <span>{status.texto}</span>
         </p>
       </footer>
-    </section>
+    </section>,
+    alvoCamada,
   );
 }

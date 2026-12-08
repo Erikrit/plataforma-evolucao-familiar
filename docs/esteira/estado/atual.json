@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologar mapa/catálogo no aparelho; depois /clear e /implementar 08A.",
+  "proximaAcao": "/clear e /implementar 08A (níveis e piloto na Cobrinha).",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,58 +67,43 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Mapa de fases comum e catálogo sem Em destaque / fases na lista (ticket 08). 08A/08B níveis depois.",
+    "escopo": "08/08C mapa homologados; 08A níveis e piloto na Cobrinha; depois 08B.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
-    "risco": "medio",
-    "proximaAcao": "Homologar mapa/catálogo no aparelho; depois /clear e /implementar 08A.",
+    "risco": "alto",
+    "proximaAcao": "/clear e /implementar 08A.",
     "ticketAtivo": {
-      "ticket": "08-mapa-de-fases",
-      "estado": "COMPLETED",
+      "ticket": "08a-niveis-piloto",
+      "estado": "READY",
       "branch": "develop",
-      "base": "610ef7a",
-      "arquivos": [
-        "apps/web/src/lib/mapa-fases.ts",
-        "apps/web/scripts/mapa-fases.test.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/page.tsx",
-        "apps/web/package.json"
-      ],
-      "qg1": "PASS — sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e",
-      "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e",
-      "verificador": "PASS — critérios L24–L34 e ESPEC L248; fingerprint QG-1 conferido.",
-      "checagens": "QG-1 lint/typecheck/testes-afetados/check-e4/check-e5 PASS.",
-      "homologacaoHumana": "PENDING_HUMAN",
-      "mensagemCommit": "feat(jogos): mapa de fases comum e catálogo sem destaque\\n\\nCatálogo só com nome e ícone; trilha interna compartilhada com seletor de\\nnível preparado para o 08A; após concluir, Ver trilha e Próxima fase.",
-      "revisao": "Padrões: ao* corrigido; Continuar sem marcadores. Especificação: L31 ok."
+      "base": null,
+      "arquivos": [],
+      "qg1": null,
+      "qg2": null,
+      "fingerprint": null,
+      "homologacaoHumana": null
     },
     "ticketAnterior": {
-      "ticket": "07-homologacao-higiene",
+      "ticket": "08c-mapa-camadas-e-paisagem",
       "estado": "COMPLETED",
       "branch": "develop",
-      "base": "c7a7a2c",
+      "base": "75badad",
       "arquivos": [
-        ".gitignore",
-        ".dockerignore",
-        "GLOSSARIO.md",
-        "docs/esteira/tickets/v2-palco-jogos/spec.md",
-        ".claude/worktrees/base-v2-jogos-02/ (removida do Git, 440 arquivos)",
-        "verificar-preparacao-lancamento.sh (removido)"
+        "apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/mapa/paisagem-trilha.webp",
+        "apps/web/scripts/mapa-fases.test.mjs"
       ],
+      "qg1": "PASS — sha256:abd1d0821b4a7a2b5d7b342963dec9e6d84cd406dc4959c3c4f3bc3c1af37f24",
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS — sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
-      "fingerprint": "sha256:7f388a622eed1dc15a3f895e6a5cbad82b9d223d15287506568af4b19348b864",
-      "verificador": "PASS",
-      "revisao": "Padrões: 0 violações. Especificação: sem ausências.",
-      "checagens": "testes esteira 51/51; links .md sem quebra; validar-esteira exit 1 preexistente (tickets abertos sem Fecha entrega: sim)",
-      "mensagemCommit": "chore(repo): remove cópia de worktree versionada e script obsoleto\n\nTira do Git a cópia .claude/worktrees/base-v2-jogos-02 (D8), ignora .claude/worktrees/ no Git e no Docker e remove o script avulso da LAN-PREPARACAO. O glossário marca Caminho de cores como arquivado."
+      "fingerprint": "sha256:abd1d0821b4a7a2b5d7b342963dec9e6d84cd406dc4959c3c4f3bc3c1af37f24",
+      "verificador": "PASS — MAP-08C-01..03; fingerprint QG-1 conferido.",
+      "homologacaoHumana": "PASS — MAP-08C-04 no aparelho 2026-12-08",
+      "mensagemCommit": "fix(jogos): mapa na camada do palco e paisagem da trilha\\n\\nAbre o mapa acima do HUD para não competir com Sair; restaura a\\npaisagem do protótipo v3 sob o caminho na abertura e na reentrada."
     },
     "decisoes": [
       "2026-12-08: V2-JOGOS-2D entrega fechada; demanda ativa volta a V2-PALCO no ticket 08.",
-      "2026-12-08: protótipo visual do seletor de nível aprovado; 08 entrega navegação/mapa; 08A liga progressão."
+      "2026-12-08: protótipo visual do seletor de nível aprovado; 08 entrega navegação/mapa; 08A liga progressão.",
+      "2026-12-08: homologação do 08 REPROVADA; 08C corrigiu; 08C/08 reaceitados no aparelho; 08A READY."
     ],
     "atualizadoEm": "2026-12-08",
     "bloqueios": [],
@@ -127,10 +112,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-08T17:25:41.258Z",
-        "base": "610ef7ae980f9f77fcecb96dc5c16ded7afa1600",
-        "head": "610ef7ae980f9f77fcecb96dc5c16ded7afa1600",
-        "fingerprint": "sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e",
+        "em": "2026-12-08T18:06:11.822Z",
+        "base": "75badadcc44bf3444ec3e44aa5b1af67d7fc8be2",
+        "head": "75badadcc44bf3444ec3e44aa5b1af67d7fc8be2",
+        "fingerprint": "sha256:abd1d0821b4a7a2b5d7b342963dec9e6d84cd406dc4959c3c4f3bc3c1af37f24",
         "checagens": [
           {
             "nome": "lint",
@@ -163,11 +148,12 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-08T17-25-41-258Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-08T18-06-11-822Z.json"
       },
-      "verificador": "PASS — critérios L24–L34 e ESPEC L248; fingerprint QG-1 conferido."
+      "verificador": "PASS — MAP-08C-01..03; fingerprint QG-1 conferido.",
+      "homologacaoHumana": "PASS — 08C MAP-08C-04 e 08 reaceitos 2026-12-08"
     },
-    "fingerprint": "sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e"
+    "fingerprint": "sha256:abd1d0821b4a7a2b5d7b342963dec9e6d84cd406dc4959c3c4f3bc3c1af37f24"
   },
   "demandasConcluidas": [
     {

@@ -16,6 +16,9 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-08 · V2-PALCO 08C homologação PASS.** MAP-08C-04 aprovado no aparelho; 08 reaceito após correção. Ticket 08A READY. Próximo: `/clear` e `/implementar` 08A.
+- **2026-12-08 · V2-PALCO 08C COMPLETED técnico.** Mapa em portal na `.camada` (acima do HUD) + paisagem do protótipo v3 no tabuleiro. QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; MAP-08C-04 PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08A.
+- **2026-12-08 · V2-PALCO 08 homologação REPROVADA.** Sobreposição mapa/jogo, dois Sair, paisagem sumindo na reentrada (caminho ok). Ticket [08C](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) READY. 08A permanece após o 08C. Próximo: `/clear` e `/implementar` 08C.
 - **2026-12-08 · V2-PALCO 08 COMPLETED técnico.** Mapa de fases comum + catálogo sem Em destaque/progresso; Ver trilha e Próxima fase. QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; homologação aparelho PENDING_HUMAN. Próximo: 08A.
 - **2026-12-08 · V2-JOGOS-2D 07 QG-2 entrega FAIL.** Homologação aparelho APROVADA; QG-1 `sha256:232cfeb7…` PASS (áudio + destroy Orquestra). QG-2 `--entrega --integral` FAIL: e2e Cobrinha (`data-casa=34` timeout) e smoke-lan-ope (LAN-OPE-03 / EPERM prisma). Ticket [08](tickets/v2-jogos-2d/08-correcao-qg2-entrega.md) READY. Demais smokes e5/carga/peso PASS.
 - **2026-12-08 · Som na partida (exceção).** Responsável autorizou áudio só em jogos listados; primeiro = Orquestra. Fontes: JOGOS-2D-V2 · Ritmo e áudio, M03 JOG-V2-05, Guia 2.6.

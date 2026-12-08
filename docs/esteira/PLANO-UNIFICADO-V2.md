@@ -54,8 +54,9 @@
 | **4** | **V2-PALCO 07 — higienização** | COMPLETED | D8 resolvido e script obsoleto removido; QG-2 PENDENTE_ENTREGA. |
 | **5** | **V2-JOGOS-2D 03A → 03B → 04 → 05 → 06** | Implementados | Jardim e Cobrinha com aceite registrado. |
 | **6** | **V2-JOGOS-2D 07 — homologar/ativar** | Implementado, aceite humano pendente | Concluir aceite de Orquestra, Feira e Trilha. |
-| **6A — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | READY | Começar em paralelo à prototipação das reposições e ao aceite humano do pacote 2D. |
-| **6A.1** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | PENDING | Após 08. Validar o contrato compartilhado antes da expansão. |
+| **6A** | [V2-PALCO 08 — mapa de fases e catálogo](tickets/v2-palco-jogos/08-mapa-de-fases.md) | COMPLETED técnico; homologação REPROVADA | Achados no aparelho: sobreposição, dois Sair, paisagem ausente. |
+| **6A.0** | [V2-PALCO 08C — camadas e paisagem do mapa](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) | COMPLETED + homologação PASS | Portal na camada + paisagem v3; MAP-08C-04 aprovado. |
+| **6A.1 — PRÓXIMA** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | READY | Após 08/08C homologados. Validar o contrato compartilhado antes da expansão. |
 | **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | PENDING | Após o aceite do piloto. Completar níveis e variantes dos títulos ativos. |
 | **6B** | **Reposições de catálogo — V2-CURADORIA** | Protótipos em paralelo ao PALCO 08 | Após o contrato do 08A, integrar e homologar cada substituto aprovado com níveis e variantes desde a primeira implementação, incluindo a vaga de Robô com setas. |
 | **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após todas as reposições e PALCO 08/08A/08B. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |

@@ -88,8 +88,11 @@
   width: min(100%, 34.375rem);
   height: 66.25rem; /* 1060px no protótipo de 15 fases; sobrescrito inline */
   margin: 0 auto;
+  overflow: hidden;
+  /* Paisagem do protótipo v3 aprovado (MAP-08C); caminho e nós ficam por cima. */
   background:
-    linear-gradient(color-mix(in srgb, var(--tema-fundo, #062439) 20%, transparent), color-mix(in srgb, var(--tema-fundo, #0e2027) 36%, transparent));
+    linear-gradient(#06243933, #0e20275c),
+    url("./arte/mapa/paisagem-trilha.webp") center / 100% 100%;
 }
 
 .segmento {

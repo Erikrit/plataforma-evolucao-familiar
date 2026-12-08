@@ -10,7 +10,7 @@
 
 **Verificador:** PASS
 
-**Homologação humana:** PENDING_HUMAN (retrato/paisagem e aparelho)
+**Homologação humana:** PASS após [08C](08c-mapa-camadas-e-paisagem.md) (2026-12-08, aparelho). Reprovação inicial (sobreposição / dois Sair / paisagem) corrigida e reaceita.
 
 **mensagemCommit:** |
   feat(jogos): mapa de fases comum e catálogo sem destaque

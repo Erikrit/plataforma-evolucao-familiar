@@ -1,6 +1,6 @@
 # 08A — Progressão por nível e piloto na Cobrinha
 
-**Demanda:** V2-PALCO · **Status:** PENDING · **Depende de:** 08 · **Risco:** alto (persistência).
+**Demanda:** V2-PALCO · **Status:** READY · **Depende de:** 08 + 08C (homologados) · **Risco:** alto (persistência).
 
 [Protótipo visual aprovado — Trilha com seletor de nível](https://chatgpt.com/library?file_id=libfile_6c3ff7f325b881919c474aa8ef428ead&account_id=personal).
 
