@@ -161,7 +161,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>Continuar</BotaoHud>
       <BotaoHud icone="recomecar" onClick={reiniciar}>Recomeçar</BotaoHud>
       {saida && <Link href={saida}>Sair</Link>}
-      {aoEscolherFase && <BotaoHud icone="fases" onClick={aoEscolherFase}>Escolher fase</BotaoHud>}
+      {aoEscolherFase && <BotaoHud icone="fases" onClick={aoEscolherFase}>Ver trilha</BotaoHud>}
     </Modal>
   </div>;
 }

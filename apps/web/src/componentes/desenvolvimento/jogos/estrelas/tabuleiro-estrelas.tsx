@@ -291,7 +291,7 @@ export function TabuleiroEstrelas({
               </BotaoHud>
               {aoEscolherFase ? (
                 <BotaoHud icone="fases" onClick={aoEscolherFase}>
-                  Escolher fase
+                  Ver trilha
                 </BotaoHud>
               ) : null}
               {saida ? (

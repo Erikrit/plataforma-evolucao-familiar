@@ -1,0 +1,192 @@
+.mapa {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: color-mix(in srgb, var(--tema-fundo, #071e26) 88%, #000);
+  color: var(--tema-texto, #fff4d7);
+  text-align: center;
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem 0.65rem;
+  background: color-mix(in srgb, var(--tema-superficie, #102e31) 92%, #000);
+}
+
+.titulo {
+  margin: 0;
+  font: 700 clamp(1.25rem, 5vw, 2rem) / 1.1 Georgia, "Times New Roman", serif;
+}
+
+.nivel {
+  position: relative;
+}
+
+.botaoNivel,
+.fechar,
+.opcaoNivel,
+.no {
+  border: 2px solid var(--tema-borda, #ffdc8c);
+  border-radius: 1.5rem;
+  background: linear-gradient(var(--tema-destaque, #ffdf95), color-mix(in srgb, var(--tema-destaque, #ffdf95) 70%, #8a5010));
+  color: var(--tema-texto-destaque, #48240e);
+  font: inherit;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 4px color-mix(in srgb, var(--tema-texto-destaque, #48240e) 55%, transparent);
+  cursor: pointer;
+}
+
+.botaoNivel[aria-expanded="true"],
+.opcaoNivel[aria-pressed="true"] {
+  outline: 3px solid #fff2a4;
+  outline-offset: 3px;
+}
+
+.listaNiveis {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: color-mix(in srgb, var(--tema-superficie, #102e31) 96%, #000);
+  border: 2px solid var(--tema-borda, #ffdc8c);
+  border-radius: 1rem;
+  min-width: 9rem;
+}
+
+.opcaoNivel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.fechar {
+  position: absolute;
+  left: max(0.75rem, env(safe-area-inset-left));
+}
+
+.rolagem {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.trilha {
+  position: relative;
+  width: min(100%, 34.375rem);
+  height: 66.25rem; /* 1060px no protótipo de 15 fases; sobrescrito inline */
+  margin: 0 auto;
+  background:
+    linear-gradient(color-mix(in srgb, var(--tema-fundo, #062439) 20%, transparent), color-mix(in srgb, var(--tema-fundo, #0e2027) 36%, transparent));
+}
+
+.segmento {
+  position: absolute;
+  height: 5px;
+  transform-origin: left center;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tema-destaque, #e8be70) 85%, #fff) 0 8px,
+    transparent 8px 14px
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.no {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  z-index: 1;
+  font-weight: 700;
+}
+
+.no[data-estado="atual"] {
+  background: linear-gradient(#faffba, #efbd47);
+  outline: 3px solid #fff2a4;
+  outline-offset: 4px;
+}
+
+.no[data-estado="bloqueada"] {
+  color: #eff1d9;
+  background: #23423d;
+  border-color: #a1ab87;
+  box-shadow: none;
+}
+
+.no:focus-visible,
+.botaoNivel:focus-visible,
+.fechar:focus-visible,
+.opcaoNivel:focus-visible {
+  outline: 3px dashed #fff;
+  outline-offset: 5px;
+}
+
+.estrelas {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0.3rem;
+  color: #fff4ad;
+  text-shadow: 0 2px 3px #111;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.marcador {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--tema-destaque, #ffdf95);
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem max(0.75rem, env(safe-area-inset-right)) max(0.9rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--tema-superficie, #102e31) 92%, #000);
+  text-align: left;
+}
+
+.rodape p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.rodape strong {
+  display: block;
+  font: 700 1.2rem Georgia, "Times New Roman", serif;
+  margin-bottom: 0.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .no,
+  .marcador {
+    transition: none;
+  }
+}

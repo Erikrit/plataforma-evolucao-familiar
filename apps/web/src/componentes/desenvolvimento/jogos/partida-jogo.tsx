@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Drawer, Modal, Stack, Text, Title, UnstyledButton } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { Modal, Stack } from "@mantine/core";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { mensagemErroAmigavel } from "@/componentes/feedback";
 import {
@@ -20,7 +19,7 @@ import {
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
-import { agruparPorTrilha } from "@/lib/trilhas-jogos";
+import { primeiraFasePendente } from "@/lib/catalogo-visual-jogos";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
 import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
@@ -42,6 +41,7 @@ import estilos from "./jogos.module.css";
 import { fasesDaTrilhaDe, tipoComemoracao } from "@/lib/comemoracao-jogo";
 import { prepararSomComemoracao } from "@/lib/som-comemoracao";
 import { ComemoracaoJogo } from "./comemoracao-jogo";
+import { MapaFases } from "./mapa-fases";
 import { tabuleiroSobDemanda } from "./tabuleiro-sob-demanda";
 
 // Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
@@ -75,12 +75,6 @@ const TabuleiroFeira = tabuleiroSobDemanda(
   "Preparando a feira…",
 );
 
-const ROTULOS_ESTADO_FASE: Record<FaseJogoResumo["estado"], string> = {
-  nao_explorada: "Não explorada",
-  experimentada: "Experimentada",
-  concluida: "Concluída",
-};
-
 /** Mesa da tentativa; `resultado` congela tempo e dica na conclusão, para o reenvio mandar o mesmo. */
 type Mesa = InicioPartida & { chave: string; resultado?: ResultadoTentativa };
 type Avaliacao = { estrelas: number; melhor: number };
@@ -92,17 +86,6 @@ type Etapa =
   | { tipo: "salva"; avaliacao: Avaliacao | null }
   | { tipo: "esgotada" }
   | { tipo: "indisponivel" };
-
-/** EST: estrelas da melhor avaliação na escolha de fase, com texto para o leitor de tela. */
-function textoAvaliacao(melhor: number | null) {
-  return melhor ? `${"★".repeat(melhor)}${"☆".repeat(3 - melhor)}` : null;
-}
-
-/** Nome acessível da fase na escolha, com a melhor avaliação quando houver. */
-function rotuloFase(item: FaseJogoResumo) {
-  const avaliacao = item.melhorEstrelas ? `, melhor avaliação ${item.melhorEstrelas} de 3 estrelas` : "";
-  return `Fase ${item.numero}, ${item.titulo}, ${ROTULOS_ESTADO_FASE[item.estado]}${avaliacao}`;
-}
 
 function Tabuleiro({
   conteudo,
@@ -301,10 +284,14 @@ export function PartidaJogo({
 }) {
   const { pessoaId, caminho } = useDesenvolvimento();
   const busca = useSearchParams();
-  const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
+  const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
   const [modalDicaAberto, setModalDicaAberto] = useState(false);
-  const [escolhaFaseAberta, setEscolhaFaseAberta] = useState(false);
+  const [mapaAberto, setMapaAberto] = useState(() => busca.get("mapa") === "1");
+  const [fasesMapa, setFasesMapa] = useState(jogo.fases);
+  useEffect(() => {
+    setFasesMapa(jogo.fases);
+  }, [jogo.fases]);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);
   const [dicaPronta, setDicaPronta] = useState(false);
   const [pausaAberta, setPausaAberta] = useState(false);
@@ -327,7 +314,7 @@ export function PartidaJogo({
     tema.id === "historias" || tema.id === "palavra" || tema.id === "menor" ? tema.id : undefined;
   const oficinaDeAzulejos = tema.id === "sudoku";
   // Memória, Letra, Labirinto, Ordenação e Sudoku: placa com fase, pausa junto ao relógio,
-  // Como jogar e Escolher fase na pausa.
+  // Como jogar e Ver trilha na pausa.
   const placasDeMesa =
     mesaDeFiguras ||
     cartazDeLetra ||
@@ -349,19 +336,18 @@ export function PartidaJogo({
     ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
   /** Comemora a trilha só quando todas as fases dela estão confirmadas (E5-ACE-13, JOG-V2-04). */
-  const comemoracao = tipoComemoracao(jogo.fases, fase.numero);
-  const fasesNaTrilha = fasesDaTrilhaDe(jogo.fases, fase.numero).length;
-  // JOG-V2-04: Rever uma fase abre a escolha de fase do catálogo, que recarrega o progresso confirmado.
+  const comemoracao = tipoComemoracao(fasesMapa, fase.numero);
+  const fasesNaTrilha = fasesDaTrilhaDe(fasesMapa, fase.numero).length;
+  // JOG-V2-04 / PALCO 08: "Rever" e jogos concluídos abrem o mapa interno (?mapa=1 / escolher).
   const hrefReverFase = `${retorno}${retorno.includes("?") ? "&" : "?"}escolher=${encodeURIComponent(jogo.id)}`;
 
-  // Ticket 15: Escolher fase só depois de concluir a trilha inteira.
-  const escolhaLiberada = jogo.fases.length > 0 && jogo.fases.every((item) => item.estado === "concluida");
-  // Trilha (04B) e Jardim (03A): pausa própria no HUD; Escolher fase também fica no painel.
+  // V2-PALCO 08: a trilha/mapa fica acessível desde a primeira visita.
   const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais"
     || jogo.tipoMecanica === "cobrinha" || jogo.tipoMecanica === "orquestra"
     || jogo.tipoMecanica === "feira";
-  const escolhaNaPausa = pausaPropria || placasDeMesa;
-  const abrirEscolhaFase = useCallback(() => setEscolhaFaseAberta(true), []);
+  const mapaNaPausa = pausaPropria || placasDeMesa;
+  const abrirMapa = useCallback(() => setMapaAberto(true), []);
+  const faseAtualNoMapa = primeiraFasePendente(fasesMapa) ?? fase.numero;
 
   const registrarObterDica = useCallback((obter: ObterDica | null) => {
     obterDicaRef.current = obter;
@@ -386,7 +372,7 @@ export function PartidaJogo({
   const comTempo = tempo.ativo;
   // Pausa, dica e instruções (Como jogar e escolha de fase) suspendem o tempo; sobrepostas, contam uma vez.
   useEffect(() => alternarTempo("dica", modalDicaAberto), [alternarTempo, modalDicaAberto, comTempo]);
-  useEffect(() => alternarTempo("instrucoes", escolhaFaseAberta), [alternarTempo, escolhaFaseAberta, comTempo]);
+  useEffect(() => alternarTempo("instrucoes", mapaAberto), [alternarTempo, mapaAberto, comTempo]);
   useEffect(() => alternarTempo("pausa", pausaAberta), [alternarTempo, pausaAberta, comTempo]);
   const mudarPausaDoJogo = useCallback((pausada: boolean) => setPausaAberta(pausada), []);
   const reiniciarTentativa = useCallback(() => {
@@ -459,6 +445,20 @@ export function PartidaJogo({
     }
   }, [pessoaId, jogo.id, fase.numero]);
 
+  const irParaFaseDoMapa = useCallback(
+    (numero: number) => {
+      setMapaAberto(false);
+      if (numero === fase.numero) {
+        void comecar();
+        return;
+      }
+      router.push(
+        `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaCatalogo}`,
+      );
+    },
+    [caminho, comecar, consultaCatalogo, fase.numero, jogo.id, router],
+  );
+
   useEffect(() => {
     const inicio = window.setTimeout(() => void comecar(), 0);
     return () => {
@@ -486,6 +486,26 @@ export function PartidaJogo({
       if (!controle.signal.aborted) {
         // JOG-V2-07: a comemoração só abre depois da confirmação do servidor.
         const { estrelas, melhorEstrelas } = confirmacao;
+        const melhor = melhorEstrelas ?? estrelas ?? null;
+        setFasesMapa((anteriores) => {
+          const atualizadas = anteriores.map((item) => {
+            if (item.numero !== fase.numero) return item;
+            return {
+              ...item,
+              estado: "concluida" as const,
+              liberada: true,
+              melhorEstrelas:
+                melhor == null
+                  ? item.melhorEstrelas
+                  : Math.max(item.melhorEstrelas ?? 0, melhor),
+            };
+          });
+          const pendente = atualizadas.find((f) => f.estado !== "concluida");
+          return atualizadas.map((item) => ({
+            ...item,
+            liberada: !pendente || item.estado === "concluida" || item.numero === pendente.numero,
+          }));
+        });
         setEtapa({
           tipo: "salva",
           avaliacao: estrelas != null ? { estrelas, melhor: melhorEstrelas ?? estrelas } : null,
@@ -538,7 +558,7 @@ export function PartidaJogo({
 
   return (
     <Stack gap="lg" className={estilos.mesaPartida}>
-      {/* PAL-02 e 01B: título curto em placa sobre o cenário; Dica e Escolher fase nos controles. */}
+      {/* PAL-02 e 01B: título curto em placa sobre o cenário; Dica e Ver trilha nos controles. */}
       <TituloHud>
         <h1 ref={titulo} tabIndex={-1}>
           {jogo.nome}{placasDeMesa ? null : ` · Fase ${fase.numero}`}
@@ -558,9 +578,9 @@ export function PartidaJogo({
         </NoHud>
       ) : null}
       <NoHud lugar="acoes">
-        {escolhaLiberada && !escolhaNaPausa ? (
-          <BotaoHud icone="fases" onClick={() => setEscolhaFaseAberta(true)}>
-            Escolher fase
+        {!mapaNaPausa ? (
+          <BotaoHud icone="fases" onClick={abrirMapa}>
+            Ver trilha
           </BotaoHud>
         ) : null}
         <BotaoHud icone="dica" onClick={abrirDica} disabled={!podeAbrirDica}>
@@ -568,94 +588,14 @@ export function PartidaJogo({
         </BotaoHud>
       </NoHud>
 
-      <Drawer
-        opened={escolhaFaseAberta}
-        onClose={() => setEscolhaFaseAberta(false)}
-        position={ehCelular ? "bottom" : "right"}
-        title="Escolher fase"
-        padding="md"
-        size={ehCelular ? "auto" : "md"}
-        portalProps={camada}
-        classNames={{ content: estilos.painelTema, header: estilos.painelTema }}
-      >
-        <Stack gap="md">
-          {agruparPorTrilha(jogo.fases).map((grupo, _indice, grupos) => (
-            <Stack key={grupo.trilha} gap="xs">
-              {grupos.length > 1 ? (
-                <Title order={3} size="sm">
-                  {grupo.nome}
-                </Title>
-              ) : null}
-              {grupo.fases.map((item) => {
-                const atual = item.numero === fase.numero;
-                const href = `${caminho}/biblioteca/jogos/${jogo.id}/fases/${item.numero}/jogar${consultaCatalogo}`;
-                const conteudo = (
-                  <>
-                    <Text fw={600} size="sm">
-                      Fase {item.numero} · {item.titulo}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {ROTULOS_ESTADO_FASE[item.estado]}
-                      {atual ? " · atual" : ""}
-                      {textoAvaliacao(item.melhorEstrelas) ? (
-                        <span aria-hidden="true"> · {textoAvaliacao(item.melhorEstrelas)}</span>
-                      ) : null}
-                    </Text>
-                  </>
-                );
-                const estilo = {
-                  display: "block" as const,
-                  minHeight: 44,
-                  padding: "0.65rem 0.75rem",
-                  borderRadius: 8,
-                  border: "1px solid #C9D8F2",
-                  opacity: atual ? 0.7 : 1,
-                };
-                if (!atual && !item.liberada) {
-                  return (
-                    <div
-                      key={item.numero}
-                      aria-disabled="true"
-                      aria-label={`Fase ${item.numero}, ${item.titulo}, bloqueada até concluir as anteriores`}
-                      style={{ ...estilo, opacity: 0.5 }}
-                    >
-                      {conteudo}
-                      <Text size="xs" c="dimmed">
-                        Bloqueada: siga a trilha
-                      </Text>
-                    </div>
-                  );
-                }
-                if (atual) {
-                  return (
-                    <div
-                      key={item.numero}
-                      aria-current="page"
-                      aria-label={rotuloFase(item)}
-                      style={estilo}
-                    >
-                      {conteudo}
-                    </div>
-                  );
-                }
-                return (
-                  <UnstyledButton
-                    key={item.numero}
-                    type="button"
-                    component={Link}
-                    href={href}
-                    aria-label={rotuloFase(item)}
-                    onClick={() => setEscolhaFaseAberta(false)}
-                    style={estilo}
-                  >
-                    {conteudo}
-                  </UnstyledButton>
-                );
-              })}
-            </Stack>
-          ))}
-        </Stack>
-      </Drawer>
+      <MapaFases
+        aberto={mapaAberto}
+        titulo={jogo.nome}
+        fases={fasesMapa}
+        faseAtual={faseAtualNoMapa}
+        aoFechar={() => setMapaAberto(false)}
+        aoEscolherFase={irParaFaseDoMapa}
+      />
 
       {/* PAL-IM-03: a dica é um balão do mundo do jogo; o Modal só cuida de foco, Esc e leitor de tela. */}
       <Modal.Root
@@ -689,7 +629,7 @@ export function PartidaJogo({
 
       {/* Pausa dos jogos DOM com tempo (DIF): o tempo fica parado e o tabuleiro fica coberto. */}
       <Modal.Root
-        opened={pausaAberta && !pausaPropria && !modalDicaAberto && !escolhaFaseAberta}
+        opened={pausaAberta && !pausaPropria && !modalDicaAberto && !mapaAberto}
         onClose={() => setPausaAberta(false)}
         centered
         size="sm"
@@ -709,9 +649,15 @@ export function PartidaJogo({
                   Como jogar
                 </BotaoHud>
               )}
-              {placasDeMesa && escolhaLiberada && (
-                <BotaoHud icone="fases" onClick={abrirEscolhaFase}>
-                  Escolher fase
+              {placasDeMesa && (
+                <BotaoHud
+                  icone="fases"
+                  onClick={() => {
+                    setPausaAberta(false);
+                    abrirMapa();
+                  }}
+                >
+                  Ver trilha
                 </BotaoHud>
               )}
               {/* Recomeçar abre outra tentativa: não conta como expiração. */}
@@ -758,7 +704,14 @@ export function PartidaJogo({
           varianteOrdenacao={varianteOrdenacao}
           aoConcluir={() => aoAtingirObjetivo(etapa.mesa)}
           registrarObterDica={registrarObterDica}
-          aoEscolherFase={escolhaLiberada && escolhaNaPausa ? abrirEscolhaFase : undefined}
+          aoEscolherFase={
+            mapaNaPausa
+              ? () => {
+                  setPausaAberta(false);
+                  abrirMapa();
+                }
+              : undefined
+          }
           aoAgir={tempo.agir}
           aoMudarPausa={mudarPausaDoJogo}
           aoReiniciar={reiniciarTentativa}
@@ -779,12 +732,13 @@ export function PartidaJogo({
       ) : null}
 
       <ComemoracaoJogo
-        aberta={etapa.tipo === "salva"}
+        aberta={etapa.tipo === "salva" && !mapaAberto}
         tipo={comemoracao}
         nomeJogo={jogo.nome}
         faseNumero={fase.numero}
         fasesNaTrilha={fasesNaTrilha}
         aoJogarDeNovo={() => void comecar()}
+        aoVerTrilha={abrirMapa}
         hrefProxima={hrefProximaFase}
         hrefOutroJogo={retorno}
         hrefReverFase={hrefReverFase}

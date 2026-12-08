@@ -296,7 +296,7 @@ export function TabuleiroCristais({
               </BotaoHud>
               {aoEscolherFase ? (
                 <BotaoHud icone="fases" onClick={aoEscolherFase}>
-                  Escolher fase
+                  Ver trilha
                 </BotaoHud>
               ) : null}
               {saida ? (

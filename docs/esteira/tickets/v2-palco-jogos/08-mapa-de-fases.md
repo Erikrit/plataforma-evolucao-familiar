@@ -1,6 +1,33 @@
 # 08 — Mapa de fases dentro dos jogos e catálogo simplificado
 
-**Status:** READY. Protótipo v3 aprovado pelo responsável em 07/12/2026.
+**Status:** COMPLETED. Protótipo v3 aprovado pelo responsável em 07/12/2026.
+
+**Base:** `610ef7a`
+
+**QG-1:** PASS — `sha256:7196848a16381d1a16c5cf54f4340da7aba6e54aed2b7cfd371aa90818f7547e` (`qg1-2026-12-08T17-25-41-258Z.json`)
+
+**QG-2:** PENDENTE_ENTREGA
+
+**Verificador:** PASS
+
+**Homologação humana:** PENDING_HUMAN (retrato/paisagem e aparelho)
+
+**mensagemCommit:** |
+  feat(jogos): mapa de fases comum e catálogo sem destaque
+
+  Catálogo só com nome e ícone; trilha interna compartilhada com seletor de
+  nível preparado para o 08A; após concluir, Ver trilha e Próxima fase.
+
+**Arquivos:**
+- `apps/web/src/lib/mapa-fases.ts`
+- `apps/web/scripts/mapa-fases.test.mjs`
+- `apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.tsx`
+- `apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.module.css`
+- `apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx`
+- `apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx`
+- `apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/page.tsx`
+- tabuleiros HUD (rótulo Ver trilha)
+- `apps/web/package.json`
 
 **Ordem:** iniciar após PALCO 05/07 e a entrega técnica do V2-JOGOS-2D 07, em paralelo à prototipação das reposições e ao aceite humano do pacote 2D. Validar o mapa também nas reposições durante sua integração e consolidar o aceite em V2-EXPERIENCIA 07.
 

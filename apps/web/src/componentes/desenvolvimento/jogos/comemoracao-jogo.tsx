@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Stack, Text, UnstyledButton } from "@mantine/core";
 import { gravarSomLigado, lerSomLigado, type TipoComemoracao } from "@/lib/comemoracao-jogo";
+import { acoesAposConcluirFase } from "@/lib/mapa-fases";
 import { pararSomComemoracao, tocarSomComemoracao } from "@/lib/som-comemoracao";
 import { plural } from "@/lib/plural";
 import estilos from "./jogos.module.css";
@@ -71,6 +72,7 @@ const ICONES = {
   proxima: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
   outroJogo: <><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></>,
   reverFase: <><path d="M8 6h12M8 12h12M8 18h12" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></>,
+  verTrilha: <><path d="M4 19c4-8 8-12 16-14" /><circle cx="8" cy="12" r="1.6" /><circle cx="13" cy="8" r="1.6" /><circle cx="18" cy="5" r="1.6" /></>,
 };
 
 type Acao = { rotulo: string; icone: keyof typeof ICONES; href?: string; aoTocar?: () => void; principal?: boolean };
@@ -108,6 +110,7 @@ export function ComemoracaoJogo({
   faseNumero,
   fasesNaTrilha,
   aoJogarDeNovo,
+  aoVerTrilha,
   hrefProxima,
   hrefOutroJogo,
   hrefReverFase,
@@ -120,6 +123,8 @@ export function ComemoracaoJogo({
   faseNumero: number;
   fasesNaTrilha: number;
   aoJogarDeNovo: () => void;
+  /** V2-PALCO 08: abre o mapa interno; repetir fase é pelo mapa. */
+  aoVerTrilha?: () => void;
   hrefProxima: string | null;
   hrefOutroJogo: string;
   hrefReverFase: string;
@@ -156,17 +161,35 @@ export function ComemoracaoJogo({
   const rotuloEstrelas = avaliada
     ? `Avaliação da fase: ${avaliacao.estrelas} de 3 estrelas`
     : plural(estrelas, "estrela", "estrelas");
-  const acoes: Acao[] = trilha
+  // PALCO 08: Ver trilha + Próxima; repetir é no mapa. Sem aoVerTrilha, mantém JOG-V2-03/04.
+  const mapaAposConcluir = aoVerTrilha
+    ? acoesAposConcluirFase({ temProxima: Boolean(hrefProxima) })
+    : null;
+  const acoes: Acao[] = mapaAposConcluir
     ? [
-        { rotulo: "Outro jogo", icone: "outroJogo", href: hrefOutroJogo, principal: true },
-        { rotulo: "Rever uma fase", icone: "reverFase", href: hrefReverFase },
+        {
+          rotulo: "Ver trilha",
+          icone: "verTrilha",
+          aoTocar: aoVerTrilha,
+          principal: !mapaAposConcluir.proximaFase,
+        },
+        ...(mapaAposConcluir.proximaFase && hrefProxima
+          ? [{ rotulo: "Próxima fase", icone: "proxima" as const, href: hrefProxima, principal: true }]
+          : trilha
+            ? [{ rotulo: "Outro jogo", icone: "outroJogo" as const, href: hrefOutroJogo }]
+            : []),
       ]
-    : [
-        { rotulo: "De novo", icone: "deNovo", aoTocar: aoJogarDeNovo },
-        hrefProxima
-          ? { rotulo: "Próxima", icone: "proxima", href: hrefProxima, principal: true }
-          : { rotulo: "Outro jogo", icone: "outroJogo", href: hrefOutroJogo, principal: true },
-      ];
+    : trilha
+      ? [
+          { rotulo: "Outro jogo", icone: "outroJogo", href: hrefOutroJogo, principal: true },
+          { rotulo: "Rever uma fase", icone: "reverFase", href: hrefReverFase },
+        ]
+      : [
+          { rotulo: "De novo", icone: "deNovo", aoTocar: aoJogarDeNovo },
+          hrefProxima
+            ? { rotulo: "Próxima", icone: "proxima", href: hrefProxima, principal: true }
+            : { rotulo: "Outro jogo", icone: "outroJogo", href: hrefOutroJogo, principal: true },
+        ];
 
   return (
     // Modal composto: o Modal.Title dá ao diálogo o nome acessível (aria-labelledby).

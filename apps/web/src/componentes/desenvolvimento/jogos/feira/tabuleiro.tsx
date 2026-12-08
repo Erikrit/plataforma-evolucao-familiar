@@ -260,7 +260,7 @@ export function TabuleiroFeira({
         {saida && <Link href={saida}>Sair</Link>}
         {aoEscolherFase && (
           <BotaoHud icone="fases" onClick={aoEscolherFase}>
-            Escolher fase
+            Ver trilha
           </BotaoHud>
         )}
       </Modal>
