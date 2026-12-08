@@ -59,7 +59,8 @@
 | **6A.1** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | COMPLETED + homologação PASS | Contrato compartilhado validado no celular em 2026-12-08. |
 | **6A.2 — PRÓXIMA** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | READY | Após o aceite do piloto. Completar níveis e variantes dos títulos ativos. |
 | **6B** | [V2-CURADORIA 04 — integrar Canais do Jardim](tickets/v2-curadoria/04-integracao-canais-do-jardim.md) | PENDING | Jogo já prototipado e aprovado. Integrar após PALCO 08B. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B e Canais do Jardim. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
+| **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | PENDING | Protótipo aprovado. Aplicar após 08B e integração de Canais do Jardim, antes do fechamento da V2. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B/08D e Canais do Jardim. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
