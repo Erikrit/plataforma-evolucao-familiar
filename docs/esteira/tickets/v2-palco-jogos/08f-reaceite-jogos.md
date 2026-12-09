@@ -1,6 +1,6 @@
 # 08F — Reaceite de Pontos, Cobrinha e Orquestra
 
-**Status:** COMPLETED (técnico). HOM-08F-06 PENDING_HUMAN.
+**Status:** Entrega técnica anterior reprovada em H9/H10. Protótipos corretivos aprovados. Revisão de implementação pendente. HOM-08F-06 aberto.
 
 **Base:** 411f354 · **Fingerprint:** sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21
 
@@ -58,3 +58,9 @@ Conta fictícia. Comparar com Sudoku/Estrelas no chrome. Registrar aparelho, ní
 
   Corrige o desalinhamento CELULA/toque da Cobrinha, reforça notas e mute
   na Orquestra e aplica a linguagem noturna da Trilha em Ligue os Pontos.
+
+## Retorno no aparelho e referências aprovadas
+
+- **H9 — Cobrinha.** A saída ultrapassou a área jogável e o bloqueio desenhou vários quadros. Seguir o [protótipo aprovado](https://chatgpt.com/library?file_id=libfile_58234c1cc37c819195c0b155e662fbcf&account_id=personal). Recortar a saída no limite do tabuleiro e sinalizar o bloqueio com contorno e mensagem, sem bordas por célula. Conferir alinhamento do toque em cabeça, corpo e cauda. As quantidades do protótipo são amostras; permanece a decisão registrada em HOM-08F-03.
+- **H10 — Orquestra.** Havia imagens e rótulos sobrepostos. Seguir o [protótipo aprovado](https://chatgpt.com/library?file_id=libfile_6357c866027c8191be300b7a31f741cf&account_id=personal). Exibir um instrumento, nome e nota uma vez por cartão, sem animais. Usar a mesma nota e o mesmo timbre na apresentação e no toque. Validar quatro cartões no Fácil, seis desde o Médio e feedback visual com o som desligado.
+- O aceite é dos protótipos. Retestar H9/H10 na aplicação em celular após a revisão. H6 permanece sem novo retorno registrado nesta rodada.

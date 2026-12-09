@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/homologar 08F (H6/H9/H10); depois 08D se lotes 08B ok. /clear antes do próximo /implementar.",
+  "proximaAcao": "/clear e /implementar a revisão do 08F (H9/H10) com os protótipos aprovados. Retestar no aparelho antes do 08D.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08F COMPLETED técnico: toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. Produto aceitou Fácil 11–15 com 6. HOM-08F-06 PENDING_HUMAN.",
+    "escopo": "08F COMPLETED técnico: toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. Produto aceitou Fácil 11–15 com 6. HOM-08F-06 aberto; H9/H10 reprovados na versão anterior e protótipos corretivos aprovados.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/homologar 08F (H6/H9/H10); depois 08D se lotes 08B ok. /clear antes do próximo /implementar.",
+    "proximaAcao": "/clear e /implementar a revisão do 08F (H9/H10) com os protótipos aprovados. Retestar no aparelho antes do 08D.",
     "ticketAtivo": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",
@@ -105,7 +105,7 @@
       "qg2": "PENDENTE_ENTREGA",
       "fingerprint": "sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21",
       "verificador": "PASS — decisão Produto (opção 1) fecha HOM-08F-03; HOM-08F-06 PENDING_HUMAN",
-      "homologacaoHumana": "PENDING_HUMAN — roteiro 08F-H6/H9/H10",
+      "homologacaoHumana": "PARCIAL — versão anterior reprovada em H9/H10; protótipos aprovados; H6 sem novo retorno",
       "mensagemCommit": "fix(jogos): realinha toque da Cobrinha e tema da Orquestra/Pontos\n\nCorrige o desalinhamento CELULA/toque da Cobrinha, reforça notas e mute\nna Orquestra e aplica a linguagem noturna da Trilha em Ligue os Pontos."
     },
     "entrega": {

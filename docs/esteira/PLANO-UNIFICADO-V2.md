@@ -59,7 +59,7 @@
 | **6A.1** | [V2-PALCO 08A — níveis e piloto na Cobrinha](tickets/v2-palco-jogos/08a-niveis-piloto.md) | COMPLETED + homologação PASS | Contrato compartilhado validado no celular em 2026-12-08. |
 | **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | COMPLETED técnico; QG-2 entrega PASS; homologação PARCIAL | H4 PASS; H6–H11 REPROVADOS; H1–H3/H5/H12–H14 PENDING_HUMAN. |
 | **6A.3** | [V2-PALCO 08E](tickets/v2-palco-jogos/08e-correcao-homologacao-08b.md) | COMPLETED técnico; reaceite parcial | H7/H8/H11 PASS; H6/H9/H10 reprovados. |
-| **6A.4 — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08F](tickets/v2-palco-jogos/08f-reaceite-jogos.md) | READY | Corrigir Pontos, Cobrinha e Orquestra e validar no aparelho. |
+| **6A.4 — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08F](tickets/v2-palco-jogos/08f-reaceite-jogos.md) | Revisão pendente; protótipos aprovados | Aplicar referências aprovadas a Cobrinha e Orquestra e retestar H9/H10. H6 aguarda retorno. |
 | **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | PENDING | Após reaceite do 08F + homologação restante do 08B, antes do fechamento da V2. |
 | **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B/08D. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
 
