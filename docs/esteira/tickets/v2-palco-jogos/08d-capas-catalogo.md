@@ -2,7 +2,7 @@
 
 **Status:** READY. Protótipo aprovado em 08/12/2026. Homologação do 08B (H1–H14) concluída em 09/12/2026, com reaceites do 08E/08F registrados.
 
-[Protótipo aprovado com os 14 jogos da rodada](https://chatgpt.com/library?file_id=libfile_b266560eef888191812875db4b63c3a1&account_id=personal)
+[Protótipo aprovado com os 14 jogos da rodada](referencia-08d/Catalogo-Jogos-Digitais-Completo.html)
 
 ## Entrega
 
