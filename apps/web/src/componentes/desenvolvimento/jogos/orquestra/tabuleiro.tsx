@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Modal } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
+import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
+import { ModalPausaPalco } from "../modal-pausa-palco";
 import {
   criarPartida,
+  elencoDaPartida,
   EMOJIS,
   INSTRUMENTOS,
-  MUSICOS,
+  NOTAS,
   NOMES,
   SIMBOLOS,
   type CodigoMusico,
@@ -22,7 +22,7 @@ import { pararTonsOrquestra, prepararSomOrquestra, tocarTomMusico } from "@/lib/
 import estilos from "./tabuleiro.module.css";
 
 const COMO_JOGAR =
-  "Observe os bichos. Depois toque neles na mesma ordem. Os bichos acendem e tocam na apresentação. No modo de movimento reduzido, uma marca estática indica cada sinal. O som da partida respeita o silencioso do aparelho e o botão de silenciar das comemorações.";
+  "Observe os bichos e as notas. Depois toque neles na mesma ordem. Os bichos acendem e tocam na apresentação. No modo de movimento reduzido, uma marca estática indica cada sinal. O som da partida respeita o silencioso do aparelho e o botão de silenciar das comemorações.";
 const SINAL_MS = 410;
 const PAUSA_MS = 230;
 const SINAL_REDUZIDO_MS = 700;
@@ -44,10 +44,12 @@ export function TabuleiroOrquestra({
   registrarObterDica,
 }: ContratoTabuleiro & { sequencias: string[] }) {
   const partida = useMemo(() => criarPartida(sequencias), [sequencias]);
+  const elenco = useMemo(() => elencoDaPartida(sequencias), [sequencias]);
   const [estado, setEstado] = useState(partida.estado);
   const [rodada, setRodada] = useState(0);
   const [cursor, setCursor] = useState(0);
   const [pausa, pausar] = useState(false);
+  const [comoJogar, setComoJogar] = useState(false);
   const [erroCena, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
@@ -62,7 +64,6 @@ export function TabuleiroOrquestra({
   const dicas = useRef(0);
   const timers = useRef<number[]>([]);
   const reduzido = useReducedMotion(false, { getInitialValueInEffect: false });
-  const camada = useCamadaDoPalco();
   const saida = useSaidaDoPalco();
 
   const sincronizar = useCallback(() => {
@@ -98,7 +99,7 @@ export function TabuleiroOrquestra({
     sincronizar();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     if (!alvo.current) return;
-    void montarCena(alvo.current).then((cena) => {
+    void montarCena(alvo.current, elenco).then((cena) => {
       if (cancelada) {
         cena.destruir();
         return;
@@ -124,7 +125,7 @@ export function TabuleiroOrquestra({
       }
       desenho.current = null;
     };
-  }, [sequencias, partida, pintar, sincronizar, interromper, limparTimers, tentativa]);
+  }, [sequencias, elenco, partida, pintar, sincronizar, interromper, limparTimers, tentativa]);
 
   useEffect(() => {
     registrarObterDica(() => {
@@ -199,11 +200,13 @@ export function TabuleiroOrquestra({
 
   function mudarPausa(aberta: boolean) {
     if (aberta) interromper();
+    if (!aberta) setComoJogar(false);
     pausar(aberta);
     aoMudarPausa?.(aberta);
   }
 
   function reiniciar() {
+    setComoJogar(false);
     mudarPausa(false);
     limparTimers();
     pararTonsOrquestra();
@@ -237,15 +240,20 @@ export function TabuleiroOrquestra({
           Pausar
         </BotaoHud>
       </NoHud>
-      <div className={estilos.palco} hidden={erroCena}>
+      <div className={estilos.palco} hidden={erroCena} data-elenco={elenco.length}>
         <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
-        <div className={estilos.musicos} role="group" aria-label="Músicos do bosque">
-          {MUSICOS.map((codigo) => (
+        <div
+          className={estilos.musicos}
+          data-colunas={elenco.length > 4 ? "3" : "2"}
+          role="group"
+          aria-label="Músicos do bosque"
+        >
+          {elenco.map((codigo) => (
             <button
               key={codigo}
               type="button"
               disabled={!pronta || erroCena || estado !== "resposta" || pausa}
-              aria-label={`${NOMES[codigo]}, ${INSTRUMENTOS[codigo]}, símbolo ${SIMBOLOS[codigo]}`}
+              aria-label={`${NOMES[codigo]}, nota ${NOTAS[codigo]}, ${INSTRUMENTOS[codigo]}, símbolo ${SIMBOLOS[codigo]}`}
               data-musico={codigo}
               data-aceso={pintura.aceso === codigo || pintura.marcaEstatica === codigo ? "1" : undefined}
               data-resposta={
@@ -274,24 +282,16 @@ export function TabuleiroOrquestra({
           </button>
         </div>
       )}
-      <Modal opened={pausa} onClose={() => mudarPausa(false)} title="Pausa" centered portalProps={camada}>
-        <details>
-          <summary>Como jogar</summary>
-          <p>{COMO_JOGAR}</p>
-        </details>
-        <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>
-          Continuar
-        </BotaoHud>
-        <BotaoHud icone="recomecar" onClick={reiniciar}>
-          Recomeçar
-        </BotaoHud>
-        {saida && <Link href={saida}>Sair</Link>}
-        {aoEscolherFase && (
-          <BotaoHud icone="fases" onClick={aoEscolherFase}>
-            Ver trilha
-          </BotaoHud>
-        )}
-      </Modal>
+      <ModalPausaPalco
+        aberta={pausa}
+        aoContinuar={() => mudarPausa(false)}
+        aoRecomecar={reiniciar}
+        aoVerTrilha={aoEscolherFase}
+        aoComoJogar={() => setComoJogar((aberto) => !aberto)}
+        comoJogarAberto={comoJogar}
+        textoComoJogar={<p>{COMO_JOGAR}</p>}
+        saida={saida}
+      />
     </div>
   );
 }

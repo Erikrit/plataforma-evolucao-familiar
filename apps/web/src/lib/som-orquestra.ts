@@ -5,11 +5,14 @@ import { lerSomLigado } from "./comemoracao-jogo";
  * Web Audio no aparelho, sem arquivo; mesma preferência `pef.jogos.som` das comemorações.
  * Autoria própria; ver CREDITOS.md.
  */
+/** Escala dó–lá (HOM-08E-05): S dó, O ré, C mi, R fá, T sol, E lá. */
 export const TONS_ORQUESTRA = {
-  S: 196.0,
-  O: 659.25,
-  C: 523.25,
-  R: 783.99,
+  S: 261.63,
+  O: 293.66,
+  C: 329.63,
+  R: 349.23,
+  T: 392.0,
+  E: 440.0,
 } as const;
 
 export type CodigoTomOrquestra = keyof typeof TONS_ORQUESTRA;

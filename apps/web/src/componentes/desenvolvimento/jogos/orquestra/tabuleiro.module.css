@@ -38,6 +38,11 @@
   padding: 2.6%;
 }
 
+.musicos[data-colunas="3"] {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
 .musicos button {
   min-width: 44px;
   min-height: 44px;

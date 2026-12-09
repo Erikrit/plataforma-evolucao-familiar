@@ -638,6 +638,11 @@
   min-height: 0;
 }
 
+.enunciadoTracado {
+  color: inherit;
+  line-height: 1.25;
+}
+
 .quadroTracado {
   flex: 1;
   min-height: 12rem;
@@ -651,9 +656,10 @@
   width: min(100cqw, 100cqh, 28rem);
   height: auto;
   aspect-ratio: 1;
-  border: 2px solid #c9d3e0;
-  border-radius: 0.75rem;
-  background: #fbfcfe;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #6b4e2a);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fffdf6);
+  box-shadow: 0 6px 0 var(--tema-sombra, #d8c7a0);
   cursor: pointer;
   /* PAL-03: o toque é do jogo; sem zoom, rolagem nem atraso do navegador. */
   touch-action: none;
@@ -662,33 +668,33 @@
 .tracoTracado,
 .figuraTracado {
   fill: none;
-  stroke: #1d4f91;
+  stroke: var(--tema-destaque, #b93a0b);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .figuraTracado {
-  fill: #dce9fb;
+  fill: color-mix(in srgb, var(--tema-destaque, #b93a0b) 22%, var(--tema-superficie, #fffdf6));
 }
 
 .pontoTracado circle {
-  fill: #fff;
-  stroke: #23344f;
+  fill: var(--tema-superficie, #fffdf6);
+  stroke: var(--tema-texto, #3b2a14);
   stroke-width: 0.8;
 }
 
 /* Ligado: preenchido (forma, não só cor). */
 .pontoTracado[data-ligado="true"] circle {
-  fill: #1d4f91;
-  stroke: #1d4f91;
+  fill: var(--tema-destaque, #b93a0b);
+  stroke: var(--tema-destaque, #b93a0b);
 }
 
 .pontoTracado text {
-  fill: #1b2a40;
+  fill: var(--tema-texto, #3b2a14);
   font-weight: 700;
   paint-order: stroke;
-  stroke: #fbfcfe;
+  stroke: var(--tema-superficie, #fffdf6);
   stroke-width: 1.2;
   user-select: none;
 }
@@ -698,13 +704,13 @@
 }
 
 .pontoTracado:focus-visible circle {
-  stroke: #b4410c;
+  stroke: var(--tema-destaque, #b93a0b);
   stroke-width: 1.6;
 }
 
 .pontoTracado .anelDicaTracado {
   fill: none;
-  stroke: #b4410c;
+  stroke: var(--tema-destaque, #b93a0b);
   stroke-width: 0.9;
   stroke-dasharray: 2 1.2;
 }

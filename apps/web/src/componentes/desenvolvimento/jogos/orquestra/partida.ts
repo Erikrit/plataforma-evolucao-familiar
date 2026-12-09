@@ -1,6 +1,9 @@
-/** Orquestra do Bosque — lógica pura (ORQ-02 / ORQ-ACE). */
+/** Orquestra do Bosque — lógica pura (ORQ-02 / ORQ-ACE / HOM-08E-05). */
 
-export const MUSICOS = ["S", "O", "C", "R"] as const;
+export const MUSICOS_FACIL = ["S", "O", "C", "R"] as const;
+export const MUSICOS_MEDIO = ["S", "O", "C", "R", "T", "E"] as const;
+/** Todos os códigos aceitos pelo motor (Fácil ⊂ Médio). */
+export const MUSICOS = MUSICOS_MEDIO;
 export type CodigoMusico = (typeof MUSICOS)[number];
 
 export type EstadoOrquestra =
@@ -18,6 +21,17 @@ export const NOMES: Record<CodigoMusico, string> = {
   O: "Coruja",
   C: "Coelho",
   R: "Raposa",
+  T: "Tartaruga",
+  E: "Esquilo",
+};
+
+export const NOTAS: Record<CodigoMusico, string> = {
+  S: "dó",
+  O: "ré",
+  C: "mi",
+  R: "fá",
+  T: "sol",
+  E: "lá",
 };
 
 export const INSTRUMENTOS: Record<CodigoMusico, string> = {
@@ -25,6 +39,8 @@ export const INSTRUMENTOS: Record<CodigoMusico, string> = {
   O: "Sino",
   C: "Xilofone",
   R: "Chocalho",
+  T: "Flauta",
+  E: "Harpa",
 };
 
 export const SIMBOLOS: Record<CodigoMusico, string> = {
@@ -32,6 +48,8 @@ export const SIMBOLOS: Record<CodigoMusico, string> = {
   O: "◆",
   C: "▲",
   R: "✦",
+  T: "◐",
+  E: "✧",
 };
 
 /** Personagens do protótipo aprovado (emoji + nome + instrumento + símbolo). */
@@ -40,7 +58,16 @@ export const EMOJIS: Record<CodigoMusico, string> = {
   O: "🦉",
   C: "🐇",
   R: "🦊",
+  T: "🐢",
+  E: "🐿️",
 };
+
+/** Fácil: só SOCR. Médio+: aparece T ou E → elenco de 6 com notas. */
+export function elencoDaPartida(sequencias: readonly string[]): readonly CodigoMusico[] {
+  const usados = new Set(sequencias.join(""));
+  if (usados.has("T") || usados.has("E")) return MUSICOS_MEDIO;
+  return MUSICOS_FACIL;
+}
 
 export function criarPartida(sequencias: readonly string[]) {
   let rodada = 0;

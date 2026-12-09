@@ -9,12 +9,12 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import Link from "next/link";
-import { Modal, Stack, Text, VisuallyHidden } from "@mantine/core";
+import { Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
+import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
+import { ModalPausaPalco } from "../modal-pausa-palco";
 import { janelaNoAlvo } from "../janela-jogo";
 import { criarControladorEstrelas, type ControladorEstrelas } from "./controlador-estrelas";
 import { campoNoPalco, direcaoNaArea, naArea, type RenderizadorEstrelas } from "./cena-estrelas";
@@ -27,7 +27,6 @@ import {
   type Ponto,
 } from "./simulacao-estrelas";
 import estilos from "./estrelas.module.css";
-import estilosPalco from "../palco.module.css";
 
 const COMO_JOGAR = "Toque no chão ou nas estrelas para a raposa andar até lá. Setas ou W, A, S e D também guiam. Contorne as pedras e recolha as cinco estrelas.";
 
@@ -82,7 +81,6 @@ export function TabuleiroEstrelas({
   const [formato, setFormato] = useState<FormatoCampo>("paisagem");
   const formatoRef = useRef<FormatoCampo>("paisagem");
   const [comoJogar, setComoJogar] = useState(false);
-  const camada = useCamadaDoPalco();
   const saida = useSaidaDoPalco();
 
   useEffect(() => {
@@ -265,44 +263,16 @@ export function TabuleiroEstrelas({
           {""}
         </Text>
       </div>
-      {/* Pausa (DEC-06): continuar, recomeçar, como jogar e sair, num painel do mundo da Trilha. */}
-      <Modal.Root
-        opened={situacao === "pausada"}
-        onClose={continuar}
-        centered
-        size="sm"
-        portalProps={camada}
-        transitionProps={{ transition: "pop", duration: 150 }}
-      >
-        <Modal.Overlay backgroundOpacity={0.45} />
-        <Modal.Content className={estilos.painelPausa}>
-          <Modal.Body p={0}>
-            <Modal.Title className={estilos.tituloPausa}>Pausa</Modal.Title>
-            {comoJogar ? <p className={estilos.textoPausa}>{COMO_JOGAR}</p> : null}
-            <div className={estilos.acoesPausa}>
-              <BotaoHud principal icone="continuar" onClick={continuar}>
-                Continuar
-              </BotaoHud>
-              <BotaoHud icone="recomecar" onClick={reiniciar}>
-                Recomeçar
-              </BotaoHud>
-              <BotaoHud icone="dica" onClick={() => setComoJogar((aberto) => !aberto)}>
-                Como jogar
-              </BotaoHud>
-              {aoEscolherFase ? (
-                <BotaoHud icone="fases" onClick={aoEscolherFase}>
-                  Ver trilha
-                </BotaoHud>
-              ) : null}
-              {saida ? (
-                <Link href={saida} className={estilosPalco.botaoHud}>
-                  Sair
-                </Link>
-              ) : null}
-            </div>
-          </Modal.Body>
-        </Modal.Content>
-      </Modal.Root>
+      <ModalPausaPalco
+        aberta={situacao === "pausada"}
+        aoContinuar={continuar}
+        aoRecomecar={reiniciar}
+        aoVerTrilha={aoEscolherFase}
+        aoComoJogar={() => setComoJogar((aberto) => !aberto)}
+        comoJogarAberto={comoJogar}
+        textoComoJogar={<p>{COMO_JOGAR}</p>}
+        saida={saida}
+      />
       {estado ? (
         // A contagem já está no HUD; a direção da estrela mais perto é para o leitor de tela.
         <VisuallyHidden>

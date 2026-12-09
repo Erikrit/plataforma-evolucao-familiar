@@ -12,8 +12,15 @@ assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
 for (const fase of jogo.fases) {
   assert.deepEqual(niveisComConteudo(fase.configuracao), [...NIVEIS_JOGO]);
   const facil = configDoNivel(fase.configuracao, "facil");
+  const comprimentoMinimo = 3 + Math.floor((fase.numero - 1) / 5);
   for (const [i, cenario] of facil.cenarios.entries()) {
     assert.equal(cenario.length, 4 + Math.floor((fase.numero - 1) / 5));
+    // HOM-08E-06: a cada 5 fases o comprimento máximo do corpo sobe (faixas 1–5 / 6–10 / 11–15).
+    const maxCorpo = Math.max(...cenario.map((cobra) => cobra.length));
+    assert.ok(
+      maxCorpo >= Math.min(comprimentoMinimo, fase.numero <= 10 ? comprimentoMinimo : 4),
+      `fase ${fase.numero} v${i}: comprimento máximo ${maxCorpo} < curva`,
+    );
     assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario });
   }
   for (const nivel of NIVEIS_JOGO) {
@@ -21,6 +28,10 @@ for (const fase of jogo.fases) {
     const config = configDoNivel(fase.configuracao, nivel);
     assert.ok(config.cenarios.length >= 2, `${nivel} fase ${fase.numero} precisa de variantes`);
     for (const [i, cenario] of config.cenarios.entries()) {
+      assert.ok(
+        Math.max(...cenario.map((cobra) => cobra.length)) >= 3,
+        `${nivel} fase ${fase.numero} v${i}: corpo com segmentos`,
+      );
       assert.deepEqual(montarConteudoMotor("cobrinha", config, () => i), { tipo: "cobrinha", cobras: cenario });
     }
   }

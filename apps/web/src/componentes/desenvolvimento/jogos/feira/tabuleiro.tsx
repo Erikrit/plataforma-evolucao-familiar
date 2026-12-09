@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Modal } from "@mantine/core";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
+import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud } from "../hud-palco";
+import { ModalPausaPalco } from "../modal-pausa-palco";
 import {
   INSTRUCAO,
   NOMES,
@@ -47,8 +46,8 @@ export function TabuleiroFeira({
   const ignorarClique = useRef(false);
   const cestaRef = useRef<HTMLDivElement>(null);
   const bancaRef = useRef<HTMLDivElement>(null);
-  const camada = useCamadaDoPalco();
   const saida = useSaidaDoPalco();
+  const [comoJogar, setComoJogar] = useState(false);
 
   const sincronizar = useCallback(() => forcar((n) => n + 1), []);
 
@@ -98,12 +97,7 @@ export function TabuleiroFeira({
       return;
     }
     if (resultado === "proximo") {
-      informar("Novo pedido.");
-      sincronizar();
-      return;
-    }
-    if (resultado === "ok") {
-      informar("Pedido certo!");
+      informar("Pedido certo! Novo pedido.");
       sincronizar();
       return;
     }
@@ -118,6 +112,7 @@ export function TabuleiroFeira({
   }
 
   function reiniciar() {
+    setComoJogar(false);
     mudarPausa(false);
     partida.reiniciar();
     informar("");
@@ -238,32 +233,29 @@ export function TabuleiroFeira({
           disabled={concluida || pausa}
           onClick={conferir}
         >
-          {estado === "pedido_ok" ? "Próximo pedido" : "Conferir pedido"}
+          Conferir pedido
         </button>
         <p className={estilos.aviso} role="status">{aviso}</p>
       </div>
 
-      <Modal opened={pausa} onClose={() => mudarPausa(false)} title="Pausa" centered portalProps={camada}>
-        <details>
-          <summary>Como jogar</summary>
+      <ModalPausaPalco
+        aberta={pausa}
+        aoContinuar={() => {
+          setComoJogar(false);
+          mudarPausa(false);
+        }}
+        aoRecomecar={reiniciar}
+        aoVerTrilha={aoEscolherFase}
+        aoComoJogar={() => setComoJogar((aberto) => !aberto)}
+        comoJogarAberto={comoJogar}
+        textoComoJogar={
           <p>
             {INSTRUCAO} Toque ou arraste da banca para a cesta. Toque num item da cesta para
             retirar. Conferir pedido compara cada tipo.
           </p>
-        </details>
-        <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>
-          Continuar
-        </BotaoHud>
-        <BotaoHud icone="recomecar" onClick={reiniciar}>
-          Recomeçar
-        </BotaoHud>
-        {saida && <Link href={saida}>Sair</Link>}
-        {aoEscolherFase && (
-          <BotaoHud icone="fases" onClick={aoEscolherFase}>
-            Ver trilha
-          </BotaoHud>
-        )}
-      </Modal>
+        }
+        saida={saida}
+      />
     </div>
   );
 }

@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/homologar 08B; depois /clear e /implementar 08D",
+  "proximaAcao": "/homologar 08E; depois /clear e /implementar 08D",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,11 +67,60 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08B níveis no catálogo; QG-2 de entrega fechado; homologação 08B pendente.",
+    "escopo": "08E COMPLETED técnico; reaceite H6–H11/H7 PENDING_HUMAN; 08D depois; lotes 08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
-    "risco": "alto",
-    "proximaAcao": "/homologar 08B em lotes; depois /clear e /implementar 08D",
+    "risco": "medio",
+    "proximaAcao": "/homologar 08E no aparelho (H6–H11/H7); depois /clear e /implementar 08D",
     "ticketAtivo": {
+      "ticket": "08e-correcao-homologacao-08b",
+      "estado": "COMPLETED",
+      "branch": "develop",
+      "base": "8bace98",
+      "arquivos": [
+        "apps/web/src/componentes/desenvolvimento/jogos/modal-pausa-palco.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cristais/tabuleiro-cristais.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/partida.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/partida.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/cena.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-tracado.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
+        "apps/web/src/lib/som-orquestra.ts",
+        "apps/api/prisma/catalogo-jogos-orquestra-v2.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/scripts/check-feira.mjs",
+        "apps/api/scripts/check-orquestra.mjs",
+        "apps/api/scripts/check-cobrinha.mjs"
+      ],
+      "criteriosAceite": [
+        "HOM-08E-01",
+        "HOM-08E-02",
+        "HOM-08E-03",
+        "HOM-08E-04",
+        "HOM-08E-05",
+        "HOM-08E-06",
+        "HOM-08E-07"
+      ],
+      "qg1": "PASS — sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
+      "verificador": "PASS",
+      "homologacaoHumana": "PENDING_HUMAN — reaceite H6–H11/H7 no aparelho",
+      "mensagemCommit": "fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B\\n\\nUnifica a pausa no padrão Sudoku (fecha ao Ver trilha), avança a Feira\\nnum toque, dá 6 notas em melodia no Médio+ e reduz os segmentos da Cobrinha."
+    },
+    "entrega": {
+      "qg2": "PASS",
+      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
+      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
+      "fechadaEm": "2026-12-08",
+      "ticket": "08b-niveis-catalogo"
+    },
+    "ticketAnterior": {
       "ticket": "08b-niveis-catalogo",
       "estado": "COMPLETED",
       "branch": "develop",
@@ -90,48 +139,9 @@
       "qg1": "PASS — sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
       "qg2": "PASS — entrega sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
       "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "verificador": "PASS — 14 ativos × 4 níveis; smoke-e5 85/85; REJ-01/02/03",
-      "homologacaoHumana": "PENDING_HUMAN — lotes no aparelho",
+      "verificador": "PASS — relatório de homologação íntegro (08B)",
+      "homologacaoHumana": "PARCIAL — H4 PASS; H6–H11 REPROVADOS; H1–H3/H5/H12–H14 PENDING_HUMAN",
       "mensagemCommit": "feat(jogos): quatro níveis em todos os títulos ativos\\n\\nEnriquece o catálogo composto com Médio, Difícil e Expert por\\ndeslocamento de fase, completa a Cobrinha e fecha a entrega do V2-PALCO."
-    },
-    "entrega": {
-      "qg2": "PASS",
-      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
-      "fechadaEm": "2026-12-08",
-      "ticket": "08b-niveis-catalogo"
-    },
-    "ticketAnterior": {
-      "ticket": "08a-niveis-piloto",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "39b7065",
-      "arquivos": [
-        "apps/web/src/lib/mapa-fases.ts",
-        "apps/web/scripts/mapa-fases.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/regras-niveis.ts",
-        "apps/api/src/desenvolvimento/jogos/servico-jogos.ts",
-        "apps/api/src/desenvolvimento/jogos/controlador-jogos.ts",
-        "apps/api/prisma/schema.prisma",
-        "apps/api/prisma/migrations/20261208160000_progresso_nivel/",
-        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/filtros-jogos.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/mapa-fases.tsx",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/api/scripts/regras-niveis.test.mjs",
-        "apps/api/scripts/check-cobrinha.mjs",
-        "apps/api/scripts/smoke-e5.mjs"
-      ],
-      "qg1": "PASS — sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011",
-      "qg2": "PASS — sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011 (ticket; qg2NoTicket schema/migração)",
-      "fingerprint": "sha256:6ef1f699ad72fdd172bdbe1966b39dabcdd91d4cf5653bbc2241fe59acc71011",
-      "verificador": "PASS — REJ-01/02/03, piloto Cobrinha, mapa/HUD; fingerprint conferido.",
-      "homologacaoHumana": "PASS — responsável aprovou piloto no celular 2026-12-08",
-      "mensagemCommit": "feat(jogos): progressão por nível com piloto na Cobrinha\\n\\nPersiste progresso por nível (legado como Fácil), sorteia variantes\\nsem repetir a anterior e libera o próximo nível ao completar a trilha."
     },
     "decisoes": [
       "2026-12-08: V2-JOGOS-2D entrega fechada; demanda ativa volta a V2-PALCO no ticket 08.",
@@ -140,19 +150,26 @@
       "2026-12-08: 08A COMPLETED técnico; QG-2 no ticket PASS (schema/migração); piloto celular PENDING_HUMAN.",
       "2026-12-08: 08A homologação PASS no celular; 08B READY.",
       "2026-12-08: 08B COMPLETED técnico; QG-2 de entrega PASS; calibração +5/+8/+10 até homologação pedir por motor.",
-      "2026-12-08: homologação 08B em lotes PENDING_HUMAN; por decisão de Produto, CURADORIA 04 adiado para pós-V2 e próximo técnico PALCO 08D."
+      "2026-12-08: homologação 08B em lotes PENDING_HUMAN; por decisão de Produto, CURADORIA 04 adiado para pós-V2 e próximo técnico PALCO 08D.",
+      "2026-12-08: /homologar 08B — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro humano PENDING_HUMAN; verificador do relatório PASS.",
+      "2026-12-08: homologação 08B PARCIAL; H4 PASS; H6–H11 REPROVADOS → 08E READY (Sudoku referência da pausa); 08D após 08E.",
+      "2026-12-08: 08E COMPLETED técnico; QG-1/verificador PASS; QG-2 PENDENTE_ENTREGA; reaceite H6–H11/H7 PENDING_HUMAN."
     ],
     "atualizadoEm": "2026-12-08",
-    "bloqueios": [],
+    "bloqueios": [
+      "e2e-partida-2d FAIL (Cobrinha data-casa=34) — acompanhar na homologação",
+      "08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN",
+      "08E HOM-08E-07 PENDING_HUMAN — reaceite H6–H11/H7"
+    ],
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-08T22:12:36.537Z",
-        "base": "256c62c3df094fd306c60100a9e0e820550b0ede",
-        "head": "256c62c3df094fd306c60100a9e0e820550b0ede",
-        "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
+        "em": "2026-12-09T00:27:48.117Z",
+        "base": "8bace983142d28df40793eabde008cc2d739c45a",
+        "head": "8bace983142d28df40793eabde008cc2d739c45a",
+        "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
         "checagens": [
           {
             "nome": "lint",
@@ -203,10 +220,10 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-08T22-12-36-537Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T00-27-48-117Z.json"
       },
-      "verificador": "PASS — 14 ativos × 4 níveis; smoke-e5 85/85; REJ-01/02/03",
-      "homologacaoHumana": "PENDING_HUMAN — 08B lotes; 08A piloto PASS",
+      "verificador": "PASS — 08E HOM-08E-01..06; HOM-08E-07 PENDING_HUMAN",
+      "homologacaoHumana": "PENDING_HUMAN — reaceite 08E H6–H11/H7; 08B lotes H1–H3/H5/H12–H14 ainda abertos",
       "qg2": {
         "status": "PASS",
         "integral": false,
@@ -278,9 +295,142 @@
           ],
           "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-08T22-00-55-438Z.json"
         }
+      },
+      "qg3": {
+        "status": "FAIL",
+        "integral": true,
+        "entrega": false,
+        "em": "2026-12-08T23:27:16.747Z",
+        "base": "8bace983142d28df40793eabde008cc2d739c45a",
+        "head": "8bace983142d28df40793eabde008cc2d739c45a",
+        "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "PASS",
+            "comando": "npm run test",
+            "exit": 0
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-ff-nasc",
+            "status": "PASS",
+            "comando": "npm run smoke:ff-nasc -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-des",
+            "status": "PASS",
+            "comando": "npm run smoke:des -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-entrada",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-ent -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-apr",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-ope",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e2-acessos",
+            "status": "PASS",
+            "comando": "npm run smoke:e2 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e3-cuidados",
+            "status": "PASS",
+            "comando": "npm run smoke:e3 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e4-atividades",
+            "status": "PASS",
+            "comando": "npm run smoke:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e5-jogos",
+            "status": "PASS",
+            "comando": "npm run smoke:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "e2e-partida-2d",
+            "status": "FAIL",
+            "comando": "npm run e2e:partida-2d -w @pef/web",
+            "exit": 1,
+            "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+          },
+          {
+            "nome": "regressao-e1",
+            "status": "PASS",
+            "comando": "npm run smoke:e1-04 -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-08T23-27-16-747Z.json"
       }
     },
-    "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f"
+    "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f"
   },
   "demandasConcluidas": [
     {

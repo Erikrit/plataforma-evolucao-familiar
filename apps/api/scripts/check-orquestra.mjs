@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../prisma/catalogo-jogos-orquestra-v2.mjs";
+import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
 const COMPRIMENTOS = [
@@ -9,39 +10,68 @@ const COMPRIMENTOS = [
   [4, 5, 5], [4, 5, 6], [4, 5, 6], [5, 6, 6], [5, 6, 7],
 ];
 
-const [jogo] = CATALOGO_JOGO_ORQUESTRA_V2;
+const [bruto] = CATALOGO_JOGO_ORQUESTRA_V2;
+const jogo = { ...bruto, fases: enriquecerFasesComNiveis(bruto.fases) };
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
-const { criarPartida } = fonteWeb("componentes/desenvolvimento/jogos/orquestra/partida");
+const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
+const { criarPartida, elencoDaPartida, NOTAS, MUSICOS_MEDIO } = fonteWeb(
+  "componentes/desenvolvimento/jogos/orquestra/partida",
+);
 
 assert.notEqual(jogo.ativo, false, "lote 2D ativo no ticket 07");
 assert.equal(jogo.tipoMecanica, "orquestra");
 assert.equal(jogo.categoria, "memoria_atencao");
 assert.equal(jogo.fases.length, 15);
 assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
+assert.deepEqual([...MUSICOS_MEDIO], ["S", "O", "C", "R", "T", "E"]);
+assert.deepEqual(
+  MUSICOS_MEDIO.map((c) => NOTAS[c]),
+  ["dó", "ré", "mi", "fá", "sol", "lá"],
+);
 
 for (const [i, fase] of jogo.fases.entries()) {
-  const { cenarios } = fase.configuracao;
-  assert.ok(cenarios.length >= 2, `fase ${fase.numero}: duas variantes`);
-  for (const [v, sequencias] of cenarios.entries()) {
+  const facil = configDoNivel(fase.configuracao, "facil");
+  assert.ok(facil.cenarios.length >= 2, `fase ${fase.numero}: duas variantes`);
+  for (const [v, sequencias] of facil.cenarios.entries()) {
     assert.equal(sequencias.length, 3);
     assert.deepEqual(sequencias.map((s) => s.length), COMPRIMENTOS[i], `fase ${fase.numero} v${v}`);
     assert.equal(new Set(sequencias).size, 3, `fase ${fase.numero} v${v}: sequências distintas`);
     for (const seq of sequencias) assert.match(seq, /^[SOCR]+$/);
+    assert.deepEqual(elencoDaPartida(sequencias), ["S", "O", "C", "R"]);
     assert.deepEqual(
-      montarConteudoMotor("orquestra", fase.configuracao, () => v),
+      montarConteudoMotor("orquestra", facil, () => v),
       { tipo: "orquestra", sequencias },
     );
   }
+  for (const nivel of NIVEIS_JOGO) {
+    if (nivel === "facil") continue;
+    const config = configDoNivel(fase.configuracao, nivel);
+    for (const [v, sequencias] of config.cenarios.entries()) {
+      assert.equal(sequencias.length, 3, `${nivel} fase ${fase.numero} v${v}`);
+      assert.equal(new Set(sequencias).size, 3);
+      assert.ok(
+        sequencias.some((seq) => /[TE]/.test(seq)),
+        `${nivel} fase ${fase.numero}: precisa de sol/lá (T/E)`,
+      );
+      for (const seq of sequencias) assert.match(seq, /^[SOCRTE]+$/);
+      assert.deepEqual(elencoDaPartida(sequencias), [...MUSICOS_MEDIO]);
+      assert.deepEqual(
+        montarConteudoMotor("orquestra", config, () => v),
+        { tipo: "orquestra", sequencias },
+      );
+    }
+  }
 }
 
-assert.deepEqual(jogo.fases[2].configuracao.cenarios[0], ["SO", "CSR", "OCSR"]);
-assert.deepEqual(jogo.fases[7].configuracao.cenarios[0], ["COR", "SCOR", "OSRCO"]);
-assert.deepEqual(jogo.fases[12].configuracao.cenarios[0], ["ROCS", "CRSRO", "SCOSRC"]);
+assert.deepEqual(configDoNivel(jogo.fases[2].configuracao, "facil").cenarios[0], ["SO", "CSR", "OCSR"]);
+assert.deepEqual(configDoNivel(jogo.fases[7].configuracao, "facil").cenarios[0], ["COR", "SCOR", "OSRCO"]);
+assert.deepEqual(configDoNivel(jogo.fases[12].configuracao, "facil").cenarios[0], ["ROCS", "CRSRO", "SCOSRC"]);
 
 assert.throws(() => montarConteudoMotor("orquestra", { cenarios: [["SO", "OS"]] }));
 assert.throws(() => montarConteudoMotor("orquestra", { cenarios: [["SO", "SO", "SOS"]] }));
 assert.throws(() => montarConteudoMotor("orquestra", { cenarios: [["SO", "OX", "SOS"]] }));
 assert.throws(() => montarConteudoMotor("orquestra", { cenarios: [["", "OS", "SOS"]] }));
+assert.doesNotThrow(() => montarConteudoMotor("orquestra", { cenarios: [["SO", "RTE", "SOCRTE"]] }));
 
 // ORQ-ACE — fase 3 de referência.
 const partida = criarPartida(["SO", "CSR", "OCSR"]);

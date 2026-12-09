@@ -1,6 +1,6 @@
 # 08D — Visual do catálogo de Jogos Digitais
 
-**Status:** PENDING após a homologação do PALCO 08B. Aceite de Produto registrado em 08/12/2026.
+**Status:** PENDING após a homologação do PALCO 08B (e correção [08E](08e-correcao-homologacao-08b.md) dos lotes reprovados). Aceite de Produto registrado em 08/12/2026.
 
 [Protótipo aprovado com os 14 jogos da rodada](https://chatgpt.com/library?file_id=libfile_b266560eef888191812875db4b63c3a1&account_id=personal)
 

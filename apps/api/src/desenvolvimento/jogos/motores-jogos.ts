@@ -1235,14 +1235,14 @@ const motorCobrinha: MotorJogo<number[][][]> = {
   },
 };
 
-const CODIGOS_ORQUESTRA = new Set(["S", "O", "C", "R"]);
+const CODIGOS_ORQUESTRA = new Set(["S", "O", "C", "R", "T", "E"]);
 
 function lerSequenciasOrquestra(bruto: unknown): string[] {
   if (!Array.isArray(bruto) || bruto.length !== 3) {
     throw new BadRequestException("Orquestra precisa de três sequências.");
   }
   const lidas = bruto.map((item) => {
-    if (typeof item !== "string" || item.length < 2 || !/^[SOCR]+$/.test(item)) {
+    if (typeof item !== "string" || item.length < 2 || !/^[SOCRTE]+$/.test(item)) {
       throw new BadRequestException("Sequência da Orquestra inválida.");
     }
     for (const codigo of item) {

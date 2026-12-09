@@ -334,6 +334,7 @@ export function PartidaJogo({
     cartazDeLetra ||
     tema.id === "labirinto" ||
     tema.id === "jardim" ||
+    tema.id === "tracado" ||
     Boolean(varianteOrdenacao) ||
     oficinaDeAzulejos;
   const camada = useCamadaDoPalco();

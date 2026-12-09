@@ -8,17 +8,16 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import Link from "next/link";
-import { Modal, Text, VisuallyHidden } from "@mantine/core";
+import { Text, VisuallyHidden } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
+import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
+import { ModalPausaPalco } from "../modal-pausa-palco";
 import { criarControladorCristais, type ControladorCristais } from "./controlador-cristais";
 import { nomeDoTipo, type RenderizadorCristais } from "./cena-cristais";
 import { classificarGesto, type EstadoCristais, type FaseCristais } from "./simulacao-cristais";
 import estilos from "./cristais.module.css";
-import estilosPalco from "../palco.module.css";
 
 const COMO_JOGAR =
   "Toque em dois cristais vizinhos ou arraste de um para o outro. Junte três ou mais iguais em linha ou coluna. Setas ou W, A, S e D movem o foco; Enter ou Espaço seleciona.";
@@ -60,7 +59,6 @@ export function TabuleiroCristais({
   const [tentativa, setTentativa] = useState(0);
   const [pausada, setPausada] = useState(false);
   const [comoJogar, setComoJogar] = useState(false);
-  const camada = useCamadaDoPalco();
   const saida = useSaidaDoPalco();
 
   useEffect(() => {
@@ -271,43 +269,16 @@ export function TabuleiroCristais({
           {""}
         </Text>
       </div>
-      <Modal.Root
-        opened={pausada}
-        onClose={continuar}
-        centered
-        size="sm"
-        portalProps={camada}
-        transitionProps={{ transition: "pop", duration: 150 }}
-      >
-        <Modal.Overlay backgroundOpacity={0.45} />
-        <Modal.Content className={estilos.painelPausa}>
-          <Modal.Body p={0}>
-            <Modal.Title className={estilos.tituloPausa}>Pausa</Modal.Title>
-            {comoJogar ? <p className={estilos.textoPausa}>{COMO_JOGAR}</p> : null}
-            <div className={estilos.acoesPausa}>
-              <BotaoHud principal icone="continuar" onClick={continuar}>
-                Continuar
-              </BotaoHud>
-              <BotaoHud icone="recomecar" onClick={reiniciar}>
-                Recomeçar
-              </BotaoHud>
-              <BotaoHud icone="dica" onClick={() => setComoJogar((aberto) => !aberto)}>
-                Como jogar
-              </BotaoHud>
-              {aoEscolherFase ? (
-                <BotaoHud icone="fases" onClick={aoEscolherFase}>
-                  Ver trilha
-                </BotaoHud>
-              ) : null}
-              {saida ? (
-                <Link href={saida} className={estilosPalco.botaoHud}>
-                  Sair
-                </Link>
-              ) : null}
-            </div>
-          </Modal.Body>
-        </Modal.Content>
-      </Modal.Root>
+      <ModalPausaPalco
+        aberta={pausada}
+        aoContinuar={continuar}
+        aoRecomecar={reiniciar}
+        aoVerTrilha={aoEscolherFase}
+        aoComoJogar={() => setComoJogar((aberto) => !aberto)}
+        comoJogarAberto={comoJogar}
+        textoComoJogar={<p>{COMO_JOGAR}</p>}
+        saida={saida}
+      />
     </div>
   );
 }

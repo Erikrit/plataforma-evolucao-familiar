@@ -1,5 +1,13 @@
 import { Application, Container, Graphics, Text } from "pixi.js";
-import { EMOJIS, INSTRUMENTOS, MUSICOS, NOMES, SIMBOLOS, type CodigoMusico } from "./partida";
+import {
+  EMOJIS,
+  INSTRUMENTOS,
+  MUSICOS_FACIL,
+  NOTAS,
+  NOMES,
+  SIMBOLOS,
+  type CodigoMusico,
+} from "./partida";
 
 const LARGURA = 520;
 const ALTURA = 360;
@@ -8,6 +16,8 @@ const CORES: Record<CodigoMusico, number> = {
   O: 0x7a6bb5,
   C: 0x4a7fb5,
   R: 0xd0783a,
+  T: 0x2f8f8a,
+  E: 0xc9a227,
 };
 
 export type PinturaOrquestra = {
@@ -22,18 +32,18 @@ function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number
   const fundo = new Graphics();
   const emoji = new Text({
     text: EMOJIS[codigo],
-    style: { fontSize: Math.min(64, h * 0.42), align: "center" },
+    style: { fontSize: Math.min(56, h * 0.36), align: "center" },
   });
   emoji.anchor.set(0.5);
-  emoji.position.set(w / 2, h * 0.38);
+  emoji.position.set(w / 2, h * 0.32);
   const titulo = new Text({
-    text: `${NOMES[codigo]}\n${SIMBOLOS[codigo]} ${INSTRUMENTOS[codigo]}`,
+    text: `${NOMES[codigo]}\n${NOTAS[codigo]} · ${SIMBOLOS[codigo]} ${INSTRUMENTOS[codigo]}`,
     style: {
       fill: 0xfff0c7,
       fontFamily: "Segoe UI, system-ui, sans-serif",
-      fontSize: 16,
+      fontSize: Math.min(14, h * 0.12),
       align: "center",
-      lineHeight: 20,
+      lineHeight: 17,
     },
   });
   titulo.anchor.set(0.5);
@@ -48,7 +58,10 @@ function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number
   return { grupo, fundo, marca, emoji, w, h, codigo };
 }
 
-export async function montarCena(alvo: HTMLDivElement) {
+export async function montarCena(
+  alvo: HTMLDivElement,
+  elenco: readonly CodigoMusico[] = MUSICOS_FACIL,
+) {
   const app = new Application();
   await app.init({
     width: LARGURA,
@@ -61,12 +74,14 @@ export async function montarCena(alvo: HTMLDivElement) {
   alvo.appendChild(app.canvas);
   const camada = new Container();
   app.stage.addChild(camada);
-  const gap = 14;
-  const w = (LARGURA - gap * 3) / 2;
-  const h = (ALTURA - gap * 3) / 2;
-  const pecas = MUSICOS.map((codigo, i) => {
-    const col = i % 2;
-    const lin = Math.floor(i / 2);
+  const colunas = elenco.length > 4 ? 3 : 2;
+  const linhas = Math.ceil(elenco.length / colunas);
+  const gap = 12;
+  const w = (LARGURA - gap * (colunas + 1)) / colunas;
+  const h = (ALTURA - gap * (linhas + 1)) / linhas;
+  const pecas = elenco.map((codigo, i) => {
+    const col = i % colunas;
+    const lin = Math.floor(i / colunas);
     const peca = cartao(codigo, gap + col * (w + gap), gap + lin * (h + gap), w, h);
     camada.addChild(peca.grupo);
     return peca;

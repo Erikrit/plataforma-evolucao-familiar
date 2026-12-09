@@ -36,14 +36,20 @@ function memoria(inicial = {}) {
   };
 }
 
-test("cada músico (S/O/C/R) tem frequência distinta e estável", () => {
-  const codigos = ["S", "O", "C", "R"];
+test("cada músico (S/O/C/R/T/E) tem frequência distinta e estável na escala dó–lá", () => {
+  const codigos = ["S", "O", "C", "R", "T", "E"];
   const freqs = codigos.map((c) => frequenciaDoMusico(c));
-  assert.deepEqual(freqs, [TONS_ORQUESTRA.S, TONS_ORQUESTRA.O, TONS_ORQUESTRA.C, TONS_ORQUESTRA.R]);
-  assert.equal(new Set(freqs).size, 4);
-  for (const f of freqs) {
-    assert.equal(typeof f, "number");
-    assert.ok(f > 0);
+  assert.deepEqual(freqs, [
+    TONS_ORQUESTRA.S,
+    TONS_ORQUESTRA.O,
+    TONS_ORQUESTRA.C,
+    TONS_ORQUESTRA.R,
+    TONS_ORQUESTRA.T,
+    TONS_ORQUESTRA.E,
+  ]);
+  assert.equal(new Set(freqs).size, 6);
+  for (let i = 1; i < freqs.length; i += 1) {
+    assert.ok(freqs[i] > freqs[i - 1], "escala ascendente dó→lá");
   }
   assert.equal(frequenciaDoMusico("X"), null);
 });

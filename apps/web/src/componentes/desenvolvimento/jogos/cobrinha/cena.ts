@@ -15,14 +15,15 @@ function pose(corpo: number[], passos: number): Ponto[] {
   });
 }
 
-const CELULA = 64;
+/** HOM-08E-06: segmentos menores para caber cobras mais longas no tabuleiro 8×8. */
+const CELULA = 48;
 
 function criarRosto(cor: string) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 96;
+  canvas.width = canvas.height = 72;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Desenho da cabeça indisponível.");
-  ctx.setTransform(84, 0, 0, 84, 48, 48);
+  ctx.setTransform(63, 0, 0, 63, 36, 36);
   function oval(x: number, y: number, rx: number, ry: number, tinta: string | CanvasGradient) {
     if (!ctx) return;
     ctx.beginPath();
@@ -80,10 +81,12 @@ function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda
 
 export async function montarCena(alvo: HTMLDivElement, corpos: number[][]) {
   const app = new Application();
+  const lado = CELULA * 8;
+  const margem = Math.round((512 - lado) / 2);
   await app.init({ width: 512, height: 512, backgroundAlpha: 0, antialias: true, autoStart: false, preference: "webgl" });
   alvo.appendChild(app.canvas);
   const camada = new Container();
-  camada.position.set(32, 32);
+  camada.position.set(margem, margem);
   app.stage.addChild(camada);
   const pecas = corpos.map((_, id) => {
     const g = new Graphics();

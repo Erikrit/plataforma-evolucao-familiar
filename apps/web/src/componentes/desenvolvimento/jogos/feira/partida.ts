@@ -4,7 +4,7 @@ export const PRODUTOS = [0, 1, 2] as const;
 export type CodigoProduto = (typeof PRODUTOS)[number];
 export type Pedido = readonly [number, number, number];
 
-export type EstadoFeira = "editando" | "pedido_ok" | "concluida";
+export type EstadoFeira = "editando" | "concluida";
 
 export const NOMES: Record<CodigoProduto, readonly [string, string, string]> = {
   0: ["maçã", "maçãs", "🍎"],
@@ -67,24 +67,20 @@ export function criarPartida(pedidos: readonly Pedido[]) {
     diferenca() {
       return diferencaPedido(pedidos[rodada], cesta);
     },
-    /** Conferir pedido; com pedido já aceito, avança exatamente uma rodada. */
-    conferir(): "erro" | "ok" | "proximo" | "concluida" | null {
+    /** Conferir pedido: acerto avança na hora (HOM-08E-04); último pedido conclui. */
+    conferir(): "erro" | "proximo" | "concluida" | null {
       if (estado === "concluida") return null;
-      if (estado === "pedido_ok") {
-        rodada += 1;
-        cesta = [];
-        dicas = 0;
-        estado = "editando";
-        return "proximo";
-      }
       const ajuste = diferencaPedido(pedidos[rodada], cesta);
       if (ajuste) return "erro";
       if (rodada === pedidos.length - 1) {
         estado = "concluida";
         return "concluida";
       }
-      estado = "pedido_ok";
-      return "ok";
+      rodada += 1;
+      cesta = [];
+      dicas = 0;
+      estado = "editando";
+      return "proximo";
     },
     dica() {
       dicas += 1;

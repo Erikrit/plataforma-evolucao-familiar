@@ -136,10 +136,12 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica, aoA
   const traco = pontos.slice(0, ligados).map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
-    <Stack gap="md" ref={foco} tabIndex={-1} className={estilos.mesaTracado}>
-      <Text fw={600} size="lg">
-        {conteudo.enunciado}
-      </Text>
+    <Stack gap="sm" ref={foco} tabIndex={-1} className={estilos.mesaTracado}>
+      <NoHud lugar="titulo">
+        <Text fw={700} size="sm" className={estilos.enunciadoTracado}>
+          {conteudo.enunciado}
+        </Text>
+      </NoHud>
       <NoHud lugar="contador">
         {/* Curto à vista para caber ao lado do tempo em 320 px (V2-PALCO 05); completo no leitor. */}
         <Text size="sm" fw={700} aria-live="polite">

@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import Link from "next/link";
-import { Modal } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import type { ContratoTabuleiro } from "../contrato-tabuleiro";
-import { NoHud, useCamadaDoPalco, useSaidaDoPalco } from "../palco-partida";
+import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
+import { ModalPausaPalco } from "../modal-pausa-palco";
 import { criarPartida, nomes, nomeDirecao, ponto } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
@@ -18,6 +17,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const partida = useMemo(() => criarPartida(cobras), [cobras]);
   const [presentes, atualizar] = useState(partida.restantes);
   const [pausa, pausar] = useState(false);
+  const [comoJogar, setComoJogar] = useState(false);
   const [erro, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
@@ -28,7 +28,6 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const dicas = useRef(0);
   const realces = useRef<number[]>([]);
   const reduzido = useReducedMotion(false, { getInitialValueInEffect: false });
-  const camada = useCamadaDoPalco();
   const saida = useSaidaDoPalco();
   const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current), [partida]);
   const interromper = useCallback(() => {
@@ -110,6 +109,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   }
   function mudarPausa(aberta: boolean) {
     interromper();
+    if (!aberta) setComoJogar(false);
     pausar(aberta);
     aoMudarPausa?.(aberta);
   }
@@ -154,14 +154,15 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}
     </div>
-    <Modal opened={pausa} onClose={() => mudarPausa(false)} title="Pausa" centered portalProps={camada}>
-      <details><summary>Como jogar</summary>
-        <p>{COMO_JOGAR}</p>
-      </details>
-      <BotaoHud icone="continuar" onClick={() => mudarPausa(false)}>Continuar</BotaoHud>
-      <BotaoHud icone="recomecar" onClick={reiniciar}>Recomeçar</BotaoHud>
-      {saida && <Link href={saida}>Sair</Link>}
-      {aoEscolherFase && <BotaoHud icone="fases" onClick={aoEscolherFase}>Ver trilha</BotaoHud>}
-    </Modal>
+    <ModalPausaPalco
+      aberta={pausa}
+      aoContinuar={() => mudarPausa(false)}
+      aoRecomecar={reiniciar}
+      aoVerTrilha={aoEscolherFase}
+      aoComoJogar={() => setComoJogar((aberto) => !aberto)}
+      comoJogarAberto={comoJogar}
+      textoComoJogar={<p>{COMO_JOGAR}</p>}
+      saida={saida}
+    />
   </div>;
 }

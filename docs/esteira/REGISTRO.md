@@ -16,6 +16,9 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-08 · V2-PALCO 08E COMPLETED técnico.** Pausa unificada (fecha ao Ver trilha), Feira avança num toque, Orquestra Médio+ com 6 notas dó–lá, Cobrinha com segmentos menores, Ligue os pontos no HUD/placa. QG-1/verificador PASS (`sha256:b6f40e71…`); QG-2 PENDENTE_ENTREGA; HOM-08E-07 PENDING_HUMAN. Próximo: `/homologar` 08E; depois `/clear` e `/implementar` 08D.
+- **2026-12-08 · V2-PALCO 08B homologação PARCIAL + 08E READY.** H4 Sudoku PASS (referência). REPROVADOS: H6 layout antigo; H7 pausa+Ver trilha; H8–H11 pausa branca/botões; H11 Conferir→próxima fase; H10 Médio+ 6 notas/melodia; H9 cobrinha a cada 5 fases. Ticket [08E](tickets/v2-palco-jogos/08e-correcao-homologacao-08b.md). H1–H3/H5/H12–H14 PENDING. Próximo: `/clear` e `/implementar` 08E (08D depois).
+- **2026-12-08 · V2-PALCO 08B homologação aberta.** Entrega ok; QG-3 integral FAIL só em `e2e-partida-2d` (Cobrinha `data-casa=34`, reproduzível); smoke-e5 85/85 PASS; roteiro humano PENDING_HUMAN (lotes); verificador do relatório PASS. Próximo: retornos no aparelho; `/triagem` do e2e; depois `/clear` e `/implementar` 08D.
 - **2026-12-08 · V2-PALCO 08B COMPLETED técnico + QG-2 entrega PASS.** Quatro níveis nos 14 ativos (deslocamento +5/+8/+10); Cobrinha completa; smoke-e5 85/85. Fingerprint `sha256:91ac0dc…`. Homologação lotes PENDING_HUMAN. Próximo: `/homologar` 08B; depois `/clear` e Curadoria 04.
 - **2026-12-08 · V2-PALCO 08A homologação PASS.** Responsável aprovou o piloto no celular; 08B READY. Próximo: `/clear` e `/implementar` 08B.
 - **2026-12-08 · V2-PALCO 08A COMPLETED técnico.** Progressão por nível (PK com `nivel`, legado Fácil), variantes sem repetir a anterior, piloto Cobrinha Fácil/Médio. QG-1/QG-2/verificador PASS (`sha256:6ef1f699…`); piloto celular PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08B.
