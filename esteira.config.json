@@ -36,6 +36,7 @@
     "dirApi": "apps/api",
     "buildApi": "dist/main.js",
     "portaApiEnv": "API_PORT",
+    "envApi": { "PEF_OPERADORES_EMAILS": "smoke.lan.ope@pef.local" },
     "bancoPadrao": "postgresql://pef:pef_dev_local@localhost:5433/pef?schema=public",
     "subirBanco": "docker compose up -d postgres",
     "bancoPronto": "docker compose exec -T postgres pg_isready -U pef -d pef",

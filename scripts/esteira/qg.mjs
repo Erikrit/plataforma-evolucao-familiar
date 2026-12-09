@@ -20,6 +20,9 @@
  * Recarga local (`recargaLocal`): smoke que depende do banco e falha dispara, uma vez por
  *   execução, a carga do banco local (só destino desta máquina) e é repetido; a evidência
  *   registra a recarga e a primeira tentativa.
+ * Servidores locais (`servidores-locais.mjs`): antes de checagem que requer `api-local` ou
+ *   `web-local`, servidor desta máquina iniciado antes do seu build é reiniciado pelo
+ *   `ambienteTela`; a API para antes da recarga; no fim, só o que o portão subiu é encerrado.
  * Exit: 0 ok; 1 FAIL/BLOCKED ou evidência inválida; 2 uso ou configuração inválida.
  */
 import { createHash } from "node:crypto";
@@ -37,6 +40,9 @@ import {
 } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { criarServidoresLocais, urlLocal } from "./servidores-locais.mjs";
+
+export { urlLocal };
 
 const RAIZ_PADRAO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PERFIS = ["qg1", "qg2", "qg3"];
@@ -165,19 +171,6 @@ export function comandoExiste(raiz, cmd) {
 
 // --- Requisitos de ambiente ------------------------------------------------------
 
-const LOCAIS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
-
-/** Todos os destinos da URL são desta máquina? O valor nunca é exibido. */
-export function urlLocal(valor) {
-  try {
-    const u = new URL(valor);
-    const alternativos = u.searchParams.getAll("host");
-    return LOCAIS.has(u.hostname) && alternativos.every((h) => LOCAIS.has(h));
-  } catch {
-    return false;
-  }
-}
-
 function valoresEnv(raiz, nome, arquivos = []) {
   const valores = process.env[nome] ? [process.env[nome]] : [];
   for (const arq of arquivos) {
@@ -295,7 +288,7 @@ export async function executarChecagem(raiz, item, ambiente, contexto = {}) {
  * Reaplica a carga do banco local (`recargaLocal.cmds`, padrão `ambienteTela.prepararBanco`).
  * Recusa se o requisito do banco não for desta máquina ou não estiver disponível.
  */
-export async function recarregarBancoLocal(raiz, config) {
+export async function recarregarBancoLocal(raiz, config, servidores = null) {
   const rc = config.recargaLocal;
   const cmds = rc?.cmds ?? config.ambienteTela?.prepararBanco ?? [];
   if (!rc?.requisito || !cmds.length) return { ok: false, motivo: "recargaLocal sem requisito ou comandos" };
@@ -306,6 +299,9 @@ export async function recarregarBancoLocal(raiz, config) {
   if (!valores.length || !valores.every(urlLocal)) return { ok: false, motivo: `recarga recusada: ${rc.requisito} não é local` };
   const motivo = await verificarRequisito(raiz, rc.requisito, config.ambiente);
   if (motivo) return { ok: false, motivo: `recarga recusada: ${motivo}` };
+  // A API local prende o motor Prisma: sem pará-la, o `prisma generate` falha com EPERM.
+  const parada = await servidores?.parar("api-local");
+  if (parada) return { ok: false, motivo: `recarga recusada: ${parada}` };
 
   const comandos = [];
   for (const cmd of cmds) {
@@ -337,14 +333,31 @@ const recarregavel = (config, item) =>
  * execução (`controle.recarregado`) e repete só ele. FAIL depois da recarga é FAIL real.
  */
 export async function executarComRecarga(raiz, item, config, contexto, controle) {
-  const primeira = await executarChecagem(raiz, item, config.ambiente, contexto);
-  if (primeira.status !== "FAIL" || controle.recarregado || !recarregavel(config, item)) return primeira;
+  const acoes = [];
+  const rodar = async () => {
+    const preparo = (await controle.servidores?.garantir(item.requer ?? [])) ?? { motivo: null, acoes: [] };
+    acoes.push(...preparo.acoes);
+    if (preparo.motivo) {
+      return { nome: item.nome, origem: item.origem, comando: item.cmd, exit: null, duracaoMs: 0, status: "BLOCKED", motivo: preparo.motivo };
+    }
+    return executarChecagem(raiz, item, config.ambiente, contexto);
+  };
+  const comServidores = (c) => (acoes.length ? { ...c, servidores: acoes } : c);
+  const primeira = await rodar();
+  if (primeira.status !== "FAIL" || controle.recarregado || !recarregavel(config, item)) return comServidores(primeira);
   controle.recarregado = true;
-  const recarga = await recarregarBancoLocal(raiz, config);
+  const recarga = await recarregarBancoLocal(raiz, config, controle.servidores);
   const tentativa = { status: primeira.status, exit: primeira.exit, duracaoMs: primeira.duracaoMs, saida: primeira.saida };
-  if (!recarga.ok) return { ...primeira, recarga: { reaplicada: false, ...recarga } };
-  const repetida = await executarChecagem(raiz, item, config.ambiente, contexto);
-  return { ...repetida, recarga: { reaplicada: true, comandos: recarga.comandos, primeiraTentativa: tentativa } };
+  if (!recarga.ok) return comServidores({ ...primeira, recarga: { reaplicada: false, ...recarga } });
+  const repetida = await rodar();
+  return comServidores({ ...repetida, recarga: { reaplicada: true, comandos: recarga.comandos, primeiraTentativa: tentativa } });
+}
+
+/** Servidores locais do portão; a API que ele sobe usa o banco local do adaptador. */
+function servidoresDoPortao(raiz, config) {
+  const req = config.ambiente?.[config.recargaLocal?.requisito ?? "banco-local"];
+  const banco = (req?.urlEnv ? valoresEnv(raiz, req.urlEnv, req.arquivos)[0] : null) ?? req?.padrao ?? config.ambienteTela?.bancoPadrao;
+  return criarServidoresLocais(raiz, config, { banco });
 }
 
 // --- Reaproveitamento -----------------------------------------------------------
@@ -460,16 +473,20 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
   const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
   const checagens = [];
   const aRegistrar = [];
-  const controle = { recarregado: false };
-  for (const item of selecionarChecagens(config, perfil, arquivos, integral)) {
-    const pronta = reaproveitar(raiz, item, baseSha, fingerprint.valor);
-    if (pronta) {
-      checagens.push(pronta);
-      continue;
+  const controle = { recarregado: false, servidores: servidoresDoPortao(raiz, config) };
+  try {
+    for (const item of selecionarChecagens(config, perfil, arquivos, integral)) {
+      const pronta = reaproveitar(raiz, item, baseSha, fingerprint.valor);
+      if (pronta) {
+        checagens.push(pronta);
+        continue;
+      }
+      const c = await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, controle);
+      checagens.push(c);
+      if (item.reaproveitavel && c.status === "PASS") aRegistrar.push(item.cmd);
     }
-    const c = await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, controle);
-    checagens.push(c);
-    if (item.reaproveitavel && c.status === "PASS") aRegistrar.push(item.cmd);
+  } finally {
+    controle.servidores.encerrar();
   }
 
   const depois = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);
@@ -544,6 +561,7 @@ const resumoChecagem = (c) => ({
   exit: c.exit,
   ...(c.motivo ? { motivo: c.motivo } : {}),
   ...(c.recarga ? { recarga: c.recarga.reaplicada ? "reaplicada" : c.recarga.motivo } : {}),
+  ...(c.servidores ? { servidores: c.servidores } : {}),
 });
 
 /** A checagem pelo nome, em perfis, críticos ou áreas (nesta ordem de busca). */
@@ -573,7 +591,13 @@ export async function executarChecagemAvulsa({ raiz = RAIZ_PADRAO, checagem: nom
   const ignorar = config.fingerprint?.ignorar ?? [];
   const arquivos = arquivosAlterados(raiz, baseSha);
   const fingerprint = calcularFingerprint(raiz, arquivos, ignorar);
-  const checagens = [await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, { recarregado: false })];
+  const controle = { recarregado: false, servidores: servidoresDoPortao(raiz, config) };
+  const checagens = [];
+  try {
+    checagens.push(await executarComRecarga(raiz, item, config, { demanda, base: baseSha }, controle));
+  } finally {
+    controle.servidores.encerrar();
+  }
   const depois = calcularFingerprint(raiz, arquivosAlterados(raiz, baseSha), ignorar);
   if (depois.valor !== fingerprint.valor) {
     checagens.push({
@@ -736,7 +760,7 @@ async function principal() {
       if (opcoes.perfil) throw new ErroUso("--checagem não combina com --perfil");
       const r = await executarChecagemAvulsa(opcoes);
       const { checagem, status, base, fingerprint, evidencia } = r;
-      const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga }));
+      const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga, servidores }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga, servidores }));
       console.log(JSON.stringify({ checagem, status, base, fingerprint, checagens, evidencia }, null, 2));
       return status === "PASS" ? 0 : 1;
     }
@@ -752,7 +776,7 @@ async function principal() {
     }
     const r = await executarPerfil(opcoes);
     const { perfil, entrega, status, base, fingerprint, evidencia, avisos } = r;
-    const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga }));
+    const checagens = r.checagens.map(({ nome, status: s, exit, duracaoMs, motivo, recarga, servidores }) => ({ nome, status: s, exit, duracaoMs, motivo, recarga, servidores }));
     console.log(JSON.stringify({ perfil, entrega, status, base, fingerprint, checagens, evidencia, avisos }, null, 2));
     return status === "PASS" ? 0 : 1;
   } catch (erro) {

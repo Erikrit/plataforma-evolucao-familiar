@@ -14,6 +14,7 @@ import {
   arquivosAlterados,
   calcularFingerprint,
   comandoExiste,
+  executarComRecarga,
   ocultar,
   qg2NoTicket,
   recarregarBancoLocal,
@@ -510,6 +511,33 @@ test("sem recargaLocal, ou com o smoke em exceto, a falha não recarrega", (t) =
   const exceto = repoRecarga(t, { recargaLocal: { requisito: "banco", cmds: ["npm run recarga"], exceto: ["smoke-a", "smoke-b"] } });
   assert.equal(perfil(exceto.raiz, "qg2").json.checagens.find((c) => c.nome === "smoke-a").status, "FAIL");
   assert.equal(exceto.recargas(), 0);
+});
+
+test("servidores locais: conferidos antes da checagem, API parada antes da recarga e conferida de novo", async (t) => {
+  const r = repoRecarga(t);
+  const config = JSON.parse(readFileSync(join(r.raiz, "esteira.config.json"), "utf8"));
+  const passos = [];
+  const servidores = {
+    garantir: async (requer) => (passos.push(`garantir ${requer.join(",")}`), { motivo: null, acoes: ["api-local: reiniciada"] }),
+    parar: async (req) => (passos.push(`parar ${req} carga=${r.recargas()}`), null),
+  };
+  const item = { ...config.smokesPorArea[0], origem: "area" };
+  const c = await executarComRecarga(r.raiz, item, config, {}, { recarregado: false, servidores });
+  assert.equal(c.status, "PASS");
+  assert.deepEqual(passos, ["garantir banco", "parar api-local carga=0", "garantir banco"]);
+  assert.equal(r.recargas(), 1);
+  assert.deepEqual(c.servidores, ["api-local: reiniciada", "api-local: reiniciada"], "ações das duas tentativas");
+});
+
+test("servidor local que não fica no build do disco bloqueia a checagem sem rodá-la", async (t) => {
+  const r = repoRecarga(t);
+  const config = JSON.parse(readFileSync(join(r.raiz, "esteira.config.json"), "utf8"));
+  const servidores = { garantir: async () => ({ motivo: "web-local: sem build", acoes: [] }), parar: async () => null };
+  const item = { ...config.smokesPorArea[0], origem: "area" };
+  const c = await executarComRecarga(r.raiz, item, config, {}, { recarregado: false, servidores });
+  assert.equal(c.status, "BLOCKED");
+  assert.equal(c.motivo, "web-local: sem build");
+  assert.equal(r.recargas(), 0);
 });
 
 test("recarga nunca roda contra banco fora desta máquina", async (t) => {

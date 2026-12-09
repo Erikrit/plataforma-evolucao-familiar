@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e /implementar 18-correcao-e2e-cobrinha (diagnosticar primeiro); depois retomar o 07: QG-2 --entrega --integral.",
+  "proximaAcao": "/clear e /implementar 07-homologacao: QG-2 --entrega --integral (o portão reinicia web/API locais; subir os seus servidores de novo depois).",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,10 +70,10 @@
     "escopo": "Ticket 07 — fechamento integral da V2: reset local (humano), migrações+carga oficial, regressão, QG-2 de entrega integral; depois VPS (humano), QG-3 e aceite final. Inclui M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12 e V2-PALCO.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar 18-correcao-e2e-cobrinha (diagnosticar primeiro); depois retomar o 07: QG-2 --entrega --integral.",
+    "proximaAcao": "/clear e /implementar 07-homologacao: QG-2 --entrega --integral (o portão reinicia web/API locais; subir os seus servidores de novo depois).",
     "ticketAtivo": {
       "ticket": "18-correcao-e2e-cobrinha",
-      "estado": "READY",
+      "estado": "COMPLETED",
       "tipo": "correcao",
       "risco": "baixo",
       "origem": "QG-2 de entrega do 07",
@@ -88,10 +88,25 @@
         "COR-18-03"
       ],
       "arquivos": [
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "scripts/esteira/qg.mjs"
+        "scripts/esteira/servidores-locais.mjs",
+        "scripts/esteira/servidores-locais.test.mjs",
+        "scripts/esteira/qg.mjs",
+        "scripts/esteira/qg.test.mjs",
+        "esteira.config.json",
+        "package.json"
       ],
-      "qg2": "PENDENTE_ENTREGA"
+      "qg2": "PENDENTE_ENTREGA",
+      "base": "fa20322",
+      "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
+      "qg1": "PASS — lint, typecheck, testes-afetados; esteira:testar 68/68",
+      "verificador": "PASS",
+      "evidencias": [
+        "QG-2 integral 18/18 PASS (qg2-2026-12-09T21-17-36-367Z.json, só comentário de diferença)",
+        "e2e-partida-2d 31/31 logo depois (checagem-…-21-21-38-947Z) e na árvore atual (checagem-…-21-29-27-639Z)",
+        "recarga real com API parada: generate/migrate/carga exit 0"
+      ],
+      "causa": "next start e API locais anteriores ao build do QG-2: chunk 891 ausente → ChunkLoadError; API prendia DLL do Prisma (EPERM).",
+      "mensagemCommit": "fix(esteira): portão reinicia web e API locais anteriores ao build\n\nO build do QG-2 regravava .next e dist por baixo dos servidores já rodando:\na web servia pedaços inexistentes (ChunkLoadError na Cobrinha) e a API\nprendia o motor Prisma (EPERM na recarga). O qg agora reinicia o servidor\nlocal mais velho que o build e para a API antes da recarga."
     },
     "decisoes": [
       "2026-12-09: catálogo local conferido após reset/carga/seed — 14 ativos, 210 fases; retirados fora.",
@@ -101,7 +116,10 @@
       "2026-12-09: humano ampliou o 17 ao e2e do Ligue os pontos (provas esperavam o enunciado removido em 08fd0f8).",
       "2026-12-09: 17 COMPLETED (QG-1 + e2e-partida-2d 31/31 PASS, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado.",
       "2026-12-09: /implementar 07 retomado (HEAD cd89068); QG-2 --entrega --integral reexecutado.",
-      "2026-12-09: QG-2 integral FAIL de novo (17/18), agora na Cobrinha, reproduzível isolado; triagem gerou o ticket 18 (correcao, risco baixo, READY); 07 BLOCKED."
+      "2026-12-09: QG-2 integral FAIL de novo (17/18), agora na Cobrinha, reproduzível isolado; triagem gerou o ticket 18 (correcao, risco baixo, READY); 07 BLOCKED.",
+      "2026-12-09: /implementar 18-correcao-e2e-cobrinha assumido (base fa20322).",
+      "2026-12-09: humano decidiu que o qg reinicie web/API locais desatualizadas e as encerre no fim (ticket 18).",
+      "2026-12-09: 18 COMPLETED (QG-1 PASS 021a4aff, QG-2 integral 18/18, e2e 31/31, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado."
     ],
     "anterior": {
       "nota": "Pausada em 2026-12-05 para V2-JOGOS-2D 01–06, por ordem do responsável. Tickets 01–06, 08 e 11–16 concluídos (06, 08, 14–16 com homologação humana pendente); todos com QG-2 PENDENTE_ENTREGA. Falta o ticket 07 (homologação da V2 e fechamento do Marco 1), que roda o QG-2 de entrega. Propostos 09 e 10 fora da fila. Decisões detalhadas no Git (estado até cf9d2aa)."
@@ -109,13 +127,13 @@
     "atualizadoEm": "2026-12-09",
     "verificacao": {
       "qg2": {
-        "status": "FAIL",
+        "status": "PASS",
         "integral": true,
-        "entrega": true,
-        "em": "2026-12-09T18:37:43.786Z",
-        "base": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
-        "head": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
-        "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "entrega": false,
+        "em": "2026-12-09T21:17:36.367Z",
+        "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+        "head": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+        "fingerprint": "sha256:f860bbd537a57b9a9e8a76a0e53b6f2b4fda9ec834173e4091c6d10af55ff23e",
         "checagens": [
           {
             "nome": "build",
@@ -133,7 +151,10 @@
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
+            "exit": 0,
+            "servidores": [
+              "api-local: reiniciada (processo anterior ao build do disco)"
+            ]
           },
           {
             "nome": "carga-trilhas",
@@ -215,10 +236,12 @@
           },
           {
             "nome": "e2e-partida-2d",
-            "status": "FAIL",
+            "status": "PASS",
             "comando": "npm run e2e:partida-2d -w @pef/web",
-            "exit": 1,
-            "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+            "exit": 0,
+            "servidores": [
+              "web-local: reiniciada (processo anterior ao build do disco)"
+            ]
           },
           {
             "nome": "verificar-tela",
@@ -227,16 +250,16 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T18-37-43-786Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T21-17-36-367Z.json"
       },
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-09T18:18:53.203Z",
-        "base": "9594b39149add300d8793cd3b16356af4f394964",
-        "head": "9594b39149add300d8793cd3b16356af4f394964",
-        "fingerprint": "sha256:f3eed960cc627bcadec81f6c604b0af9555f6b539fee6365ed450176dc4291cf",
+        "em": "2026-12-09T21:25:27.673Z",
+        "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+        "head": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
         "checagens": [
           {
             "nome": "lint",
@@ -257,36 +280,39 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-09T18-18-53-203Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-09T21-25-27-673Z.json"
       },
       "avulsas": {
         "e2e-partida-2d": {
-          "status": "FAIL",
-          "em": "2026-12-09T18:39:03.789Z",
-          "base": "9594b39149add300d8793cd3b16356af4f394964",
-          "head": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
-          "fingerprint": "sha256:b60d3fae4e1bc852baf19251cf6f2efd758ab1ee1571f2b34cf4036911826618",
+          "status": "PASS",
+          "em": "2026-12-09T21:29:27.639Z",
+          "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+          "head": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+          "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
-              "status": "FAIL",
+              "status": "PASS",
               "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 1,
-              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+              "exit": 0,
+              "servidores": [
+                "api-local: iniciada",
+                "web-local: iniciada"
+              ]
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T18-39-03-789Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T21-29-27-639Z.json"
         }
       }
     },
-    "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
     "bloqueios": [],
     "ticketPausado": {
       "ticket": "07-homologacao",
-      "estado": "BLOCKED",
+      "estado": "READY",
       "base": "9594b39",
-      "bloqueadoPor": "18-correcao-e2e-cobrinha",
-      "progresso": "QG-2 --entrega --integral reexecutado em cd89068: 17/18 PASS; e2e-partida-2d FAIL em jogarCobrinha (linha 1037), reproduzível isolado; recarga local EPERM no prisma generate (API local trava a DLL)."
+      "bloqueadoPor": null,
+      "progresso": "Desbloqueado pelo 18 (servidores locais reiniciados pelo portão). Próximo: QG-2 --entrega --integral."
     }
   },
   "demandasConcluidas": [

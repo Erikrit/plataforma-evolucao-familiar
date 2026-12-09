@@ -23,7 +23,7 @@
     "esteira:qg": "node scripts/esteira/qg.mjs",
     "esteira:validar": "node scripts/esteira/validar-esteira.mjs",
     "esteira:sincronizar": "node scripts/esteira/sincronizar-agentes.mjs",
-    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/validar-esteira.test.mjs scripts/esteira/verificar-tela.test.mjs",
+    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/servidores-locais.test.mjs scripts/esteira/validar-esteira.test.mjs scripts/esteira/verificar-tela.test.mjs",
     "esteira:tela": "node scripts/esteira/verificar-tela.mjs"
   },
   "devDependencies": {
