@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Concluir lotes restantes do 08B (H1–H3/H5/H12–H14); depois /clear e /implementar 08D.",
+  "proximaAcao": "/clear e /implementar 08D (visual do catálogo).",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PASS por aceite do Produto em 2026-12-09; demais lotes do 08B pendentes.",
+    "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PASS por aceite do Produto em 2026-12-09; 08B H1–H14 PASS em 2026-12-09; 08D READY.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "Concluir lotes restantes do 08B (H1–H3/H5/H12–H14); depois /clear e /implementar 08D.",
+    "proximaAcao": "/clear e /implementar 08D (visual do catálogo).",
     "ticketAtivo": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",
@@ -184,9 +184,7 @@
     "atualizadoEm": "2026-12-09",
     "bloqueios": [
       "e2e-partida-2d — reexecução 08F bloqueada por Playwright/EPERM no sandbox; revalidar --cobrinha no reaceite",
-      "08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN",
-      "08E HOM-08E-07 PENDING_HUMAN — roteiro 08E-H6..H11",
-      "08F HOM-08F-06 PENDING_HUMAN — reaceite H6/H9/H10 após revisão"
+      "08D READY — implementação do visual aprovado do catálogo"
     ],
     "verificacao": {
       "qg1": {
@@ -250,7 +248,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T03-42-49-485Z.json"
       },
       "verificador": "PASS — revisão H6/H9/H10; HOM-08F-06 PENDING_HUMAN",
-      "homologacaoHumana": "PENDING_HUMAN — 08F H6/H9/H10 após revisão; 08B lotes restantes abertos",
+      "homologacaoHumana": "PASS — 08B H1–H14 e reaceites 08E/08F confirmados pelo Produto",
       "qg2": {
         "status": "PASS",
         "integral": false,

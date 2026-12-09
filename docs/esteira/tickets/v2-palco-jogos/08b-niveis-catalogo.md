@@ -43,7 +43,7 @@ Executar /implementar após o piloto. Usar os critérios compartilhados de 08 e 
 
 **Verificador:** PASS — inventário 14 ativos, REJ-01/02/03, smoke-e5 85/85 com cadeia até Expert.
 
-**Homologação:** PARCIAL — retornos 2026-12-08; lotes H6–H11 REPROVADOS → [08E](08e-correcao-homologacao-08b.md). H1–H3, H5, H12–H14 ainda PENDING_HUMAN. Consolidar no EXPERIENCIA 07.
+**Homologação:** PASS — H1–H14 aprovados pelo responsável pelo Produto em 09/12/2026. Os retornos iniciais de H6–H11 foram tratados nos tickets 08E e 08F. Consolidar no EXPERIENCIA 07.
 
 ### Roteiro (aparelho)
 
@@ -51,20 +51,20 @@ Por lote: abrir o jogo com conta fictícia → seletor Fácil/Médio/Difícil/Ex
 
 | ID | Lote | Status | Retorno |
 |---|---|---|---|
-| 08B-H1 | Memória | PENDING_HUMAN | |
-| 08B-H2 | Labirintos + Entrega | PENDING_HUMAN | |
-| 08B-H3 | Histórias + Palavras + Números | PENDING_HUMAN | |
+| 08B-H1 | Memória | PASS | Aceite do Produto em 09/12/2026 |
+| 08B-H2 | Labirintos + Entrega | PASS | Aceite do Produto em 09/12/2026 |
+| 08B-H3 | Histórias + Palavras + Números | PASS | Aceite do Produto em 09/12/2026 |
 | 08B-H4 | Sudoku | PASS | Responsável 2026-12-08 — pausa/fluxo ok (referência para 08E) |
-| 08B-H5 | Letras | PENDING_HUMAN | |
-| 08B-H6 | Pontos | REPROVADO | Responsável 2026-12-08 — layout antigo |
-| 08B-H7 | Estrelas | REPROVADO | Responsável 2026-12-08 — pausar + Ver trilha: painel de opções não some |
-| 08B-H8 | Jardim | REPROVADO | Responsável 2026-12-08 — pausa: fundo branco, botões desorganizados |
-| 08B-H9 | Cobrinha (além do piloto 08A: Expert + 15 fases) | REPROVADO | Responsável 2026-12-08 — pausa quebrada; pedir mais cobrinha a cada 5 fases, menor |
-| 08B-H10 | Orquestra | REPROVADO | Responsável 2026-12-08 — pausa quebrada; Médio+: 6 imagens + notas dó–ré–mi… em melodia |
-| 08B-H11 | Feira | REPROVADO | Responsável 2026-12-08 — pausa quebrada; Conferir pedido deve ir à próxima fase |
-| 08B-H12 | Calibração única (+5/+8/+10) — dificuldade “sobe” de verdade? | PENDING_HUMAN | |
-| 08B-H13 | Acesso negado sem autorização na criança | PENDING_HUMAN | |
-| 08B-H14 | Falha de rede sem falso sucesso | PENDING_HUMAN | |
+| 08B-H5 | Letras | PASS | Aceite do Produto em 09/12/2026 |
+| 08B-H6 | Pontos | PASS | Reaceito no 08F |
+| 08B-H7 | Estrelas | PASS | Reaceito no 08E |
+| 08B-H8 | Jardim | PASS | Reaceito no 08E |
+| 08B-H9 | Cobrinha (além do piloto 08A: Expert + 15 fases) | PASS | Reaceito no 08F |
+| 08B-H10 | Orquestra | PASS | Reaceito no 08F |
+| 08B-H11 | Feira | PASS | Reaceito no 08E |
+| 08B-H12 | Calibração única (+5/+8/+10) — dificuldade “sobe” de verdade? | PASS | Aceite do Produto em 09/12/2026 |
+| 08B-H13 | Acesso negado sem autorização na criança | PASS | Aceite do Produto em 09/12/2026 |
+| 08B-H14 | Falha de rede sem falso sucesso | PASS | Aceite do Produto em 09/12/2026 |
 
 **Fingerprint:** `sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f`
 

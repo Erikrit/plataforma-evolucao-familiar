@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-09 · V2-PALCO 08B homologação PASS.** O responsável pelo Produto confirmou H1–H14. Aceites corretivos de 08E/08F consolidados. PALCO 08D READY para implementação.
+
 - **2026-12-09 · V2-PALCO 08F homologação PASS.** Aceite confirmado pelo responsável pelo Produto após a revisão `3f67e85`. HOM-08F-06 concluído. Lotes 08B H1–H3/H5/H12–H14 continuam pendentes antes do 08D.
 
 - **2026-12-08 · V2-PALCO 08F COMPLETED técnico.** Produto aceitou Fácil 11–15 com 6 cobras (régua). Toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. QG-1/verificador PASS (`sha256:11ee6e72…`); QG-2 PENDENTE_ENTREGA; HOM-08F-06 PENDING_HUMAN. Próximo: `/homologar` 08F; depois 08D.
