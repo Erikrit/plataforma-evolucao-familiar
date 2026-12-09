@@ -66,3 +66,8 @@ Conta fictícia. Comparar com Sudoku/Estrelas no chrome. Registrar aparelho, ní
 - O aceite é dos protótipos. Retestar H9/H10 na aplicação em celular após a revisão. H6 recebeu novo achado de layout: a instrução do traçado ocupava a placa do título.
 
 - **H6 — título e instruções.** A placa de Ligue os Pontos mostra o nome do jogo e o número da fase. O texto específico do traçado fica em Dica / Como jogar. Confirmar na fase 4 e em tela estreita, verificar a abertura da ajuda e revisar os demais motores conforme a regra geral do spec. **Código alinhado**; resultado da homologação continua aberto.
+
+### Novo retorno do aparelho
+
+- H9: toque e retorno de bloqueio aprovados. Fases 1 e 8 ainda exibiam cabeças e segmentos cortados em repouso. Ajustado o desenho para o centro de cada célula e reduzida a cabeça conforme a referência. Revalidar repouso nas bordas e saída em movimento.
+- H10: reprovado por ausência de imagens e som. Restaurados os ícones, nomes de instrumentos e timbres do protótipo. A sequência aguarda a retomada do Web Audio e informa indisponibilidade. Revalidar apresentação e resposta com som habilitado e confirmar o comportamento silenciado.

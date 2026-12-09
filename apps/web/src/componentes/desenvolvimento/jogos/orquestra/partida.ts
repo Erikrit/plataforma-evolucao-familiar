@@ -35,12 +35,21 @@ export const NOTAS: Record<CodigoMusico, string> = {
 };
 
 export const INSTRUMENTOS: Record<CodigoMusico, string> = {
-  S: "Tambor",
-  O: "Sino",
-  C: "Xilofone",
-  R: "Chocalho",
+  S: "Piano",
+  O: "Violão",
+  C: "Trompete",
+  R: "Violino",
   T: "Flauta",
-  E: "Harpa",
+  E: "Acordeão",
+};
+
+export const ICONES_INSTRUMENTOS: Record<CodigoMusico, string> = {
+  S: "🎹",
+  O: "🎸",
+  C: "🎺",
+  R: "🎻",
+  T: "🪈",
+  E: "🪗",
 };
 
 export const SIMBOLOS: Record<CodigoMusico, string> = {

@@ -17,7 +17,7 @@ function pose(corpo: number[], passos: number): Ponto[] {
 
 /**
  * Grade alinhada aos botões (CELULA/LADO_GRADE em partida).
- * HOM-08F-01: sem margem — o 08E desalinhava desenho e toque.
+ * HOM-08F-01: centros das células iguais aos centros dos botões.
  * Segmentos mais finos cabem cobras longas sem deslocar o alvo.
  */
 /** Fração do traço do corpo — mais fino que o protótipo original para densidade. */
@@ -52,12 +52,12 @@ function criarRosto(cor: string) {
   }
   const rosto = new Sprite(Texture.from(canvas, true));
   rosto.anchor.set(.5);
-  rosto.width = rosto.height = CELULA;
+  rosto.width = rosto.height = CELULA * .88;
   return rosto;
 }
 
 function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda: string, angulo: number) {
-  const pontos: Ponto[] = corpo.map(([x,y]) => [x * CELULA, y * CELULA]);
+  const pontos: Ponto[] = corpo.map(([x, y]) => [(x + .5) * CELULA, (y + .5) * CELULA]);
   const cabeca = pontos[0], cauda = pontos[pontos.length - 1], anterior = pontos[pontos.length - 2];
   const dx = anterior[0] - cauda[0], dy = anterior[1] - cauda[1];
   function caminho() {

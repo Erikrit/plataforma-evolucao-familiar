@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e /homologar 08F (H6/H9/H10) no aparelho antes do 08D.",
+  "proximaAcao": "/homologar 08F no aparelho: H9 bordas (fases 1 e 8), H10 imagens e áudio, H6 se pendente. Depois 08D.",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PENDING_HUMAN antes do 08D.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/clear e /homologar 08F (H6/H9/H10) no aparelho; reexecutar e2e:partida-2d --cobrinha fora do sandbox se possível. Depois 08D.",
+    "proximaAcao": "/homologar 08F no aparelho: H9 bordas e H10 imagens e áudio; H6 se pendente. Depois 08D.",
     "ticketAtivo": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",

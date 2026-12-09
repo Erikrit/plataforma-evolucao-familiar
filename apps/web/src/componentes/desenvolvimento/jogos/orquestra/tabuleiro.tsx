@@ -11,8 +11,7 @@ import {
   elencoDaPartida,
   INSTRUMENTOS,
   NOTAS,
-  NOMES,
-  SIMBOLOS,
+  ICONES_INSTRUMENTOS,
   type CodigoMusico,
   type EstadoOrquestra,
 } from "./partida";
@@ -58,6 +57,7 @@ export function TabuleiroOrquestra({
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
   const [somLigado, setSomLigado] = useState(true);
+  const [audioIndisponivel, setAudioIndisponivel] = useState(false);
   const [pintura, setPintura] = useState<PinturaOrquestra>({
     aceso: null,
     resposta: null,
@@ -170,11 +170,15 @@ export function TabuleiroOrquestra({
     if (!pronta || pausa) return;
     const token = partida.iniciarApresentacao();
     if (token == null) return;
-    prepararSomOrquestra();
+    // Solicita a retomada no gesto e deixa a primeira nota para depois do desbloqueio.
+    const audioPronto = prepararSomOrquestra();
     sincronizarSom();
     aoAgir?.();
     sincronizar();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
+    const audioLiberado = await audioPronto;
+    setAudioIndisponivel(!audioLiberado && deveTocarTomOrquestra());
+    if (partida.revisao() !== token) return;
     const sequencia = partida.sequenciaAtual();
     for (const codigo of sequencia) {
       const musico = codigo as CodigoMusico;
@@ -209,8 +213,8 @@ export function TabuleiroOrquestra({
       marcaEstatica: null,
     });
     sincronizar();
-    if (!resultado.certo) return;
     tocarTomMusico(codigo);
+    if (!resultado.certo) return;
     if (partida.estado() === "concluida") {
       aoConcluir();
     }
@@ -263,6 +267,9 @@ export function TabuleiroOrquestra({
           Som desligado — os instrumentos só acendem
         </p>
       ) : null}
+      {somLigado && audioIndisponivel && !erroCena ? (
+        <p className={estilos.avisoSom} role="status">Som indisponível neste navegador. Acompanhe o destaque dos instrumentos.</p>
+      ) : null}
       <div className={estilos.palco} hidden={erroCena} data-elenco={elenco.length}>
         <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
         <div
@@ -276,7 +283,7 @@ export function TabuleiroOrquestra({
               key={codigo}
               type="button"
               disabled={!pronta || erroCena || estado !== "resposta" || pausa}
-              aria-label={`${NOMES[codigo]}, nota ${NOTAS[codigo]}, ${INSTRUMENTOS[codigo]}, símbolo ${SIMBOLOS[codigo]}`}
+              aria-label={`${INSTRUMENTOS[codigo]}, nota ${NOTAS[codigo]}`}
               data-musico={codigo}
               data-nota={NOTAS[codigo]}
               data-aceso={pintura.aceso === codigo || pintura.marcaEstatica === codigo ? "1" : undefined}
@@ -290,9 +297,9 @@ export function TabuleiroOrquestra({
               onClick={() => tocar(codigo)}
             >
               <span className={estilos.rotulo} aria-hidden="true">
+                <span style={{ fontSize: "1.8em", lineHeight: 1 }}>{ICONES_INSTRUMENTOS[codigo]}</span>
                 <strong>{NOTAS[codigo]}</strong>
                 <small>{INSTRUMENTOS[codigo]}</small>
-                <span>{NOMES[codigo]}</span>
               </span>
             </button>
           ))}
