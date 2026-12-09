@@ -1,6 +1,6 @@
 # 08D — Visual do catálogo de Jogos Digitais
 
-**Status:** READY. Protótipo aprovado em 08/12/2026. Homologação do 08B (H1–H14) concluída em 09/12/2026, com reaceites do 08E/08F registrados.
+**Status:** COMPLETED técnico em 09/12/2026 (base `624da05`; QG-1 e verificador PASS; QG-2 no fechamento da entrega; homologação visual PENDING_HUMAN). Decisões de Produto em 09/12/2026: manter o cartão Continuar acima da grade; Situação por jogo (todas as fases do nível atual concluídas); capa própria do Ligue os pontos em SVG. Protótipo aprovado em 08/12/2026. Homologação do 08B (H1–H14) concluída em 09/12/2026, com reaceites do 08E/08F registrados.
 
 [Protótipo aprovado com os 14 jogos da rodada](referencia-08d/Catalogo-Jogos-Digitais-Completo.html)
 

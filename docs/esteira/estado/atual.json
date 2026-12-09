@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e /implementar 08D (visual do catálogo).",
+  "proximaAcao": "Homologação humana do 08D (visual do catálogo: cabeçalho, toque, contraste, retrato/paisagem/desktop); depois V2-EXPERIENCIA 07 (fechamento integral).",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,11 +67,53 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PASS por aceite do Produto em 2026-12-09; 08B H1–H14 PASS em 2026-12-09; 08D READY.",
+    "escopo": "08F e 08B homologados em 2026-12-09; 08D COMPLETED técnico (catálogo com capas, Situação por jogo, ✓ de conclusão); homologação visual do 08D PENDING_HUMAN.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar 08D (visual do catálogo).",
+    "proximaAcao": "Homologação humana do 08D (visual do catálogo: cabeçalho, toque, contraste, retrato/paisagem/desktop); depois V2-EXPERIENCIA 07 (fechamento integral).",
     "ticketAtivo": {
+      "ticket": "08d-capas-catalogo",
+      "estado": "COMPLETED",
+      "branch": "develop",
+      "base": "624da05",
+      "arquivos": [
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/desenvolvimento/biblioteca/jogos/page.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/capa-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/capas/",
+        "apps/web/src/lib/catalogo-visual-jogos.ts",
+        "apps/web/src/lib/filtros-jogos.ts",
+        "apps/web/src/lib/figuras-twemoji.ts",
+        "apps/web/public/figuras/twemoji/",
+        "apps/web/scripts/catalogo-capas-08d.test.mjs",
+        "apps/web/scripts/orquestra-revisao-08f.test.mjs",
+        "apps/web/package.json",
+        "CREDITOS.md"
+      ],
+      "criteriosAceite": [
+        "08D-ACE-cobertura",
+        "08D-ACE-filtro",
+        "08D-ACE-vazio",
+        "08D-ACE-conclusao",
+        "08D-ACE-abrir-voltar",
+        "08D-ACE-cabecalho",
+        "08D-ACE-a11y"
+      ],
+      "qg2": "PENDENTE_ENTREGA",
+      "qg1": "PASS — sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
+      "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
+      "verificador": "PASS — critérios cobertura/filtro/vazio/conclusão ok; abrir-voltar ok no código; cabeçalho e a11y visual PENDING_HUMAN",
+      "homologacaoHumana": "PENDING_HUMAN — cabeçalho não cobre o 1º controle; toque, foco, contraste e legibilidade em retrato, paisagem e desktop; abrir e voltar ao catálogo",
+      "mensagemCommit": "feat(jogos): catálogo de Jogos Digitais com capas (PALCO 08D)\n\nGrade de duas colunas com capa 600×400 por jogo ativo, nome completo,\ncartão inteiro acionável e ✓ discreto de conclusão. Situação filtra por\njogo (todas as fases do nível atual). Capa própria do Ligue os pontos,\ncréditos e 7 figuras Twemoji registrados.\n\nAlinha o teste da Orquestra ao protótipo homologado do 08F (ícone do\ninstrumento no lugar do nome do animal)."
+    },
+    "entrega": {
+      "qg2": "PASS",
+      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
+      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
+      "fechadaEm": "2026-12-08",
+      "ticket": "08b-niveis-catalogo"
+    },
+    "ticketAnterior": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",
       "branch": "develop",
@@ -115,55 +157,6 @@
       "homologacaoHumana": "PASS — responsável pelo Produto aprovou a homologação do 08F em 2026-12-09 (base 3f67e85)",
       "mensagemCommit": "fix(jogos): alinha Cobrinha e Orquestra aos protótipos do 08F\n\nRecorta a saída da Cobrinha, troca o bloqueio por contorno e mensagem,\ne deixa a Orquestra com nota/instrumento/nome uma vez por cartão."
     },
-    "entrega": {
-      "qg2": "PASS",
-      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
-      "fechadaEm": "2026-12-08",
-      "ticket": "08b-niveis-catalogo"
-    },
-    "ticketAnterior": {
-      "ticket": "08e-correcao-homologacao-08b",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "8bace98",
-      "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/modal-pausa-palco.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/tabuleiro-estrelas.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/cristais/tabuleiro-cristais.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/feira/partida.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/partida.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/cena.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-tracado.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
-        "apps/web/src/lib/som-orquestra.ts",
-        "apps/api/prisma/catalogo-jogos-orquestra-v2.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/scripts/check-feira.mjs",
-        "apps/api/scripts/check-orquestra.mjs",
-        "apps/api/scripts/check-cobrinha.mjs"
-      ],
-      "criteriosAceite": [
-        "HOM-08E-01",
-        "HOM-08E-02",
-        "HOM-08E-03",
-        "HOM-08E-04",
-        "HOM-08E-05",
-        "HOM-08E-06",
-        "HOM-08E-07"
-      ],
-      "qg1": "PASS — sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
-      "qg2": "PENDENTE_ENTREGA",
-      "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
-      "verificador": "PASS",
-      "homologacaoHumana": "PARCIAL — H7/H8/H11 PASS; H6/H9/H10 reprovados e encaminhados ao 08F",
-      "mensagemCommit": "fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B\\n\\nUnifica a pausa no padrão Sudoku (fecha ao Ver trilha), avança a Feira\\nnum toque, dá 6 notas em melodia no Médio+ e reduz os segmentos da Cobrinha."
-    },
     "decisoes": [
       "2026-12-08: V2-JOGOS-2D entrega fechada; demanda ativa volta a V2-PALCO no ticket 08.",
       "2026-12-08: protótipo visual do seletor de nível aprovado; 08 entrega navegação/mapa; 08A liga progressão.",
@@ -179,22 +172,24 @@
       "2026-12-08: /implementar 08F IN_PROGRESS — toque Cobrinha, Orquestra identidade, Pontos tema Estrelas.",
       "2026-12-08: 08F implementação técnica pronta; NEEDS_DECISION HOM-08F-03 Fácil≤5 vs régua; e2e Cobrinha PASS; QG-1 PASS sha256:ffd3b3a581186eaf7683f2310de25afbbc8b2bba76dd74c755f903741180f220",
       "2026-12-08: Produto opção 1 — Fácil 11–15 com 6 cobras (régua); HOM-08F-03 fechado; 08F COMPLETED técnico.",
-      "2026-12-09: 08F revisão protótipos COMPLETED técnico — H9 saída/bloqueio, H10 cartão sem sobreposição, H6 placa/ajuda; HOM-08F-06 PENDING_HUMAN."
+      "2026-12-09: 08F revisão protótipos COMPLETED técnico — H9 saída/bloqueio, H10 cartão sem sobreposição, H6 placa/ajuda; HOM-08F-06 PENDING_HUMAN.",
+      "2026-12-09: /implementar 08D — Produto: manter Continuar acima da grade; Situação por jogo (todas as fases do nível atual); capa do Ligue os pontos em SVG próprio.",
+      "2026-12-09: 08D COMPLETED técnico — QG-1 PASS, revisão (2 ajustes de padrão corrigidos), verificador PASS; teste da Orquestra alinhado a 3f67e85; homologação visual PENDING_HUMAN."
     ],
     "atualizadoEm": "2026-12-09",
     "bloqueios": [
       "e2e-partida-2d — reexecução 08F bloqueada por Playwright/EPERM no sandbox; revalidar --cobrinha no reaceite",
-      "08D READY — implementação do visual aprovado do catálogo"
+      "08D homologação visual PENDING_HUMAN"
     ],
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-09T03:42:49.485Z",
-        "base": "411f354944db606afe2aa8a96edfb74c2a62cd61",
-        "head": "08fd0f8a04f79aed2e56ac65598b3d30370a2698",
-        "fingerprint": "sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee",
+        "em": "2026-12-09T13:57:33.815Z",
+        "base": "624da056af57e36ff0b166337673fbd2e02386a3",
+        "head": "624da056af57e36ff0b166337673fbd2e02386a3",
+        "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
         "checagens": [
           {
             "nome": "lint",
@@ -215,12 +210,6 @@
             "exit": 0
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -231,21 +220,9 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T03-42-49-485Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T13-57-33-815Z.json"
       },
       "verificador": "PASS — revisão H6/H9/H10; HOM-08F-06 PENDING_HUMAN",
       "homologacaoHumana": "PASS — 08B H1–H14 e reaceites 08E/08F confirmados pelo Produto",
@@ -472,7 +449,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-09T00-47-48-435Z.json"
       }
     },
-    "fingerprint": "sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee"
+    "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7"
   },
   "demandasConcluidas": [
     {

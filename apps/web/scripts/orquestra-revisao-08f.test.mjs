@@ -25,12 +25,14 @@ test("cena Pixi desenha só o cartão, sem emoji nem texto de músico", () => {
   assert.match(cena, /roundRect/);
 });
 
-test("tabuleiro mostra nota, instrumento e nome uma vez, sem animal", () => {
+test("tabuleiro mostra ícone, nota e instrumento uma vez, sem animal", () => {
+  // Protótipo homologado no 08F (3f67e85): o ícone do instrumento substitui o nome do animal.
   assert.doesNotMatch(tabuleiro, /EMOJIS\[codigo\]/);
   assert.doesNotMatch(tabuleiro, /estilos\.emoji/);
+  assert.doesNotMatch(tabuleiro, /NOMES\[codigo\]/);
+  assert.match(tabuleiro, /ICONES_INSTRUMENTOS\[codigo\]/);
   assert.match(tabuleiro, /NOTAS\[codigo\]/);
-  assert.match(tabuleiro, /INSTRUMENTOS\[codigo\]/);
-  assert.match(tabuleiro, /NOMES\[codigo\]/);
+  assert.match(tabuleiro, /[^_]INSTRUMENTOS\[codigo\]/);
 });
 
 test("CSS do cartão não reserva espaço de emoji animal", () => {

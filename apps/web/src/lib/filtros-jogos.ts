@@ -1,8 +1,8 @@
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "./rotulos-experiencia";
-import type { FaseJogoResumo } from "./api";
 
 export const TODAS_CATEGORIAS_JOGOS = "todas";
 
+/** Situação do jogo no catálogo (PALCO 08D); o parâmetro da URL continua `fases`. */
 export type FiltroFasesJogos = "todas" | "concluidas" | "pendentes";
 
 export function categoriaDosJogos(entrada: string | null) {
@@ -14,15 +14,6 @@ export function categoriaDosJogos(entrada: string | null) {
 export function filtroFasesDosJogos(entrada: string | null): FiltroFasesJogos {
   if (entrada === "concluidas" || entrada === "pendentes") return entrada;
   return "todas";
-}
-
-export function faseCorrespondeAoFiltro(
-  fase: FaseJogoResumo,
-  filtro: FiltroFasesJogos,
-) {
-  if (filtro === "concluidas") return fase.estado === "concluida";
-  if (filtro === "pendentes") return fase.estado !== "concluida";
-  return true;
 }
 
 const NIVEIS = new Set(["facil", "medio", "dificil", "expert"]);

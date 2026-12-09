@@ -440,46 +440,161 @@
   background: var(--barra-preenchimento);
 }
 
+/* ---- PALCO 08D: catálogo com capas (protótipo aprovado em 08/12/2026) ---- */
+
+.tituloCatalogo {
+  margin: 0;
+  color: #1d342b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 8vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+/* A grade responde à largura da área (com ou sem menu lateral), não à janela. */
+.areaCatalogo {
+  container-type: inline-size;
+}
+
+.filtrosCatalogo {
+  max-width: 33rem;
+}
+
 .gradeCatalogo {
+  display: grid;
   width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .itemCatalogo {
+  display: flex;
   min-width: 0;
 }
 
-.miniaturaJogo {
+.cartaoJogo {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
   flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem;
-  border-radius: var(--mantine-radius-md);
-  color: inherit;
+  overflow: hidden;
+  border: 1px solid #dce1d3;
+  border-radius: 17px;
+  background: #fffdf8;
+  box-shadow: 0 5px 11px #182b1b12;
+  color: #1d342b;
   text-decoration: none;
 }
 
-.miniaturaJogo:focus-visible {
-  outline: 3px solid #244e95;
-  outline-offset: 2px;
+.cartaoJogo:focus-visible {
+  outline: 3px solid #9b5126;
+  outline-offset: 4px;
 }
 
-.miniaturaIcone {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  max-width: 4.5rem;
+.capaJogo {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 2;
+  place-items: center;
+  overflow: hidden;
+  background: #42634c;
 }
 
-.miniaturaNome {
+.capaJogo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0a21175e, transparent 58%);
+  content: "";
+}
+
+.capaImagem {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.capaMotivo {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.4rem, 12cqi, 4.6rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 5px #081a14b0);
+}
+
+.capaConcluido {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff4cf;
+  color: #204636;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+}
+
+.legendaJogo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 60px;
+  padding: 8px;
+  font-size: clamp(0.82rem, 3.6cqi, 1.05rem);
+  line-height: 1.14;
+}
+
+.nomeJogo {
+  min-width: 0;
+  font-weight: 700;
   overflow-wrap: anywhere;
-  line-height: 1.2;
+}
+
+.jogarJogo {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf3e7;
+  color: #24503d;
+  font-size: 10px;
+}
+
+.cartaoJogo:hover .jogarJogo {
+  background: #24503d;
+  color: #fff;
+}
+
+@container (min-width: 600px) {
+  .gradeCatalogo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .legendaJogo {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartaoJogo {
+    transition: transform 0.15s;
+  }
+
+  .cartaoJogo:hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* Dica de 2º nível (ticket 09): destaca a opção certa. */
@@ -749,11 +864,6 @@
 
 .placaJogo[data-base] {
   box-shadow: 0 4px 0 var(--base-jogo), 0 6px 10px rgb(0 0 0 / 10%);
-}
-
-.miniaturaJogo:active .placaJogo[data-base] {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--base-jogo);
 }
 
 .cartaoContinuar {
@@ -1044,8 +1154,7 @@
     display: none;
   }
 
-  .botaoComemoracao:active,
-  .miniaturaJogo:active .placaJogo[data-base] {
+  .botaoComemoracao:active {
     transform: none;
   }
 }

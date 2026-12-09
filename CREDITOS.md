@@ -67,3 +67,11 @@ O cenário `orquestra/bosque.webp` reproduz o WebP incorporado ao protótipo Orq
 ## Feira do Quintal
 
 O cenário `feira/feira.webp` reproduz o WebP incorporado ao protótipo Feira-do-Quintal.html. Banca, cesta e conferência por tipo seguem essa referência original do projeto.
+
+## Capas do catálogo de Jogos Digitais (PALCO 08D)
+
+Protótipo aprovado em 08/12/2026: [Catalogo-Jogos-Digitais-Completo.html](docs/esteira/tickets/v2-palco-jogos/referencia-08d/Catalogo-Jogos-Digitais-Completo.html). Em `apps/web/src/componentes/desenvolvimento/jogos/arte/capas/`, em 09/12/2026:
+
+- **13 capas derivadas** dos cenários já registrados acima: recorte 600×400 na altura de 54% (posição do protótipo) e compressão WebP com sharp. Origem e licença seguem as do cenário de cada jogo. Trilha e Ligue os pontos tinham a mesma imagem no protótipo; só a Trilha mantém a clareira.
+- **`ligue-pontos.webp`:** capa própria desenhada em código (SVG do projeto: céu noturno, pontos numerados, traço e lápis) e convertida em WebP. Própria do projeto.
+- **Figuras sobre as capas:** Twemoji 17.0.3, CC-BY 4.0. Para este ticket entraram `1f48e`, `1f40d`, `1f3b5`, `1f98b`, `1f98a`, `1f9e9` e `1f520`, sem modificação. Origem em `apps/web/public/figuras/twemoji/ORIGEM.md`.

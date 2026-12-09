@@ -48,8 +48,46 @@ export function primeiraFasePendente(
   );
 }
 
+/** Jogo concluído = todas as fases do nível atual; regra do ✓ do catálogo (08D) e do mapa ao abrir. */
 export function jogoComTodasFasesConcluidas(
   fases: readonly { estado: string }[],
 ) {
   return fases.length > 0 && fases.every((fase) => fase.estado === "concluida");
+}
+
+/** PALCO 08D (decisão de Produto, 09/12/2026): filtro Situação por jogo, coerente com o ✓. */
+export function jogoCorrespondeASituacao(
+  fases: readonly { estado: string }[],
+  situacao: "todas" | "concluidas" | "pendentes",
+) {
+  if (situacao === "todas") return true;
+  return jogoComTodasFasesConcluidas(fases) === (situacao === "concluidas");
+}
+
+/**
+ * Figura Twemoji sobre a capa do catálogo (protótipo aprovado do 08D).
+ * `null`: a capa já é ilustrada com o tema do jogo (Ligue os pontos).
+ */
+export const MOTIVOS_CAPA_JOGOS: Record<string, string | null> = {
+  "trilha-estrelas": "⭐",
+  "jardim-cristais": "💎",
+  "cobrinha-no-saida": "🐍",
+  "orquestra-bosque": "🎵",
+  "feira-quintal": "🍎",
+  memoria: "🦋",
+  labirinto: "🧭",
+  "historias-cenas": "📖",
+  "entrega-jardim": "🦊",
+  "sudoku-figuras": "🧩",
+  "forme-palavra": "🔤",
+  "menor-maior": "🔢",
+  "letra-inicial": "🔠",
+  "ligue-pontos": null,
+};
+
+/** Duas linhas da grade de duas colunas no celular: o que aparece sem rolar. */
+export const CAPAS_ACIMA_DA_DOBRA = 4;
+
+export function carregamentoDaCapa(indice: number): "eager" | "lazy" {
+  return indice < CAPAS_ACIMA_DA_DOBRA ? "eager" : "lazy";
 }
