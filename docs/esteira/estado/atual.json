@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Homologação humana do 08D (visual do catálogo: cabeçalho, toque, contraste, retrato/paisagem/desktop); depois V2-EXPERIENCIA 07 (fechamento integral).",
+  "proximaAcao": "V2-EXPERIENCIA 07 — fechamento integral da V2 (reset local, regressão, QG-2 de entrega; depois VPS, QG-3 e aceite final).",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08F e 08B homologados em 2026-12-09; 08D COMPLETED técnico (catálogo com capas, Situação por jogo, ✓ de conclusão); homologação visual do 08D PENDING_HUMAN.",
+    "escopo": "08F, 08B e 08D homologados em 2026-12-09 (08D: catálogo com capas, Situação por jogo, ✓ de conclusão). Próximo: fechamento integral V2-EXPERIENCIA 07.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "Homologação humana do 08D (visual do catálogo: cabeçalho, toque, contraste, retrato/paisagem/desktop); depois V2-EXPERIENCIA 07 (fechamento integral).",
+    "proximaAcao": "V2-EXPERIENCIA 07 — fechamento integral da V2 (reset local, regressão, QG-2 de entrega; depois VPS, QG-3 e aceite final).",
     "ticketAtivo": {
       "ticket": "08d-capas-catalogo",
       "estado": "COMPLETED",
@@ -100,10 +100,10 @@
         "08D-ACE-a11y"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS — sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
-      "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
+      "qg1": "PASS — sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e",
+      "fingerprint": "sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e",
       "verificador": "PASS — critérios cobertura/filtro/vazio/conclusão ok; abrir-voltar ok no código; cabeçalho e a11y visual PENDING_HUMAN",
-      "homologacaoHumana": "PENDING_HUMAN — cabeçalho não cobre o 1º controle; toque, foco, contraste e legibilidade em retrato, paisagem e desktop; abrir e voltar ao catálogo",
+      "homologacaoHumana": "PASS — responsável pelo Produto aprovou a homologação do 08D em 2026-12-09 na conversa.",
       "mensagemCommit": "feat(jogos): catálogo de Jogos Digitais com capas (PALCO 08D)\n\nGrade de duas colunas com capa 600×400 por jogo ativo, nome completo,\ncartão inteiro acionável e ✓ discreto de conclusão. Situação filtra por\njogo (todas as fases do nível atual). Capa própria do Ligue os pontos,\ncréditos e 7 figuras Twemoji registrados.\n\nAlinha o teste da Orquestra ao protótipo homologado do 08F (ícone do\ninstrumento no lugar do nome do animal)."
     },
     "entrega": {
@@ -174,22 +174,22 @@
       "2026-12-08: Produto opção 1 — Fácil 11–15 com 6 cobras (régua); HOM-08F-03 fechado; 08F COMPLETED técnico.",
       "2026-12-09: 08F revisão protótipos COMPLETED técnico — H9 saída/bloqueio, H10 cartão sem sobreposição, H6 placa/ajuda; HOM-08F-06 PENDING_HUMAN.",
       "2026-12-09: /implementar 08D — Produto: manter Continuar acima da grade; Situação por jogo (todas as fases do nível atual); capa do Ligue os pontos em SVG próprio.",
-      "2026-12-09: 08D COMPLETED técnico — QG-1 PASS, revisão (2 ajustes de padrão corrigidos), verificador PASS; teste da Orquestra alinhado a 3f67e85; homologação visual PENDING_HUMAN."
+      "2026-12-09: 08D COMPLETED técnico — QG-1 PASS, revisão (2 ajustes de padrão corrigidos), verificador PASS; teste da Orquestra alinhado a 3f67e85; homologação visual PENDING_HUMAN.",
+      "2026-12-09: homologação humana do 08D PASS (aceite do Produto); próximo V2-EXPERIENCIA 07."
     ],
     "atualizadoEm": "2026-12-09",
     "bloqueios": [
-      "e2e-partida-2d — reexecução 08F bloqueada por Playwright/EPERM no sandbox; revalidar --cobrinha no reaceite",
-      "08D homologação visual PENDING_HUMAN"
+      "e2e-partida-2d — reexecução 08F bloqueada por Playwright/EPERM no sandbox; revalidar --cobrinha no reaceite"
     ],
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-09T13:57:33.815Z",
+        "em": "2026-12-09T16:00:50.201Z",
         "base": "624da056af57e36ff0b166337673fbd2e02386a3",
-        "head": "624da056af57e36ff0b166337673fbd2e02386a3",
-        "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7",
+        "head": "c50b77bf06fa082cbe92e334cd2df84fac949ded",
+        "fingerprint": "sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e",
         "checagens": [
           {
             "nome": "lint",
@@ -222,7 +222,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T13-57-33-815Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T16-00-50-201Z.json"
       },
       "verificador": "PASS — revisão H6/H9/H10; HOM-08F-06 PENDING_HUMAN",
       "homologacaoHumana": "PASS — 08B H1–H14 e reaceites 08E/08F confirmados pelo Produto",
@@ -449,7 +449,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-09T00-47-48-435Z.json"
       }
     },
-    "fingerprint": "sha256:4aa9a74d6fafdff6abfc59fdbd906e5e1bb76536cb500905ff143e20e9db74f7"
+    "fingerprint": "sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e"
   },
   "demandasConcluidas": [
     {
