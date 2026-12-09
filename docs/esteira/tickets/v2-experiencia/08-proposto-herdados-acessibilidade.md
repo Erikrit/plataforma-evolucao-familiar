@@ -41,7 +41,7 @@ node scripts/esteira/verificar-tela.mjs --demanda V2-EXPERIENCIA-08 --perfil adm
 
 **QG-1:** PASS — `sha256:24892ab037fb26bffe4cd8be8c6adbaace0af3531c509f9e760193ab93adca2a`. Lint, typecheck, authz, isolamento E1 e check E3 com exit 0. O script opcional `test:afetados` está ausente (`NOT_APPLICABLE`).
 
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
 **Revisão:** Padrões com 0 violações e Especificação com 0 faltas.
 

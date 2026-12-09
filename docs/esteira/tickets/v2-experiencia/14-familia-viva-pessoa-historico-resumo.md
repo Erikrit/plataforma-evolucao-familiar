@@ -25,7 +25,7 @@ Nada muda em conteúdo, período, autorização ou exportação.
 ## Conclusão
 
 **QG-1:** PASS — sha256:4759d90279f5a7bd116dd8ccde44c37dc457c7245c160004aeb5487c29c45849
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Revisão:** Padrões, 0 violações (julgamentos aplicados: `areas` calculado uma vez, `LinkOrigem` no Resumo, indentação); Especificação, VIV-04/08/09/10 atendidos, 0 faltas (cartão "Estrelas no período" voltou à posição original).
 **Verificador:** PASS
 **Evidências:** unit web 38/38 (areas-pessoa 5/5, vermelho → verde); verificar-tela PASS em pessoa, Histórico e Resumo (320/390/1280; 0 console, 0 axe grave, 0 alvo pequeno; telas/resumo.json), Cuidados e Biblioteca também PASS após o ajuste do `CabecalhoArea`; smoke:e4 24/24; smoke:authz exit 0.

@@ -27,7 +27,7 @@ Nada muda em fluxo, validação, permissão, convite ou na regra de operação (
 ## Conclusão
 
 **QG-1:** FAIL só por herdado — sha256:8eba5e9a0e1b4b1394a90d824b0e5798044533c29cb4d42aced93e78252c707b (lint, typecheck, check-e1/e2/e4/e5, smoke-lan-apr, smoke-lan-sug PASS; smoke-lan-ope FAIL herdado, ticket proposto 10, API intocada)
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Revisão:** Padrões, 0 violações objetivas; Especificação, 0 faltas.
 **Verificador:** PASS (2ª rodada; a 1ª deu FAIL pelo link "← Entrar na família" de 20 px em Ativar convite, corrigido para botão).
 **Evidências:** unit web 42/42 (selos-estado 4/4, vermelho → verde); verificar-tela em 33 telas (públicas, gestão, Como funciona, Enviar sugestão, Início, pessoa) com 0 axe grave, 0 alvo < 44 px e 0 animação — FAIL só por console 401 nas 4 rotas públicas; smoke:authz, smoke:e1-ent, smoke:e1-03, smoke:e2 exit 0; check-e2 pegou a duplicação dos rótulos de conta/convite (corrigida: o texto segue de `rotuloEstadoConta`/`rotuloEstadoConvite`).

@@ -8,7 +8,7 @@
 
 **QG-1:** PASS — sha256:19ecafdd37cce11e8bf3d67ddbcb55ac101c7057b599759ffb489967ece974d6 (lint, typecheck)
 
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
 **Verificador:** PASS; revisão: Padrões 0 violações, Especificação 1 achado menor corrigido (citação em R1)
 

@@ -8,6 +8,8 @@
 
 **Status:** COMPLETED · base `9594b39` · ampliado pelo humano em 2026-12-09 ao e2e do Ligue os pontos (enunciado removido do tabuleiro em `08fd0f8`)
 
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
+
 **Aprovação:** comportamento aprovado em HOM-08E-04 (`docs/esteira/tickets/v2-palco-jogos/08e-correcao-homologacao-08b.md:34`) e entregue em `e1dbb27`. A correção alinha só o teste; o jogo não muda.
 
 **Costura:** `apps/web/scripts/e2e-partida-2d.mjs`, função `jogarFeira` (por volta das linhas 1152–1213)

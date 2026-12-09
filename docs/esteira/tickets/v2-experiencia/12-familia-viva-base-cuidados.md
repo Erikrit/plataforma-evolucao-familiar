@@ -30,7 +30,7 @@ Fluxos, campos, textos de regra e permissões não mudam.
 ## Conclusão
 
 **QG-1:** PASS — sha256:f10101d160923f8e3c63661bc1b3c7de74ff0412fd66b127efed3d0bd33aea82
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Revisão:** Padrões, 1 violação (cor da área montada na página) corrigida com `BlocoHorario`; Especificação, VIV-01..04 atendidos.
 **Verificador:** PASS
 **Evidências:** unit web 33/33 (selo da dose); verificar-tela PASS em Cuidados ×3 e Início, 320/390/1280 (telas/resumo.json); smoke:e3 24/24; smoke:authz exit 0.

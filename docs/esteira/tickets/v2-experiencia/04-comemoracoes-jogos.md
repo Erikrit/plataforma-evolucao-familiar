@@ -32,7 +32,7 @@ Tudo num componente compartilhado acionado em `partida-jogo.tsx`, depois da conf
 
 **Fingerprint:** sha256:cc14a802930218b6b16e3b813ad8a937f5f07277d60f0837ae6b84cdad54c31f
 **QG-1:** PASS exceto smoke-lan-ope herdado (ticket 10)
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Verificador:** PASS
 **Evidências:** unit web 31/31; smoke:e5 54 OK; verificar-tela PASS 9/9 (catálogo, Memória, Conte e toque); Playwright com API simulada: som só na comemoração, silenciar lembrado, foco no título, axe sem violações.
 **Homologação humana:** PASS — aprovada pelo responsável em 2026-12-04 (som e modo silencioso, silenciar lembrado, movimento reduzido, toque).

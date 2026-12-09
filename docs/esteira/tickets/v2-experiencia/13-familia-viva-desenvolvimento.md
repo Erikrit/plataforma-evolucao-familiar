@@ -26,7 +26,7 @@ O catálogo e a partida dos jogos já seguem a V2 (ticket 04). Aqui só se confe
 ## Conclusão
 
 **QG-1:** PASS — sha256:6320be6f8b793782ccc73f6a37859b4d984a2f0e15c889bf047fb0626b415291
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Revisão:** Padrões, 0 violações (julgamentos aplicados: quebra do nome na sugestão, `IconeEstrela` em `icones-experiencia`); Especificação, VIV-04..07 atendidos, 0 faltas objetivas.
 **Verificador:** PASS
 **Evidências:** verificar-tela PASS (telas/resumo.json; Biblioteca, Jogos, Cadastros e Recompensas em 320/390/1280, 0 console, 0 axe grave; só aviso no link em texto "Ver licença"); smoke:e4 24/24; smoke:e5 54/54; smoke:authz exit 0; unit web 33/33.

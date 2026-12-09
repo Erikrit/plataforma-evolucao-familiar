@@ -15,6 +15,8 @@ Regra em M02 §12 (CUI-V2-06, CUI-V2-ACE-06 a 08).
 
 **Status:** COMPLETED (base 79934f0; homologação humana PENDING_HUMAN) — segundo da fila (ordem definida pelo responsável em 2026-12-05: V2-EXPERIENCIA 05 → 06 → 08 → V2-JOGOS-2D 01 a 06 → V2-EXPERIENCIA 07)
 
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
+
 **Costura:** smoke de exames (E3) com caso de metadados na listagem; `smoke:authz`; `verificar-tela` em Consultas e exames
 
 **Risco:** baixo

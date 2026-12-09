@@ -1,6 +1,8 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** READY (desbloqueado pelo [18](18-correcao-e2e-cobrinha.md) em 2026-12-09). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** PENDING_HUMAN — QG-2 de entrega integral PASS 18/18 em 2026-12-09; aguarda a janela da VPS (humano) para QG-3 e aceite (base `be15b60`; desbloqueado pelo [18](18-correcao-e2e-cobrinha.md) em 2026-12-09). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
 **Fecha entrega:** sim
 

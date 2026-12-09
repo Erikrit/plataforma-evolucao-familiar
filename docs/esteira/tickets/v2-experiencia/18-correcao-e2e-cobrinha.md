@@ -58,7 +58,7 @@
 - EPERM: reproduzido com a API rodando. A recarga com a API parada pelo portão passou com exit 0.
 - Verificador: PASS.
 
-**QG-2:** PENDENTE_ENTREGA (fechamento no 07)
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
 **mensagemCommit:**
 

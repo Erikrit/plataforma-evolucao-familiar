@@ -6,6 +6,8 @@
 
 **Status:** COMPLETED
 
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
+
 **Costura:** smoke de Cuidados com caso de horário repetido; `verificar-tela` em Remédios e Consultas e exames
 
 **Risco:** medio

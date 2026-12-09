@@ -48,7 +48,7 @@
 ## Conclusão
 
 **QG-1:** PASS — sha256:b91bb82c049c654ffa036c8567381060e163709bd8f6655f5d7f512757671a4f
-**QG-2:** PENDENTE_ENTREGA
+**QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 **Revisão:** Padrões, 1 violação corrigida (relógio de 1 minuto também em Consultas, no lugar do `agora` congelado) e nome do auxiliar de teste; Especificação, H1–H4, R1–R4, C1–C5 atendidos, 0 faltas.
 **Verificador:** PASS
 **Evidências:** unit web 53/53 (relato-dose com antes/na hora/depois e compromissos-cuidados novos, vermelho → verde); verificar-tela PASS 9/9 como Responsável e 9/9 como Integrante (0 console, 0 axe, 0 alvo pequeno, 0 animação; `docs/esteira/evidencias/V2-EXPERIENCIA-16-{RESP,INT}/telas/`, locais); roteiro Playwright a 320 px: setas dentro do campo (y 463–497 no campo 458–502, seletor em 514), pop-up "Confirme os horários" com foco em `cuidado-med-conferidos` ao fechar, foco em "Nome" e em "Categoria" ao abrir os formulários; smoke-e3 24/24.
