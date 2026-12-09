@@ -22,6 +22,12 @@
 - Hipótese: `jogarCobrinha` usa `jaNoCatalogo: true` e depende do estado da Cobrinha no catálogo do banco local. A `carga-trilhas` ou um smoke do QG-2 alteram esse estado.
 - A recarga local automática não rodou: `prisma generate` deu EPERM no `query_engine-windows.dll.node`, travado por processos node em execução (API local). Isso impede o mecanismo `recargaLocal` de limpar o estado.
 
+## Como isolar a falha antes de repetir o portão
+
+1. Na primeira falha, guardar captura, URL final, erros do navegador, resposta do catálogo para a pessoa fictícia, requisição de início da Cobrinha e estado do tabuleiro (ausente, carregando, com erro ou botões desabilitados). O seletor da casa 46 é calculado da referência COB-03. O timeout sozinho não demonstra seletor obsoleto nem defeito no jogo.
+2. Comparar antes e depois das checagens que precedem o e2e (incluindo carga-trilhas e smokes), na mesma revisão e no mesmo banco. Cobrinha usa o catálogo real da pessoa de seed e intercepta início e conclusão; verificar se a rota acessou essa configuração e se o payload interceptado abriu a mesa. Se a mesma entrada válida falhar no produto, tratar a regressão na triagem. Se só a preparação da prova variar, corrigir o teste ou o ambiente e manter os asserts de toque, bloqueio, saída e conclusão.
+3. Tratar EPERM como falha da recuperação local. Identificar o processo que mantém o motor Prisma em uso e ajustar a recuperação local antes de depender dela. Preservar o erro original do e2e. Confirmar a correção com a suíte 2D no ambiente preparado pelo QG-2, antes de repetir o portão integral do 07.
+
 ## Critérios
 
 - [ ] COR-18-01: causa raiz identificada e escrita no ticket, com evidência (estado do banco, página ou teste).
