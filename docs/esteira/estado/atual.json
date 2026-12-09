@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Retornos aparelho 08E-H6..H11; depois /clear e /implementar 08D se PASS",
+  "proximaAcao": "/clear e /implementar 08F; depois revalidar H6/H9/H10 antes do 08D",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08E homologação aberta: roteiro 08E-H6..H11 PENDING_HUMAN; QG-3 FAIL só e2e Cobrinha; 08D após reaceite; lotes 08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN.",
+    "escopo": "08E homologação parcial: H7/H8/H11 PASS; H6/H9/H10 reprovados, corrigir no 08F. QG-3 com falha registrada no e2e da Cobrinha; lotes restantes do 08B ainda PENDING_HUMAN.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "Retornos no aparelho 08E-H6..H11 (HOM-08E-07); depois /clear e /implementar 08D se PASS",
+    "proximaAcao": "/clear e /implementar 08F; depois revalidar H6/H9/H10 antes do 08D",
     "ticketAtivo": {
       "ticket": "08e-correcao-homologacao-08b",
       "estado": "COMPLETED",
@@ -110,7 +110,7 @@
       "qg2": "PENDENTE_ENTREGA",
       "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
       "verificador": "PASS",
-      "homologacaoHumana": "PENDING_HUMAN — roteiro 08E-H6..H11 no ticket; sem retorno ainda",
+      "homologacaoHumana": "PARCIAL — H7/H8/H11 PASS; H6/H9/H10 reprovados e encaminhados ao 08F",
       "mensagemCommit": "fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B\\n\\nUnifica a pausa no padrão Sudoku (fecha ao Ver trilha), avança a Feira\\nnum toque, dá 6 notas em melodia no Médio+ e reduz os segmentos da Cobrinha."
     },
     "entrega": {
@@ -224,7 +224,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T00-27-48-117Z.json"
       },
       "verificador": "PASS — relatório homologação 08E íntegro (HOM-08E-07 PENDING_HUMAN)",
-      "homologacaoHumana": "PENDING_HUMAN — 08E-H6..H11; 08B H1–H3/H5/H12–H14 ainda abertos",
+      "homologacaoHumana": "PARCIAL — 08E H7/H8/H11 PASS; H6/H9/H10 reprovados; 08B H1–H3/H5/H12–H14 ainda abertos",
       "qg2": {
         "status": "PASS",
         "integral": false,

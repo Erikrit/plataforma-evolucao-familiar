@@ -1,0 +1,9 @@
+# 08F — Reaceite de Pontos, Cobrinha e Orquestra
+
+**Status:** READY. Origem: [reaceite parcial do 08E](08e-correcao-homologacao-08b.md).
+
+1. **Cobrinha (H9) — corrigir primeiro o toque.** Reproduzir em tabuleiro real com a variante registrada. Conferir o alvo de cabeça, corpo e cauda e o resultado ao tocar em cobra livre, bloqueada e após sair da pausa. Cobra bloqueada deve dar retorno visível. Investigar a falha registrada no e2e em data-casa=34. Encontrar alvos pelo cenário carregado e manter a assertiva de interação. Só então calibrar quantidade: referência de Produto de até 5 no Fácil e Médio começando com 6. Validar as variantes no solucionador e no celular antes de subir a quantidade nos níveis seguintes. Se a densidade ou a geração ficar inviável, devolver a curva para decisão.
+2. **Orquestra (H10).** Renderizar instrumentos com a nota correspondente. Fazer o instrumento responder com o mesmo tom e destaque na apresentação e na resposta. Reutilizar a síntese existente se reproduzir o tom e o timbre desejados. Montar frases melódicas curtas. Confirmar seis instrumentos visíveis e acionáveis desde a primeira fase do Médio e também em Difícil e Expert. Conferir carga oficial, cenário servido pela API e a tela. Manter indicação visual quando o áudio estiver silenciado.
+3. **Ligue os Pontos (H6).** Aplicar a linguagem visual da Trilha das Estrelas, com lua, estrelas e floresta. Usar a arte fora da área principal ou com contraste controlado para manter pontos, números e traço legíveis. Reaproveitar estrutura de palco e validar partida em retrato e paisagem.
+
+Registrar a versão testada, aparelho, nível e fase. Repetir H6/H9/H10 e rodar a regressão afetada, incluindo e2e da Cobrinha. H7, H8 e H11 tiveram aceite humano e entram em regressão se a correção tocar o fluxo compartilhado. PALCO 08D segue após o reaceite e os lotes pendentes do 08B.
