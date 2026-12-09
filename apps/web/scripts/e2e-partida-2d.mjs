@@ -1040,6 +1040,8 @@ async function jogarCobrinha(navegador, reduzido) {
     await casa(alvos.casaBloqueada).tap();
     await pagina.locator(`[data-casa="${alvos.casaBloqueada}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
     await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
+    await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 5_000 });
+    assert.match(await pagina.locator('[data-bloqueio="1"]').innerText(), /caminho/i);
     assert.ok(await casa(alvos.casaBloqueada).isEnabled());
     assert.ok(await pagina.getByText(`0 / ${cobras.length} cobras saíram`).isVisible());
     await capturar(pagina, "cobrinha-bloqueio");
@@ -1107,7 +1109,7 @@ async function jogarOrquestra(navegador, reduzido) {
     await capturar(pagina, "orquestra-erro");
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     await dica.click();
-    assert.match(await pagina.getByRole("dialog").innerText(), /animal e o símbolo|Mostrar sequência|Repetir/);
+    assert.match(await pagina.getByRole("dialog").innerText(), /instrumento|nota|Mostrar sequência|Repetir/);
     await pagina.keyboard.press("Escape");
     await dica.click();
     assert.match(await pagina.getByRole("dialog").innerText(), /Este botão mostra/);

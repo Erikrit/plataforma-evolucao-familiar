@@ -9,7 +9,6 @@ import { ModalPausaPalco } from "../modal-pausa-palco";
 import {
   criarPartida,
   elencoDaPartida,
-  EMOJIS,
   INSTRUMENTOS,
   NOTAS,
   NOMES,
@@ -27,7 +26,7 @@ import {
 import estilos from "./tabuleiro.module.css";
 
 const COMO_JOGAR =
-  "Observe os instrumentos e as notas. Depois toque neles na mesma ordem. Cada bicho toca a nota dele na apresentação e na resposta. No modo de movimento reduzido, uma marca estática indica cada sinal. Se o som estiver desligado, a partida segue só com o destaque visual.";
+  "Observe os instrumentos e as notas. Depois toque neles na mesma ordem. Cada cartão mostra o nome, o instrumento e a nota; o mesmo tom e destaque valem na apresentação e na resposta. No modo de movimento reduzido, uma marca estática indica cada sinal. Se o som estiver desligado, a partida segue só com o destaque visual.";
 const SINAL_MS = 410;
 const PAUSA_MS = 230;
 const SINAL_REDUZIDO_MS = 700;
@@ -149,7 +148,7 @@ export function TabuleiroOrquestra({
       if (!desenho.current) return null;
       interromper();
       if (++dicas.current === 1) {
-        return "Observe o animal e o símbolo. Use Mostrar sequência ou Repetir sequência para rever a ordem.";
+        return "Observe o instrumento, o nome e a nota. Use Mostrar sequência ou Repetir sequência para rever a ordem.";
       }
       acao.current?.focus();
       return "Este botão mostra de novo a sequência desta rodada.";
@@ -290,10 +289,10 @@ export function TabuleiroOrquestra({
               }
               onClick={() => tocar(codigo)}
             >
-              <span className={estilos.emoji} aria-hidden="true">{EMOJIS[codigo]}</span>
               <span className={estilos.rotulo} aria-hidden="true">
                 <strong>{NOTAS[codigo]}</strong>
                 <small>{INSTRUMENTOS[codigo]}</small>
+                <span>{NOMES[codigo]}</span>
               </span>
             </button>
           ))}

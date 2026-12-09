@@ -55,40 +55,39 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0.15rem;
-  padding: 0.35rem 0.2rem 0.45rem;
+  padding: 0.35rem 0.2rem;
   font: inherit;
   line-height: 1.1;
 }
 
-/* HOM-08F-04: nota + instrumento legíveis no alvo; o Pixi reforça o cartão atrás. */
-.musicos button .emoji {
-  font-size: clamp(1.35rem, 5.5vw, 2.2rem);
-  line-height: 1;
-  filter: drop-shadow(0 1px 2px #000a);
-}
-
+/* H10: nota + instrumento + nome uma vez no HTML; Pixi só pinta o cartão. */
 .musicos button .rotulo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.05rem;
-  padding: 0.15rem 0.35rem;
-  border-radius: 8px;
+  gap: 0.1rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 10px;
   background: rgb(16 39 38 / 72%);
   text-shadow: 0 1px 1px #0008;
 }
 
 .musicos button .rotulo strong {
-  font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+  font-size: clamp(0.95rem, 3vw, 1.2rem);
   font-weight: 800;
   text-transform: lowercase;
 }
 
 .musicos button .rotulo small {
-  font-size: clamp(0.65rem, 2.2vw, 0.8rem);
-  opacity: 0.92;
+  font-size: clamp(0.7rem, 2.3vw, 0.9rem);
+  opacity: 0.95;
+}
+
+.musicos button .rotulo span {
+  font-size: clamp(0.65rem, 2.1vw, 0.8rem);
+  opacity: 0.9;
 }
 
 .musicos button[data-aceso="1"] .rotulo,

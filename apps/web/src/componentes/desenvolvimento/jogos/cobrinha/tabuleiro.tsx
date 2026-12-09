@@ -22,6 +22,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
   const [realcesVisiveis, setRealcesVisiveis] = useState<number[]>([]);
+  const [avisoBloqueio, setAvisoBloqueio] = useState<string | null>(null);
   const alvo = useRef<HTMLDivElement>(null);
   const grade = useRef<HTMLDivElement>(null);
   const desenho = useRef<Awaited<ReturnType<typeof montarCena>> | null>(null);
@@ -33,6 +34,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const aplicarRealces = useCallback((ids: number[]) => {
     realces.current = ids;
     setRealcesVisiveis(ids);
+    if (!ids.length) setAvisoBloqueio(null);
   }, []);
   const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current), [partida]);
   const interromper = useCallback(() => {
@@ -86,8 +88,11 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     aoAgir?.();
     const { cobra, bloqueador } = tentativaAtual;
     if (bloqueador !== null) {
-      // HOM-08F-01: realce no canvas e nos botões (retorno visível mesmo se o traço falhar).
+      // H9: contorno no canvas + mensagem; data-realce permanece para e2e, sem borda por célula.
       aplicarRealces([cobra, bloqueador]);
+      setAvisoBloqueio(
+        `A ${nomes[cobra].toLowerCase()} encontra a ${nomes[bloqueador].toLowerCase()} no caminho.`,
+      );
       pintar();
       return;
     }
@@ -95,6 +100,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     const inicio = performance.now();
     const [x, y] = ponto(cobras[cobra][0]);
     const direcao = nomeDirecao(cobras[cobra]);
+    // Recorte visual na grade (overflow); passos até a cauda sumir atrás da borda.
     const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[direcao];
     const total = borda + cobras[cobra].length;
     function avancar(tempo: number) {
@@ -150,6 +156,9 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     </PainelPalco> : null}
     <NoHud lugar="titulo"><span aria-live="polite">{cobras.length - presentes.length} / {cobras.length} cobras saíram</span></NoHud>
     <NoHud lugar="contador"><BotaoHud icone="pausar" somenteIcone onClick={() => mudarPausa(true)}>Pausar</BotaoHud></NoHud>
+    {avisoBloqueio ? (
+      <p className={estilos.avisoBloqueio} role="status" data-bloqueio="1">{avisoBloqueio}</p>
+    ) : null}
     <div className={estilos.grade} ref={grade} role="group" aria-label="Grade de cobras" hidden={erro}>
       <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
       {presentes.flatMap(id => cobras[id].map((casa, i) => {

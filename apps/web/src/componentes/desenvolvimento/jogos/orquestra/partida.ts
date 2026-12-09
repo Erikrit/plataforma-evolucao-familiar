@@ -52,16 +52,6 @@ export const SIMBOLOS: Record<CodigoMusico, string> = {
   E: "✧",
 };
 
-/** Personagens do protótipo aprovado (emoji + nome + instrumento + símbolo). */
-export const EMOJIS: Record<CodigoMusico, string> = {
-  S: "🐸",
-  O: "🦉",
-  C: "🐇",
-  R: "🦊",
-  T: "🐢",
-  E: "🐿️",
-};
-
 /** Fácil: só SOCR. Médio+: aparece T ou E → elenco de 6 com notas. */
 export function elencoDaPartida(sequencias: readonly string[]): readonly CodigoMusico[] {
   const usados = new Set(sequencias.join(""));

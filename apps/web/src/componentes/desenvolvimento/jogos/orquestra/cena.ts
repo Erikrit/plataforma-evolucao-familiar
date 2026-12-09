@@ -1,13 +1,5 @@
-import { Application, Container, Graphics, Text } from "pixi.js";
-import {
-  EMOJIS,
-  INSTRUMENTOS,
-  MUSICOS_FACIL,
-  NOTAS,
-  NOMES,
-  SIMBOLOS,
-  type CodigoMusico,
-} from "./partida";
+import { Application, Container, Graphics } from "pixi.js";
+import { MUSICOS_FACIL, type CodigoMusico } from "./partida";
 
 const LARGURA = 520;
 const ALTURA = 360;
@@ -26,37 +18,13 @@ export type PinturaOrquestra = {
   marcaEstatica: CodigoMusico | null;
 };
 
+/** Cartão só com fundo — nota/instrumento/nome ficam no botão HTML (H10, sem sobreposição). */
 function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number) {
   const grupo = new Container();
   grupo.position.set(x, y);
   const fundo = new Graphics();
-  const emoji = new Text({
-    text: EMOJIS[codigo],
-    style: { fontSize: Math.min(56, h * 0.36), align: "center" },
-  });
-  emoji.anchor.set(0.5);
-  emoji.position.set(w / 2, h * 0.32);
-  const titulo = new Text({
-    text: `${NOTAS[codigo].toUpperCase()}\n${INSTRUMENTOS[codigo]}\n${NOMES[codigo]} ${SIMBOLOS[codigo]}`,
-    style: {
-      fill: 0xfff0c7,
-      fontFamily: "Segoe UI, system-ui, sans-serif",
-      fontSize: Math.min(13, h * 0.1),
-      align: "center",
-      lineHeight: 15,
-      fontWeight: "700",
-    },
-  });
-  titulo.anchor.set(0.5);
-  titulo.position.set(w / 2, h * 0.78);
-  const marca = new Text({
-    text: "",
-    style: { fill: 0xffffff, fontFamily: "Segoe UI, system-ui, sans-serif", fontSize: 18 },
-  });
-  marca.anchor.set(1, 0);
-  marca.position.set(w - 10, 8);
-  grupo.addChild(fundo, emoji, titulo, marca);
-  return { grupo, fundo, marca, emoji, w, h, codigo };
+  grupo.addChild(fundo);
+  return { grupo, fundo, w, h, codigo };
 }
 
 export async function montarCena(
@@ -90,18 +58,16 @@ export async function montarCena(
 
   function pintar({ aceso, resposta, marcaEstatica }: PinturaOrquestra) {
     for (const peca of pecas) {
-      const { fundo, marca, emoji, w: lw, h: lh, codigo } = peca;
+      const { fundo, w: lw, h: lh, codigo } = peca;
       fundo.clear();
       let cor = CORES[codigo];
       let borda = 0xfff0c7;
       let traco = 3;
       let alpha = 0.92;
-      emoji.scale.set(1);
       if (aceso === codigo) {
         cor = 0xbc7a26;
         borda = 0xfff0ad;
         traco = 5;
-        emoji.scale.set(1.12);
       } else if (marcaEstatica === codigo) {
         cor = 0x8a6230;
         borda = 0xffe08a;
@@ -124,15 +90,6 @@ export async function montarCena(
         fundo.roundRect(4, 4, lw - 8, lh - 8, 12).stroke({ width: 2, color: borda, alpha: 0.9 });
       } else {
         fundo.stroke({ width: traco, color: borda, alpha: 1 });
-      }
-      if (resposta?.codigo === codigo) {
-        marca.text = resposta.certo ? "✓" : "×";
-        marca.style.fill = resposta.certo ? 0xd7ff9d : 0xffd1a3;
-      } else if (marcaEstatica === codigo) {
-        marca.text = "♪";
-        marca.style.fill = 0xffe08a;
-      } else {
-        marca.text = "";
       }
     }
     app.render();
