@@ -60,8 +60,8 @@
 | **6A.2** | [V2-PALCO 08B — expansão por motor](tickets/v2-palco-jogos/08b-niveis-catalogo.md) | COMPLETED; QG-2 entrega PASS; homologação PASS | H1–H14 aprovados. |
 | **6A.3** | [V2-PALCO 08E](tickets/v2-palco-jogos/08e-correcao-homologacao-08b.md) | COMPLETED técnico; reaceite parcial | H7/H8/H11 PASS; H6/H9/H10 encaminhados e aceitos no 08F. |
 | **6A.4** | [V2-PALCO 08F](tickets/v2-palco-jogos/08f-reaceite-jogos.md) | COMPLETED; homologação PASS | Aceite do Produto em 09/12/2026, base `3f67e85`. |
-| **6C — PRÓXIMA IMPLEMENTAÇÃO** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | COMPLETED (homologado 09/12) | Concluído; segue o fechamento da V2. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING | Após o lote 2D, PALCO 08/08A/08B/08D. Reset local, regressão e QG-2 de entrega. Depois reset da VPS de homologação, QG-3 e aceite final. |
+| **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | COMPLETED (homologado 09/12) | Concluído; segue o fechamento da V2. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | IN_PROGRESS | Reset e carga local já registrados. Ticket 17 concluiu a correção da suíte 2D. Retomar QG-2 integral de entrega. Depois, homologação na VPS com QG-3 e aceite final. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
@@ -111,8 +111,8 @@ Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D 
 2. **PALCO 08A:** níveis, sorteio e persistência compartilhados com a Cobrinha — homologado no celular em 2026-12-08.
 3. **PALCO 08B:** homologação concluída, H1–H14 aprovados.
 4. **PALCO 08E:** corrigir achados do 08B (pausa, Pontos, Feira, Orquestra, Cobrinha).
-5. **PALCO 08D:** visual do catálogo de Jogos Digitais, próxima implementação, antes do fechamento da V2.
-5. **Fechamento local:** recriar o banco local de testes, aplicar as migrações e a carga oficial e executar regressão consolidada e QG-2 de entrega sobre a versão integrada.
+5. **PALCO 08D:** visual do catálogo de Jogos Digitais, implementado e homologado.
+6. **Fechamento local:** reset, migrações e carga registrados no estado da esteira. Retomar a regressão consolidada com QG-2 integral de entrega após o ticket 17.
 6. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
 
 **Reset de dados de teste.** A decisão de Produto admite descartar os dados atuais dos bancos local e da VPS de homologação. Os resets são operações separadas da higienização. Conferir o destino e a versão em cada ambiente antes da operação, reconstruir o ambiente com migrações versionadas e carga oficial e validar o catálogo e o acesso após a carga.

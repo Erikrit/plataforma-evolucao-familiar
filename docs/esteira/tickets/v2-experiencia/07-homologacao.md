@@ -32,9 +32,13 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 **Risco:** medio
 
+## Retomada do QG-2 de entrega
+
+A execução integral anterior registrou 17 de 18 checagens aprovadas. O ticket 17 ajustou as expectativas da Feira do Quintal e de Ligue os Pontos e registrou o e2e isolado com 31 de 31 casos aprovados. Esse resultado permite retomar o fechamento. O PASS integral ainda depende de nova execução do QG-2 sobre a revisão de entrega, com a base configurada em `esteira.config.json`.
+
 ## Recorte de catálogo na publicação
 
-Confirmar que V2-PALCO 05A foi concluído, que os oito títulos retirados não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Conferir a lista final de jogos ativos e fases após a ativação do pacote V2-JOGOS-2D. Exigir conclusão do PALCO 08/08A/08B/08D e validar mapa, níveis, variantes e progresso em todos os títulos ativos.
+Confirmar o catálogo oficial da V2 com **14 títulos ativos e 210 fases-base**. O estado da esteira registra essa conferência na carga local após o reset. Verificar que os títulos retirados no PALCO 05A e o Robô com Setas do PALCO 05B não aparecem no catálogo ou nas sugestões e que o histórico foi preservado. Canais do Jardim e as reposições restantes estão no pós-V2. Exigir conclusão do PALCO 08/08A/08B/08D e validar mapa, níveis, variantes e progresso em todos os títulos ativos.
 
 ## Critérios
 
