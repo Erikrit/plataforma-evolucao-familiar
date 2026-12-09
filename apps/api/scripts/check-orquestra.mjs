@@ -28,6 +28,12 @@ assert.deepEqual(
   MUSICOS_MEDIO.map((c) => NOTAS[c]),
   ["dó", "ré", "mi", "fá", "sol", "lá"],
 );
+// HOM-08F-04: Médio fase 1 já traz 6 músicos (T/E) em melodias.
+{
+  const medio1 = configDoNivel(jogo.fases[0].configuracao, "medio").cenarios[0];
+  assert.deepEqual(elencoDaPartida(medio1), [...MUSICOS_MEDIO]);
+  assert.ok(medio1.some((seq) => /[TE]/.test(seq)));
+}
 
 for (const [i, fase] of jogo.fases.entries()) {
   const facil = configDoNivel(fase.configuracao, "facil");

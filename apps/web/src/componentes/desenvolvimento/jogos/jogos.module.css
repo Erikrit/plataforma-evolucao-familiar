@@ -76,6 +76,17 @@
   background: #171421 url("./arte/sudoku/azulejos.webp") center top / cover no-repeat;
 }
 
+/* HOM-08F-05: Ligue os pontos — noite na clareira (mesma arte da Trilha), fora da área dos pontos. */
+:global([data-tema="tracado"]) .partida {
+  background:
+    radial-gradient(circle at 82% 12%, #fff8d0 0 0.55rem, transparent 0.7rem),
+    radial-gradient(circle at 18% 22%, #fff8d088 0 0.2rem, transparent 0.35rem),
+    radial-gradient(circle at 70% 28%, #fff8d066 0 0.15rem, transparent 0.3rem),
+    radial-gradient(circle at 40% 10%, #fff8d055 0 0.12rem, transparent 0.25rem),
+    linear-gradient(180deg, #052e39 0%, #052e39cc 42%, #052e39a6 100%),
+    #052e39 url("./arte/trilha/clareira.webp") center bottom / cover no-repeat;
+}
+
 .cartas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -636,6 +647,8 @@
 .mesaTracado {
   flex: 1;
   min-height: 0;
+  position: relative;
+  color: var(--tema-texto, #fffbda);
 }
 
 .enunciadoTracado {
@@ -649,6 +662,8 @@
   container-type: size;
   display: grid;
   place-items: center;
+  /* Contraste controlado: arte da floresta fica atrás; o quadro é opaco o bastante para ler. */
+  isolation: isolate;
 }
 
 .quadroTracado svg {
@@ -656,10 +671,12 @@
   width: min(100cqw, 100cqh, 28rem);
   height: auto;
   aspect-ratio: 1;
-  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #6b4e2a);
-  border-radius: var(--tema-raio, 14px);
-  background: var(--tema-superficie, #fffdf6);
-  box-shadow: 0 6px 0 var(--tema-sombra, #d8c7a0);
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #ffdc8c);
+  border-radius: var(--tema-raio, 24px);
+  background:
+    radial-gradient(circle at 88% 10%, #fff8d0cc 0 0.9rem, transparent 1.1rem),
+    linear-gradient(160deg, rgb(8 57 56 / 92%), rgb(5 46 57 / 94%));
+  box-shadow: 0 6px 0 var(--tema-sombra, #713717), 0 10px 22px #001a;
   cursor: pointer;
   /* PAL-03: o toque é do jogo; sem zoom, rolagem nem atraso do navegador. */
   touch-action: none;
@@ -668,34 +685,34 @@
 .tracoTracado,
 .figuraTracado {
   fill: none;
-  stroke: var(--tema-destaque, #b93a0b);
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .figuraTracado {
-  fill: color-mix(in srgb, var(--tema-destaque, #b93a0b) 22%, var(--tema-superficie, #fffdf6));
+  fill: color-mix(in srgb, var(--tema-destaque, #ffdf95) 22%, var(--tema-superficie, #083938));
 }
 
 .pontoTracado circle {
-  fill: var(--tema-superficie, #fffdf6);
-  stroke: var(--tema-texto, #3b2a14);
+  fill: #fff8e8;
+  stroke: #1a3a38;
   stroke-width: 0.8;
 }
 
 /* Ligado: preenchido (forma, não só cor). */
 .pontoTracado[data-ligado="true"] circle {
-  fill: var(--tema-destaque, #b93a0b);
-  stroke: var(--tema-destaque, #b93a0b);
+  fill: var(--tema-destaque, #ffdf95);
+  stroke: #713717;
 }
 
 .pontoTracado text {
-  fill: var(--tema-texto, #3b2a14);
-  font-weight: 700;
+  fill: #fff8e8;
+  font-weight: 800;
   paint-order: stroke;
-  stroke: var(--tema-superficie, #fffdf6);
-  stroke-width: 1.2;
+  stroke: #052e39;
+  stroke-width: 1.4;
   user-select: none;
 }
 
@@ -704,13 +721,13 @@
 }
 
 .pontoTracado:focus-visible circle {
-  stroke: var(--tema-destaque, #b93a0b);
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 1.6;
 }
 
 .pontoTracado .anelDicaTracado {
   fill: none;
-  stroke: var(--tema-destaque, #b93a0b);
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 0.9;
   stroke-dasharray: 2 1.2;
 }

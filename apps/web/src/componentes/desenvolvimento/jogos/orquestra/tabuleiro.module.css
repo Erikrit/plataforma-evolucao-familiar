@@ -51,14 +51,58 @@
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
-  color: transparent;
-  font-size: clamp(2rem, 8vw, 3.2rem);
-  line-height: 1;
+  color: #fff3cf;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem 0.45rem;
+  font: inherit;
+  line-height: 1.1;
 }
 
-.musicos button span {
-  /* Emoji no botão reforça o personagem se o canvas falhar; o Pixi desenha a carta. */
-  opacity: 0;
+/* HOM-08F-04: nota + instrumento legíveis no alvo; o Pixi reforça o cartão atrás. */
+.musicos button .emoji {
+  font-size: clamp(1.35rem, 5.5vw, 2.2rem);
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px #000a);
+}
+
+.musicos button .rotulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 8px;
+  background: rgb(16 39 38 / 72%);
+  text-shadow: 0 1px 1px #0008;
+}
+
+.musicos button .rotulo strong {
+  font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+  font-weight: 800;
+  text-transform: lowercase;
+}
+
+.musicos button .rotulo small {
+  font-size: clamp(0.65rem, 2.2vw, 0.8rem);
+  opacity: 0.92;
+}
+
+.musicos button[data-aceso="1"] .rotulo,
+.musicos button[data-resposta] .rotulo {
+  background: rgb(188 122 38 / 88%);
+  box-shadow: 0 0 0 2px #fff0ad;
+}
+
+.musicos button[data-resposta="certo"] .rotulo {
+  background: rgb(85 138 67 / 88%);
+}
+
+.musicos button[data-resposta="errado"] .rotulo {
+  background: rgb(159 85 61 / 88%);
 }
 
 .musicos button:focus-visible {
@@ -68,6 +112,17 @@
 
 .musicos button:disabled {
   cursor: default;
+}
+
+.avisoSom {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(16 39 38 / 78%);
+  border: 1px solid #ffe4a3;
+  color: #fff0c7;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .acoes {

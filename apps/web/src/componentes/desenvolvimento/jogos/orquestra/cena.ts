@@ -37,13 +37,14 @@ function cartao(codigo: CodigoMusico, x: number, y: number, w: number, h: number
   emoji.anchor.set(0.5);
   emoji.position.set(w / 2, h * 0.32);
   const titulo = new Text({
-    text: `${NOMES[codigo]}\n${NOTAS[codigo]} · ${SIMBOLOS[codigo]} ${INSTRUMENTOS[codigo]}`,
+    text: `${NOTAS[codigo].toUpperCase()}\n${INSTRUMENTOS[codigo]}\n${NOMES[codigo]} ${SIMBOLOS[codigo]}`,
     style: {
       fill: 0xfff0c7,
       fontFamily: "Segoe UI, system-ui, sans-serif",
-      fontSize: Math.min(14, h * 0.12),
+      fontSize: Math.min(13, h * 0.1),
       align: "center",
-      lineHeight: 17,
+      lineHeight: 15,
+      fontWeight: "700",
     },
   });
   titulo.anchor.set(0.5);

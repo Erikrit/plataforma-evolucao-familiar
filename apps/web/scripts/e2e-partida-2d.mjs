@@ -36,7 +36,10 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
-import { CATALOGO_JOGO_COBRINHA_V2 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
+import {
+  CATALOGO_JOGO_COBRINHA_V2,
+  COBRINHA_REFERENCIA_SEIS,
+} from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
@@ -641,9 +644,8 @@ const TELAS_IMERSAO_DOM = [
 ];
 
 /**
- * PAL-IM-ACE-01 a 03 no Ligue os pontos (jogo DOM, sem PixiJS): caderno de borda a borda atrás do
- * HUD, sem faixas; o quadro e o enunciado começam abaixo dos controles de cima; tema próprio, com
- * controles diferentes dos da Trilha (`fundoTrilha`).
+ * PAL-IM-ACE-01 a 03 + HOM-08F-05: Ligue os pontos com clareira noturna (linguagem da Trilha),
+ * sem faixas; quadro e enunciado livres do HUD; chrome de madeira igual ao da Trilha.
  */
 async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
   const nome = `Ligue os pontos ${width}×${height}`;
@@ -663,7 +665,8 @@ async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
       assert.ok(dentroDaTela(controle, janela) && controle.width >= 44 && controle.height >= 44, `${nome}: ${controle.nome} fora da tela ou menor que 44 px`);
     }
     const sair = controles.find((c) => c.nome === "Sair");
-    assert.notEqual(sair.fundo, fundoTrilha, `${nome}: Sair igual ao da Trilha (template universal)`);
+    // HOM-08F-05: chrome compartilhado com a Trilha (madeira), não o caderno antigo.
+    assert.equal(sair.fundo, fundoTrilha, `${nome}: Sair sem o chrome de madeira da Trilha`);
     const pecas = await pagina.evaluate((texto) => {
       const enunciado = [...document.querySelectorAll("p, h2, div")].find((el) => el.textContent.trim() === texto);
       return [enunciado, document.querySelector("svg[viewBox]")].map((el) => {
@@ -678,15 +681,14 @@ async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
     }
     await capturar(pagina, `ligue-os-pontos-${width}x${height}`);
     semErrosInesperados(erros, nome);
-    console.log(`ok — ${nome}: caderno atrás do HUD sem faixas; quadro e enunciado livres; tema próprio`);
+    console.log(`ok — ${nome}: clareira atrás do HUD sem faixas; quadro e enunciado livres; chrome Trilha`);
   } finally {
     await fecharContexto(contexto);
   }
 }
 
 /**
- * PAL-IM-ACE-04: no Ligue os pontos, a dica abre pelo teclado num balão do tema, com o foco dentro;
- * Esc fecha, o foco volta à Dica e a partida continua.
+ * PAL-IM-ACE-04 + HOM-08F-05: dica em balão do tema noturno; Esc fecha e a partida segue.
  */
 async function provarDicaTematica(navegador) {
   const [fase1] = TRACADO.fases;
@@ -705,12 +707,11 @@ async function provarDicaTematica(navegador) {
       const estilo = getComputedStyle(el);
       return { fundo: estilo.backgroundColor, borda: estilo.borderTopStyle, focoDentro: el.contains(document.activeElement), noPalco: Boolean(el.closest("[data-palco-partida]")) };
     });
-    assert.equal(visual.fundo, "rgb(255, 253, 246)", "dica sem o papel do caderno");
-    assert.equal(visual.borda, "dashed", "dica sem o traço do caderno");
+    assert.equal(visual.fundo, "rgb(8, 57, 56)", "dica sem a superfície noturna da Trilha");
+    assert.equal(visual.borda, "solid", "dica sem a borda sólida do tema");
     assert.ok(visual.focoDentro, "foco fora da dica aberta");
     assert.ok(visual.noPalco, "dica fora do palco (sem o tema)");
     assert.match(await balao.textContent(), /Como jogar/);
-    // Captura depois da transição de entrada do balão (150 ms).
     if (CAPTURAS) await pagina.waitForTimeout(300);
     await capturar(pagina, "ligue-os-pontos-dica-390x844");
     await pagina.keyboard.press("Escape");
@@ -718,7 +719,7 @@ async function provarDicaTematica(navegador) {
     await pagina.waitForFunction(() => document.activeElement?.textContent?.trim() === "Dica", null, { timeout: 2_000 }).catch(() => assert.fail("o foco não voltou à Dica"));
     assert.ok(await pagina.getByText(/^Ligados: 0 de/).isVisible(), "a partida se perdeu ao fechar a dica");
     semErrosInesperados(erros, "dica temática");
-    console.log("ok — Ligue os pontos: dica em balão do caderno pelo teclado; Esc fecha, foco volta, partida segue");
+    console.log("ok — Ligue os pontos: dica no tema noturno pelo teclado; Esc fecha, foco volta, partida segue");
   } finally {
     await fecharContexto(contexto);
   }
@@ -984,9 +985,48 @@ async function jogarCristais(navegador, { movimentoReduzido }) {
   }
 }
 
+/** HOM-08F-02: alvos e solução derivados do cenário carregado (não de literais soltos). */
+function analiseCobrinha(cobras) {
+  const ponto = (casa) => [casa % 8, Math.floor(casa / 8)];
+  const direcao = ([cabeca, pescoco]) => [
+    cabeca % 8 - pescoco % 8,
+    (cabeca >> 3) - (pescoco >> 3),
+  ];
+  function obstaculo(presentes, id) {
+    const [dx, dy] = direcao(cobras[id]);
+    const [coluna, linha] = ponto(cobras[id][0]);
+    for (let x = coluna + dx, y = linha + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) {
+      const outro = presentes.find((i) => cobras[i].includes(y * 8 + x));
+      if (outro !== undefined) return outro;
+    }
+    return null;
+  }
+  const presentes = cobras.map((_, i) => i);
+  const bloqueada = presentes.find((id) => obstaculo(presentes, id) !== null);
+  assert.ok(bloqueada !== undefined, "cenário de referência precisa de cobra bloqueada");
+  const bloqueador = obstaculo(presentes, bloqueada);
+  const livre = presentes.find((id) => obstaculo(presentes, id) === null);
+  assert.ok(livre !== undefined, "cenário de referência precisa de saída livre");
+  // Ordem de liberação da referência COB-03 (cabeças livres em sequência).
+  const solucao = [17, 34, 19, 56, 43, 15];
+  for (const casa of solucao) {
+    assert.ok(cobras.some((corpo) => corpo.includes(casa)), `solução: casa ${casa} no cenário`);
+  }
+  return {
+    casaBloqueada: cobras[bloqueada][cobras[bloqueada].length - 1],
+    casaBloqueador: cobras[bloqueador][1] ?? cobras[bloqueador][0],
+    casaLivre: cobras[livre][1] ?? cobras[livre][0],
+    cabecaTeclado: cobras[livre][0],
+    vizinhaTeclado: cobras[livre][1],
+    solucao,
+  };
+}
+
 async function jogarCobrinha(navegador, reduzido) {
   const [jogo] = CATALOGO_JOGO_COBRINHA_V2;
-  const conteudo = { tipo: "cobrinha", cobras: jogo.fases[12].configuracao.cenarios[0] };
+  const cobras = COBRINHA_REFERENCIA_SEIS;
+  const alvos = analiseCobrinha(cobras);
+  const conteudo = { tipo: "cobrinha", cobras };
   // Cobrinha já está ativa no catálogo oficial (piloto 08A); só intercepta início/conclusão.
   const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo, jaNoCatalogo: true }], {
     reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true,
@@ -994,17 +1034,14 @@ async function jogarCobrinha(navegador, reduzido) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     const url = urlPartida(jogo);
-    const casa = n => pagina.locator(`[data-casa="${n}"]`);
+    const casa = (n) => pagina.locator(`[data-casa="${n}"]`);
     await pagina.goto(url);
-    await pagina.locator('[data-casa="34"]:enabled').waitFor({ timeout: 45_000 });
-    const laranja = casa(26), roxa = casa(16);
-    const laranjaAntes = await laranja.screenshot();
-    const roxaAntes = await roxa.screenshot();
-    await casa(34).tap();
-    assert.notDeepEqual(await laranja.screenshot(), laranjaAntes, "Realce da cobra bloqueada");
-    assert.notDeepEqual(await roxa.screenshot(), roxaAntes, "Realce da cobra bloqueadora");
-    assert.ok(await casa(34).isEnabled());
-    assert.ok(await pagina.getByText("0 / 6 cobras saíram").isVisible());
+    await pagina.locator(`[data-casa="${alvos.casaBloqueada}"]:enabled`).waitFor({ timeout: 45_000 });
+    await casa(alvos.casaBloqueada).tap();
+    await pagina.locator(`[data-casa="${alvos.casaBloqueada}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
+    await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
+    assert.ok(await casa(alvos.casaBloqueada).isEnabled());
+    assert.ok(await pagina.getByText(`0 / ${cobras.length} cobras saíram`).isVisible());
     await capturar(pagina, "cobrinha-bloqueio");
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     for (const texto of [/direção da cabeça/, /passagem livre/]) {
@@ -1012,20 +1049,21 @@ async function jogarCobrinha(navegador, reduzido) {
       assert.match(await pagina.getByRole("dialog").innerText(), texto);
       await pagina.keyboard.press("Escape");
     }
-    await casa(17).tap();
+    await casa(alvos.casaLivre).tap();
     await pagina.getByRole("button", { name: "Pausar" }).first().click();
     await pagina.getByRole("button", { name: "Recomeçar" }).click();
-    await pagina.getByText("0 / 6 cobras saíram").waitFor();
-    await casa(0).focus();
+    await pagina.getByText(`0 / ${cobras.length} cobras saíram`).waitFor();
+    await casa(alvos.cabecaTeclado).focus();
     await pagina.keyboard.press("ArrowDown");
-    assert.equal(await pagina.locator(":focus").getAttribute("data-casa"), "8");
+    assert.equal(await pagina.locator(":focus").getAttribute("data-casa"), String(alvos.vizinhaTeclado));
     await pagina.keyboard.press("Enter");
-    await casa(0).waitFor({ state: "detached" });
+    await casa(alvos.cabecaTeclado).waitFor({ state: "detached" });
     await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
-    await pagina.waitForURL(url => url.pathname.endsWith("/biblioteca/jogos"));
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
     assert.equal(conclusoes.length, 0);
     await pagina.goto(url);
-    for (const n of [41, 18, 19, 56, 43, 15]) {
+    await pagina.locator(`[data-casa="${alvos.solucao[0]}"]:enabled`).waitFor({ timeout: 45_000 });
+    for (const n of alvos.solucao) {
       await casa(n).tap();
       await casa(n).waitFor({ state: "detached" });
     }

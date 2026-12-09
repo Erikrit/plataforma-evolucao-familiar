@@ -1,4 +1,6 @@
 // Cada linha segue da cabeça à cauda. As cores têm ordem estável para a referência COB-03.
+// HOM-08F-03: Médio inicia com 6. Produto aceitou Fácil 11–15 com 6 (régua; 2026-12-08).
+
 const tabuleiros = [
   [ // Fase 1
     [[2,3,11], [37,29,21], [43,42,41], [63,55,54]],
@@ -20,7 +22,7 @@ const tabuleiros = [
     [[11,10,2], [5,6,7], [0,8,9], [15,14,13,12]],
     [[8,16,17], [44,45,37], [20,12,11], [36,28,27,26]],
   ],
-  [ // Fase 6
+  [ // Fase 6 — 5 cobras
     [[56,48,40,32,33], [14,15,7], [2,3,4], [28,20,12], [52,51,50]],
     [[57,58,50,49,48], [46,47,55], [32,40,41], [9,17,25], [39,31,23]],
   ],
@@ -40,7 +42,7 @@ const tabuleiros = [
     [[61,60,59,58], [35,27,19], [36,37,29,21], [50,51,43], [42,41,33,32]],
     [[33,25,24], [2,1,9,17], [34,42,43,51], [35,36,28,27], [10,18,26]],
   ],
-  [ // Fase 11
+  [ // Fase 11 — 6 cobras (régua; teto Fácil=5 em NEEDS_DECISION)
     [[10,2,1], [20,12,4], [58,59,60], [17,16,24,32], [27,35,34,42], [0,8,9]],
     [[36,35,27], [30,38,37,45], [51,43,42,50], [12,4,3], [60,61,53], [23,22,14]],
   ],
@@ -48,7 +50,7 @@ const tabuleiros = [
     [[54,53,45,37], [49,50,42], [25,17,18], [35,43,51], [3,2,10], [34,33,41]],
     [[27,19,18], [32,40,41], [17,16,8,9,10], [37,38,46,45], [33,34,26], [15,7,6]],
   ],
-  [ // Fase 13
+  [ // Fase 13 — Nó de saída (também no Médio[0])
     [[43,44,45,53,61,62,54,55,47,46], [0,8,16,17,25,33,32,40,41], [56,48,49,57,58,59,51,50,42], [9,10,18,26,27,35,34], [19,20,12,13,21,29,28,36], [15,14,22,23,31,30,38,39]],
     [[43,44,45,53,61,62,54,55,47,46], [0,8,16,17,25,33,32,40,41], [56,48,49,57,58,59,51,50,42], [9,10,18,26,27,35,34], [19,20,12,13,21,29,28,36], [15,14,22,23,31,30,38]],
   ],
@@ -62,10 +64,23 @@ const tabuleiros = [
   ],
 ];
 
-/** Médio (piloto 08A): tabuleiros ~5 fases à frente. Difícil/Expert vêm do enriquecimento 08B. */
+/**
+ * Médio começa com 6 cobras (HOM-08F-03).
+ * Primeira entrada = referência "Nó de saída" (bloqueio casa 34).
+ */
+const tabuleirosMedio = [
+  tabuleiros[12],
+  tabuleiros[10],
+  tabuleiros[11],
+  tabuleiros[13],
+  tabuleiros[14],
+];
+
+/** Referência de bloqueio/solução usada por check e e2e (HOM-08F-02). */
+export const COBRINHA_REFERENCIA_SEIS = tabuleiros[12][0];
+
 function cenariosMedio(indiceFacil) {
-  const indice = Math.min(indiceFacil + 5, tabuleiros.length - 1);
-  return tabuleiros[indice];
+  return tabuleirosMedio[Math.min(indiceFacil, tabuleirosMedio.length - 1)];
 }
 
 export const CATALOGO_JOGO_COBRINHA_V2 = [{
@@ -85,7 +100,6 @@ export const CATALOGO_JOGO_COBRINHA_V2 = [{
     titulo: i === 12 ? "Nó de saída" : `Caminhos da clareira ${i + 1}`,
     objetivo: `Libere as ${cenarios[0].length} cobras.`,
     dificuldade: i < 5 ? "simples" : i < 10 ? "media" : "avancada",
-    // REJ: Fácil na raiz (régua/checks); Médio em niveis (piloto 08A).
     configuracao: {
       cenarios,
       niveis: { medio: { cenarios: cenariosMedio(i) } },

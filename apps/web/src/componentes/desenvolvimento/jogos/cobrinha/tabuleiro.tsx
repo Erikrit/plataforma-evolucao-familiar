@@ -21,6 +21,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const [erro, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
+  const [realcesVisiveis, setRealcesVisiveis] = useState<number[]>([]);
   const alvo = useRef<HTMLDivElement>(null);
   const grade = useRef<HTMLDivElement>(null);
   const desenho = useRef<Awaited<ReturnType<typeof montarCena>> | null>(null);
@@ -29,12 +30,17 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const realces = useRef<number[]>([]);
   const reduzido = useReducedMotion(false, { getInitialValueInEffect: false });
   const saida = useSaidaDoPalco();
+  const aplicarRealces = useCallback((ids: number[]) => {
+    realces.current = ids;
+    setRealcesVisiveis(ids);
+  }, []);
   const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current), [partida]);
   const interromper = useCallback(() => {
     cancelAnimationFrame(quadro.current);
     partida.interromper();
+    aplicarRealces([]);
     pintar();
-  }, [partida, pintar]);
+  }, [partida, pintar, aplicarRealces]);
 
   useEffect(() => {
     let cancelada = false;
@@ -66,12 +72,12 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       if (++dicas.current === 1) return "Siga a direção da cabeça. Há outra cobra até a borda?";
       const livre = partida.livre();
       if (livre === undefined) return null;
-      realces.current = [livre];
+      aplicarRealces([livre]);
       pintar();
       return `A ${nomes[livre].toLowerCase()} tem passagem livre.`;
     });
     return () => registrarObterDica(null);
-  }, [partida, pintar, interromper, registrarObterDica]);
+  }, [partida, pintar, interromper, registrarObterDica, aplicarRealces]);
 
   function tentar(casa: number) {
     if (!pronta || pausa) return;
@@ -80,11 +86,12 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     aoAgir?.();
     const { cobra, bloqueador } = tentativaAtual;
     if (bloqueador !== null) {
-      realces.current = [cobra, bloqueador];
+      // HOM-08F-01: realce no canvas e nos botões (retorno visível mesmo se o traço falhar).
+      aplicarRealces([cobra, bloqueador]);
       pintar();
       return;
     }
-    realces.current = [];
+    aplicarRealces([]);
     const inicio = performance.now();
     const [x, y] = ponto(cobras[cobra][0]);
     const direcao = nomeDirecao(cobras[cobra]);
@@ -116,7 +123,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   function reiniciar() {
     mudarPausa(false);
     partida.reiniciar();
-    realces.current = [];
+    aplicarRealces([]);
     dicas.current = 0;
     atualizar(partida.restantes());
     pintar();
@@ -150,6 +157,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
         const parte = i === 0 ? "cabeça" : i === cobras[id].length - 1 ? "cauda" : "corpo";
         return <button key={casa} className={estilos.casa} style={{ left: x*12.5+"%", top: y*12.5+"%" }}
           disabled={!pronta || erro} tabIndex={i === 0 ? 0 : -1} data-casa={casa}
+          data-realce={realcesVisiveis.includes(id) ? "1" : undefined}
           aria-label={`${nomes[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id])}`}
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}

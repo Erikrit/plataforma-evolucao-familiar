@@ -62,9 +62,11 @@ test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por
   assert.equal(memoria.id, "memoria");
   assert.equal(sombras.id, "padrao");
   assert.equal(temaDoJogo("constructor").id, "padrao");
-  for (const campo of ["superficie", "texto", "destaque", "borda", "fundo"]) {
-    assert.notEqual(estrelas[campo], tracado[campo], `Trilha e Ligue os pontos com o mesmo ${campo}`);
-  }
+  // HOM-08F-05: Ligue os pontos reutiliza a linguagem noturna da Trilha (lua/estrelas/floresta).
+  assert.equal(tracado.fundo, estrelas.fundo, "Ligue os pontos sem o céu noturno da Trilha");
+  assert.equal(tracado.texto, estrelas.texto);
+  assert.equal(tracado.destaque, estrelas.destaque);
+  assert.notEqual(tracado.id, estrelas.id);
 });
 
 test("texto do HUD e do botão principal com contraste AA (4,5:1) em todo tema", () => {

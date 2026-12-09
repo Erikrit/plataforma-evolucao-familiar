@@ -22,6 +22,19 @@
 .arte, .arte canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .casa { position: absolute; width: 12.5%; height: 12.5%; border: 0; padding: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .casa:focus-visible { outline: 3px dashed white; outline-offset: -3px; border-radius: 8px; }
+/* HOM-08F-01: retorno visível no alvo de toque quando a cobra está bloqueada (ou na dica). */
+.casa[data-realce="1"] {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px #fff0ba, inset 0 0 12px #fff0ba88;
+  animation: realce-cobra 0.55s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .casa[data-realce="1"] { animation: none; }
+}
+@keyframes realce-cobra {
+  from { box-shadow: inset 0 0 0 6px #fff0ba, inset 0 0 18px #fff0ba; }
+  to { box-shadow: inset 0 0 0 3px #fff0ba, inset 0 0 12px #fff0ba88; }
+}
 @media (max-height: 500px) {
   .raiz { grid-template-columns: minmax(0, 1fr) minmax(88px, min(180px, 36vw)); align-items: center; }
   .grade { width: min(56vw, 54dvh, 440px); grid-row: span 2; }

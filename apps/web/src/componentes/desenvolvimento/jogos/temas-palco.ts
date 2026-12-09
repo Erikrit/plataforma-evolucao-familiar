@@ -55,18 +55,21 @@ const CRISTAIS: TemaPalco = {
   sombra: "#713717",
 };
 
-/** Ligue os pontos: caderno pontilhado; controles de etiqueta de papel com traço de lápis. */
+/**
+ * Ligue os pontos (HOM-08F-05): mesma linguagem noturna da Trilha das Estrelas
+ * (lua, estrelas, floresta); o quadro mantém contraste alto para pontos e traço.
+ */
 const TRACADO: TemaPalco = {
   id: "tracado",
-  fundo: "radial-gradient(circle, #d8c7a0 1.3px, transparent 1.6px) 0 0 / 22px 22px, #fdf6e3",
-  superficie: "#fffdf6",
-  texto: "#3b2a14",
-  destaque: "#b93a0b",
-  textoDestaque: "#ffffff",
-  borda: "#6b4e2a",
-  raio: "14px 4px 14px 4px",
-  estiloBorda: "dashed",
-  sombra: "#d8c7a0",
+  fundo: "#052e39",
+  superficie: "#083938",
+  texto: "#fffbda",
+  destaque: "#ffdf95",
+  textoDestaque: "#48240e",
+  borda: "#ffdc8c",
+  raio: "24px",
+  estiloBorda: "solid",
+  sombra: "#713717",
 };
 
 /** Mesa ao luar: a imagem vem do CSS da partida. O verde e o dourado vêm do protótipo aprovado. */

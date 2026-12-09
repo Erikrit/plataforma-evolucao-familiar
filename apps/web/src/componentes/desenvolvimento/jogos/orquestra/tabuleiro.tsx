@@ -18,11 +18,16 @@ import {
   type EstadoOrquestra,
 } from "./partida";
 import { montarCena, type PinturaOrquestra } from "./cena";
-import { pararTonsOrquestra, prepararSomOrquestra, tocarTomMusico } from "@/lib/som-orquestra";
+import {
+  deveTocarTomOrquestra,
+  pararTonsOrquestra,
+  prepararSomOrquestra,
+  tocarTomMusico,
+} from "@/lib/som-orquestra";
 import estilos from "./tabuleiro.module.css";
 
 const COMO_JOGAR =
-  "Observe os bichos e as notas. Depois toque neles na mesma ordem. Os bichos acendem e tocam na apresentação. No modo de movimento reduzido, uma marca estática indica cada sinal. O som da partida respeita o silencioso do aparelho e o botão de silenciar das comemorações.";
+  "Observe os instrumentos e as notas. Depois toque neles na mesma ordem. Cada bicho toca a nota dele na apresentação e na resposta. No modo de movimento reduzido, uma marca estática indica cada sinal. Se o som estiver desligado, a partida segue só com o destaque visual.";
 const SINAL_MS = 410;
 const PAUSA_MS = 230;
 const SINAL_REDUZIDO_MS = 700;
@@ -53,6 +58,7 @@ export function TabuleiroOrquestra({
   const [erroCena, falhar] = useState(false);
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
+  const [somLigado, setSomLigado] = useState(true);
   const [pintura, setPintura] = useState<PinturaOrquestra>({
     aceso: null,
     resposta: null,
@@ -65,6 +71,10 @@ export function TabuleiroOrquestra({
   const timers = useRef<number[]>([]);
   const reduzido = useReducedMotion(false, { getInitialValueInEffect: false });
   const saida = useSaidaDoPalco();
+
+  const sincronizarSom = useCallback(() => {
+    setSomLigado(deveTocarTomOrquestra());
+  }, []);
 
   const sincronizar = useCallback(() => {
     setEstado(partida.estado());
@@ -97,6 +107,7 @@ export function TabuleiroOrquestra({
     dicas.current = 0;
     partida.reiniciar();
     sincronizar();
+    sincronizarSom();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
     if (!alvo.current) return;
     void montarCena(alvo.current, elenco).then((cena) => {
@@ -111,11 +122,17 @@ export function TabuleiroOrquestra({
     });
     function visibilidade() {
       if (document.hidden) interromper();
+      else sincronizarSom();
+    }
+    function aoFocar() {
+      sincronizarSom();
     }
     document.addEventListener("visibilitychange", visibilidade);
+    window.addEventListener("focus", aoFocar);
     return () => {
       cancelada = true;
       document.removeEventListener("visibilitychange", visibilidade);
+      window.removeEventListener("focus", aoFocar);
       limparTimers();
       pararTonsOrquestra();
       try {
@@ -125,7 +142,7 @@ export function TabuleiroOrquestra({
       }
       desenho.current = null;
     };
-  }, [sequencias, elenco, partida, pintar, sincronizar, interromper, limparTimers, tentativa]);
+  }, [sequencias, elenco, partida, pintar, sincronizar, sincronizarSom, interromper, limparTimers, tentativa]);
 
   useEffect(() => {
     registrarObterDica(() => {
@@ -155,6 +172,7 @@ export function TabuleiroOrquestra({
     const token = partida.iniciarApresentacao();
     if (token == null) return;
     prepararSomOrquestra();
+    sincronizarSom();
     aoAgir?.();
     sincronizar();
     pintar({ aceso: null, resposta: null, marcaEstatica: null });
@@ -184,6 +202,7 @@ export function TabuleiroOrquestra({
     const resultado = partida.tocar(codigo);
     if (!resultado) return;
     prepararSomOrquestra();
+    sincronizarSom();
     aoAgir?.();
     pintar({
       aceso: null,
@@ -240,13 +259,18 @@ export function TabuleiroOrquestra({
           Pausar
         </BotaoHud>
       </NoHud>
+      {!somLigado && !erroCena ? (
+        <p className={estilos.avisoSom} role="status" data-som="off">
+          Som desligado — os instrumentos só acendem
+        </p>
+      ) : null}
       <div className={estilos.palco} hidden={erroCena} data-elenco={elenco.length}>
         <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
         <div
           className={estilos.musicos}
           data-colunas={elenco.length > 4 ? "3" : "2"}
           role="group"
-          aria-label="Músicos do bosque"
+          aria-label={`Músicos do bosque (${elenco.length})`}
         >
           {elenco.map((codigo) => (
             <button
@@ -255,6 +279,7 @@ export function TabuleiroOrquestra({
               disabled={!pronta || erroCena || estado !== "resposta" || pausa}
               aria-label={`${NOMES[codigo]}, nota ${NOTAS[codigo]}, ${INSTRUMENTOS[codigo]}, símbolo ${SIMBOLOS[codigo]}`}
               data-musico={codigo}
+              data-nota={NOTAS[codigo]}
               data-aceso={pintura.aceso === codigo || pintura.marcaEstatica === codigo ? "1" : undefined}
               data-resposta={
                 pintura.resposta?.codigo === codigo
@@ -265,7 +290,11 @@ export function TabuleiroOrquestra({
               }
               onClick={() => tocar(codigo)}
             >
-              <span aria-hidden="true">{EMOJIS[codigo]}</span>
+              <span className={estilos.emoji} aria-hidden="true">{EMOJIS[codigo]}</span>
+              <span className={estilos.rotulo} aria-hidden="true">
+                <strong>{NOTAS[codigo]}</strong>
+                <small>{INSTRUMENTOS[codigo]}</small>
+              </span>
             </button>
           ))}
         </div>

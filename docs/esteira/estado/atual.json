@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e /implementar 08F; depois revalidar H6/H9/H10 antes do 08D",
+  "proximaAcao": "/homologar 08F (H6/H9/H10); depois 08D se lotes 08B ok. /clear antes do próximo /implementar.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,11 +67,55 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08E homologação parcial: H7/H8/H11 PASS; H6/H9/H10 reprovados, corrigir no 08F. QG-3 com falha registrada no e2e da Cobrinha; lotes restantes do 08B ainda PENDING_HUMAN.",
+    "escopo": "08F COMPLETED técnico: toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. Produto aceitou Fácil 11–15 com 6. HOM-08F-06 PENDING_HUMAN.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar 08F; depois revalidar H6/H9/H10 antes do 08D",
+    "proximaAcao": "/homologar 08F (H6/H9/H10); depois 08D se lotes 08B ok. /clear antes do próximo /implementar.",
     "ticketAtivo": {
+      "ticket": "08f-reaceite-jogos",
+      "estado": "COMPLETED",
+      "branch": "develop",
+      "base": "411f354",
+      "arquivos": [
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.module.css",
+        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
+        "apps/api/scripts/check-cobrinha.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/tabuleiro.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/orquestra/cena.ts",
+        "apps/api/scripts/check-orquestra.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/palco.module.css",
+        "apps/web/scripts/temas-palco.test.mjs"
+      ],
+      "criteriosAceite": [
+        "HOM-08F-01",
+        "HOM-08F-02",
+        "HOM-08F-03",
+        "HOM-08F-04",
+        "HOM-08F-05",
+        "HOM-08F-06"
+      ],
+      "qg1": "PASS — sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21",
+      "qg2": "PENDENTE_ENTREGA",
+      "fingerprint": "sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21",
+      "verificador": "PASS — decisão Produto (opção 1) fecha HOM-08F-03; HOM-08F-06 PENDING_HUMAN",
+      "homologacaoHumana": "PENDING_HUMAN — roteiro 08F-H6/H9/H10",
+      "mensagemCommit": "fix(jogos): realinha toque da Cobrinha e tema da Orquestra/Pontos\n\nCorrige o desalinhamento CELULA/toque da Cobrinha, reforça notas e mute\nna Orquestra e aplica a linguagem noturna da Trilha em Ligue os Pontos."
+    },
+    "entrega": {
+      "qg2": "PASS",
+      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
+      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
+      "fechadaEm": "2026-12-08",
+      "ticket": "08b-niveis-catalogo"
+    },
+    "ticketAnterior": {
       "ticket": "08e-correcao-homologacao-08b",
       "estado": "COMPLETED",
       "branch": "develop",
@@ -113,36 +157,6 @@
       "homologacaoHumana": "PARCIAL — H7/H8/H11 PASS; H6/H9/H10 reprovados e encaminhados ao 08F",
       "mensagemCommit": "fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B\\n\\nUnifica a pausa no padrão Sudoku (fecha ao Ver trilha), avança a Feira\\nnum toque, dá 6 notas em melodia no Médio+ e reduz os segmentos da Cobrinha."
     },
-    "entrega": {
-      "qg2": "PASS",
-      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
-      "fechadaEm": "2026-12-08",
-      "ticket": "08b-niveis-catalogo"
-    },
-    "ticketAnterior": {
-      "ticket": "08b-niveis-catalogo",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "256c62c",
-      "arquivos": [
-        "apps/api/prisma/niveis-catalogo.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
-        "apps/api/scripts/niveis-catalogo.test.mjs",
-        "apps/api/scripts/check-niveis-catalogo.mjs",
-        "apps/api/scripts/check-cobrinha.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/api/package.json"
-      ],
-      "qg1": "PASS — sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "qg2": "PASS — entrega sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-      "verificador": "PASS — relatório de homologação íntegro (08B)",
-      "homologacaoHumana": "PARCIAL — H4 PASS; H6–H11 REPROVADOS; H1–H3/H5/H12–H14 PENDING_HUMAN",
-      "mensagemCommit": "feat(jogos): quatro níveis em todos os títulos ativos\\n\\nEnriquece o catálogo composto com Médio, Difícil e Expert por\\ndeslocamento de fase, completa a Cobrinha e fecha a entrega do V2-PALCO."
-    },
     "decisoes": [
       "2026-12-08: V2-JOGOS-2D entrega fechada; demanda ativa volta a V2-PALCO no ticket 08.",
       "2026-12-08: protótipo visual do seletor de nível aprovado; 08 entrega navegação/mapa; 08A liga progressão.",
@@ -154,77 +168,31 @@
       "2026-12-08: /homologar 08B — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro humano PENDING_HUMAN; verificador do relatório PASS.",
       "2026-12-08: homologação 08B PARCIAL; H4 PASS; H6–H11 REPROVADOS → 08E READY (Sudoku referência da pausa); 08D após 08E.",
       "2026-12-08: 08E COMPLETED técnico; QG-1/verificador PASS; QG-2 PENDENTE_ENTREGA; reaceite H6–H11/H7 PENDING_HUMAN.",
-      "2026-12-08: /homologar 08E — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro 08E-H6..H11 PENDING_HUMAN; verificador do relatório PASS."
+      "2026-12-08: /homologar 08E — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro 08E-H6..H11 PENDING_HUMAN; verificador do relatório PASS.",
+      "2026-12-08: /implementar 08F IN_PROGRESS — toque Cobrinha, Orquestra identidade, Pontos tema Estrelas.",
+      "2026-12-08: 08F implementação técnica pronta; NEEDS_DECISION HOM-08F-03 Fácil≤5 vs régua; e2e Cobrinha PASS; QG-1 PASS sha256:ffd3b3a581186eaf7683f2310de25afbbc8b2bba76dd74c755f903741180f220",
+      "2026-12-08: Produto opção 1 — Fácil 11–15 com 6 cobras (régua); HOM-08F-03 fechado; 08F COMPLETED técnico."
     ],
     "atualizadoEm": "2026-12-08",
     "bloqueios": [
       "e2e-partida-2d FAIL (Cobrinha data-casa=34) — QG-3 2026-12-09; triagem se ainda sem ticket",
       "08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN",
-      "08E HOM-08E-07 PENDING_HUMAN — roteiro 08E-H6..H11"
+      "08E HOM-08E-07 PENDING_HUMAN — roteiro 08E-H6..H11",
+      "08F HOM-08F-06 PENDING_HUMAN — reaceite H6/H9/H10"
     ],
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-09T00:27:48.117Z",
-        "base": "8bace983142d28df40793eabde008cc2d739c45a",
-        "head": "8bace983142d28df40793eabde008cc2d739c45a",
-        "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
-        "checagens": [
-          {
-            "nome": "lint",
-            "status": "PASS",
-            "comando": "npm run lint",
-            "exit": 0
-          },
-          {
-            "nome": "typecheck",
-            "status": "PASS",
-            "comando": "npm run typecheck",
-            "exit": 0
-          },
-          {
-            "nome": "testes-afetados",
-            "status": "PASS",
-            "comando": "npm run test:afetados",
-            "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T00-27-48-117Z.json"
+        "em": "2026-12-09T02:20:49.221Z",
+        "base": "411f354944db606afe2aa8a96edfb74c2a62cd61",
+        "head": "411f354944db606afe2aa8a96edfb74c2a62cd61",
+        "fingerprint": "sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21",
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T02-20-49-221Z.json"
       },
-      "verificador": "PASS — relatório homologação 08E íntegro (HOM-08E-07 PENDING_HUMAN)",
-      "homologacaoHumana": "PARCIAL — 08E H7/H8/H11 PASS; H6/H9/H10 reprovados; 08B H1–H3/H5/H12–H14 ainda abertos",
+      "verificador": "PASS — opção 1 Produto; HOM-08F-06 PENDING_HUMAN",
+      "homologacaoHumana": "PENDING_HUMAN — 08F H6/H9/H10; 08B lotes restantes abertos",
       "qg2": {
         "status": "PASS",
         "integral": false,
@@ -295,6 +263,23 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-smoke-e5-jogos-2026-12-08T22-00-55-438Z.json"
+        },
+        "e2e-partida-2d": {
+          "status": "FAIL",
+          "em": "2026-12-09T01:56:43.616Z",
+          "base": "411f354944db606afe2aa8a96edfb74c2a62cd61",
+          "head": "411f354944db606afe2aa8a96edfb74c2a62cd61",
+          "fingerprint": "sha256:ffd3b3a581186eaf7683f2310de25afbbc8b2bba76dd74c755f903741180f220",
+          "checagens": [
+            {
+              "nome": "e2e-partida-2d",
+              "status": "FAIL",
+              "comando": "npm run e2e:partida-2d -w @pef/web",
+              "exit": 1,
+              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/V2-PALCO/checagem-e2e-partida-2d-2026-12-09T01-56-43-616Z.json"
         }
       },
       "qg3": {
@@ -431,7 +416,7 @@
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-09T00-47-48-435Z.json"
       }
     },
-    "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "fingerprint": "sha256:11ee6e725a3a723b43815004cfeb183e66fc01b8ee2cbd042aa211a735049b21"
   },
   "demandasConcluidas": [
     {

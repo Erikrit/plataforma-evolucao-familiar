@@ -5,6 +5,10 @@ export const nomes = ["Azul", "Roxa", "Dourada", "Laranja", "Verde", "Rosa"];
 export const cores = ["#418dd5", "#9b55cd", "#d89c26", "#e27831", "#58a755", "#d7528f"];
 export const ponto = (casa: number): Ponto => [casa % 8, Math.floor(casa / 8)];
 
+/** HOM-08F-01: célula alinhada ao botão de toque (grade 8×8 no canvas 512). */
+export const CELULA = 64;
+export const LADO_GRADE = CELULA * 8;
+
 export function direcao([cabeca, pescoco]: number[]): Ponto {
   return [cabeca % 8 - pescoco % 8, (cabeca >> 3) - (pescoco >> 3)];
 }

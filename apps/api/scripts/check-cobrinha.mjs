@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
-import { CATALOGO_JOGO_COBRINHA_V2 } from "../prisma/catalogo-jogos-cobrinha-v2.mjs";
+import {
+  CATALOGO_JOGO_COBRINHA_V2,
+  COBRINHA_REFERENCIA_SEIS,
+} from "../prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
@@ -9,13 +12,20 @@ const jogo = { ...bruto, fases: enriquecerFasesComNiveis(bruto.fases) };
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
 const { NIVEIS_JOGO, configDoNivel, niveisComConteudo } = fonteApi("desenvolvimento/jogos/regras-niveis");
 assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
+
+const { CELULA, LADO_GRADE, criarPartida } = fonteWeb(
+  "componentes/desenvolvimento/jogos/cobrinha/partida",
+);
+assert.equal(CELULA, 64, "HOM-08F-01: grade alinhada aos botões de toque");
+assert.equal(LADO_GRADE, 512);
+
 for (const fase of jogo.fases) {
   assert.deepEqual(niveisComConteudo(fase.configuracao), [...NIVEIS_JOGO]);
   const facil = configDoNivel(fase.configuracao, "facil");
   const comprimentoMinimo = 3 + Math.floor((fase.numero - 1) / 5);
   for (const [i, cenario] of facil.cenarios.entries()) {
+    // Curva vigente: 4 → 5 → 6 a cada 5 fases. Teto Fácil=5 = NEEDS_DECISION (régua).
     assert.equal(cenario.length, 4 + Math.floor((fase.numero - 1) / 5));
-    // HOM-08E-06: a cada 5 fases o comprimento máximo do corpo sobe (faixas 1–5 / 6–10 / 11–15).
     const maxCorpo = Math.max(...cenario.map((cobra) => cobra.length));
     assert.ok(
       maxCorpo >= Math.min(comprimentoMinimo, fase.numero <= 10 ? comprimentoMinimo : 4),
@@ -23,8 +33,14 @@ for (const fase of jogo.fases) {
     );
     assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario });
   }
+  const medio = configDoNivel(fase.configuracao, "medio");
+  for (const [i, cenario] of medio.cenarios.entries()) {
+    // HOM-08F-03: Médio inicia e permanece com 6 cobras.
+    assert.equal(cenario.length, 6, `Médio fase ${fase.numero} v${i}: 6 cobras`);
+    assert.deepEqual(montarConteudoMotor("cobrinha", medio, () => i), { tipo: "cobrinha", cobras: cenario });
+  }
   for (const nivel of NIVEIS_JOGO) {
-    if (nivel === "facil") continue;
+    if (nivel === "facil" || nivel === "medio") continue;
     const config = configDoNivel(fase.configuracao, nivel);
     assert.ok(config.cenarios.length >= 2, `${nivel} fase ${fase.numero} precisa de variantes`);
     for (const [i, cenario] of config.cenarios.entries()) {
@@ -36,8 +52,9 @@ for (const fase of jogo.fases) {
     }
   }
 }
-const { criarPartida } = fonteWeb("componentes/desenvolvimento/jogos/cobrinha/partida");
-const referencia = configDoNivel(jogo.fases[12].configuracao, "facil").cenarios[0];
+
+const referencia = COBRINHA_REFERENCIA_SEIS;
+assert.deepEqual(configDoNivel(jogo.fases[0].configuracao, "medio").cenarios[0], referencia);
 assert.deepEqual(referencia, [
   [43,44,45,53,61,62,54,55,47,46], [0,8,16,17,25,33,32,40,41],
   [56,48,49,57,58,59,51,50,42], [9,10,18,26,27,35,34],
@@ -68,4 +85,4 @@ for (const casa of [17, 34, 19, 56, 43, 15]) {
   assert.equal(partida.finalizar(saida), false);
 }
 assert.equal(partida.restantes().length, 0);
-console.log("COB-ACE: 15 fases, duas variantes por fase, referência, bloqueio, concorrência e reinício.");
+console.log("COB-ACE: 15 fases, Médio=6, referência, bloqueio, concorrência e reinício.");

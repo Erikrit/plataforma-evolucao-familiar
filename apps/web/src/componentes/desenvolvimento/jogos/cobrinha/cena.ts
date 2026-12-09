@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
-import { cores, direcao, ponto, type Ponto } from "./partida";
+import { CELULA, LADO_GRADE, cores, direcao, ponto, type Ponto } from "./partida";
 
 function pose(corpo: number[], passos: number): Ponto[] {
   const [dx, dy] = direcao(corpo);
@@ -15,8 +15,14 @@ function pose(corpo: number[], passos: number): Ponto[] {
   });
 }
 
-/** HOM-08E-06: segmentos menores para caber cobras mais longas no tabuleiro 8×8. */
-const CELULA = 48;
+/**
+ * Grade alinhada aos botões (CELULA/LADO_GRADE em partida).
+ * HOM-08F-01: sem margem — o 08E desalinhava desenho e toque.
+ * Segmentos mais finos cabem cobras longas sem deslocar o alvo.
+ */
+/** Fração do traço do corpo — mais fino que o protótipo original para densidade. */
+const TRACO_BORDA = 0.42;
+const TRACO_CORPO = 0.34;
 
 function criarRosto(cor: string) {
   const canvas = document.createElement("canvas");
@@ -64,9 +70,9 @@ function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda
     g.lineTo(cauda[0] + dx * .30, cauda[1] + dy * .30);
   }
   caminho();
-  g.stroke({ width: .62 * CELULA, color: borda, cap: "round" });
+  g.stroke({ width: TRACO_BORDA * CELULA, color: borda, cap: "round" });
   caminho();
-  g.stroke({ width: .53 * CELULA, color: cor, cap: "round" });
+  g.stroke({ width: TRACO_CORPO * CELULA, color: cor, cap: "round" });
   g.poly([cauda[0] - dx * .23, cauda[1] - dy * .23,
     cauda[0] + dx * .4 - dy * .24, cauda[1] + dy * .4 + dx * .24,
     cauda[0] + dx * .4 + dy * .24, cauda[1] + dy * .4 - dx * .24]).fill(cor);
@@ -81,12 +87,16 @@ function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda
 
 export async function montarCena(alvo: HTMLDivElement, corpos: number[][]) {
   const app = new Application();
-  const lado = CELULA * 8;
-  const margem = Math.round((512 - lado) / 2);
-  await app.init({ width: 512, height: 512, backgroundAlpha: 0, antialias: true, autoStart: false, preference: "webgl" });
+  await app.init({
+    width: LADO_GRADE,
+    height: LADO_GRADE,
+    backgroundAlpha: 0,
+    antialias: true,
+    autoStart: false,
+    preference: "webgl",
+  });
   alvo.appendChild(app.canvas);
   const camada = new Container();
-  camada.position.set(margem, margem);
   app.stage.addChild(camada);
   const pecas = corpos.map((_, id) => {
     const g = new Graphics();
