@@ -1,6 +1,6 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** IN_PROGRESS — desbloqueado: [17](17-correcao-e2e-feira.md) concluído em 2026-12-09; retomar o QG-2 `--entrega --integral` (base `9594b39`) — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** BLOCKED por [18](18-correcao-e2e-cobrinha.md). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **Fecha entrega:** sim
 

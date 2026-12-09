@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e retomar o 07: QG-2 --entrega --integral (e2e-partida-2d já verde no 17).",
+  "proximaAcao": "/clear e /implementar 18-correcao-e2e-cobrinha (diagnosticar primeiro); depois retomar o 07: QG-2 --entrega --integral.",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,39 +70,38 @@
     "escopo": "Ticket 07 — fechamento integral da V2: reset local (humano), migrações+carga oficial, regressão, QG-2 de entrega integral; depois VPS (humano), QG-3 e aceite final. Inclui M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12 e V2-PALCO.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "/clear e retomar o 07: QG-2 --entrega --integral (e2e-partida-2d já verde no 17).",
+    "proximaAcao": "/clear e /implementar 18-correcao-e2e-cobrinha (diagnosticar primeiro); depois retomar o 07: QG-2 --entrega --integral.",
     "ticketAtivo": {
-      "ticket": "17-correcao-e2e-feira",
-      "estado": "COMPLETED",
-      "branch": "develop",
-      "base": "9594b39",
-      "arquivos": [
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "docs/esteira/tickets/v2-experiencia/17-correcao-e2e-feira.md",
-        "docs/esteira/estado/atual.json"
+      "ticket": "18-correcao-e2e-cobrinha",
+      "estado": "READY",
+      "tipo": "correcao",
+      "risco": "baixo",
+      "origem": "QG-2 de entrega do 07",
+      "fluxo": [
+        "diagnosticar",
+        "implementar",
+        "portao-qualidade"
       ],
       "criteriosAceite": [
-        "COR-17-01",
-        "COR-17-02",
-        "COR-17-03"
+        "COR-18-01",
+        "COR-18-02",
+        "COR-18-03"
       ],
-      "qg1": "PASS — sha256:f3eed960cc627bcadec81f6c604b0af9555f6b539fee6365ed450176dc4291cf",
-      "revisao": "Padrões 0 violações; Especificação COR-17-01/02 + delta Ligue os pontos ok (sugestão opcional: prova negativa do enunciado no tabuleiro)",
-      "checagem": "e2e-partida-2d PASS (31/31) — docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T18-22-34-744Z.json",
-      "qg2": "PENDENTE_ENTREGA",
-      "verificador": "PASS",
-      "fingerprint": "sha256:f3eed960cc627bcadec81f6c604b0af9555f6b539fee6365ed450176dc4291cf",
-      "mensagemCommit": "test(jogos): alinha e2e da Feira e do Ligue os pontos às mudanças aprovadas"
+      "arquivos": [
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "scripts/esteira/qg.mjs"
+      ],
+      "qg2": "PENDENTE_ENTREGA"
     },
     "decisoes": [
-      "2026-12-09: /implementar V2-EXPERIENCIA 07 assumido; V2-PALCO movida para demandasConcluidas (fechamento neste 07).",
-      "2026-12-09: reset do banco local bloqueado pelo hook para agentes; executado pelo humano.",
       "2026-12-09: catálogo local conferido após reset/carga/seed — 14 ativos, 210 fases; retirados fora.",
       "2026-12-09: QG-2 de entrega integral FAIL (17/18) só e2e Feira; triagem gerou ticket 17 (correcao, risco baixo, READY).",
       "2026-12-09: /implementar 17-correcao-e2e-feira assumido (base 9594b39).",
       "2026-12-09: 17 em NEEDS_DECISION — e2e do Ligue os pontos desalinhado ao 08fd0f8 bloqueia COR-17-03; humano decide ampliar o 17 ou abrir ticket 18.",
       "2026-12-09: humano ampliou o 17 ao e2e do Ligue os pontos (provas esperavam o enunciado removido em 08fd0f8).",
-      "2026-12-09: 17 COMPLETED (QG-1 + e2e-partida-2d 31/31 PASS, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado."
+      "2026-12-09: 17 COMPLETED (QG-1 + e2e-partida-2d 31/31 PASS, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado.",
+      "2026-12-09: /implementar 07 retomado (HEAD cd89068); QG-2 --entrega --integral reexecutado.",
+      "2026-12-09: QG-2 integral FAIL de novo (17/18), agora na Cobrinha, reproduzível isolado; triagem gerou o ticket 18 (correcao, risco baixo, READY); 07 BLOCKED."
     ],
     "anterior": {
       "nota": "Pausada em 2026-12-05 para V2-JOGOS-2D 01–06, por ordem do responsável. Tickets 01–06, 08 e 11–16 concluídos (06, 08, 14–16 com homologação humana pendente); todos com QG-2 PENDENTE_ENTREGA. Falta o ticket 07 (homologação da V2 e fechamento do Marco 1), que roda o QG-2 de entrega. Propostos 09 e 10 fora da fila. Decisões detalhadas no Git (estado até cf9d2aa)."
@@ -113,17 +112,16 @@
         "status": "FAIL",
         "integral": true,
         "entrega": true,
-        "em": "2026-12-09T16:18:34.727Z",
-        "base": "9594b39149add300d8793cd3b16356af4f394964",
-        "head": "9594b39149add300d8793cd3b16356af4f394964",
+        "em": "2026-12-09T18:37:43.786Z",
+        "base": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
+        "head": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
         "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "checagens": [
           {
             "nome": "build",
             "status": "PASS",
             "comando": "npm run build",
-            "exit": 0,
-            "motivo": "reaproveitado: PASS em 2026-12-09T16:14:50.322Z com o mesmo fingerprint"
+            "exit": 0
           },
           {
             "nome": "testes",
@@ -229,7 +227,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T16-18-34-727Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T18-37-43-786Z.json"
       },
       "qg1": {
         "status": "PASS",
@@ -263,31 +261,32 @@
       },
       "avulsas": {
         "e2e-partida-2d": {
-          "status": "PASS",
-          "em": "2026-12-09T18:22:34.744Z",
+          "status": "FAIL",
+          "em": "2026-12-09T18:39:03.789Z",
           "base": "9594b39149add300d8793cd3b16356af4f394964",
-          "head": "9594b39149add300d8793cd3b16356af4f394964",
-          "fingerprint": "sha256:f3eed960cc627bcadec81f6c604b0af9555f6b539fee6365ed450176dc4291cf",
+          "head": "cd890684e8fd5af8a72e6b741c0c6415567adbb0",
+          "fingerprint": "sha256:b60d3fae4e1bc852baf19251cf6f2efd758ab1ee1571f2b34cf4036911826618",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
-              "status": "PASS",
+              "status": "FAIL",
               "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 0
+              "exit": 1,
+              "recarga": "recarga falhou em: npm run -s prisma:generate -w @pef/api"
             }
           ],
-          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T18-22-34-744Z.json"
+          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T18-39-03-789Z.json"
         }
       }
     },
-    "fingerprint": "sha256:f3eed960cc627bcadec81f6c604b0af9555f6b539fee6365ed450176dc4291cf",
+    "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "bloqueios": [],
     "ticketPausado": {
       "ticket": "07-homologacao",
-      "estado": "READY",
+      "estado": "BLOCKED",
       "base": "9594b39",
-      "bloqueadoPor": null,
-      "progresso": "Reset local (humano) + carga oficial + seed: 14 ativos/210 fases, 14 arquivados, família fictícia Oliveira. QG-2 --entrega --integral FAIL só e2e-partida-2d (Feira: teste espera clique extra removido no 08E)."
+      "bloqueadoPor": "18-correcao-e2e-cobrinha",
+      "progresso": "QG-2 --entrega --integral reexecutado em cd89068: 17/18 PASS; e2e-partida-2d FAIL em jogarCobrinha (linha 1037), reproduzível isolado; recarga local EPERM no prisma generate (API local trava a DLL)."
     }
   },
   "demandasConcluidas": [

@@ -1,0 +1,31 @@
+# 18: Correção do e2e da Cobrinha no QG-2 integral
+
+**Demanda:** `V2-EXPERIENCIA` · **Tipo:** correcao · **Origem:** QG-2 de entrega do ticket 07, reexecução de 2026-12-09
+
+**O que entregar:** o e2e da partida 2D cobre a Cobrinha de forma estável. Ele passa isolado e também depois das demais checagens do QG-2 integral (smokes e `carga-trilhas`) no banco local, sem depender de execução anterior.
+
+**Bloqueado por:** nenhum
+
+**Status:** READY
+
+**Aprovação:** correção de teste ou de ambiente de checagem, sem mudança de regra. O comportamento da Cobrinha foi aprovado no V2-PALCO 08A, com a referência COB-03 no próprio e2e. Se o diagnóstico apontar defeito no jogo ou na carga oficial, voltar à triagem antes de mudar código de produto.
+
+**Costura:** `apps/web/scripts/e2e-partida-2d.mjs`, função `jogarCobrinha` (por volta das linhas 1023–1100), e, se a causa for o ambiente, a recarga local de `scripts/esteira/qg.mjs`
+
+**Risco:** baixo
+
+## Diagnóstico inicial (causa ainda desconhecida: chamar `diagnosticar`)
+
+- Evidência integral: `docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T18-37-43-786Z.json`. 17 de 18 checagens PASS; `e2e-partida-2d` FAIL na linha 1037: `locator('[data-casa="46"]:enabled')` não ficou visível em 45 s.
+- A falha se repete isolada: `checagem-e2e-partida-2d-2026-12-09T18-39-03-789Z.json`.
+- O mesmo código do app (`db5e1db`; `cd89068` só mexe em docs) passou isolado com 31 de 31 às 18:22 (`checagem-e2e-partida-2d-2026-12-09T18-22-34-744Z.json`), antes do QG-2 integral. A Feira, corrigida no 17, passou nas duas execuções.
+- Hipótese: `jogarCobrinha` usa `jaNoCatalogo: true` e depende do estado da Cobrinha no catálogo do banco local. A `carga-trilhas` ou um smoke do QG-2 alteram esse estado.
+- A recarga local automática não rodou: `prisma generate` deu EPERM no `query_engine-windows.dll.node`, travado por processos node em execução (API local). Isso impede o mecanismo `recargaLocal` de limpar o estado.
+
+## Critérios
+
+- [ ] COR-18-01: causa raiz identificada e escrita no ticket, com evidência (estado do banco, página ou teste).
+- [ ] COR-18-02: `e2e-partida-2d` PASS isolado logo depois de uma execução do QG-2 integral no mesmo banco local, sem reset manual.
+- [ ] COR-18-03: nenhum outro caso do e2e regride (31 de 31 ou a nova contagem justificada).
+
+**QG-2:** PENDENTE_ENTREGA (fechamento no 07)
