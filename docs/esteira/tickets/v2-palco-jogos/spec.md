@@ -198,3 +198,7 @@ A cena cobre a viewport, inclusive **atrás de Sair, Dica, fase, ajuda e outros 
 - **07** faz a homologação transversal e limpa artefatos obsoletos de `.claude/worktrees` conforme D8.
 
 **Fora do escopo:** aumentar número de jogos/fases, trocar tabela de estrelas, redesenhar autorização, introduzir sons obrigatórios, anúncios, ranking, microserviços ou dependência paga. Não alterar `apps/` nem iniciar a execução desta revisão até a documentação ser aceita para implementação.
+
+### Instruções durante a partida
+
+Em todos os jogos, concentrar instruções de mecânica, regras e orientações da fase em **Dica** ou **Como jogar**, abertos sob demanda. A tela de partida pode exibir título curto, fase, progressos, controles, conteúdo necessário ao desafio (como números, perguntas ou pedidos) e feedback imediato. O HUD e o tabuleiro não exibem tutoriais, regras ou instruções persistentes, inclusive em primeiro acesso. Aplicar a regra a jogos existentes e futuros.

@@ -78,7 +78,6 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica, aoA
       const texto = dicaTracado(conteudo, atual, pedidosDica.current);
       // No 2º nível, o próximo ponto também ganha um anel em volta.
       if (pedidosDica.current >= 2 && atual < conteudo.pontos.length) setDestaque(atual);
-      setMensagem(texto);
       return texto;
     });
     return () => registrarObterDica(null);
@@ -137,11 +136,6 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica, aoA
 
   return (
     <Stack gap="sm" ref={foco} tabIndex={-1} className={estilos.mesaTracado}>
-      <NoHud lugar="titulo">
-        <Text fw={700} size="sm" className={estilos.enunciadoTracado}>
-          {conteudo.enunciado}
-        </Text>
-      </NoHud>
       <NoHud lugar="contador">
         {/* Curto à vista para caber ao lado do tempo em 320 px (V2-PALCO 05); completo no leitor. */}
         <Text size="sm" fw={700} aria-live="polite">

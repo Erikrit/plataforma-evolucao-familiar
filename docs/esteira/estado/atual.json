@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/clear e /implementar a revisão do 08F (H9/H10) com os protótipos aprovados. Retestar no aparelho antes do 08D.",
+  "proximaAcao": "/clear e /implementar a revisão do 08F (H6/H9/H10) com o ajuste de Pontos e os protótipos aprovados. Retestar no aparelho antes do 08D.",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "08F COMPLETED técnico: toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. Produto aceitou Fácil 11–15 com 6. HOM-08F-06 aberto; H9/H10 reprovados na versão anterior e protótipos corretivos aprovados.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/clear e /implementar a revisão do 08F (H9/H10) com os protótipos aprovados. Retestar no aparelho antes do 08D.",
+    "proximaAcao": "/clear e /implementar a revisão do 08F (H6/H9/H10) com o ajuste de Pontos e os protótipos aprovados. Retestar no aparelho antes do 08D.",
     "ticketAtivo": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",

@@ -659,6 +659,7 @@ export function PartidaJogo({
             <div id="conteudo-dica-partida" className={estilos.textoBalao}>
               <h3>Como jogar</h3>
               <p>{jogo.instrucoes}</p>
+              {mesaJogando?.conteudo.tipo === "tracado" ? <p>{mesaJogando.conteudo.enunciado}</p> : null}
               <h3>Dica desta fase</h3>
               <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
             </div>
