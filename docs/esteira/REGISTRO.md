@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-09 · V2-PALCO 08F homologação PASS.** Aceite confirmado pelo responsável pelo Produto após a revisão `3f67e85`. HOM-08F-06 concluído. Lotes 08B H1–H3/H5/H12–H14 continuam pendentes antes do 08D.
+
 - **2026-12-08 · V2-PALCO 08F COMPLETED técnico.** Produto aceitou Fácil 11–15 com 6 cobras (régua). Toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. QG-1/verificador PASS (`sha256:11ee6e72…`); QG-2 PENDENTE_ENTREGA; HOM-08F-06 PENDING_HUMAN. Próximo: `/homologar` 08F; depois 08D.
 - **2026-12-08 · V2-PALCO 08F NEEDS_DECISION.** Toque Cobrinha realinhado (e2e `--cobrinha` 2/2), Orquestra com notas/mute, Pontos no tema Estrelas. QG-1 PASS (`sha256:ffd3b3a5…`). Pendente: Produto decide Fácil ≤5 vs régua (fases 11–15); depois reaceite H6/H9/H10.
 - **2026-12-08 · V2-PALCO 08E homologação aberta.** Entrega ok; QG-3 integral FAIL só em `e2e-partida-2d` (Cobrinha `data-casa=34`; recarga Prisma EPERM); smokes PASS; roteiro 08E-H6..H11 PENDING_HUMAN; verificador do relatório PASS. Próximo: retornos no aparelho; 08D só após reaceite; `/triagem` do e2e se ainda sem ticket.

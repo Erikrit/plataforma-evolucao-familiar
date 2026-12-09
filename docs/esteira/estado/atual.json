@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/homologar 08F no aparelho: H9 bordas (fases 1 e 8), H10 imagens e áudio, H6 se pendente. Depois 08D.",
+  "proximaAcao": "Concluir lotes restantes do 08B (H1–H3/H5/H12–H14); depois /clear e /implementar 08D.",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PENDING_HUMAN antes do 08D.",
+    "escopo": "08F COMPLETED técnico (revisão protótipos): Cobrinha saída/bloqueio, Orquestra cartão sem sobreposição, Pontos placa/ajuda. HOM-08F-06 PASS por aceite do Produto em 2026-12-09; demais lotes do 08B pendentes.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/homologar 08F no aparelho: H9 bordas e H10 imagens e áudio; H6 se pendente. Depois 08D.",
+    "proximaAcao": "Concluir lotes restantes do 08B (H1–H3/H5/H12–H14); depois /clear e /implementar 08D.",
     "ticketAtivo": {
       "ticket": "08f-reaceite-jogos",
       "estado": "COMPLETED",
@@ -111,8 +111,8 @@
       "qg1": "PASS — sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee",
       "qg2": "PENDENTE_ENTREGA",
       "fingerprint": "sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee",
-      "verificador": "PASS — revisão H6/H9/H10 no código; HOM-08F-06 PENDING_HUMAN; e2e ambiente BLOCKED nesta sessão",
-      "homologacaoHumana": "PENDING_HUMAN — reaceite H6/H9/H10 após revisão dos protótipos",
+      "verificador": "PASS — revisão H6/H9/H10 no código; e2e ambiente BLOCKED na sessão técnica",
+      "homologacaoHumana": "PASS — responsável pelo Produto aprovou a homologação do 08F em 2026-12-09 (base 3f67e85)",
       "mensagemCommit": "fix(jogos): alinha Cobrinha e Orquestra aos protótipos do 08F\n\nRecorta a saída da Cobrinha, troca o bloqueio por contorno e mensagem,\ne deixa a Orquestra com nota/instrumento/nome uma vez por cartão."
     },
     "entrega": {

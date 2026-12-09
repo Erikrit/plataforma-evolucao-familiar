@@ -1,6 +1,6 @@
 # 08F — Reaceite de Pontos, Cobrinha e Orquestra
 
-**Status:** COMPLETED técnico (revisão dos protótipos). HOM-08F-06 aberto para reaceite no aparelho.
+**Status:** COMPLETED. HOM-08F-06 PASS por aceite do responsável pelo Produto em 09/12/2026, após a revisão `3f67e85`.
 
 **Base:** 411f354 · **Fingerprint:** sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee
 
@@ -25,13 +25,13 @@ Registrar a versão testada, aparelho, nível e fase. Repetir H6/H9/H10 e rodar 
 - [x] HOM-08F-03 — Médio inicia com 6; Fácil 11–15 com 6 cobras **aceito pelo Produto** (2026-12-08, opção 1 — régua intacta; teto ≤5 descartado nesta entrega)
 - [x] HOM-08F-04 — Orquestra Médio+: 6 instrumentos visíveis com nota; resposta com o mesmo tom/destaque; indicação quando o áudio está silenciado
 - [x] HOM-08F-05 — Ligue os Pontos com linguagem visual de lua/estrelas/floresta (padrão Estrelas), pontos/números/traço legíveis em retrato e paisagem
-- [ ] HOM-08F-06 — Reaceite humano no aparelho de H6/H9/H10
+- [x] HOM-08F-06 — Reaceite humano no aparelho de H6/H9/H10
 
 ## Portões
 
 **QG-1:** PASS — `sha256:e2a832122bf0aac8362e643cad4f454430d73595448d970fe0327fb55a7491ee`  
 **QG-2:** PENDENTE_ENTREGA (`qg2NoTicket` não acionado)  
-**Verificador:** PASS — revisão H6/H9/H10 no código; HOM-08F-06 PENDING_HUMAN  
+**Verificador:** PASS — revisão H6/H9/H10 no código  
 **E2e Cobrinha:** PASS histórico (`--cobrinha` 2/2). Reexecução nesta sessão bloqueada por Chromium/EPERM no ambiente do agente — revalidar fora do sandbox no reaceite.
 
 ### Roteiro de reaceite (aparelho) — HOM-08F-06
@@ -41,17 +41,17 @@ Conta fictícia. Comparar com Sudoku/Estrelas no chrome. Registrar aparelho, ní
 ## 08F-H6 — Ligue os pontos (tema)
 - **Passos:** Abrir Fácil; observar fundo (lua/estrelas/floresta); ligar alguns pontos; pausar. Conferir placa (nome + fase) e abertura de Como jogar.
 - **Esperado:** linguagem noturna da Trilha; pontos/números/traço legíveis; HUD madeira; instrução só na ajuda.
-- **Status:** PENDING_HUMAN
+- **Status:** PASS — coberto pelo aceite geral do 08F em 09/12/2026
 
 ## 08F-H9 — Cobrinha (toque)
 - **Passos:** Abrir fase com várias cobras; tocar cabeça/corpo/cauda; tentar saída bloqueada; pausar e continuar; liberar ordem correta. Observar saída recortada na borda.
 - **Esperado:** toque acerta a cobra desenhada; bloqueio com contorno + mensagem (sem quadros por célula); saída não vaza do tabuleiro; após pausa o toque volta.
-- **Status:** PENDING_HUMAN
+- **Status:** PASS — coberto pelo aceite geral do 08F em 09/12/2026
 
 ## 08F-H10 — Orquestra (Médio+)
 - **Passos:** Abrir Médio; contar 6 cartões com nota/instrumento/nome (sem animal); ouvir/ver sequência; silenciar som nas comemorações e repetir.
 - **Esperado:** 6 alvos com nota uma vez; mesmo tom/destaque; aviso visual com som desligado.
-- **Status:** PENDING_HUMAN
+- **Status:** PASS — coberto pelo aceite geral do 08F em 09/12/2026
 
 **mensagemCommit:** |
   fix(jogos): alinha Cobrinha e Orquestra aos protótipos do 08F
