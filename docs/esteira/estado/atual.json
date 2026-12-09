@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "/homologar 08E; depois /clear e /implementar 08D",
+  "proximaAcao": "Retornos aparelho 08E-H6..H11; depois /clear e /implementar 08D se PASS",
   "atualizadoEm": "2026-12-08",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -67,10 +67,10 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "08E COMPLETED técnico; reaceite H6–H11/H7 PENDING_HUMAN; 08D depois; lotes 08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN.",
+    "escopo": "08E homologação aberta: roteiro 08E-H6..H11 PENDING_HUMAN; QG-3 FAIL só e2e Cobrinha; 08D após reaceite; lotes 08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN.",
     "tickets": "docs/esteira/tickets/v2-palco-jogos/",
     "risco": "medio",
-    "proximaAcao": "/homologar 08E no aparelho (H6–H11/H7); depois /clear e /implementar 08D",
+    "proximaAcao": "Retornos no aparelho 08E-H6..H11 (HOM-08E-07); depois /clear e /implementar 08D se PASS",
     "ticketAtivo": {
       "ticket": "08e-correcao-homologacao-08b",
       "estado": "COMPLETED",
@@ -110,7 +110,7 @@
       "qg2": "PENDENTE_ENTREGA",
       "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f",
       "verificador": "PASS",
-      "homologacaoHumana": "PENDING_HUMAN — reaceite H6–H11/H7 no aparelho",
+      "homologacaoHumana": "PENDING_HUMAN — roteiro 08E-H6..H11 no ticket; sem retorno ainda",
       "mensagemCommit": "fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B\\n\\nUnifica a pausa no padrão Sudoku (fecha ao Ver trilha), avança a Feira\\nnum toque, dá 6 notas em melodia no Médio+ e reduz os segmentos da Cobrinha."
     },
     "entrega": {
@@ -153,13 +153,14 @@
       "2026-12-08: homologação 08B em lotes PENDING_HUMAN; por decisão de Produto, CURADORIA 04 adiado para pós-V2 e próximo técnico PALCO 08D.",
       "2026-12-08: /homologar 08B — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro humano PENDING_HUMAN; verificador do relatório PASS.",
       "2026-12-08: homologação 08B PARCIAL; H4 PASS; H6–H11 REPROVADOS → 08E READY (Sudoku referência da pausa); 08D após 08E.",
-      "2026-12-08: 08E COMPLETED técnico; QG-1/verificador PASS; QG-2 PENDENTE_ENTREGA; reaceite H6–H11/H7 PENDING_HUMAN."
+      "2026-12-08: 08E COMPLETED técnico; QG-1/verificador PASS; QG-2 PENDENTE_ENTREGA; reaceite H6–H11/H7 PENDING_HUMAN.",
+      "2026-12-08: /homologar 08E — entrega ok; QG-3 FAIL só e2e Cobrinha data-casa=34; roteiro 08E-H6..H11 PENDING_HUMAN; verificador do relatório PASS."
     ],
     "atualizadoEm": "2026-12-08",
     "bloqueios": [
-      "e2e-partida-2d FAIL (Cobrinha data-casa=34) — acompanhar na homologação",
+      "e2e-partida-2d FAIL (Cobrinha data-casa=34) — QG-3 2026-12-09; triagem se ainda sem ticket",
       "08B H1–H3/H5/H12–H14 ainda PENDING_HUMAN",
-      "08E HOM-08E-07 PENDING_HUMAN — reaceite H6–H11/H7"
+      "08E HOM-08E-07 PENDING_HUMAN — roteiro 08E-H6..H11"
     ],
     "verificacao": {
       "qg1": {
@@ -222,8 +223,8 @@
         ],
         "evidencia": "docs/esteira/evidencias/V2-PALCO/qg1-2026-12-09T00-27-48-117Z.json"
       },
-      "verificador": "PASS — 08E HOM-08E-01..06; HOM-08E-07 PENDING_HUMAN",
-      "homologacaoHumana": "PENDING_HUMAN — reaceite 08E H6–H11/H7; 08B lotes H1–H3/H5/H12–H14 ainda abertos",
+      "verificador": "PASS — relatório homologação 08E íntegro (HOM-08E-07 PENDING_HUMAN)",
+      "homologacaoHumana": "PENDING_HUMAN — 08E-H6..H11; 08B H1–H3/H5/H12–H14 ainda abertos",
       "qg2": {
         "status": "PASS",
         "integral": false,
@@ -300,9 +301,9 @@
         "status": "FAIL",
         "integral": true,
         "entrega": false,
-        "em": "2026-12-08T23:27:16.747Z",
-        "base": "8bace983142d28df40793eabde008cc2d739c45a",
-        "head": "8bace983142d28df40793eabde008cc2d739c45a",
+        "em": "2026-12-09T00:47:48.435Z",
+        "base": "e1dbb27f7e3ecf895871091ee3fab6a920db2f7a",
+        "head": "e1dbb27f7e3ecf895871091ee3fab6a920db2f7a",
         "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "checagens": [
           {
@@ -427,10 +428,10 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-08T23-27-16-747Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg3-2026-12-09T00-47-48-435Z.json"
       }
     },
-    "fingerprint": "sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f"
+    "fingerprint": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "demandasConcluidas": [
     {

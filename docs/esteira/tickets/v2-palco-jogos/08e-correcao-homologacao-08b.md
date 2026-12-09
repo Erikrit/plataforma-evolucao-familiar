@@ -46,6 +46,58 @@
 **Fingerprint:** `sha256:b6f40e710b84ca9a99ac42066c22e6c66a6c08eb982e5a7251b26c3ec210399f`  
 **Homologação humana:** PENDING_HUMAN — reaceite H6–H11/H7 no aparelho  
 
+### Roteiro de reaceite (aparelho) — HOM-08E-07
+
+Conta fictícia com acesso à criança de teste. Abrir cada jogo abaixo; usar Sudoku como referência visual da pausa. Paisagem e retrato em pelo menos um 2D e um DOM.
+
+## 08E-H6 — Ligue os pontos (layout)
+- **Preparação:** conta fictícia; jogo Ligue os pontos
+- **Aparelho:** modelo / navegador (a preencher no retorno)
+- **Passos:** 1. Abrir Fácil e jogar uma fase. 2. Pausar e observar HUD/placa/pausa. 3. Comparar com o padrão dos demais DOM ativos.
+- **Esperado:** layout alinhado ao HUD/placa/pausa vigentes; sem aparência “antiga”
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
+## 08E-H7 — Estrelas (pausa + Ver trilha)
+- **Preparação:** conta fictícia; Estrelas no palco
+- **Aparelho:** modelo / navegador
+- **Passos:** 1. Pausar. 2. Tocar Ver trilha. 3. Interagir só com o mapa.
+- **Esperado:** painel de pausa some; só o mapa fica acionável
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
+## 08E-H8 — Jardim (pausa)
+- **Preparação:** conta fictícia; Jardim
+- **Aparelho:** modelo / navegador
+- **Passos:** 1. Pausar em retrato. 2. Conferir fundo e botões. 3. Continuar / Ver trilha / Sair.
+- **Esperado:** overlay escuro como no Sudoku; botões empilhados legíveis; sem tela branca
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
+## 08E-H9 — Cobrinha (pausa + comprimento)
+- **Preparação:** conta fictícia; Cobrinha Fácil e amostra em fases 5/10
+- **Aparelho:** modelo / navegador
+- **Passos:** 1. Pausar e conferir overlay. 2. Jogar até sentir o corpo crescer a cada 5 fases. 3. Observar se os segmentos cabem no tabuleiro.
+- **Esperado:** pausa no padrão Sudoku; comprimento sobe a cada 5 fases; segmentos menores
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
+## 08E-H10 — Orquestra (pausa + Médio+)
+- **Preparação:** conta fictícia; Orquestra com Médio desbloqueado (ou progresso fictício)
+- **Aparelho:** modelo / navegador
+- **Passos:** 1. Pausar e conferir overlay. 2. Abrir Médio (ou superior). 3. Contar imagens/notas e ouvir a sequência.
+- **Esperado:** pausa ok; 6 imagens; notas dó–ré–mi–fá… em melodia (não aleatório)
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
+## 08E-H11 — Feira (pausa + Conferir pedido)
+- **Preparação:** conta fictícia; Feira
+- **Aparelho:** modelo / navegador
+- **Passos:** 1. Pausar e conferir overlay. 2. Montar pedido correto e tocar Conferir pedido.
+- **Esperado:** pausa ok; sucesso avança à próxima fase/comemoração sem segundo toque em Próxima fase
+- **Status:** PENDING_HUMAN
+- **Retorno:** quem / quando / resultado / observação
+
 **mensagemCommit:** |
   fix(jogos): corrige pausa, Feira, Orquestra e Cobrinha da homologação 08B
 
