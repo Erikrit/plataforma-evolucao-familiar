@@ -1,6 +1,6 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** PENDING — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** IN_PROGRESS — desbloqueado: [17](17-correcao-e2e-feira.md) concluído em 2026-12-09; retomar o QG-2 `--entrega --integral` (base `9594b39`) — **dono único do QG-3 integral e do aceite da versão na VPS**, após V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **Fecha entrega:** sim
 

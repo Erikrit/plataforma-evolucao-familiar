@@ -105,6 +105,9 @@ function faseDoCatalogo(modelo, { numero, trilha, titulo, objetivo, dificuldade 
 const urlPartida = (jogo) =>
   `${WEB}/f/${FAMILIA}/pessoas/${PESSOA}/desenvolvimento/biblioteca/jogos/${jogo.id}/fases/1/jogar${CONSULTA_CATALOGO}`;
 
+/** Quadro do Ligue os pontos: sinal de mesa pronta, já que o enunciado mora em Como jogar (08fd0f8). */
+const quadroTracado = (pagina) => pagina.getByRole("group", { name: /^Quadro com \d+ pontos numerados$/ });
+
 /**
  * Contexto logado com o catálogo real mais os jogos inativos, o início da fase 1 com o conteúdo
  * dado e a conclusão respondida (as conclusões ficam contadas em `conclusoes`).
@@ -566,7 +569,7 @@ async function provarToqueNoTracado(navegador) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(TRACADO));
-    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    await quadroTracado(pagina).waitFor({ timeout: 30_000 });
     const estilo = await pagina.evaluate(() => {
       const palco = getComputedStyle(document.querySelector("[data-palco-partida]"));
       const quadro = getComputedStyle(document.querySelector("svg[viewBox]"));
@@ -645,7 +648,7 @@ const TELAS_IMERSAO_DOM = [
 
 /**
  * PAL-IM-ACE-01 a 03 + HOM-08F-05: Ligue os pontos com clareira noturna (linguagem da Trilha),
- * sem faixas; quadro e enunciado livres do HUD; chrome de madeira igual ao da Trilha.
+ * sem faixas; quadro livre do HUD; chrome de madeira igual ao da Trilha.
  */
 async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
   const nome = `Ligue os pontos ${width}×${height}`;
@@ -656,7 +659,7 @@ async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(TRACADO));
-    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    await quadroTracado(pagina).waitFor({ timeout: 30_000 });
     const tema = await cenaAtrasDoHud(pagina, "[data-palco-partida] main > div", janela, nome);
     assert.equal(tema, "tracado", `${nome}: sem o tema próprio`);
     assert.ok(await pagina.evaluate(() => !document.querySelector("canvas")), `${nome}: PixiJS num jogo DOM`);
@@ -667,21 +670,13 @@ async function provarImersaoNoTracado(navegador, [width, height], fundoTrilha) {
     const sair = controles.find((c) => c.nome === "Sair");
     // HOM-08F-05: chrome compartilhado com a Trilha (madeira), não o caderno antigo.
     assert.equal(sair.fundo, fundoTrilha, `${nome}: Sair sem o chrome de madeira da Trilha`);
-    const pecas = await pagina.evaluate((texto) => {
-      const enunciado = [...document.querySelectorAll("p, h2, div")].find((el) => el.textContent.trim() === texto);
-      return [enunciado, document.querySelector("svg[viewBox]")].map((el) => {
-        const c = el.getBoundingClientRect();
-        return { x: c.x, y: c.y, width: c.width, height: c.height };
-      });
-    }, conteudo.enunciado);
-    for (const peca of pecas) {
-      for (const controle of controles) {
-        assert.ok(!cruzam(controle, peca), `${nome}: ${controle.nome} cobre o enunciado ou o quadro`);
-      }
+    const quadro = await quadroTracado(pagina).boundingBox();
+    for (const controle of controles) {
+      assert.ok(!cruzam(controle, quadro), `${nome}: ${controle.nome} cobre o quadro`);
     }
     await capturar(pagina, `ligue-os-pontos-${width}x${height}`);
     semErrosInesperados(erros, nome);
-    console.log(`ok — ${nome}: clareira atrás do HUD sem faixas; quadro e enunciado livres; chrome Trilha`);
+    console.log(`ok — ${nome}: clareira atrás do HUD sem faixas; quadro livre; chrome Trilha`);
   } finally {
     await fecharContexto(contexto);
   }
@@ -697,7 +692,7 @@ async function provarDicaTematica(navegador) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(TRACADO));
-    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    await quadroTracado(pagina).waitFor({ timeout: 30_000 });
     const dica = pagina.getByRole("button", { name: "Dica" });
     await dica.focus();
     await pagina.keyboard.press("Enter");
@@ -711,7 +706,10 @@ async function provarDicaTematica(navegador) {
     assert.equal(visual.borda, "solid", "dica sem a borda sólida do tema");
     assert.ok(visual.focoDentro, "foco fora da dica aberta");
     assert.ok(visual.noPalco, "dica fora do palco (sem o tema)");
-    assert.match(await balao.textContent(), /Como jogar/);
+    const textoBalao = await balao.textContent();
+    assert.match(textoBalao, /Como jogar/);
+    // 08fd0f8: o enunciado do traçado saiu do tabuleiro e mora em Como jogar.
+    assert.ok(textoBalao.includes(conteudo.enunciado), "o enunciado do traçado não está em Como jogar");
     if (CAPTURAS) await pagina.waitForTimeout(300);
     await capturar(pagina, "ligue-os-pontos-dica-390x844");
     await pagina.keyboard.press("Escape");
@@ -751,9 +749,9 @@ async function provarTelaCheiaNoPrimeiroToque(navegador) {
   try {
     const { pagina, erros } = await novaPagina(contexto);
     await pagina.goto(urlPartida(TRACADO));
-    await pagina.getByText(conteudo.enunciado).waitFor({ timeout: 30_000 });
+    await quadroTracado(pagina).waitFor({ timeout: 30_000 });
     assert.ok(await pagina.evaluate(() => matchMedia("(pointer: coarse)").matches), "contexto sem toque grosso");
-    const caixa = await pagina.getByText(conteudo.enunciado).boundingBox();
+    const caixa = await quadroTracado(pagina).boundingBox();
     await pagina.touchscreen.tap(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
     await pagina.waitForFunction(() => document.fullscreenElement !== null, null, { timeout: 5_000 });
     semErrosInesperados(erros, "tela cheia");
@@ -1161,7 +1159,12 @@ async function jogarFeira(navegador, reduzido) {
     const { pagina, erros } = await novaPagina(contexto);
     const url = urlPartida(jogo);
     const produto = (nome) => pagina.getByRole("button", { name: `Acrescentar ${nome}` });
-    const conferir = () => pagina.getByRole("button", { name: /Conferir pedido|Próximo pedido/ });
+    const conferir = () => pagina.getByRole("button", { name: "Conferir pedido" });
+    // HOM-08E-04: pedido certo avança num toque só, sem segundo Conferir.
+    const pedidoCerto = async (seguinte) => {
+      await pagina.getByText("Pedido certo! Novo pedido.").waitFor();
+      await pagina.getByText(`Pedido ${seguinte} / 3`).waitFor();
+    };
     await pagina.goto(url);
     await pagina.getByText("Pedido 1 / 3").waitFor();
     await capturar(pagina, "feira-pronta");
@@ -1172,13 +1175,12 @@ async function jogarFeira(navegador, reduzido) {
     await capturar(pagina, "feira-erro");
     await pagina.getByRole("button", { name: "Retirar maçã" }).first().tap();
     await conferir().click();
-    await pagina.getByText("Pedido certo!").waitFor();
+    await pedidoCerto(2);
     const dica = pagina.getByRole("button", { name: "Dica" }).first();
     await dica.click();
     assert.match(await pagina.getByRole("dialog").innerText(), /Compare cada figura|pedido/);
     await pagina.keyboard.press("Escape");
-    await conferir().click();
-    await pagina.getByText("Novo pedido.").waitFor();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
     await pagina.getByRole("button", { name: "Pausar" }).first().click();
     await pagina.getByRole("button", { name: "Recomeçar" }).click();
     await pagina.getByText("Pedido 1 / 3").waitFor();
@@ -1189,12 +1191,10 @@ async function jogarFeira(navegador, reduzido) {
     // Três pedidos da referência: 3M / 4C / 2M+2P (toque + teclado no último).
     for (let i = 0; i < 3; i += 1) await produto("maçã").tap();
     await conferir().click();
-    await pagina.getByText("Pedido certo!").waitFor();
-    await conferir().click();
+    await pedidoCerto(2);
     for (let i = 0; i < 4; i += 1) await produto("cenoura").tap();
     await conferir().click();
-    await pagina.getByText("Pedido certo!").waitFor();
-    await conferir().click();
+    await pedidoCerto(3);
     await produto("maçã").focus();
     await pagina.keyboard.press("Enter");
     await produto("maçã").focus();
