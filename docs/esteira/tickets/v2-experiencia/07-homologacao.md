@@ -36,7 +36,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 ## Retomada do QG-2 de entrega
 
-O ticket 17 corrigiu expectativas desatualizadas da Feira e de Ligue os Pontos e registrou 31/31 no e2e isolado. Na execução integral seguinte, as outras 17 checagens passaram, mas o e2e falhou na Cobrinha. A Cobrinha também falhou em nova checagem isolada no mesmo ambiente. A recarga automática encontrou EPERM ao gerar o cliente Prisma no Windows. Retomar o QG-2 integral somente após o diagnóstico e a validação do [ticket 18](18-correcao-e2e-cobrinha.md), usando a base configurada em `esteira.config.json`.
+O ticket 17 corrigiu expectativas desatualizadas da Feira e de Ligue os Pontos e registrou 31/31 no e2e isolado. Na execução integral seguinte, as outras 17 checagens passaram, mas o e2e falhou na Cobrinha. A Cobrinha também falhou em nova checagem isolada no mesmo ambiente. A recarga automática encontrou EPERM ao gerar o cliente Prisma no Windows. O [ticket 18](18-correcao-e2e-cobrinha.md) corrigiu a execução com servidores locais desatualizados. O QG-2 integral seguinte passou 18/18 e `--verificar-entrega` retornou exit 0. A versão e o resultado das migrações/carga da VPS ainda precisam ser informados pelo responsável. [Procedimento de implantação](../../estado/procedimento-homolog-deploy.md).
 
 ## Recorte de catálogo na publicação
 

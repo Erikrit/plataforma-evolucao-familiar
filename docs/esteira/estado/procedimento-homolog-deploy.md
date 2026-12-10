@@ -1,12 +1,12 @@
-# Procedimento — primeiro pacote de homologação (VPS)
+# Procedimento — homologação da V2 na VPS
 
-**Demanda:** `DEM-OPS-HOMOLOG-DEPLOY-20261123`  
+**Demanda:** `V2-EXPERIENCIA 07`  
 **Escopo:** imagens GHCR + Compose de homologação + migrate/carga oficial. Sem deploy automático. Dados fictícios.
 
 ## Pré-requisitos
 
 1. Workflow `Publicar imagens homolog` presente na **branch padrão** (`master`) para aparecer em Actions.
-2. Disparo manual (`workflow_dispatch`) na ref desejada (ex.: `develop`), informando `NEXT_PUBLIC_API_URL` pública da API.
+2. Disparo manual (`workflow_dispatch`) na ref desejada (ex.: `develop`), informando `NEXT_PUBLIC_API_URL` pública da API (na topologia atual, `https://plataformafamiliar.tech/api`, confirmar com o proxy vigente).
 3. VPS com Docker + Compose; hello-world já validado.
 4. Diretório `/opt/pef-homolog` com `docker-compose.homolog.yml` e `.env` (a partir de `deploy/homolog/env.example`).
 5. Reverse proxy (fora deste pacote) expondo UI e API a partir de `127.0.0.1:3000` e `127.0.0.1:3001`.
@@ -68,7 +68,22 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
 
 ## Carga
 
-`prisma migrate deploy` + `carga-oficial.mjs` (24 E4 + 8 jogos / 40 fases). **Não** executa `seed.mjs` (contas/fixtures de desenvolvimento).
+`prisma migrate deploy` + `carga-oficial.mjs` (catálogo V2: 14 jogos ativos, 210 fases-base, quatro níveis por título). **Não** executa `seed.mjs` (contas/fixtures de desenvolvimento).
+
+## Janela de homologação da V2
+
+QG-2 integral de entrega passou 18/18 em 09/12/2026, fingerprint `021a4aff`, registrado em `56fbc7d`. A versão instalada da VPS ainda não está confirmada. Conferir o SHA publicado das duas imagens e o destino do banco antes de qualquer operação. O reset autorizado pelo Produto é exclusivamente do banco de testes e realizado pelo responsável na janela de homologação. A carga oficial é aplicada pelo serviço migrate.
+
+Para registrar a revisão efetivamente instalada, executar em /opt/pef-homolog:
+
+```bash
+docker compose --env-file .env -f docker-compose.homolog.yml ps
+docker compose --env-file .env -f docker-compose.homolog.yml images
+docker compose --env-file .env -f docker-compose.homolog.yml logs migrate
+curl -fsS https://plataformafamiliar.tech/api/saude
+```
+
+Confirmar a versão, sucesso de migrações e carga, 14 títulos ativos, 210 fases-base, recursos de mapa e níveis. Preparar dados fictícios para o roteiro do [ticket 07](../tickets/v2-experiencia/07-homologacao.md) e registrar QG-3 e aceite humano. O QG-2 local não comprova implantação ou aceite na VPS.
 
 ## Fora deste pacote
 
