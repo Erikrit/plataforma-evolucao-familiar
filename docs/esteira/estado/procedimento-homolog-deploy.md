@@ -72,7 +72,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
 
 ## Janela de homologação da V2
 
-QG-2 integral de entrega passou 18/18 em 09/12/2026, fingerprint `021a4aff`, registrado em `56fbc7d`. A versão instalada da VPS ainda não está confirmada. Conferir o SHA publicado das duas imagens e o destino do banco antes de qualquer operação. O reset autorizado pelo Produto é exclusivamente do banco de testes e realizado pelo responsável na janela de homologação. A carga oficial é aplicada pelo serviço migrate.
+QG-2 integral de entrega passou 18/18 em 09/12/2026, fingerprint `021a4aff`, registrado em `56fbc7d`. O responsável pelo Produto informou em 10/12/2026 a imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3` em execução na VPS, disponível exclusivamente à equipe de testes. QG-3 e aceite final pendentes. Conferir o SHA publicado das duas imagens e o destino do banco antes de qualquer operação. O reset autorizado pelo Produto é exclusivamente do banco de testes e realizado pelo responsável na janela de homologação. A carga oficial é aplicada pelo serviço migrate.
 
 Para registrar a revisão efetivamente instalada, executar em /opt/pef-homolog:
 

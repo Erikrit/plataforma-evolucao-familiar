@@ -1,6 +1,6 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** PENDING_HUMAN — QG-2 de entrega integral PASS 18/18 em 2026-12-09; aguarda a janela da VPS (humano) para QG-3 e aceite (base `be15b60`; desbloqueado pelo [18](18-correcao-e2e-cobrinha.md) em 2026-12-09). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** PENDING_HUMAN — QG-2 de entrega integral PASS 18/18 em 2026-12-09; V2 disponibilizada à equipe de testes na VPS; aguarda QG-3 e aceite (base `be15b60`; desbloqueado pelo [18](18-correcao-e2e-cobrinha.md) em 2026-12-09). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
 
 **QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
@@ -36,7 +36,7 @@ Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
 
 ## Retomada do QG-2 de entrega
 
-O ticket 17 corrigiu expectativas desatualizadas da Feira e de Ligue os Pontos e registrou 31/31 no e2e isolado. Na execução integral seguinte, as outras 17 checagens passaram, mas o e2e falhou na Cobrinha. A Cobrinha também falhou em nova checagem isolada no mesmo ambiente. A recarga automática encontrou EPERM ao gerar o cliente Prisma no Windows. O [ticket 18](18-correcao-e2e-cobrinha.md) corrigiu a execução com servidores locais desatualizados. O QG-2 integral seguinte passou 18/18 e `--verificar-entrega` retornou exit 0. A versão e o resultado das migrações/carga da VPS ainda precisam ser informados pelo responsável. [Procedimento de implantação](../../estado/procedimento-homolog-deploy.md).
+O ticket 17 corrigiu expectativas desatualizadas da Feira e de Ligue os Pontos e registrou 31/31 no e2e isolado. Na execução integral seguinte, as outras 17 checagens passaram, mas o e2e falhou na Cobrinha. A Cobrinha também falhou em nova checagem isolada no mesmo ambiente. A recarga automática encontrou EPERM ao gerar o cliente Prisma no Windows. O [ticket 18](18-correcao-e2e-cobrinha.md) corrigiu a execução com servidores locais desatualizados. O QG-2 integral seguinte passou 18/18 e `--verificar-entrega` retornou exit 0. O responsável informou em 10/12/2026 a imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3` na VPS de testes, com acesso restrito à equipe. Resultados de migrações/carga, QG-3 e aceite final ainda pendentes de registro. [Procedimento de implantação](../../estado/procedimento-homolog-deploy.md).
 
 ## Recorte de catálogo na publicação
 

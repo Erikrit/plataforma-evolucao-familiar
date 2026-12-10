@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-10 · V2 na VPS de testes.** O responsável pelo Produto informou a imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3` disponível exclusivamente à equipe de testes. QG-2 integral PASS 18/18; QG-3 e aceite final pendentes. Sem disponibilização ampla.
+
 - **2026-12-09 · V2-PALCO 08B homologação PASS.** O responsável pelo Produto confirmou H1–H14. Aceites corretivos de 08E/08F consolidados. PALCO 08D READY para implementação.
 
 - **2026-12-09 · V2-PALCO 08F homologação PASS.** Aceite confirmado pelo responsável pelo Produto após a revisão `3f67e85`. HOM-08F-06 concluído. Lotes 08B H1–H3/H5/H12–H14 continuam pendentes antes do 08D.

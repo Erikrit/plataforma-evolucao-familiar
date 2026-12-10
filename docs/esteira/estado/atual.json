@@ -45,7 +45,7 @@
     "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
   },
   "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Humano prepara a VPS de testes (banco, migrações, carga oficial, dados fictícios) e informa a versão; depois /implementar 07-homologacao para QG-3 --entrega e roteiro de aceite.",
+  "proximaAcao": "V2 na VPS de testes (56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3), acesso restrito à equipe. Confirmar preparo da base e executar 07-homologacao (QG-3 --entrega e aceite final).",
   "atualizadoEm": "2026-12-09",
   "modulo": {
     "id": "04-evolucao-familiar",
@@ -70,7 +70,7 @@
     "escopo": "Ticket 07 — fechamento integral da V2: reset local (humano), migrações+carga oficial, regressão, QG-2 de entrega integral; depois VPS (humano), QG-3 e aceite final. Inclui M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12 e V2-PALCO.",
     "tickets": "docs/esteira/tickets/v2-experiencia/",
     "risco": "medio",
-    "proximaAcao": "Humano prepara a VPS de testes (banco, migrações, carga oficial, dados fictícios) e informa a versão; depois /implementar 07-homologacao para QG-3 --entrega e roteiro de aceite.",
+    "proximaAcao": "V2 na VPS de testes (56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3), acesso restrito à equipe. Confirmar preparo da base e executar 07-homologacao (QG-3 --entrega e aceite final).",
     "ticketAtivo": {
       "ticket": "07-homologacao",
       "estado": "PENDING_HUMAN",
@@ -83,7 +83,7 @@
         "docs/esteira/estado/atual.json"
       ],
       "qg2": "PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-      "pendente": "Humano: recriar banco da VPS de testes, migrações, carga oficial e dados fictícios, e informar a versão instalada; depois QG-3 --entrega e roteiro de aceite."
+      "pendente": "VPS com imagem 56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3 informada pelo Produto em 2026-12-10, restrita à equipe. Confirmar migrações/carga e dados fictícios; QG-3 e aceite final pendentes."
     },
     "decisoes": [
       "2026-12-09: catálogo local conferido após reset/carga/seed — 14 ativos, 210 fases; retirados fora.",

@@ -2,7 +2,7 @@
 
 **Atualização:** 2026-12-05  
 **Base auditada na reconciliação de tickets:** `develop` em `6bbd2f3` (V2-PALCO 02 em validação) e `master` em `c798f73`. Não presumir que a VPS esteja no commit da `develop`: identificar a imagem/versão em homologação final.  
-**Fonte do estado de uso:** declaração do responsável pelo produto em 2026-11-24. **A URL HTTPS e a versão exata em execução na VPS não foram verificadas nesta revisão documental.**
+**Fonte do estado de uso:** declaração do responsável pelo produto em 2026-11-24. **Em 10/12/2026, o responsável informou a V2 em testes restritos na VPS, imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3`.** A saúde e a configuração do ambiente não foram verificadas diretamente nesta atualização documental.
 
 ## 1. Situação vigente — leitura prioritária
 
@@ -77,7 +77,7 @@ Decisões de Produto aprovadas em 29/11/2026 (1A, 2A, 3A, 4A com proteção excl
 
 **V2 — Curadoria.** PALCO 05A retirou oito jogos e o 05B arquivou Robô com Setas. O catálogo oficial da V2 foi conferido na carga local com **14 jogos ativos e 210 fases-base**. Canais do Jardim e as demais reposições ficam para depois da V2. [Ordem e dependências](../esteira/PLANO-UNIFICADO-V2.md).
 
-**V2 — Jogos 2D e palco imersivo.** O lote 2D foi ativado. PALCO 08B e as correções 08E/08F tiveram aceite humano, e o visual do catálogo 08D foi homologado. Barquinho continua reprovado e desativado. O ticket 17 ajustou o e2e da Feira e de Ligue os Pontos após as mudanças aprovadas. O ticket 18 corrigiu o ambiente de execução do e2e. O QG-2 integral da V2 passou 18/18 em 09/12/2026. V2-EXPERIENCIA 07 aguarda a identificação e homologação da versão na VPS, com QG-3 e aceite humano. A implantação ainda não está confirmada. [Estado atual da esteira](../esteira/estado/atual.json) · [Fila integrada](../esteira/PLANO-UNIFICADO-V2.md).
+**V2 — Jogos 2D e palco imersivo.** O lote 2D foi ativado. PALCO 08B e as correções 08E/08F tiveram aceite humano, e o visual do catálogo 08D foi homologado. Barquinho continua reprovado e desativado. O ticket 17 ajustou o e2e da Feira e de Ligue os Pontos após as mudanças aprovadas. O ticket 18 corrigiu o ambiente de execução do e2e. O QG-2 integral da V2 passou 18/18 em 09/12/2026. V2-EXPERIENCIA 07 aguarda a homologação final da versão na VPS, com QG-3 e aceite humano. A implantação da V2 foi informada pelo responsável em 10/12/2026, imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3`, disponível exclusivamente à equipe de testes. QG-3 e aceite final pendentes. [Estado atual da esteira](../esteira/estado/atual.json) · [Fila integrada](../esteira/PLANO-UNIFICADO-V2.md).
 
 **Visão do backlog residual (sem reabrir tickets):** contraste `dimmed` ([M1 05](../esteira/tickets/m1-correcoes-2911/05-proposto-contraste-dimmed.md)), smoke `lan-ope` ([V2 10](../esteira/tickets/v2-experiencia/10-proposto-smoke-lan-ope.md)), resumo por área ([V2 09](../esteira/tickets/v2-experiencia/09-proposto-resumo-por-area.md)) e revisão de segurança ([LAN 04](../esteira/tickets/preparacao-lancamento/04-revisao-seguranca.md)). Estados, prioridade e bloqueios no [plano integrado](../esteira/PLANO-UNIFICADO-V2.md).
 

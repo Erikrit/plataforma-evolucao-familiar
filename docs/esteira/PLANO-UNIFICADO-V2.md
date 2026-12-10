@@ -62,7 +62,7 @@
 | **6A.4** | [V2-PALCO 08F](tickets/v2-palco-jogos/08f-reaceite-jogos.md) | COMPLETED; homologação PASS | Aceite do Produto em 09/12/2026, base `3f67e85`. |
 | **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | COMPLETED (homologado 09/12) | Concluído; segue o fechamento da V2. |
 | **6D** | [V2-EXPERIENCIA 18 — e2e da Cobrinha](tickets/v2-experiencia/18-correcao-e2e-cobrinha.md) | COMPLETED | Corrigida a execução com servidores locais desatualizados; QG-2 integral PASS. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING_HUMAN | QG-2 integral PASS 18/18. Aguardar preparo e identificação da versão na VPS, QG-3 e aceite final. |
+| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING_HUMAN | QG-2 integral PASS 18/18. VPS de testes com imagem `56fbc7d` informada pelo Produto; QG-3 e aceite final pendentes. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
