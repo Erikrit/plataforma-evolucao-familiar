@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 01 concluído (qg2 PENDENTE_ENTREGA); próximo /implementar 02-historias-e-pontos após confirmar READY.",
+  "proximaAcao": "PILOTO-01: 02 em IN_PROGRESS.",
   "atualizadoEm": "2026-12-13",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,40 +22,31 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "/implementar 02-historias-e-pontos (verificar bloqueios/READY).",
+    "proximaAcao": "02-historias-e-pontos em execução.",
     "ticketAtivo": {
-      "ticket": "01-regua-progressao",
-      "estado": "COMPLETED",
+      "ticket": "02-historias-e-pontos",
+      "estado": "IN_PROGRESS",
       "tipo": "melhoria_funcional",
       "risco": "medio",
       "branch": "develop",
-      "base": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
+      "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
       "arquivos": [
-        "apps/api/package.json",
-        "apps/api/scripts/check-niveis-catalogo.mjs",
+        "apps/api/prisma/catalogo-jogos-historias-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-historias-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-tracado-e5.mjs",
         "apps/api/scripts/lib-regua-jogos.mjs",
         "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/lib-regua-niveis.mjs",
-        "apps/api/scripts/regua-niveis.mjs",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/regua-niveis-baseline.json",
         "apps/api/scripts/regua-niveis-migrados.json",
-        "esteira.config.json"
+        "apps/api/scripts/regua-niveis-baseline.json",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/web/src/lib/objetos-figuras.ts",
+        "apps/web/src/lib/figuras-twemoji.ts",
+        "apps/web/public/figuras/twemoji/"
       ],
       "criterios": [
-        "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455"
-      ],
-      "qg1": "PASS — sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088 (docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T19-49-56-631Z.json)",
-      "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações, 4 julgamentos (3 corrigidos). Especificação: 01a–d atendidos; parciais (métricas por variante, piora numérica) corrigidos.",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
-      "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
-      "mensagemCommit": "feat(jogos): régua de progressão por nível e linha de base do catálogo\n\nMede os quatro níveis × 15 fases × variantes dos jogos ativos (PIL-P03-01): acusa a\nsaturação do deslocamento na fase 15, versiona a linha de base e fiscaliza só migrados e\nnovos, sem dar conteúdo por corrigido.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "evidencias": "test:regua-niveis 18/18; test:regua 72/72; regua:niveis --estrito exit 0: 14 ativos, 840 configurações, 1680 variantes, 1797 achados pendentes (baseline sha256:063e7e77…), portão incremental PASS, diagnóstico NÃO APROVADO.",
-      "pendencias": [
-        "hashCatalogo cobre a configuração bruta; mudança só em regras-niveis não acende catalogoMudou (pega por ids/piora).",
-        "compararPiora ignora piora só em métrica secundária (atalho declarado)."
+        "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455",
+        "PIL-P03-02 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:457-459",
+        "PIL-P03-03 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:461-463"
       ]
     },
     "criteriosAceite": [
@@ -69,18 +60,20 @@
     "decisoes": [
       "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
       "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
-      "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05)."
+      "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",
+      "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
+      "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita."
     ],
     "atualizadoEm": "2026-12-13",
     "verificacao": {
       "qg1": {
-        "status": "PASS",
+        "status": "BLOCKED",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-13T19:49:56.631Z",
-        "base": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
-        "head": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
-        "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
+        "em": "2026-12-13T20:51:01.641Z",
+        "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
+        "head": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
+        "fingerprint": "sha256:648655ad1ef18bc5dcc0d482464b45c41e24061226f6691152025aeeb39ac01d",
         "checagens": [
           {
             "nome": "lint",
@@ -101,6 +94,25 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "BLOCKED",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": null,
+            "motivo": "api-local: não respondeu em http://localhost:3001/saude depois de subir"
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "regua-jogos",
             "status": "PASS",
             "comando": "npm run test:regua -w @pef/api",
@@ -111,12 +123,19 @@
             "status": "PASS",
             "comando": "npm run test:regua-niveis -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "BLOCKED",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": null,
+            "motivo": "api-local: não respondeu em http://localhost:3001/saude depois de subir"
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T19-49-56-631Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T20-51-01-641Z.json"
       }
     },
-    "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088"
+    "fingerprint": "sha256:648655ad1ef18bc5dcc0d482464b45c41e24061226f6691152025aeeb39ac01d"
   },
   "demandasConcluidas": [
     {

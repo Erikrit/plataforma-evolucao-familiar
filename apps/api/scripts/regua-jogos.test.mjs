@@ -263,6 +263,30 @@ test("ordenação: intrusa igual a uma cena da história admite duas respostas",
   assert.deepEqual(falhasDe(relatorio, "resposta-unica").map((f) => f.variante), [1]);
 });
 
+// ---- PILOTO-01, ticket 02 (PIL-P03-02): intrusas plausíveis e figuras distintas sem nomes ----
+
+test("ordenação: intrusa plausível (do mesmo cenário) desempata o empate em cenas e intrusas", () => {
+  const semNomes = [{ enunciado: "A", cenas: manha, ocultarNomes: true }, { enunciado: "B", cenas: lanche, ocultarNomes: true }];
+  const intrusaDe = (i, plausivel) => ({
+    ...(i ? cena("leite", "Beber o leite no copo", "🥤") : cena("bone", "Pôr o boné", "🧢")),
+    ...(plausivel ? { plausivel: true } : {}),
+  });
+  const comIntrusa = (plausivel) => ({ conjuntos: semNomes.map((c, i) => ({ ...c, intrusas: [intrusaDe(i, plausivel)] })) });
+  const passa = avaliarCatalogo([jogo("ordenacao", [comIntrusa(false), comIntrusa(true)])]);
+  assert.deepEqual(falhasDe(passa, "progressao"), []);
+  assert.deepEqual(passa.jogos[0].fases.map((f) => [f.metricas.intrusas, f.metricas.plausiveis]), [[1, 0], [1, 1]]);
+  const falha = avaliarCatalogo([jogo("ordenacao", [comIntrusa(true), comIntrusa(false)])]);
+  assert.deepEqual(falhasDe(falha, "progressao").map((f) => f.fase), [2]);
+});
+
+test("ordenação: sem nomes, duas peças com a mesma figura admitem duas respostas", () => {
+  const repetida = [cena("molhar", "Molhar a terra com água", "💧"), cena("broto", "Broto nasce", "🌱"), cena("regar", "Regar o broto com água", "💧")];
+  const relatorio = avaliarCatalogo([
+    jogo("ordenacao", [{ conjuntos: [{ enunciado: "A", cenas: repetida, ocultarNomes: true }, { enunciado: "B", cenas: repetida }] }]),
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "resposta-unica").map((f) => f.variante), [1]);
+});
+
 test("peças de letra e número se descrevem sozinhas; números fora de ordem não têm solução", () => {
   const letras = (palavra) => [...palavra].map((l, i) => cena(`${palavra}-${i}`, l, l));
   const numeros = (lista) => lista.map((n) => cena(`n${n}`, String(n), String(n)));
@@ -843,7 +867,7 @@ test("tracado: contorno coerente aprova, com pontos e passo como métricas", () 
   const outra = { ...casa, nome: "Estrela", simbolo: "⭐", pontos: QUADRADO.toReversed() };
   const relatorio = avaliarCatalogo([jogo("tracado", [{ conjuntos: [casa, outra] }])]);
   assert.deepEqual(relatorio.falhas, []);
-  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1 });
+  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1, curvas: 4 });
 });
 
 test("tracado: pontos sobrepostos, fora do quadro, poucos ou demais e passo inválido reprovam", () => {
@@ -911,6 +935,19 @@ test("tracado: os pontos crescem; o passo desempata e não cai", () => {
   assert.deepEqual(relatorio.jogos[0].fases.map((f) => [f.metricas.pontos, f.metricas.passo]), [[8, 1], [8, 2], [9, 1]]);
   assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
     [3, "passo 2 → 1: a dificuldade cai"],
+  ]);
+});
+
+// PILOTO-01, ticket 02 (PIL-P03-03): mudanças de direção medem a forma, não só a quantidade de pontos.
+test("tracado: curvas contam as mudanças de direção de 30° ou mais e desempatam pontos e passo", () => {
+  // Oito pontos num círculo: viradas de 45° em todos (8 curvas); no quadrado, só os 4 cantos viram.
+  const circulo = Array.from({ length: 8 }, (_, i) => [Math.round(50 + 40 * Math.cos((i * Math.PI) / 4)), Math.round(50 + 40 * Math.sin((i * Math.PI) / 4))]);
+  // Dezesseis pontos num círculo: viradas de 22,5°, abaixo de 30° (nenhuma curva).
+  const redondo = Array.from({ length: 16 }, (_, i) => [Math.round(50 + 45 * Math.cos((i * Math.PI) / 8)), Math.round(50 + 45 * Math.sin((i * Math.PI) / 8))]);
+  const relatorio = avaliarCatalogo([jogo("tracado", [tracado(QUADRADO), tracado(circulo), tracado(QUADRADO), tracado(redondo, { nome: "Lua", simbolo: "🌙" })])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => f.metricas.curvas), [4, 8, 4, 0]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "pontos 8 → 8: a métrica do motor não cresce"],
   ]);
 });
 

@@ -92,6 +92,21 @@ export const VOCABULARIO_FIGURAS = {
   "🍂": ["folha"], "🧽": ["esponja"], "🩹": ["curativo"],
   "🐬": ["golfinho"], "🦈": ["tubarao"], "🦜": ["papagaio"], "🐿️": ["esquilo"], "🦥": ["preguica"],
   "🐻‍❄️": ["urso"], "🦓": ["zebra"], "🐐": ["cabra"],
+  // PILOTO-01, ticket 02: figuras das histórias de Médio, Difícil e Expert (revisão humana na homologação).
+  "♻️": ["recicl", "lixo"], "🥛": ["leite"], "🌾": ["trigo", "campo", "arroz", "farinha", "palha"], "🚚": ["caminhao"],
+  "🍿": ["pipoca"], "🎣": ["vara", "pesc", "anzol"], "🧊": ["gelo", "gelar"], "🍳": ["frigideira", "frit"],
+  "🧣": ["cachecol"], "⛄": ["boneco"], "🦴": ["osso"], "📖": ["livro", "lend", "ler"], "🪱": ["minhoca"],
+  "🎫": ["bilhete"], "🌄": ["montanha"], "🍭": ["picole", "pirulito"], "🪵": ["madeira", "lenha", "tronco"],
+  "🪚": ["serr"], "🔨": ["martel"], "🖌️": ["pincel", "pint"], "🪺": ["ninho"], "🌴": ["coqueiro", "palmeira"],
+  "🥧": ["torta"], "🧱": ["tijolo"], "🏗️": ["guindaste", "obra"], "👑": ["rei", "coroa"], "🌼": ["flor"],
+  "🎃": ["abobora"], "🫘": ["feijao", "cacau", "semente"], "🍫": ["chocolate"], "🤕": ["machuc"],
+  "🛋️": ["sofa", "descans"], "😊": ["bem", "feliz"], "🥄": ["colher"], "🐛": ["lagarta"], "🍅": ["tomate"],
+  "🍕": ["pizza"], "🥬": ["alface"], "🥗": ["salada"], "🧥": ["casaco"], "🍨": ["sorvete"], "🍦": ["sorvete"],
+  "🖼️": ["quadro"], "👀": ["olh", "mostr"], "🧈": ["manteiga"], "🦉": ["coruja"], "✋": ["mao"],
+  "🔦": ["lanterna"], "🔍": ["lupa", "procur"], "🔎": ["lupa", "procur"], "🪡": ["agulha", "costur"],
+  "🚰": ["torneira"], "🍚": ["arroz"], "🪜": ["escada"], "🏡": ["casa"], "👋": ["solt"],
+  "🌊": ["mar", "rio", "lago", "onda"], "🦺": ["colete"], "🌅": ["sol"], "🪨": ["pedra"], "🌿": ["planta", "feijao"],
+  "🪓": ["machado", "cort"], "🛖": ["cabana"], "🩴": ["chinelo"], "🐫": ["camelo"], "🌲": ["pinheiro", "arvore"], "🤖": ["robo"], "🎵": ["musica"],
   "🔵": ["circulo"], "🟢": ["circulo"], "🟥": ["quadrado"], "🔺": ["triangulo"], "🔻": ["triangulo"],
 };
 
@@ -179,7 +194,7 @@ const TERMOS_CENAS = {
   "📮": ["correio"],
   "🎉": ["festa", "cantar"],
   "🎁": ["presente", "embrulh"],
-  "🌬️": ["vento"],
+  "🌬️": ["vento", "sopr"],
   "🪣": ["balde"],
   "🧽": ["esponja", "molhar", "lavar"],
   "🚪": ["porta", "sair"],
@@ -196,7 +211,7 @@ const TERMOS_CENAS = {
   "🌧️": ["chuva"],
   "🍎": ["maca"],
   "🥕": ["cenoura"],
-  "🔥": ["fogo", "forno", "assar", "cozinh"],
+  "🔥": ["fogo", "forno", "assar", "cozinh", "fogueira"],
   "💧": ["gota", "agua", "enxagu", "molh"],
   "🧼": ["sabao", "sabonete", "lavar"],
   "☀️": ["sol"],
@@ -338,7 +353,8 @@ const METRICAS = {
   escolha: { principal: "opcoes", secundarias: ["semelhanca", "parecidas"], extras: ["proporcao"] },
   sequencia: { principal: "periodo", secundarias: ["comprimento", "lacunaNoMeio"] },
   // Ticket 13: Pequenos com nome, Médios sem nome, Grandes com intrusas; a pista sai nos empates.
-  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista"] },
+  // PILOTO-01, ticket 02 (PIL-P03-02): intrusa plausível (do mesmo cenário, fora da história) desempata.
+  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista", "plausiveis"] },
   // Ticket 12: Sudoku cresce em casas vazias; Robô com setas, em curvas (comandos a planejar).
   sudoku: { principal: "vazias", secundarias: ["tamanho"] },
   robo: { principal: "curvas", secundarias: [], naoCaem: ["passos"], extras: ["decisoes"] },
@@ -365,7 +381,8 @@ const METRICAS = {
   // distrator do mesmo grupo) desempatam e não caem.
   diferencas: { principal: "figuras", secundarias: ["alvos", "sutis"], naoCaem: ["alvos", "sutis"] },
   // DEV-CAT-M1-CONTEUDO, ticket 09: mais pontos; a contagem de 2 em 2 desempata e não volta a 1 em 1.
-  tracado: { principal: "pontos", secundarias: ["passo"], naoCaem: ["passo"] },
+  // PILOTO-01, ticket 02 (PIL-P03-03): curvas (mudanças de direção) medem a forma e desempatam.
+  tracado: { principal: "pontos", secundarias: ["passo", "curvas"], naoCaem: ["passo"] },
   contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
@@ -683,11 +700,26 @@ function conferirContorno(pontos, rotulos) {
   return falhas;
 }
 
+/** Virada mínima que conta como mudança de direção no traço (PIL-P03-03). */
+const VIRADA_MIN_GRAUS = 30;
+
+/** Pontos onde o traço (fechado) muda de direção em 30° ou mais. */
+function contarViradas(pontos) {
+  if (!Array.isArray(pontos) || pontos.length < 3 || pontos.some((p) => !Array.isArray(p) || p.length !== 2)) return 0;
+  const n = pontos.length;
+  return pontos.filter((b, i) => {
+    const [a, c] = [pontos[(i - 1 + n) % n], pontos[(i + 1) % n]];
+    const giro = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const graus = Math.abs(((giro + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * (180 / Math.PI);
+    return graus >= VIRADA_MIN_GRAUS - 1e-9;
+  }).length;
+}
+
 function avaliarTracado(conjunto) {
   const falhas = [];
   const pontos = conjunto.pontos ?? [];
   const passo = conjunto.passo;
-  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0 };
+  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0, curvas: contarViradas(pontos) };
   if (!Array.isArray(pontos) || pontos.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite))) {
     return { metricas, falhas: [["solucao", "pontos precisam ser pares [x, y]"]] };
   }
@@ -1608,7 +1640,9 @@ const MOTORES = {
       if (cenas.length < 2 || new Set(todas.map((cena) => cena.id)).size !== todas.length) {
         falhas.push(["solucao", "cenas insuficientes ou com ids repetidos"]);
       }
-      if (todas.some((cena, i) => todas.some((outra, j) => j > i && igualVisivel(cena, outra)))) {
+      // Sem nomes, a criança só vê a figura: duas peças com o mesmo símbolo também se confundem.
+      const iguais = conjunto.ocultarNomes ? (a, b) => a.simbolo === b.simbolo : igualVisivel;
+      if (todas.some((cena, i) => todas.some((outra, j) => j > i && iguais(cena, outra)))) {
         falhas.push(["resposta-unica", "duas peças iguais admitem mais de uma ordem"]);
       }
       // Do menor ao maior (ticket 12): a ordem certa é a crescente.
@@ -1628,6 +1662,7 @@ const MOTORES = {
           semNomes: conjunto.ocultarNomes ? 1 : 0,
           intrusas: intrusas.length,
           semPista: conjunto.dica ? 0 : 1,
+          plausiveis: intrusas.filter((intrusa) => intrusa.plausivel === true).length,
         },
         falhas,
       };

@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01
 
-**Status:** PENDING — aguardando dependências internas do PILOTO-01.
+**Status:** IN_PROGRESS — base a486514a6b2394d2d5e3a0db3b8dadb931a6d42a (01 COMPLETED). Decisões humanas 13/12: Pontos com métrica de curvas e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos neste ticket.
 
 **Costura:** `catalogo-jogos-historias-e5.mjs`, `catalogo-jogos-tracado-e5.mjs`, métricas dos motores ordenacao/tracado; régua progressiva e partidas reais.
 

@@ -268,8 +268,10 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
   const objetos = new Map([...mapa.matchAll(/"([^"]+)": "([^"]+)"/g)].map((m) => [m[1], m[2]]));
   const semObjeto = new Set();
   const repetem = [];
-  for (const fase of CATALOGO_JOGOS_HISTORIAS_E5[0].fases) {
-    for (const conjunto of fase.configuracao.conjuntos ?? [fase.configuracao]) {
+  // PILOTO-01, ticket 02: vale para os quatro níveis (Médio, Difícil e Expert têm histórias próprias).
+  const configuracoes = CATALOGO_JOGOS_HISTORIAS_E5[0].fases.flatMap((fase) => [fase.configuracao, ...Object.values(fase.configuracao.niveis ?? {})]);
+  for (const configuracao of configuracoes) {
+    for (const conjunto of configuracao.conjuntos ?? [configuracao]) {
       if (!conjunto.ocultarNomes) continue;
       for (const cena of [...conjunto.cenas, ...(conjunto.intrusas ?? [])]) {
         const objeto = objetos.get(cena.simbolo);
@@ -277,6 +279,13 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
         else if (objeto.toLowerCase() === cena.nome.toLowerCase()) repetem.push(cena.nome);
       }
     }
+  }
+  // PILOTO-01, ticket 02: a marca de intrusa plausível é curadoria; não chega à partida (entregaria a intrusa).
+  const comPlausivel = configuracoes.find((c) => c.conjuntos?.some((conjunto) => conjunto.intrusas?.some((i) => i.plausivel)));
+  assert.ok(comPlausivel, "há intrusa plausível no catálogo");
+  for (const indice of comPlausivel.conjuntos.keys()) {
+    const conteudo = montarConteudoMotor("ordenacao", comPlausivel, () => indice);
+    assert.ok(!JSON.stringify(conteudo).includes("plausivel"), "partida sem a marca de intrusa plausível");
   }
   assert.deepEqual([...semObjeto], [], `Cenas sem objeto para o leitor de tela: ${[...semObjeto].join(" ")}`);
   assert.deepEqual(repetem, [], `Objeto igual ao nome da ação: ${repetem.join(", ")}`);

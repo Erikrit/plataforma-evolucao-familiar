@@ -241,8 +241,9 @@ test("diagnóstico cobre todos os jogos ativos nos 4 níveis × 15 fases e todas
   assert.equal(real.aprovado, false, "achado de progressão impede PASS geral");
 });
 
-test("saturação na fase 15 dos cinco jogos do P03 não passa silenciosamente", () => {
-  for (const id of P03) {
+test("saturação na fase 15 dos jogos do P03 ainda não migrados não passa silenciosamente", () => {
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  for (const id of P03.filter((jogo) => !migrados.includes(jogo))) {
     const jogo = real.jogos.find((j) => j.id === id);
     assert.equal(jogo?.status, "FAIL", id);
     for (const nivel of ["medio", "dificil", "expert"]) {
@@ -250,6 +251,30 @@ test("saturação na fase 15 dos cinco jogos do P03 não passa silenciosamente",
       assert.equal(jogo.niveis[nivel][14].criterios.repeticao, "FAIL", `${id} ${nivel} fase 15`);
     }
   }
+});
+
+// PILOTO-01, ticket 02 (PIL-P03-01/02/03): Histórias e Ligue os Pontos corrigidos e fiscalizados.
+test("Histórias e Ligue os Pontos migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  for (const id of ["historias-cenas", "ligue-pontos"]) {
+    assert.ok(migrados.includes(id), `${id} na lista de migrados`);
+    const jogo = real.jogos.find((j) => j.id === id);
+    assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);
+    assert.equal(jogo.status, "PASS", id);
+    for (const nivel of NIVEIS) assert.equal(jogo.niveis[nivel].length, 15, `${id} ${nivel}`);
+  }
+});
+
+test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
+  const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
+  const recuos = [];
+  for (let i = 1; i < NIVEIS.length; i += 1) {
+    niveis[NIVEIS[i]].forEach((fase, f) => {
+      const abaixo = niveis[NIVEIS[i - 1]][f].metricas.curvas;
+      if (fase.metricas.curvas < abaixo) recuos.push(`${NIVEIS[i]} fase ${f + 1}: ${abaixo} → ${fase.metricas.curvas}`);
+    });
+  }
+  assert.deepEqual(recuos, []);
 });
 
 test("portão incremental passa no catálogo atual contra a linha de base versionada, sem dar conteúdo por corrigido", () => {
