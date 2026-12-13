@@ -13,6 +13,7 @@ Carregar só o trecho que a demanda toca: localizar o ID com `grep -n` e ler a f
 | Estado, lacunas, homologação | `docs/produto/STATUS-E-ESCOPO.md` |
 | **Fila de tickets V2, dependências e prevenção de duplicações** | **`docs/esteira/PLANO-UNIFICADO-V2.md`**, conferir estado ativo em `atual.json` antes de executar |
 | Autoridade, níveis, CT | `docs/produto/GOVERNANCA.md` |
+| Conselho de planejamento, especialistas e fluxo | [conselho-produto.md](conselho-produto.md) |
 | Visão e limites | `docs/produto/DOCUMENTO-MESTRE.md` |
 | Regra funcional e critérios de aceite | `docs/modulos/<id>/ESPECIFICACAO.md` |
 | Experiência | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` |
@@ -33,6 +34,8 @@ Resumo; a regra está em `docs/produto/GOVERNANCA.md` §4–6.
 - Saúde, criança, permissão, segurança e perda de dados com impacto material não são L1.
 - Decisão `APROVADA` ou `DOCUMENTADA` vale até surgir conflito material novo.
 - Incerteza de autorização, saúde ou criança: `NEEDS_DECISION`; seguir só com o trabalho independente.
+
+- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [conselho-produto.md](conselho-produto.md); não acionar para ticket técnico READY. Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
 
 ## Divisão do trabalho
 

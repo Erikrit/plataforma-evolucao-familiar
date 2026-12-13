@@ -16,6 +16,10 @@ O histórico fechado está no [snapshot Git da V1](https://github.com/Erikrit/pl
 
 O `atual.json` é **compacto**. Ler o checkpoint e a `demanda` ativa, sem trazer de volta demandas antigas. Ao gravar, preservar os campos correntes e registrar apenas conclusões novas e resumidas. Não copiar documentos inteiros para prompts.
 
+## Conselho de planejamento
+
+Para concepção, melhoria de produto, curadoria ou evolução de padrões, usar **Conselho: <demanda>**. A sessão principal assume a direção, lê `docs/agents/conselho-produto.md`, convoca somente agentes relevantes (em paralelo quando independentes), consolida pareceres e solicita apenas decisões L3. A configuração em `.claude/agents` é fonte dos espelhos; os especialistas não editam diretamente fontes ou código. Padrões podem evoluir conforme governança; princípios e pilares são protegidos. Se não houver ferramentas de subagentes, declarar a limitação; revisão simulada não equivale a auditoria independente. O conselho não assume nem modifica a demanda técnica ativa; entregar somente ao fluxo existente com aprovação aplicável.
+
 ## Esteira v2
 
 Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cursor/agents` são **gerados** por `npm run esteira:sincronizar`. O Cursor lê `.claude/skills` diretamente. Guia: `docs/esteira/COMO-USAR.md`.
@@ -25,7 +29,7 @@ Fluxo: `triagem` → `sabatina` e `planejar` quando necessário → `implementar
 - **Implementar:** `tdd` nas costuras → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador` uma vez → conclusão com `qg2: PENDENTE_ENTREGA`, fingerprint, `mensagemCommit` e `/clear`. Um ticket por sessão; o hook `um-ticket-por-sessao` bloqueia o segundo `/implementar`.
 - **QG-2 por entrega:** roda uma vez no fechamento (ticket marcado `**Fecha entrega:** sim` ou pedido do humano), com `--entrega` sobre o diff inteiro desde `referenciaBase`, e QG-3 se fechar módulo. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
 - **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
-- **Subagentes, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`.
+- **Subagentes técnicos, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`; distintos dos especialistas de planejamento.
 - **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.
 
 Estados: `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`.
