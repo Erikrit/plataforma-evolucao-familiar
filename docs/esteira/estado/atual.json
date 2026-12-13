@@ -1,13 +1,13 @@
 {
   "schemaVersao": 2,
-  "estado": "READY",
-  "proximaAcao": "PILOTO-01 ativo: /implementar 01-regua-progressao (READY).",
+  "estado": "IN_PROGRESS",
+  "proximaAcao": "PILOTO-01: 01 concluído (qg2 PENDENTE_ENTREGA); próximo /implementar 02-historias-e-pontos após confirmar READY.",
   "atualizadoEm": "2026-12-13",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
     "origem": "humano",
-    "estado": "READY",
+    "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
@@ -22,12 +22,41 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "/implementar 01-regua-progressao",
+    "proximaAcao": "/implementar 02-historias-e-pontos (verificar bloqueios/READY).",
     "ticketAtivo": {
       "ticket": "01-regua-progressao",
-      "estado": "READY",
+      "estado": "COMPLETED",
       "tipo": "melhoria_funcional",
-      "risco": "medio"
+      "risco": "medio",
+      "branch": "develop",
+      "base": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
+      "arquivos": [
+        "apps/api/package.json",
+        "apps/api/scripts/check-niveis-catalogo.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/lib-regua-niveis.mjs",
+        "apps/api/scripts/regua-niveis.mjs",
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/api/scripts/regua-niveis-baseline.json",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "esteira.config.json"
+      ],
+      "criterios": [
+        "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455"
+      ],
+      "qg1": "PASS — sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088 (docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T19-49-56-631Z.json)",
+      "qg2": "PENDENTE_ENTREGA",
+      "revisao": "Padrões: 0 violações, 4 julgamentos (3 corrigidos). Especificação: 01a–d atendidos; parciais (métricas por variante, piora numérica) corrigidos.",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
+      "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
+      "mensagemCommit": "feat(jogos): régua de progressão por nível e linha de base do catálogo\n\nMede os quatro níveis × 15 fases × variantes dos jogos ativos (PIL-P03-01): acusa a\nsaturação do deslocamento na fase 15, versiona a linha de base e fiscaliza só migrados e\nnovos, sem dar conteúdo por corrigido.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "evidencias": "test:regua-niveis 18/18; test:regua 72/72; regua:niveis --estrito exit 0: 14 ativos, 840 configurações, 1680 variantes, 1797 achados pendentes (baseline sha256:063e7e77…), portão incremental PASS, diagnóstico NÃO APROVADO.",
+      "pendencias": [
+        "hashCatalogo cobre a configuração bruta; mudança só em regras-niveis não acende catalogoMudou (pega por ids/piora).",
+        "compararPiora ignora piora só em métrica secundária (atalho declarado)."
+      ]
     },
     "criteriosAceite": [
       "PIL-P01-01..06",
@@ -39,9 +68,55 @@
     "bloqueios": [],
     "decisoes": [
       "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
-      "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy."
+      "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
+      "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05)."
     ],
-    "atualizadoEm": "2026-12-13"
+    "atualizadoEm": "2026-12-13",
+    "verificacao": {
+      "qg1": {
+        "status": "PASS",
+        "integral": false,
+        "entrega": false,
+        "em": "2026-12-13T19:49:56.631Z",
+        "base": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
+        "head": "b54603e446ca6755592829ba4a0cd77ee7cf130a",
+        "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "PASS",
+            "comando": "npm run test:afetados",
+            "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T19-49-56-631Z.json"
+      }
+    },
+    "fingerprint": "sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088"
   },
   "demandasConcluidas": [
     {

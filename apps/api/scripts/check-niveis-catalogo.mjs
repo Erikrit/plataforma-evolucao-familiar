@@ -1,6 +1,8 @@
 /**
  * Cobertura de níveis nos jogos ativos (V2-PALCO 08B).
  * Inventário por jogo e motor; cada nível monta conteúdo jogável.
+ * Prova existência e montagem, não progressão: a dificuldade por nível/fase/variante é medida por
+ * `npm run regua:niveis -w @pef/api` (PIL-P03-01).
  */
 import assert from "node:assert/strict";
 import { CATALOGO_JOGOS_E5, ativos } from "../prisma/catalogos-oficiais.mjs";

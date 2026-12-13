@@ -1012,3 +1012,11 @@ test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07: catálogo com 14 jogo
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => Boolean(c.ocultarNomes) === f.numero >= 6)));
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => ((c.intrusas ?? []).length > 0) === f.numero >= 11)));
 });
+
+test("orquestra: o elenco de seis músicos (SOCRTE, HOM-08E-05) é válido como no motor; outra letra não", () => {
+  const fase = (seqs) => ({ cenarios: [seqs, seqs.map((s) => s.split("").reverse().join(""))] });
+  const seis = avaliarCatalogo([jogo("orquestra", [fase(["SOC", "CRT", "ETRC"])])]);
+  assert.deepEqual(falhasDe(seis, "solucao"), []);
+  const invalida = avaliarCatalogo([jogo("orquestra", [fase(["SOX", "CRT", "ETRC"])])]);
+  assert.ok(falhasDe(invalida, "solucao").some((f) => f.detalhe === "sequência inválida"));
+});

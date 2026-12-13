@@ -4,7 +4,9 @@
 
 **Bloqueado por:** nenhum.
 
-**Status:** READY — plano aprovado, demanda ativa e sem dependência externa; ainda não iniciado.
+**Status:** COMPLETED — base b54603e446ca6755592829ba4a0cd77ee7cf130a; QG-1 PASS sha256:3777473bcafd21ae3ecefbd63ecc8fe187435edf8143621be1a429c2f709e088; verificador PASS.
+
+**QG-2:** PENDENTE_ENTREGA
 
 **Costura:** `apps/api/scripts/lib-regua-jogos.mjs`, `check-niveis-catalogo.mjs`, `niveis-catalogo.mjs`, catálogo composto (funções/testes focalizados).
 
@@ -23,10 +25,33 @@ Ler as regras canonizadas PIL-P03-01 e as métricas atuais dos motores. A condi�
 
 ## Critérios
 
-- [ ] PIL-P03-01a — Teste de infraestrutura red/green detecta repetição de configuração mesmo se houver quatro níveis montáveis; detecta regressão e aceita aumento real por métrica secundária; cobre ambas as dimensões e todas variantes.
-- [ ] PIL-P03-01b — Relatório inicial de todos ativos com 4×15 e variantes (inventário atual, sem número de títulos fixo), estados por critério e versão/hash; saturação real dos cinco jogos não passa silenciosamente.
-- [ ] PIL-P03-01c — Cenário de teste: título fora da migração com falha baseline continua explicitamente diagnosticado; nova regressão reprova; título marcado migrado/novo com a mesma falha reprova; aprovação após correção não reabre o achado antigo. Nenhuma dispensa de testes obrigatórios existentes.
-- [ ] PIL-P03-01d — Testes apresentam comandos reexecutáveis e referência da baseline; nenhum conteúdo do catálogo é dado como corrigido neste ticket.
+- [x] PIL-P03-01a — Teste de infraestrutura red/green detecta repetição de configuração mesmo se houver quatro níveis montáveis; detecta regressão e aceita aumento real por métrica secundária; cobre ambas as dimensões e todas variantes.
+- [x] PIL-P03-01b — Relatório inicial de todos ativos com 4×15 e variantes (inventário atual, sem número de títulos fixo), estados por critério e versão/hash; saturação real dos cinco jogos não passa silenciosamente.
+- [x] PIL-P03-01c — Cenário de teste: título fora da migração com falha baseline continua explicitamente diagnosticado; nova regressão reprova; título marcado migrado/novo com a mesma falha reprova; aprovação após correção não reabre o achado antigo. Nenhuma dispensa de testes obrigatórios existentes.
+- [x] PIL-P03-01d — Testes apresentam comandos reexecutáveis e referência da baseline; nenhum conteúdo do catálogo é dado como corrigido neste ticket.
+
+## Decisões de implementação
+
+- 2026-12-13: o verificador da Orquestra na régua (`lib-regua-jogos.mjs`) aceitava só `SOCR`; o motor (`motores-jogos.ts`) aceita `SOCRTE` desde a HOM-08E-05 (seis músicos no Médio+). Alinhado ao motor, com teste; sem isso a régua por nível dava 261 falsos achados de solução. Correção de verificador defasado, não mudança de regra: a raiz continua aprovada sem alteração do catálogo.
+
+## Evidências
+
+- `npm run test:regua-niveis -w @pef/api` 18/18; `npm run test:regua -w @pef/api` 72/72.
+- `npm run regua:niveis -w @pef/api -- --estrito` exit 0: 14 ativos × 4 × 15 = 840 configurações, 1680 variantes; 1797 achados pendentes; portão incremental PASS; diagnóstico NÃO APROVADO (sem PASS geral).
+- Linha de base `apps/api/scripts/regua-niveis-baseline.json` (catálogo sha256:063e7e772d378219dd90c639ea98adbfa78d7103f09a7854d9d1525d362fae91); migrados `regua-niveis-migrados.json` vazio.
+- Pendências para a calibração: o hash cobre a configuração bruta (mudança só em `regras-niveis` é pega por ids/piora, não por `catalogoMudou`); piora só em métrica secundária não é detectada (atalho declarado).
+
+**mensagemCommit:**
+
+```
+feat(jogos): régua de progressão por nível e linha de base do catálogo
+
+Mede os quatro níveis × 15 fases × variantes dos jogos ativos (PIL-P03-01): acusa a
+saturação do deslocamento na fase 15, versiona a linha de base e fiscaliza só migrados e
+novos, sem dar conteúdo por corrigido.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```
 
 ## Execução no Claude Code
 

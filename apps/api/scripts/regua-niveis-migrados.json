@@ -1,0 +1,4 @@
+{
+  "nota": "PIL-P03-01: títulos fiscalizados de forma estrita pela régua por nível. Começa vazia; um título só entra quando passa todas as variantes (npm run regua:niveis -w @pef/api -- --jogo <id>). Retirar título exige decisão registrada.",
+  "migrados": []
+}

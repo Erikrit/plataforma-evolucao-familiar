@@ -1173,7 +1173,8 @@ const MOTORES = {
       let consecutivos = 0;
       let ecos = 0;
       for (const seq of sequencias) {
-        if (typeof seq !== "string" || seq.length < 2 || !/^[SOCR]+$/.test(seq)) {
+        // Mesmo alfabeto do motor (motores-jogos.ts): Médio+ usa seis músicos, com T e E (HOM-08E-05).
+        if (typeof seq !== "string" || seq.length < 2 || !/^[SOCRTE]+$/.test(seq)) {
           falhas.push(["solucao", "sequência inválida"]);
           continue;
         }
@@ -1700,6 +1701,57 @@ function avaliarDificuldadePorTrilha(jogo, fases) {
   return falhas;
 }
 
+/** Mecânicas com verificador na régua. */
+export const temVerificador = (tipoMecanica) => Object.hasOwn(MOTORES, tipoMecanica);
+
+/**
+ * Avalia uma configuração jogável (a raiz da fase ou a de um nível). Devolve as variantes avaliadas
+ * (métricas, falhas e chave da solução), as falhas de variedade e as métricas da variante mais fácil:
+ * a criança pode cair em qualquer uma. Mecânica sem verificador devolve `null`.
+ */
+export function avaliarConfiguracao(tipoMecanica, configuracao) {
+  const motor = MOTORES[tipoMecanica];
+  if (!motor) return null;
+  const { principal, secundarias, naoCaem = [], extras = [] } = METRICAS[tipoMecanica];
+  const variantes = motor.variantes(configuracao ?? {});
+  const avaliacoes = variantes.map((variante) => ({ ...motor.avaliar(variante), chave: motor.chave(variante) }));
+  const metricas = {};
+  for (const nome of [principal, ...secundarias, ...naoCaem, ...extras]) {
+    metricas[nome] = avaliacoes.length ? Math.min(...avaliacoes.map((a) => a.metricas[nome])) : 0;
+  }
+  return { avaliacoes, variedade: avaliarVariedade(motor, variantes), metricas };
+}
+
+/**
+ * Compara as métricas da variante mais fácil de duas configurações: a principal não cai; empatada,
+ * alguma secundária cresce; as que `naoCaem` não caem. Devolve os motivos de reprovação.
+ */
+export function compararProgressao(tipoMecanica, antes, agora) {
+  const { principal, secundarias, naoCaem = [] } = METRICAS[tipoMecanica];
+  const motivos = [];
+  const trajeto = `${principal} ${antes[principal]} → ${agora[principal]}`;
+  if (agora[principal] < antes[principal]) {
+    motivos.push(`${trajeto}: a dificuldade cai`);
+  } else if (agora[principal] === antes[principal] && !secundarias.some((s) => agora[s] > antes[s])) {
+    motivos.push(`${trajeto}: a métrica do motor não cresce`);
+  }
+  for (const nome of naoCaem.filter((m) => agora[m] < antes[m])) {
+    motivos.push(`${nome} ${antes[nome]} → ${agora[nome]}: a dificuldade cai`);
+  }
+  return motivos;
+}
+
+/**
+ * Piora de uma mesma configuração entre duas versões: a principal ou uma métrica que não pode cair ficou
+ * menor. atalho: piora só em secundária não é detectada; evoluir se a calibração precisar.
+ */
+export function compararPiora(tipoMecanica, antes, agora) {
+  const { principal, naoCaem = [] } = METRICAS[tipoMecanica];
+  return [principal, ...naoCaem]
+    .filter((nome, i, lista) => lista.indexOf(nome) === i && agora[nome] < antes[nome])
+    .map((nome) => `${nome} ${antes[nome]} → ${agora[nome]}`);
+}
+
 /**
  * Avalia o catálogo de jogos. `aprovado` é falso se houver qualquer falha.
  * Variantes e fases são numeradas a partir de 1.
@@ -1709,45 +1761,28 @@ export function avaliarCatalogo(catalogo) {
   const jogos = [];
 
   for (const jogo of catalogo) {
-    const motor = MOTORES[jogo.tipoMecanica];
     const registrar = (fase, variante, regra, detalhe) =>
       falhas.push({ jogo: jogo.id, fase, ...(variante ? { variante } : {}), regra, detalhe });
-    if (!motor) {
+    if (!temVerificador(jogo.tipoMecanica)) {
       registrar(undefined, undefined, "motor", `mecânica “${jogo.tipoMecanica}” sem verificador`);
       continue;
     }
-    const { principal, secundarias, naoCaem = [], extras = [] } = METRICAS[jogo.tipoMecanica];
     const fases = [];
 
     for (const fase of jogo.fases) {
-      const variantes = motor.variantes(fase.configuracao ?? {});
-      if (variantes.length < 2) registrar(fase.numero, undefined, "variedade", "fase com menos de duas variantes");
-      const avaliacoes = variantes.map((variante) => motor.avaliar(variante));
+      const { avaliacoes, variedade, metricas } = avaliarConfiguracao(jogo.tipoMecanica, fase.configuracao);
+      if (avaliacoes.length < 2) registrar(fase.numero, undefined, "variedade", "fase com menos de duas variantes");
       avaliacoes.forEach(({ falhas: lista }, i) =>
         lista.forEach(([regra, detalhe]) => registrar(fase.numero, i + 1, regra, detalhe)),
       );
-      avaliarVariedade(motor, variantes).forEach(([regra, detalhe, variante]) =>
-        registrar(fase.numero, variante, regra, detalhe),
-      );
-      // A fase vale pela variante mais fácil: a criança pode cair em qualquer uma.
-      const metricas = {};
-      for (const nome of [principal, ...secundarias, ...naoCaem, ...extras]) {
-        metricas[nome] = avaliacoes.length ? Math.min(...avaliacoes.map((a) => a.metricas[nome])) : 0;
-      }
+      variedade.forEach(([regra, detalhe, variante]) => registrar(fase.numero, variante, regra, detalhe));
       fases.push({ numero: fase.numero, metricas });
     }
 
     for (let i = 1; i < fases.length; i += 1) {
-      const [antes, agora] = [fases[i - 1].metricas, fases[i].metricas];
-      const trajeto = `${principal} ${antes[principal]} → ${agora[principal]}`;
-      if (agora[principal] < antes[principal]) {
-        registrar(fases[i].numero, undefined, "progressao", `${trajeto}: a dificuldade cai`);
-      } else if (agora[principal] === antes[principal] && !secundarias.some((s) => agora[s] > antes[s])) {
-        registrar(fases[i].numero, undefined, "progressao", `${trajeto}: a métrica do motor não cresce`);
-      }
-      for (const nome of naoCaem.filter((m) => agora[m] < antes[m])) {
-        registrar(fases[i].numero, undefined, "progressao", `${nome} ${antes[nome]} → ${agora[nome]}: a dificuldade cai`);
-      }
+      compararProgressao(jogo.tipoMecanica, fases[i - 1].metricas, fases[i].metricas).forEach((motivo) =>
+        registrar(fases[i].numero, undefined, "progressao", motivo),
+      );
     }
     avaliarDificuldadePorTrilha(jogo, fases).forEach(([fase, detalhe]) => registrar(fase, undefined, "dificuldade-trilha", detalhe));
     jogos.push({ id: jogo.id, tipoMecanica: jogo.tipoMecanica, fases });
