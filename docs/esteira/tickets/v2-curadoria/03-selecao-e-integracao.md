@@ -1,13 +1,24 @@
-# 03 — Completar as quatro vagas de reposição
+# 03 — Curadoria pós-V2: seis jogos aprovados
 
-**Demanda:** V2-CURADORIA · **Status:** ADIADO para pós-V2 · **Decisão:** CAT-02 A.
+**Demanda:** V2-CURADORIA · **Status:** TRANSFERIDO ao Piloto 01 (planejamento aprovado em 13/12/2026, P04 A). **Não executar este ticket separadamente.**
 
-**Fecha entrega:** sim (planejamento da reposição).
+A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recorte para os **seis** conceitos/protótipos já aprovados em 08/12/2026; preserva a aprovação histórica e substitui a seleção de três vagas restantes. A integração ocorre gradualmente, depois do fechamento da V2 e da correção da régua e controles comuns (Piloto 01, tickets 01–06). Não reativar títulos retirados, nem Oficina das Pontes (reprovado) ou Barquinho no Rio.
 
-[Canais do Jardim](01-canais-do-jardim.md) teve o protótipo aprovado. [Oficina das Pontes](02-oficina-das-pontes.md) foi reprovado e será substituído. Escolher com o Produto três títulos para completar as quatro vagas, priorizando mecânicas diferentes do pacote V2-JOGOS-2D e de Canais do Jardim.
+## Requisitos vigentes da curadoria
 
-Registrar as escolhas e abrir tickets individuais de integração. Cada título deve ter identificador próprio, 15 fases progressivas, aceite de jogabilidade em celular e compatibilidade com DIF, EST, retomada e carga oficial repetível.
+- **PIL-P04-01:** integrar os seis candidatos do [acervo aprovado](referencias-aprovadas/README.md) na ordem abaixo, sem exigir repetição do aceite de conceito dos cinco protótipos já aprovados. Canais exige revisão de mecânica e novo aceite da revisão jogável antes de integrar.
+- **PIL-P04-02:** cada título próprio, quatro níveis (Fácil, Médio, Difícil, Expert), 15 fases por nível e variantes solucionáveis; aplicar régua fortalecida PIL-P03 e contrato REJ/DIF/EST do M03. Diferenciar complexidade por mecânica, sem mero deslocamento/estouro de fase ou tempo como única dificuldade. Não inventar quota mínima de variantes: respeitar o contrato vigente e demonstrar variedade quando houver conteúdos distintos.
+- **PIL-P04-03:** preservar conceito e interação direta do protótipo aprovado, aplicar HUD, Dica/Como jogar sob demanda, controles acessíveis, mapa, retomada, melhor avaliação e arte própria/licenciada conforme padrões vigentes. Priorizar motor existente quando adequado, sem adicionar dependências por conveniência. Registrar créditos e orçamento PAL-09/PAL-10.
+- **PIL-P04-04:** cada integração tem aceite individual de jogabilidade em celular, carga oficial idempotente, isolamento por pessoa e preservação de histórico/estrelas. Sem ativação pública, dados reais ou novo deploy automático. Não confundir aceite anterior de protótipo com entrega integrada homologada.
+- **PIL-P04-05:** sequência gradual e substituição da fila antiga pelos tickets 12–18 do [Piloto 01](../piloto-01/spec.md); fechamento conjunto ticket 19, sem reabrir o QG-3 da V2.
 
-## Execução no Claude Code
+| Ordem | Título | Encaminhamento |
+|---|---|---|
+| 1 | Canais do Jardim | [12 revisão](../piloto-01/12-revisar-canais-jardim.md) → [13 integração](../piloto-01/13-canais-jardim.md) |
+| 2 | Quebra-cabeça da Clareira | [14](../piloto-01/14-quebra-cabeca-clareira.md) |
+| 3 | Órbita das Bolhas | [15](../piloto-01/15-orbita-bolhas.md) |
+| 4 | Farol da Clareira | [16](../piloto-01/16-farol-clareira.md) |
+| 5 | Tangram · Pipa do Céu | [17](../piloto-01/17-tangram-pipa.md) |
+| 6 | Semente ao Vento | [18](../piloto-01/18-semente-vento.md) |
 
-A decisão das três vagas restantes cabe ao Produto. A implementação de cada jogo depende do aceite individual e do contrato validado em [PALCO 08A](../v2-palco-jogos/08a-niveis-piloto.md). O [acervo aprovado](referencias-aprovadas/README.md) reúne cinco candidatos para depois da entrega da V2, na sequência em que foram avaliados. Após a entrega, selecionar quais três preenchem as vagas existentes e tratar os demais como candidatos a inclusão posterior. A integração depende do ticket de cada jogo. Canais do Jardim segue em [ticket próprio](04-integracao-canais-do-jardim.md).
+A ordem é decisão operacional L2 do conselho, baseada na sequência de aprovação e dependências, revisável se houver benefício demonstrado e sem ultrapassar o portão de qualidade. Os critérios funcionais comuns estão no [M03](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md) e nos padrões de jogos; os tickets apenas concretizam a execução.

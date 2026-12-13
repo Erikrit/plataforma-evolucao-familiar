@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-13 · Piloto 01 do Conselho — planejamento aprovado (P01 A, P02 A, P03 e P04 A).** [Plano, decisões e tickets](tickets/piloto-01/spec.md) PENDING, execução somente após fechamento V2-EXPERIENCIA 07. Curadoria: seis títulos, revisão de Canais e aceites individuais. As decisões canônicas de M01/M03, STATUS e fila estão preparadas no patch de consolidação pós-V2 para não acrescentar divergência ao fingerprint vigente; não tocar `atual.json`, QGs ou ambiente. A publicação deste planejamento não é implementação nem homologação.
+
 - **2026-12-10 · V2 na VPS de testes.** O responsável pelo Produto informou a imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3` disponível exclusivamente à equipe de testes. QG-2 integral PASS 18/18; QG-3 e aceite final pendentes. Sem disponibilização ampla.
 
 - **2026-12-09 · V2-PALCO 08B homologação PASS.** O responsável pelo Produto confirmou H1–H14. Aceites corretivos de 08E/08F consolidados. PALCO 08D READY para implementação.

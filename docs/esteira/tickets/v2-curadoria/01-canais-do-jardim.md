@@ -1,6 +1,6 @@
 # 01 — Protótipo de Canais do Jardim
 
-**Demanda:** V2-CURADORIA · **Status:** Protótipo aprovado · **Decisão:** CAT-03 A.
+**Demanda:** V2-CURADORIA · **Status:** COMPLETED — somente protótipo aprovado (08/12/2026); integração transferida ao Piloto 01 · **Decisão:** CAT-03 A.
 
 Criar protótipo jogável independente para celular. Tocar gira uma peça, tocar na comporta libera a água e o percurso animado mostra onde ela chegou. A tentativa mantém a montagem editável.
 

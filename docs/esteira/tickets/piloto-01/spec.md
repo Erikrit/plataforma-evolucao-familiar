@@ -1,0 +1,60 @@
+# PILOTO-01 — Evolução da experiência e qualidade dos jogos
+
+**Decisão de Produto:** 13/12/2026 — P01 A, P02 A, P03 correções e fortalecimento da régua, P04 A. Planejamento aprovado; **execução PENDING, bloqueada até V2-EXPERIENCIA 07 COMPLETED e aceite humano registrado**. Não substituir a demanda em voo, reutilizar fingerprints, executar reset/deploy nem reabrir homologação anterior. Base examinada da V2: `21527c5` (código); conselho versionado em `5499ae9`. Antes de ativar o piloto, conferir branch, HEAD e status efetivo, definir `referenciaBase` própria, preservar evidências da V2.
+
+## Proteção da V2 e consolidação documental
+
+Publicação do planejamento autorizada em 13/12/2026; execução segue bloqueada. `esteira.config.json` ignora tickets e REGISTRO no fingerprint, mas não M01/M03, STATUS ou PLANO-UNIFICADO-V2. Para não introduzir divergência adicional na V2, as alterações canônicas desses quatro arquivos estão completas em [consolidacao-apos-v2.patch](consolidacao-apos-v2.patch), **aprovadas, porém ainda não aplicadas**. A referência a M01 §19 e M03 §18 nos tickets é à redação aprovada do patch, que será incorporada quando o bloqueio for encerrado. Curadoria e modernização já são fontes em tickets ignorados; não duplicar requisitos. O registro da esteira aponta este plano; a fila principal vigente da V2 não é alterada agora.
+
+Antes de ativar o piloto: confirmar V2-EXPERIENCIA 07 COMPLETED e aceite, conferir branch/HEAD, executar `git apply --check docs/esteira/tickets/piloto-01/consolidacao-apos-v2.patch`; se aplicar limpo, `git apply docs/esteira/tickets/piloto-01/consolidacao-apos-v2.patch`. Se houver alteração concorrente dos documentos (especialmente status/fila do fechamento), reconciliar os hunks manualmente preservando as novas evidências e aplicar **apenas** as decisões do piloto. Validar documentos e registrar consolidação; não executar de novo patch já incorporado. Depois da incorporação, fonte canônica é a tabela abaixo. Não reaproveitar/ajustar fingerprint da V2 por força da aprovação de planejamento; qualquer divergência anterior deve ser tratada pela verificação da V2 no commit/base e versão realmente examinados, sem declarar PASS artificial ou reexecutar QG em loop.
+
+## Problema
+
+A apresentação atual comunica pouco o propósito e ações da plataforma; o visual tem oportunidade de aprimoramento; usuários de teste perceberam dificuldade repetida em Histórias, Ligue os Pontos, Trilha, Cobrinha e Feira, instruções permanentes e controles ruins. O acervo possui seis protótipos aprovados aguardando integração. O piloto valida a atuação coordenada do Conselho, especialmente a redução de aprovações operacionais e o uso da régua para prevenir reincidência.
+
+## Requisitos e decisões canônicas
+
+| Frente | Fonte | Estado de Produto |
+|---|---|---|
+| P01 — boas-vindas públicas + apresentação por perfil | [M01 §19](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md), PIL-P01-01..06 | Aprovado; preservar regras de perfil/autorizações e 4/3/2 telas, Pular/Como funciona |
+| P02 — modernização visual | [frente pós-V2](../pos-v2/modernizacao-visual.md), PIL-P02-01..04; Guia de Experiência vigente | Direção aprovada; protótipo e aceite visual ainda pendentes, não atualizar biblioteca só por novidade |
+| P03 — progressão, controles e instruções | [M03](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md), PIL-P03-01..08; E5/DIF/EST/REJ | Correções aprovadas; régua verificável por nível/fase/variante, manter IDs, progresso, acessibilidade, história |
+| P04 — seis novos jogos | [Curadoria 03](../v2-curadoria/03-selecao-e-integracao.md), PIL-P04-01..05 | Seis conceitos aprovados; Canais revisão + novo aceite; jogabilidade individual pré-liberação |
+
+## Parecer consolidado e costuras
+
+Análise multidisciplinar do Conselho (UX/experiência familiar/pedagogia, jogos, arquitetura; revisão de auditor independente na conversa). QP0–QP2 examinados nas fontes de produto e código; QP3 proposta exploratória de boas-vindas e minitutorial por perfil apresentada, protótipo final P02 e revisão de Canais pendentes; QP4 favorável **ao encaminhamento com condições**, sem alegar validação técnica/visual; QP5 escopo aprovado; QP6 este plano. Não há homologação em aparelho nem execução de testes da aplicação nesta análise. A orquestração dos agentes personalizados no Codex permanece não comprovada; subagentes independentes da conversa foram utilizados.
+
+Achados estáticos rastreáveis na base examinada: `apps/api/prisma/niveis-catalogo.mjs` 1–42 satura deslocamentos na fase 15; cinco jogos investigados terminam com configurações iguais nos quatro níveis. `apps/api/scripts/check-niveis-catalogo.mjs` verifica presença/execução, não progressão; `lib-regua-jogos.mjs` mede configuração raiz. A Cobrinha bloqueia interação enquanto uma saída anima; instruções fixas e controles direcionais divergentes exigem revisão de todos os ativos. Confirmar novamente no HEAD quando executar; não presumir que falha de todos os títulos foi demonstrada. A copy de Administrador contradiz decisão 1A de 29/11, sem necessidade de mudar autorização. Fontes educativas: UNICEF (referência em M01), sem promessa de eficácia específica.
+
+- P03: catálogo/carga oficial × régua de conteúdo por nível, testes de motor/solucionabilidade e e2e de partida/mapa; primeiro registrar baseline e implantar fiscalização incremental, depois corrigir por jogo; não exigir todos os jogos saneados no primeiro ticket. No fechamento, verificar catálogo ativo integral: PASS estrito nos cinco corrigidos e seis novos; não regressão nos demais e diagnóstico explícito dos achados fora do recorte, sem falso PASS geral. Evitar reexecutar checagens se evidência válida e causa raiz ainda não foi corrigida.
+- P01: rotas públicas, apresentação autenticada, teste de perfil, storage de visualização existente e acessibilidade; não mexer em permissão/endpoint por apresentação.
+- P02: protótipo isolado → aceite humano → tokens/componentes → aplicação por módulos com regressão responsiva, acessibilidade e desempenho mensurado. Mantine atual é ponto de partida; POC de nova lib só se ganho demonstrado e demanda própria quando material. Não confundir referência exploratória com visual aceito.
+- P04: cada título tem referência própria, matriz e testes de resolubilidade, jogabilidade, carga repetível e progresso segregado; aprovados como conceito não são automaticamente jogos integrados homologados.
+
+## Ordem de execução
+
+Todos os tickets começam PENDING e herdam o bloqueio externo de fechamento da V2, não criar demanda ativa enquanto o bloqueio persistir. A sequência concreta está nos arquivos numerados, uma sessão por ticket. Transições para READY apenas ao verificar dependências e aceites. As frentes P01/P02 são logicamente independentes de P03, mas executar serialmente no mesmo checkout para evitar colisão e preservar a regra de uma demanda/ticket ativo.
+
+| Lote | Tickets | Resultado |
+|---|---|---|
+| Fundação de qualidade dos jogos | 01 | Régua incremental, diagnóstico e linha de base |
+| Correções dos jogos | 02–06 | Histórias/Pontos, Trilha, Cobrinha, Feira, ajuda/controles e inspeção demais ativos |
+| Apresentação | 07–08 | Página pública e FUN-10 por perfil |
+| Modernização | 09–11 (inclui subtickets 11) | Protótipo/aceite, base visual e aplicação por módulos |
+| Curadoria e expansão | 12–18 | Revisão de Canais e seis integrações individuais |
+| Fechamento | 19 | Regressão e aceite final do piloto, não da V2 já entregue |
+
+O numerador é uma ordem operacional aprovada dentro de L2; não é nova prioridade estratégica. Corrigir os jogos e a régua antes de ampliar catálogo (P04). A execução pode aproveitar um ticket isolado em nova sessão quando dependências forem satisfeitas, sem abrir mais de um ticket ativo. Todas as decisões de padrões podem evoluir em L1/L2 com justificativa e fonte atualizada; princípios/pilares/escopo L3 exigem a Governança.
+
+## Fora do escopo
+
+Árvore da Vida, funcionalidades novas não descritas, alteração de regras/recompensas vigentes, aplicação de IA em runtime, publicação pública, migração obrigatória de Mantine, mudança do design Família Viva sem aceite, reativação de títulos retirados, reset de banco, mudança do ambiente VPS/V2, coleta adicional de dados de uso. Revisão de segurança de lançamento permanece obrigação independente antes de dados reais; esta entrega não é autorização de lançamento.
+
+## Execução no Claude Code
+
+Quando V2-EXPERIENCIA 07 estiver COMPLETED e o humano confirmar fechamento, iniciar `/esteira demanda PILOTO-01 — docs/esteira/tickets/piloto-01/spec.md` para triagem e ativação formal. Não limpar demandas antigas nem mudar o estado em vigor antes disso. Não reabrir sabatina das decisões P01–P04; solicitar somente aceites materiais pendentes, decisões L3 realmente novas e revisões profissionais aplicáveis. Executar `/implementar 01-regua-progressao` no diretório da demanda, seguindo fronteira e o modelo existente a cada sessão; `/clear` entre tickets.
+
+Os aceites dos protótipos (09/12), visuais de apresentação e de jogabilidade dos títulos integrados (13–18) são **aceites intermediários de produto**, registrados pelo humano com versão e evidência representativa; não exigem `/homologar` técnico de entrega, nem outro QG-2 integral. Usar QG-1, verificações focais e checagens avulsas pertinentes, ou QG-2 próprio apenas pelo gatilho `qg2NoTicket`. O `/homologar` técnico integral desta entrega só ocorre no 19 após QG-2 PASS. Se o aceite intermediário faltar, registrar pendência e não passar ao ticket dependente.
+
+Por ticket QG-1 (críticos) e `qg2: PENDENTE_ENTREGA`; QG-2 próprio somente pelo gatilho `qg2NoTicket`. No ticket 19, executar QG-2 --entrega uma vez sobre diff integral, QG-3 --entrega se fechar módulo, e /homologar após PASS/fingerprint conferido. Se falha real, corrigir a causa (no máximo três tentativas pela mesma causa raiz; depois diagnóstico/BLOCKED), sem maquiar testes ou reaprovar fontes. Atualizar estado e registro somente na ativação e transições reais. Commit/deploy continuam sob autorização específica do humano.

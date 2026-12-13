@@ -4,13 +4,13 @@ Referências jogáveis aprovadas pelo Produto em 08/12/2026. Para jogar, baixe o
 
 | Ordem | Protótipo | Fases de demonstração | Encaminhamento |
 |---|---|---:|---|
-| 01 | [Canais do Jardim](Canais-do-Jardim.html) | 3 | V2-CURADORIA 04, antes do fechamento da V2 |
+| 01 | [Canais do Jardim](Canais-do-Jardim.html) | 3 | Pós-V2, Piloto 01 tickets 12 e 13 |
 | 02 | [Quebra-cabeça da Clareira](Quebra-Cabeca-da-Clareira-8-Pecas.html) | 1 | Pós-V2, versão com duas peças por figura |
 | 03 | [Órbita das Bolhas](Bubbler-Orbita-das-Bolhas.html) | 1 | Pós-V2 |
 | 04 | [Farol da Clareira](Farol-da-Clareira.html) | 1 | Pós-V2 |
 | 05 | [Tangram · Pipa do Céu](Tangram-Pipa-do-Ceu.html) | 1 | Pós-V2 |
 | 06 | [Semente ao Vento](Semente-ao-Vento.html) | 1 | Pós-V2 |
 
-Canais do Jardim tem integração prevista na V2 pelo [ticket 04](../04-integracao-canais-do-jardim.md). Os outros cinco ficam na [curadoria pós-V2](../03-selecao-e-integracao.md). A aprovação dos protótipos forma um conjunto de candidatos para as três vagas restantes e para futuras inclusões.
+**Decisão P04 A de 13/12/2026:** todos os seis serão integrados gradualmente no pós-V2, conforme [curadoria atualizada](../03-selecao-e-integracao.md) e Piloto 01. O antigo ticket 04 foi transferido; Canais exige revisão de mecânica e reaceite da revisão jogável antes de integrar. Os outros cinco preservam os aceites dos protótipos; cada jogo integrado exige teste e aceite de jogabilidade no celular.
 
-Na integração, preservar a interação direta no cenário e aplicar as 15 fases progressivas, os quatro níveis, o mapa, a retomada e as regras vigentes de DIF e EST. Validar a jogabilidade no celular e a carga oficial repetível.
+Na integração, preservar a interação direta no cenário e aplicar as 15 fases progressivas por nível, os quatro níveis, o mapa, a retomada e as regras vigentes de DIF e EST. Validar a jogabilidade no celular e a carga oficial repetível.
