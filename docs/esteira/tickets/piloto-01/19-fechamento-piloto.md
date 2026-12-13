@@ -1,10 +1,14 @@
-# 19 — Regressão e fechamento do Piloto 01
+# 19 — Regressão, fechamento do Piloto 01 e validações transferidas da V2
 
 **Status:** PENDING
 
-**Bloqueado por:** fechamento V2-EXPERIENCIA 07; 01–18 incluindo subtickets de 11, protótipos e aceites humanos aplicáveis.
+**Bloqueado por:** 01–18 incluindo subtickets de 11, protótipos e aceites humanos aplicáveis
 
 **Fecha entrega:** sim
+
+**QG-3 obrigatório:** sim
+
+**Aceite humano obrigatório:** sim
 
 **Risco:** alto (regressão de autorizações e persistência no fluxo de entrega).
 
@@ -13,11 +17,21 @@
 ## Critérios
 
 - [ ] PIL-P01/P02 — Boas-vindas e tutorial por perfil, Pular/Começar/Como funciona, UX mobile, privacidade, contraste, foco e ausência de regressão visual/funcional nos módulos; evidência dos protótipos aceitos e telas implementadas.
-- [ ] PIL-P03 — Matriz de todos os jogos ativos, níveis/fases/variantes, validação incremental consolidada e relatório de curvas/solucionabilidade sem regressões semânticas; exceções justificadas e revisadas, nenhum equivalente indevido/saturação; verificar ajuda e controles com amostras em dispositivo.
+- [ ] PIL-P03 — Matriz de todos os jogos ativos, níveis/fases/variantes e diagnóstico integral; PASS estrito dos cinco corrigidos e seis novos sem saturação/equivalência indevida, não regressão nos demais, achados preexistentes fora do recorte explicitamente encaminhados sem declarar PASS geral; verificar ajuda e controles com amostras em dispositivo.
 - [ ] PIL-P04 — Seis jogos integrados e aceites individuais registrados, catálogo/carga repetível e progresso preservado; nenhuma reativação indevida.
-- [ ] QP6 — Auditor de produto confere critérios e evidências; registrar limitações e achados concretos, sem declarar teste humano ou desempenho que não tenha sido executado. A execução técnica preserva o QG-3 histórico da V2; nova versão tem sua própria evidência.
-- [ ] Entrega técnica — Portão de entrega integral conforme política vigente, sobre o diff desde base do Piloto 01, mais homologação humana solicitada apenas sobre amostras representativas e riscos/aceites obrigatórios; atualizar estado da demanda ativa só quando este piloto estiver formalmente ativo.
+- [ ] QP6 — Auditor de produto confere critérios e evidências; registrar limitações e achados concretos, sem declarar teste humano ou desempenho que não tenha sido executado. Preservar QG-2 histórico da V2 e registro de reprovação; não existe QG-3 aprovado anterior a reaproveitar.
+- [ ] Entrega técnica — Portões QG-2 e QG-3 integrais obrigatórios, um de cada no mesmo diff desde base fixa do Piloto 01, mais homologação humana solicitada apenas sobre amostras representativas e riscos/aceites obrigatórios; atualizar estado da demanda ativa só quando este piloto estiver formalmente ativo.
+
+## Validações transferidas da V2 (sem repetição de entrega)
+
+O [V2-EXPERIENCIA 07](../v2-experiencia/07-homologacao.md) foi TRANSFERIDO por reprovação humana da V2 em 13/12/2026. Nenhum PASS do QG-3/aceite final foi registrado. O QG-2 18/18 de 09/12 permanece histórico, não serve como PASS deste ciclo. Todos os critérios ainda pendentes da V2 abaixo integram o único fechamento 19; não reabrir tickets tecnicamente concluídos ou repetir os aceites anteriores válidos sem motivo de regressão. Usar dados fictícios e evidência da versão efetivamente examinada em aparelho.
+
+- [ ] V2-TXT, V2-VIS, CUI-V2-ACE e JOG-V2-ACE: plurais; Início com cores por pessoa; erro de horários repetidos em pop-up; comemorações de fase/trilha, som e silenciar; movimento reduzido.
+- [ ] J2D-VIS-ACE-01..03 e PAL-IM: palco imersivo por motor, cinco jogos 2D e amostra DOM, Sair/Dica temáticos, acessibilidade, progresso e desempenho; preservar o aceite histórico do portão visual da Trilha (PALCO 04) e fazer regressões pertinentes. Mapa, níveis, variantes e progresso em todos os títulos ativos; catálogo final conforme P04/regra vigente, removidos fora de sugestões e histórico preservado. Não exigir a contagem antiga de 14 títulos após integração dos seis.
+- [ ] V2-EXPERIENCIA 06: localizar e baixar anexos de exames no celular, checar autorizações/escopo; 08: toque e leitor de tela em Medicamentos e Gestão da família; 14: marcador/linha do Histórico com eventos de teste; 15: Operação → Sugestões com conta fictícia operador (320/390/1280) e teclado de pílulas em Enviar sugestão; 16: toque em 320 px, leitor de tela em pop-up Relato R2 e lista dividida C2 e demais itens humanos já pendentes, conforme critérios dos tickets respectivos.
+- [ ] M1-CORRECOES 04/M1-CORR-05A: QG-3 e aceite das correções vigentes da M1 na nova versão; regressão das Entregas 1, 01b e 3 com seus aceites anteriores preservados. DEV-CAT-M1-CONTEUDO 12: incorporar o aceite de catálogo anteriormente registrado, reconciliar M03 §15 e REGISTRO sem duplicar homologação.
+- [ ] Nota de publicação ao responsável: identificar nova imagem/commit da VPS de testes, confirmar migrações/carga oficial compatíveis e dados fictícios sem reset automático; registrar QG-3, resultados humanos e aceite da **nova versão**. Acesso restrito à equipe; não declarar aprovação pública nem executar deploy/reset automático. LAN-PREPARACAO 04 e demais condições de segurança antes de uso real permanecem obrigatórias.
 
 ## Execução no Claude Code
 
-Um ticket por sessão. /implementar este fechamento; aplicar QG-2 --entrega sobre diff integral e QG-3 --entrega se fechar módulo, conforme política; QG-2 no próprio ticket apenas pelo gatilho qg2NoTicket fora do fechamento. /homologar depois de PASS. Não executar deploy, reset, commit ou push automático. Não usar dados reais na homologação.
+Um ticket por sessão. /implementar este fechamento; executar QG-2 `--entrega --integral` e QG-3 `--entrega --integral`, ambos obrigatórios e únicos sobre a base fixa, incluindo smokes herdados não tocados pelo diff. Reaproveitar validações elegíveis apenas com evidência válida, mesma base e fingerprint. QG-2 no próprio ticket apenas pelo gatilho qg2NoTicket fora do fechamento. `/homologar` depois dos PASS, sem repetir QG-3 válido; registrar aceite na nova versão e consolidar o histórico. Publicar candidato técnico validado em develop pelo publicador, sem declarar aceite final pendente como PASS. Não executar deploy ou reset automático. Não usar dados reais na homologação.

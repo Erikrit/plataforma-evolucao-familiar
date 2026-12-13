@@ -12,10 +12,10 @@ O script gera o status; você executa e interpreta.
 | Perfil | Quando | Cobre |
 |---|---|---|
 | `qg1` | A cada fatia pronta e em todo ticket | Verificação rápida, testes afetados e críticos do perfil |
-| `qg2 --entrega` | Fechamento de entrega: ticket com `**Fecha entrega:** sim` ou pedido do humano | Build, testes e áreas tocadas no diff inteiro desde `referenciaBase` |
+| `qg2 --entrega` | Fechamento de entrega: ticket com `**Fecha entrega:** sim` ou pedido do humano | Build, testes e áreas tocadas no diff inteiro desde `demanda.referenciaBase` imutável |
 | `qg2` no ticket | Só quando o diff do ticket casa com `qg2NoTicket` (`--gatilho-qg2`), antes do verificador | O mesmo, sem fechar a entrega |
 | `--checagem <nome>` | Critério de aceite do ticket que cita um smoke ou e2e do QG-2 | Só essa checagem, com evidência e fingerprint próprios; não substitui perfil |
-| `qg3` | Fechamento de módulo ou transversal; com `--entrega` quando fecha a entrega | Regressão integrada |
+| `qg3` | Fechamento de módulo/transversal ou fechamento integral herdado; `--entrega --integral` quando fechar integralmente | Regressão integrada |
 | homologação | Validação, com ou sem código, depois do QG-2 de entrega | [homologacao.md](homologacao.md) |
 
 ## Passos
@@ -45,7 +45,7 @@ Concluído quando toda checagem do resumo aparece no relatório com status, coma
 - `NOT_APPLICABLE`: a verificação não se aplica, com motivo.
 - Checagem **crítica** selecionada é obrigatória em todo perfil que a declara, inclusive no QG-1 de cada ticket; adiar o QG-2 não reduz críticos.
 - `PENDENTE_ENTREGA`: QG-2 adiado para o fechamento de entrega; não conta como `PASS`.
-- Fingerprint divergente invalida a evidência; reexecutar o pertinente.
+- Fingerprint divergente invalida a evidência; reexecutar o pertinente. Avanço da branch não deve apagar o diff da entrega. Não repetir QG-3 PASS integral com base/fingerprint/cobertura válidos.
 - Áreas intocadas com fingerprint válido mantêm sua evidência.
 - O estado versionado recebe resumo que se sustenta sozinho; a saída bruta fica local.
 

@@ -2,13 +2,13 @@
 
 **Status:** PENDING.
 
-**Bloqueado por:** V2-EXPERIENCIA 07; PILOTO-01 11 concluído (usa base visual do 10).
+**Bloqueado por:** PILOTO-01 11 concluído (usa base visual do 10)
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-01, PIL-P02-03 e PIL-P02-04.
 
 **O que entregar:** aplicar a base aceita nas telas de Rotina, Medicamentos e Consultas e exames. Priorizar legibilidade, horários, status inequívocos e ações importantes; não infantilizar a experiência. Manter fluxo, dados, permissões, relato de dose, avisos de segurança, menu lateral, erro em pop-up e navegação atualmente aprovados. Não reintroduzir abas no conteúdo.
 
-**Costura:** aplicação por módulo com componentes compartilhados; `verificar-tela` nas rotas de Cuidados, smokes relevantes e smoke de autorização. Comparação com protótipo e V2 homologada.
+**Costura:** aplicação por módulo com componentes compartilhados; `verificar-tela` nas rotas de Cuidados, smokes relevantes e smoke de autorização. Comparação com protótipo e V2 reprovada (baseline identificada).
 
 **Risco:** médio.
 

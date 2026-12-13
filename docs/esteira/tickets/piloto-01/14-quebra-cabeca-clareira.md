@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** fechamento V2-EXPERIENCIA 07; 13 (inclui o aceite aplicável); 01–06 (régua e controles comuns).
+**Bloqueado por:** 13 (inclui o aceite aplicável); 01–06 (régua e controles comuns)
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 
@@ -22,4 +22,4 @@ Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Quebra-Ca
 
 ## Execução no Claude Code
 
-Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit e publicação são do humano.
+Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push controlados para develop após portões; PR, merge e deploy humanos.

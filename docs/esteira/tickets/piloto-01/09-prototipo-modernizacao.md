@@ -1,12 +1,12 @@
 # 09 — Protótipo visual de Início e Cuidados
 
-**Status:** PENDING — planejado para depois da V2; aceite da direção P02 A não equivale ao aceite deste protótipo.
+**Status:** PENDING — planejado no PILOTO-01; aceite da direção P02 A não equivale ao aceite deste protótipo.
 
-**Bloqueado por:** V2-EXPERIENCIA 07 (QG-3 e aceite final da V2); sem dependência interna do PILOTO-01.
+**Bloqueado por:** nenhum.
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-01, PIL-P02-02 e PIL-P02-04; [Guia de Experiência](../../../ux-ui/GUIA-DE-EXPERIENCIA.md).
 
-**O que entregar:** protótipo navegável em recorte mobile de Início e Cuidados, com exemplo representativo de Desenvolvimento; comparação com a V2 homologada. Identificar melhorias de hierarquia, contraste, espaçamento, ilustrações úteis, navegação e estados. A direção Família Viva continua vigente até aceite da proposta concreta; não aplicar ao código do aplicativo nesta etapa.
+**O que entregar:** protótipo navegável em recorte mobile de Início e Cuidados, com exemplo representativo de Desenvolvimento; comparação com a V2 testada e reprovada. Identificar melhorias de hierarquia, contraste, espaçamento, ilustrações úteis, navegação e estados. A direção Família Viva continua vigente até aceite da proposta concreta; não aplicar ao código do aplicativo nesta etapa.
 
 **Costura:** protótipo interativo autocontido, dados fictícios, registro de antes/depois, parecer UX/arquitetura e portão humano visual; se surgir lacuna que justifique outra tecnologia, descrever POC isolada, sem alterar dependências da aplicação.
 

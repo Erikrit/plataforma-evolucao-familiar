@@ -2,7 +2,7 @@
 
 **Demanda:** PILOTO-01 · **Decisão:** P01 A (13/12/2026)
 **Status:** PENDING
-**Bloqueado por:** 07 e fechamento V2 (V2-EXPERIENCIA 07, QG-3 e aceite final conforme fila integrada).
+**Bloqueado por:** 07
 **Risco:** medio
 **Fonte funcional:** [M01 §19](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md#19-boas-vindas-públicas-e-apresentação-por-perfil--evolução-pós-v2-13122026), PIL-P01-03 a PIL-P01-06, LAN-APR-01 a 05, FUN-04 (decisão 1A de 29/11/2026).
 **Costura:** catálogo de conteúdo da apresentação e navegação existente; `verificar-tela` em Como funciona por perfil; regressão `check:e2`, `smoke:lan-apr` e `smoke:authz`.
@@ -22,4 +22,4 @@
 
 ## Execução no Claude Code
 
-Executar após 07 e desbloqueio externo. Ler M01, fluxo público aprovado e diff anterior; seguir QG-1, revisão e verificador na esteira, validar cada perfil com conta fictícia e registrar evidência de navegação e captura. O QG-2 (somente gatilho `qg2NoTicket` por ticket; fechamento no 19) é da entrega, não por ticket (salvo gatilho crítico previsto). Não alterar permissões para mostrar o minitutorial, não coletar cliques nem executar commit, deploy ou publicação automática.
+Executar após o 07 do Piloto 01. Ler M01, fluxo público aprovado e diff anterior; seguir QG-1, revisão e verificador na esteira, validar cada perfil com conta fictícia e registrar evidência de navegação e captura. O QG-2 (somente gatilho `qg2NoTicket` por ticket; fechamento no 19) é da entrega, não por ticket (salvo gatilho crítico previsto). Não alterar permissões para mostrar o minitutorial, não coletar cliques; usar publicação controlada em develop após portões, sem deploy.

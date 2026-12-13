@@ -21,7 +21,7 @@
 
 1. **Estado em voo:** `docs/esteira/estado/atual.json` e código da branch ativa; **não sobrescrever QG, fingerprint, commit ou ticket em validação por mera reorganização documental**.
 2. **Ordem de execução:** este arquivo. **Requisitos/aceites:** `spec.md` e ticket de cada demanda; **decisões:** Módulos, `DECISOES.md` e Governança.
-3. **Uma entrega não equivale a três testes completos:** cada ticket mantém seus testes afetados. `V2-PALCO 04` tem portão **humano visual da Trilha**; `V2-PALCO 07` consolida regressão técnica do palco; `V2-JOGOS-2D 07` homologa/ativa os jogos novos; **somente `V2-EXPERIENCIA 07` executa o QG-3 integral e aceite final da versão na VPS**, incorporando `M1-CORRECOES 04` e `DEV-CAT-M1-CONTEUDO 12`.
+3. **Uma entrega não equivale a três testes completos:** cada ticket mantém seus testes afetados. `V2-PALCO 04` tem portão **humano visual da Trilha**; `V2-PALCO 07` consolida regressão técnica do palco; `V2-JOGOS-2D 07` homologa/ativa os jogos novos; **desde a reprovação da V2 em 13/12/2026, somente `PILOTO-01 19` executa o QG-3 integral e aceite final da nova versão na VPS**, incorporando `M1-CORRECOES 04` e `DEV-CAT-M1-CONTEUDO 12`.
 4. **Ticket `COMPLETED` não é para reimplementar**, mesmo que um resumo antigo diga READY; `SUPERSEDED` e `CANCELADO` não entram na fila. `PENDING_HUMAN` é verificação pendente, não código pendente.
 5. **Nenhum agente faz deploy, reset da VPS ou publicação automática.** A ordem técnica não autoriza uso real. Sem novas bibliotecas, armazenamento ou sistemas de IA por conveniência; manter arte própria/custo zero e limites de PAL-09/PAL-10.
 
@@ -30,7 +30,7 @@
 | Frente | Concluído / cancelado / movido | Ainda relevante |
 |---|---|---|
 | `DEV-CAT-M1` | 01–04 e 06–17 **COMPLETED**; 05 **DESCARTADO** (não reabrir) | Nenhum ticket funcional novo; recorte homologado |
-| `DEV-CAT-M1-CONTEUDO` | 01–10, 13 e 14 **COMPLETED**; 11 **REPROVADO/BLOCKED** (Barquinho desativado); aceite humano do 12 registrado | **12: somente fechamento QG-3** já **transferido** a `V2-EXPERIENCIA 07`; não executar homologação duplicada |
+| `DEV-CAT-M1-CONTEUDO` | 01–10, 13 e 14 **COMPLETED**; 11 **REPROVADO/BLOCKED** (Barquinho desativado); aceite humano do 12 registrado | **12: somente fechamento QG-3** originalmente transferido a `V2-EXPERIENCIA 07`, agora **transferido** a `PILOTO-01 19`; não executar homologação duplicada |
 | `M1-CORRECOES-2911` | 01, 01b, 03 **COMPLETED/homologados**; 02 **CANCELADO**; 04 **TRANSFERIDO** | **05 contraste `dimmed`**: proposta de correção real de acessibilidade, aguardando priorização |
 | `LAN-PREPARACAO` | 01–03 concluídos e aceitos; 05 encerrado, não reabrir | **04 revisão de segurança NÃO EXECUTADA**: portão **antes de dados reais/lançamento**, independente do palco |
 | `V2-EXPERIENCIA` | 01–06, 08, 11–16 **COMPLETED** no código; 06, 08 e 16 possuem **testes humanos em aparelho pendentes** | **07** fechamento final integrado; **09** resumo por área proposto sem decisão; **10** smoke instável proposto, corrigir somente se reproduzido |
@@ -62,21 +62,25 @@
 | **6A.4** | [V2-PALCO 08F](tickets/v2-palco-jogos/08f-reaceite-jogos.md) | COMPLETED; homologação PASS | Aceite do Produto em 09/12/2026, base `3f67e85`. |
 | **6C** | [V2-PALCO 08D — visual do catálogo de Jogos Digitais](tickets/v2-palco-jogos/08d-capas-catalogo.md) | COMPLETED (homologado 09/12) | Concluído; segue o fechamento da V2. |
 | **6D** | [V2-EXPERIENCIA 18 — e2e da Cobrinha](tickets/v2-experiencia/18-correcao-e2e-cobrinha.md) | COMPLETED | Corrigida a execução com servidores locais desatualizados; QG-2 integral PASS. |
-| **7 — FECHAMENTO INTEGRAL** | **V2-EXPERIENCIA 07** | PENDING_HUMAN | QG-2 integral PASS 18/18. VPS de testes com imagem `56fbc7d` informada pelo Produto; QG-3 e aceite final pendentes. |
+| **7 — FECHAMENTO INTEGRAL TRANSFERIDO** | **V2-EXPERIENCIA 07 → PILOTO-01 19** | TRANSFERIDO — V2 reprovada | QG-2 histórico PASS 18/18, imagem de testes `56fbc7d` reprovada pelo Produto em 13/12/2026. QG-3, aceite final e pendências humanas transferidos, não executados nesta versão. |
 
 **Checkpoints pequenos no meio:** QG por ticket e aceite visual da Trilha são indispensáveis, mas **não** são um segundo QG-3 global.
 
 **Operação em paralelo permitida sem colisão de código:** checar contraste e isolamento dos smokes; revisão documental de segurança; higiene D8 antes do 07 caso seja claramente isolada. **Não iniciar desenvolvimento simultâneo de PALCO 01B/02 nem dos jogos que editam o mesmo arquivo central de partida.**
 
-### Curadoria de reposições
+### Curadoria pós-V2 e Piloto 01 — decisão de 13/12/2026
 
-| Ordem | Ticket | Estado | Dependência |
-|---|---|---|---|
-| C1 | [V2-CURADORIA 01 — Canais do Jardim](tickets/v2-curadoria/01-canais-do-jardim.md) | Protótipo anterior aprovado | Revisão de mecânica e integração pós-V2 em CURADORIA 04. |
-| C2 | [V2-CURADORIA 02 — Oficina das Pontes](tickets/v2-curadoria/02-oficina-das-pontes.md) | Protótipo reprovado | Escolher substituto em C3. |
-| C3 | [V2-CURADORIA 03 — selecionar as três vagas restantes](tickets/v2-curadoria/03-selecao-e-integracao.md) | ADIADO para pós-V2 | Após a V2, selecionar três títulos no [acervo de protótipos aprovados](tickets/v2-curadoria/referencias-aprovadas/README.md). |
+**P01 A, P02 A, P03 correções/régua e P04 A — planejamento aprovado.** [Piloto 01: Evolução da experiência e qualidade dos jogos](tickets/piloto-01/spec.md) está **READY**, após a reprovação da V2 e a transferência do fechamento anterior determinada pelo Produto. Demanda ativa em `atual.json`; iniciar pelo ticket 01 sem exigir homologação da versão reprovada.
 
-O acervo já registra os protótipos aprovados. A seleção das vagas restantes e a integração desses títulos ficam para depois da entrega da V2. Canais do Jardim fica para depois da V2, junto da curadoria dos outros jogos. A mecânica será revisada e homologada antes da integração. A [modernização visual do sistema](tickets/pos-v2/modernizacao-visual.md) será planejada em frente própria pós-V2.
+| Ordem do PILOTO-01 | Frente | Dependência |
+|---|---|---|
+| P03 | Régua de progressão, jogos existentes, ajuda e controles (01–06) | Nenhuma dependência externa |
+| P01 | Boas-vindas públicas e tutorial por perfil (07–08) | 08 depende 07 |
+| P02 | [Modernização visual](tickets/pos-v2/modernizacao-visual.md) (09–11 e subtickets) | Protótipo + aceite antes de aplicação |
+| P04 | [Curadoria 03](tickets/v2-curadoria/03-selecao-e-integracao.md) — seis jogos (12–18) | Régua/controles corrigidos, reaceite de Canais antes de integração e aceite individual de cada título |
+| Fechamento | Ticket 19 | Todos os anteriores e aceites aplicáveis; QG-2+QG-3 integrais únicos, pendências da V2 transferidas e aceite na nova versão |
+
+P04 A substitui a seleção antiga de quatro vagas: são os seis protótipos aprovados no [acervo](tickets/v2-curadoria/referencias-aprovadas/README.md). Curadoria 03/04 foram transferidas ao piloto, sem execução separada. Canais do Jardim conserva a aprovação histórica e exige novo aceite da revisão de mecânica. Oficina das Pontes e Barquinho permanecem fora do escopo. Nenhuma alteração no código ou na VPS nesta reconciliação. O status da V2 é reprovada; os QGs já registrados são históricos. O piloto está ativo, não há bloqueio externo do 07; a seção 3 registra o histórico da fila anterior.
 
 ## 4. Itens fora da fila principal (não esquecer, não antecipar)
 
@@ -104,7 +108,7 @@ O acervo já registra os protótipos aprovados. A seleção das vagas restantes 
 
 ## 6. Portões e próximo comando
 
-Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D aguarda aceite humano.
+**Vigente (13/12/2026):** iniciar `/esteira demanda PILOTO-01` ou `/implementar 01-regua-progressao`; não exigir nova sabatina/planejar nem homologar V2-EXPERIENCIA 07. As etapas abaixo registram a ordem histórica da V2 até a transferência do seu fechamento.
 
 ### Ordem revisada de execução (07/12/2026)
 
@@ -114,9 +118,9 @@ Iniciar V2-PALCO 08 enquanto a Curadoria prototipa os novos jogos e o pacote 2D 
 4. **PALCO 08E:** corrigir achados do 08B (pausa, Pontos, Feira, Orquestra, Cobrinha).
 5. **PALCO 08D:** visual do catálogo de Jogos Digitais, implementado e homologado.
 6. **Fechamento local:** reset, migrações e carga registrados no estado da esteira. QG-2 integral de entrega PASS 18/18 em 09/12/2026.
-7. **Homologação na VPS e entrega:** na janela final, recriar exclusivamente o banco da VPS de homologação, aplicar migrações e carga oficial compatíveis com a versão identificada e preparar dados fictícios. Executar V2-EXPERIENCIA 07, QG-3 e aceite humano antes da entrega.
+7. **Fechamento transferido (13/12/2026):** V2 reprovada pelo Produto; executar PILOTO-01 01–18 + subtickets, depois 19 com QG-2 e QG-3 integrais, pendências herdadas e aceite final na nova versão identificada. Confirmar migrações, carga e dados fictícios; não resetar banco nem implantar automaticamente.
 
-**Reset de dados de teste.** A decisão de Produto admite descartar os dados atuais dos bancos local e da VPS de homologação. Os resets são operações separadas da higienização. Conferir o destino e a versão em cada ambiente antes da operação, reconstruir o ambiente com migrações versionadas e carga oficial e validar o catálogo e o acesso após a carga.
+**Reset de dados de teste.** O reset anteriormente autorizado e executado localmente é histórico; não implica novo reset. A decisão de transferência não autoriza reset local/VPS, deploy ou publicação ampla. Confirmar destino, versão, migrações e carga oficial com dados fictícios; qualquer reset exige nova autorização específica.
 
 
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.

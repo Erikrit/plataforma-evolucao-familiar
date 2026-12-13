@@ -19,8 +19,8 @@ const git = (resto) => new RegExp(GIT + resto, "i");
 const RESTO = String.raw`[^;&|\n]*`;
 
 const REGRAS_GIT = [
-  { re: git(String.raw`commit\b`), motivo: "git commit proibido" },
-  { re: git(String.raw`push\b`), motivo: "git push proibido" },
+  { re: git(String.raw`commit\b`), motivo: "commit direto bloqueado; use o publicador controlado da esteira" },
+  { re: git(String.raw`push\b`), motivo: "push direto bloqueado; use o publicador controlado da esteira" },
   { re: git(String.raw`tag\b`), motivo: "git tag proibido" },
   { re: git(String.raw`release\b`), motivo: "git release proibido" },
   { re: git(String.raw`merge(?![-\w])`), motivo: "git merge proibido" },

@@ -3,10 +3,10 @@
 # authz e smokes com fingerprint. Não faz commit, push nem merge.
 #
 # Uso (no Claude Code ou no terminal, na raiz do repositório):
-#   bash scripts/verificar-local.sh <DEMANDA> <BASE> <perfis...> [--entrega]
+#   bash scripts/verificar-local.sh <DEMANDA> <BASE> <perfis...> [--entrega] [--integral]
 # Exemplos:
 #   bash scripts/verificar-local.sh V2-EXPERIENCIA 19659a9 qg1                       # ciclo do ticket
-#   bash scripts/verificar-local.sh V2-EXPERIENCIA origin/develop qg2 --entrega      # fechamento de entrega
+#   bash scripts/verificar-local.sh V2-EXPERIENCIA demanda qg2 qg3 --entrega --integral      # fechamento de entrega
 #
 # Só roda os perfis pedidos. Build: um só, por `qg.mjs --construir`; o QG o reaproveita
 # (mesma base e fingerprint) em vez de buildar de novo. Banco: generate, migrate e carga
@@ -22,16 +22,25 @@ BASE="${2:?informe a base do diff (commit do ticket ou referenciaBase na entrega
 shift 2
 PERFIS=()
 ENTREGA=0
+INTEGRAL=0
 for arg in "$@"; do
   case "$arg" in
     qg1|qg2|qg3) PERFIS+=("$arg") ;;
     --entrega) ENTREGA=1 ;;
-    *) echo "Argumento inválido: $arg (perfis: qg1 qg2 qg3; opção: --entrega)"; exit 2 ;;
+    --integral) INTEGRAL=1 ;;
+    *) echo "Argumento inválido: $arg (perfis: qg1 qg2 qg3; opções: --entrega --integral)"; exit 2 ;;
   esac
 done
 [ "${#PERFIS[@]}" -gt 0 ] || { echo "Informe os perfis (qg1, qg2, qg3); nenhum roda por padrão."; exit 2; }
 
 [ -f esteira.config.json ] || { echo "Rode na raiz do repositório."; exit 1; }
+if [ "$ENTREGA" = 1 ] || [ "$BASE" = demanda ]; then
+  FIXA="$(node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("esteira.config.json","utf8"));const d=JSON.parse(fs.readFileSync(c.estado,"utf8")).demanda;if(d?.id!==process.argv[1])process.exit(2);if(d.referenciaBase)process.stdout.write(d.referenciaBase);' "$DEMANDA")"
+  if [ -n "$FIXA" ]; then
+    if [ "$BASE" = demanda ] || [ "$BASE" = origin/develop ]; then BASE="$FIXA"; fi
+    [ "$(git rev-parse --verify "$BASE" 2>/dev/null || true)" = "$FIXA" ] || { echo "Base da entrega diverge da base fixa. Recusado."; exit 2; }
+  elif [ "$BASE" = demanda ]; then echo "Fixe a referenciaBase da demanda antes da entrega."; exit 2; fi
+fi
 git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null || { echo "Base $BASE não encontrada; rode git fetch."; exit 1; }
 
 export DATABASE_URL="${DATABASE_URL:-postgresql://pef:pef_dev_local@localhost:5433/pef?schema=public}"
@@ -117,13 +126,14 @@ STATUS=0
 for perfil in "${PERFIS[@]}"; do
   EXTRA=()
   [ "$ENTREGA" = 1 ] && [ "$perfil" != qg1 ] && EXTRA=(--entrega)
+  [ "$INTEGRAL" = 1 ] && EXTRA+=(--integral)
   echo "== Portão $perfil ($DEMANDA, base $BASE)${EXTRA[*]:+ ${EXTRA[*]}}"
   node scripts/esteira/qg.mjs --perfil "$perfil" --demanda "$DEMANDA" --base "$BASE" ${EXTRA[@]+"${EXTRA[@]}"} || STATUS=$?
 done
 
 echo "== Fingerprint dos perfis rodados"
 for perfil in "${PERFIS[@]}"; do
-  node scripts/esteira/qg.mjs --verificar-fingerprint --demanda "$DEMANDA" --perfil "$perfil" || true
+  node scripts/esteira/qg.mjs --verificar-fingerprint --demanda "$DEMANDA" --perfil "$perfil" || STATUS=1
 done
 if [ "$ENTREGA" = 1 ]; then
   node scripts/esteira/qg.mjs --verificar-entrega --demanda "$DEMANDA" || STATUS=1

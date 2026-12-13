@@ -2,7 +2,7 @@
 
 **Status:** PENDING.
 
-**Bloqueado por:** V2-EXPERIENCIA 07; PILOTO-01 11a concluído (usa base visual do 10).
+**Bloqueado por:** PILOTO-01 11a concluído (usa base visual do 10)
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-01, PIL-P02-03 e PIL-P02-04.
 

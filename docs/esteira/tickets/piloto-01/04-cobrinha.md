@@ -2,9 +2,9 @@
 
 **O que entregar:** Calibrar o raciocínio de bloqueios e permitir que saídas independentes não travem globalmente toda a partida.
 
-**Bloqueado por:** 01; Fechamento V2-EXPERIENCIA 07 com QG-3 PASS e aceite humano na VPS, conforme fila vigente
+**Bloqueado por:** 01
 
-**Status:** PENDING — planejado e aprovado; fora da execução até o bloqueio externo e dependências estarem satisfeitos. Não alterar a demanda ativa.
+**Status:** PENDING — aguardando dependências internas do PILOTO-01.
 
 **Costura:** `catalogo-jogos-cobrinha-v2.mjs`, `jogos/cobrinha/partida.ts`, `tabuleiro.tsx`, cena e testes de solução/e2e.
 
@@ -24,4 +24,4 @@ Preservar HOM-08F-03, o Médio começando com seis, o Fácil já aceito e as val
 
 ## Execução no Claude Code
 
-Depois de satisfeitos os bloqueios e ativado o piloto pela triagem, seguir `/implementar` para este ticket, usando TDD conforme costura, revisão de código, verificador, QG-1 e evidências/fingerprints reais da esteira. QG-2 por ticket somente se acionar `qg2NoTicket`; do contrário QG-2 como entrega no fechamento 19. Não modificar arquitetura ou requisitos fora do recorte; preservar dados fictícios no ensaio e histórico real, sem operação destrutiva. Entregar mensagem de commit e roteiro de homologação aplicável, sem commit/deploy automático.
+Após as dependências internas, com PILOTO-01 ativo, seguir `/implementar` para este ticket, usando TDD conforme costura, revisão de código, verificador, QG-1 e evidências/fingerprints reais da esteira. QG-2 por ticket somente se acionar `qg2NoTicket`; do contrário QG-2 como entrega no fechamento 19. Não modificar arquitetura ou requisitos fora do recorte; preservar dados fictícios no ensaio e histórico real, sem operação destrutiva. Entregar mensagem de commit e roteiro de homologação aplicável, com publicação controlada em develop após portões; sem deploy automático.

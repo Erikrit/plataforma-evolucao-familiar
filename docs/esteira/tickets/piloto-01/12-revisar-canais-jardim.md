@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** fechamento V2-EXPERIENCIA 07; 06 (régua e controles comuns verificados).
+**Bloqueado por:** 06 (régua e controles comuns verificados)
 
 **Risco:** medio
 
@@ -20,4 +20,4 @@ Revisar a mecânica de Canais conforme [registro original](../v2-curadoria/01-ca
 
 ## Execução no Claude Code
 
-Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit e publicação são do humano.
+Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push controlados para develop após portões; PR, merge e deploy humanos.

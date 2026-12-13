@@ -1,12 +1,14 @@
 # 07: Homologação final integrada da V2 — único QG-3
 
-**Status:** PENDING_HUMAN — QG-2 de entrega integral PASS 18/18 em 2026-12-09; V2 disponibilizada à equipe de testes na VPS; aguarda QG-3 e aceite (base `be15b60`; desbloqueado pelo [18](18-correcao-e2e-cobrinha.md) em 2026-12-09). A reexecução do QG-2 `--entrega --integral` de 2026-12-09 (HEAD `cd89068`) teve 17 de 18 checagens PASS; o `e2e-partida-2d` falhou na Cobrinha. Este ticket é o **dono único do QG-3 integral e do aceite da versão na VPS**, depois de V2-PALCO 07/08/08A/08B/08D e V2-JOGOS-2D 07. **Não repetir** QG-3 separado para catálogo, M1 ou LAN. [Fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Status:** TRANSFERIDO — V2 reprovada pelo responsável do Produto em 13/12/2026; QG-3 e aceite final não executados/aprovados. O único dono do fechamento integrado passa a ser [PILOTO-01 19](../piloto-01/19-fechamento-piloto.md), após as correções. QG-2 integral 18/18 de 09/12 preservado apenas como evidência histórica do commit examinado.
 
 **QG-2:** PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21 (07, 2026-12-09, qg2-2026-12-09T23-09-34-183Z.json)
 
-**Fecha entrega:** sim
+**Fechamento transferido:** PILOTO-01 19. Este ticket é histórico; nenhuma execução separada.
 
-**Antes do aceite em VPS:** recriar o banco local de testes, executar carga oficial, regressão do conjunto integrado e QG-2 de entrega. Depois, na janela de homologação, recriar o banco da VPS de testes, aplicar migrações e carga oficial da versão e preparar dados fictícios. Ver [fila canônica](../../PLANO-UNIFICADO-V2.md).
+**Antes do futuro aceite:** em PILOTO-01 19, verificar migrações, carga oficial, regressão e dados fictícios na nova versão. Não resetar banco ou implantar automaticamente. Ver [fila canônica](../../PLANO-UNIFICADO-V2.md).
+
+> Roteiro abaixo preservado como histórico dos critérios transferidos; não é uma ordem de execução deste ticket.
 
 **O que entregar:** QG-3 sobre o conjunto integrado e roteiro com dados fictícios na versão identificada da VPS, cobrindo:
 - plurais;
@@ -24,7 +26,7 @@
 
 A revisão de segurança e as condições de uso real seguem no STATUS §4.
 
-Depois do aceite, atualizar o STATUS, o `REGISTRO.md` e o estado da esteira.
+O ticket 19, após seu aceite integrado, atualiza STATUS, REGISTRO e estado; a versão reprovada continua registrada como tal.
 
 **Bloqueado por:** V2-EXPERIENCIA **01–06, 08 e 11–16** concluídos no código; pendências humanas dos **06/08/16** no roteiro; **V2-PALCO 07** concluído e **V2-JOGOS-2D 07** concluído/ativação validada. M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 são **fechamentos transferidos, não pré-requisitos executáveis em paralelo**.
 

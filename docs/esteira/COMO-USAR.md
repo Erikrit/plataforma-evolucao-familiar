@@ -2,7 +2,7 @@
 
 Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e recomenda o próximo passo; você decide.
 
-**Na fase V2 atual:** antes de executar tickets, conferir a [fila integrada](PLANO-UNIFICADO-V2.md). Não seguir comandos antigos no fim das specs: alguns tickets estão concluídos, cancelados, absorvidos ou transferidos. **V2-PALCO 02 está COMPLETED**; o próximo é o 01B. O encerramento QG-3 da versão na VPS pertence somente a V2-EXPERIENCIA 07.
+Antes de executar, conferir estado ativo e [fila integrada](PLANO-UNIFICADO-V2.md); não reabrir tickets cancelados, absorvidos, concluídos ou transferidos. V2 reprovada em 13/12/2026: fechamento e critérios pendentes transferidos ao único ticket 19 do [Piloto 01](tickets/piloto-01/spec.md). Não homologar a versão reprovada para iniciar correções.
 
 ## Fluxos
 
@@ -10,7 +10,7 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 |---|---|
 | Correção com causa conhecida | `/esteira` → `/implementar` → `/homologar` se houver validação humana |
 | Correção com causa desconhecida | `/esteira` → `/implementar` (usa `diagnosticar`) → `/homologar` se for o caso |
-| Melhoria aprovada e delimitada | `/esteira` → `/implementar` |
+| Melhoria aprovada e delimitada ou pacote aprovado no Conselho | `/esteira` (adoção curta) → `/implementar`; não repetir sabatina/planejar |
 | Nova funcionalidade ou módulo | `/esteira` → `/sabatina` → `/planejar` → `/implementar` por ticket → fechamento de entrega (QG-2, e QG-3 se fechar módulo) → `/homologar` |
 | Refatoração | `/melhorar-arquitetura` → `/planejar` → `/implementar` |
 | Só validar | `/esteira` → `/homologar` |
@@ -23,19 +23,19 @@ Dentro do `/implementar`: `tdd` → QG-1 → `revisao-codigo` → correções (Q
 
 **QG-2 por entrega.** Build, testes e smokes de área rodam uma vez por entrega, não a cada ticket:
 
-- **Fechamento:** só no ticket com a linha `**Fecha entrega:** sim` (o de homologação ou regressão da demanda), ou quando você pedir (`/implementar fechamento de entrega <id>`). Roda `qg2 --entrega` sobre o diff inteiro desde `referenciaBase`, e `qg3 --entrega` se fechar módulo. `PASS` marca todos os tickets com `qg2: PASS` e o fingerprint da entrega; `FAIL` vira ticket de correção pela triagem. O agente não deduz o fechamento por ser o último ticket aberto.
+- **Fechamento:** só no ticket com a linha `**Fecha entrega:** sim` (o de homologação ou regressão da demanda), ou quando você pedir (`/implementar fechamento de entrega <id>`). Roda `qg2 --entrega` sobre o diff inteiro desde `demanda.referenciaBase` (SHA fixo), e `qg3 --entrega --integral` se fechar módulo ou herdar fechamento integral. Usar `--integral` também no QG-2 se necessário para a entrega herdada. `PASS` marca todos os tickets com `qg2: PASS` e o fingerprint da entrega; `FAIL` vira ticket de correção pela triagem. O agente não deduz o fechamento por ser o último ticket aberto.
 - **Exceção no ticket:** se o diff do ticket casar com `qg2NoTicket` (esquema, migrações, carga oficial, autenticação, autorizações), o QG-2 roda no próprio ticket, antes do verificador. Texto do ticket pedindo QG-2 não basta; o validador acusa essa linha em ticket aberto.
 - **Checagem avulsa:** critério de aceite que cita um smoke ou e2e do QG-2 roda só essa checagem: `--checagem <nome>`, com evidência e fingerprint próprios.
 - **Recarga do banco local:** smoke que depende do banco e falha faz o QG reaplicar a carga oficial local uma vez (`ESTEIRA_PREPARAR_BANCO=1`, só banco desta máquina) e repetir esse smoke antes do `FAIL`; a evidência registra `recarga`.
-- **Homologação:** `/homologar` recusa o roteiro sem QG-2 de entrega em `PASS` com fingerprint conferido.
+- **Homologação:** `/homologar` recusa o roteiro final sem QG-2 de entrega em `PASS` com fingerprint conferido. Reutilizar QG-3 integral PASS válido; aceites intermediários não executam homologação integral.
 - Críticos (como `smoke:authz`) seguem no QG-1 de cada ticket.
 
 ## O que você decide
 
-- Respostas da sabatina, costuras e divisão em tickets.
+- Somente decisões materiais ainda abertas; pacote aprovado não repete sabatina nem planejamento.
 - Aprovação L3, termos do glossário e ADRs, que nascem como `PROPOSTA`.
 - Homologação humana: `PENDING_HUMAN` só muda com o seu retorno.
-- Commit, push, PR, merge e deploy, usando a `mensagemCommit` entregue.
+- PR, merge e deploy humanos. Commit e push automático para develop após portões pelo publicador controlado.
 
 ## Comandos
 
@@ -50,7 +50,7 @@ npm run esteira:validar       # skills, adaptador, espelhos e estado
 npm run esteira:sincronizar   # regenera os espelhos de Codex e Cursor
 npm run esteira:testar        # hooks, QG e validador
 bash scripts/verificar-local.sh <id> <base> qg1                       # ticket: banco e API locais + QG-1
-bash scripts/verificar-local.sh <id> origin/develop qg2 --entrega     # fechamento de entrega
+bash scripts/verificar-local.sh <id> demanda qg2 qg3 --entrega --integral     # fechamento de entrega
 npm run esteira:qg -- --construir --base <ref>                 # build registrado para o QG reaproveitar
 npm run esteira:tela -- --rotas /f/oliveira --perfil admin  # capturas, console, axe, toque e movimento
 ```
@@ -76,7 +76,7 @@ Smokes gravam no banco local. Dentro do QG, só rodam se API e banco forem locai
 
 Depois de 2 ou 3 tickets, repita a medição de consumo: [MEDIR-CONSUMO.md](MEDIR-CONSUMO.md).
 
-Operação bloqueada pelo hook: execute você mesmo no terminal, se for o caso. Um comando que apenas cita a operação também é bloqueado.
+Operação bloqueada pelo hook: relatar o motivo, sem contornar. O publicador controlado é o fluxo autorizado de commit/push em develop.
 
 ## Levar para outro repositório
 

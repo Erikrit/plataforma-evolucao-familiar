@@ -21,6 +21,8 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 - Comemoração de fase e de trilha nos jogos, com som só nelas.
 - Singular e plural corretos em todo o aplicativo.
 
+**Decisão de 13/12/2026:** V2 reprovada pelo Produto. O [ticket 07](07-homologacao.md) foi transferido ao [PILOTO-01 19](../piloto-01/19-fechamento-piloto.md); QG-3 e aceite final ficam para a nova versão após as correções. Não executar homologação separada nem considerar concluído por aceite.
+
 ## Tickets
 
 | Ticket | Entrega | Status | Depende de |
@@ -31,7 +33,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 | 04 | Catálogo vivo e comemorações dos jogos, com som | COMPLETED | 02 |
 | 05 | Usabilidade das telas de Cuidados: diagnóstico para aprovação | COMPLETED | 03 |
 | 06 | Arquivos dos exames: encontrar e baixar, sem visualizar na aplicação | COMPLETED | 05 (ordem da fila) |
-| 07 | **Único QG-3 integral** na VPS, com M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 incorporados | PENDING | 01–06, 08, **11–16**, V2-PALCO **07** e V2-JOGOS-2D **07**, inclusive pendências humanas 06/08/16 |
+| 07 | **Fechamento transferido para PILOTO-01 19** (QG-3 integral, aceite humano, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12) | TRANSFERIDO — V2 reprovada | 01–06, 08, **11–16**, V2-PALCO **07** e V2-JOGOS-2D **07**, inclusive pendências humanas 06/08/16 |
 | [08](08-proposto-herdados-acessibilidade.md) | Acessibilidade em Medicamentos e Gestão da família | COMPLETED | 06 (ordem da fila) |
 | 11 | Correção do relato de dose na Rotina (achado da homologação do 03) | COMPLETED | — |
 | 12 | Família Viva em todas as telas: componentes base e Cuidados | COMPLETED | — |
@@ -42,7 +44,7 @@ Nos testes, o aplicativo foi descrito como "sem vida": cores opacas, pouca inter
 
 ## Ordem de execução (2026-12-05)
 
-**Etapa anterior 05 → 06 → 08 já está concluída tecnicamente**; o 16 também foi entregue, com homologação humana parcial pendente. **Fila atual:** V2-PALCO 02 → 01B → 04 (portão humano) → 05 → 07 → V2-JOGOS-2D 03–07 → **este ticket 07**, fechamento integrado de Marco 1, correções e V2. O 06/08/16 não serão reimplementados: verificar no roteiro do 07. Os propostos 09 (resumo do Início) e 10 (smoke não determinístico) permanecem fora da execução, salvo nova priorização ou reprodução de falha. [Plano único](../../PLANO-UNIFICADO-V2.md).
+**Etapa anterior 05 → 06 → 08 já está concluída tecnicamente**; o 16 também foi entregue, com homologação humana parcial pendente. **Fila histórica (substituída em 13/12/2026 pela transferência ao PILOTO-01):** V2-PALCO 02 → 01B → 04 (portão humano) → 05 → 07 → V2-JOGOS-2D 03–07 → **este ticket 07**, fechamento integrado de Marco 1, correções e V2. O 06/08/16 não serão reimplementados: verificar no roteiro integrado do PILOTO-01 19. Os propostos 09 (resumo do Início) e 10 (smoke não determinístico) permanecem fora da execução, salvo nova priorização ou reprodução de falha. [Plano único](../../PLANO-UNIFICADO-V2.md).
 
 ## Decisões de implementação
 

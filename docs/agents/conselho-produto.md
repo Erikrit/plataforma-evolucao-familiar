@@ -1,6 +1,6 @@
 # Conselho de Desenvolvimento e Qualidade do Produto
 
-**Fundação aprovada:** 13/12/2026, GOV-01 B (ressalva) e GOV-02 a 05 A. Autoridade e autonomia: [Governança](../produto/GOVERNANCA.md). Este guia operacional não altera requisitos, padrões em vigor, demanda ativa da V2 ou homologações. A configuração é inicial; validação em sessão real e piloto ainda pendentes.
+**Fundação aprovada:** 13/12/2026, GOV-01 B (ressalva) e GOV-02 a 05 A. Autoridade e autonomia: [Governança](../produto/GOVERNANCA.md). Este guia operacional não altera requisitos, padrões em vigor, demanda ativa da V2 ou homologações. A configuração é inicial; piloto de planejamento executado em conversa; uso dos agentes personalizados em sessão real permanece pendente.
 
 ## Entrada única
 
@@ -43,7 +43,7 @@ Portões de planejamento são pareceres com evidências e decisões, não os QG 
 | QP3 | fluxo/protótipo quando material; validar padrões e evolução justificada; mostrar exemplos representativos |
 | QP4 | Auditor revisa independentemente a revisão consolidada; achados com critério, caso concreto, dono e encaminhamento; evidência insuficiente não é aprovação |
 | QP5 | Presidente decide somente questões L3, novos conceitos e metodologia não aprovada; L1/L2 dentro da autonomia, com registro de decisão |
-| QP6 | especificação aprovada, referências, critérios de aceite e limites; devolver ao fluxo vigente de triagem/sabatina/planejar sem tocar a demanda ativa |
+| QP6 | especificação aprovada, referências, critérios de aceite e limites; adotar por triagem curta; não repetir sabatina/planejamento; sucessão de demanda ativa somente por autorização humana registrada |
 
 O Guardião e Auditor emitem pareceres sem veto unilateral. Padrões divergentes seguem ao dono; é permitida evolução justificada e registrada dentro de L1/L2. Conflitos materiais de pilares/princípios seguem ao Diretor; proteções e aprovações L3 seguem Governança. Diretor organiza até três tentativas de correção por causa raiz, sem repetir pareceres válidos; depois encaminha diagnóstico. Não converter segurança ou decisão humana faltante em aprovação por consenso. Para execução simples, usar apenas portões aplicáveis; não impor cerimônia.
 
@@ -56,11 +56,11 @@ O Guardião e Auditor emitem pareceres sem veto unilateral. Padrões divergentes
 
 ### Entrega ao Presidente
 
-Resumo do problema, recomendação, benefícios à família, protótipo ou exemplos quando úteis, principais riscos/pareceres, decisões L3 com opção recomendada, e próximo passo. Se aprovada, consolidar decisões no documento dono. A especificação e tickets seguem a esteira vigente; QP não substitui QG nem homologação exigida. Sem código, deploy, banco, PR ou commit automático; publicação somente por autoridade explícita.
+Resumo do problema, recomendação, benefícios à família, protótipo ou exemplos quando úteis, principais riscos/pareceres, decisões L3 com opção recomendada, e próximo passo. Se aprovada, consolidar decisões no documento dono. A especificação e tickets seguem a esteira vigente; QP não substitui QG nem homologação exigida. Conselho não implementa código nem faz deploy, banco ou PR; publicação documental por autorização explícita. A esteira de desenvolvimento tem autonomia separada de commit/push controlado para develop após portões. Se a entrega for reprovada e o Produto autorizar sucessor, transferir critérios pendentes e fechamento único sem exigir aceite antigo.
 
 ## Piloto inicial
 
-Árvore da Vida: orientação do responsável no cotidiano, trilhas progressivas, registro de experiência sem presumir domínio. Usar dossiê vigente como proposta; não inferir aprovação de faixas, critérios, frequência, recompensas, fluxo de card ou detalhes ainda em discussão. Primeiro recorte: uma trilha longa de exemplo e um fluxo do responsável, com revisão de aprendizagem, esforço familiar, segurança e UX. Evitar decisões de arquitetura ou implementação antes do aceite estratégico. Depois do piloto, ampliar gradualmente para atividades reais, jogos e cuidados. Pilotagem não afeta a V2 em homologação.
+Piloto 01 — [Evolução da experiência e qualidade dos jogos](../esteira/tickets/piloto-01/spec.md): P01–P04 aprovados em 13/12/2026, V2 reprovada e fechamento transferido ao 19. Árvore da Vida permanece concepção separada, sem inferir aprovação do dossiê.
 
 ## Verificação de instalação
 

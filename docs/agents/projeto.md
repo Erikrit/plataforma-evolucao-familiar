@@ -44,6 +44,10 @@ Decisão do responsável pelo Produto em 2026-11-25:
 - **Conversas de planejamento** (fora do Claude Code): diagnóstico, decisões, especificação e tickets. Publicam somente documentos: especificações dos módulos, spec e tickets em `docs/esteira/tickets/<demanda>/`, com a seção "Execução no Claude Code".
 - **Claude Code com esteira v2**: implementação, portões de qualidade, verificador e entrega, ticket a ticket, a partir dessa seção.
 
+### Adoção e sucessão — 13/12/2026
+
+Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependências entra por triagem curta de adoção; não repete sabatina/planejamento por tamanho. Encaminhar apenas conflito/lacuna material. Reprovação com sucessor aprovado pelo Produto transfere critérios pendentes e dono único do fechamento: registrar REPROVADA/TRANSFERIDO como histórico, não exigir aceite do rejeitado, manter uma única demanda ativa, sem herdar PASS técnico. Fixar `demanda.referenciaBase` em SHA completo na adoção. Aceites intermediários de protótipo/jogabilidade não executam homologação integral. Quando houver fechamento integral herdado, QG-2 e QG-3 integrais uma vez, sem dispensar críticos.
+
 ## Estados da demanda
 
 `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`
@@ -62,9 +66,9 @@ Até **3 tentativas por causa raiz**; na terceira falha, `BLOCKED` com o diagnó
 
 Autenticação, autorização, privacidade, persistência, saúde e criança. As checagens críticas de `esteira.config.json` são obrigatórias quando o diff toca essas áreas.
 
-## Reservado ao humano
+## Publicação controlada e ações reservadas ao humano
 
-Commit, push, merge, PR, tag, release, deploy, Git destrutivo e reset de banco. O agente entrega `mensagemCommit`; o hook bloqueia o resto. **Autorizado sem perguntar:** reaplicar a carga oficial no banco local (`localhost`, Compose, dados fictícios; generate, `migrate deploy` e `db:carga-oficial`, idempotentes), inclusive pela recarga automática do QG quando um smoke falha. Não vale para banco fora de `localhost`, nem para apagar, recriar ou resetar banco. O banco da VPS nunca é apagado ou recriado automaticamente. Exceção decidida pelo responsável em 2026-11-26: enquanto houver só dados fictícios, ele pode limpar e recriar o banco da VPS de testes na publicação, executando ele mesmo; com isso, migrações não precisam preservar dados já gravados na VPS, mas continuam versionadas e reproduzíveis numa instalação do zero. Dados e exemplos são sempre fictícios; `.env` e `backups/` não são lidos pelo agente.
+**Autorização do Presidente em 13/12/2026.** A sessão principal pode realizar commit e push automático exclusivamente para `origin/develop` pelo publicador controlado da esteira, após portões aplicáveis e verificador PASS, com escopo explícito e sem alterações alheias. Comandos Git diretos de commit/push, MCP de escrita remota, merge, PR, tags, releases, deploy e operações destrutivas continuam bloqueados. Publicação de ticket intermediário não é aceite final. Reset de banco continua reservado ao humano. **Autorizado sem perguntar:** reaplicar a carga oficial no banco local (`localhost`, Compose, dados fictícios; generate, `migrate deploy` e `db:carga-oficial`, idempotentes), inclusive pela recarga automática do QG quando um smoke falha. Não vale para banco fora de `localhost`, nem para apagar, recriar ou resetar banco. O banco da VPS nunca é apagado ou recriado automaticamente. Exceção decidida pelo responsável em 2026-11-26: enquanto houver só dados fictícios, ele pode limpar e recriar o banco da VPS de testes na publicação, executando ele mesmo; com isso, migrações não precisam preservar dados já gravados na VPS, mas continuam versionadas e reproduzíveis numa instalação do zero. Dados e exemplos são sempre fictícios; `.env` e `backups/` não são lidos pelo agente.
 
 ## Nomes anteriores à esteira v2
 

@@ -1,9 +1,9 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
-**Versão:** 1.13 — perfil 2D Animado para jogos novos e existentes (§17).
+**Versão:** 1.14 — critérios de progressão, ajuda e controles do piloto pós-V2 (§18).
 
-**Revisão anterior:** 1.11 — V2: celebração e visual dos jogos digitais (seção 16) aprovados em 2026-12-04; v1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio
-**Estado:** regras de atividades reais nas seções 1–12 e recorte E5 na seção 13. A seção 14 registra as decisões UX-03 a UX-05 e a aprovação do recorte de Atividades Reais. A seção 15 registra a direção aprovada para o catálogo ampliado; as regras das seções 12 e 13 continuam vigentes até a implementação de cada incremento. A seção 17 especifica o pacote 2D da V2. Implementação e homologação são registradas em [STATUS-E-ESCOPO.md](../../produto/STATUS-E-ESCOPO.md) e na esteira.\
+**Revisão anterior:** 1.13 — perfil 2D Animado para jogos novos e existentes (§17); 1.11 — V2: celebração e visual dos jogos digitais (seção 16) aprovados em 2026-12-04; v1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio
+**Estado:** regras de atividades reais nas seções 1–12 e recorte E5 na seção 13. A seção 14 registra as decisões UX-03 a UX-05 e a aprovação do recorte de Atividades Reais. A seção 15 registra a direção aprovada para o catálogo ampliado; as regras das seções 12 e 13 continuam vigentes até a implementação de cada incremento. A seção 17 especifica o pacote 2D da V2; a seção 18 consolida as correções aprovadas do piloto pós-V2. Implementação e homologação são registradas em [STATUS-E-ESCOPO.md](../../produto/STATUS-E-ESCOPO.md) e na esteira.\
 **Dependência:** Módulo 01 — Fundação Familiar.  
 **Fonte de histórico aprofundado e relatórios:** Módulo 04.
 
@@ -352,7 +352,7 @@ Todos os jogos digitais ativos e novos seguem a mesma navegação. As fases apar
 ### Curadoria aprovada em 06/12/2026 — CAT-01 A, CAT-02 A e CAT-03 A
 
 - **CAT-01 A.** Antes de implantar o novo layout, desativar Adivinha pela pista, Caminho de cores, Conte e toque, Qual tem mais?, Separar o lixo, Animais por habitat, Encontre as diferenças e Ache o objeto escondido. Preservar identificadores, fases, progresso, histórico, estrelas e recompensas já registradas. Cada novo título recebe identificador próprio.
-- **CAT-02 A.** A primeira reposição tem quatro vagas. A implantação do layout pode prosseguir após a retirada dos oito títulos, conforme a fila da V2.
+- **CAT-02 A (histórico; recorte de quatro vagas supersedido por P04 A de 13/12/2026, ver §18).** A primeira reposição tem quatro vagas. A implantação do layout pode prosseguir após a retirada dos oito títulos, conforme a fila da V2.
 - **CAT-03 A.** Prototipar Canais do Jardim e Oficina das Pontes primeiro, com três fases representativas por jogo e aceite de jogabilidade no celular. Selecionar os outros dois depois dessa rodada. A ativação de cada reposição exige aceite próprio.
 
 O Marco 1 de 18 ativos e 270 fases continua como referência histórica. O recorte após a retirada terá 10 ativos e 150 fases. Com a ativação do pacote 2D já aprovado da V2, serão 15 ativos e 225 fases, antes das reposições. A [fila integrada](../../esteira/PLANO-UNIFICADO-V2.md) define a ordem.
@@ -441,3 +441,49 @@ Ranking, metas, notificações de retorno, avaliação cognitiva, IA durante o j
 O responsável pelo Produto aprovou a Trilha das Estrelas, o Jardim dos Cristais, a Cobrinha · Nó de Saída, a Orquestra do Bosque e a Feira do Quintal no Laboratório de Jogos e pediu o detalhamento deste pacote em 2026-12-04. As [mecânicas e critérios de aceite](JOGOS-2D-V2.md) são a fonte para desenvolver o pacote sobre as trilhas da seção 15, a experiência da seção 16 e o contrato de partida da seção 13. A [demanda V2-JOGOS-2D](../../esteira/tickets/v2-jogos-2d/spec.md) define dependências, tickets e homologação das partidas na Plataforma.
 
 Em 2026-12-05, o responsável pelo Produto aprovou aplicar o [perfil visual e de animação 2D](JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) também aos jogos existentes. A revisão visual dos jogos ativos, antes no ticket 01a da V2-JOGOS-2D, passou em 2026-12-05 ao ticket 05 da [V2-PALCO](../../esteira/tickets/v2-palco-jogos/spec.md) (partida em palco). A revisão do Barquinho no Rio segue o aceite próprio previsto na seção 15.
+
+
+## 18. Piloto do Conselho — progressão, ajuda e controles (P03)
+
+**Decisão P03 aprovada pelo Produto em 2026-12-13.** Origem: retorno do aparelho sobre a progressão dos cinco jogos abaixo, instruções/dicas fixas e controles. O aceite original da V2 não é invalidado retroativamente. A correção será executada no piloto após o encerramento da entrega V2; não altera a homologação em curso nem autoriza deploy. Referências: E5-F02/F03/F04/F05, E5-ACE-02/03/04, qualidade do conteúdo (§15), DIF-01 a 10, EST-01 a 05, identidade 2D (§17) e decisões de V2-PALCO 08B–08F. Execução no lote [piloto-01](../../esteira/tickets/piloto-01/spec.md).
+
+### PIL-P03-01 — Progressão real e régua de 4 níveis
+
+- Cada jogo mantém os quatro níveis Fácil, Médio, Difícil e Expert, com 15 fases cada, liberação, retomada, sorteio, identidade visual, proteção de histórico e regras de estrelas vigentes. A dificuldade deve crescer tanto fase a fase no mesmo nível como na comparação da mesma fase entre níveis. Crescimento exige uma propriedade de desafio do motor, não somente título, quantidade genérica, cronômetro ou troca estética. Definir métricas específicas, comparar a variante mais fácil de cada fase/nível e conferir as demais variantes quanto à solução, variedade e ausência de casos mais fáceis que a régua prevista. Não exigir aumento de todas as dimensões a cada fase: a métrica principal não cai, e se permanece igual uma dimensão de dificuldade material aumenta. Não repetir configuração de desafio ou solução entre fases/níveis como atalho de progressão; manter a variação significativa e resolubilidade.
+- Causa confirmada no catálogo composto da base auditada: `niveis-catalogo.mjs` enriquece a configuração raiz pelo deslocamento +5/+8/+10 com teto na fase 15. Na fase 15 dos cinco jogos as quatro configurações são idênticas. `lib-regua-jogos.mjs` avalia apenas a raiz; `check-niveis-catalogo.mjs` prova existência/montagem, não progressão entre níveis. O antigo atalho pode permanecer transitoriamente apenas nos jogos ainda não migrados; não é mais critério aceitável de dificuldade nos jogos corrigidos ou novos.
+- Diagnosticar **todos os jogos ativos**, os quatro níveis × 15 fases × todas as variantes, separando falta de conteúdo, repetição, regressão de métricas, solução/variedade e falhas existentes. Não transformar achado editorial em PASS por carregar uma fase. Inicialmente registrar baseline real (inclusive FAIL/pendência), manter os gates existentes (segurança, solução, build, testes e estabilidade), e introduzir o novo portão incremental: fiscalizar estritamente jogos migrados e novos, detectar regressão de achados fora de escopo comparando à baseline e preservar o resultado por jogo/nível/fase/variante. Não exigir que o primeiro ticket de infraestrutura corrija todo o catálogo. No fechamento do P03 os cinco jogos previstos devem passar integralmente a nova régua, os demais ativos devem ter cobertura e diagnóstico explícito com pendências, risco e encaminhamento; nenhum PASS geral de progressão enquanto houver achado em título não migrado. O próximo lote de calibração é planejado a partir desse diagnóstico, sem repetir QG por achado preexistente nem dispensar regressões/portões legítimos.
+- Adequação não implica que toda criança domina o desafio; idade orientativa, níveis voluntários nos limites de liberação vigentes, não usar conclusão como medida de capacidade clínica. Validar solução e dificuldade com testes automatizados, calibrar o tempo conforme DIF/EST e testar amostras representativas no aparelho (fases 1, 8 e 15 de cada nível e fronteiras/variantes relevantes). Os pareceres do Conselho não substituem evidência do jogo executado.
+
+### PIL-P03-02 — Histórias em cenas
+
+A dificuldade deve aumentar por encadeamento causal da narrativa, quantidade de cenas e discriminação de intrusos plausíveis sem ambiguidade. Não depender de leitura avançada, memória isolada, quantidade arbitrária de cartões ou ordem que só o autor conhece. Cada conjunto deve ter uma ordem defensável verificada, com extratos/mudanças narrativas relevantes; se duas ordens forem igualmente válidas, ajustar o conteúdo para evitar reprovação indevida da criança. Preservar interação e disponibilidade de ajuda sob demanda.
+
+### PIL-P03-03 — Ligue os Pontos
+
+O avanço não consiste somente em colocar números adicionais no contorno. Usar combinação de complexidade da forma, mudanças de direção, densidade/distância e sequência numérica adequada (incluindo a contagem de 2 em 2 já aprovada onde aplicável). Evitar alvos próximos demais, números sobrepostos ou traços ilegíveis. Assegurar sequência resolúvel, figura reconhecível, contraste, tema lua/estrelas/floresta e toque/teclado. Comparar desafio espacial e de sequência nos 4 níveis sem modificar a mecânica aprovada.
+
+### PIL-P03-04 — Trilha das Estrelas
+
+Variar a dificuldade pelo planejamento de percurso, desvios efetivos, posicionamento de obstáculos, precisão e alternativas de caminho, e não somente pela quantidade de estrelas/pedras. Cenários devem ser resolúveis e distintos, sem colisões inevitáveis ou obstáculos decorativos computados como desafio. Não reutilizar exatamente percurso já jogado para simular nível maior. Manter Bosque do Crepúsculo, personagem, controles e regras de tempo/estrelas vigentes; expansão de mundos ou troca de mecânica não integra o piloto.
+
+### PIL-P03-05 — Cobrinha · Nó de Saída
+
+Manter Fácil com curva já aceita (incluindo seis cobras nas últimas fases se previsto) e Médio começando com seis (HOM-08F-03). Difícil e Expert não podem regressar na mesma fase; maior dificuldade exige mais desafio real, com grafo de dependências, profundidade de bloqueio, quantidade/opções livres e densidade compatível com alvos legíveis, não apenas mais cobras. Cada tabuleiro tem saída completa demonstrável e variações realmente distintas. Não mudar a mecânica, estilo ou limites sem análise; se a geração provar inviabilidade na grade aprovada, encaminhar somente essa decisão. A interação segue PIL-P03-08.
+
+### PIL-P03-06 — Feira do Quintal
+
+Misturar tipos de produtos, quantidades e relações/composição do pedido de modo progressivo, exigindo contagem/decisão, não apenas mais toques repetidos. Pedidos devem ser claros, solução alcançável e os tipos distinguíveis; manter a lógica de cesta e conferência aprovada. Não inserir moedas, compras externas ou aritmética de uma mecânica nova sem aprovação. Calibrar o tempo ao esforço real, sem aumentar dificuldade somente por redução do limite.
+
+### PIL-P03-07 — Dicas e instruções sob demanda (todos os jogos ativos)
+
+Manter o palco despoluído e a ajuda acessível nos controles Dica/Como jogar (pausa). Instruções fixas de procedimento, dicas antecipadas e regras repetidas saem do tabuleiro. Não confundir com **enunciado essencial** que define o próprio desafio (história a ordenar, pedido da feira, figura/número/objetivo indispensável), nem com feedback curto de ação, estado de bloqueio, contagem, aria-label, fase, título ou anúncio ao leitor de tela: esses permanecem quando úteis. Se um texto longo mistura conselho e enunciado, separar e mover só a orientação procedimental para ajuda. Dica continua disponível, específica do estado atual e gradual conforme regra vigente; não revelar solução no primeiro pedido nem considerar instrução geral como resposta automática. Preservar pausa de tempo, retorno ao jogo, movimento reduzido, acessibilidade, som e regras de estrelas existentes. Inventariar todos os ativos por jogo/motor e evidenciar a cobertura; não reativar arquivados nem eliminar o conteúdo necessário para jogar.
+
+### PIL-P03-08 — Controles responsivos e coerentes
+
+- Cobrinha: uma animação de saída de cobra livre não deve bloquear globalmente as demais ações. Responder imediatamente ao toque válido em outra cobra cujo trajeto possa ser aceito com segurança (cabeça, corpo ou cauda), sem descartar toque nem permitir colisão, remoção dupla, travessia de cobra presente ou conclusão prematura. Se houver conflito real de trajeto, feedback de bloqueio ou de espera específica; não confundir com bloqueio global. Manter recorte do tabuleiro, foco/teclado, indicação de bloqueio, pausa, reinício e conclusão única até salvar no servidor; movimento reduzido não depende de esperar a animação.
+- Entrega no Jardim: setas de direção implementadas como controle legível e integrado ao padrão do jogo (sem ícones soltos/gêmeos divergentes do HUD); resposta ágil a toques repetidos intencionais, foco/teclado, feedback de obstáculo, alvos acessíveis e seguros, sem perda de entrega, sem atravessar obstáculo nem sair do palco. Conferir controle compartilhado com Labirintos e compatibilidade retrato/paisagem em 320 px.
+- Revisar controles de todos os jogos ativos para detectar divergências; corrigir as divergências do padrão e falhas de uso demonstradas sem substituir as mecânicas previamente aprovadas. Reusar tokens, HUD e componentes pertinentes, preservando tema específico; validar teclado, toque, leitor de tela, movimento reduzido e feedback. Não exigir troca indiscriminada de lib, redesenho integral ou alteração de controles de jogo que já atendam ao padrão.
+
+### Curadoria pós-V2 (P04)
+
+As novas inclusões e o reaceite de Canais do Jardim seguem exclusivamente a decisão de Produto P04 em [V2-CURADORIA 03 — Seleção e integração](../../esteira/tickets/v2-curadoria/03-selecao-e-integracao.md). A régua PIL-P03-01, os controles PIL-P03-08 e a ajuda PIL-P03-07 aplicam-se também aos títulos novos; o fechamento integral ocorre no ticket 19 do piloto, sem fechamento duplicado.

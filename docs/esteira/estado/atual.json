@@ -1,301 +1,80 @@
 {
   "schemaVersao": 2,
-  "revisao": {
-    "branch": "develop",
-    "commit": "6a35e44",
-    "nota": "Reconciliação de 2026-12-04: M1-CORRECOES-2911 homologada; V2-EXPERIENCIA liberada."
-  },
-  "moduloId": "03-desenvolvimento-laurinha",
-  "incrementoId": null,
-  "requisitos": [
-    "DEV-JOG-P01",
-    "DEV-JOG-P02",
-    "DEV-JOG-P03",
-    "E4-ACE-01",
-    "E4-ACE-02",
-    "E4-ACE-03",
-    "E4-ACE-04",
-    "E4-ACE-05",
-    "E4-ACE-08",
-    "E4-ACE-09",
-    "E4-HOM"
-  ],
-  "estado": "COMPLETED",
-  "dependencias": [],
-  "arquivos": [
-    "apps/api/prisma/schema.prisma",
-    "apps/api/prisma/migrations/20261125010000_atividades_reais_escolha/",
-    "apps/api/prisma/catalogo-biblioteca-e4.mjs",
-    "apps/api/prisma/carga-oficial.mjs",
-    "apps/api/src/desenvolvimento/constantes-desenvolvimento.ts",
-    "apps/api/src/desenvolvimento/servico-sugestoes.ts",
-    "apps/api/src/desenvolvimento/servico-desafios.ts",
-    "apps/api/src/desenvolvimento/servico-participacoes.ts",
-    "apps/api/src/desenvolvimento/controlador-desenvolvimento.ts",
-    "apps/api/scripts/check-e4.mjs",
-    "apps/api/scripts/smoke-e4.mjs",
-    "apps/web/src/lib/api.ts",
-    "apps/web/src/lib/rotulos-experiencia.ts",
-    "apps/web/src/componentes/desenvolvimento/biblioteca-atividades.tsx"
-  ],
-  "verificacao": {
-    "qg1": "PASS — migrate; check-e4 10/10; typecheck api+web",
-    "qg2": "PASS — build api+web; carga 24/8/40; smoke-e4 20/20; smoke:authz; smoke:e5 40/40; verifier PASS",
-    "verifier": "PASS",
-    "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
-  },
-  "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "V2 na VPS de testes (56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3), acesso restrito à equipe. Confirmar preparo da base e executar 07-homologacao (QG-3 --entrega e aceite final).",
-  "atualizadoEm": "2026-12-09",
-  "modulo": {
-    "id": "04-evolucao-familiar",
-    "status": "COMPLETED",
-    "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
-  },
+  "estado": "READY",
+  "proximaAcao": "PILOTO-01 ativo: /implementar 01-regua-progressao (READY).",
+  "atualizadoEm": "2026-12-13",
   "demanda": {
-    "id": "V2-EXPERIENCIA",
-    "tipo": "melhoria",
+    "id": "PILOTO-01",
+    "tipo": "transversal",
     "origem": "humano",
-    "estado": "IN_PROGRESS",
+    "estado": "READY",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "spec V2-EXPERIENCIA (2026-12-04) e PLANO-UNIFICADO-V2 etapa 7"
+      "referencia": "P01 A, P02 A, P03, P04 A e transferência expressa do fechamento da V2 por reprovação humana em 13/12/2026; spec PILOTO-01."
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Ticket 07 — fechamento integral da V2: reset local (humano), migrações+carga oficial, regressão, QG-2 de entrega integral; depois VPS (humano), QG-3 e aceite final. Inclui M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12 e V2-PALCO.",
-    "tickets": "docs/esteira/tickets/v2-experiencia/",
-    "risco": "medio",
-    "proximaAcao": "V2 na VPS de testes (56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3), acesso restrito à equipe. Confirmar preparo da base e executar 07-homologacao (QG-3 --entrega e aceite final).",
+    "escopo": "Piloto 01 (P01–P04), 22 tickets; QG-2 e QG-3 integrais e aceite final exclusivamente em 19, incluindo pendências V2 transferidas.",
+    "tickets": "docs/esteira/tickets/piloto-01/",
+    "risco": "alto",
+    "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
+    "proximaAcao": "/implementar 01-regua-progressao",
     "ticketAtivo": {
-      "ticket": "07-homologacao",
-      "estado": "PENDING_HUMAN",
-      "tipo": "homologacao",
-      "risco": "medio",
-      "base": "be15b60",
-      "arquivos": [
-        "docs/produto/STATUS-E-ESCOPO.md",
-        "docs/esteira/REGISTRO.md",
-        "docs/esteira/estado/atual.json"
-      ],
-      "qg2": "PASS — entrega sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-      "pendente": "VPS com imagem 56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3 informada pelo Produto em 2026-12-10, restrita à equipe. Confirmar migrações/carga e dados fictícios; QG-3 e aceite final pendentes."
+      "ticket": "01-regua-progressao",
+      "estado": "READY",
+      "tipo": "melhoria_funcional",
+      "risco": "medio"
     },
-    "decisoes": [
-      "2026-12-09: catálogo local conferido após reset/carga/seed — 14 ativos, 210 fases; retirados fora.",
-      "2026-12-09: QG-2 de entrega integral FAIL (17/18) só e2e Feira; triagem gerou ticket 17 (correcao, risco baixo, READY).",
-      "2026-12-09: /implementar 17-correcao-e2e-feira assumido (base 9594b39).",
-      "2026-12-09: 17 em NEEDS_DECISION — e2e do Ligue os pontos desalinhado ao 08fd0f8 bloqueia COR-17-03; humano decide ampliar o 17 ou abrir ticket 18.",
-      "2026-12-09: humano ampliou o 17 ao e2e do Ligue os pontos (provas esperavam o enunciado removido em 08fd0f8).",
-      "2026-12-09: 17 COMPLETED (QG-1 + e2e-partida-2d 31/31 PASS, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado.",
-      "2026-12-09: /implementar 07 retomado (HEAD cd89068); QG-2 --entrega --integral reexecutado.",
-      "2026-12-09: QG-2 integral FAIL de novo (17/18), agora na Cobrinha, reproduzível isolado; triagem gerou o ticket 18 (correcao, risco baixo, READY); 07 BLOCKED.",
-      "2026-12-09: /implementar 18-correcao-e2e-cobrinha assumido (base fa20322).",
-      "2026-12-09: humano decidiu que o qg reinicie web/API locais desatualizadas e as encerre no fim (ticket 18).",
-      "2026-12-09: 18 COMPLETED (QG-1 PASS 021a4aff, QG-2 integral 18/18, e2e 31/31, verificador PASS, qg2 PENDENTE_ENTREGA); 07 desbloqueado.",
-      "2026-12-09: /implementar 07 retomado (HEAD be15b60, após o 18); QG-2 --entrega --integral em execução.",
-      "2026-12-09: QG-2 --entrega --integral PASS 18/18 (021a4aff); --verificar-entrega exit 0; QG-2 PASS gravado nos tickets da demanda. 07 aguarda janela da VPS (humano)."
+    "criteriosAceite": [
+      "PIL-P01-01..06",
+      "PIL-P02-01..04",
+      "PIL-P03-01..08",
+      "PIL-P04-01..05",
+      "V2-EXPERIENCIA 07 (pendências transferidas)"
     ],
-    "anterior": {
-      "nota": "Pausada em 2026-12-05 para V2-JOGOS-2D 01–06, por ordem do responsável. Tickets 01–06, 08 e 11–16 concluídos (06, 08, 14–16 com homologação humana pendente); todos com QG-2 PENDENTE_ENTREGA. Falta o ticket 07 (homologação da V2 e fechamento do Marco 1), que roda o QG-2 de entrega. Propostos 09 e 10 fora da fila. Decisões detalhadas no Git (estado até cf9d2aa)."
-    },
-    "atualizadoEm": "2026-12-09",
-    "verificacao": {
-      "qg2": {
-        "status": "PASS",
-        "integral": true,
-        "entrega": true,
-        "em": "2026-12-09T23:09:34.183Z",
-        "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-        "head": "be15b60a416ea75d6caa5109fe68fcdaeb9bda4a",
-        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-        "checagens": [
-          {
-            "nome": "build",
-            "status": "PASS",
-            "comando": "npm run build",
-            "exit": 0
-          },
-          {
-            "nome": "testes",
-            "status": "PASS",
-            "comando": "npm run test",
-            "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
-            "nome": "carga-trilhas",
-            "status": "PASS",
-            "comando": "npm run qg:cat-trilhas -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-ff-nasc",
-            "status": "PASS",
-            "comando": "npm run smoke:ff-nasc -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-des",
-            "status": "PASS",
-            "comando": "npm run smoke:des -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-entrada",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-ent -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-historico-resumo",
-            "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-03 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e2-acessos",
-            "status": "PASS",
-            "comando": "npm run smoke:e2 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e3-cuidados",
-            "status": "PASS",
-            "comando": "npm run smoke:e3 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e4-atividades",
-            "status": "PASS",
-            "comando": "npm run smoke:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e5-jogos",
-            "status": "PASS",
-            "comando": "npm run smoke:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "e2e-partida-2d",
-            "status": "PASS",
-            "comando": "npm run e2e:partida-2d -w @pef/web",
-            "exit": 0,
-            "servidores": [
-              "web-local: iniciada"
-            ]
-          },
-          {
-            "nome": "verificar-tela",
-            "status": "PASS",
-            "comando": "npm run -s esteira:tela",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json"
-      },
-      "qg1": {
-        "status": "PASS",
-        "integral": false,
-        "entrega": false,
-        "em": "2026-12-09T21:25:27.673Z",
-        "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-        "head": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-        "checagens": [
-          {
-            "nome": "lint",
-            "status": "PASS",
-            "comando": "npm run lint",
-            "exit": 0
-          },
-          {
-            "nome": "typecheck",
-            "status": "PASS",
-            "comando": "npm run typecheck",
-            "exit": 0
-          },
-          {
-            "nome": "testes-afetados",
-            "status": "PASS",
-            "comando": "npm run test:afetados",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg1-2026-12-09T21-25-27-673Z.json"
-      },
-      "avulsas": {
-        "e2e-partida-2d": {
-          "status": "PASS",
-          "em": "2026-12-09T21:29:27.639Z",
-          "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-          "head": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-          "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-          "checagens": [
-            {
-              "nome": "e2e-partida-2d",
-              "status": "PASS",
-              "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 0,
-              "servidores": [
-                "api-local: iniciada",
-                "web-local: iniciada"
-              ]
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/checagem-e2e-partida-2d-2026-12-09T21-29-27-639Z.json"
-        }
-      }
-    },
-    "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
     "bloqueios": [],
-    "entrega": {
-      "qg2": "PASS",
-      "integral": true,
-      "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-      "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json",
-      "em": "2026-12-09",
-      "checagens": "18/18 PASS (verificar-tela NOT_APPLICABLE: nenhuma rota no diff)"
-    }
+    "decisoes": [
+      "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
+      "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy."
+    ],
+    "atualizadoEm": "2026-12-13"
   },
   "demandasConcluidas": [
+    {
+      "id": "V2-EXPERIENCIA",
+      "status": "TRANSFERIDO",
+      "resultadoHomologacaoHumana": "REPROVADA — versão VPS de teste 56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3 pelo Produto em 13/12/2026; QG-3 não aprovado/executado.",
+      "destino": "PILOTO-01 19",
+      "nota": "Ticket 07 transferido por reprovação; pendências V2 06/08/14/15/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 e aceite final na nova versão. Histórico integral do estado em 7994106. QG-2 anterior válido apenas para árvore registrada, não atribuído ao piloto.",
+      "entrega": {
+        "qg2": "PASS",
+        "integral": true,
+        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json",
+        "em": "2026-12-09",
+        "checagens": "18/18 PASS (verificar-tela NOT_APPLICABLE: nenhuma rota no diff)"
+      },
+      "verificacaoHistorica": {
+        "qg2": {
+          "status": "PASS",
+          "integral": true,
+          "entrega": true,
+          "em": "2026-12-09T23:09:34.183Z",
+          "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+          "head": "be15b60a416ea75d6caa5109fe68fcdaeb9bda4a",
+          "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
+          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json"
+        }
+      },
+      "ticketAtivo": {
+        "ticket": "07-homologacao",
+        "estado": "TRANSFERIDO"
+      }
+    },
     {
       "id": "V2-PALCO",
       "status": "IN_VALIDATION",
@@ -312,7 +91,8 @@
         "ticket": "08d-capas-catalogo",
         "commit": "9594b39",
         "mensagemCommit": "feat(jogos): catálogo de Jogos Digitais com capas (PALCO 08D)"
-      }
+      },
+      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
     },
     {
       "resumo": "Cinco jogos homologados no 07. QG-2 integral de entrega e verificador PASS no 08.",
@@ -403,7 +183,8 @@
         "verificador": "PASS",
         "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
         "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
-      }
+      },
+      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
     },
     {
       "id": "EST-V2-CLAUDE-CODE",

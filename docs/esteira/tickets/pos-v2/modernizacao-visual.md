@@ -1,6 +1,6 @@
 # Modernização visual da Plataforma de Evolução Familiar
 
-**Status:** direção aprovada pelo Produto em 2026-12-13 (PILOTO-01, P02 A); solução visual concreta depende de protótipo e aceite humano. Execução pós-V2: bloqueada até a conclusão e o aceite de V2-EXPERIENCIA 07. O padrão vigente permanece aplicável até o aceite da evolução.
+**Status:** direção aprovada pelo Produto em 2026-12-13 (PILOTO-01, P02 A); solução visual concreta depende de protótipo e aceite humano. Execução no PILOTO-01 liberado após a reprovação da V2; seguir as dependências internas e o único fechamento 19. O padrão vigente permanece aplicável até o aceite da evolução.
 
 Levar o cuidado visual dos jogos às telas da plataforma com tipografia, espaçamento, cores, ícones, superfícies e estados de interação compartilhados. Modernizar a identidade **Família Viva**, sem reconstruir a plataforma ou criar uma identidade concorrente. Em Cuidados, priorizar leitura rápida, legibilidade para pessoas idosas e destaque das informações e ações importantes; em Desenvolvimento, preservar o caráter lúdico.
 

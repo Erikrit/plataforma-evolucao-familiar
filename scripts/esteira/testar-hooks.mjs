@@ -95,6 +95,7 @@ const shell = {
   ],
   allow: [
     "git status --short",
+    "node scripts/esteira/publicar-ticket.mjs --demanda D --ticket 01-a",
     "git log --grep=x",
     "git diff --name-only HEAD",
     "git merge-base HEAD origin/develop",

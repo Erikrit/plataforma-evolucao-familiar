@@ -1,6 +1,6 @@
 # Módulo 01 — Fundação Familiar
 
-**Versão:** especificação funcional v1.12 — desativação de pessoa (seção 18) aprovada em 2026-12-04, substituindo a remoção da decisão 4A de 29/11; v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27 e encerrada em 2026-12-04; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22  
+**Versão:** especificação funcional v1.13 — evolução de boas-vindas públicas e apresentação por perfil (seção 19, PIL-P01), aprovada em 2026-12-13 para planejamento pós-V2; v1.12 — desativação de pessoa (seção 18) aprovada em 2026-12-04, substituindo a remoção da decisão 4A de 29/11; v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27 e encerrada em 2026-12-04; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22
 **Status funcional:** regras anteriores e recorte E2 v1.9 aprovados pelo Produto; estado do código, evidências e homologação em `docs/produto/STATUS-E-ESCOPO.md`.
 
 ## 1. Objetivo
@@ -254,6 +254,8 @@ O detalhamento de execução E1 foi concluído; os requisitos funcionais deste d
 
 **Decisão L3 APROVADA pelo responsável do Produto em 2026-11-21.** Após reprovação humana da entrada da E1, o responsável aceitou a proposta de cadastro da família pela interface e esclareceu: dispensar **apenas o envio da mensagem de e-mail** neste momento. Nome, e-mail e senha da primeira conta continuam no cadastro. Esta decisão substitui a exclusividade do provisionamento privado da v1.7 §13; mantém conta pessoal em uma única família, login contextual e autorizações existentes.
 
+**Adendo (13/12/2026):** o conteúdo das boas-vindas públicas evolui conforme a seção 19 (PIL-P01); os caminhos, a jornada e os dados mínimos abaixo permanecem vigentes.
+
 ### Jornada e dados mínimos
 
 1. Visitante em `/` ou `/f` encontra boas-vindas com **Criar minha família** e **Acessar minha família**. As duas URLs oferecem o mesmo destino útil; não renderizar tela vazia, instrução técnica isolada ou atalho fixo para família de teste.
@@ -355,11 +357,11 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 
 ## 17. Preparação para o lançamento: apresentação, sugestões e operação (aprovada em 2026-11-27)
 
-**Decisão L3 aprovada pelo responsável pelo Produto em 2026-11-27.** O responsável escolheu, entre as opções apresentadas, só a apresentação no primeiro acesso (sem tour com balões sobre a tela, sem novo conteúdo na tela pública e sem cartão de primeiros passos), o acesso de operação **somente leitura e sem dados das famílias** e sugestões **anônimas por padrão**, com contato opcional. Vigora a partir da implementação homologada. Execução: [`docs/esteira/tickets/preparacao-lancamento/`](../../esteira/tickets/preparacao-lancamento/spec.md).
+**Decisão L3 aprovada pelo responsável pelo Produto em 2026-11-27.** O responsável escolheu, entre as opções apresentadas, só a apresentação no primeiro acesso (sem tour com balões sobre a tela, sem novo conteúdo na tela pública e sem cartão de primeiros passos), o acesso de operação **somente leitura e sem dados das famílias** e sugestões **anônimas por padrão**, com contato opcional. Vigora a partir da implementação homologada. Execução: [`docs/esteira/tickets/preparacao-lancamento/`](../../esteira/tickets/preparacao-lancamento/spec.md). **Adendo (13/12/2026):** a decisão PIL-P01 A (seção 19) substitui exclusivamente a restrição histórica de não ampliar as boas-vindas públicas e a redação anterior da apresentação. Os demais limites continuam vigentes.
 
 ### 17.1 Apresentação no primeiro acesso (FUN-10)
 
-- **Quando:** depois do primeiro login bem-sucedido de cada conta, antes da página inicial. A tela pública de boas-vindas (seção 14) não muda.
+- **Quando:** depois do primeiro login bem-sucedido de cada conta, antes da página inicial. A tela pública de boas-vindas (seção 14) não muda na entrega de 27/11/2026; **a evolução pós-V2 aprovada em 13/12/2026 está na seção 19 (PIL-P01)**.
 - **Formato:** uma sequência curta de telas, uma ideia por tela, com **Anterior**, **Próximo** e **Pular** sempre visíveis e indicação textual da posição ("2 de 4"). Arrastar para o lado é atalho, nunca o único meio. Sem avanço automático, sem balões sobre a interface e sem vídeo. Ícones da biblioteca vigente; nenhuma imagem é obrigatória para entender o texto.
 - **Conteúdo por perfil de experiência (FUN-04):** a versão segue o perfil mais amplo da conta: Administrador, depois Responsável, depois Integrante.
   - **Administrador, até quatro telas:** o que a plataforma faz (lembrar, cuidar, organizar e acompanhar a evolução de cada pessoa); comece pelas pessoas em **Gestão da família**; convide quem ajuda e defina o que cada um acompanha; cada pessoa tem seu espaço (Cuidados, Desenvolvimento, Histórico e Resumo). **Nota 29/11/2026:** a decisão 1A concede ao administrador acesso de responsável na própria família; a decisão 5A manteve a experiência de entrada/ajuda/menu nesta bateria — o texto exibido no tour pode ainda refletir a redação anterior até uma revisão explícita do conteúdo.
@@ -417,7 +419,7 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 
 ### 17.5 Encerramento (2026-12-04)
 
-O responsável pelo Produto encerrou a preparação para o lançamento como **entregue**. Ficam vigentes a apresentação por perfil com **Configurações → Como funciona** (17.1), o envio de sugestões (17.2) e a operação só de leitura (17.3), conforme implementados. A homologação de 28/11 reprovou a apresentação e pediu boas-vindas em `/criar` e ajuda por área. Essa correção foi **cancelada** em 2026-12-04, porque a experiência atual atende. A revisão de segurança planejada como ticket 04 não foi executada nesta demanda e continua como pendência antes do uso real (`STATUS-E-ESCOPO.md` §4).
+O responsável pelo Produto encerrou a preparação para o lançamento como **entregue**. A revisão posterior da comunicação pública e apresentação (PIL-P01, seção 19) não reabre essa entrega técnica. Ficam vigentes a apresentação por perfil com **Configurações → Como funciona** (17.1), o envio de sugestões (17.2) e a operação só de leitura (17.3), conforme implementados. A homologação de 28/11 reprovou a apresentação e pediu boas-vindas em `/criar` e ajuda por área. Essa correção foi **cancelada** em 2026-12-04, porque a experiência atual atende. A revisão de segurança planejada como ticket 04 não foi executada nesta demanda e continua como pendência antes do uso real (`STATUS-E-ESCOPO.md` §4).
 
 ## 18. Desativar pessoa (aprovada em 2026-12-04)
 
@@ -444,3 +446,51 @@ O responsável pelo Produto encerrou a preparação para o lançamento como **en
 | DES-ACE-06 | Revogar uma permissão isolada preserva a pessoa e os demais acessos. |
 | DES-ACE-07 | Não administrador não desativa, e nenhuma família desativa pessoa de outra (regressão `smoke:authz`). |
 
+
+
+## 19. Boas-vindas públicas e apresentação por perfil — evolução pós-V2 (13/12/2026)
+
+**Decisão de Produto L3: P01 A, aprovada em 13/12/2026 na condução do piloto do Conselho.** Evoluir os dois fluxos existentes: página pública de boas-vindas e apresentação autenticada FUN-10 (também acessível em Como funciona). Substitui exclusivamente a restrição histórica de não ampliar a comunicação pública e atualiza o roteiro da seção 17.1. Não reabre o aceite da preparação para o lançamento nem altera papéis, permissões, cadastro ou autenticação. Planejamento aprovado; implementação, homologação e lançamento permanecem etapas distintas. Após a reprovação da V2 em 13/12/2026, o PILOTO-01 foi liberado e seu ticket 19 assume o fechamento anterior. Respeitar apenas as dependências internas.
+
+| ID | Requisito |
+|---|---|
+| PIL-P01-01 | A página pública compartilhada por `/` e `/f` apresenta de modo acolhedor e convidativo o propósito da plataforma, seu caráter gratuito e o valor de praticar cuidados, brincadeiras e desenvolvimento no cotidiano, para famílias em diferentes contextos. Preservar o destaque para Criar minha família e Acessar minha família, com os destinos e fluxos da seção 14. |
+| PIL-P01-02 | Apresentar os três eixos Cuidados, Desenvolvimento e Evolução em blocos enxutos e compreensíveis, com exemplos de recursos existentes e de uso familiar. Mostrar o benefício da prática e do vínculo sem promessa de vantagem escolar/profissional, garantia de resultados, comparações entre crianças ou cobrança. A tecnologia auxilia experiências reais, sem substituir a convivência, a escola ou acompanhamento profissional. Não apresentar recursos planejados (por exemplo, Árvore da Vida, IA ou notificações indisponíveis), nem anunciar lançamento, disponibilidade pública irrestrita ou prometer condições comerciais futuras. |
+| PIL-P01-03 | Revisar FUN-10 como minitutorial autenticado, por perfil: Administrador até quatro telas, Responsável até três, Integrante até duas, com uma ideia principal e um próximo passo concreto. Manter seleção do perfil mais amplo, primeiro login, navegação Pular / Anterior / Próximo / Começar e reabertura em Configurações → Como funciona. Não introduzir tour obrigatório, balões, novas permissões ou coleta de dados. |
+| PIL-P01-04 | Roteiro por perfil, coerente com FUN-04: Administrador aprende a organizar pessoas, convidar participantes e acompanhar áreas habilitadas das pessoas da própria família (decisão 1A de 29/11/2026), sem ampliar acesso para outras famílias; Responsável conhece a pessoa e área que acompanha, as ações de organização e o Histórico/Resumo conforme a autorização; Integrante conhece a rotina autorizada e as marcações/observações que lhe cabem, sem obrigação de preencher tudo. Exemplos de navegação nunca concedem acesso a recursos indisponíveis. |
+| PIL-P01-05 | Os dois fluxos obedecem Família Viva, mobile-first e acessibilidade: texto breve, hierarquia e exemplos legíveis, botões e foco visíveis, toque e teclado, contraste e movimento reduzido, sem rolagem horizontal em 320 px. Ilustrações ou demonstrações de interface são opcionais, genéricas, próprias/licenciadas e sem dados reais; a compreensão não depende delas. |
+| PIL-P01-06 | Preservar a semântica e armazenamento unitário de apresentação vista (servidor, por conta), recuperação em caso de falha e regra de revisão sem alterar o registro; contas que já a viram podem consultar a versão atual por Como funciona, sem reexibição automática, reset de estado, novo versionamento ou métricas de cliques. Preservar a jornada pública, autenticação e limites de acesso sem regressão. |
+
+### Direção de comunicação aprovada
+
+Redação de referência para a página pública, não texto imutável: **“Cuide de quem você ama. Acompanhe cada pequena conquista.”** Um espaço gratuito para organizar os cuidados, estimular o desenvolvimento das crianças e acompanhar a evolução das pessoas da família, sem transformar o dia a dia em obrigação.
+
+- **Desenvolvimento:** atividades reais e jogos convidam a praticar memória, atenção, criatividade e raciocínio. Brincar, conversar e solucionar desafios juntos são oportunidades de aprender, respeitando o ritmo individual.
+- **Cuidados:** organizar medicamentos, consultas e exames, acompanhar a rotina e dividir o cuidado com quem pode ajudar.
+- **Evolução:** consultar histórico e resumos dos registros existentes sem redigitar as informações.
+
+CTA principal Criar minha família e CTA de entrada Acessar minha família, com campo e validação de identificador já existentes. Tom positivo, orientado a benefícios cotidianos, não publicitário enganoso: não sugerir desempenho garantido ou que a criança precise usar jogos para se desenvolver. A gratuidade expressa a intenção de ajudar sem cobrança de uso; não representa autorização de lançamento ou garantia comercial futura. Como fundamento da redação, consultar [UNICEF Brasil — As crianças aprendem por meio das brincadeiras](https://www.unicef.org/brazil/central-da-primeira-infancia/criancas-aprendem-por-meio-das-brincadeiras). A fonte apoia a ideia geral de brincar e aprender, não demonstra eficácia específica da plataforma.
+
+### Roteiro do minitutorial por perfil
+
+Cada linha contém um conteúdo esperado e uma direção de ação. Ajustes de frase, ícones, exemplos e composição são L1/L2 de UX, desde que atendam os requisitos; não exigem aprovação individual.
+
+| Perfil | Tela | Propósito e ação concreta |
+|---|---:|---|
+| Administrador | 1 | Boas-vindas e impacto: um espaço para cuidados, desenvolvimento e memórias, sem cobrança. |
+| Administrador | 2 | Gestão da família → adicionar pessoas e organizar participantes/convites conforme as permissões vigentes. |
+| Administrador | 3 | Selecionar uma pessoa → Cuidados (Rotina, Medicamentos, Consultas e exames) ou Desenvolvimento (Biblioteca, atividades reais e jogos, Recompensas), conforme áreas habilitadas. |
+| Administrador | 4 | Acompanhar Histórico/Resumo de cada pessoa; rever a explicação em Configurações → Como funciona. |
+| Responsável | 1 | Cuidar e estimular no cotidiano, registrar o necessário e valorizar experiências, não pontuações como medida de capacidade. |
+| Responsável | 2 | Selecionar a pessoa → Cuidados: encontrar a rotina e organizar os cuidados autorizados, se a área estiver disponível. |
+| Responsável | 3 | Desenvolvimento: Biblioteca, atividades reais/jogos e Recompensas; acompanhar Histórico/Resumo quando autorizados. Recurso indisponível é apresentado apenas como exemplo de uma área da plataforma, não como ação concedida. |
+| Integrante | 1 | Cuidar em conjunto, com simplicidade e respeito à autonomia de cada pessoa. |
+| Integrante | 2 | Selecionar a pessoa e sua Rotina autorizada → consultar o combinado e registrar observação/ocorrência quando necessário e permitido. |
+
+### Critérios de aceitação adicionais
+
+- CA-PIL-P01-01 (PIL-P01-01/02): sessão anônima acessa `/` e `/f` e encontra a mesma proposta de valor, informação de gratuidade, os três eixos e os dois caminhos Criar/Acessar. A criação abre `/f/criar`; endereço válido leva a `/f/{slug}/entrar`; validação de endereço inválido e convite permanecem funcionais. Não aparece referência a família real, promessa de lançamento ou recurso ausente.
+- CA-PIL-P01-02 (PIL-P01-02/05): revisão de conteúdo confirma exemplos verídicos das três áreas, linguagem de benefício não determinista, nenhuma promessa clínica/escolar/profissional, nenhum material que incentive comparação, cobrança ou tela em lugar de convívio. Em 320, 390 e 1280 px, título, blocos e CTAs são legíveis e operáveis, sem rolagem horizontal; foco, contraste e alvos de toque conforme guia vigente.
+- CA-PIL-P01-03 (PIL-P01-03/04): com contas fictícias dos três perfis, conferir as sequências de 4, 3 e 2 telas, respectivamente, conteúdo específico do perfil e caminhos condizentes com as autorizações. Administrador recebe orientação consistente com a decisão 1A, sem a afirmação antiga de que não vê automaticamente dados da própria família; Responsável e Integrante não recebem promessa de acesso irrestrito. Preservar os títulos anunciados, indicador de posição e controles com toque e teclado.
+- CA-PIL-P01-04 (PIL-P01-03/05/06): manter aceites LAN-APR-01 a LAN-APR-05: Pular/Começar registram visto; novo login em outro navegador não reexibe; falha não bloqueia entrada; Configurações → Como funciona exibe o roteiro vigente sem modificar o registro; movimento reduzido, foco e 320 px sem rolagem horizontal. Conta com apresentação já vista não é reiniciada pela atualização da copy.
+- CA-PIL-P01-05 (PIL-P01-01/04/06): regressões E1-ENT e FUN-04 passam; nenhuma alteração de permissão, endpoint, regra de persistência, criação de conta, cadastro, convite, sessão, rota de acesso ou dado sensível. Sem métricas novas de apresentação.

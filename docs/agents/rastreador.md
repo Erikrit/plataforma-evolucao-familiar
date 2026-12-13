@@ -29,7 +29,7 @@ Markdown local e versionado: `docs/esteira/tickets/<slug-da-demanda>/`.
 
 - **Publicar:** criar os arquivos depois da aprovação do humano.
 - **Buscar:** ler o arquivo indicado por caminho ou número.
-- **Fronteira:** tickets `READY` cujos bloqueios estão todos `COMPLETED`; o menor número vem primeiro.
+- **Fronteira:** tickets `READY` cujos bloqueios efetivos estão satisfeitos (dependência formalmente transferida é substituída pelo novo dono, não simulada como COMPLETED); o menor número vem primeiro.
 - **Assumir:** gravar `IN_PROGRESS` antes de começar.
 - **Concluir:** marcar os critérios e gravar `COMPLETED`, o fingerprint e a `mensagemCommit`.
 - **Encerrar a demanda:** com o aceite, propor a remoção da pasta; o histórico fica no Git.

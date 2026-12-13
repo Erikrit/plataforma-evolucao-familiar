@@ -114,7 +114,7 @@ Para continuação, informar: objetivo atual, especialista, caminhos relevantes,
 
 A governança entrega **especificação aprovada e suas referências** ao fluxo de desenvolvimento contínuo (`triagem` → `/sabatina` e `/planejar` quando necessário → `/implementar` → `/homologar`, conforme `docs/esteira/COMO-USAR.md`). O fluxo devolve evidências, divergências e `NEEDS_DECISION`, sem tornar testes uma aprovação de produto.
 
-A esteira (`.cursor/`, `scripts/esteira/`, `docs/esteira/`, `AGENTS.md`) evolui para receber correções, melhorias, CTs aprovados, módulos e homologação, **sem** criar requisitos novos nem duplicar decisões. Alterações de processo da esteira não substituem aprovação L3 de produto. Nenhum agente/automação deve executar `git commit`, `git push`, merge ou deploy automaticamente; autorização humana específica para uma publicação documental não é autorização permanente. Publicação e integração do material documental exigem ação humana separada.
+A esteira (`.cursor/`, `scripts/esteira/`, `docs/esteira/`, `AGENTS.md`) evolui para receber correções, melhorias, CTs aprovados, módulos e homologação, **sem** criar requisitos novos nem duplicar decisões. Alterações de processo da esteira não substituem aprovação L3 de produto. Em 13/12/2026, o Presidente autorizou commit e push automáticos da esteira exclusivamente para develop pelo publicador controlado após portões; merge, PR, deploy e operações destrutivas continuam exigindo ação humana. O Conselho publica documentação por autorização específica; QP não substitui QG. Reprovação com sucessor aprovado transfere critérios pendentes e fechamento único sem exigir aceite da versão reprovada.
 
 ## Higiene de contexto e evidências — consolidação 2026-11-24
 

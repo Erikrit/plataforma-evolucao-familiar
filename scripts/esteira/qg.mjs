@@ -69,6 +69,39 @@ function resolverBase(raiz, ref) {
   return comum.ok ? comum.saida.trim() : git(raiz, ["rev-parse", ref]).saida.trim();
 }
 
+/** A base da demanda é um SHA, não uma referência móvel ou um merge-base recalculado.
+ * Estados antigos podem recuperar a base de uma entrega já registrada; na ausência de
+ * ambas, resolver a referência do adaptador e fixá-la quando a execução a utilizar.
+ */
+function referenciaDaDemanda(raiz, config, demanda) {
+  const v = demanda?.verificacao;
+  const fixa = demanda?.referenciaBase ?? (v?.qg2?.entrega ? v.qg2.base : undefined) ?? (v?.qg3?.entrega ? v.qg3.base : undefined);
+  if (fixa !== undefined) {
+    if (typeof fixa !== "string" || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(fixa) ||
+        !git(raiz, ["rev-parse", "--verify", "--quiet", `${fixa}^{tree}`]).ok) {
+      throw new ErroUso(`referenciaBase da demanda deve ser SHA imutável existente: ${fixa}`);
+    }
+    // Nunca substituir silenciosamente a base fixada por outro ancestral. Se o
+    // commit ficou fora da história visível (rebase ou clone raso), reconciliar.
+    const tipo = git(raiz, ["cat-file", "-t", fixa]);
+    if (tipo.ok && tipo.saida.trim() === "commit" && !git(raiz, ["merge-base", "--is-ancestor", fixa, "HEAD"]).ok) {
+      throw new ErroUso(`referenciaBase ${fixa} não é ancestral de HEAD; reconciliar branch/histórico antes da entrega`);
+    }
+    return { ref: fixa, sha: fixa };
+  }
+  const ref = config.referenciaBase ?? "HEAD";
+  return { ref, sha: resolverBase(raiz, ref) };
+}
+
+/** Apenas a execução que usa a base global a fixa. Base explícita de ticket não a redefine. */
+function fixarReferenciaDaDemanda(demanda, sha) {
+  if (!sha) return;
+  if (demanda.referenciaBase !== undefined && demanda.referenciaBase !== sha) {
+    throw new ErroUso("referenciaBase da demanda mudou durante a execução");
+  }
+  demanda.referenciaBase = sha;
+}
+
 export function arquivosAlterados(raiz, base) {
   const diff = git(raiz, ["diff", "--name-only", "--no-renames", "-z", base, "--"]);
   const novos = git(raiz, ["ls-files", "--others", "--exclude-standard", "-z"]);
@@ -401,7 +434,9 @@ function reaproveitar(raiz, item, base, fingerprint) {
 /** Executa as checagens `reaproveitavel` dos perfis e registra o PASS; não toca o estado. */
 export async function construir({ raiz = RAIZ_PADRAO, base }) {
   const config = carregarConfig(raiz);
-  const baseSha = resolverBase(raiz, base ?? config.referenciaBase ?? "HEAD");
+  const estado = base === undefined && config.estado && existsSync(join(raiz, config.estado))
+    ? lerJson(join(raiz, config.estado)) : undefined;
+  const baseSha = base === undefined ? referenciaDaDemanda(raiz, config, estado?.demanda).sha : resolverBase(raiz, base);
   const ignorar = config.fingerprint?.ignorar ?? [];
   const itens = new Map();
   for (const p of PERFIS) {
@@ -459,12 +494,13 @@ function gravarEstado(caminho, estado) {
 export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base, integral = false, entrega = false }) {
   if (!PERFIS.includes(perfil)) throw new ErroUso(`--perfil deve ser ${PERFIS.join(" | ")}`);
   if (entrega && !["qg2", "qg3"].includes(perfil)) throw new ErroUso("--entrega vale só para qg2 ou qg3");
-  const { config, caminhoEstado } = carregar(raiz, demanda);
-  const refBase = base ?? config.referenciaBase ?? "HEAD";
-  const baseSha = resolverBase(raiz, refBase);
+  const { config, caminhoEstado, estado: estadoInicial } = carregar(raiz, demanda);
+  const referencia = entrega || base === undefined ? referenciaDaDemanda(raiz, config, estadoInicial.demanda) : null;
+  const refBase = base ?? referencia.ref;
+  const baseSha = base === undefined ? referencia.sha : resolverBase(raiz, refBase);
   // Entrega cobre o diff inteiro da demanda: outra base não fecha entrega.
-  if (entrega && baseSha !== resolverBase(raiz, config.referenciaBase ?? "HEAD")) {
-    throw new ErroUso(`--entrega exige a base de referenciaBase (${config.referenciaBase ?? "HEAD"}), não ${refBase}`);
+  if (entrega && baseSha !== referencia.sha) {
+    throw new ErroUso(`--entrega exige a base de referenciaBase (${referencia.sha}), não ${refBase}`);
   }
   const head = git(raiz, ["rev-parse", "--verify", "--quiet", "HEAD"]).saida.trim() || null;
   const ignorar = config.fingerprint?.ignorar ?? [];
@@ -529,6 +565,7 @@ export async function executarPerfil({ raiz = RAIZ_PADRAO, perfil, demanda, base
   // Relê o estado: só a verificação da demanda muda.
   const estado = lerJson(caminhoEstado);
   if (estado.demanda?.id !== demanda) throw new ErroUso("a demanda ativa mudou durante a execução");
+  fixarReferenciaDaDemanda(estado.demanda, referencia?.sha);
   estado.demanda.verificacao = {
     ...(estado.demanda.verificacao ?? {}),
     [perfil]: {
@@ -582,11 +619,12 @@ function acharChecagem(config, nome) {
  * Não substitui perfil: grava em `verificacao.avulsas.<nome>` e não mexe em `demanda.fingerprint`.
  */
 export async function executarChecagemAvulsa({ raiz = RAIZ_PADRAO, checagem: nome, demanda, base }) {
-  const { config, caminhoEstado } = carregar(raiz, demanda);
+  const { config, caminhoEstado, estado: estadoInicial } = carregar(raiz, demanda);
   const item = acharChecagem(config, nome);
   if (!item) throw new ErroUso(`checagem "${nome}" não existe em perfis, criticos nem smokesPorArea`);
-  const refBase = base ?? config.referenciaBase ?? "HEAD";
-  const baseSha = resolverBase(raiz, refBase);
+  const referencia = base === undefined ? referenciaDaDemanda(raiz, config, estadoInicial.demanda) : null;
+  const refBase = base ?? referencia.ref;
+  const baseSha = base === undefined ? referencia.sha : resolverBase(raiz, refBase);
   const head = git(raiz, ["rev-parse", "--verify", "--quiet", "HEAD"]).saida.trim() || null;
   const ignorar = config.fingerprint?.ignorar ?? [];
   const arquivos = arquivosAlterados(raiz, baseSha);
@@ -631,6 +669,7 @@ export async function executarChecagemAvulsa({ raiz = RAIZ_PADRAO, checagem: nom
 
   const estado = lerJson(caminhoEstado);
   if (estado.demanda?.id !== demanda) throw new ErroUso("a demanda ativa mudou durante a execução");
+  fixarReferenciaDaDemanda(estado.demanda, referencia?.sha);
   const verificacao = estado.demanda.verificacao ?? {};
   verificacao.avulsas = {
     ...(verificacao.avulsas ?? {}),
@@ -662,7 +701,8 @@ export function verificarFingerprint({ raiz = RAIZ_PADRAO, demanda, perfil: unic
   const perfis = registrados.map(([perfil, v]) => {
     const arquivos = arquivosAlterados(raiz, v.base);
     const atual = calcularFingerprint(raiz, arquivos, config.fingerprint?.ignorar ?? []);
-    const confere = atual.valor === v.fingerprint;
+    const baseConfere = !v.entrega || v.base === referenciaDaDemanda(raiz, config, estado.demanda).sha;
+    const confere = atual.valor === v.fingerprint && baseConfere;
     const caminho = v.evidencia ? join(raiz, v.evidencia) : "";
     let divergentes = null;
     if (!confere && caminho && existsSync(caminho)) {
@@ -672,6 +712,11 @@ export function verificarFingerprint({ raiz = RAIZ_PADRAO, demanda, perfil: unic
       perfil,
       confere,
       status: v.status,
+      base: v.base,
+      head: v.head,
+      integral: v.integral === true,
+      entrega: v.entrega === true,
+      ...(baseConfere ? {} : { motivo: "base da entrega diverge da referenciaBase da demanda" }),
       registrado: v.fingerprint,
       atual: atual.valor,
       ...(confere ? {} : { divergentes: divergentes ?? "detalhe local ausente; reexecutar o perfil" }),
@@ -686,12 +731,14 @@ export function verificarFingerprint({ raiz = RAIZ_PADRAO, demanda, perfil: unic
  */
 export function verificarEntrega({ raiz = RAIZ_PADRAO, demanda }) {
   const { config, estado } = carregar(raiz, demanda);
-  const base = resolverBase(raiz, config.referenciaBase ?? "HEAD");
+  const base = referenciaDaDemanda(raiz, config, estado.demanda).sha;
   const atual = calcularFingerprint(raiz, arquivosAlterados(raiz, base), config.fingerprint?.ignorar ?? []);
-  if (Object.keys(atual.porArquivo).length === 0) {
+  const v = estado.demanda.verificacao?.qg2;
+  // O diff vazio não apaga registro de entrega reprovado, de outra base ou
+  // divergente. Dispensa só quando não há evidência QG-2 para verificar.
+  if (!v && Object.keys(atual.porArquivo).length === 0) {
     return { ok: true, demanda, motivo: "sem código fora dos ignorados; QG-2 de entrega dispensado" };
   }
-  const v = estado.demanda.verificacao?.qg2;
   const falha = (motivo, extra = {}) => ({ ok: false, demanda, motivo, atual: atual.valor, ...extra });
   if (!v?.entrega) return falha("sem QG-2 de entrega registrado; rodar o fechamento de entrega");
   if (v.base !== base) return falha(`QG-2 de entrega com base ${v.base}, esperada ${base}`);

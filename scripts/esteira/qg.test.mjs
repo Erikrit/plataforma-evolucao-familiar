@@ -368,6 +368,128 @@ test("demanda sem código fora dos ignorados dispensa o QG-2 de entrega", (t) =>
   assert.match(json.motivo, /sem código/);
 });
 
+// --- Base imutável da demanda -------------------------------------------------
+
+function gitRepo(raiz, ...a) {
+  const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: raiz, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+}
+
+function repoBaseFixa(t) {
+  const r = repo(t, { config: configEntrega({ referenciaBase: "origin/develop" }), arquivos: { "src/a.ts": "a" } });
+  gitRepo(r.raiz, "add", "-A");
+  gitRepo(r.raiz, "commit", "-qm", "base");
+  const base = gitRepo(r.raiz, "rev-parse", "HEAD");
+  gitRepo(r.raiz, "update-ref", "refs/remotes/origin/develop", base);
+  return { ...r, base, fixar: () => {
+    const estado = r.estado();
+    estado.demanda.referenciaBase = base;
+    r.gravar("estado.json", estado);
+  }, avancar: () => {
+    gitRepo(r.raiz, "add", "-A");
+    gitRepo(r.raiz, "commit", "-qm", "avanço");
+    const head = gitRepo(r.raiz, "rev-parse", "HEAD");
+    gitRepo(r.raiz, "update-ref", "refs/remotes/origin/develop", head);
+    return head;
+  } };
+}
+
+test("a base fixa da demanda cobre commits mesmo quando origin/develop avança; base explícita vale só no ticket", (t) => {
+  const r = repoBaseFixa(t);
+  r.fixar();
+  r.gravar("src/b.ts", "b");
+  const head = r.avancar();
+  assert.notEqual(head, r.base);
+  const entrega = qg(r.raiz, "--perfil", "qg2", "--entrega");
+  assert.equal(entrega.exit, 0, entrega.erro);
+  assert.equal(entrega.json.base.sha, r.base);
+  const ev = JSON.parse(readFileSync(join(r.raiz, entrega.json.evidencia), "utf8"));
+  assert.ok(ev.arquivos["src/b.ts"]);
+  assert.equal(qg(r.raiz, "--verificar-entrega").json.fingerprint, entrega.json.fingerprint);
+  assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega", "--base", head).exit, 2);
+  const ticket = qg(r.raiz, "--perfil", "qg1", "--base", head);
+  assert.equal(ticket.exit, 0);
+  assert.equal(ticket.json.base.sha, head);
+  assert.equal(r.estado().demanda.referenciaBase, r.base);
+  const avulsa = qg(r.raiz, "--checagem", "ok");
+  assert.equal(avulsa.exit, 0);
+  assert.equal(avulsa.json.base.sha, r.base);
+  const avulsaTicket = qg(r.raiz, "--checagem", "ok", "--base", head);
+  assert.equal(avulsaTicket.json.base.sha, head);
+  r.gravar("src/b.ts", "mudou");
+  assert.equal(qg(r.raiz, "--verificar-entrega").exit, 1);
+});
+
+test("legado sem referenciaBase adota base da evidência de entrega e não o origin/develop avançado", (t) => {
+  const r = repoBaseFixa(t);
+  r.gravar("src/b.ts", "b");
+  const entrega = qg(r.raiz, "--perfil", "qg2", "--entrega");
+  assert.equal(entrega.exit, 0);
+  assert.equal(r.estado().demanda.referenciaBase, r.base, "primeira entrega fixa o fallback");
+  const estado = r.estado();
+  delete estado.demanda.referenciaBase;
+  r.gravar("estado.json", estado);
+  r.avancar();
+  const verificacao = qg(r.raiz, "--verificar-entrega");
+  assert.equal(verificacao.exit, 0);
+  assert.equal(verificacao.json.fingerprint, entrega.json.fingerprint);
+  const nova = qg(r.raiz, "--perfil", "qg2", "--entrega");
+  assert.equal(nova.json.base.sha, r.base);
+  assert.equal(r.estado().demanda.referenciaBase, r.base);
+});
+
+test("diff vazio não dispensa entrega com evidência divergente ou de outra base", (t) => {
+  const r = repoBaseFixa(t);
+  r.fixar();
+  r.gravar("src/b.ts", "b");
+  assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega").exit, 0);
+  rmSync(join(r.raiz, "src/b.ts"));
+  const divergente = qg(r.raiz, "--verificar-entrega");
+  assert.equal(divergente.exit, 1);
+  assert.match(divergente.json.motivo, /fingerprint divergente/);
+  const estado = r.estado();
+  estado.demanda.verificacao.qg2.base = ARVORE_VAZIA;
+  r.gravar("estado.json", estado);
+  const outraBase = qg(r.raiz, "--verificar-entrega");
+  assert.equal(outraBase.exit, 1);
+  assert.match(outraBase.json.motivo, /com base .* esperada/);
+});
+
+test("referenciaBase de demanda não pode ser ref móvel, SHA ausente ou commit não ancestral", (t) => {
+  const r = repoBaseFixa(t);
+  for (const base of ["origin/develop", "0".repeat(40)]) {
+    const estado = r.estado();
+    estado.demanda.referenciaBase = base;
+    r.gravar("estado.json", estado);
+    assert.equal(qg(r.raiz, "--perfil", "qg2", "--entrega").exit, 2);
+  }
+  r.gravar("src/b.ts", "b");
+  const outroHead = r.avancar();
+  gitRepo(r.raiz, "checkout", "--detach", r.base);
+  const estado = r.estado();
+  estado.demanda.referenciaBase = outroHead;
+  r.gravar("estado.json", estado);
+  const invalida = qg(r.raiz, "--verificar-entrega");
+  assert.equal(invalida.exit, 2);
+  assert.match(invalida.erro, /não é ancestral/);
+});
+
+test("verificar-fingerprint expõe cobertura integral e entrega para decidir reuso do QG-3", (t) => {
+  const r = repoBaseFixa(t);
+  r.fixar();
+  r.gravar("src/b.ts", "b");
+  assert.equal(qg(r.raiz, "--perfil", "qg3", "--entrega", "--integral").exit, 0);
+  const validado = qg(r.raiz, "--verificar-fingerprint", "--perfil", "qg3");
+  assert.equal(validado.exit, 0);
+  assert.equal(validado.json.perfis[0].integral, true);
+  assert.equal(validado.json.perfis[0].entrega, true);
+  assert.equal(validado.json.perfis[0].base, r.base);
+  assert.equal(validado.json.perfis[0].head, gitRepo(r.raiz, "rev-parse", "HEAD"));
+  r.gravar("src/b.ts", "mudou");
+  assert.equal(qg(r.raiz, "--verificar-fingerprint", "--perfil", "qg3").exit, 1);
+});
+
 // --- Build reaproveitado ------------------------------------------------------
 
 function repoBuild(t, cmd = "npm run conta") {

@@ -2,7 +2,7 @@
 
 **Demanda:** PILOTO-01 · **Decisão:** P01 A (13/12/2026)
 **Status:** PENDING
-**Bloqueado por:** fechamento V2 (V2-EXPERIENCIA 07, QG-3 e aceite final conforme fila integrada).
+**Bloqueado por:** nenhum.
 **Risco:** medio
 **Fonte funcional:** [M01 §19](../../../modulos/01-fundacao-familiar/ESPECIFICACAO.md#19-boas-vindas-públicas-e-apresentação-por-perfil--evolução-pós-v2-13122026), PIL-P01-01, PIL-P01-02, PIL-P01-05, PIL-P01-06.
 **Costura:** componente compartilhado de boas-vindas em `/` e `/f`; `verificar-tela` nas rotas públicas; regressão `check:e1-ent` / `smoke:e1-ent`.
@@ -21,4 +21,4 @@
 
 ## Execução no Claude Code
 
-Executar somente após o desbloqueio. Conferir fonte funcional e código vigente; aplicar QG-1, revisão e verificador conforme a esteira, com homologação visual de ambos os caminhos públicos. O QG-2 (somente gatilho `qg2NoTicket` por ticket; fechamento no 19) é da entrega, não por ticket (salvo gatilho crítico previsto). Console 401 de sondagem anônima, se reaparecer, deve ser identificado com evidência e tratado conforme política de herdados, sem silenciar erros novos. Não executar commit, deploy ou publicação automática.
+Executar na demanda ativa após as dependências internas. Conferir fonte funcional e código vigente; aplicar QG-1, revisão e verificador conforme a esteira, com homologação visual de ambos os caminhos públicos. O QG-2 (somente gatilho `qg2NoTicket` por ticket; fechamento no 19) é da entrega, não por ticket (salvo gatilho crítico previsto). Console 401 de sondagem anônima, se reaparecer, deve ser identificado com evidência e tratado conforme política de herdados, sem silenciar erros novos. Usar publicação controlada em develop após portões; não executar deploy.

@@ -2,7 +2,7 @@
 
 **Demanda:** V2-CURADORIA · **Status:** TRANSFERIDO ao Piloto 01 (planejamento aprovado em 13/12/2026, P04 A). **Não executar este ticket separadamente.**
 
-A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recorte para os **seis** conceitos/protótipos já aprovados em 08/12/2026; preserva a aprovação histórica e substitui a seleção de três vagas restantes. A integração ocorre gradualmente, depois do fechamento da V2 e da correção da régua e controles comuns (Piloto 01, tickets 01–06). Não reativar títulos retirados, nem Oficina das Pontes (reprovado) ou Barquinho no Rio.
+A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recorte para os **seis** conceitos/protótipos já aprovados em 08/12/2026; preserva a aprovação histórica e substitui a seleção de três vagas restantes. A integração ocorre gradualmente, no Piloto 01, após a transferência do fechamento da V2 e a correção da régua e controles comuns (Piloto 01, tickets 01–06). Não reativar títulos retirados, nem Oficina das Pontes (reprovado) ou Barquinho no Rio.
 
 ## Requisitos vigentes da curadoria
 

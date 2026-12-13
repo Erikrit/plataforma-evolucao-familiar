@@ -19,4 +19,4 @@ Adaptador do projeto, lido pelas skills:
 - `docs/agents/dominio.md` — glossário e decisões arquiteturais; ler antes de nomear algo
 - `esteira.config.json` — comandos e perfis do portão de qualidade
 
-Ao fim do trabalho, entregue `mensagemCommit` como texto: commit e publicação são do humano.
+Ao fim do ticket validado, use o publicador controlado para commit/push em develop e entregue SHA e `mensagemCommit`; merge, PR e deploy permanecem humanos.

@@ -8,6 +8,7 @@
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": { "codex": ".codex/agents", "cursor": ".cursor/agents" } },
   "limiteDemandasConcluidas": 10,
+  "publicacao": { "origensPermitidas": ["https://github.com/Erikrit/plataforma-evolucao-familiar.git", "https://github.com/Erikrit/plataforma-evolucao-familiar", "git@github.com:Erikrit/plataforma-evolucao-familiar.git", "ssh://git@github.com/Erikrit/plataforma-evolucao-familiar.git"] },
   "qg2NoTicket": [
     "^apps/api/prisma/(schema[.]prisma|migrations/|carga-oficial)",
     "^apps/api/src/(auth|autorizacoes)/"
