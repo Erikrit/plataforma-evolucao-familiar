@@ -1,6 +1,7 @@
 // Execução de bloco da EST-V3 (T02): lock exclusivo, journal atômico e contagem antes de invocar.
 // O executor é injetado: o executor falso dos testes ou o adaptador de sessão (sessoes.mjs, T04).
-// Sem publicação. Nada aqui libera lock alheio, mata processo ou reinicia sozinho.
+// Publicação só pelo publicador injetado do controlador (publicacao.mjs, T05), registrada no journal
+// antes de chamar. Nada aqui libera lock alheio, mata processo ou reinicia sozinho.
 import {execFileSync} from 'node:child_process';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
@@ -138,15 +139,53 @@ function resultadoValido(v) {
 
 const iguais = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]);
 
+/** Dependências dentro do plano: {ticket: [tickets anteriores do plano]}; null se fora do formato. */
+function dependenciasValidas(dep, plano) {
+  if (dep === undefined) return {};
+  if (!dep || typeof dep !== 'object' || Array.isArray(dep)) return null;
+  for (const [t, lista] of Object.entries(dep)) {
+    if (!plano.includes(t) || !Array.isArray(lista) || !lista.every((x) => plano.indexOf(x) > -1 && plano.indexOf(x) < plano.indexOf(t))) return null;
+  }
+  return dep;
+}
+
+const DESTINOS = ['OPERADOR', 'PRESIDENTE'];
+/**
+ * Aplica ao journal o resultado do publicador do controlador (T05). Devolve a parada, ou null para
+ * seguir. Commit possível sem push confirmado vira RECUPERACAO (efeito desconhecido, lock mantido).
+ */
+function aplicarPublicacao(j, r) {
+  const u = j.ultimaAcao;
+  if (r?.acao === 'PUBLICADO' && /^[a-f0-9]{40}$/.test(r.commit ?? '') && ['COMPLETED', 'PENDING_HUMAN'].includes(r.estado)) {
+    u.status = 'CONFIRMADA';
+    u.commit = r.commit;
+    (j.publicacoes ??= []).push({ticket: u.ticket, commit: r.commit, estado: r.estado, em: u.em});
+    j.posicao++;
+    j.proximoPapel = 'DEV';
+    // Candidato com aceite humano pendente não libera os dependentes do plano.
+    const dependentes = j.plano.slice(j.posicao).filter((x) => (j.dependencias?.[x] ?? []).includes(u.ticket));
+    if (r.estado === 'PENDING_HUMAN' && dependentes.length) return {parada: {...par('ACEITE_HUMANO_PENDENTE'), destino: 'PRESIDENTE', ticket: u.ticket, dependentes}};
+    return null;
+  }
+  if (r?.acao === 'PARAR' && MOTIVO.test(r.motivo ?? '') && DESTINOS.includes(r.destino) && !r.recuperacao) {
+    u.status = 'RECUSADA';
+    const {acao, motivo, destino} = r;
+    const extra = Object.fromEntries(['achados', 'arquivos', 'checagens', 'erro'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
+    return {parada: {acao, motivo, destino, ...extra}};
+  }
+  u.status = 'DESCONHECIDA';
+  return {parada: {...par('RECUPERACAO'), ...(typeof r?.erro === 'string' ? {erro: r.erro} : {})}, recuperacao: true};
+}
+
 /**
  * Executa um bloco de tickets em sequência, uma sessão por vez, retomando do journal se existir.
  * Ordem por sessão: confere tetos → contabiliza → grava journal (INICIADA) → invoca → grava resultado.
  * `aoMarcar` é ponto de injeção de falhas para testes (ANTES_DE_INVOCAR, DEPOIS_DE_INVOCAR).
  */
 export async function executarBloco(opcoes = {}) {
-  const {dir, tickets, executor, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, aoMarcar = () => {}} = opcoes;
+  const {dir, tickets, executor, publicar, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, aoMarcar = () => {}} = opcoes;
   const execucaoId = opcoes.execucaoId ?? randomUUID();
-  if (typeof dir !== 'string' || typeof executor !== 'function') return par('ENTRADA_INVALIDA');
+  if (typeof dir !== 'string' || typeof executor !== 'function' || (publicar !== undefined && typeof publicar !== 'function')) return par('ENTRADA_INVALIDA');
   const lock = adquirirLock(dir, {execucaoId, agora});
   if (lock.acao === 'PARAR') return lock;
 
@@ -154,7 +193,7 @@ export async function executarBloco(opcoes = {}) {
   const gravar = () => { j.atualizadoEm = new Date(agora()).toISOString(); gravarJournal(dir, j); };
   const sair = (r, {manterLock = false} = {}) => {
     if (!manterLock) liberarLock(dir, {execucaoId});
-    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId, sessoesIds: (j.sessoes ?? []).map((s) => s.sessaoId), herdadas: j.herdadas ?? []} : {...r, execucaoId};
+    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId, sessoesIds: (j.sessoes ?? []).map((s) => s.sessaoId), herdadas: j.herdadas ?? [], publicacoes: j.publicacoes ?? []} : {...r, execucaoId};
   };
   const parar = (r, extra = {}) => { j.parada = {...r, ...extra}; j.fase = 'PARADA'; gravar(); return sair(j.parada, {manterLock: extra.recuperacao === true}); };
 
@@ -182,8 +221,10 @@ export async function executarBloco(opcoes = {}) {
     if (!Array.isArray(tickets) || !tickets.length || tickets.length > 20 || !tickets.every((t) => slug.test(t ?? '')) || new Set(tickets).size !== tickets.length) {
       return sair(par('PLANO_INVALIDO'));
     }
-    j = {versao: 1, blocoId: randomUUID(), configHash: hashConfig(config), estado: novoBloco(config), plano: [...tickets], posicao: 0,
-      proximoPapel: 'DEV', fase: 'PREFLIGHT', ultimaAcao: null, filhos: [], parada: null, recuperacoes: [], sessoes: [], herdadas: []};
+    const dependencias = dependenciasValidas(opcoes.dependencias, tickets);
+    if (!dependencias) return sair(par('PLANO_INVALIDO'));
+    j = {versao: 1, blocoId: randomUUID(), configHash: hashConfig(config), estado: novoBloco(config), plano: [...tickets], dependencias, posicao: 0,
+      proximoPapel: 'DEV', fase: 'PREFLIGHT', ultimaAcao: null, filhos: [], parada: null, recuperacoes: [], sessoes: [], herdadas: [], publicacoes: []};
     gravar();
   }
 
@@ -234,8 +275,20 @@ export async function executarBloco(opcoes = {}) {
     } else if (v.status === 'SUCESSO') {
       // FALHA_HERDADA: o ticket segue; a proposta de correção fica registrada para a triagem.
       if (v.herdada) (j.herdadas ??= []).push({ticket, sessaoId, checagens: v.herdada.checagens, proposta: v.herdada.proposta});
-      j.posicao++;
-      j.proximoPapel = 'DEV';
+      if (publicar) {
+        // T05: a publicação é uma ação do controlador, gravada como INICIADA antes de chamar.
+        j.ultimaAcao = {tipo: 'PUBLICAR', execucaoId, sessaoId, ticket, papel, status: 'INICIADA', em: new Date(agora()).toISOString()};
+        j.fase = 'PUBLICAR';
+        gravar();
+        aoMarcar('ANTES_DE_PUBLICAR');
+        let r;
+        try { r = await publicar({ticket, sessaoId}); } catch { r = null; }
+        const p = aplicarPublicacao(j, r);
+        if (p) return parar(p.parada, p.recuperacao ? {recuperacao: true} : {});
+      } else {
+        j.posicao++;
+        j.proximoPapel = 'DEV';
+      }
     }
     gravar();
   }
@@ -256,6 +309,7 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   if (!lido.ok) return par('JOURNAL_CORROMPIDO');
   const j = lido.journal, u = j.ultimaAcao;
   if (!u || !['INICIADA', 'DESCONHECIDA'].includes(u.status)) return par('NADA_A_RECUPERAR');
+  if (u.tipo === 'PUBLICAR') return par('USAR_RECUPERAR_PUBLICACAO');
   if (u.execucaoId !== execucaoId) return par('EXECUCAO_DIVERGENTE');
   const vivos = (j.filhos ?? []).filter(vivo);
   if (vivos.length) return par('FILHO_SOBREVIVENTE', {pids: vivos});
@@ -279,4 +333,43 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   gravarJournal(dir, j);
   liberarLock(dir, {execucaoId});
   return {acao: 'RECUPERADO', parada: j.estado.parada};
+}
+
+/**
+ * Ação humana depois de uma publicação interrompida ou falha (RECUPERACAO): nomeia a execução,
+ * justifica e chama de novo o publicador do controlador, que é idempotente — com o commit do
+ * ticket já feito, só falta o push; nunca outro commit. Sucesso confirma a publicação e libera
+ * o bloco para retomar; falha mantém a recuperação pendente.
+ */
+export async function recuperarPublicacao(dir, {execucaoId, justificativa, publicar, agora = Date.now} = {}) {
+  if (typeof justificativa !== 'string' || justificativa.trim().length < 10) return par('JUSTIFICATIVA_AUSENTE');
+  if (typeof publicar !== 'function') return par('ENTRADA_INVALIDA');
+  const dono = lerLock(dir);
+  if (dono && dono.execucaoId !== execucaoId) return par('LOCK_DE_OUTRA_EXECUCAO', {dono});
+  const lido = lerJournal(dir);
+  if (!lido) return par('SEM_JOURNAL');
+  if (!lido.ok) return par('JOURNAL_CORROMPIDO');
+  const j = lido.journal, u = j.ultimaAcao;
+  if (u?.tipo !== 'PUBLICAR' || !['INICIADA', 'DESCONHECIDA'].includes(u.status)) return par('NADA_A_RECUPERAR');
+  if (u.execucaoId !== execucaoId) return par('EXECUCAO_DIVERGENTE');
+  if (!dono) {
+    const lock = adquirirLock(dir, {execucaoId, agora});
+    if (lock.acao === 'PARAR') return lock;
+  }
+  let r;
+  try { r = await publicar({ticket: u.ticket, sessaoId: u.sessaoId}); } catch { r = null; }
+  if (r?.acao !== 'PUBLICADO') {
+    // Continua pendente: lock como estava, journal intocado.
+    if (!dono) liberarLock(dir, {execucaoId});
+    return par('RECUPERACAO_PENDENTE', {anterior: typeof r?.motivo === 'string' ? r.motivo : null, ...(typeof r?.erro === 'string' ? {erro: r.erro} : {})});
+  }
+  const p = aplicarPublicacao(j, r);
+  u.status = 'RECONCILIADA_PUBLICADA';
+  j.parada = p ? p.parada : null;
+  j.fase = p ? 'PARADA' : 'RECUPERADA';
+  j.recuperacoes.push({em: new Date(agora()).toISOString(), execucaoId, efeito: 'PUBLICACAO_CONCLUIDA', commit: r.commit, justificativa: justificativa.trim().slice(0, 500)});
+  j.atualizadoEm = new Date(agora()).toISOString();
+  gravarJournal(dir, j);
+  liberarLock(dir, {execucaoId});
+  return {acao: 'RECUPERADO', ticket: u.ticket, commit: r.commit, ...(p ? {parada: p.parada} : {})};
 }

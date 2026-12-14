@@ -210,7 +210,7 @@ test('Q — verificador ausente, de outro fingerprint ou evidência adulterada: 
 test('Q — plano: só READY com Faixa delegada válida e dependências concluídas, sem pular a fila', async (t) => {
   const casos = [
     [{'01-a': ticket('01', {status: 'COMPLETED'}), '02-b': ticket('02', {deps: '01'}), '03-c': ticket('03', {deps: '02'})}, ['02-b', '03-c'], []],
-    [{'01-a': ticket('01', {faixa: false}), '02-b': ticket('02')}, [], ['SEM_FAIXA_DELEGADA']],
+    [{'01-a': ticket('01', {faixa: false}), '02-b': ticket('02')}, [], ['SEM_FAIXA_DELEGADA', 'FILA_INTERROMPIDA']],
     [{'01-a': ticket('01', {status: 'IN_PROGRESS'}), '02-b': ticket('02', {deps: '01'})}, [], ['DEPENDENCIA_NAO_CONCLUIDA']],
     [{'01-a': ticket('01', {deps: 'quando der'})}, [], ['DEPENDENCIA_NAO_RECONHECIDA']],
   ];
@@ -223,4 +223,76 @@ test('Q — plano: só READY com Faixa delegada válida e dependências concluí
   const {raiz} = repo(t, {tickets: {'01-a': ticket('01', {faixa: false})}});
   const r = await rodar(raiz, {spawnFn: sessaoFalsa([])});
   assert.equal(r.motivo, 'SEM_TICKET_ELEGIVEL');
+});
+
+// ---------------------------------------------------------------- elegibilidade na forma real da develop
+
+const FAIXA_REAL = '**Faixa delegada:**\n- Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes\n- Especialistas: progressão entre fases e níveis → especialista-jogos\n- Presidente: aceite no aparelho\n';
+/** Ticket com o cabeçalho como está na develop (status com complemento, "nenhum." com ponto, ordem variável). */
+const real = (titulo, {status, deps, faixa = true, statusAntes = false}) => statusAntes
+  ? `# ${titulo}\n\n**Demanda:** PILOTO-01\n**Status:** ${status}\n**Bloqueado por:** ${deps}\n**Risco:** medio\n\n${faixa ? FAIXA_REAL : ''}`
+  : `# ${titulo}\n\n**O que entregar:** algo.\n\n**Bloqueado por:** ${deps}\n\n**Status:** ${status}\n\n${faixa ? FAIXA_REAL + '\n' : ''}**Costura:** x.\n`;
+const DEVELOP = {
+  '01-regua-progressao': real('01', {status: 'COMPLETED — base b54603e; QG-1 PASS sha256:37; verificador PASS.', deps: 'nenhum.', faixa: false}),
+  '02-historias-e-pontos': real('02', {status: 'PENDING_HUMAN — base a486514; verificador PASS. Aceite no aparelho pendente.', deps: '01'}),
+  '03-trilha-estrelas': real('03', {status: 'PENDING — aguardando dependências internas do PILOTO-01.', deps: '01'}),
+  '04-cobrinha': real('04', {status: 'PENDING — aguardando dependências internas do PILOTO-01.', deps: '01'}),
+  '05-feira': real('05', {status: 'PENDING — aguardando dependências internas do PILOTO-01.', deps: '01'}),
+  '06-ajuda-e-controles': real('06', {status: 'PENDING — aguardando dependências internas do PILOTO-01.', deps: '02, 03, 04, 05'}),
+  '07-boas-vindas-publicas': real('07', {status: 'PENDING', deps: 'nenhum.', faixa: false, statusAntes: true}),
+};
+
+test('elegibilidade — forma real da develop: 02 PENDING_HUMAN fora; 03, 04 e 05 entram nessa ordem; 06 por dependência; 07 sem faixa', async (t) => {
+  const {raiz} = repo(t, {tickets: DEVELOP});
+  const r = await executar({raiz, demanda: 'DEMO', dryRun: true, maxTickets: 3, localizar: () => null});
+  assert.equal(r.acao, 'DRY_RUN');
+  assert.deepEqual(r.plano, ['03-trilha-estrelas', '04-cobrinha', '05-feira']);
+  assert.deepEqual(r.examinados.map((e) => [e.ticket, e.decisao, e.motivo]), [
+    ['01-regua-progressao', 'FORA', 'STATUS_NAO_ELEGIVEL'],
+    ['02-historias-e-pontos', 'FORA', 'STATUS_NAO_ELEGIVEL'],
+    ['03-trilha-estrelas', 'ENTRA', 'ELEGIVEL'],
+    ['04-cobrinha', 'ENTRA', 'ELEGIVEL'],
+    ['05-feira', 'ENTRA', 'ELEGIVEL'],
+    ['06-ajuda-e-controles', 'FORA', 'DEPENDENCIA_NAO_CONCLUIDA'],
+    ['07-boas-vindas-publicas', 'FORA', 'SEM_FAIXA_DELEGADA'],
+  ]);
+  assert.deepEqual(r.examinados.map((e) => e.status), ['COMPLETED', 'PENDING_HUMAN', 'PENDING', 'PENDING', 'PENDING', 'PENDING', 'PENDING']);
+  assert.deepEqual(r.examinados[5].pendentes, ['02:PENDING_HUMAN']);
+  assert.equal(r.explicacao, undefined);
+  assert.equal(r.efeitos, 'nenhum');
+});
+
+test('elegibilidade — status fora do plano, "nenhum" com e sem ponto, READY e PENDING candidatos', async (t) => {
+  const tickets = {
+    '01-a': real('01', {status: 'BLOCKED — ambiente', deps: 'nenhum'}),
+    '02-b': real('02', {status: 'NEEDS_DECISION', deps: 'nenhum.'}),
+    '03-c': real('03', {status: 'IN_VALIDATION', deps: 'nenhum'}),
+    '04-d': real('04', {status: 'COMPLETED', deps: 'nenhum.'}),
+    '05-e': real('05', {status: 'PENDING_HUMAN', deps: 'nenhum.'}),
+    '06-f': real('06', {status: 'READY', deps: 'nenhum'}),
+    '07-g': real('07', {status: 'PENDING', deps: 'nenhum.', statusAntes: true}),
+    '08-h': real('08', {status: 'PENDING', deps: '04, 06.'}),
+  };
+  const {raiz} = repo(t, {tickets});
+  const r = await executar({raiz, demanda: 'DEMO', dryRun: true, maxTickets: 3, localizar: () => null});
+  assert.deepEqual(r.plano, ['06-f', '07-g', '08-h']);
+  assert.deepEqual(r.examinados.slice(0, 5).map((e) => e.motivo), Array(5).fill('STATUS_NAO_ELEGIVEL'));
+  assert.deepEqual(r.ignorados, []);
+  // Teto: o candidato elegível além do teto sai com o motivo, sem entrar.
+  const r1 = await executar({raiz, demanda: 'DEMO', dryRun: true, maxTickets: 1, localizar: () => null});
+  assert.deepEqual(r1.plano, ['06-f']);
+  assert.deepEqual(r1.examinados.slice(6).map((e) => e.motivo), ['TETO_DE_TICKETS', 'TETO_DE_TICKETS']);
+});
+
+test('elegibilidade — plano vazio explicado no dry-run e na execução real', async (t) => {
+  const {raiz} = repo(t, {tickets: {'01-a': DEVELOP['01-regua-progressao'], '02-b': DEVELOP['02-historias-e-pontos'], '06-c': DEVELOP['06-ajuda-e-controles'], '07-d': DEVELOP['07-boas-vindas-publicas']}});
+  const r = await executar({raiz, demanda: 'DEMO', dryRun: true, maxTickets: 3, localizar: () => null});
+  assert.deepEqual(r.plano, []);
+  assert.match(r.explicacao, /^Plano vazio: nenhum ticket PENDING ou READY elegível\. Candidatos fora: 06-c \(DEPENDENCIA_NAO_CONCLUIDA\); 07-d \(SEM_FAIXA_DELEGADA\)\. Fora por status — COMPLETED: 1, PENDING_HUMAN: 1\.$/);
+  const real2 = await rodar(raiz, {spawnFn: sessaoFalsa([])});
+  assert.equal(real2.motivo, 'SEM_TICKET_ELEGIVEL');
+  assert.equal(real2.explicacao, r.explicacao);
+  const vazio = repo(t, {tickets: {'01-a': DEVELOP['01-regua-progressao']}});
+  const r2 = await executar({raiz: vazio.raiz, demanda: 'DEMO', dryRun: true, maxTickets: 3, localizar: () => null});
+  assert.equal(r2.explicacao, 'Plano vazio: nenhum ticket PENDING ou READY na pasta (fora por status — COMPLETED: 1).');
 });

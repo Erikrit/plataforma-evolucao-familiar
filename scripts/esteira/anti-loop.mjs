@@ -86,6 +86,8 @@ const CONTROLE = [
   /^esteira\.config\.json$/, /^scripts\/esteira\//, /^\.claude\/(?:settings[^/]*\.json|hooks\/)/, /^\.codex\//, /^\.cursor\/(?:hooks|rules)/,
   /^\.github\/workflows\//, /^\.husky\//, /(?:^|\/)(?:package\.json|tsconfig[^/]*\.json|[^/]*eslint[^/]*|vitest\.config\.[^/]+|playwright\.config\.[^/]+)$/,
 ];
+/** O caminho é controle da esteira (gate, hook, política, configuração)? */
+export const tocaControle = (caminho) => CONTROLE.some((re) => re.test(caminho));
 const REGUA = /(?:^|\/)(?:__snapshots__\/|[^/]*baseline[^/]*$)|\.snap$/;
 const CHAVE_LIMITE = new RegExp(`\\b(?:${Object.keys(LIMITES).join('|')})\\s*:`);
 
