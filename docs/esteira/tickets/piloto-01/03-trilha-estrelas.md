@@ -6,6 +6,13 @@
 
 **Status:** PENDING — aguardando dependências internas do PILOTO-01.
 
+**Reservado:** bloco do piloto supervisionado da EST-V3 (03, 04 e 05), decisão do Presidente em 14/12/2026. Não implementar pelo fluxo atual; o próximo ticket manual segue a fila sem estes três.
+
+**Faixa delegada:**
+- Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes; mensagens de log e diagnóstico; posição de pedras e obstáculos dentro da régua aprovada; ajuste de geometria com teste de resolubilidade
+- Especialistas: progressão entre fases e níveis → especialista-jogos; dificuldade adequada à idade → desenvolvimento-infantil; legibilidade do percurso e do HUD → ux-ui; movimento reduzido e retrato/paisagem → inclusao-seguranca; lacuna de métrica da régua → especialista-jogos
+- Presidente: aceite no aparelho; trocar cenário, personagem, mecânica ou regra de estrelas; reduzir a lista fiscalizada ou um critério deste ticket
+
 **Costura:** `catalogo-jogos-estrelas-v2.mjs`, motor estrelas e régua; partida 2D no aparelho.
 
 **Risco:** medio

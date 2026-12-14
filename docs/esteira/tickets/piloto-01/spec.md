@@ -32,6 +32,8 @@ Achados estáticos rastreáveis na base examinada: `apps/api/prisma/niveis-catal
 
 ## Ordem de execução
 
+**Piloto supervisionado da EST-V3 (14/12/2026):** os tickets 03, 04 e 05 ficam reservados ao bloco do piloto supervisionado, com faixa delegada em cada um; não implementá-los pelo fluxo atual. A fila manual segue pelos demais tickets desbloqueados (por exemplo 07 e 09).
+
 O ticket 01 inicia READY; os demais permanecem PENDING e dependem apenas dos requisitos internos e aceites intermediários previstos. A demanda ativa é PILOTO-01. Nenhum ticket depende do aceite da versão V2 reprovada. A sequência concreta está nos arquivos numerados, uma sessão por ticket. Transições para READY apenas ao verificar dependências e aceites. As frentes P01/P02 são logicamente independentes de P03, mas executar serialmente no mesmo checkout para evitar colisão e preservar a regra de uma demanda/ticket ativo.
 
 | Lote | Tickets | Resultado |

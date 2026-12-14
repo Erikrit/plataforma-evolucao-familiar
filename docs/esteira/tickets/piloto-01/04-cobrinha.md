@@ -6,6 +6,13 @@
 
 **Status:** PENDING — aguardando dependências internas do PILOTO-01.
 
+**Reservado:** bloco do piloto supervisionado da EST-V3 (03, 04 e 05), decisão do Presidente em 14/12/2026. Não implementar pelo fluxo atual; o próximo ticket manual segue a fila sem estes três.
+
+**Faixa delegada:**
+- Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes; mensagens de log e diagnóstico; separação do estado de saídas em andamento; ordem das animações sem mudar a regra
+- Especialistas: progressão entre fases e níveis → especialista-jogos; dificuldade adequada à idade → desenvolvimento-infantil; feedback de toque bloqueado → ux-ui; teclado, movimento reduzido e alvos de toque → inclusao-seguranca
+- Presidente: aceite no aparelho; trocar cenário, personagem, mecânica ou regra de estrelas; reduzir a lista fiscalizada ou um critério deste ticket; mudar o Fácil já aceito ou o Médio começando com seis
+
 **Costura:** `catalogo-jogos-cobrinha-v2.mjs`, `jogos/cobrinha/partida.ts`, `tabuleiro.tsx`, cena e testes de solução/e2e.
 
 **Risco:** medio
