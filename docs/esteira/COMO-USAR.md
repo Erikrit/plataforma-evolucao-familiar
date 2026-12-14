@@ -4,6 +4,10 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 
 Antes de executar, conferir estado ativo e [fila integrada](PLANO-UNIFICADO-V2.md); não reabrir tickets cancelados, absorvidos, concluídos ou transferidos. V2 reprovada em 13/12/2026: fechamento e critérios pendentes transferidos ao único ticket 19 do [Piloto 01](tickets/piloto-01/spec.md). Não homologar a versão reprovada para iniciar correções.
 
+## Evolução planejada — EST-V3
+
+A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). Ainda não há orquestrador ativo nem comando de execução automática. A esteira vigente e o ticket ativo não mudam até adoção segura e aceite do piloto.
+
 ## Fluxos
 
 | Demanda | Caminho |

@@ -62,6 +62,10 @@ Resumo do problema, recomendação, benefícios à família, protótipo ou exemp
 
 Piloto 01 — [Evolução da experiência e qualidade dos jogos](../esteira/tickets/piloto-01/spec.md): P01–P04 aprovados em 13/12/2026, V2 reprovada e fechamento transferido ao 19. Árvore da Vida permanece concepção separada, sem inferir aprovação do dossiê.
 
+## Interoperabilidade planejada
+
+A [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) formaliza o retorno de bloqueios por CT e novas sessões por ticket, sem ampliar a autoridade do Conselho, substituir QG ou dispensar aceites humanos. A direção está aprovada; implementação e ativação dependem dos testes de proteção e piloto supervisionado. Até lá, manter o procedimento atual.
+
 ## Verificação de instalação
 
 Executar `npm run esteira:sincronizar` e `npm run esteira:validar`; os espelhos devem coincidir com as fontes. Uma sessão real deverá demonstrar a descoberta dos agentes, delegação independente e retorno dos pareceres. Não confundir validação estática com execução multiagente real.
