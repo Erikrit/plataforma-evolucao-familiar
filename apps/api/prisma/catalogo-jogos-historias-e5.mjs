@@ -4,10 +4,12 @@
  * duas variantes por fase, aprovadas pela régua (npm run regua:jogos -w @pef/api -- --estrito).
  * Conteúdo gerado e congelado; revisão humana na homologação.
  */
-/* v3 (ticket 13): três degraus — com nome, só figura e com cena intrusa. */
 import { NIVEIS_HISTORIAS } from "./catalogo-jogos-historias-niveis.mjs";
 
-/** Fácil na raiz das fases. */
+/**
+ * Fácil na raiz das fases.
+ * v3 (ticket 13): três degraus — com nome, só figura e com cena intrusa.
+ */
 const HISTORIAS_FACIL = [
   {
     id: "historias-cenas",
@@ -1248,8 +1250,8 @@ const HISTORIAS_FACIL = [
 
 /**
  * PILOTO-01, ticket 02 (PIL-P03-01/02): Médio, Difícil e Expert com histórias próprias em cada fase,
- * no lugar do deslocamento com teto. O objetivo da fase não diz quantas cenas: ele aparece como dica
- * de reserva em qualquer nível.
+ * no lugar do deslocamento com teto. O objetivo fica na raiz da fase e vale para os quatro níveis,
+ * que têm quantidades de cenas diferentes; por isso ele não diz quantas cenas há.
  */
 export const CATALOGO_JOGOS_HISTORIAS_E5 = HISTORIAS_FACIL.map((jogo) => ({
   ...jogo,
