@@ -46,4 +46,4 @@ Em cada ticket:
   - Presidente: <tema>; <tema>
   ```
 
-  Tema na faixa não rebaixa decisão humana: L3, aceite, segurança e saúde, criança ou permissão com impacto material vão ao humano mesmo assim.
+  Tema na faixa não rebaixa decisão humana: L3, aceite, segurança e saúde, criança ou permissão com impacto material vão ao humano mesmo assim. Dúvida em execução escolhe um tema desta lista ou `outro` (texto livre não casa tema), declara a área (`saude`, `crianca`, `permissao` ou `nenhuma`) e vai ao humano se o texto citar saúde, medicamento, dose, exame, dados de criança, permissão, acesso, privacidade, excluir ou apagar. `outro` L1/L2 vai ao `diretor-produto` só para designar o especialista dono.

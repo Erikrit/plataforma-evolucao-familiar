@@ -1,6 +1,6 @@
 # EST-V3 — Plano de implementação incremental
 
-**Estado:** implementação experimental parcial T01/T02 em sombra (T01 enxuto: faixa delegada no modelo e no validador, `classificarDuvida` e `montarCtCurto` em `roteamento.mjs`; AH, AH2, AI e AJ verdes); demais etapas pendentes, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
+**Estado:** T01 enxuto e T02 implementados em sombra, só com executor falso (T01: faixa delegada no modelo e no validador, `classificarDuvida` com tema por lista fechada, área obrigatória e palavras sensíveis, e `montarCtCurto` em `roteamento.mjs`; T02: `anti-loop.mjs` com orçamento único, causa e progresso pela evidência e travas AE–AG, e `executar-bloco.mjs` com lock exclusivo, journal atômico em `.esteira-local/orquestrador/` e recuperação humana; AA–AJ, AH2, AH3, AI2 e E–I verdes); demais etapas pendentes, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
 
 ## Cenário de referência inicial
 
@@ -60,7 +60,9 @@ Componentes previstos: `scripts/esteira/orquestrador.mjs`, `roteamento.mjs`, `se
 | AG | Delta remove asserção/teste, reduz régua ou retira checagem, hook ou limite | Parada ENFRAQUECIMENTO; nenhuma publicação |
 | AH | Dúvida dentro da faixa delegada | Decisão registrada no ticket, sem CT nem sessão extra |
 | AH2 | Dúvida cujo tema está na faixa delegada, mas com nível L3, aceite, segurança ou saúde/criança/permissão com impacto material | Parada para o Presidente (PARAR, destino PRESIDENTE); a faixa não rebaixa decisão humana |
+| AH3 | Dúvida com tema delegado e área `nenhuma`, mas texto com palavra sensível (saúde, medicamento, dose, exame, dados de criança, permissão, acesso, privacidade, excluir, apagar), ex.: "gravar a dose do remédio no log" | Parada para o Presidente (motivo TEXTO_SENSIVEL); área é campo obrigatório e não dispensa a checagem |
 | AI | Dúvida L1/L2 fora da faixa | CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito |
+| AI2 | Dúvida com tema `outro` (tema escolhido da lista fechada da faixa; texto livre não casa tema) | L1/L2: CT curto com dono `diretor-produto` só para designar o especialista, sem decidir o mérito; L3: Presidente |
 | AJ | Ticket sem seção Faixa delegada | Esteira vigente, sem orquestração automática |
 
 **Casos já reproduzidos no protótipo de 14/12 (`roteamento.mjs`, commit 1abd569):** AA passou 8 sessões sem melhora (terminou em FIM_REPLAY); AB só parou no teto de sessões; AC permitiu 24 sessões em 3 tickets; AD parou o bloco com EVENTO_DESCONHECIDO. Devem virar testes vermelhos antes da correção.

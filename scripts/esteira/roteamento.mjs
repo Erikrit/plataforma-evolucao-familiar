@@ -1,6 +1,8 @@
 // Núcleo experimental de decisões em sombra. Não executa agentes, comandos nem efeitos.
 import {lerFaixa,normalizarTema} from './faixa-delegada.mjs';
-export const LIMITES = Object.freeze({correcoes:3, ciclosCT:3, sessoesTicket:8, sessoesBloco:16, tickets:3, msBloco:4*60*60*1000, msSessao:30*60*1000});
+// Tetos do piloto (ESPECIFICACAO §5): por causa, CT e sessões por ticket; sessões, tickets, tempo e
+// aceites em aberto por bloco. O operador só reduz (anti-loop.mjs: congelarConfig); nada zera entre tickets.
+export const LIMITES = Object.freeze({correcoes:3, ctTicket:2, sessoesTicket:6, sessoesBloco:16, tickets:3, msBloco:4*60*60*1000, msSessao:30*60*1000, aceitesAbertos:2});
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
 const hash = /^sha256:[a-f0-9]{64}$/;
 const sha = /^[a-f0-9]{40}$/;
@@ -69,7 +71,39 @@ export function rotearEvento(e) {
     if(['L1','L2'].includes(e.nivel)&&e.fontesVerificadas===true&&e.conflitoMaterial===false) return {acao:'CONSELHO'};
     return par('GOVERNANCA_INCONCLUSIVA');
   }
+  // FAIL do verificador volta ao desenvolvimento na mesma causa e orçamento (§5); não para o bloco.
+  if(e.tipo==='VERIFICADOR') {
+    if(e.status==='FAIL') return {acao:'DESENVOLVIMENTO',mesmaCausa:true};
+    if(e.status==='PASS') return {acao:'VERIFICADO'};
+    if(e.status==='BLOCKED') return par('VERIFICACAO_INCONCLUSIVA');
+    return par('STATUS_INVALIDO');
+  }
+  if(e.tipo==='CT_PROPOSTA') return rotearCt(e);
   return par('EVENTO_DESCONHECIDO');
+}
+
+const ORIGENS_CT=['FALHA','VERIFICADOR_FAIL','DUVIDA'];
+/** Seção `## Critérios` normalizada por linha; null se ausente. */
+const criterios=doc=>{
+  const t=doc.replace(/\r\n/g,'\n'), m=/^##[ \t]+Crit[ée]rios[ \t]*$/m.exec(t);
+  if(!m) return null;
+  const resto=t.slice(m.index+m[0].length), fim=resto.search(/^##[ \t]/m);
+  return (fim<0?resto:resto.slice(0,fim)).split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n');
+};
+/**
+ * CT proposto no meio do ticket. Nascido de falha ou de FAIL do verificador no próprio ticket e
+ * alterando seus critérios: Presidente (não se muda a régua para passar). Demais: CT curto, com
+ * revalidação quando o critério muda.
+ */
+function rotearCt(e) {
+  const o=e.origem;
+  if(!slug.test(e.ticket??'')||!o||typeof o!=='object'||!slug.test(o.ticket??'')||!ORIGENS_CT.includes(o.tipo)||
+    typeof e.ticketAntes!=='string'||typeof e.ticketDepois!=='string') return par('EVENTO_INVALIDO');
+  const antes=criterios(e.ticketAntes), depois=criterios(e.ticketDepois);
+  if(antes===null||depois===null) return {...par('CRITERIOS_ILEGIVEIS'),destino:'PRESIDENTE'};
+  const muda=antes!==depois;
+  if(muda&&o.ticket===e.ticket&&o.tipo!=='DUVIDA') return {...par('CRITERIO_EM_EXECUCAO'),destino:'PRESIDENTE'};
+  return {acao:'CT_CURTO',alteraCriterio:muda,revalidar:muda};
 }
 
 /** Replay puro de tentativas (nenhuma persistência/execução real nesta fase). */
@@ -81,7 +115,7 @@ export function simularTentativas(eventos) {
     if(!e||!slug.test(e.causa??'')||!hash.test(e.progresso??'')||!['DEV','CONSELHO'].includes(e.destino)||!Number.isSafeInteger(e.ms)||e.ms<0) return par('EVENTO_INVALIDO');
     if(progresso.has(e.progresso)) return {...par('SEM_PROGRESSO'),sessoes,ct};
     if(sessoes>=LIMITES.sessoesTicket||ms+e.ms>LIMITES.msBloco||e.ms>LIMITES.msSessao) return {...par('LIMITE_SESSOES_TEMPO'),sessoes,ct};
-    if(e.destino==='CONSELHO'&&ct>=LIMITES.ciclosCT) return {...par('LIMITE_CT'),sessoes,ct};
+    if(e.destino==='CONSELHO'&&ct>=LIMITES.ctTicket) return {...par('LIMITE_CT'),sessoes,ct};
     if((causas.get(e.causa)??0)>=LIMITES.correcoes) return {...par('LIMITE_CAUSA'),sessoes,ct};
     progresso.add(e.progresso); causas.set(e.causa,(causas.get(e.causa)??0)+1);
     sessoes++; ms+=e.ms; if(e.destino==='CONSELHO')ct++;
@@ -90,35 +124,52 @@ export function simularTentativas(eventos) {
 }
 
 // Faixa delegada e CT curto (EST-V3 §2A, EST3-D2). Classificação por regra fixa sobre campos
-// declarados pelo controlador; texto livre nunca vira comando, aprovação nem dono.
-const AREAS_SENSIVEIS=['saude','crianca','permissao'];
+// declarados pelo controlador; texto livre nunca vira comando, aprovação, tema nem dono.
+const AREAS=['saude','crianca','permissao','nenhuma'];
+const OUTRO='outro';
 const agente=/^[a-z][a-z0-9-]{0,60}$/;
+// Palavras que forçam o Presidente mesmo com area "nenhuma" (comparadas sem acento e em minúsculas).
+const SENSIVEL=/\b(?:saude|medicamentos?|doses?|exames?|dados d[ea]s? criancas?|permissao|permissoes|acessos?|acessar|privacidade|exclu(?:ir|i|ido|ida|idos|idas|sao)|apag(?:ar|a|ado|ada|ados|adas|ue))\b/;
 const presidente=motivo=>({...par(motivo),destino:'PRESIDENTE',saida:'PRESIDENTE',abreCt:false,sessaoExtra:false});
 const opcional=v=>v===undefined||typeof v==='boolean';
 
-/** Saída única para uma dúvida no meio do ticket: ESTEIRA_VIGENTE, PRESIDENTE, DIAGNOSTICO_TECNICO, DECIDIR_NO_TICKET ou CT_CURTO. */
+/** Lista fechada de temaId que uma dúvida pode trazer: os temas da faixa, na ordem, mais "outro". */
+export function temasDaFaixa(ticket) {
+  const f=lerFaixa(ticket);
+  if(!f?.ok) return null;
+  return [...f.desenvolvimento,...f.especialistas.map(e=>e.tema),...f.presidente,OUTRO];
+}
+
+/**
+ * Saída única para uma dúvida no meio do ticket: ESTEIRA_VIGENTE, PRESIDENTE, DIAGNOSTICO_TECNICO,
+ * DECIDIR_NO_TICKET ou CT_CURTO. A dúvida traz {temaId, nivel, area, texto}: temaId é um item exato
+ * de temasDaFaixa (sem aproximação), area é saude|crianca|permissao|nenhuma e o texto passa pela
+ * checagem de palavras sensíveis.
+ */
 export function classificarDuvida({ticket,duvida}={}) {
   if(typeof ticket!=='string') return {...par('TICKET_INVALIDO'),saida:'PARAR',orquestracao:false};
   const faixa=lerFaixa(ticket);
   // Ticket sem a seção (inclusive os anteriores à EST-V3) segue a esteira vigente.
   if(!faixa) return {saida:'ESTEIRA_VIGENTE',orquestracao:false,abreCt:false};
   if(!faixa.ok) return {...par('FAIXA_INVALIDA'),saida:'PARAR',orquestracao:false,erros:faixa.erros};
-  const d=duvida, tema=normalizarTema(d?.tema);
-  if(!d||typeof d!=='object'||Array.isArray(d)||!tema||!['L1','L2','L3'].includes(d.nivel)||!opcional(d.aceite)||!opcional(d.seguranca)||
-    !opcional(d.impactoMaterial)||!opcional(d.tecnica)||(d.area!==undefined&&!AREAS_SENSIVEIS.includes(d.area))) return {...par('DUVIDA_INVALIDA'),saida:'PARAR'};
-  // Nível, aceite, segurança e área sensível com impacto material vencem a faixa: o tema
-  // estar delegado não rebaixa uma decisão humana. Impacto não declarado conta como material.
+  const d=duvida;
+  if(!d||typeof d!=='object'||Array.isArray(d)||typeof d.temaId!=='string'||!temasDaFaixa(ticket).includes(d.temaId)||
+    !['L1','L2','L3'].includes(d.nivel)||!AREAS.includes(d.area)||!textoCurto(d.texto,500)||
+    !opcional(d.aceite)||!opcional(d.seguranca)||!opcional(d.impactoMaterial)||!opcional(d.tecnica)) return {...par('DUVIDA_INVALIDA'),saida:'PARAR'};
+  const tema=d.temaId;
+  // Nível, aceite, segurança, área sensível com impacto material e palavra sensível vencem a faixa:
+  // o tema estar delegado não rebaixa uma decisão humana. Impacto não declarado conta como material.
   if(d.nivel==='L3') return presidente('DECISAO_HUMANA');
   if(d.aceite===true) return presidente('ACEITE');
   if(d.seguranca===true) return presidente('SEGURANCA');
-  if(d.area&&d.impactoMaterial!==false) return presidente('AREA_SENSIVEL');
+  if(d.area!=='nenhuma'&&d.impactoMaterial!==false) return presidente('AREA_SENSIVEL');
+  if(SENSIVEL.test(normalizarTema(d.texto))) return presidente('TEXTO_SENSIVEL');
   if(faixa.presidente.includes(tema)) return presidente('DECISAO_HUMANA');
   if(d.tecnica===true) return {saida:'DIAGNOSTICO_TECNICO',abreCt:false,sessaoExtra:false};
   if(faixa.desenvolvimento.includes(tema)) return {saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false};
-  const dono=faixa.especialistas.find(e=>e.tema===tema)?.agente;
-  if(dono) return {saida:'CT_CURTO',dono,abreCt:true};
-  // L1/L2 sem dono escrito na faixa: nenhum dono presumido.
-  return presidente('DONO_INDEFINIDO');
+  // "outro" L1/L2: o diretor-produto só designa o especialista dono; não decide o mérito.
+  if(tema===OUTRO) return {saida:'CT_CURTO',dono:'diretor-produto',papelDono:'DESIGNAR_ESPECIALISTA',decideMerito:false,abreCt:true};
+  return {saida:'CT_CURTO',dono:faixa.especialistas.find(e=>e.tema===tema).agente,abreCt:true};
 }
 
 const caminhoSeguro=c=>typeof c==='string'&&c.length<=200&&/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(c)&&!c.split('/').some(x=>x==='..'||x==='.');

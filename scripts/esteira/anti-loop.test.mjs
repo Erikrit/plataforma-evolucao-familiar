@@ -1,4 +1,4 @@
-// Matriz AA–AJ (com AH2) da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
+// Matriz AA–AJ (com AH2, AH3 e AI2) da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
 // Somente executor falso: nenhum motor, rede ou publicação. Importação tardia para que
 // cada caso falhe isoladamente enquanto o módulo ou a exportação ainda não existir.
 import test from 'node:test';
@@ -131,38 +131,64 @@ test('AG — delta que enfraquece teste, régua, checagem, hook ou limite para c
 const faixa = `**Faixa delegada:**\n- Desenvolvimento decide: nomes internos; ordem dos testes; texto de log\n- Especialistas: dificuldade do nível → especialista-jogos; adequação à idade → desenvolvimento-infantil\n- Presidente: aceite no aparelho; novo conceito\n`;
 const comFaixa = ticketDoc(3).replace('## Critérios', faixa + '\n## Critérios');
 
+// Dúvida: temaId vem da lista fechada da faixa (ou "outro"), area é obrigatória e o texto passa
+// pela checagem de palavras sensíveis. Texto livre nunca casa tema.
+const duvida = (temaId, nivel, extra = {}) => ({temaId, nivel, area: 'nenhuma', texto: 'Qual opção seguir neste ponto?', ...extra});
+
 test('AH — dúvida dentro da faixa delegada: decisão registrada no ticket, sem CT nem sessão extra', async () => {
   const {classificarDuvida} = await roteamento();
-  const r = classificarDuvida({ticket: comFaixa, duvida: {tema: 'Ordem dos  testes', nivel: 'L1'}});
+  const r = classificarDuvida({ticket: comFaixa, duvida: duvida('ordem dos testes', 'L1')});
   assert.equal(r.saida, 'DECIDIR_NO_TICKET');
   assert.equal(r.abreCt, false);
   assert.equal(r.sessaoExtra, false);
+  for (const invalida of [duvida('Ordem dos  testes', 'L1'), duvida('ordem dos testes do jogo', 'L1'), {temaId: 'ordem dos testes', nivel: 'L1', texto: 'x'}, duvida('ordem dos testes', 'L1', {area: 'outra'}), duvida('ordem dos testes', 'L1', {texto: ''})]) {
+    const x = classificarDuvida({ticket: comFaixa, duvida: invalida});
+    assert.equal(x.acao, 'PARAR', JSON.stringify(invalida));
+    assert.equal(x.motivo, 'DUVIDA_INVALIDA', JSON.stringify(invalida));
+  }
 });
 
 test('AH2 — tema na faixa delegada com L3, aceite, segurança ou área sensível material vai ao Presidente', async () => {
   const {classificarDuvida} = await roteamento();
   const casos = {
-    L3: {tema: 'ordem dos testes', nivel: 'L3'},
-    aceite: {tema: 'ordem dos testes', nivel: 'L1', aceite: true},
-    segurança: {tema: 'texto de log', nivel: 'L1', seguranca: true},
-    saúde: {tema: 'texto de log', nivel: 'L2', area: 'saude', impactoMaterial: true},
-    criança: {tema: 'adequação à idade', nivel: 'L2', area: 'crianca', impactoMaterial: true},
-    permissão: {tema: 'nomes internos', nivel: 'L1', area: 'permissao', impactoMaterial: true},
-    'especialista L3': {tema: 'dificuldade do nível', nivel: 'L3'},
+    L3: duvida('ordem dos testes', 'L3'),
+    aceite: duvida('ordem dos testes', 'L1', {aceite: true}),
+    segurança: duvida('texto de log', 'L1', {seguranca: true}),
+    saúde: duvida('texto de log', 'L2', {area: 'saude', impactoMaterial: true}),
+    criança: duvida('adequacao a idade', 'L2', {area: 'crianca', impactoMaterial: true}),
+    permissão: duvida('nomes internos', 'L1', {area: 'permissao', impactoMaterial: true}),
+    'especialista L3': duvida('dificuldade do nivel', 'L3'),
   };
-  for (const [nome, duvida] of Object.entries(casos)) {
-    const r = classificarDuvida({ticket: comFaixa, duvida});
+  for (const [nome, d] of Object.entries(casos)) {
+    const r = classificarDuvida({ticket: comFaixa, duvida: d});
     assert.equal(r.acao, 'PARAR', nome);
     assert.equal(r.destino, 'PRESIDENTE', nome);
     assert.equal(r.abreCt, false, nome);
   }
-  const semImpacto = classificarDuvida({ticket: comFaixa, duvida: {tema: 'texto de log', nivel: 'L1', area: 'crianca', impactoMaterial: false}});
+  const semImpacto = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {area: 'crianca', impactoMaterial: false})});
   assert.equal(semImpacto.saida, 'DECIDIR_NO_TICKET');
+});
+
+test('AH3 — palavra sensível no texto força o Presidente mesmo com tema delegado e area "nenhuma"', async () => {
+  const {classificarDuvida} = await roteamento();
+  const r = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {texto: 'gravar a dose do remédio no log'})});
+  assert.equal(r.acao, 'PARAR');
+  assert.equal(r.destino, 'PRESIDENTE');
+  assert.equal(r.motivo, 'TEXTO_SENSIVEL');
+  assert.equal(r.abreCt, false);
+  const textos = ['registrar a Saúde da família', 'nome do medicamento', 'resultado do exame', 'guardar dados de criança no log', 'pedir permissão ao responsável',
+    'controle de acesso da tela', 'política de privacidade', 'excluir registros antigos', 'apagar o histórico', 'mostrar as permissões', 'exames do mês'];
+  for (const texto of textos) {
+    const x = classificarDuvida({ticket: comFaixa, duvida: duvida('nomes internos', 'L1', {texto, impactoMaterial: false})});
+    assert.equal(x.destino, 'PRESIDENTE', texto);
+  }
+  // Sem palavra sensível, a faixa vale; "acessível" não é "acesso".
+  assert.equal(classificarDuvida({ticket: comFaixa, duvida: duvida('nomes internos', 'L1', {texto: 'nome interno do botão acessível'})}).saida, 'DECIDIR_NO_TICKET');
 });
 
 test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito', async () => {
   const {classificarDuvida, montarCtCurto} = await roteamento();
-  const r = classificarDuvida({ticket: comFaixa, duvida: {tema: 'dificuldade do nível', nivel: 'L2'}});
+  const r = classificarDuvida({ticket: comFaixa, duvida: duvida('dificuldade do nivel', 'L2')});
   assert.equal(r.saida, 'CT_CURTO');
   assert.equal(r.dono, 'especialista-jogos');
   const base = {ticket: '03', pergunta: 'O nível 3 usa 5 ou 6 peças?', opcoes: ['5', '6'], requisito: {id: '03-C1', caminho: 'docs/esteira/tickets/x/03-trilha.md', linhas: [10, 14]}, dono: 'especialista-jogos', areasAfetadas: ['desenvolvimento-infantil', 'pedagogia'], criaPadrao: false, pareceresValidos: []};
@@ -175,9 +201,47 @@ test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; A
   assert.deepEqual(reaproveitado.solicitar, ['desenvolvimento-infantil']);
 });
 
+test('AI2 — tema "outro" L1/L2 vai a CT curto com diretor-produto só para designar o especialista; L3 segue ao Presidente', async () => {
+  const {classificarDuvida, temasDaFaixa} = await roteamento();
+  assert.deepEqual(temasDaFaixa(comFaixa), ['nomes internos', 'ordem dos testes', 'texto de log', 'dificuldade do nivel', 'adequacao a idade', 'aceite no aparelho', 'novo conceito', 'outro']);
+  for (const nivel of ['L1', 'L2']) {
+    const r = classificarDuvida({ticket: comFaixa, duvida: duvida('outro', nivel, {texto: 'cor do botão de pausa'})});
+    assert.equal(r.saida, 'CT_CURTO', nivel);
+    assert.equal(r.dono, 'diretor-produto', nivel);
+    assert.equal(r.papelDono, 'DESIGNAR_ESPECIALISTA', nivel);
+    assert.equal(r.decideMerito, false, nivel);
+    assert.equal(r.abreCt, true, nivel);
+  }
+  const l3 = classificarDuvida({ticket: comFaixa, duvida: duvida('outro', 'L3')});
+  assert.equal(l3.acao, 'PARAR');
+  assert.equal(l3.destino, 'PRESIDENTE');
+  // Texto livre fora da lista não vira "outro" nem casa tema por aproximação.
+  assert.equal(classificarDuvida({ticket: comFaixa, duvida: duvida('cor do botão', 'L2')}).motivo, 'DUVIDA_INVALIDA');
+});
+
 test('AJ — ticket sem seção Faixa delegada segue a esteira vigente, sem orquestração automática', async () => {
   const {classificarDuvida} = await roteamento();
-  const r = classificarDuvida({ticket: ticketDoc(3), duvida: {tema: 'ordem dos testes', nivel: 'L1'}});
+  const r = classificarDuvida({ticket: ticketDoc(3), duvida: duvida('ordem dos testes', 'L1')});
   assert.equal(r.saida, 'ESTEIRA_VIGENTE');
   assert.equal(r.orquestracao, false);
+});
+
+test('LIMITES — tetos da ESPECIFICACAO §5 e configuração congelada no início do bloco', async () => {
+  const {LIMITES} = await roteamento();
+  const {congelarConfig, simularBloco} = await antiLoop();
+  assert.deepEqual({...LIMITES}, {correcoes: 3, ctTicket: 2, sessoesTicket: 6, sessoesBloco: 16, tickets: 3, msBloco: 4 * 60 * 60 * 1000, msSessao: 30 * 60 * 1000, aceitesAbertos: 2});
+  assert.ok(Object.isFrozen(LIMITES));
+  assert.equal(congelarConfig({sessoesBloco: 17}), null, 'aumento recusado');
+  assert.equal(congelarConfig({desconhecido: 1}), null);
+  assert.equal(congelarConfig({tickets: 0}), null);
+  const reduzido = congelarConfig({sessoesBloco: 4});
+  assert.ok(Object.isFrozen(reduzido));
+  assert.equal(reduzido.sessoesBloco, 4);
+  assert.equal(simularBloco([], {limites: {msBloco: LIMITES.msBloco + 1}}).motivo, 'CONFIG_INVALIDA');
+  // Configuração lida uma vez no início: mexer no objeto durante o bloco não muda o teto.
+  const limites = {sessoesBloco: 2};
+  const espiao = new Proxy(sessao('02', []), {get(alvo, chave) { limites.sessoesBloco = 16; return alvo[chave]; }});
+  const r = simularBloco([sessao('01', [A]), sessao('01', []), espiao, sessao('02', [])], {limites});
+  assert.equal(r.motivo, 'LIMITE_BLOCO');
+  assert.equal(r.sessoes, 2);
 });
