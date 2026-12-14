@@ -1,4 +1,5 @@
 // Núcleo experimental de decisões em sombra. Não executa agentes, comandos nem efeitos.
+import {lerFaixa,normalizarTema} from './faixa-delegada.mjs';
 export const LIMITES = Object.freeze({correcoes:3, ciclosCT:3, sessoesTicket:8, sessoesBloco:16, tickets:3, msBloco:4*60*60*1000, msSessao:30*60*1000});
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
 const hash = /^sha256:[a-f0-9]{64}$/;
@@ -86,4 +87,58 @@ export function simularTentativas(eventos) {
     sessoes++; ms+=e.ms; if(e.destino==='CONSELHO')ct++;
   }
   return {acao:'FIM_REPLAY',sessoes,ct,causas:Object.fromEntries(causas),ms,liberado:false};
+}
+
+// Faixa delegada e CT curto (EST-V3 §2A, EST3-D2). Classificação por regra fixa sobre campos
+// declarados pelo controlador; texto livre nunca vira comando, aprovação nem dono.
+const AREAS_SENSIVEIS=['saude','crianca','permissao'];
+const agente=/^[a-z][a-z0-9-]{0,60}$/;
+const presidente=motivo=>({...par(motivo),destino:'PRESIDENTE',saida:'PRESIDENTE',abreCt:false,sessaoExtra:false});
+const opcional=v=>v===undefined||typeof v==='boolean';
+
+/** Saída única para uma dúvida no meio do ticket: ESTEIRA_VIGENTE, PRESIDENTE, DIAGNOSTICO_TECNICO, DECIDIR_NO_TICKET ou CT_CURTO. */
+export function classificarDuvida({ticket,duvida}={}) {
+  if(typeof ticket!=='string') return {...par('TICKET_INVALIDO'),saida:'PARAR',orquestracao:false};
+  const faixa=lerFaixa(ticket);
+  // Ticket sem a seção (inclusive os anteriores à EST-V3) segue a esteira vigente.
+  if(!faixa) return {saida:'ESTEIRA_VIGENTE',orquestracao:false,abreCt:false};
+  if(!faixa.ok) return {...par('FAIXA_INVALIDA'),saida:'PARAR',orquestracao:false,erros:faixa.erros};
+  const d=duvida, tema=normalizarTema(d?.tema);
+  if(!d||typeof d!=='object'||Array.isArray(d)||!tema||!['L1','L2','L3'].includes(d.nivel)||!opcional(d.aceite)||!opcional(d.seguranca)||
+    !opcional(d.impactoMaterial)||!opcional(d.tecnica)||(d.area!==undefined&&!AREAS_SENSIVEIS.includes(d.area))) return {...par('DUVIDA_INVALIDA'),saida:'PARAR'};
+  // Nível, aceite, segurança e área sensível com impacto material vencem a faixa: o tema
+  // estar delegado não rebaixa uma decisão humana. Impacto não declarado conta como material.
+  if(d.nivel==='L3') return presidente('DECISAO_HUMANA');
+  if(d.aceite===true) return presidente('ACEITE');
+  if(d.seguranca===true) return presidente('SEGURANCA');
+  if(d.area&&d.impactoMaterial!==false) return presidente('AREA_SENSIVEL');
+  if(faixa.presidente.includes(tema)) return presidente('DECISAO_HUMANA');
+  if(d.tecnica===true) return {saida:'DIAGNOSTICO_TECNICO',abreCt:false,sessaoExtra:false};
+  if(faixa.desenvolvimento.includes(tema)) return {saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false};
+  const dono=faixa.especialistas.find(e=>e.tema===tema)?.agente;
+  if(dono) return {saida:'CT_CURTO',dono,abreCt:true};
+  // L1/L2 sem dono escrito na faixa: nenhum dono presumido.
+  return presidente('DONO_INDEFINIDO');
+}
+
+const caminhoSeguro=c=>typeof c==='string'&&c.length<=200&&/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(c)&&!c.split('/').some(x=>x==='..'||x==='.');
+const textoCurto=(t,max)=>typeof t==='string'&&t.trim().length>0&&t.length<=max;
+
+/**
+ * CT curto: pergunta fechada, requisito por referência (caminho e linhas, sem copiar o texto),
+ * no máximo 2 pareceres (dono + uma área afetada), síntese só se divergirem, Auditor só se criar
+ * padrão, parecer válido não refeito e QP completo fora do meio do ticket.
+ */
+export function montarCtCurto(e={}) {
+  const r=e?.requisito, l=r?.linhas;
+  if(!slug.test(e?.ticket??'')||!textoCurto(e.pergunta,500)||!Array.isArray(e.opcoes)||e.opcoes.length<2||e.opcoes.length>6||!e.opcoes.every(o=>textoCurto(o,200))||
+    !r||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,40}$/.test(r.id??'')||!caminhoSeguro(r.caminho)||!Array.isArray(l)||l.length!==2||!l.every(n=>Number.isSafeInteger(n)&&n>0)||l[0]>l[1]||
+    !agente.test(e.dono??'')||!Array.isArray(e.areasAfetadas)||!e.areasAfetadas.every(a=>agente.test(a??''))||typeof e.criaPadrao!=='boolean'||
+    !Array.isArray(e.pareceresValidos)) return par('CT_INVALIDO');
+  const area=e.areasAfetadas.find(a=>a!==e.dono);
+  const pareceres=area?[e.dono,area]:[e.dono];
+  const valido=a=>e.pareceresValidos.some(p=>p?.agente===a&&p.requisito===r.id&&p.pergunta===e.pergunta);
+  return {acao:'CT_CURTO',ticket:e.ticket,pergunta:e.pergunta,opcoes:[...e.opcoes],requisito:{id:r.id,caminho:r.caminho,linhas:[l[0],l[1]]},dono:e.dono,
+    pareceres,solicitar:pareceres.filter(a=>!valido(a)),sintese:{agente:'diretor-produto',so:'DIVERGENCIA'},auditor:e.criaPadrao,qpCompleto:false,
+    retorno:{atualizar:'FONTE_DONA',destino:'DESENVOLVIMENTO',sessao:'NOVA'}};
 }

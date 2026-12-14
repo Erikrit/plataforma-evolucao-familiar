@@ -37,3 +37,13 @@ Em cada ticket:
 
 - Seção `## Execução no Claude Code` com a linha padrão, que não cita QG-2: `Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push pelo publicador controlado após portões; PR, merge e deploy humanos.`
 - O ticket de homologação ou de regressão da demanda leva a linha `**Fecha entrega:** sim`; só um ticket aberto por pasta. O validador acusa pasta com ticket aberto sem essa linha.
+- Opcional, para tickets novos: seção `**Faixa delegada:**` com três listas curtas de temas separados por `;`. Sem ela, o ticket segue a esteira como hoje; tickets antigos ficam isentos. Se presente, o validador exige as três listas no formato:
+
+  ```markdown
+  **Faixa delegada:**
+  - Desenvolvimento decide: <tema>; <tema>
+  - Especialistas: <tema> → <agente dono>; <tema> → <agente dono>
+  - Presidente: <tema>; <tema>
+  ```
+
+  Tema na faixa não rebaixa decisão humana: L3, aceite, segurança e saúde, criança ou permissão com impacto material vão ao humano mesmo assim.

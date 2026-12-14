@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lerFaixa } from "./faixa-delegada.mjs";
 import { comandoExiste } from "./qg.mjs";
 import { diferencasEspelhos, lerFrontmatter } from "./sincronizar-agentes.mjs";
 
@@ -282,15 +283,20 @@ export function validar(raiz = RAIZ_PADRAO) {
   /**
    * Tickets abertos: a execução não manda rodar QG-2 por ticket (só pelo gatilho `qg2NoTicket`)
    * e cada pasta com ticket aberto tem um ticket aberto marcado `**Fecha entrega:** sim`.
+   * Ticket com `**Faixa delegada:**` traz as três listas no formato; ticket sem a seção é isento.
    */
   function validarTickets(dirTickets) {
     const raizTickets = join(raiz, dirTickets);
     if (!existsSync(raizTickets)) return;
     for (const pasta of readdirSync(raizTickets, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-      const abertos = readdirSync(join(raizTickets, pasta.name))
+      const todos = readdirSync(join(raizTickets, pasta.name))
         .filter((f) => /^\d+[a-z]?-.+\.md$/i.test(f))
-        .map((f) => ({ f, texto: ler(join(raizTickets, pasta.name, f)) }))
-        .filter(({ texto }) => ticketAberto(texto));
+        .map((f) => ({ f, texto: ler(join(raizTickets, pasta.name, f)) }));
+      for (const { f, texto } of todos) {
+        const faixa = lerFaixa(texto);
+        if (faixa && !faixa.ok) erro(`${dirTickets}/${pasta.name}/${f}: Faixa delegada inválida — ${faixa.erros.join("; ")}`);
+      }
+      const abertos = todos.filter(({ texto }) => ticketAberto(texto));
       for (const { f, texto } of abertos) {
         if (qg2PorTicket(texto)) erro(`${dirTickets}/${pasta.name}/${f}: execução manda rodar QG-2 por ticket; use o gatilho qg2NoTicket`);
       }

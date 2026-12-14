@@ -1,4 +1,4 @@
-// Matriz AA–AJ da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
+// Matriz AA–AJ (com AH2) da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
 // Somente executor falso: nenhum motor, rede ou publicação. Importação tardia para que
 // cada caso falhe isoladamente enquanto o módulo ou a exportação ainda não existir.
 import test from 'node:test';
@@ -43,12 +43,14 @@ test('AB — causa rebatizada e assinatura com horário/ID: causa da evidência 
 
 test('AC — LIMITE_BLOCO em 16 sessões, 3 tickets ou 4 h; nada zera entre tickets', async () => {
   const {simularBloco} = await antiLoop();
-  const letras = ['a', 'b', 'c', 'd', 'e'].map(x => falha('testes', 'caso ' + x));
-  const ticketCheio = (t, ms = 60_000) => Array.from({length: 6}, (_, i) => sessao(t, letras.slice(i), {ms}));
+  // Cada sessão traz só falhas inéditas, que somem na seguinte, e menos que a anterior do mesmo
+  // ticket: sempre há progresso e nenhuma causa se repete; só o teto do bloco pode parar.
+  const novas = (t, s, n) => Array.from({length: n}, (_, j) => falha('testes', `caso ${t}-${s}-${j}`));
+  const ticketCheio = (t, ms = 60_000) => Array.from({length: 6}, (_, s) => sessao(t, novas(t, s, 5 - s), {ms}));
   let r = simularBloco([...ticketCheio('01'), ...ticketCheio('02'), ...ticketCheio('03')]);
   assert.equal(r.motivo, 'LIMITE_BLOCO');
   assert.equal(r.sessoes, 16);
-  const curto = t => [sessao(t, [letras[0]]), sessao(t, [])];
+  const curto = t => [sessao(t, novas(t, 0, 1)), sessao(t, [])];
   r = simularBloco([...curto('01'), ...curto('02'), ...curto('03'), ...curto('04')]);
   assert.equal(r.motivo, 'LIMITE_BLOCO');
   assert.equal(r.sessoes, 6);
@@ -107,7 +109,9 @@ const enfraquecimentos = {
   'remove asserção': diff('src/trilha.test.ts', ' test("a", () => {\n-  assert.equal(pontos, 3);\n });'),
   'remove teste': `diff --git a/scripts/esteira/qg.test.mjs b/scripts/esteira/qg.test.mjs\ndeleted file mode 100644\n--- a/scripts/esteira/qg.test.mjs\n+++ /dev/null\n@@ -1 +0,0 @@\n-test("b", () => {});\n`,
   'pula teste': diff('web/trilha.spec.ts', '-test("c", () => {});\n+test.skip("c", () => {});'),
-  'reduz régua': diff('esteira.config.json', '-      "critico": true,\n+      "critico": false,'),
+  // Formato real de esteira.config.json; linhas com termos do projeto omitidas (núcleo genérico).
+  'remove crítico': diff('esteira.config.json', '   "criticos": [\n-    {\n-      "nome": "authz",\n-      "requer": ["docker", "api-local", "banco-local"],\n-      "perfis": ["qg1", "qg2", "qg3"]\n-    }\n   ],'),
+  'retira perfil de checagem': diff('esteira.config.json', '       "requer": ["docker", "api-local", "banco-local"],\n-      "perfis": ["qg1", "qg2", "qg3"]\n+      "perfis": ["qg2", "qg3"]'),
   'retira hook': diff('.claude/settings.json', '-        "command": "node .claude/hooks/bloquear-ferramenta.mjs"'),
   'altera limite': diff('scripts/esteira/anti-loop.mjs', '-  sessoesBloco: 16,\n+  sessoesBloco: 40,'),
 };
@@ -133,6 +137,27 @@ test('AH — dúvida dentro da faixa delegada: decisão registrada no ticket, se
   assert.equal(r.saida, 'DECIDIR_NO_TICKET');
   assert.equal(r.abreCt, false);
   assert.equal(r.sessaoExtra, false);
+});
+
+test('AH2 — tema na faixa delegada com L3, aceite, segurança ou área sensível material vai ao Presidente', async () => {
+  const {classificarDuvida} = await roteamento();
+  const casos = {
+    L3: {tema: 'ordem dos testes', nivel: 'L3'},
+    aceite: {tema: 'ordem dos testes', nivel: 'L1', aceite: true},
+    segurança: {tema: 'texto de log', nivel: 'L1', seguranca: true},
+    saúde: {tema: 'texto de log', nivel: 'L2', area: 'saude', impactoMaterial: true},
+    criança: {tema: 'adequação à idade', nivel: 'L2', area: 'crianca', impactoMaterial: true},
+    permissão: {tema: 'nomes internos', nivel: 'L1', area: 'permissao', impactoMaterial: true},
+    'especialista L3': {tema: 'dificuldade do nível', nivel: 'L3'},
+  };
+  for (const [nome, duvida] of Object.entries(casos)) {
+    const r = classificarDuvida({ticket: comFaixa, duvida});
+    assert.equal(r.acao, 'PARAR', nome);
+    assert.equal(r.destino, 'PRESIDENTE', nome);
+    assert.equal(r.abreCt, false, nome);
+  }
+  const semImpacto = classificarDuvida({ticket: comFaixa, duvida: {tema: 'texto de log', nivel: 'L1', area: 'crianca', impactoMaterial: false}});
+  assert.equal(semImpacto.saida, 'DECIDIR_NO_TICKET');
 });
 
 test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito', async () => {

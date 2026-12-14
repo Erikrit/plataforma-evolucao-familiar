@@ -173,6 +173,29 @@ test("acusa ticket aberto com QG-2 por ticket e pasta sem Fecha entrega", (t) =>
   acusa('tk/d1: tickets abertos sem nenhum "**Fecha entrega:** sim"');
 });
 
+test("acusa Faixa delegada fora do formato; ticket sem a seção é isento", (t) => {
+  const { raiz, editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.tickets = "tk";
+  });
+  const padrao = "`/implementar` (tdd, QG-1, revisao-codigo, verificador; QG-2 só se casar com qg2NoTicket).";
+  const ticket = (rel, status, faixa = "") => {
+    mkdirSync(join(raiz, "tk", rel, ".."), { recursive: true });
+    writeFileSync(join(raiz, "tk", rel), `# T\n\n**Status:** ${status}\n\n**Fecha entrega:** sim\n${faixa}\n## Execução no Claude Code\n\n${padrao}\n`);
+  };
+  const erros = () => validar(raiz).erros.filter((e) => e.startsWith("tk/"));
+  ticket("d1/01-antigo.md", "COMPLETED");
+  ticket("d1/02-sem-faixa.md", "READY");
+  assert.deepEqual(erros(), []);
+  const valida = "\n**Faixa delegada:**\n- Desenvolvimento decide: nomes internos\n- Especialistas: dificuldade → especialista-jogos\n- Presidente: aceite\n";
+  ticket("d1/02-sem-faixa.md", "READY", valida);
+  assert.deepEqual(erros(), []);
+  ticket("d1/02-sem-faixa.md", "READY", "\n**Faixa delegada:**\n- Desenvolvimento decide: nomes internos\n- Especialistas: dificuldade\n");
+  acusa("tk/d1/02-sem-faixa.md: Faixa delegada inválida");
+  acusa("lista ausente ou vazia: Presidente");
+  acusa('especialista fora do formato "tema → agente"');
+});
+
 test("acusa recargaLocal com requisito sem URL, sem comandos ou exceto inexistente", (t) => {
   const { editarJson, acusa } = kit(t);
   editarJson("esteira.config.json", (c) => {

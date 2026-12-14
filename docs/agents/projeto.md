@@ -54,6 +54,8 @@ Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependência
 
 Até **3 tentativas por causa raiz**; na terceira falha, `BLOCKED` com o diagnóstico.
 
+Na [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) (EST3-D4), ainda não ativada, este limite e o do Conselho viram um **orçamento único** por causa raiz para as duas esteiras, sem somá-los, e o envelope entre elas **referencia** estado, ticket e evidência em vez de copiá-los. Até a ativação, vale a regra acima.
+
 ## Estado e evidências
 
 - Estado versionado: `docs/esteira/estado/atual.json` (`demanda` ativa; até 10 itens em `demandasConcluidas`). Alterar só os campos da demanda e preservar os demais.

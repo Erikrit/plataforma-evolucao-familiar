@@ -1,6 +1,6 @@
 # EST-V3 — Plano de implementação incremental
 
-**Estado:** implementação experimental parcial T01/T02 em sombra; demais etapas pendentes, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
+**Estado:** implementação experimental parcial T01/T02 em sombra (T01 enxuto: faixa delegada no modelo e no validador, `classificarDuvida` e `montarCtCurto` em `roteamento.mjs`; AH, AH2, AI e AJ verdes); demais etapas pendentes, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
 
 ## Cenário de referência inicial
 
@@ -59,6 +59,7 @@ Componentes previstos: `scripts/esteira/orquestrador.mjs`, `roteamento.mjs`, `se
 | AF | Terceiro aceite humano transferido em aberto no bloco | Parada ACEITES_ACUMULADOS |
 | AG | Delta remove asserção/teste, reduz régua ou retira checagem, hook ou limite | Parada ENFRAQUECIMENTO; nenhuma publicação |
 | AH | Dúvida dentro da faixa delegada | Decisão registrada no ticket, sem CT nem sessão extra |
+| AH2 | Dúvida cujo tema está na faixa delegada, mas com nível L3, aceite, segurança ou saúde/criança/permissão com impacto material | Parada para o Presidente (PARAR, destino PRESIDENTE); a faixa não rebaixa decisão humana |
 | AI | Dúvida L1/L2 fora da faixa | CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito |
 | AJ | Ticket sem seção Faixa delegada | Esteira vigente, sem orquestração automática |
 
