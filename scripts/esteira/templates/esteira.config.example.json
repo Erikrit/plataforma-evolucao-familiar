@@ -4,9 +4,11 @@
   "referenciaBase": "origin/main",
   "estado": "docs/esteira/estado/atual.json",
   "evidencias": "docs/esteira/evidencias",
+  "tickets": "docs/esteira/tickets",
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": {} },
   "limiteDemandasConcluidas": 10,
+  "qg2NoTicket": [],
   "fingerprint": {
     "ignorar": ["^docs/esteira/estado/", "^docs/esteira/evidencias/", "^docs/esteira/tickets/"]
   },
@@ -28,5 +30,7 @@
   },
   "criticos": [],
   "smokesPorArea": [],
+  "limiteCapturasVistas": 6,
+  "telasPorArea": [],
   "termosDoProjeto": []
 }

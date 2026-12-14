@@ -1,0 +1,165 @@
+.raiz {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4rem;
+  padding: var(--hud-topo, 3.5rem) .5rem var(--hud-base, 3.5rem);
+  background: #102726 url("./feira.webp") center top / cover;
+  color: #fff3cf;
+  overflow-x: hidden;
+}
+
+.painel {
+  display: grid;
+  gap: .5rem;
+  width: min(100%, 650px);
+  align-self: center;
+}
+
+.superficie {
+  background: #112923ed;
+  border: 1px solid #d7ad6e;
+  border-radius: 13px;
+  padding: .5rem;
+  text-align: center;
+}
+
+.superficie h2 {
+  margin: 0 0 .35rem;
+  font: 700 .95rem Georgia, serif;
+  color: #fff3cf;
+}
+
+.pedido,
+.banca,
+.cesta {
+  display: flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.pedido {
+  font-size: 1.15rem;
+}
+
+.banca button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #ffd991;
+  background: linear-gradient(#ffe4a3, #dfa14c);
+  color: #48270e;
+  border-radius: 13px;
+  padding: .35rem .55rem;
+  box-shadow: 0 3px #653819;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.banca button small {
+  display: block;
+  font-size: .75rem;
+  margin: 0;
+}
+
+.banca button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.banca button:focus-visible,
+.cesta button:focus-visible,
+.conferir:focus-visible {
+  outline: 3px dashed #fff;
+  outline-offset: 3px;
+}
+
+.cestaShell {
+  background: repeating-linear-gradient(45deg, #a66b37 0 5px, #ad7944 5px 10px);
+  color: #fff7d7;
+  text-shadow: 0 1px #382410;
+  border: 1px solid #d7ad6e;
+  border-radius: 13px;
+  padding: .5rem;
+  text-align: center;
+}
+
+.cestaShell[data-sobre="1"] {
+  outline: 3px dashed #fff;
+}
+
+.cestaShell h2 {
+  margin: 0 0 .35rem;
+  font: 700 .95rem Georgia, serif;
+}
+
+.cesta button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.25rem;
+  padding: .15rem .4rem;
+  border: 2px solid #ffd991;
+  background: linear-gradient(#ffe4a3, #dfa14c);
+  color: #48270e;
+  border-radius: 13px;
+  box-shadow: 0 2px #633d20;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cesta button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.vazia {
+  opacity: .85;
+  font-size: .9rem;
+}
+
+.conferir {
+  justify-self: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #ffd991;
+  background: linear-gradient(#ffe4a3, #dfa14c);
+  color: #48270e;
+  border-radius: 13px;
+  padding: .4rem .9rem;
+  box-shadow: 0 3px #653819;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.conferir:disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.aviso {
+  margin: 0;
+  background: #122521eb;
+  padding: .4rem .55rem;
+  border-radius: 9px;
+  font-size: .875rem;
+  text-align: center;
+  max-width: 32rem;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .painel {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .conferir,
+  .aviso {
+    grid-column: 1 / -1;
+  }
+}

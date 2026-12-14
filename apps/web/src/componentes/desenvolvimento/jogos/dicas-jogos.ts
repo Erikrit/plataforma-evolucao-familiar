@@ -4,6 +4,7 @@
  * para a criança não travar. Funções sem dependências, testadas pelo check:e5; são puras
  * quando `sortear` é informado (a memória sorteia as cartas candidatas).
  */
+import { plural } from "../../../lib/plural";
 
 type Figura = Readonly<{ id: string; nome: string; simbolo?: string }>;
 
@@ -57,9 +58,9 @@ export function dicaSequencia(
   if (nivel <= 1) {
     const p = periodo(conteudo.sequencia);
     const lacuna = conteudo.sequencia.indexOf(null);
-    const direcao = lacuna - p >= 0 ? `${p} posições antes` : `${p} posições depois`;
+    const direcao = `${plural(p, "posição", "posições")} ${lacuna - p >= 0 ? "antes" : "depois"}`;
     return {
-      texto: `O padrão se repete a cada ${p} peças. Olhe a peça que fica ${direcao} do espaço vazio.`,
+      texto: `O padrão se repete a cada ${plural(p, "peça", "peças")}. Olhe a peça que fica ${direcao} do espaço vazio.`,
       destacar: null,
     };
   }
@@ -169,7 +170,7 @@ export function dicaContagem(
   if (nivel <= 1) {
     return conteudo.dica ?? "Conte com o dedo só as figuras do pedido.";
   }
-  return `Marque só ${conteudo.alvo} figuras do tipo pedido, nem uma a mais, e confirme.`;
+  return `Marque só ${plural(conteudo.alvo, "figura", "figuras")} do tipo pedido, nem uma a mais, e confirme.`;
 }
 
 /**
@@ -350,7 +351,7 @@ export function comandosDoCaminho(mapa: readonly string[], inicio: Posicao, cheg
   return comandos;
 }
 
-const casas = (n: number) => (n === 1 ? "1 casa" : `${n} casas`);
+const casas = (n: number) => plural(n, "casa", "casas");
 
 export function dicaRobo(
   conteudo: Readonly<{ mapa: readonly string[]; inicio: Posicao; chegada: Posicao }>,

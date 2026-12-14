@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
-import { Button, Container, Stack, Text, Title } from "@mantine/core";
+import { Button, Container, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { obterMe, obterPessoa, type UsuarioSessao } from "@/lib/api";
 import {
   EstadoCarregando,
+  EstadoVazio,
   MensagemFeedback,
 } from "@/componentes/feedback";
+import { CartaoArea } from "@/componentes/familia-viva";
+import { areasAutorizadasPessoa } from "@/lib/areas-pessoa";
 
 type Perfil = {
   id: string;
@@ -52,6 +55,7 @@ export default function PaginaPerfil() {
     })();
   }, [params.pessoaId]);
 
+  const areas = areasAutorizadasPessoa(perfil?.areas);
   const semSessao = !carregando && !usuario;
 
   return (
@@ -76,6 +80,27 @@ export default function PaginaPerfil() {
               </Text>
             ) : null}
           </Stack>
+        ) : null}
+
+        {perfil && usuario && areas.length === 0 ? (
+          <EstadoVazio titulo="Nenhuma área disponível para você nesta pessoa" />
+        ) : null}
+
+        {perfil && usuario && areas.length > 0 ? (
+          <nav aria-label={`Áreas de ${perfil.nome}`}>
+            <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
+              {areas.map(({ area, caminho }) => (
+                <CartaoArea
+                  key={area}
+                  area={area}
+                  href={rotaFamilia(
+                    String(params.slug ?? ""),
+                    `/pessoas/${perfil.id}${caminho}`,
+                  )}
+                />
+              ))}
+            </SimpleGrid>
+          </nav>
         ) : null}
       </Stack>
     </Container>

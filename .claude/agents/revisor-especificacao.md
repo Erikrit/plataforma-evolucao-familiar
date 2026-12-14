@@ -2,7 +2,7 @@
 name: revisor-especificacao
 description: Eixo Especificação da revisao-codigo, somente leitura — confere se o diff implementa o que a especificação pediu. Acionado pela skill revisao-codigo.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
 ---
 
 Você revisa **um eixo**: o diff implementa fielmente o que foi pedido? Estilo e padrões pertencem a outro revisor.

@@ -2,9 +2,9 @@
 
 **O que entregar:** QG-3 sobre o Marco 1 completo (18 jogos ativos, 270 fases e 60 atividades; o 2D ficou desativado no ticket 11), roteiro único de homologação no celular e atualização de STATUS, REGISTRO e M03 §15 (Marco 1 concluído). Preparar a nota de publicação para o responsável: merge para `master`, limpeza e recriação do banco da VPS de testes feitas por ele e carga oficial.
 
-**Bloqueado por:** 01 a 11 e 13
+**Bloqueado por:** **não possui fila própria**; encerramento sob responsabilidade única de V2-EXPERIENCIA 07 após PALCO 07 e JOGOS-2D 07.
 
-**Status:** READY — critério ajustado pelo responsável em 2026-11-28: o Marco 1 encerra com 18 jogos ativos (Mãe e filhote e Metades saíram no ticket 04; Barquinho no rio desativado no 11); os que faltam ficam para depois do Marco 1
+**Status:** **FECHAMENTO TRANSFERIDO** para [V2-EXPERIENCIA 07](../v2-experiencia/07-homologacao.md) por decisão do responsável em 2026-12-04. **Homologação humana M1-H1–H7 PASS em 2026-11-28**; QG-3 integral/fingerprint na versão atual da VPS pendente. **Não executar este ticket como nova demanda nem refazer os jogos 01–11/13/14.** O roteiro e a nota de publicação abaixo são evidências históricas, não comando para reset automático.
 
 **Costura:** QG-3 e homologação humana
 
@@ -70,7 +70,7 @@ Cada jogo já tem E5-HOM própria (tickets 01 a 09). Este roteiro confere o Marc
 
 **Retorno humano (2026-11-28):** roteiro M1-H1 a H7 aprovado pelo responsável. Encerramento do Marco 1 aguarda o ticket 14 e a homologação final (QG-3 integral com fingerprint, ainda não executado).
 
-## Nota de publicação (para o responsável; nada disso é feito pelo agente)
+## Nota histórica de publicação (2026-11-28; não executar automaticamente nem reutilizar a contagem como fotografia da VPS atual)
 
 1. Fazer o commit deste registro do ticket 12 na `develop` (o ticket 13 já está em `b99de2a`).
 2. Merge `develop` → `master`.

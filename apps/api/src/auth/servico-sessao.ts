@@ -40,8 +40,11 @@ export class ServicoSessao {
     });
     const credenciaisOk =
       !!usuario && verificarSenha(senha, usuario.senhaHash);
+    // Pessoa desativada não entra; mesma resposta para não revelar a conta (M01 §18).
     const mesmaFamilia =
-      !!usuario && usuario.pessoa.familiaId === familia.id;
+      !!usuario &&
+      usuario.pessoa.familiaId === familia.id &&
+      usuario.pessoa.desativadaEm == null;
 
     if (!credenciaisOk || !mesmaFamilia) {
       throw new UnauthorizedException("Credenciais inválidas.");
@@ -118,6 +121,11 @@ export class ServicoSessao {
       if (sessao) {
         await this.prisma.sessaoProvisoria.delete({ where: { id: sessao.id } });
       }
+      throw new UnauthorizedException("Sessão inválida ou expirada.");
+    }
+
+    // Sessão aberta de pessoa desativada falha na próxima operação (M01 §18).
+    if (sessao.usuario.pessoa.desativadaEm) {
       throw new UnauthorizedException("Sessão inválida ou expirada.");
     }
 

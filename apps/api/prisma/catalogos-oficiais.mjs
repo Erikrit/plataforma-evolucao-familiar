@@ -14,10 +14,18 @@ import { CATALOGO_JOGOS_CONTAGEM_E5 } from "./catalogo-jogos-contagem-e5.mjs";
 import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "./catalogo-jogos-classificar-e5.mjs";
 import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "./catalogo-jogos-diferencas-e5.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "./catalogo-jogos-tracado-e5.mjs";
+import { CATALOGO_JOGO_ESTRELAS_V2 } from "./catalogo-jogos-estrelas-v2.mjs";
+import { CATALOGO_JOGO_CRISTAIS_V2 } from "./catalogo-jogos-cristais-v2.mjs";
+
+import { CATALOGO_JOGO_COBRINHA_V2 } from "./catalogo-jogos-cobrinha-v2.mjs";
+import { CATALOGO_JOGO_ORQUESTRA_V2 } from "./catalogo-jogos-orquestra-v2.mjs";
+import { CATALOGO_JOGO_FEIRA_V2 } from "./catalogo-jogos-feira-v2.mjs";
+import { enriquecerCatalogoComNiveis } from "./niveis-catalogo.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
 
-export const CATALOGO_JOGOS_E5 = [
+/** Bruto editorial; a carga e os checks usam `CATALOGO_JOGOS_E5` com níveis. */
+const CATALOGO_JOGOS_E5_BRUTO = [
   ...CATALOGO_JOGOS_PILOTO_E5,
   ...CATALOGO_JOGOS_EXPANSAO_E5,
   ...CATALOGO_JOGOS_HISTORIAS_E5,
@@ -29,7 +37,16 @@ export const CATALOGO_JOGOS_E5 = [
   ...CATALOGO_JOGOS_CLASSIFICAR_E5,
   ...CATALOGO_JOGOS_DIFERENCAS_E5,
   ...CATALOGO_JOGOS_TRACADO_E5,
+  // V2-JOGOS-2D: lote 2D ativado no ticket 07.
+  ...CATALOGO_JOGO_ESTRELAS_V2,
+  ...CATALOGO_JOGO_CRISTAIS_V2,
+  ...CATALOGO_JOGO_COBRINHA_V2,
+  ...CATALOGO_JOGO_ORQUESTRA_V2,
+  ...CATALOGO_JOGO_FEIRA_V2,
 ];
+
+/** V2-PALCO 08B: ativos ganham Médio/Difícil/Expert por deslocamento de fase. */
+export const CATALOGO_JOGOS_E5 = enriquecerCatalogoComNiveis(CATALOGO_JOGOS_E5_BRUTO);
 
 /**
  * Atividades Reais do Marco 1 (M03 §15): 60 ativas, igual a LIMITE_CATALOGO_ATIVO

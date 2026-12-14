@@ -7,6 +7,7 @@ import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaContagem } from "./dicas-jogos";
 import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
+import { plural } from "@/lib/plural";
 
 /**
  * Conte e toque / Qual tem mais? (DEV-CAT-M1-CONTEUDO, ticket 06).
@@ -62,7 +63,7 @@ export function TabuleiroContagem({
               key={grupo.id}
               className={estilos.pecaAcao}
               onClick={() => escolher(grupo.id)}
-              aria-label={`${grupo.nome}, ${grupo.quantidade} figuras`}
+              aria-label={`${grupo.nome}, ${plural(grupo.quantidade, "figura", "figuras")}`}
             >
               <span className={estilos.grupoContagem} aria-hidden="true">
                 {Array.from({ length: grupo.quantidade }, (_, i) => (

@@ -1,11 +1,16 @@
+/* Família Viva — Guia de Experiência §2; espelha coresPef em src/tema/mantine.ts. */
 :root {
-  --fundo: #f6f8fc;
-  --texto: #23344f;
-  --destaque: #3569c8;
-  --destaque-suave: #e8effc;
-  --apoio: #e5a66a;
-  --borda: #d5deeb;
+  --fundo: #f4f6fd;
+  --texto: #1d2550;
+  --texto-secundario: #4a5480;
+  --destaque: #3a4fe0;
+  --destaque-suave: #eceefd;
+  --apoio: #ffb627;
+  --borda: #d5dbf0;
   --superficie: #ffffff;
+  --navegacao: #1d2550;
+  --navegacao-texto: #c9cff2;
+  --raio-cartao: 24px;
 }
 
 * {
@@ -17,9 +22,7 @@ body {
   margin: 0;
   min-height: 100%;
   color: var(--texto);
-  background:
-    radial-gradient(circle at top left, var(--destaque-suave) 0%, transparent 42%),
-    linear-gradient(160deg, #f8fafd 0%, var(--fundo) 100%);
+  background: var(--fundo);
 }
 
 main {
@@ -34,17 +37,14 @@ main {
     padding: 1rem 0.85rem 2rem;
   }
 
-  h1 {
-    font-size: 1.45rem;
-  }
-
   .grade-cartoes {
     grid-template-columns: 1fr;
   }
 }
 
 h1 {
-  font-size: clamp(1.6rem, 4vw, 1.75rem);
+  font-family: var(--fonte-titulo), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 5vw, 2.125rem);
   letter-spacing: -0.02em;
   margin: 0 0 0.5rem;
   color: var(--texto);
@@ -139,7 +139,7 @@ select:focus-visible {
 }
 
 .ajuda {
-  color: #5a6b84;
+  color: var(--texto-secundario);
   font-size: 0.92rem;
 }
 
@@ -172,7 +172,7 @@ select:focus-visible {
 
 .cartao-pessoa {
   border: 1px solid var(--borda);
-  border-radius: 0.7rem;
+  border-radius: var(--raio-cartao);
   padding: 1rem;
   background: var(--superficie);
   display: grid;
@@ -180,7 +180,7 @@ select:focus-visible {
 }
 
 .cartao-pessoa span {
-  color: #5a6b84;
+  color: var(--texto-secundario);
   font-size: 0.92rem;
 }
 
@@ -200,11 +200,6 @@ select:focus-visible {
   background: var(--superficie);
   color: var(--texto);
   border: 1px solid var(--borda);
-}
-
-.destaque-proximo {
-  border-color: var(--destaque);
-  background: var(--destaque-suave);
 }
 
 .painel-confirmacao {
@@ -230,6 +225,52 @@ button.secundario {
   .acoes-relato button {
     min-height: 2.75rem;
   }
+}
+
+/* Guia §2: botão principal com "base" (sombra sólida inferior) para parecer tocável. */
+.mantine-Button-root[data-variant="filled"] {
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.mantine-Button-root[data-variant="filled"]:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
+}
+
+/* Abas em pílula (spec V2): item atual em fundo branco, como o SegmentedControl do tema. */
+.abas-pilula .mantine-Tabs-list {
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--raio-cartao);
+  background: var(--destaque-suave);
+}
+
+.abas-pilula .mantine-Tabs-tab {
+  min-height: 44px;
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.abas-pilula .mantine-Tabs-tab[data-active] {
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--texto) 12%, transparent);
+}
+
+/* Guia §2: alvos de toque com 44×44 px ou mais (menu lateral e campos). */
+.mantine-NavLink-root,
+.mantine-Input-input {
+  min-height: 44px;
+}
+
+/* As setas do NumberInput são <button>: a regra global de botão (2.75rem) as esticava
+   para fora do campo, por cima do campo seguinte (ticket 16, R1). Voltam à altura do
+   Mantine, dentro do campo de 44 px; o número também se digita no próprio campo. */
+.mantine-NumberInput-control {
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

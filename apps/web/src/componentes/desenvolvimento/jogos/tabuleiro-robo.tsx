@@ -7,6 +7,7 @@ import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { DESLOCAMENTOS, dicaRobo, type Comando, type Direcao } from "./dicas-jogos";
 import { Figura } from "./figura";
 import estilos from "./jogos.module.css";
+import { plural } from "@/lib/plural";
 
 const SETAS: readonly { id: Direcao; nome: string; icone: string }[] = [
   { id: "cima", nome: "cima", icone: "↑" },
@@ -190,7 +191,7 @@ export function TabuleiroRobo({
               role="listitem"
               size="compact-sm"
               variant="outline"
-              aria-label={`Comando ${indice + 1}: ${comando.direcao}, ${comando.passos} ${comando.passos === 1 ? "casa" : "casas"}. Tocar para tirar.`}
+              aria-label={`Comando ${indice + 1}: ${comando.direcao}, ${plural(comando.passos, "casa", "casas")}. Tocar para tirar.`}
               onClick={() => remover(indice)}
               disabled={animando}
             >

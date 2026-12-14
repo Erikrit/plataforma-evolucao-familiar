@@ -6,6 +6,8 @@
 
 **Status:** BLOCKED — homologação humana reprovada em 2026-11-27; jogo desativado (`ativo: false`) até a revisão depois do Marco 1
 
+**Perfil visual da revisão (decisão de 2026-12-05)** — Aplicar [J2D-VIS-01 a 03](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) na cena em PixiJS. Homologar leitura de pedras, folhas, percurso e chegada, reação ao controle e ao desvio, movimento reduzido e desempenho no celular. Registrar novo aceite do Barquinho antes de alterar sua ativação no catálogo.
+
 **Costura:** régua de jogos, check:e5, carga oficial, smoke:e5 e homologação
 
 **Risco:** alto

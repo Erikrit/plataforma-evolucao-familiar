@@ -253,7 +253,8 @@ try {
     { status: anexoProprio.status },
   );
 
-  // Mesma família sem capacidade clínica (pessoa sem concessão)
+  // Mesma família, pessoa sem concessão: desde a decisão 1A (M01 §3, 29/11/2026)
+  // o administrador atua como responsável de todas as pessoas da própria família.
   const pessoaSemAcesso = await json(
     await fetch(`${base}/familias/${idFamB}/pessoas`, {
       method: "POST",
@@ -267,8 +268,8 @@ try {
     }),
   );
   reg(
-    "E1-ACE-05-mesma-familia-sem-capacidade",
-    semCap.status === 403,
+    "E1-ACE-05-admin-mesma-familia-responsavel-1A",
+    semCap.status === 200,
     { status: semCap.status },
   );
 

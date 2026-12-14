@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quebra-cabeça da Clareira</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#244d44,#10251f 85%);color:#fff3d4;font:16px system-ui,sans-serif;min-height:100dvh}main{width:min(640px,calc(100% - 24px));margin:auto;padding:18px 0}h1{font:700 clamp(26px,6vw,41px)/1.08 Georgia;margin:4px 0 8px}p{margin:0 0 14px;color:#dce9d6}.scene{overflow:hidden;border:1px solid #8f9d6b;border-radius:21px;box-shadow:0 14px 30px #0a1b13aa}.scene svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;min-height:46px}button{font:inherit;font-weight:700;color:#fff2d1;background:#2c5542;border:1px solid #9ab28b;border-radius:12px;min-height:44px;padding:8px 13px;cursor:pointer}button:focus-visible,g[role=button]:focus-visible{outline:3px solid #fff3a0;outline-offset:4px}.grab{cursor:grab}.grab:active{cursor:grabbing}.slot{cursor:pointer}.outline{fill:#435c44;fill-opacity:.7;stroke:#fcdda2;stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round}.selected use.body{stroke:#fff4a5;stroke-width:4}.body{stroke:#4a3b38;stroke-width:2;stroke-linejoin:round}.locked .body{stroke:#fff0b0}.hit{fill:transparent}.caption{font:700 13px system-ui;fill:#fff3ce;text-anchor:middle;pointer-events:none}.glow{fill:#ffe9a3;opacity:.75}#count{white-space:nowrap}#status{margin:9px 0;min-height:25px}
+</style>
+<main>
+<h1>Quebra-cabeça da Clareira</h1>
+<p>Junte os dois pedaços de cada figura. Arraste uma peça ou toque nela e depois no encaixe.</p>
+<div class="scene">
+<svg id="scene" viewBox="0 0 500 520" role="group" aria-label="Quebra-cabeça de animais e frutas">
+<defs>
+<linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#90c4aa"/><stop offset="1" stop-color="#f3d79a"/></linearGradient>
+<linearGradient id="grass" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7da45e"/><stop offset="1" stop-color="#547b4e"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#233d2d" flood-opacity=".55"/></filter>
+<path id="rabbit" d="M-32 35Q-49 27 -40 13Q-35 7 -27 11Q-25-3 -13-12Q-24-41 -14-47Q-5-50 6-23Q5-52 16-49Q24-46 21-17Q39-13 41 4Q41 15 26 21Q36 29 28 36Q5 44-32 35Z"/>
+<path id="bird" d="M-41 21L-27 1Q-19-19 2-21Q6-38 25-35Q39-32 41-19L51-13L40-7Q38 13 20 23Q-2 35-22 25L-36 32L-34 22Z"/>
+<path id="berry" d="M-27-14L-35-26L-18-24L-7-38L2-27L15-34L20-22L36-22L28-12Q40 8 22 27Q7 45-3 41Q-15 39-30 17Q-44-3-27-14Z"/>
+<path id="pear" d="M-9-29Q-9-43 4-44L8-39Q2-34 2-29Q12-37 25-32Q25-22 12-19Q15-8 24 2Q36 17 26 32Q15 46-11 42Q-35 40-37 21Q-38 7-25-5Q-16-13-16-23Q-16-28-9-29Z"/>
+</defs>
+<rect width="500" height="520" fill="url(#sky)"/><circle cx="393" cy="59" r="39" fill="#ffe9ad" opacity=".85"/>
+<path d="M0 132Q75 79 155 133T315 113T500 98V349H0Z" fill="#61987a"/>
+<path d="M0 173Q120 113 231 164T500 151V381H0Z" fill="url(#grass)"/>
+<path d="M0 224Q98 182 189 219T377 203T500 225V385H0Z" fill="#79a454"/>
+<path d="M0 304Q116 270 241 301T500 291V379H0Z" fill="#648b4e"/>
+<path d="M0 357Q122 339 247 362T500 350V520H0Z" fill="#28493a"/><path d="M0 358Q122 340 247 363T500 351" stroke="#d6b574" stroke-width="3" fill="none"/>
+<g fill="#f4db9f" opacity=".86"><circle cx="54" cy="220" r="3"/><circle cx="73" cy="226" r="4"/><circle cx="246" cy="291" r="4"/><circle cx="265" cy="300" r="3"/><circle cx="451" cy="244" r="4"/><circle cx="474" cy="252" r="3"/><circle cx="32" cy="317" r="4"/></g>
+<text x="250" y="381" class="caption">Peças da clareira</text>
+<g id="slots"></g><g id="pieces"></g>
+</svg>
+</div>
+<div class="hud"><strong id="count">0 de 8 peças</strong><button id="restart">Recomeçar</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const figures=[
+ {id:'rabbit',name:'Coelho',color:'#e9ad83',stock:[174,416],goal:[117,230],detail:'<path d="M-12-40Q-6-42 1-21M15-43L13-22" fill="none" stroke="#bd7478" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="0" r="3" fill="#493832"/><circle cx="36" cy="7" r="3" fill="#b96573"/><path d="M9 29Q1 15-12 17" fill="none" stroke="#a76f55" stroke-width="2"/>'},
+ {id:'bird',name:'Pássaro',color:'#79c8d8',stock:[423,414],goal:[347,126],detail:'<path d="M-21 12Q-12-4 11-8Q7 15-21 12" fill="#4689ae"/><path d="M40-19L50-13L40-7" fill="#f6c76f"/><circle cx="31" cy="-22" r="3" fill="#283d43"/>'},
+ {id:'berry',name:'Morango',color:'#ea7582',stock:[67,415],goal:[376,277],detail:'<path d="M-27-14L-35-26L-18-24L-7-38L2-27L15-34L20-22L36-22L28-12Q12-7 1-18Q-13-6-27-14Z" fill="#4f8a50"/><path d="M-19-4v4m12 8v4m13-14v4m13 9v4m-19 9v4" stroke="#ffe1a1" stroke-width="3" stroke-linecap="round"/>'},
+ {id:'pear',name:'Pera',color:'#d8df82',stock:[294,414],goal:[224,143],detail:'<path d="M-4-26L3-40" stroke="#77553a" stroke-width="4" stroke-linecap="round"/><path d="M2-27Q12-39 24-32Q21-22 7-23Z" fill="#619c58"/><path d="M-17 9Q-23 18-18 25" stroke="#f8f2b0" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+];
+const $=id=>document.getElementById(id),scene=$('scene');
+const ns='http://www.w3.org/2000/svg';
+const stock=[[60,423],[185,423],[310,423],[435,423],[60,486],[185,486],[310,486],[435,486]];
+const order=[['bird',1],['berry',0],['rabbit',1],['pear',0],['pear',1],['rabbit',0],['berry',1],['bird',0]];
+const seam='M0 -65L0 -15C0 -10 13 -14 13 -3C13 8 0 5 0 11L0 65';
+const sidePaths=[seam+'L-65 65L-65 -65Z',seam+'L65 65L65 -65Z'];
+const data=order.map(([figureId,side],i)=>{
+ const figure=figures.find(f=>f.id===figureId);
+ return {id:figureId+'-'+side,figure,side,name:figure.name+' · parte '+(side+1),stock:stock[i],goal:figure.goal,offset:side===0?-17:19};
+});
+const placed=new Set();
+let selected=null, drag=null;
+function make(tag,attrs,parent){
+ const el=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ parent.append(el);return el;
+}
+function pose(el,pos,scale=1){
+ el.setAttribute('transform',`translate(${pos[0]} ${pos[1]}) scale(${scale})`);
+}
+function resetPiece(item){pose(item.el,[item.stock[0]-item.offset*.86,item.stock[1]],.86);}
+function message(value){$('status').textContent=value;}
+function renderStatus(){
+ $('count').textContent=`${placed.size} de ${data.length} peças`;
+ if(placed.size===data.length)message('Clareira completa! Você encontrou todos os encaixes.');
+}
+function select(item){
+ selected=item;for(const d of data)d.el.classList.toggle('selected',d===item);
+ message(`${item.name}: procure a silhueta com o mesmo contorno.`);
+}
+function place(item,slot){
+ if(placed.has(item.id))return;
+ if(item!==slot){resetPiece(item);message('Esse contorno é diferente. Experimente outro encaixe.');return;}
+ placed.add(item.id);pose(item.el,item.goal);item.el.classList.remove('grab','selected');
+ item.el.classList.add('locked');item.el.style.pointerEvents='none';item.el.removeAttribute('tabindex');item.el.removeAttribute('role');
+ slot.slot.setAttribute('tabindex','-1');slot.slot.style.pointerEvents='none';selected=null;
+ if(data.filter(d=>d.figure===item.figure).every(d=>placed.has(d.id))){
+  for(const d of data.filter(p=>p.figure===item.figure))d.el.querySelector('.cut-seam').style.opacity='0';
+ }
+ message(`${item.name} encaixado!`);renderStatus();
+}
+function coord(event){
+ const p=scene.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+ return p.matrixTransform(scene.getScreenCTM().inverse());
+}
+function activate(el,task){el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();task();}});}
+const defs=scene.querySelector('defs');
+for(const item of data){
+ const clip=make('clipPath',{id:'cut-'+item.id},defs);
+ make('path',{d:sidePaths[item.side]},clip);
+}
+function decoration(item,parent,outline){
+ const art=make('g',{'clip-path':'url(#cut-'+item.id+')'},parent);
+ make('use',{href:'#'+item.figure.id,fill:item.figure.color,class:outline?'outline':'body'},art);
+ if(!outline){
+  const detail=make('g',{'pointer-events':'none'},art);
+  detail.innerHTML=item.figure.detail;
+ }
+ const seamArtwork=make('g',{'clip-path':'url(#shape-'+item.figure.id+')','pointer-events':'none'},parent);
+ make('path',{d:seam,class:'cut-seam',fill:'none',stroke:outline?'#fcdda2':'#584c3c','stroke-width':'1.5','stroke-dasharray':outline?'4 4':'none'},seamArtwork);
+}
+for(const figure of figures){
+ const clip=make('clipPath',{id:'shape-'+figure.id},defs);
+ make('use',{href:'#'+figure.id},clip);
+}
+function init(){
+ $('slots').replaceChildren();$('pieces').replaceChildren();placed.clear();selected=null;drag=null;
+ for(const item of data){
+  const slot=make('g',{role:'button',tabindex:'0',class:'slot','aria-label':'Encaixe: '+item.name},$('slots'));
+  item.slot=slot;pose(slot,item.goal);decoration(item,slot,true);
+  const trySlot=()=>{if(selected)place(selected,item);else message('Escolha uma peça primeiro.');};
+  slot.onclick=trySlot;activate(slot,trySlot);
+  const el=make('g',{tabindex:'0',role:'button',class:'grab','aria-label':'Peça: '+item.name,filter:'url(#shadow)'},$('pieces'));
+  item.el=el;resetPiece(item);decoration(item,el,false);
+  activate(el,()=>{if(!placed.has(item.id))select(item);});
+  el.onpointerdown=e=>{
+   if(placed.has(item.id)||drag||e.button!==0)return;
+   const pos=coord(e);
+   drag={item,id:e.pointerId,x:pos.x,y:pos.y,moved:false};
+   $('pieces').append(el);el.setPointerCapture(e.pointerId);
+   select(item);
+  };
+ }
+ renderStatus();message('Encaixe as oito peças para completar a clareira.');
+}
+scene.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const p=coord(e);
+ if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<6)return;
+ drag.moved=true;
+ pose(drag.item.el,[p.x-drag.item.offset,p.y-12]);
+};
+scene.onpointerup=e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const {item,moved}=drag;drag=null;
+ if(!moved)return;
+ const p=coord(e);
+ const origin=[p.x-item.offset,p.y-12];
+ if(Math.hypot(item.goal[0]-origin[0],item.goal[1]-origin[1])<43)place(item,item);
+ else{resetPiece(item);message('Solte a peça na metade correspondente da silhueta.');}
+};
+scene.onpointercancel=e=>{if(drag&&drag.id===e.pointerId){resetPiece(drag.item);drag=null;}};
+$('restart').onclick=init;
+init();
+</script>
+</html>

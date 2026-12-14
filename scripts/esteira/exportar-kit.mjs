@@ -23,13 +23,20 @@ const NUCLEO = [
   "scripts/esteira/validar-esteira.test.mjs",
   "scripts/esteira/sincronizar-agentes.mjs",
   "scripts/esteira/testar-hooks.mjs",
+  "scripts/esteira/verificar-tela.mjs",
+  "scripts/esteira/verificar-tela.test.mjs",
   "scripts/esteira/exportar-kit.mjs",
 ];
 
+// Estado local de hooks (marcadores de sessão) não faz parte do kit.
+const LOCAIS = new Set([join(".claude", "hooks", "state")]);
+
 function listar(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? listar(join(dir, e.name)) : [join(dir, e.name)],
-  );
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const caminho = join(dir, e.name);
+    if (!e.isDirectory()) return [caminho];
+    return LOCAIS.has(relative(RAIZ, caminho)) ? [] : listar(caminho);
+  });
 }
 
 function manifestoPlugin() {

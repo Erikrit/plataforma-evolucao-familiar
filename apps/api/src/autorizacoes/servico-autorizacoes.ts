@@ -125,7 +125,7 @@ export class ServicoAutorizacoes {
     const responsabilidade = responsabilidadeBruta;
 
     const alvo = await this.prisma.usuario.findFirst({
-      where: { id: usuarioId, pessoa: { familiaId } },
+      where: { id: usuarioId, pessoa: { familiaId, desativadaEm: null } },
     });
     if (!alvo) {
       throw new NotFoundException("Usuário alvo não encontrado na família.");
@@ -141,7 +141,7 @@ export class ServicoAutorizacoes {
       );
     } else {
       const pessoa = await this.prisma.pessoa.findFirst({
-        where: { id: pessoaAlvoId, familiaId },
+        where: { id: pessoaAlvoId, familiaId, desativadaEm: null },
       });
       if (!pessoa) {
         throw new NotFoundException("Pessoa-alvo não encontrada.");
@@ -333,13 +333,22 @@ export class ServicoAutorizacoes {
     usuario: UsuarioAutenticado,
   ): Promise<boolean> {
     const visao = await this.idsPessoasVisiveis(familiaId, usuario);
-    if (visao.ids === "todas") return true;
-    return visao.ids.has(pessoaId);
+    if (visao.ids !== "todas" && !visao.ids.has(pessoaId)) return false;
+    return this.pessoaAtivaNaFamilia(familiaId, pessoaId);
+  }
+
+  /** Pessoa desativada responde como inexistente em toda a família (M01 §18). */
+  async pessoaAtivaNaFamilia(familiaId: string, pessoaId: string): Promise<boolean> {
+    const pessoa = await this.prisma.pessoa.findFirst({
+      where: { id: pessoaId, familiaId, desativadaEm: null },
+      select: { id: true },
+    });
+    return Boolean(pessoa);
   }
 
   /**
-   * Rotina/cuidados: responsabilidade clínica contextual ou a própria pessoa.
-   * Administrador sozinho NÃO herda acesso clínico.
+   * Rotina/cuidados: responsabilidade clínica contextual, a própria pessoa
+   * ou administrador da família (M1-CORR-01A / 29/11/2026).
    */
   async podeVerCuidados(
     familiaId: string,
@@ -352,8 +361,8 @@ export class ServicoAutorizacoes {
   }
 
   /**
-   * Desenvolvimento da criança: só responsável de desenvolvimento (ou a própria pessoa).
-   * Admin puro e colaboradora de cuidados NÃO acessam (DEV / FAM-R03/R06).
+   * Desenvolvimento: responsável de desenvolvimento, a própria pessoa
+   * ou administrador da família (M1-CORR-01A). Colaboradora de cuidados não acessa.
    */
   async podeVerDesenvolvimento(
     familiaId: string,
@@ -367,7 +376,22 @@ export class ServicoAutorizacoes {
     ]);
   }
 
-  /** Documentos/anexos sensíveis: responsável de cuidados ou a própria pessoa. */
+  /**
+   * Organizar Desenvolvimento (sugerir/escolher/retirar/disponibilizar):
+   * responsável de desenvolvimento ou administrador da família (1A).
+   * A própria pessoa sem responsabilidade não organiza.
+   */
+  async podeOrganizarDesenvolvimento(
+    familiaId: string,
+    pessoaId: string,
+    usuario: UsuarioAutenticado,
+  ): Promise<boolean> {
+    return this.temResponsabilidadeSobrePessoa(familiaId, pessoaId, usuario, [
+      "responsavel_desenvolvimento",
+    ]);
+  }
+
+  /** Documentos/anexos sensíveis: responsável de cuidados, admin da família ou a própria pessoa. */
   async podeConsultarAnexosCuidados(
     familiaId: string,
     pessoaId: string,
@@ -393,7 +417,7 @@ export class ServicoAutorizacoes {
     ]);
   }
 
-  /** Cadastrar/alterar programação — colaboradora e admin puro NÃO (CUI-F04). */
+  /** Cadastrar/alterar programação — exige responsável de cuidados (ou admin da família). */
   async podeAlterarProgramacaoCuidados(
     familiaId: string,
     pessoaId: string,
@@ -421,8 +445,8 @@ export class ServicoAutorizacoes {
   }
 
   /**
-   * PDF completo: responsável de cuidados ou de desenvolvimento.
-   * Colaboradora e admin puro não exportam (EVO-R05 / CUI).
+   * PDF completo: responsável de cuidados ou de desenvolvimento,
+   * inclusive via administrador da família (M1-CORR-01A).
    */
   async podeExportarRelatorio(
     familiaId: string,
@@ -445,6 +469,11 @@ export class ServicoAutorizacoes {
     permitidas: Responsabilidade[],
   ): Promise<boolean> {
     if (usuario.pessoa.familiaId !== familiaId) return false;
+    // Administrador da família atua como responsável nas áreas das pessoas
+    // da própria família, atuais e futuras, sem autoconcessão (1A).
+    if (await this.ehAdministradorFamilia(familiaId, usuario)) {
+      return this.pessoaAtivaNaFamilia(familiaId, pessoaId);
+    }
     const autorizacoes = await this.prisma.autorizacao.findMany({
       where: { familiaId, usuarioId: usuario.id, ativa: true },
     });
@@ -461,7 +490,7 @@ export class ServicoAutorizacoes {
     await this.garantirFamilia(familiaId, usuario);
     const familia = await this.prisma.familia.findUnique({
       where: { id: familiaId },
-      select: { slug: true },
+      select: { slug: true, criadorPessoaId: true },
     });
     if (!familia?.slug) {
       throw new NotFoundException("Família sem endereço configurado.");
@@ -471,8 +500,8 @@ export class ServicoAutorizacoes {
     const pessoas = await this.prisma.pessoa.findMany({
       where:
         visao.ids === "todas"
-          ? { familiaId }
-          : { familiaId, id: { in: [...visao.ids] } },
+          ? { familiaId, desativadaEm: null }
+          : { familiaId, desativadaEm: null, id: { in: [...visao.ids] } },
       orderBy: { criadaEm: "asc" },
       select: {
         id: true,
@@ -530,8 +559,12 @@ export class ServicoAutorizacoes {
     }
     for (const p of pessoas) {
       const propriaPessoa = p.id === usuario.pessoa.id;
-      const cuidados = propriaPessoa || alvosCuidados.has(p.id);
-      const desenvolvimento = propriaPessoa || alvosDesenvolvimento.has(p.id);
+      // Admin: responsável efetivo em Cuidados e Desenvolvimento de todas
+      // as pessoas da família, sem linhas de concessão por alvo (1A).
+      const cuidados =
+        visao.adminFamilia || propriaPessoa || alvosCuidados.has(p.id);
+      const desenvolvimento =
+        visao.adminFamilia || propriaPessoa || alvosDesenvolvimento.has(p.id);
       if (cuidados) idsCuidados.push(p.id);
       if (desenvolvimento) idsDesenvolvimento.push(p.id);
       const estadoConta = visao.adminFamilia
@@ -550,6 +583,8 @@ export class ServicoAutorizacoes {
         ...(estadoConta ? { estadoConta } : {}),
         // Só para quem administra: a tela pede a data ao escolher Desenvolvimento (M01 §16).
         ...(visao.adminFamilia ? { possuiDataNascimento: Boolean(p.dataNascimento) } : {}),
+        // Só para quem administra: o criador não tem a ação de desativar (M01 §18).
+        ...(visao.adminFamilia ? { criadorFamilia: p.id === familia.criadorPessoaId } : {}),
         resumo: p.vinculo ? `Vínculo: ${p.vinculo}` : "Pessoa da família",
         areasAutorizadas: {
           cuidados,
@@ -609,7 +644,7 @@ export class ServicoAutorizacoes {
       contextos,
       destinoEntrada,
       filtradoPorAutorizacao: visao.ids !== "todas",
-      adminSemAcessoClinicoAutomatico: true,
+      adminSemAcessoClinicoAutomatico: false,
     };
   }
 

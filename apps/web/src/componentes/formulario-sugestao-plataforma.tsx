@@ -4,13 +4,15 @@ import { FormEvent, useMemo, useState } from "react";
 import {
   Alert,
   Button,
-  Checkbox,
-  Select,
+  Chip,
+  Group,
+  Input,
   Stack,
   Text,
   Textarea,
   Title,
 } from "@mantine/core";
+import { CartaoMarcacao, CartaoSecao } from "@/componentes/familia-viva";
 import {
   ErroApi,
   enviarSugestaoPlataforma,
@@ -110,74 +112,101 @@ export function FormularioSugestaoPlataforma({
 
   if (confirmacao) {
     return (
-      <Stack gap="md" component="section" aria-live="polite">
-        <Title order={2}>Enviar sugestão</Title>
-        <Alert color="green" role="status">
-          {confirmacao}
-        </Alert>
-      </Stack>
+      <CartaoSecao padding="lg" component="section" aria-live="polite">
+        <Stack gap="md">
+          <Title order={2}>Enviar sugestão</Title>
+          <Alert color="green" role="status">
+            {confirmacao}
+          </Alert>
+        </Stack>
+      </CartaoSecao>
     );
   }
 
   return (
-    <form onSubmit={(e) => void aoEnviar(e)} noValidate>
-      <Stack gap="md">
-        <Title order={2}>Enviar sugestão</Title>
-        <Text size="sm" c="dimmed">
-          Conte uma ideia, um problema ou outra observação sobre a plataforma.
-        </Text>
-
-        <Select
-          label="Tipo"
-          placeholder="Escolha"
-          data={[...OPCOES_TIPO]}
-          value={tipo}
-          onChange={(valor) => {
-            setTipo((valor as TipoSugestaoPlataforma | null) ?? null);
-            setErroTipo(null);
-          }}
-          error={erroTipo}
-          required
-          withAsterisk
-        />
-
-        <Stack gap={4}>
-          <Textarea
-            label="Sua sugestão"
-            description={AVISO_PRIVACIDADE}
-            value={texto}
-            onChange={(e) => {
-              setTexto(e.currentTarget.value);
-              setErroTexto(null);
-            }}
-            minRows={5}
-            maxLength={1000}
-            error={erroTexto}
-            required
-            withAsterisk
-          />
-          <Text size="xs" c="dimmed" ta="right" aria-live="polite">
-            {texto.length}/1000
+    <CartaoSecao padding="lg">
+      <form onSubmit={(e) => void aoEnviar(e)} noValidate>
+        <Stack gap="md">
+          <Title order={2}>Enviar sugestão</Title>
+          <Text size="sm" c="dimmed">
+            Conte uma ideia, um problema ou outra observação sobre a plataforma.
           </Text>
+
+          {/* Tipos em pílula (V2, ticket 15): escolha única, sem valor inicial. */}
+          <Stack gap={6}>
+            <Input.Label id="sugestao-tipo-rotulo" required component="div">
+              Tipo
+            </Input.Label>
+            <Chip.Group
+              value={tipo ?? ""}
+              onChange={(valor) => {
+                setTipo((valor as TipoSugestaoPlataforma) || null);
+                setErroTipo(null);
+              }}
+            >
+              <Group
+                gap="sm"
+                role="radiogroup"
+                aria-labelledby="sugestao-tipo-rotulo"
+                aria-required
+                aria-invalid={erroTipo ? true : undefined}
+                aria-describedby={erroTipo ? "sugestao-tipo-erro" : undefined}
+              >
+                {OPCOES_TIPO.map((opcao) => (
+                  <Chip
+                    key={opcao.value}
+                    value={opcao.value}
+                    type="radio"
+                    size="md"
+                    radius="xl"
+                    styles={{ label: { minHeight: 44, paddingInline: 20 } }}
+                  >
+                    {opcao.label}
+                  </Chip>
+                ))}
+              </Group>
+            </Chip.Group>
+            {erroTipo ? <Input.Error id="sugestao-tipo-erro">{erroTipo}</Input.Error> : null}
+          </Stack>
+
+          <Stack gap={4}>
+            <Textarea
+              label="Sua sugestão"
+              description={AVISO_PRIVACIDADE}
+              value={texto}
+              onChange={(e) => {
+                setTexto(e.currentTarget.value);
+                setErroTexto(null);
+              }}
+              minRows={5}
+              maxLength={1000}
+              error={erroTexto}
+              required
+              withAsterisk
+            />
+            <Text size="xs" c="dimmed" ta="right" aria-live="polite">
+              {texto.length}/1000
+            </Text>
+          </Stack>
+
+          <CartaoMarcacao
+            rotulo="Pode me contatar por e-mail"
+            descricao={`Usaremos ${emailConta} se você marcar.`}
+            marcado={contatoPermitido}
+            aoMudar={setContatoPermitido}
+          />
+
+          {erroGeral ? (
+            <Alert color="red" role="alert">
+              {erroGeral}
+            </Alert>
+          ) : null}
+
+          <Button type="submit" loading={enviando}>
+            Enviar
+          </Button>
         </Stack>
-
-        <Checkbox
-          label="Pode me contatar por e-mail"
-          description={`Usaremos ${emailConta} se você marcar.`}
-          checked={contatoPermitido}
-          onChange={(e) => setContatoPermitido(e.currentTarget.checked)}
-        />
-
-        {erroGeral ? (
-          <Alert color="red" role="alert">
-            {erroGeral}
-          </Alert>
-        ) : null}
-
-        <Button type="submit" loading={enviando}>
-          Enviar
-        </Button>
-      </Stack>
-    </form>
+      </form>
+    </CartaoSecao>
   );
 }

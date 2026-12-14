@@ -116,6 +116,14 @@ function folha() {
   };
 }
 
+/**
+ * Raios em volta do centro (PILOTO-01, ticket 02): `n` pontas de raio `externo` e cantos internos de
+ * raio `interno`. Raio curto por dentro faz estrela; raio longo, sol. Raios validados pela régua para
+ * as quantidades de pontos em que cada figura é usada (pontos a ≥ 9 e traço longe dos outros pontos).
+ */
+const raios = (n, externo, interno) =>
+  poligono(...Array.from({ length: 2 * n }, (_, i) => pontoNoCirculo([50, 50], i % 2 ? interno : externo, -90 + (i * 180) / n)));
+
 /** Figuras do jogo: nome e Twemoji conferidos contra o vocabulário revisado da régua. */
 const FIGURAS = {
   pipa: { nome: "Pipa", simbolo: "🪁", contorno: poligono([50, 6], [84, 40], [50, 94], [16, 40]) },
@@ -165,6 +173,68 @@ const FIGURAS = {
     // Pétalas rasas: pontas de mais de 50°.
     contorno: poligono([22, 14], [36, 24], [50, 10], [64, 24], [78, 14], [78, 42], [56, 64], [56, 94], [44, 94], [44, 64], [22, 42]),
   },
+  // PILOTO-01, ticket 02 (PIL-P03-03): figuras de Médio, Difícil e Expert, com mais mudanças de direção.
+  barraca: { nome: "Barraca", simbolo: "⛺", contorno: poligono([50, 6], [92, 90], [62, 90], [50, 64], [38, 90], [8, 90]) },
+  gato: { nome: "Gato", simbolo: "🐈", contorno: poligono([18, 8], [38, 30], [62, 30], [82, 8], [86, 52], [72, 82], [50, 92], [28, 82], [14, 52]) },
+  coroa: { nome: "Coroa", simbolo: "👑", contorno: poligono([8, 90], [8, 28], [28, 56], [40, 14], [50, 48], [60, 14], [72, 56], [92, 28], [92, 90]) },
+  chave: {
+    nome: "Chave",
+    simbolo: "🔑",
+    contorno: poligono(
+      [6, 28], [38, 28], [38, 42], [94, 42], [94, 56], [84, 56], [84, 70], [72, 70],
+      [72, 56], [62, 56], [62, 70], [50, 70], [50, 56], [38, 56], [38, 72], [6, 72],
+    ),
+  },
+  aviao: {
+    nome: "Avião",
+    simbolo: "✈️",
+    contorno: poligono(
+      [50, 4], [58, 16], [58, 36], [94, 54], [94, 64], [58, 54], [58, 78], [72, 87], [72, 97],
+      [50, 90], [28, 97], [28, 87], [42, 78], [42, 54], [6, 64], [6, 54], [42, 36], [42, 16],
+    ),
+  },
+  pinheiro: {
+    nome: "Pinheiro",
+    simbolo: "🌲",
+    contorno: poligono(
+      [50, 4], [72, 30], [60, 30], [82, 56], [68, 56], [90, 82], [56, 82], [56, 96],
+      [44, 96], [44, 82], [10, 82], [32, 56], [18, 56], [40, 30], [28, 30],
+    ),
+  },
+  trem: {
+    nome: "Trem",
+    simbolo: "🚂",
+    contorno: poligono([6, 84], [6, 44], [18, 44], [18, 22], [32, 22], [32, 44], [54, 44], [54, 20], [94, 20], [94, 32], [84, 32], [84, 84]),
+  },
+  robo: {
+    nome: "Robô",
+    simbolo: "🤖",
+    contorno: poligono(
+      [44, 4], [56, 4], [56, 14], [78, 14], [78, 40], [96, 40], [96, 56], [78, 56], [78, 70], [66, 70], [66, 96], [56, 96],
+      [56, 80], [44, 80], [44, 96], [34, 96], [34, 70], [22, 70], [22, 56], [4, 56], [4, 40], [22, 40], [22, 14], [44, 14],
+    ),
+  },
+  castelo: {
+    nome: "Castelo",
+    simbolo: "🏰",
+    contorno: poligono(
+      [4, 96], [4, 14], [14, 14], [14, 24], [24, 24], [24, 14], [34, 14], [34, 40], [44, 40], [44, 30], [56, 30], [56, 40],
+      [66, 40], [66, 14], [76, 14], [76, 24], [86, 24], [86, 14], [96, 14], [96, 96], [60, 96], [60, 76], [40, 76], [40, 96],
+    ),
+  },
+  sol8: { nome: "Sol", simbolo: "☀️", contorno: raios(8, 47, 34) },
+  sol9: { nome: "Sol", simbolo: "☀️", contorno: raios(9, 47, 34) },
+  sol10: { nome: "Sol", simbolo: "☀️", contorno: raios(10, 47, 32) },
+  sol15: { nome: "Sol", simbolo: "☀️", contorno: raios(15, 47, 38) },
+  estrela6: { nome: "Estrela", simbolo: "⭐", contorno: raios(6, 47, 26) },
+  estrela7: { nome: "Estrela", simbolo: "⭐", contorno: raios(7, 47, 26) },
+  estrela8: { nome: "Estrela", simbolo: "⭐", contorno: raios(8, 47, 26) },
+  estrela9: { nome: "Estrela", simbolo: "⭐", contorno: raios(9, 47, 28) },
+  estrela10: { nome: "Estrela", simbolo: "⭐", contorno: raios(10, 47, 30) },
+  estrela12: { nome: "Estrela", simbolo: "⭐", contorno: raios(12, 47, 24) },
+  estrela13: { nome: "Estrela", simbolo: "⭐", contorno: raios(13, 47, 26) },
+  estrela14: { nome: "Estrela", simbolo: "⭐", contorno: raios(14, 47, 26) },
+  estrela15: { nome: "Estrela", simbolo: "⭐", contorno: raios(15, 47, 24) },
 };
 
 const comprimento = (pontos) => pontos.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pontos[i][0], p[1] - pontos[i][1]), 0);
@@ -217,11 +287,8 @@ const PLANOS = [
   [20, "foguete", "folha"], [22, "estrela", "peixe"], [25, "cacto", "balao"], [27, "camiseta", "lua"], [30, "estrela", "cogumelo"],
 ];
 
-const fasesLigue = PLANOS.map(([total, ...figuras], indice) => {
-  const numero = indice + 1;
-  const trilha = trilhaDaFase(numero);
-  // Nos Grandes a contagem vai de 2 em 2 (2, 4, 6...).
-  const passo = trilha === "grandes" ? 2 : 1;
+/** Configuração jogável de `total` pontos: de 1 em 1, ou de 2 em 2 (2, 4, 6...) quando `passo` é 2. */
+function configuracaoLigue(total, figuras, passo) {
   const inicio = passo;
   const ultimo = inicio + (total - 1) * passo;
   const enunciado = passo === 1
@@ -231,16 +298,61 @@ const fasesLigue = PLANOS.map(([total, ...figuras], indice) => {
     ? "Siga os números em ordem; o último ponto fecha a figura."
     : "Conte de 2 em 2: depois do 2 vem o 4, depois o 6.";
   return {
+    conjuntos: figuras.map((id) => {
+      const { nome, simbolo, contorno } = FIGURAS[id];
+      return { enunciado, nome, simbolo, inicio, passo, pontos: pontosDoContorno(contorno, total), dica };
+    }),
+  };
+}
+
+/**
+ * PILOTO-01, ticket 02 (PIL-P03-01/03): Médio, Difícil e Expert com figuras próprias, no lugar do
+ * deslocamento com teto. [pontos, figura da variante 1, figura da variante 2] por fase. Os pontos crescem
+ * fase a fase e começam mais altos a cada nível; a contagem de 2 em 2 começa cedo nos níveis de cima.
+ * Onde os pontos empatam (30), as curvas (mudanças de direção) crescem. Na mesma fase, um nível
+ * nunca tem figura com menos curvas que o nível de baixo (teste do catálogo).
+ */
+const PLANOS_NIVEIS = {
+  medio: [
+    [6, "casa", "barraca"], [8, "raio", "barco"], [9, "peixe", "barco"], [10, "gato", "coroa"], [12, "gato", "coroa"],
+    [14, "trem", "estrela6"], [16, "pinheiro", "chave"], [18, "aviao", "chave"], [20, "cacto", "sol8"], [22, "estrela8", "chave"],
+    [24, "sol9", "aviao"], [26, "estrela9", "cacto"], [28, "sol10", "estrela10"], [29, "aviao", "pinheiro"], [30, "pinheiro", "sol8"],
+  ],
+  dificil: [
+    [8, "foguete", "barraca"], [10, "barco", "peixe"], [12, "estrela6", "casaChamine"], [14, "estrela7", "tulipa"], [16, "sol8", "estrela8"],
+    [18, "sol9", "estrela9"], [20, "estrela9", "chave"], [22, "sol9", "estrela9"], [24, "sol10", "estrela10"], [26, "sol10", "estrela10"],
+    [27, "sol9", "aviao"], [28, "robo", "castelo"], [29, "robo", "castelo"], [30, "cacto", "estrela8"], [30, "sol10", "castelo"],
+  ],
+  expert: [
+    [10, "raio", "barraca"], [12, "trem", "tulipa"], [14, "camiseta", "casaChamine"], [16, "estrela7", "estrela6"], [18, "sol8", "cacto"],
+    [20, "aviao", "sol9"], [22, "sol10", "estrela10"], [24, "robo", "castelo"], [26, "estrela12", "estrela13"], [27, "robo", "castelo"],
+    [28, "estrela13", "estrela14"], [29, "estrela13", "estrela14"], [30, "robo", "estrela12"], [30, "estrela13", "estrela14"], [30, "sol15", "estrela15"],
+  ],
+};
+
+/**
+ * Fase a partir da qual o nível conta de 2 em 2: as mesmas do deslocamento anterior (Médio desde a 6,
+ * Difícil desde a 3, Expert sempre), para a sequência numérica não ficar mais fácil que antes.
+ */
+const DE_2_EM_2_DESDE = { medio: 6, dificil: 3, expert: 1 };
+
+const configuracaoDoNivel = (nivel, [total, ...figuras], indice) =>
+  configuracaoLigue(total, figuras, indice + 1 >= DE_2_EM_2_DESDE[nivel] ? 2 : 1);
+
+const fasesLigue = PLANOS.map(([total, ...figuras], indice) => {
+  const numero = indice + 1;
+  const trilha = trilhaDaFase(numero);
+  // Nos Grandes a contagem vai de 2 em 2 (2, 4, 6...).
+  const passo = trilha === "grandes" ? 2 : 1;
+  return {
     numero,
     trilha,
     dificuldade: DIFICULDADE_DA_TRILHA[trilha],
     titulo: passo === 1 ? `${total} pontos` : `${total} pontos · de 2 em 2`,
     objetivo: "Ligue os pontos em ordem para revelar a figura.",
     configuracao: {
-      conjuntos: figuras.map((id) => {
-        const { nome, simbolo, contorno } = FIGURAS[id];
-        return { enunciado, nome, simbolo, inicio, passo, pontos: pontosDoContorno(contorno, total), dica };
-      }),
+      ...configuracaoLigue(total, figuras, passo),
+      niveis: Object.fromEntries(Object.entries(PLANOS_NIVEIS).map(([nivel, planos]) => [nivel, configuracaoDoNivel(nivel, planos[indice], indice)])),
     },
   };
 });

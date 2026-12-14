@@ -28,7 +28,18 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "encontre-diferencas": { fundo: "#EEF0FF", traço: "#3B3FA0" },
   "ache-escondido": { fundo: "#FDEEE6", traço: "#9A3B12" },
   "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
+  "cobrinha-no-saida": { fundo: "#E7F5EC", traço: "#285D49" },
+  "orquestra-bosque": { fundo: "#EEF0FF", traço: "#3B3FA0" },
+  "feira-quintal": { fundo: "#FFF6E0", traço: "#8A5A00" },
+  "trilha-estrelas": { fundo: "#FFF1E3", traço: "#A8480A" },
 };
+
+const COR_PADRAO = { fundo: "#EEF2F7", traço: "#3B4A63" };
+
+/** Cor do jogo (JOG-V2-01/02): fundo claro para placa e partida; traço para a base e as bordas. */
+export function corDoJogo(jogoId: string) {
+  return CORES[jogoId] ?? COR_PADRAO;
+}
 
 type Props = {
   jogoId: string;
@@ -63,13 +74,19 @@ const FIGURA_JOGO: Record<string, string> = {
 
 /** Ícone quadrado editorial por jogo (sem depender de capaRef). */
 export function IconeJogoCatalogo({ jogoId, style }: Props) {
-  const cores = CORES[jogoId] ?? { fundo: "#EEF2F7", traço: "#3B4A63" };
+  const cores = corDoJogo(jogoId);
   const figura = FIGURA_JOGO[jogoId];
   if (figura) {
     return (
       <span
         className={estilos.placaJogo}
-        style={{ background: `linear-gradient(160deg, #fff 0%, ${cores.fundo} 55%)`, border: `2px solid ${cores.traço}33`, ...style }}
+        data-base=""
+        style={{
+          background: `linear-gradient(160deg, #fff 0%, ${cores.fundo} 55%)`,
+          border: `2px solid ${cores.traço}55`,
+          ["--base-jogo" as string]: cores.traço,
+          ...style,
+        }}
         aria-hidden
       >
         <Figura simbolo={figura} rotulo="" />
@@ -190,6 +207,42 @@ function desenho(jogoId: string) {
         <>
           <rect x="20" y="20" width="24" height="20" rx="4" />
           <path d="M28 30h0M36 30h0M32 14v6M24 46l-6 4M40 46l6 4" />
+        </>
+      );
+    case "cobrinha-no-saida":
+      return <>
+        <path d="M10 44q5-12 15-7t11-5q1-5-7-8" strokeWidth="7" />
+        <ellipse cx="26" cy="22" rx="7" ry="5" fill="#78B779" />
+        <circle cx="23" cy="21" r="1" />
+        <path d="M39 19h13l-5-5m5 5-5 5" />
+      </>;
+    case "orquestra-bosque":
+      return <>
+        <ellipse cx="22" cy="28" rx="10" ry="12" />
+        <ellipse cx="42" cy="28" rx="10" ry="12" />
+        <path d="M18 44h28M22 18v-6M42 18v-6" />
+        <circle cx="32" cy="48" r="3" fill="#FFD23F" stroke="none" />
+      </>;
+    case "feira-quintal":
+      return <>
+        <ellipse cx="22" cy="34" rx="8" ry="8" />
+        <path d="M22 26c0-6 4-10 8-10" />
+        <path d="M34 40h14l-2-10H36Z" />
+        <circle cx="40" cy="24" r="5" />
+        <path d="M14 44h36" />
+      </>;
+    case "trilha-estrelas":
+      // V2-JOGOS-2D, ticket 02 (J2D-01): raposa e estrela, desenho original.
+      return (
+        <>
+          <path d="M8 24 11 10 20 18h12l9-8 3 14c0 10-8 18-18 18S8 34 8 24Z" />
+          <path d="M20 34l6 4 6-4" />
+          <circle cx="19" cy="25" r="2" fill={CORES["trilha-estrelas"].traço} stroke="none" />
+          <circle cx="33" cy="25" r="2" fill={CORES["trilha-estrelas"].traço} stroke="none" />
+          <path
+            d="M48 38l3 6 6.5 1-4.7 4.5 1.1 6.5-5.9-3.1-5.9 3.1 1.1-6.5L38.5 45l6.5-1Z"
+            fill="#FFD23F"
+          />
         </>
       );
     default:

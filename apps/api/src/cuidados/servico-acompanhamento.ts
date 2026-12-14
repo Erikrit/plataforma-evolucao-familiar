@@ -9,6 +9,7 @@ import { ServicoAutorizacoes } from "../autorizacoes/servico-autorizacoes";
 import type { UsuarioAutenticado } from "../comum/tipos-requisicao";
 import { chaveOcorrencia } from "./permissoes-cuidados";
 import { tituloConsulta, tituloExame } from "./categorias-compromissos";
+import { plural } from "../comum/plural";
 
 @Injectable()
 export class ServicoAcompanhamento {
@@ -205,7 +206,7 @@ export class ServicoAcompanhamento {
               : "participacao",
             dominio: "desenvolvimento" as const,
             quando: p.registradoEm,
-            resumo: `${verbo}: ${nome} (+${p.estrelasConcedidas} estrelas)${obs}`,
+            resumo: `${verbo}: ${nome} (+${plural(p.estrelasConcedidas, "estrela", "estrelas")})${obs}`,
             origemId: p.id,
             versaoAtiva: p.versaoAtiva,
             categoria,
@@ -218,7 +219,7 @@ export class ServicoAcompanhamento {
           tipo: "resgate_recompensa",
           dominio: "desenvolvimento" as const,
           quando: r.resgatadoEm,
-          resumo: `Resgate: ${r.recompensa.nome} (−${r.custoAplicado} estrelas)`,
+          resumo: `Resgate: ${r.recompensa.nome} (−${plural(r.custoAplicado, "estrela", "estrelas")})`,
           origemId: r.id,
         })),
       );
@@ -856,9 +857,9 @@ export class ServicoAcompanhamento {
       const c = previa.cuidados;
       linhas.push(
         "--- Cuidados ---",
-        `${c.doses.previstos} doses previstas`,
-        `${c.doses.tomadasInformadas} tomadas informadas`,
-        `${c.doses.naoTomadasInformadas} não tomadas informadas`,
+        plural(c.doses.previstos, "dose prevista", "doses previstas"),
+        plural(c.doses.tomadasInformadas, "tomada informada", "tomadas informadas"),
+        plural(c.doses.naoTomadasInformadas, "não tomada informada", "não tomadas informadas"),
         `${c.doses.semConfirmacao} sem confirmação`,
         c.esclarecimento,
         "",

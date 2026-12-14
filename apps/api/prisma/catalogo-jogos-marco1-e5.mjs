@@ -3920,6 +3920,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
     faixaEtariaMin: 5,
     faixaEtariaMax: 12,
     ordemEditorial: 12,
+    // V2-PALCO 05B: arquivado por sobreposição com os percursos do jardim; fases e conquistas preservadas, sem novas partidas.
+    ativo: false,
     fases: [
       {
         numero: 1,

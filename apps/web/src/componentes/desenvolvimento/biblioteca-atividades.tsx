@@ -17,14 +17,24 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
+import {
+  InformarNascimentoParaFaixa,
+  useDesenvolvimento,
+} from "@/componentes/contexto-desenvolvimento";
 import {
   EsqueletoLista,
   EstadoVazio,
   MensagemFeedback,
   mensagemErroAmigavel,
 } from "@/componentes/feedback";
-import { IconeBrincadeira, IconeConcluiu, IconeParticipou } from "@/componentes/icones-experiencia";
+import { CartaoSecao } from "@/componentes/familia-viva";
+import {
+  IconeCategoriaDesenvolvimento,
+  IconeConcluiu,
+  IconeEstrela,
+  IconeParticipou,
+} from "@/componentes/icones-experiencia";
+import { coresPef } from "@/tema/mantine";
 import { FichaAtividade } from "@/componentes/desenvolvimento/ficha-atividade";
 import {
   ErroLimiteAtivas,
@@ -39,6 +49,7 @@ import {
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
+import { plural } from "@/lib/plural";
 
 const ROTULOS_DIFICULDADE: Record<string, string> = {
   simples: "Simples",
@@ -61,12 +72,13 @@ function faixaEtariaTexto(desafio: {
   faixaEtariaMin?: number | null;
   faixaEtariaMax?: number | null;
 }) {
-  if (desafio.faixaEtariaMin == null && desafio.faixaEtariaMax == null) return null;
-  if (desafio.faixaEtariaMin != null && desafio.faixaEtariaMax != null) {
-    return `${desafio.faixaEtariaMin}–${desafio.faixaEtariaMax} anos`;
+  const { faixaEtariaMin: min, faixaEtariaMax: max } = desafio;
+  if (min != null && max != null) {
+    return min === max ? plural(min, "ano", "anos") : `${min}–${max} anos`;
   }
-  if (desafio.faixaEtariaMin != null) return `a partir de ${desafio.faixaEtariaMin} anos`;
-  return `até ${desafio.faixaEtariaMax} anos`;
+  if (min != null) return `a partir de ${plural(min, "ano", "anos")}`;
+  if (max != null) return `até ${plural(max, "ano", "anos")}`;
+  return null;
 }
 
 function duracaoTexto(minutos: number | null | undefined) {
@@ -79,7 +91,14 @@ export function BibliotecaAtividades({
 }: {
   aoSaldoAlterado?: () => void;
 } = {}) {
-  const { pessoaId, caminho, podeOrganizar } = useDesenvolvimento();
+  const {
+    pessoaId,
+    caminho,
+    podeOrganizar,
+    nomePessoa,
+    possuiDataNascimento,
+    registrarDataNascimento,
+  } = useDesenvolvimento();
   const router = useRouter();
   const parametros = useSearchParams();
   const filtro: FiltroBrincadeira =
@@ -94,6 +113,8 @@ export function BibliotecaAtividades({
   const desafios = lista?.chave === chaveLista ? lista.dados : null;
   const erroDesafios = erroLista?.chave === chaveLista ? erroLista.mensagem : null;
   const [sugestoesAbertas, setSugestoesAbertas] = useState(false);
+  /** M01 §16: pede data só quando a faixa importa (sugerir). */
+  const [aguardandoNascimento, setAguardandoNascimento] = useState(false);
   const [sugestoes, setSugestoes] = useState<SugestaoDesafio[] | null>(null);
   const [mensagemSugestoes, setMensagemSugestoes] = useState<string | null>(null);
   const [erroSugestoes, setErroSugestoes] = useState<string | null>(null);
@@ -191,6 +212,7 @@ export function BibliotecaAtividades({
     if (pessoaAnterior.current !== pessoaId) {
       pessoaAnterior.current = pessoaId;
       setSugestoesAbertas(false);
+      setAguardandoNascimento(false);
       setSugestoes(null);
       setMensagemSugestoes(null);
       setStatusRenovacao(null);
@@ -217,6 +239,7 @@ export function BibliotecaAtividades({
     });
     if (fecharSugestoes) {
       setSugestoesAbertas(false);
+      setAguardandoNascimento(false);
       setSugestoes(null);
       setMensagemSugestoes(null);
       setStatusRenovacao(null);
@@ -228,12 +251,19 @@ export function BibliotecaAtividades({
   const tituloLista =
     filtro === "executadas" ? "Executadas" : "Atividades ativas";
 
-  async function pedirSugestoes(renovar: boolean) {
+  async function pedirSugestoes(renovar: boolean, jaTemData = false) {
     if (!podeOrganizar) {
       setErro(
         "É necessário ser responsável de desenvolvimento para sugerir brincadeiras.",
       );
       anunciarFeedback();
+      return;
+    }
+    if (!possuiDataNascimento && !jaTemData) {
+      setAguardandoNascimento(true);
+      setSugestoesAbertas(true);
+      setErro(null);
+      setErroSugestoes(null);
       return;
     }
     if (sugerindoTrava.current || escolhendoId) return;
@@ -262,7 +292,7 @@ export function BibliotecaAtividades({
       } else if (renovar) {
         setStatusRenovacao(
           resp.mensagem ??
-            `Renovamos ${resp.trocadas} sugest${resp.trocadas === 1 ? "ão" : "ões"}.`,
+            `Renovamos ${plural(resp.trocadas, "sugestão", "sugestões")}.`,
         );
       }
       anunciarFeedback();
@@ -316,10 +346,7 @@ export function BibliotecaAtividades({
         execucaoChave: chaveExecucao,
       });
       const verbo = resultado === "concluiu" ? "Concluiu" : "Participou";
-      const estrelasTxt =
-        registro.estrelasConcedidas === 1
-          ? "1 estrela"
-          : `${registro.estrelasConcedidas} estrelas`;
+      const estrelasTxt = plural(registro.estrelasConcedidas, "estrela", "estrelas");
       setSucesso(
         registro.idempotente
           ? `${verbo} “${nomeBrincadeira}”: já estava registrado (+${estrelasTxt}).`
@@ -512,7 +539,7 @@ export function BibliotecaAtividades({
         />
         {erroDesafios ? (
           <Stack align="flex-start">
-            <EstadoVazio titulo="Atividades indisponíveis" descricao={erroDesafios} />
+            <EstadoVazio area="desenvolvimento" titulo="Atividades indisponíveis" descricao={erroDesafios} />
             <Button variant="light" onClick={() => void carregarDesafios()}>
               Tentar novamente
             </Button>
@@ -521,6 +548,7 @@ export function BibliotecaAtividades({
           <EsqueletoLista rotulo="Carregando brincadeiras…" linhas={4} />
         ) : desafios.length === 0 ? (
           <EstadoVazio
+            area="desenvolvimento"
             titulo={
               filtrandoCategoria
                 ? "Nenhuma atividade ativa nesta categoria"
@@ -544,9 +572,7 @@ export function BibliotecaAtividades({
               key={desafio.id}
               component="button"
               type="button"
-              withBorder
               padding="md"
-              radius="md"
               onClick={() => abrirDesafio(desafio)}
               style={{
                 cursor: "pointer",
@@ -554,13 +580,14 @@ export function BibliotecaAtividades({
                 width: "100%",
                 font: "inherit",
                 color: "inherit",
+                border: 0,
                 background: "var(--mantine-color-body)",
               }}
             >
               <Group gap="sm" wrap="nowrap" align="flex-start">
-                <IconeBrincadeira />
-                <Stack gap={4}>
-                  <Text fw={600}>{desafio.nome}</Text>
+                <IconeCategoriaDesenvolvimento categoria={desafio.categoria} />
+                <Stack gap={4} style={{ minWidth: 0 }}>
+                  <Text fw={700} style={{ overflowWrap: "anywhere" }}>{desafio.nome}</Text>
                   <Text size="sm" c="dimmed">
                     {ROTULOS_DIFICULDADE[desafio.dificuldade] ?? desafio.dificuldade}
                     {desafio.categoria
@@ -571,6 +598,14 @@ export function BibliotecaAtividades({
                       ? ` · Última: ${desafio.ultimaParticipacao.resultado}`
                       : ""}
                   </Text>
+                  {filtro === "executadas" && desafio.ultimaParticipacao ? (
+                    <Group gap={4} wrap="nowrap">
+                      <IconeEstrela tamanho={18} />
+                      <Text size="sm" fw={700} c={coresPef.desenvolvimentoTexto}>
+                        +{plural(desafio.ultimaParticipacao.estrelasConcedidas, "estrela", "estrelas")}
+                      </Text>
+                    </Group>
+                  ) : null}
                 </Stack>
               </Group>
             </Card>
@@ -589,6 +624,17 @@ export function BibliotecaAtividades({
 
       {filtro === "explorar" && sugestoesAbertas ? (
         <Stack gap="sm" id="sugestoes-pessoa">
+          {aguardandoNascimento ? (
+            <InformarNascimentoParaFaixa
+              nome={nomePessoa}
+              aoSalvar={async (data) => {
+                await registrarDataNascimento(data);
+                setAguardandoNascimento(false);
+                await pedirSugestoes(false, true);
+              }}
+            />
+          ) : (
+            <>
           <Group justify="space-between" align="center" gap="xs">
             <Title order={2}>Sugestões</Title>
             {podeOrganizar ? (
@@ -621,7 +667,7 @@ export function BibliotecaAtividades({
           ) : null}
           {erroSugestoes ? (
             <Stack align="flex-start">
-              <EstadoVazio titulo="Sugestões indisponíveis" descricao={erroSugestoes} />
+              <EstadoVazio area="desenvolvimento" titulo="Sugestões indisponíveis" descricao={erroSugestoes} />
               <Button variant="light" onClick={() => void pedirSugestoes(true)}>
                 Tentar novamente
               </Button>
@@ -630,18 +676,19 @@ export function BibliotecaAtividades({
             <EsqueletoLista rotulo="Carregando sugestões…" linhas={2} />
           ) : !sugestoes || sugestoes.length === 0 ? (
             <EstadoVazio
+              area="desenvolvimento"
               titulo="Nenhuma sugestão nesta lista"
               descricao="Toque em Renovar sugestões para procurar outra."
             />
           ) : (
             sugestoes.map((item) => (
-              <Card key={item.id} withBorder padding="md" radius="md">
+              <CartaoSecao key={item.id}>
                 <Stack gap="sm">
                   <UnstyledButton onClick={() => abrirSugestao(item)}>
                     <Group gap="sm" wrap="nowrap" align="flex-start">
-                      <IconeBrincadeira />
-                      <Stack gap={4}>
-                        <Text fw={600}>{item.nome}</Text>
+                      <IconeCategoriaDesenvolvimento categoria={item.categoria} />
+                      <Stack gap={4} style={{ minWidth: 0 }}>
+                        <Text fw={700} style={{ overflowWrap: "anywhere" }}>{item.nome}</Text>
                         <Text size="sm" c="dimmed">
                           {ROTULOS_DIFICULDADE[item.dificuldade] ?? item.dificuldade}
                           {item.categoria
@@ -680,8 +727,10 @@ export function BibliotecaAtividades({
                     </Button>
                   ) : null}
                 </Stack>
-              </Card>
+              </CartaoSecao>
             ))
+          )}
+            </>
           )}
         </Stack>
       ) : null}
@@ -733,7 +782,7 @@ export function BibliotecaAtividades({
                 {selecionado.ultimaParticipacao ? (
                   <Text size="sm" c="dimmed">
                     Última: {selecionado.ultimaParticipacao.resultado} ·{" "}
-                    {selecionado.ultimaParticipacao.estrelasConcedidas} estrelas
+                    {plural(selecionado.ultimaParticipacao.estrelasConcedidas, "estrela", "estrelas")}
                   </Text>
                 ) : null}
                 {podeOrganizar ? (

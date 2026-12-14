@@ -21,4 +21,19 @@ Costuras confirmadas, o que cada uma pega e deixa passar, testes semelhantes já
 ## Riscos e dependências
 
 ## Fora do escopo
+
+## Execução no Claude Code
+Um ticket por sessão, seguido de `/clear`, na ordem de dependência:
+
+/implementar <caminho do ticket 01>
+/implementar <caminho do ticket 02>
+
+- Por ticket: QG-1 (com os críticos) e `qg2: PENDENTE_ENTREGA`. O QG-2 roda no próprio ticket só se o diff casar com `qg2NoTicket`.
+- Fechamento de entrega: no ticket marcado `**Fecha entrega:** sim` ou a pedido, `qg2 --entrega` uma vez sobre o diff desde `demanda.referenciaBase` imutável; `qg3 --entrega --integral` se fechar módulo ou herdar fechamento integral.
+- Homologação depois do QG-2 de entrega em `PASS`.
 ```
+
+Em cada ticket:
+
+- Seção `## Execução no Claude Code` com a linha padrão, que não cita QG-2: `Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push pelo publicador controlado após portões; PR, merge e deploy humanos.`
+- O ticket de homologação ou de regressão da demanda leva a linha `**Fecha entrega:** sim`; só um ticket aberto por pasta. O validador acusa pasta com ticket aberto sem essa linha.

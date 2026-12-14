@@ -111,6 +111,7 @@ function chavesProibidas(obj) {
 async function gravarSugestao(usuarioId, dados) {
   return prisma.sugestaoPlataforma.create({
     data: {
+      criadaEm: dados.criadaEm,
       tipo: dados.tipo,
       texto: dados.texto,
       telaOrigem: dados.telaOrigem ?? "Gestão da família",
@@ -163,41 +164,32 @@ try {
     senhaAdmin: senhaB,
   });
 
-  const t0 = new Date(Date.now() - 60_000);
-  const t1 = new Date(Date.now() - 30_000);
-  const t2 = new Date();
+  // A lista é global. As três sugestões precisam suceder as das execuções anteriores.
+  const { _max } = await prisma.sugestaoPlataforma.aggregate({ _max: { criadaEm: true } });
+  const inicio = Math.max(Date.now(), Number(_max.criadaEm) + 1);
 
   const sAntiga = await gravarSugestao(famA.usuario.id, {
+    criadaEm: new Date(inicio),
     tipo: "ideia",
     texto: "Sugestão antiga da família A para ordenação.",
     chaveIdempotencia: `${stamp}-a-antiga`,
-  });
-  await prisma.sugestaoPlataforma.update({
-    where: { id: sAntiga.id },
-    data: { criadaEm: t0 },
   });
 
   const textoPerigoso =
     '<script>alert(1)</script> veja http://exemplo.local/x';
   const sMeio = await gravarSugestao(famB.usuario.id, {
+    criadaEm: new Date(inicio + 1),
     tipo: "problema",
     texto: textoPerigoso,
     contatoPermitido: true,
     chaveIdempotencia: `${stamp}-b-meio`,
   });
-  await prisma.sugestaoPlataforma.update({
-    where: { id: sMeio.id },
-    data: { criadaEm: t1 },
-  });
 
   const sNova = await gravarSugestao(famA.usuario.id, {
+    criadaEm: new Date(inicio + 2),
     tipo: "ideia",
     texto: "Sugestão mais recente da família A.",
     chaveIdempotencia: `${stamp}-a-nova`,
-  });
-  await prisma.sugestaoPlataforma.update({
-    where: { id: sNova.id },
-    data: { criadaEm: t2 },
   });
 
   const sessOp = await login(EMAIL_OPERADOR, senhaOp, famOp.familia.slug);

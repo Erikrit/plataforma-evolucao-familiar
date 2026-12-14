@@ -263,6 +263,30 @@ test("ordenação: intrusa igual a uma cena da história admite duas respostas",
   assert.deepEqual(falhasDe(relatorio, "resposta-unica").map((f) => f.variante), [1]);
 });
 
+// ---- PILOTO-01, ticket 02 (PIL-P03-02): intrusas plausíveis e figuras distintas sem nomes ----
+
+test("ordenação: intrusa plausível (do mesmo cenário) desempata o empate em cenas e intrusas", () => {
+  const semNomes = [{ enunciado: "A", cenas: manha, ocultarNomes: true }, { enunciado: "B", cenas: lanche, ocultarNomes: true }];
+  const intrusaDe = (i, plausivel) => ({
+    ...(i ? cena("leite", "Beber o leite no copo", "🥤") : cena("bone", "Pôr o boné", "🧢")),
+    ...(plausivel ? { plausivel: true } : {}),
+  });
+  const comIntrusa = (plausivel) => ({ conjuntos: semNomes.map((c, i) => ({ ...c, intrusas: [intrusaDe(i, plausivel)] })) });
+  const passa = avaliarCatalogo([jogo("ordenacao", [comIntrusa(false), comIntrusa(true)])]);
+  assert.deepEqual(falhasDe(passa, "progressao"), []);
+  assert.deepEqual(passa.jogos[0].fases.map((f) => [f.metricas.intrusas, f.metricas.plausiveis]), [[1, 0], [1, 1]]);
+  const falha = avaliarCatalogo([jogo("ordenacao", [comIntrusa(true), comIntrusa(false)])]);
+  assert.deepEqual(falhasDe(falha, "progressao").map((f) => f.fase), [2]);
+});
+
+test("ordenação: sem nomes, duas peças com a mesma figura admitem duas respostas", () => {
+  const repetida = [cena("molhar", "Molhar a terra com água", "💧"), cena("broto", "Broto nasce", "🌱"), cena("regar", "Regar o broto com água", "💧")];
+  const relatorio = avaliarCatalogo([
+    jogo("ordenacao", [{ conjuntos: [{ enunciado: "A", cenas: repetida, ocultarNomes: true }, { enunciado: "B", cenas: repetida }] }]),
+  ]);
+  assert.deepEqual(falhasDe(relatorio, "resposta-unica").map((f) => f.variante), [1]);
+});
+
 test("peças de letra e número se descrevem sozinhas; números fora de ordem não têm solução", () => {
   const letras = (palavra) => [...palavra].map((l, i) => cena(`${palavra}-${i}`, l, l));
   const numeros = (lista) => lista.map((n) => cena(`n${n}`, String(n), String(n)));
@@ -566,8 +590,11 @@ test("DEV-CAT-P01 e P03: Letra inicial e Adivinha pela pista com 15 fases aprova
   const novos = ids.map((id) => CATALOGO_JOGOS_E5.find((j) => j.id === id));
   assert.ok(novos.every(Boolean), "os dois jogos estão na carga");
   assert.deepEqual(avaliarCatalogo(novos).falhas, []);
-  assert.ok(novos.every((j) => estaAtivo(j) && j.fases.length === 15));
+  assert.ok(novos.every((j) => j.fases.length === 15));
   const [letra, pista] = novos;
+  // V2-PALCO 05A (CAT-01 A): Adivinha pela pista fica arquivada com as fases preservadas.
+  assert.equal(estaAtivo(letra), true);
+  assert.equal(estaAtivo(pista), false);
   for (const id of ["mae-filhote", "metades"]) assert.equal(CATALOGO_JOGOS_E5.some((j) => j.id === id), false, `${id} fora da carga`);
   // Escolha sem rótulo que entregue: nomes ocultos, regra declarada e dica de 1º nível curada.
   for (const [j, campo] of [[letra, "inicio"], [pista, "pista"]]) {
@@ -840,7 +867,7 @@ test("tracado: contorno coerente aprova, com pontos e passo como métricas", () 
   const outra = { ...casa, nome: "Estrela", simbolo: "⭐", pontos: QUADRADO.toReversed() };
   const relatorio = avaliarCatalogo([jogo("tracado", [{ conjuntos: [casa, outra] }])]);
   assert.deepEqual(relatorio.falhas, []);
-  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1 });
+  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1, curvas: 4 });
 });
 
 test("tracado: pontos sobrepostos, fora do quadro, poucos ou demais e passo inválido reprovam", () => {
@@ -911,22 +938,122 @@ test("tracado: os pontos crescem; o passo desempata e não cai", () => {
   ]);
 });
 
-// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO: 18 jogos ativos com 15 fases cada
-// (Barquinho no rio, ticket 11, está desativado), todos aprovados pela régua (modo estrito).
-test("DEV-CAT-P01 e P03: catálogo carregado com 18 jogos ativos de 15 fases aprovado pela régua", () => {
+// PILOTO-01, ticket 02 (PIL-P03-03): mudanças de direção medem a forma, não só a quantidade de pontos.
+test("tracado: curvas contam as mudanças de direção de 30° ou mais e desempatam pontos e passo", () => {
+  // Oito pontos num círculo: viradas de 45° em todos (8 curvas); no quadrado, só os 4 cantos viram.
+  const circulo = Array.from({ length: 8 }, (_, i) => [Math.round(50 + 40 * Math.cos((i * Math.PI) / 4)), Math.round(50 + 40 * Math.sin((i * Math.PI) / 4))]);
+  // Dezesseis pontos num círculo: viradas de 22,5°, abaixo de 30° (nenhuma curva).
+  const redondo = Array.from({ length: 16 }, (_, i) => [Math.round(50 + 45 * Math.cos((i * Math.PI) / 8)), Math.round(50 + 45 * Math.sin((i * Math.PI) / 8))]);
+  const relatorio = avaliarCatalogo([jogo("tracado", [tracado(QUADRADO), tracado(circulo), tracado(QUADRADO), tracado(redondo, { nome: "Lua", simbolo: "🌙" })])]);
+  assert.deepEqual(relatorio.jogos[0].fases.map((f) => f.metricas.curvas), [4, 8, 4, 0]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [3, "pontos 8 → 8: a métrica do motor não cresce"],
+  ]);
+});
+
+// ---- V2-JOGOS-2D, ticket 02: Trilha das Estrelas (RAP-04, RAP-ACE) ----
+// Coordenadas normalizadas na área 4:3, origem no alto à esquerda; pedras com (x, y, raio).
+const linhaDeEstrelas = [[0.2, 0.5], [0.3, 0.5], [0.4, 0.5], [0.5, 0.5], [0.6, 0.5]];
+const cenario = (raposa, estrelas, pedras = [], pedraMovel) => ({ raposa, estrelas, pedras, ...(pedraMovel ? { pedraMovel } : {}) });
+const comCenarios = (...cenarios) => ({ cenarios });
+const aberto = cenario([0.1, 0.5], linhaDeEstrelas);
+const outroAberto = cenario([0.1, 0.3], linhaDeEstrelas.map(([x]) => [x, 0.3]));
+
+test("estrelas: estrela cercada por pedras reprova (RAP-ACE: as cinco alcançáveis); com caminho, aprova", () => {
+  const cerco = [[0.85, 0.42, 0.06], [0.85, 0.78, 0.06], [0.75, 0.6, 0.06], [0.95, 0.6, 0.06], [0.79, 0.47, 0.05], [0.91, 0.47, 0.05], [0.79, 0.73, 0.05], [0.91, 0.73, 0.05]];
+  const cercada = cenario([0.1, 0.5], [...linhaDeEstrelas.slice(0, 4), [0.85, 0.6]], cerco);
+  const relatorio = avaliarCatalogo([jogo("estrelas", [comCenarios(aberto, cercada)])]);
+  assert.deepEqual(falhasDe(relatorio, "solucao").map((f) => [f.variante, f.detalhe]), [[2, "estrela 5 sem caminho até a raposa"]]);
+});
+
+test("estrelas: cinco estrelas, coordenadas na área e raposa e estrelas fora das pedras", () => {
+  const quatro = cenario([0.1, 0.5], linhaDeEstrelas.slice(0, 4));
+  const fora = cenario([0.1, 0.5], [...linhaDeEstrelas.slice(0, 4), [1.2, 0.5]]);
+  const raposaNaPedra = cenario([0.1, 0.5], linhaDeEstrelas, [[0.1, 0.5, 0.05]]);
+  const estrelaNaPedra = cenario([0.1, 0.8], linhaDeEstrelas, [[0.4, 0.5, 0.05]]);
+  const relatorio = avaliarCatalogo([jogo("estrelas", [comCenarios(quatro, fora, raposaNaPedra, estrelaNaPedra)])]);
+  assert.deepEqual([...new Set(falhasDe(relatorio, "solucao").map((f) => f.variante))], [1, 2, 3, 4]);
+});
+
+test("estrelas: o trecho da pedra móvel não cobre estrela, largada nem pedra fixa (espaço de espera seguro)", () => {
+  const movel = { centro: 0.4, y: 0.5, alcance: 0.2, raio: 0.04, velocidade: 1 };
+  const noAlto = linhaDeEstrelas.map(([x]) => [x, 0.2]);
+  const livre = cenario([0.1, 0.8], noAlto, [], movel);
+  const cobre = cenario([0.1, 0.8], [...noAlto.slice(0, 4), [0.45, 0.52]], [], movel);
+  const sobrePedra = cenario([0.1, 0.8], noAlto, [[0.5, 0.55, 0.04]], movel);
+  const relatorio = avaliarCatalogo([jogo("estrelas", [comCenarios(livre, cobre, sobrePedra)])]);
+  assert.deepEqual([...new Set(falhasDe(relatorio, "solucao").map((f) => f.variante))], [2, 3]);
+});
+
+test("estrelas: métricas de pedras, percurso, contorno e alcance da pedra móvel", () => {
+  const comPedra = cenario([0.1, 0.3], linhaDeEstrelas.map(([x]) => [x, 0.3]), [[0.45, 0.3, 0.03]]);
+  const movel = { centro: 0.5, y: 0.85, alcance: 0.15, raio: 0.04, velocidade: 1 };
+  const relatorio = avaliarCatalogo([jogo("estrelas", [
+    comCenarios(aberto, outroAberto),
+    comCenarios(comPedra, cenario([0.1, 0.6], linhaDeEstrelas.map(([x]) => [x, 0.6]), [[0.45, 0.6, 0.03]])),
+    comCenarios(cenario([0.1, 0.3], linhaDeEstrelas.map(([x]) => [x, 0.3]), [[0.45, 0.3, 0.03]], movel), cenario([0.1, 0.6], linhaDeEstrelas.map(([x]) => [x, 0.6]), [[0.45, 0.6, 0.03]], movel)),
+  ])]);
+  const [f1, f2, f3] = relatorio.jogos[0].fases.map((f) => f.metricas);
+  assert.deepEqual([f1.pedras, f1.contorno, f1.alcance], [0, 0, 0]);
+  assert.equal(f1.percurso, 67, "da raposa até a última estrela, em centésimos da altura");
+  assert.equal(f2.pedras, 1);
+  assert.ok(f2.contorno > 0, "a pedra no caminho obriga a contornar");
+  assert.deepEqual([f3.pedras, f3.alcance], [2, 15]);
+  assert.deepEqual(falhasDe(relatorio, "solucao"), []);
+  assert.deepEqual(falhasDe(relatorio, "progressao"), []);
+});
+
+test("estrelas: menos pedras ou empate sem percurso, contorno ou alcance maior reprova a progressão", () => {
+  const comPedra = cenario([0.1, 0.3], linhaDeEstrelas.map(([x]) => [x, 0.3]), [[0.45, 0.3, 0.03]]);
+  const relatorio = avaliarCatalogo([jogo("estrelas", [
+    comCenarios(comPedra, cenario([0.1, 0.6], linhaDeEstrelas.map(([x]) => [x, 0.6]), [[0.45, 0.6, 0.03]])),
+    comCenarios(aberto, outroAberto),
+    comCenarios(aberto, outroAberto),
+  ])]);
+  assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
+    [2, "pedras 1 → 0: a dificuldade cai"],
+    [3, "pedras 0 → 0: a métrica do motor não cresce"],
+  ]);
+});
+
+test("estrelas: variante que é só o espelho horizontal da outra reprova (Variedade)", () => {
+  const espelho = cenario([0.9, 0.5], linhaDeEstrelas.map(([x, y]) => [1 - x, y]));
+  const relatorio = avaliarCatalogo([jogo("estrelas", [comCenarios(aberto, espelho)])]);
+  assert.deepEqual(falhasDe(relatorio, "variedade").map((f) => [f.variante, f.detalhe]), [[2, "variante 2 é só espelhamento da variante 1"]]);
+});
+
+
+// Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos
+// e o 05B arquiva Robô com setas; V2-JOGOS-2D 07 ativa o lote 2D (5 jogos): 14 ativos × 15 fases.
+test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07: catálogo com 14 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
   const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
   assert.deepEqual(jogosAtivos.map((j) => j.id).sort(), [
-    "ache-escondido", "adivinha-pista", "animais-habitat", "caminho-cores", "conte-toque", "encontre-diferencas", "entrega-jardim",
-    "forme-palavra", "historias-cenas", "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "qual-tem-mais", "robo-setas",
-    "separar-lixo", "sudoku-figuras",
+    "cobrinha-no-saida", "entrega-jardim", "feira-quintal", "forme-palavra", "historias-cenas", "jardim-cristais",
+    "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "orquestra-bosque", "sudoku-figuras",
+    "trilha-estrelas",
   ]);
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
-  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), ["ache-intruso", "barquinho-rio", "palavra-figura", "pares-sombras", "sequencia"]);
+  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 210);
+  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
+    "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
+    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo",
+    "sequencia",
+  ]);
+  // PALCO 05B: Robô com setas segue na carga com as 15 fases, arquivado.
+  assert.equal(CATALOGO_JOGOS_E5.find((j) => j.id === "robo-setas").fases.length, 15);
   assert.ok(CATALOGO_JOGOS_E5.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
   // Ticket 13: Histórias com nome até a fase 5, só figuras a partir da 6 e intrusas a partir da 11.
   const historias = CATALOGO_JOGOS_E5.find((j) => j.id === "historias-cenas");
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => Boolean(c.ocultarNomes) === f.numero >= 6)));
   assert.ok(historias.fases.every((f) => f.configuracao.conjuntos.every((c) => ((c.intrusas ?? []).length > 0) === f.numero >= 11)));
+});
+
+test("orquestra: o elenco de seis músicos (SOCRTE, HOM-08E-05) é válido como no motor; outra letra não", () => {
+  const fase = (seqs) => ({ cenarios: [seqs, seqs.map((s) => s.split("").reverse().join(""))] });
+  const seis = avaliarCatalogo([jogo("orquestra", [fase(["SOC", "CRT", "ETRC"])])]);
+  assert.deepEqual(falhasDe(seis, "solucao"), []);
+  const invalida = avaliarCatalogo([jogo("orquestra", [fase(["SOX", "CRT", "ETRC"])])]);
+  assert.ok(falhasDe(invalida, "solucao").some((f) => f.detalhe === "sequência inválida"));
 });

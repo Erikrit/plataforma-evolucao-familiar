@@ -1,5 +1,6 @@
 /**
- * FF-NASC-ACE-01 a 04 (Módulo 01 §16): data de nascimento exigida para Desenvolvimento.
+ * FF-NASC-ACE-01 a 04 (Módulo 01 §16): data de nascimento para Desenvolvimento.
+ * Entrada abre sem data; concessão ainda exige; faixa pedida ao priorizar sugestões (UI).
  * Dados fictícios; requer API em API_URL e banco descartável.
  */
 import assert from "node:assert/strict";
@@ -111,7 +112,7 @@ try {
   const crianca = await criarPessoa(familia, "Criança fictícia");
   conferir("FF-NASC-ACE-01 cadastro só com nome", Boolean(crianca.id) && crianca.dataNascimento === null);
 
-  // H1 (homologação 2026-11-26): a tela pede a data assim que Desenvolvimento é escolhido.
+  // H1: cartão admin indica falta de data (pedido na UI ao sugerir, não na entrada — 29/11).
   // O cartão do administrador informa só se a data existe, sem expor o valor.
   const cartaoDe = async (token, pessoaId) =>
     (await chamar(`/familias/${familia.familiaId}/inicio`, { token })).dados?.cartoes?.find((c) => c.pessoaId === pessoaId);
@@ -247,6 +248,24 @@ try {
     "FF-NASC-ACE-03 responsável vê que falta a data",
     perfil.status === 200 && perfil.dados?.dataNascimento === null,
     perfil,
+  );
+  const areaAberta = await chamar(`/pessoas/${legado.id}/desafios?disponibilidade=explorar`, {
+    token: participante.token,
+  });
+  conferir(
+    "FF-NASC-ACE-03 abre Desenvolvimento sem data",
+    areaAberta.status === 200 && Array.isArray(areaAberta.dados?.desafios),
+    areaAberta,
+  );
+  const sugestaoSemData = await chamar(`/pessoas/${legado.id}/sugestoes/renovar`, {
+    metodo: "POST",
+    token: participante.token,
+    corpo: {},
+  });
+  conferir(
+    "FF-NASC-ACE-03 API sugere sem data (opções gerais; UI pede faixa)",
+    sugestaoSemData.status === 200 || sugestaoSemData.status === 201,
+    sugestaoSemData,
   );
   const vinculo = await chamar(`/familias/${familia.familiaId}/pessoas/${legado.id}`, {
     metodo: "PATCH",

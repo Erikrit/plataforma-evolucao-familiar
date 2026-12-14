@@ -6,6 +6,7 @@
  * a resposta e variantes repetidas. Devolve métricas por fase e as falhas;
  * qualquer falha reprova o catálogo.
  */
+import { fonteApi } from "./lib-fonte-api.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /**
@@ -91,6 +92,21 @@ export const VOCABULARIO_FIGURAS = {
   "🍂": ["folha"], "🧽": ["esponja"], "🩹": ["curativo"],
   "🐬": ["golfinho"], "🦈": ["tubarao"], "🦜": ["papagaio"], "🐿️": ["esquilo"], "🦥": ["preguica"],
   "🐻‍❄️": ["urso"], "🦓": ["zebra"], "🐐": ["cabra"],
+  // PILOTO-01, ticket 02: figuras das histórias de Médio, Difícil e Expert (revisão humana na homologação).
+  "♻️": ["recicl", "lixo"], "🥛": ["leite"], "🌾": ["trigo", "campo", "arroz", "farinha", "palha"], "🚚": ["caminhao"],
+  "🍿": ["pipoca"], "🎣": ["vara", "pesc", "anzol"], "🧊": ["gelo", "gelar"], "🍳": ["frigideira", "frit"],
+  "🧣": ["cachecol"], "⛄": ["boneco"], "🦴": ["osso"], "📖": ["livro", "lend", "ler"], "🪱": ["minhoca"],
+  "🎫": ["bilhete"], "🌄": ["montanha"], "🍭": ["picole", "pirulito"], "🪵": ["madeira", "lenha", "tronco"],
+  "🪚": ["serr"], "🔨": ["martel"], "🖌️": ["pincel", "pint"], "🪺": ["ninho"], "🌴": ["coqueiro", "palmeira"],
+  "🥧": ["torta"], "🧱": ["tijolo"], "🏗️": ["guindaste", "obra"], "👑": ["rei", "coroa"], "🌼": ["flor"],
+  "🎃": ["abobora"], "🫘": ["feijao", "cacau", "semente"], "🍫": ["chocolate"], "🤕": ["machuc"],
+  "🛋️": ["sofa", "descans"], "😊": ["bem", "feliz"], "🥄": ["colher"], "🐛": ["lagarta"], "🍅": ["tomate"],
+  "🍕": ["pizza"], "🥬": ["alface"], "🥗": ["salada"], "🧥": ["casaco"], "🍨": ["sorvete"], "🍦": ["sorvete"],
+  "🖼️": ["quadro"], "👀": ["olh", "mostr"], "🧈": ["manteiga"], "🦉": ["coruja"], "✋": ["mao"],
+  "🔦": ["lanterna"], "🔍": ["lupa", "procur"], "🔎": ["lupa", "procur"], "🪡": ["agulha", "costur"],
+  "🚰": ["torneira"], "🍚": ["arroz"], "🪜": ["escada"], "🏡": ["casa"], "👋": ["solt"],
+  "🌊": ["mar", "rio", "lago", "onda"], "🦺": ["colete"], "🌅": ["sol"], "🪨": ["pedra"], "🌿": ["planta", "feijao"],
+  "🪓": ["machado", "cort"], "🛖": ["cabana"], "🩴": ["chinelo"], "🐫": ["camelo"], "🌲": ["pinheiro", "arvore"], "🤖": ["robo"], "🎵": ["musica"],
   "🔵": ["circulo"], "🟢": ["circulo"], "🟥": ["quadrado"], "🔺": ["triangulo"], "🔻": ["triangulo"],
 };
 
@@ -178,7 +194,7 @@ const TERMOS_CENAS = {
   "📮": ["correio"],
   "🎉": ["festa", "cantar"],
   "🎁": ["presente", "embrulh"],
-  "🌬️": ["vento"],
+  "🌬️": ["vento", "sopr"],
   "🪣": ["balde"],
   "🧽": ["esponja", "molhar", "lavar"],
   "🚪": ["porta", "sair"],
@@ -195,7 +211,7 @@ const TERMOS_CENAS = {
   "🌧️": ["chuva"],
   "🍎": ["maca"],
   "🥕": ["cenoura"],
-  "🔥": ["fogo", "forno", "assar", "cozinh"],
+  "🔥": ["fogo", "forno", "assar", "cozinh", "fogueira"],
   "💧": ["gota", "agua", "enxagu", "molh"],
   "🧼": ["sabao", "sabonete", "lavar"],
   "☀️": ["sol"],
@@ -337,7 +353,8 @@ const METRICAS = {
   escolha: { principal: "opcoes", secundarias: ["semelhanca", "parecidas"], extras: ["proporcao"] },
   sequencia: { principal: "periodo", secundarias: ["comprimento", "lacunaNoMeio"] },
   // Ticket 13: Pequenos com nome, Médios sem nome, Grandes com intrusas; a pista sai nos empates.
-  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista"] },
+  // PILOTO-01, ticket 02 (PIL-P03-02): intrusa plausível (do mesmo cenário, fora da história) desempata.
+  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista", "plausiveis"] },
   // Ticket 12: Sudoku cresce em casas vazias; Robô com setas, em curvas (comandos a planejar).
   sudoku: { principal: "vazias", secundarias: ["tamanho"] },
   robo: { principal: "curvas", secundarias: [], naoCaem: ["passos"], extras: ["decisoes"] },
@@ -345,6 +362,16 @@ const METRICAS = {
   cores: { principal: "passos", secundarias: ["decisoes"], naoCaem: ["cores", "trocas"] },
   // DEV-CAT-M1-CONTEUDO, ticket 11: rio mais longo; canal, pedras, curvas e correnteza não aliviam.
   barquinho: { principal: "comprimento", secundarias: [], naoCaem: ["estreitamento", "pedras", "curvas", "correnteza"] },
+  // V2-JOGOS-2D, ticket 02 (RAP-04): mais pedras (a móvel conta uma); no empate, percurso de coleta mais
+  // longo, mais contorno ou pedra móvel com alcance maior. O alcance não volta a cair.
+  estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
+  // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
+  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
+  // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
+  orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"] },
+  // V2-JOGOS-2D, ticket 06 (FEI-03): soma dos itens; no empate, mistos, pico e triplos.
+  feira: { principal: "itens", secundarias: ["mistos", "pico", "triplos"] },
+  cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
   // aproximação não caem, senão a fase seguinte volta a ser "tocar todas" ou "ver de longe".
@@ -354,7 +381,8 @@ const METRICAS = {
   // distrator do mesmo grupo) desempatam e não caem.
   diferencas: { principal: "figuras", secundarias: ["alvos", "sutis"], naoCaem: ["alvos", "sutis"] },
   // DEV-CAT-M1-CONTEUDO, ticket 09: mais pontos; a contagem de 2 em 2 desempata e não volta a 1 em 1.
-  tracado: { principal: "pontos", secundarias: ["passo"], naoCaem: ["passo"] },
+  // PILOTO-01, ticket 02 (PIL-P03-03): curvas (mudanças de direção) medem a forma e desempatam.
+  tracado: { principal: "pontos", secundarias: ["passo", "curvas"], naoCaem: ["passo"] },
   contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
@@ -672,11 +700,26 @@ function conferirContorno(pontos, rotulos) {
   return falhas;
 }
 
+/** Virada mínima que conta como mudança de direção no traço (PIL-P03-03). */
+const VIRADA_MIN_GRAUS = 30;
+
+/** Pontos onde o traço (fechado) muda de direção em 30° ou mais. */
+function contarViradas(pontos) {
+  if (!Array.isArray(pontos) || pontos.length < 3 || pontos.some((p) => !Array.isArray(p) || p.length !== 2)) return 0;
+  const n = pontos.length;
+  return pontos.filter((b, i) => {
+    const [a, c] = [pontos[(i - 1 + n) % n], pontos[(i + 1) % n]];
+    const giro = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const graus = Math.abs(((giro + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * (180 / Math.PI);
+    return graus >= VIRADA_MIN_GRAUS - 1e-9;
+  }).length;
+}
+
 function avaliarTracado(conjunto) {
   const falhas = [];
   const pontos = conjunto.pontos ?? [];
   const passo = conjunto.passo;
-  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0 };
+  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0, curvas: contarViradas(pontos) };
   if (!Array.isArray(pontos) || pontos.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite))) {
     return { metricas, falhas: [["solucao", "pontos precisam ser pares [x, y]"]] };
   }
@@ -714,6 +757,340 @@ function avaliarTracado(conjunto) {
   if (conjunto.nome && conjunto.dica && citaNome(conjunto.dica, conjunto.nome)) {
     falhas.push(["dica", `a dica entrega a figura (“${conjunto.nome}”)`]);
   }
+  return { metricas, falhas };
+}
+
+// ---------- Trilha das Estrelas (V2-JOGOS-2D, ticket 02) ----------
+
+/**
+ * Medidas da cena, iguais às da simulação da web (o check:e5 confere): área 4:3, distâncias em
+ * alturas da área com o x multiplicado pelo aspecto.
+ */
+export const MEDIDAS_ESTRELAS = { aspecto: 4 / 3, raioRaposa: 0.04, raioColeta: 0.075, totalEstrelas: 5 };
+const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 };
+/** Grade da análise de caminho, em alturas da área; a folga mantém a rota longe da borda das pedras. */
+const CELULA_ESTRELAS = 0.01;
+const FOLGA_ESTRELAS = 0.01;
+/** Meia largura da estrela desenhada: ela não encosta em pedra nem em outra estrela. */
+const MEIA_ESTRELA = 0.03;
+
+const metrico = ([x, y]) => [x * MEDIDAS_ESTRELAS.aspecto, y];
+const distanciaEstrelas = (a, b) => Math.hypot(...metrico([b[0] - a[0], b[1] - a[1]]));
+
+/** Distância do ponto ao trecho horizontal percorrido pela pedra móvel. */
+function distanciaAoTrechoMovel(ponto, movel) {
+  const x = Math.min(Math.max(ponto[0], movel.centro - movel.alcance), movel.centro + movel.alcance);
+  return distanciaEstrelas(ponto, [x, movel.y]);
+}
+
+/**
+ * Grade de casas livres para o centro da raposa: dentro da área e longe das pedras fixas.
+ * A pedra móvel fica de fora: ela passa, e a criança espera (sem relógio, E5-F04).
+ */
+function gradeEstrelas(pedras) {
+  const { aspecto, raioRaposa } = MEDIDAS_ESTRELAS;
+  const colunas = Math.round(aspecto / CELULA_ESTRELAS) + 1;
+  const linhas = Math.round(1 / CELULA_ESTRELAS) + 1;
+  const livre = new Uint8Array(colunas * linhas);
+  for (let j = 0; j < linhas; j += 1) {
+    for (let i = 0; i < colunas; i += 1) {
+      const [mx, my] = [i * CELULA_ESTRELAS, j * CELULA_ESTRELAS];
+      const naArea = mx >= raioRaposa && mx <= aspecto - raioRaposa && my >= raioRaposa && my <= 1 - raioRaposa;
+      const longe = pedras.every(([x, y, r]) => Math.hypot(mx - x * aspecto, my - y) >= r + raioRaposa + FOLGA_ESTRELAS);
+      livre[j * colunas + i] = naArea && longe ? 1 : 0;
+    }
+  }
+  return { colunas, linhas, livre };
+}
+
+/** Casa livre mais perto do ponto, a no máximo `alcance`; `null` se não houver. */
+function casaPerto(grade, ponto, alcance) {
+  const [mx, my] = metrico(ponto);
+  const passos = Math.ceil(alcance / CELULA_ESTRELAS);
+  const [ci, cj] = [Math.round(mx / CELULA_ESTRELAS), Math.round(my / CELULA_ESTRELAS)];
+  let melhor = null;
+  for (let j = cj - passos; j <= cj + passos; j += 1) {
+    for (let i = ci - passos; i <= ci + passos; i += 1) {
+      if (i < 0 || j < 0 || i >= grade.colunas || j >= grade.linhas || !grade.livre[j * grade.colunas + i]) continue;
+      const d = Math.hypot(i * CELULA_ESTRELAS - mx, j * CELULA_ESTRELAS - my);
+      if (d <= alcance && (!melhor || d < melhor.d)) melhor = { casa: j * grade.colunas + i, d };
+    }
+  }
+  return melhor?.casa ?? null;
+}
+
+const VIZINHOS_I = [1, -1, 0, 0, 1, 1, -1, -1];
+const VIZINHOS_J = [0, 0, 1, -1, 1, -1, 1, -1];
+const VIZINHOS_CUSTO = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
+
+/**
+ * Menores distâncias (em alturas da área) da casa de origem às casas livres; 8 vizinhos.
+ * Com `alvos`, para assim que todos estiverem resolvidos.
+ */
+function caminhosEstrelas(grade, origem, alvos = null) {
+  const { colunas, livre } = grade;
+  const dist = new Float64Array(livre.length).fill(Infinity);
+  const anterior = new Int32Array(livre.length).fill(-1);
+  // Fila de prioridade em arrays tipados (cada casa entra no máximo uma vez por vizinha).
+  const chaves = new Float64Array(livre.length * 8 + 1);
+  const casas = new Int32Array(livre.length * 8 + 1);
+  let tamanho = 0;
+  const trocar = (a, b) => {
+    const chave = chaves[a];
+    const casa = casas[a];
+    chaves[a] = chaves[b];
+    casas[a] = casas[b];
+    chaves[b] = chave;
+    casas[b] = casa;
+  };
+  const inserir = (chave, casa) => {
+    let k = tamanho++;
+    chaves[k] = chave;
+    casas[k] = casa;
+    while (k > 0 && chaves[(k - 1) >> 1] > chaves[k]) { trocar(k, (k - 1) >> 1); k = (k - 1) >> 1; }
+  };
+  const retirar = () => {
+    const topo = casas[0];
+    tamanho -= 1;
+    chaves[0] = chaves[tamanho];
+    casas[0] = casas[tamanho];
+    for (let k = 0; ;) {
+      const e = 2 * k + 1;
+      const d = e + 1;
+      let menor = k;
+      if (e < tamanho && chaves[e] < chaves[menor]) menor = e;
+      if (d < tamanho && chaves[d] < chaves[menor]) menor = d;
+      if (menor === k) break;
+      trocar(menor, k);
+      k = menor;
+    }
+    return topo;
+  };
+  dist[origem] = 0;
+  inserir(0, origem);
+  const pendentes = new Set(alvos ?? []);
+  while (tamanho) {
+    const d = chaves[0];
+    const casa = retirar();
+    if (d > dist[casa]) continue;
+    if (alvos) {
+      pendentes.delete(casa);
+      if (pendentes.size === 0) break;
+    }
+    const i = casa % colunas;
+    const j = (casa - i) / colunas;
+    for (let v = 0; v < 8; v += 1) {
+      const di = VIZINHOS_I[v];
+      const dj = VIZINHOS_J[v];
+      const custo = VIZINHOS_CUSTO[v];
+      const ni = i + di;
+      const nj = j + dj;
+      if (ni < 0 || nj < 0 || ni >= colunas || nj >= grade.linhas) continue;
+      const vizinha = nj * colunas + ni;
+      // Na diagonal, as duas casas do canto também precisam estar livres: a rota não corta a pedra.
+      if (!livre[vizinha] || (di && dj && (!livre[j * colunas + ni] || !livre[nj * colunas + i]))) continue;
+      const nova = d + custo * CELULA_ESTRELAS;
+      if (nova < dist[vizinha]) {
+        dist[vizinha] = nova;
+        anterior[vizinha] = casa;
+        inserir(nova, vizinha);
+      }
+    }
+  }
+  return { dist, anterior };
+}
+
+/** Menor percurso que sai da largada (índice 0) e passa por todas as estrelas (5 estrelas: 120 ordens). */
+function menorColeta(distancias, n) {
+  let melhor = Infinity;
+  const seguir = (atual, usados, total) => {
+    if (total >= melhor) return;
+    if (usados === (1 << n) - 1) { melhor = total; return; }
+    for (let k = 1; k <= n; k += 1) {
+      if (!(usados & (1 << (k - 1)))) seguir(k, usados | (1 << (k - 1)), total + distancias[atual][k]);
+    }
+  };
+  seguir(0, 0, 0);
+  return melhor;
+}
+
+/** Distâncias pela grade entre largada e estrelas; `null` onde não há caminho. */
+function distanciasEstrelas(grade, casas) {
+  const alvos = casas.filter((casa) => casa != null);
+  return casas.map((origem) => {
+    if (origem == null) return casas.map(() => null);
+    const { dist } = caminhosEstrelas(grade, origem, alvos);
+    return casas.map((destino) => (Number.isFinite(dist[destino]) ? dist[destino] : null));
+  });
+}
+
+/**
+ * Rota pela grade entre dois pontos, desviando das pedras fixas; pontos normalizados.
+ * O check:e5 a usa para conduzir a simulação da web até cada estrela (RAP-ACE).
+ */
+export function rotaEstrelas(cenario, de, ate) {
+  const grade = gradeEstrelas(cenario.pedras ?? []);
+  const origem = casaPerto(grade, de, 0.05);
+  const destino = casaPerto(grade, ate, MEDIDAS_ESTRELAS.raioColeta * 0.8);
+  if (origem == null || destino == null) return null;
+  const { anterior, dist } = caminhosEstrelas(grade, origem, [destino]);
+  if (!Number.isFinite(dist[destino])) return null;
+  const rota = [];
+  for (let casa = destino; casa !== -1; casa = anterior[casa]) {
+    rota.unshift([((casa % grade.colunas) * CELULA_ESTRELAS) / MEDIDAS_ESTRELAS.aspecto, Math.floor(casa / grade.colunas) * CELULA_ESTRELAS]);
+  }
+  return rota;
+}
+
+const coordenadaValida = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
+const pontoValido = (p) => Array.isArray(p) && p.length === 2 && p.every(coordenadaValida);
+const raioValido = (r) => typeof r === "number" && r >= RAIO_PEDRA_ESTRELAS.minimo && r <= RAIO_PEDRA_ESTRELAS.maximo;
+
+function conferirFormaEstrelas({ raposa, estrelas, pedras, pedraMovel }) {
+  const falhas = [];
+  const { totalEstrelas } = MEDIDAS_ESTRELAS;
+  if (!pontoValido(raposa)) falhas.push("raposa fora da área");
+  if (estrelas.length !== totalEstrelas) falhas.push(`${estrelas.length} estrelas; a fase tem ${totalEstrelas}`);
+  estrelas.forEach((p, k) => { if (!pontoValido(p)) falhas.push(`estrela ${k + 1} fora da área`); });
+  pedras.forEach((p, k) => {
+    if (!Array.isArray(p) || p.length !== 3 || !pontoValido(p.slice(0, 2)) || !raioValido(p[2])) falhas.push(`pedra ${k + 1} inválida`);
+  });
+  if (pedraMovel) {
+    const { centro, y, alcance, raio, velocidade } = pedraMovel;
+    const valida = coordenadaValida(y) && alcance > 0 && coordenadaValida(centro - alcance) && coordenadaValida(centro + alcance) &&
+      raioValido(raio) && typeof velocidade === "number" && velocidade > 0 && velocidade <= 3;
+    if (!valida) falhas.push("pedra móvel inválida");
+  }
+  return falhas;
+}
+
+function conferirEspacosEstrelas({ raposa, estrelas, pedras, pedraMovel }) {
+  const { raioRaposa } = MEDIDAS_ESTRELAS;
+  const falhas = [];
+  if (pedras.some(([x, y, r]) => distanciaEstrelas(raposa, [x, y]) < r + raioRaposa)) falhas.push("a raposa começa sobre uma pedra");
+  estrelas.forEach((estrela, k) => {
+    if (pedras.some(([x, y, r]) => distanciaEstrelas(estrela, [x, y]) < r + MEIA_ESTRELA)) falhas.push(`estrela ${k + 1} encosta em uma pedra`);
+    if (estrelas.some((outra, o) => o < k && distanciaEstrelas(estrela, outra) < 2 * MEIA_ESTRELA + 0.02)) falhas.push(`estrela ${k + 1} encosta em outra estrela`);
+  });
+  if (!pedraMovel) return falhas;
+  const folga = pedraMovel.raio + raioRaposa;
+  if (distanciaAoTrechoMovel(raposa, pedraMovel) < folga) falhas.push("a pedra móvel passa pela largada");
+  estrelas.forEach((estrela, k) => {
+    if (distanciaAoTrechoMovel(estrela, pedraMovel) < folga) falhas.push(`a pedra móvel passa sobre a estrela ${k + 1}`);
+  });
+  pedras.forEach(([x, y, r], k) => {
+    if (distanciaAoTrechoMovel([x, y], pedraMovel) < r + pedraMovel.raio) falhas.push(`a pedra móvel passa sobre a pedra ${k + 1}`);
+  });
+  return falhas;
+}
+
+/**
+ * RAP-04 e RAP-ACE: as cinco estrelas têm caminho a partir da largada, desviando das pedras fixas;
+ * o trecho da pedra móvel deixa largada, estrelas e pedras livres. Métricas: pedras (a móvel conta
+ * uma), percurso de coleta mais curto, contorno que as pedras obrigam e alcance da pedra móvel.
+ */
+function avaliarEstrelas(variante) {
+  const cenario = { estrelas: [], pedras: [], ...variante };
+  const { raposa, estrelas, pedras, pedraMovel } = cenario;
+  const { totalEstrelas, raioColeta } = MEDIDAS_ESTRELAS;
+  const metricas = { pedras: pedras.length + (pedraMovel ? 1 : 0), percurso: 0, contorno: 0, alcance: pedraMovel ? Math.round(pedraMovel.alcance * 100) : 0 };
+  const forma = conferirFormaEstrelas(cenario);
+  if (forma.length) return { metricas, falhas: forma.map((detalhe) => ["solucao", detalhe]) };
+  const espacos = conferirEspacosEstrelas(cenario);
+  if (espacos.length) return { metricas, falhas: espacos.map((detalhe) => ["solucao", detalhe]) };
+
+  const comPedras = gradeEstrelas(pedras);
+  const casas = [casaPerto(comPedras, raposa, 0.05), ...estrelas.map((e) => casaPerto(comPedras, e, raioColeta * 0.8))];
+  if (casas[0] == null) return { metricas, falhas: [["solucao", "a raposa começa encostada em pedra ou borda"]] };
+  const distancias = distanciasEstrelas(comPedras, casas);
+  const semCaminho = casas.slice(1).flatMap((casa, k) => (casa == null || distancias[0][k + 1] == null ? [k + 1] : []));
+  if (semCaminho.length) return { metricas, falhas: semCaminho.map((k) => ["solucao", `estrela ${k} sem caminho até a raposa`]) };
+
+  // Contorno: percurso com as pedras menos o percurso na mesma grade sem pedras (o erro da grade se cancela).
+  // Sem pedras, a área é um retângulo: a menor rota em 8 vizinhos é a distância octil, sem busca.
+  const semPedras = gradeEstrelas([]);
+  const casasLivres = [raposa, ...estrelas].map((p) => casaPerto(semPedras, p, 0.05));
+  const octil = (a, b) => {
+    const di = Math.abs((a % semPedras.colunas) - (b % semPedras.colunas));
+    const dj = Math.abs(Math.floor(a / semPedras.colunas) - Math.floor(b / semPedras.colunas));
+    return (Math.max(di, dj) + (Math.SQRT2 - 1) * Math.min(di, dj)) * CELULA_ESTRELAS;
+  };
+  const percurso = menorColeta(distancias, totalEstrelas);
+  const reto = menorColeta(casasLivres.map((a) => casasLivres.map((b) => octil(a, b))), totalEstrelas);
+  metricas.percurso = Math.round(percurso * 100);
+  metricas.contorno = Math.max(0, Math.round((percurso - reto) * 100));
+  return { metricas, falhas: [] };
+}
+
+/** Cenário em texto, com estrelas e pedras em ordem: a ordem da lista não muda a fase. */
+function chaveEstrelas({ raposa, estrelas = [], pedras = [], pedraMovel }, espelhar = false) {
+  const x = (v) => (espelhar ? 1 - v : v).toFixed(3);
+  const ponto = ([px, py, ...resto]) => [x(px), py.toFixed(3), ...resto.map((r) => r.toFixed(3))].join(",");
+  const movel = pedraMovel ? [x(pedraMovel.centro), pedraMovel.y, pedraMovel.alcance, pedraMovel.raio].join(",") : "-";
+  return [ponto(raposa), estrelas.map(ponto).sort().join(";"), pedras.map(ponto).sort().join(";"), movel].join("|");
+}
+
+/** CRI: combinação inicial e contagem de trocas válidas (espelho leve da simulação web). */
+function combinacaoCristais(celulas) {
+  const n = celulas.length;
+  const marcas = new Set();
+  for (let l = 0; l < n; l += 1) {
+    for (let c = 0; c < n; ) {
+      let f = c + 1;
+      while (f < n && celulas[l][f] === celulas[l][c]) f += 1;
+      if (f - c >= 3) for (let k = c; k < f; k += 1) marcas.add(`${l},${k}`);
+      c = f;
+    }
+  }
+  for (let c = 0; c < n; c += 1) {
+    for (let l = 0; l < n; ) {
+      let f = l + 1;
+      while (f < n && celulas[f][c] === celulas[l][c]) f += 1;
+      if (f - l >= 3) for (let k = l; k < f; k += 1) marcas.add(`${k},${c}`);
+      l = f;
+    }
+  }
+  return marcas.size;
+}
+
+function trocaCristaisGera(celulas, a, b) {
+  const g = celulas.map((linha) => [...linha]);
+  const t = g[a[0]][a[1]];
+  g[a[0]][a[1]] = g[b[0]][b[1]];
+  g[b[0]][b[1]] = t;
+  return combinacaoCristais(g) > 0;
+}
+
+function contarTrocasCristais(celulas) {
+  const n = celulas.length;
+  let total = 0;
+  for (let l = 0; l < n; l += 1) {
+    for (let c = 0; c < n; c += 1) {
+      for (const [dl, dc] of [[0, 1], [1, 0]]) {
+        const l2 = l + dl;
+        const c2 = c + dc;
+        if (l2 >= n || c2 >= n) continue;
+        if (trocaCristaisGera(celulas, [l, c], [l2, c2])) total += 1;
+      }
+    }
+  }
+  return total;
+}
+
+function avaliarCristais({ celulas, config }) {
+  const falhas = [];
+  const { tamanho, tipos, meta } = config;
+  const metricas = { meta: meta ?? 0, tipos: tipos ?? 0, tamanho: tamanho ?? 0, trocas: 0 };
+  if (!Array.isArray(celulas) || celulas.length !== tamanho || celulas.some((l) => l.length !== tamanho)) {
+    falhas.push(["solucao", `grade fora de ${tamanho}×${tamanho}`]);
+    return { metricas, falhas };
+  }
+  if (celulas.some((linha) => linha.some((v) => v < 0 || v >= tipos))) {
+    falhas.push(["solucao", "célula com tipo fora da faixa"]);
+  }
+  if (combinacaoCristais(celulas) > 0) falhas.push(["solucao", "combinação já na abertura"]);
+  metricas.trocas = contarTrocasCristais(celulas);
+  if (metricas.trocas < 1) falhas.push(["solucao", "sem troca válida na abertura"]);
   return { metricas, falhas };
 }
 
@@ -797,6 +1174,103 @@ const MOTORES = {
     },
     chave: ({ rio }) => rio.join("/"),
     espelhos: ({ rio }) => [rio.map((linha) => [...linha].reverse().join("")).join("/")],
+  },
+  estrelas: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar: avaliarEstrelas,
+    chave: (cenario) => chaveEstrelas(cenario),
+    espelhos: (cenario) => [chaveEstrelas(cenario, true)],
+  },
+  cobrinha: {
+    variantes: config => config.cenarios ?? [],
+    avaliar(cenario) {
+      const resultado = fonteApi("desenvolvimento/jogos/tabuleiro-cobrinha").analisarCobras(cenario);
+      if (!resultado) return { metricas: {}, falhas: [["solucao", "rota inválida ou dependência circular"]] };
+      const m = resultado.metricas;
+      const ok = m.lados >= 2 && (m.quantidade !== 4 || m.livres >= 2)
+        && (m.quantidade !== 5 || m.profundidade >= 3)
+        && (m.quantidade !== 6 || (m.maxBloqueios >= 2 && m.lados === 4));
+      return { metricas: m, falhas: ok ? [] : [["solucao", "dependências fora da matriz COB"]] };
+    },
+    chave: cenario => JSON.stringify(cenario),
+  },
+  orquestra: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar(sequencias) {
+      const falhas = [];
+      if (!Array.isArray(sequencias) || sequencias.length !== 3) {
+        return { metricas: { toques: 0, musicos: 0, ecos: 0, consecutivos: 0 }, falhas: [["solucao", "faltam três sequências"]] };
+      }
+      if (new Set(sequencias).size !== 3) falhas.push(["solucao", "sequências repetidas"]);
+      let consecutivos = 0;
+      let ecos = 0;
+      for (const seq of sequencias) {
+        // Mesmo alfabeto do motor (motores-jogos.ts): Médio+ usa seis músicos, com T e E (HOM-08E-05).
+        if (typeof seq !== "string" || seq.length < 2 || !/^[SOCRTE]+$/.test(seq)) {
+          falhas.push(["solucao", "sequência inválida"]);
+          continue;
+        }
+        for (let i = 1; i < seq.length; i += 1) {
+          if (seq[i] === seq[i - 1]) consecutivos += 1;
+        }
+        for (let i = 0; i < seq.length; i += 1) {
+          for (let j = i + 2; j < seq.length; j += 1) {
+            if (seq[i] === seq[j]) ecos += 1;
+          }
+        }
+      }
+      const texto = sequencias.join("");
+      return {
+        metricas: {
+          toques: texto.length,
+          musicos: new Set(texto).size,
+          ecos,
+          consecutivos,
+        },
+        falhas,
+      };
+    },
+    chave: (sequencias) => sequencias.join("/"),
+  },
+  feira: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar(pedidos) {
+      const falhas = [];
+      if (!Array.isArray(pedidos) || pedidos.length !== 3) {
+        return { metricas: { itens: 0, mistos: 0, pico: 0, triplos: 0 }, falhas: [["solucao", "faltam três pedidos"]] };
+      }
+      if (new Set(pedidos.map((p) => (Array.isArray(p) ? p.join(",") : ""))).size !== 3) {
+        falhas.push(["solucao", "pedidos repetidos"]);
+      }
+      let itens = 0;
+      let mistos = 0;
+      let pico = 0;
+      let triplos = 0;
+      for (const pedido of pedidos) {
+        if (!Array.isArray(pedido) || pedido.length !== 3) {
+          falhas.push(["solucao", "pedido inválido"]);
+          continue;
+        }
+        const soma = pedido.reduce((a, b) => a + (Number.isInteger(b) ? b : 0), 0);
+        if (soma < 1 || soma > 12) falhas.push(["solucao", "soma fora de 1 a 12"]);
+        itens += soma;
+        pico = Math.max(pico, soma);
+        const tipos = pedido.filter((n) => n > 0).length;
+        if (tipos >= 2) mistos += 1;
+        if (tipos === 3) triplos += 1;
+      }
+      return { metricas: { itens, mistos, pico, triplos }, falhas };
+    },
+    chave: (pedidos) => pedidos.map((p) => p.join(",")).join("/"),
+  },
+  cristais: {
+    variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),
+    avaliar: avaliarCristais,
+    chave: ({ celulas }) => celulas.map((linha) => linha.join(",")).join("/"),
+    espelhos: ({ celulas }) => [
+      celulas.map((linha) => [...linha].reverse().join(",")).join("/"),
+      [...celulas].reverse().map((linha) => linha.join(",")).join("/"),
+    ],
   },
   robo: {
     variantes: (config) => config.mapas ?? [],
@@ -1166,7 +1640,9 @@ const MOTORES = {
       if (cenas.length < 2 || new Set(todas.map((cena) => cena.id)).size !== todas.length) {
         falhas.push(["solucao", "cenas insuficientes ou com ids repetidos"]);
       }
-      if (todas.some((cena, i) => todas.some((outra, j) => j > i && igualVisivel(cena, outra)))) {
+      // Sem nomes, a criança só vê a figura: duas peças com o mesmo símbolo também se confundem.
+      const iguais = conjunto.ocultarNomes ? (a, b) => a.simbolo === b.simbolo : igualVisivel;
+      if (todas.some((cena, i) => todas.some((outra, j) => j > i && iguais(cena, outra)))) {
         falhas.push(["resposta-unica", "duas peças iguais admitem mais de uma ordem"]);
       }
       // Do menor ao maior (ticket 12): a ordem certa é a crescente.
@@ -1186,6 +1662,7 @@ const MOTORES = {
           semNomes: conjunto.ocultarNomes ? 1 : 0,
           intrusas: intrusas.length,
           semPista: conjunto.dica ? 0 : 1,
+          plausiveis: intrusas.filter((intrusa) => intrusa.plausivel === true).length,
         },
         falhas,
       };
@@ -1259,6 +1736,57 @@ function avaliarDificuldadePorTrilha(jogo, fases) {
   return falhas;
 }
 
+/** Mecânicas com verificador na régua. */
+export const temVerificador = (tipoMecanica) => Object.hasOwn(MOTORES, tipoMecanica);
+
+/**
+ * Avalia uma configuração jogável (a raiz da fase ou a de um nível). Devolve as variantes avaliadas
+ * (métricas, falhas e chave da solução), as falhas de variedade e as métricas da variante mais fácil:
+ * a criança pode cair em qualquer uma. Mecânica sem verificador devolve `null`.
+ */
+export function avaliarConfiguracao(tipoMecanica, configuracao) {
+  const motor = MOTORES[tipoMecanica];
+  if (!motor) return null;
+  const { principal, secundarias, naoCaem = [], extras = [] } = METRICAS[tipoMecanica];
+  const variantes = motor.variantes(configuracao ?? {});
+  const avaliacoes = variantes.map((variante) => ({ ...motor.avaliar(variante), chave: motor.chave(variante) }));
+  const metricas = {};
+  for (const nome of [principal, ...secundarias, ...naoCaem, ...extras]) {
+    metricas[nome] = avaliacoes.length ? Math.min(...avaliacoes.map((a) => a.metricas[nome])) : 0;
+  }
+  return { avaliacoes, variedade: avaliarVariedade(motor, variantes), metricas };
+}
+
+/**
+ * Compara as métricas da variante mais fácil de duas configurações: a principal não cai; empatada,
+ * alguma secundária cresce; as que `naoCaem` não caem. Devolve os motivos de reprovação.
+ */
+export function compararProgressao(tipoMecanica, antes, agora) {
+  const { principal, secundarias, naoCaem = [] } = METRICAS[tipoMecanica];
+  const motivos = [];
+  const trajeto = `${principal} ${antes[principal]} → ${agora[principal]}`;
+  if (agora[principal] < antes[principal]) {
+    motivos.push(`${trajeto}: a dificuldade cai`);
+  } else if (agora[principal] === antes[principal] && !secundarias.some((s) => agora[s] > antes[s])) {
+    motivos.push(`${trajeto}: a métrica do motor não cresce`);
+  }
+  for (const nome of naoCaem.filter((m) => agora[m] < antes[m])) {
+    motivos.push(`${nome} ${antes[nome]} → ${agora[nome]}: a dificuldade cai`);
+  }
+  return motivos;
+}
+
+/**
+ * Piora de uma mesma configuração entre duas versões: a principal ou uma métrica que não pode cair ficou
+ * menor. atalho: piora só em secundária não é detectada; evoluir se a calibração precisar.
+ */
+export function compararPiora(tipoMecanica, antes, agora) {
+  const { principal, naoCaem = [] } = METRICAS[tipoMecanica];
+  return [principal, ...naoCaem]
+    .filter((nome, i, lista) => lista.indexOf(nome) === i && agora[nome] < antes[nome])
+    .map((nome) => `${nome} ${antes[nome]} → ${agora[nome]}`);
+}
+
 /**
  * Avalia o catálogo de jogos. `aprovado` é falso se houver qualquer falha.
  * Variantes e fases são numeradas a partir de 1.
@@ -1268,45 +1796,28 @@ export function avaliarCatalogo(catalogo) {
   const jogos = [];
 
   for (const jogo of catalogo) {
-    const motor = MOTORES[jogo.tipoMecanica];
     const registrar = (fase, variante, regra, detalhe) =>
       falhas.push({ jogo: jogo.id, fase, ...(variante ? { variante } : {}), regra, detalhe });
-    if (!motor) {
+    if (!temVerificador(jogo.tipoMecanica)) {
       registrar(undefined, undefined, "motor", `mecânica “${jogo.tipoMecanica}” sem verificador`);
       continue;
     }
-    const { principal, secundarias, naoCaem = [], extras = [] } = METRICAS[jogo.tipoMecanica];
     const fases = [];
 
     for (const fase of jogo.fases) {
-      const variantes = motor.variantes(fase.configuracao ?? {});
-      if (variantes.length < 2) registrar(fase.numero, undefined, "variedade", "fase com menos de duas variantes");
-      const avaliacoes = variantes.map((variante) => motor.avaliar(variante));
+      const { avaliacoes, variedade, metricas } = avaliarConfiguracao(jogo.tipoMecanica, fase.configuracao);
+      if (avaliacoes.length < 2) registrar(fase.numero, undefined, "variedade", "fase com menos de duas variantes");
       avaliacoes.forEach(({ falhas: lista }, i) =>
         lista.forEach(([regra, detalhe]) => registrar(fase.numero, i + 1, regra, detalhe)),
       );
-      avaliarVariedade(motor, variantes).forEach(([regra, detalhe, variante]) =>
-        registrar(fase.numero, variante, regra, detalhe),
-      );
-      // A fase vale pela variante mais fácil: a criança pode cair em qualquer uma.
-      const metricas = {};
-      for (const nome of [principal, ...secundarias, ...naoCaem, ...extras]) {
-        metricas[nome] = avaliacoes.length ? Math.min(...avaliacoes.map((a) => a.metricas[nome])) : 0;
-      }
+      variedade.forEach(([regra, detalhe, variante]) => registrar(fase.numero, variante, regra, detalhe));
       fases.push({ numero: fase.numero, metricas });
     }
 
     for (let i = 1; i < fases.length; i += 1) {
-      const [antes, agora] = [fases[i - 1].metricas, fases[i].metricas];
-      const trajeto = `${principal} ${antes[principal]} → ${agora[principal]}`;
-      if (agora[principal] < antes[principal]) {
-        registrar(fases[i].numero, undefined, "progressao", `${trajeto}: a dificuldade cai`);
-      } else if (agora[principal] === antes[principal] && !secundarias.some((s) => agora[s] > antes[s])) {
-        registrar(fases[i].numero, undefined, "progressao", `${trajeto}: a métrica do motor não cresce`);
-      }
-      for (const nome of naoCaem.filter((m) => agora[m] < antes[m])) {
-        registrar(fases[i].numero, undefined, "progressao", `${nome} ${antes[nome]} → ${agora[nome]}: a dificuldade cai`);
-      }
+      compararProgressao(jogo.tipoMecanica, fases[i - 1].metricas, fases[i].metricas).forEach((motivo) =>
+        registrar(fases[i].numero, undefined, "progressao", motivo),
+      );
     }
     avaliarDificuldadePorTrilha(jogo, fases).forEach(([fase, detalhe]) => registrar(fase, undefined, "dificuldade-trilha", detalhe));
     jogos.push({ id: jogo.id, tipoMecanica: jogo.tipoMecanica, fases });

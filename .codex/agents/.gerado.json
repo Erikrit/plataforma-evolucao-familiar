@@ -1,5 +1,16 @@
 [
+  "arquitetura-produto.toml",
+  "auditor-produto.toml",
+  "desenvolvimento-infantil.toml",
+  "diretor-produto.toml",
+  "especialista-jogos.toml",
+  "experiencia-familiar.toml",
+  "guardiao-produto.toml",
+  "inclusao-seguranca.toml",
+  "pedagogia.toml",
+  "pesquisa-cientifica.toml",
   "revisor-especificacao.toml",
   "revisor-padroes.toml",
+  "ux-ui.toml",
   "verificador.toml"
 ]

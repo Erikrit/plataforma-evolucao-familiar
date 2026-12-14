@@ -224,6 +224,8 @@ export const CATALOGO_JOGOS_DIFERENCAS_E5 = [
     faixaEtariaMin: 5,
     faixaEtariaMax: 12,
     ordemEditorial: 23,
+    // V2-PALCO 05A (CAT-01 A): arquivado; fases e conquistas preservadas, sem novas partidas.
+    ativo: false,
     fases: fasesDiferencas,
   },
   {
@@ -237,6 +239,8 @@ export const CATALOGO_JOGOS_DIFERENCAS_E5 = [
     faixaEtariaMin: 5,
     faixaEtariaMax: 12,
     ordemEditorial: 24,
+    // V2-PALCO 05A (CAT-01 A): arquivado; fases e conquistas preservadas, sem novas partidas.
+    ativo: false,
     fases: fasesEscondido,
   },
 ];

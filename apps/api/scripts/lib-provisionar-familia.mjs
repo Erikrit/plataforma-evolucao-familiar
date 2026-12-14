@@ -101,6 +101,10 @@ export async function provisionarFamiliaComAdmin(prisma, entrada) {
           vinculo: vinculoAdmin,
         },
       });
+      await tx.familia.update({
+        where: { id: familia.id },
+        data: { criadorPessoaId: pessoa.id },
+      });
       const usuario = await tx.usuario.create({
         data: {
           pessoaId: pessoa.id,

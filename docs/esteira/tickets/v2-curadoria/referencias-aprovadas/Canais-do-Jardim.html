@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canais do Jardim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#254f3b,#0e241e 85%);color:#fff0cd;font:16px system-ui,sans-serif}main{width:min(100% - 24px,630px);margin:auto;padding:20px 0 24px}header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font:700 clamp(28px,7vw,47px)/1 Georgia;margin:7px 0}p{margin:8px 0 13px;color:#e4edce}.scene{border-radius:28px;overflow:hidden;border:2px solid #779468;box-shadow:0 15px 30px #0a1d16aa;background:#4a7549}.scene svg{width:100%;height:auto;display:block;touch-action:manipulation}.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}button{font:inherit;font-weight:750;cursor:pointer;color:#fff0cc;background:#254e3c;border:1px solid #8aa683;border-radius:11px;padding:9px 12px;min-height:44px}button:focus-visible,.piece:focus-visible{outline:3px solid #ffe382;outline-offset:3px}button.primary{background:#f8d281;color:#203820;border-color:#f8d281}button:disabled{opacity:.5;cursor:default}#status{min-height:24px;margin-bottom:0}#goal{font-weight:750}#phase{color:#fbe1a2;font-weight:750;white-space:nowrap}.piece{cursor:pointer}.piece .turn{transition:transform .18s ease}.piece:focus{outline:none}.piece:focus-visible .focus-ring,.piece:hover .focus-ring{opacity:.9}.focus-ring{fill:none;stroke:#ffdf8d;stroke-width:3;stroke-dasharray:4 5;opacity:0;pointer-events:none}.water{stroke-dasharray:3 10;animation:flow .65s linear infinite}.spray{animation:flow .75s linear infinite}@keyframes flow{to{stroke-dashoffset:-26}}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.water,.spray{animation:none}.piece .turn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Canais do Jardim</h1><span id="phase"></span></header>
+<p id="goal"></p>
+<div class="scene">
+<svg id="garden" viewBox="0 0 500 420" aria-label="Jardim com canos giratórios" role="group">
+<defs>
+<radialGradient id="ground" cx="45%" cy="32%" r="72%"><stop stop-color="#8aaa64"/><stop offset="1" stop-color="#426c43"/></radialGradient>
+<linearGradient id="copper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e6b187"/><stop offset=".55" stop-color="#b87853"/><stop offset="1" stop-color="#764833"/></linearGradient>
+<pattern id="grass" width="35" height="34" patternUnits="userSpaceOnUse"><path d="M8 22l2 3 3-5m10-11 2 3 3-4" stroke="#cedb8b" opacity=".28" fill="none" stroke-width="1.6"/><circle cx="28" cy="24" r="1.4" fill="#233f28" opacity=".35"/></pattern>
+<filter id="shade" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#203c24" flood-opacity=".5"/></filter>
+</defs>
+<rect width="500" height="420" fill="url(#ground)"/>
+<path d="M-25 158C103 74 278 162 520 83M-30 329C134 248 352 345 531 267" fill="none" stroke="#c4aa67" stroke-width="45" opacity=".21"/>
+<rect width="500" height="420" fill="url(#grass)"/>
+<g id="foliage" aria-hidden="true"></g>
+<g id="route"></g>
+</svg></div>
+<div class="bar"><button id="restart">Recomeçar</button><button id="hint">Dica</button><button class="primary" id="next" hidden>Próxima fase</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const N=1,E=2,S=4,W=8;
+const vectors=[[N,0,-1,S],[E,1,0,W],[S,0,1,N],[W,-1,0,E]];
+const cell=80, px=x=>50+x*cell, py=y=>50+y*cell;
+const stages=[
+ {source:[0,2,E],beds:[[5,1,W]], pipes:[[1,2,W|N,1],[1,1,S|E,2],[2,1,W|E,1],[3,1,W|E,0],[4,1,W|E,1]]},
+ {source:[0,2,E],beds:[[5,1,W],[5,3,W]],pipes:[[1,2,W|E,1],[2,2,W|N|S,1],[2,1,S|E,0],[3,1,W|E,1],[4,1,W|E,0],[2,3,N|E,1],[3,3,W|E,0],[4,3,W|E,1]]},
+ {source:[0,2,E],beds:[[5,0,W],[5,2,W],[5,4,W]],pipes:[[1,2,W|N|E,2],[1,1,S|N,1],[1,0,S|E,0],[2,0,W|E,1],[3,0,W|E,0],[4,0,W|E,1],[2,2,W|S|E,1],[3,2,W|E,0],[4,2,W|E,1],[2,3,N|S,0],[2,4,N|E,2],[3,4,W|E,1],[4,4,W|E,0]]}
+];
+const key=(x,y)=>x+','+y;
+const rotate=(mask,n)=>((mask<<n)|(mask>>(4-n)))&15;
+function flow(stage,turns){
+ const [sx,sy,sm]=stage.source;
+ const cells=new Map([[key(sx,sy),{x:sx,y:sy,mask:sm}]]);
+ stage.pipes.forEach(([x,y,m],i)=>cells.set(key(x,y),{x,y,mask:rotate(m,turns[i])}));
+ stage.beds.forEach(([x,y,m])=>cells.set(key(x,y),{x,y,mask:m}));
+ const start=key(sx,sy), wet=new Set([start]), queue=[cells.get(start)], leaks=[];
+ for(const at of queue)for(const [bit,dx,dy,opposite] of vectors){
+   if(!(at.mask&bit))continue;
+   const k=key(at.x+dx,at.y+dy), other=cells.get(k);
+   if(!other||!(other.mask&opposite)){leaks.push({x:at.x,y:at.y,dx,dy});continue;}
+   if(!wet.has(k)){wet.add(k);queue.push(other);}
+ }
+ return {wet,leaks,count:stage.beds.filter(([x,y])=>wet.has(key(x,y))).length};
+}
+const svgNS='http://www.w3.org/2000/svg';
+function svg(tag,attrs,parent){
+ const el=document.createElementNS(svgNS,tag);
+ for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+ parent.append(el);return el;
+}
+function pipePath(mask){
+ return vectors.filter(([bit])=>bit&mask).map(([,dx,dy])=>'M0 0 L'+(dx*38)+' '+(dy*38)).join(' ');
+}
+function tube(parent,mask,live){
+ const d=pipePath(mask);
+ for(const [width,stroke] of [[24,'#503e31'],[19,'url(#copper)'],[10,'#624534']])
+  svg('path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'},parent);
+ if(live){
+  svg('path',{d,fill:'none',stroke:'#34c8df','stroke-width':8,'stroke-linecap':'round'},parent);
+  svg('path',{d,class:'water',fill:'none',stroke:'#c8fbf4','stroke-width':3},parent);
+ }
+ for(const [bit,dx,dy] of vectors)if(mask&bit)
+  svg('path',{d:`M${dx*36+dy*10} ${dy*36-dx*10} l${-dy*20} ${dx*20}`,stroke:'#edbd8b','stroke-width':3,'stroke-linecap':'round'},parent);
+}
+function leaf(parent,x,y,scale){
+ const g=svg('g',{transform:`translate(${x} ${y}) scale(${scale})`},parent);
+ svg('path',{d:'M0 14 Q-20 0 -15 -14 Q0 -12 0 7 Q7 -10 20 -10 Q22 3 0 14',fill:'#315d39',stroke:'#a2be69','stroke-width':1.5},g);
+}
+[[16,18,1.1],[480,24,1.25],[12,402,1.1],[484,402,1.2],[85,397,.7],[412,401,.68],[460,380,.6],[17,110,.55],[480,117,.55],[10,320,.65]].forEach(a=>leaf($('foliage'),...a));
+let phase=0,turns=[],moves=0,won=false;
+function enter(i){
+ phase=i;turns=stages[i].pipes.map(p=>p[3]);moves=0;won=false;
+ render();
+}
+function render(focusIndex){
+ const stage=stages[phase],result=flow(stage,turns),route=$('route');
+ const complete=result.count===stage.beds.length&&result.leaks.length===0;
+ won=complete;
+ const active=[];
+ route.replaceChildren();
+ for(const [x,y,m] of [stage.source,...stage.beds]){
+  const isSource=x===stage.source[0]&&y===stage.source[1],live=result.wet.has(key(x,y));
+  const g=svg('g',{transform:`translate(${px(x)} ${py(y)})`,filter:'url(#shade)'},route);
+  tube(g,m,live);
+  if(isSource){
+   svg('circle',{r:25,fill:'#594936',stroke:'#eec88d','stroke-width':4},g);
+   svg('circle',{r:18,fill:'#287a87',stroke:'#76e1e3','stroke-width':3},g);
+   svg('path',{d:'M0 -12C-4 -4 -10 1 -8 7A9 9 0 0 0 8 7C10 1 4 -4 0 -12Z',fill:'#c9f9f4'},g);
+  }else{
+   svg('ellipse',{rx:25,ry:22,fill:'#735039',stroke:'#e3bd75','stroke-width':3},g);
+   for(const offset of [-9,8])leaf(g,offset,1,.6);
+   if(live){
+    for(const [cx,cy,r] of [[-11,-9,4],[5,-12,4],[12,0,3.5],[-1,5,3.7]])
+     svg('circle',{cx,cy,r,fill:'#ffe399'},g);
+   }
+  }
+ }
+ stage.pipes.forEach(([x,y,mask],i)=>{
+  const g=svg('g',{transform:`translate(${px(x)} ${py(y)})`,class:'piece',tabindex:'0',role:'button','aria-label':`Girar cano da linha ${y+1}, coluna ${x+1}`},route);
+  svg('circle',{r:32,fill:'transparent'},g);
+  svg('circle',{r:32,class:'focus-ring'},g);
+  const art=svg('g',{transform:`rotate(${turns[i]*90})`,class:'turn',filter:'url(#shade)'},g);
+  tube(art,mask,result.wet.has(key(x,y)));
+  if(i===focusIndex&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const angle=turns[i]*90;
+   art.animate([{transform:`rotate(${angle-90}deg)`},{transform:`rotate(${angle}deg)`}],{duration:180,easing:'ease-out'});
+  }
+  const turn=()=>{if(won)return;turns[i]=(turns[i]+1)%4;moves++;render(i);};
+  g.addEventListener('click',turn);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn();}});
+  active.push(g);
+ });
+ for(const {x,y,dx,dy} of result.leaks){
+  const xx=px(x)+dx*41,yy=py(y)+dy*41;
+  svg('path',{d:`M${xx} ${yy} l${dx*12-dy*6} ${dy*12+dx*6} M${xx} ${yy} l${dx*12+dy*6} ${dy*12-dx*6}`,stroke:'#b6f4f3','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'3 4',class:'spray','pointer-events':'none'},route);
+ }
+ $('phase').textContent=`Fase ${phase+1} de ${stages.length}`;
+ $('goal').textContent=stage.beds.length===1?'Leve água da nascente até o canteiro.':`Leve água da nascente aos ${stage.beds.length} canteiros, sem vazamentos.`;
+ $('status').textContent=complete?(phase===stages.length-1?'Jardim todo florido!':'Os canteiros receberam água!')+` · ${moves} giros`:`${result.count} de ${stage.beds.length} canteiros regados. Toque nos canos para girar.`;
+ $('next').textContent=phase===stages.length-1?'Voltar à fase 1':'Próxima fase';
+ $('next').hidden=!complete;
+ if(focusIndex!==undefined){if(complete)$('next').focus();else active[focusIndex].focus({preventScroll:true});}
+}
+$('restart').onclick=()=>enter(phase);
+$('next').onclick=()=>{if(won)enter((phase+1)%stages.length);};
+$('hint').onclick=()=>{
+ if(won)return;
+ const leak=flow(stages[phase],turns).leaks[0];
+ $('status').textContent=leak?'Siga a água azul. Onde ela espirrar, gire o cano à frente para encaixar as pontas.':'Comece na nascente à esquerda e conecte os canos até os canteiros.';
+};
+enter(0);
+</script>
+</body>
+</html>

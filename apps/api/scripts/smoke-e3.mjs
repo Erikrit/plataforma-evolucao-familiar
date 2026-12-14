@@ -269,6 +269,40 @@ try {
     { status: downloadColab.status, ativar: ativarColab.status },
   );
 
+  // CUI-V2-ACE-06/08: a listagem traz só os metadados do arquivo, nunca o
+  // conteúdo, e só para quem pode ver anexos de Cuidados.
+  const listaAdmin = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/exames`, { headers: hA }),
+  );
+  const itemComAnexo = Array.isArray(listaAdmin.corpo)
+    ? listaAdmin.corpo.find((e) => e.id === exame.corpo?.id)
+    : null;
+  const itemSemAnexo = Array.isArray(listaAdmin.corpo)
+    ? listaAdmin.corpo.find((e) => e.id === exameSemAnexo.corpo?.id)
+    : null;
+  reg(
+    "CUI-V2-ACE-06-lista-com-metadados-sem-conteudo",
+    listaAdmin.status < 300 &&
+      itemComAnexo?.anexo?.nomeArquivo === `exame-e3-${stamp}.pdf` &&
+      itemComAnexo?.anexo?.mimeTipo === "application/pdf" &&
+      itemComAnexo?.anexo?.tamanhoBytes === pdfBytes.length &&
+      itemSemAnexo?.anexo === null &&
+      !String(listaAdmin.bruto).includes("conteudoBase64"),
+    { status: listaAdmin.status, anexo: itemComAnexo?.anexo ?? null },
+  );
+  const listaColab = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/exames`, { headers: hColab }),
+  );
+  reg(
+    "CUI-V2-ACE-08-lista-sem-metadados-para-quem-nao-ve-anexos",
+    listaColab.status < 300 &&
+      Array.isArray(listaColab.corpo) &&
+      listaColab.corpo.length >= 2 &&
+      listaColab.corpo.every((e) => e.anexo === null) &&
+      !String(listaColab.bruto).includes(`exame-e3-${stamp}`),
+    { status: listaColab.status },
+  );
+
   await json(
     await fetch(`${base}/sessoes`, { method: "DELETE", headers: hA }),
   );
@@ -406,6 +440,139 @@ try {
       (downloadVazio.corpo?.conteudoBase64 == null ||
         String(downloadVazio.corpo.conteudoBase64).trim() === ""),
     { status: downloadVazio.status },
+  );
+
+  const medRepetido = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/medicamentos`, {
+      method: "POST",
+      headers: hA2,
+      body: JSON.stringify({
+        nome: `Med horário repetido E3 ${stamp}`,
+        horarios: ["08:00", "08:00"],
+        primeiroHorario: "08:00",
+        dosesPorDia: 2,
+        duracaoTipo: "continua",
+        horariosConferidos: true,
+        ativar: true,
+      }),
+    }),
+  );
+  const msgRepetido =
+    typeof medRepetido.corpo?.message === "string"
+      ? medRepetido.corpo.message
+      : String(medRepetido.bruto ?? "");
+  reg(
+    "CUI-V2-02-horarios-repetidos",
+    medRepetido.status === 400 &&
+      msgRepetido.includes("Dois remédios na mesma hora") &&
+      !msgRepetido.includes("quantidade deve coincidir"),
+    {
+      status: medRepetido.status,
+      message: msgRepetido.slice(0, 160),
+    },
+  );
+
+  // V2-EXPERIENCIA ticket 11 (CUI-F03 / fluxo 3): registro + correção do relato de dose.
+  const diaRelato = new Date().toISOString().slice(0, 10);
+  const medRelato = await json(
+    await fetch(`${base}/pessoas/${pessoaAId}/medicamentos`, {
+      method: "POST",
+      headers: hA2,
+      body: JSON.stringify({
+        nome: `Med relato E3 ${stamp}`,
+        horarios: ["09:00"],
+        primeiroHorario: "09:00",
+        dosesPorDia: 1,
+        duracaoTipo: "continua",
+        horariosConferidos: true,
+        ativar: true,
+      }),
+    }),
+  );
+  const rotinaRelato = async () => {
+    const r = await json(
+      await fetch(
+        `${base}/pessoas/${pessoaAId}/cuidados/hoje?data=${diaRelato}`,
+        { headers: hA2 },
+      ),
+    );
+    return (r.corpo?.secoes?.medicamentos ?? []).find(
+      (c) => c.medicamentoId === medRelato.corpo?.id && c.horario === "09:00",
+    );
+  };
+  const cartaoSem = await rotinaRelato();
+  reg(
+    "CUI-RELATO-01-sem-confirmacao",
+    medRelato.status < 300 &&
+      cartaoSem?.situacao === "sem_confirmacao" &&
+      cartaoSem?.registroId === null,
+    { status: medRelato.status, situacao: cartaoSem?.situacao },
+  );
+  const relato = await json(
+    await fetch(`${base}/medicamentos/${medRelato.corpo?.id}/doses/registros`, {
+      method: "POST",
+      headers: hA2,
+      body: JSON.stringify({
+        data: diaRelato,
+        horario: "09:00",
+        situacao: "tomou_conforme_informacao",
+      }),
+    }),
+  );
+  const cartaoTomou = await rotinaRelato();
+  reg(
+    "CUI-RELATO-01-registro-post",
+    relato.status < 300 &&
+      cartaoTomou?.situacao === "tomou_conforme_informacao" &&
+      cartaoTomou?.registroId === relato.corpo?.id,
+    { status: relato.status, situacao: cartaoTomou?.situacao },
+  );
+  const correcao = await json(
+    await fetch(`${base}/registros-doses/${cartaoTomou?.registroId}`, {
+      method: "PATCH",
+      headers: hA2,
+      body: JSON.stringify({ situacao: "informou_nao_tomou" }),
+    }),
+  );
+  const cartaoCorrigido = await rotinaRelato();
+  reg(
+    "CUI-RELATO-03-correcao-patch",
+    correcao.status < 300 &&
+      cartaoCorrigido?.situacao === "informou_nao_tomou" &&
+      cartaoCorrigido?.registroId === correcao.corpo?.id &&
+      !String(correcao.bruto).includes("Já existe registro ativo"),
+    { status: correcao.status, situacao: cartaoCorrigido?.situacao },
+  );
+  const versoes = relato.corpo?.id
+    ? await prisma.registroDose.findMany({
+        where: { ocorrenciaChave: relato.corpo.ocorrenciaChave },
+        orderBy: { registradoEm: "asc" },
+      })
+    : [];
+  reg(
+    "CUI-RELATO-04-historico-preservado",
+    versoes.length === 2 &&
+      versoes[0].id === relato.corpo.id &&
+      versoes[0].versaoAtiva === false &&
+      versoes[0].situacao === "tomou_conforme_informacao" &&
+      versoes[1].versaoAtiva === true &&
+      versoes[1].substituiId === relato.corpo.id &&
+      versoes[1].registradoPorId === adminAUsuarioId,
+    { versoes: versoes.length },
+  );
+  const segundaCorrecao = await json(
+    await fetch(`${base}/registros-doses/${cartaoCorrigido?.registroId}`, {
+      method: "PATCH",
+      headers: hA2,
+      body: JSON.stringify({ situacao: "tomou_conforme_informacao" }),
+    }),
+  );
+  const cartaoFinal = await rotinaRelato();
+  reg(
+    "CUI-RELATO-02-reselecao-corrige-de-novo",
+    segundaCorrecao.status < 300 &&
+      cartaoFinal?.situacao === "tomou_conforme_informacao",
+    { status: segundaCorrecao.status, situacao: cartaoFinal?.situacao },
   );
 
   const falhas = resultados.filter((r) => !r.ok);

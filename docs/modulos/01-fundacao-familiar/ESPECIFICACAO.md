@@ -1,6 +1,6 @@
 # Módulo 01 — Fundação Familiar
 
-**Versão:** especificação funcional v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22  
+**Versão:** especificação funcional v1.13 — evolução de boas-vindas públicas e apresentação por perfil (seção 19, PIL-P01), aprovada em 2026-12-13 para planejamento pós-V2; v1.12 — desativação de pessoa (seção 18) aprovada em 2026-12-04, substituindo a remoção da decisão 4A de 29/11; v1.11 — preparação para o lançamento (seção 17: apresentação no primeiro acesso, sugestões e acesso de operação) aprovada em 2026-11-27 e encerrada em 2026-12-04; v1.10 (data de nascimento, seção 16) aprovada em 2026-11-25; v1.9 (E2) aprovada em 2026-11-22
 **Status funcional:** regras anteriores e recorte E2 v1.9 aprovados pelo Produto; estado do código, evidências e homologação em `docs/produto/STATUS-E-ESCOPO.md`.
 
 ## 1. Objetivo
@@ -33,11 +33,11 @@ Somente administrador inicial convida no MVP. Vincular conta a pessoa existente 
 
 **Experiência do MVP:** a família gerencia **pessoas, responsabilidades simples e quem acompanha quem**, utilizando três perfis apresentados na interface: **Administrador**, **Responsável** e **Integrante** (rótulo aprovado em 2026-11-16, substitui **Colaborador** apenas na experiência). O sistema reutiliza internamente as autorizações contextualizadas por pessoa, domínio e operação já existentes; os três perfis são uma **simplificação de apresentação**, não novos papéis ou novas concessões automáticas. **Integrante (perfil de experiência)** não é sinônimo de **integrante familiar (vínculo)**: inclui também colaborador externo legitimamente autorizado, sem alterar seu vínculo, contratos ou direitos.
 
-- **Administrador:** organiza pessoas, convites e vínculos de acompanhamento. Pode consultar **metadados mínimos das autorizações que administra** (nome/identificação compreensível do participante, pessoa acompanhada, papel e situação ativa), mas **não recebe acesso automático** a dados clínicos ou infantis.
+- **Administrador:** organiza pessoas, convites e vínculos de acompanhamento. Pode consultar **metadados mínimos das autorizações que administra** (nome/identificação compreensível do participante, pessoa acompanhada, papel e situação ativa). **Desde 29/11/2026 (decisão 1A):** todo administrador da família atua como **responsável** nas áreas habilitadas de **todas** as pessoas dessa família — atuais e futuras — desde o primeiro acesso, sem precisar conceder permissão a si mesmo. O alcance permanece restrito à própria família.
 - **Responsável:** acompanha e organiza as atividades da **pessoa para a qual possui autorização**, dentro do domínio permitido (por exemplo, cuidados ou desenvolvimento), sem herdar acesso a outras pessoas.
 - **Integrante:** consulta a rotina e registra ocorrências **somente onde autorizado**; em contexto permitido, pode registrar apoio/observações simples e enviar arquivos/exames quando a operação estiver prevista e autorizada. Não administra pessoas, cria programações nem altera prescrições por padrão. Não é obrigado a registrar relatórios de turno ou justificar ausência de marcações.
 
-A interface **não** oferece no MVP matriz por operação, perfis personalizados, exceções avançadas por campo/documento ou painel de auditoria. Ações seguras continuam controladas pelas verificações contextuais existentes; nenhuma função de administração amplia permissões de conteúdo sensível. Responsabilidades técnicas podem acumular quando legitimamente concedidas; a interface permanece simples.
+A interface **não** oferece no MVP matriz por operação, perfis personalizados, exceções avançadas por campo/documento ou painel de auditoria. Ações seguras continuam controladas pelas verificações contextuais existentes. O papel de administrador concede acesso de responsável na própria família (decisão 1A); não cria matriz livre nem acesso entre famílias. Responsabilidades técnicas podem acumular quando legitimamente concedidas; a interface permanece simples.
 
 O administrador pode **adicionar ou retirar um participante** do acompanhamento permitido usando os mecanismos existentes de convite, autorização e revogação. Revogação bloqueia novas operações e sessões afetadas, preservando histórico e autoria.
 
@@ -57,7 +57,7 @@ A estrutura básica de navegação permanece consistente para todos; **conteúdo
 
 ### FUN-07 — Privacidade compreensível, sem excesso de configuração
 
-- Distinguir **vínculo familiar**, **responsabilidade** e **autorização**. Um vínculo ou o papel de administrador não concede acesso geral a dados médicos ou infantis.
+- Distinguir **vínculo familiar**, **responsabilidade** e **autorização**. O papel de administrador concede acesso de responsável às áreas habilitadas das pessoas da **própria** família (decisão 1A, 29/11/2026); não amplia acesso a outras famílias nem altera os limites dos demais perfis.
 - Exibir **três perfis simples** (Administrador, Responsável, Integrante) e o vínculo de acompanhamento. Não oferecer configuração granular por operação no MVP; manter a autorização contextual internamente, sem inventar concessões.
 - A Vovó, sendo adulta independente, deve **compreender quem acompanha seus cuidados**. Quando possuir conta e acesso próprio, pode consultar em modo **somente leitura** os nomes e papéis dos participantes com autorização ativa relacionada aos seus próprios dados. Se não tiver conta, não é obrigada a criá-la apenas para isso; a informação pode ser explicada por responsável legitimamente autorizado. Essa consulta não concede poderes de administração; escolhas de compartilhamento respeitam as autorizações e condições legítimas. Seu histórico clínico não se torna público aos familiares por presunção.
 - A colaboradora acessa somente o necessário para a rotina autorizada da Vovó; não recebe dados da Laurinha nem todos os documentos médicos por padrão.
@@ -79,11 +79,15 @@ Permitir iniciar pela raiz ou por `/f`, cadastrar uma nova família e sua primei
 
 ### FUN-10 — Apresentação no primeiro acesso
 
-Apresentar a plataforma antes do cadastro e orientar cada conta na primeira visita a cada área, conforme §17.1.
+No primeiro login de cada conta, apresentar em poucas telas o que é a plataforma, como funciona e, para o administrador, como configurar a família. A apresentação muda conforme o perfil de experiência, pode ser pulada e pode ser revista em **Configurações → Como funciona**. Regras e aceite na seção 17.
 
 ### FUN-11 — Sugestões
 
 Qualquer pessoa com conta pode enviar uma ideia ou relatar um problema em **Configurações → Enviar sugestão**. As sugestões são lidas pelo operador da plataforma em uma página própria, só de leitura, sem acesso a dados das famílias (ADR-019). Regras e aceite na seção 17.
+
+### FUN-12 — Desativar pessoa
+
+O administrador desativa uma pessoa da própria família, que sai da lista de pessoas e perde os acessos, com o histórico preservado. O criador da família é protegido. Regras e aceite na seção 18.
 
 ## 4. Fluxos
 
@@ -112,7 +116,7 @@ Qualquer pessoa com conta pode enviar uma ideia ou relatar um problema em **Conf
 
 ## 6. Permissões de referência
 
-- Administrador: pessoas, convites e visão simples de quem acompanha quem; acesso ao conteúdo sensível sujeito às autorizações existentes, nunca automático.
+- Administrador: pessoas, convites e visão simples de quem acompanha quem; atua como responsável nas áreas habilitadas de todas as pessoas da própria família (decisão 1A, 29/11/2026), sem ampliar acesso a outras famílias.
 - Mikaela: desenvolvimento da Laurinha, conforme autorização.
 - Colaboradora externa (perfil de experiência **Integrante**): somente rotina autorizada da Vovó; não acessar Laurinha, nem modificar prescrição. O vínculo continua **externo/contratado**, não familiar.
 - Laurinha: não precisa possuir conta.
@@ -134,7 +138,7 @@ Convite expirado ou já utilizado; nomes parecidos; conta revogada durante sess�
 - [ ] Funcionar em telas de celular e computador, com navegação principal centrada nas pessoas, leitura confortável e ações rápidas.
 - [ ] Aplicar a mesma navegação básica, restringindo conteúdos e operações a cada autorização.
 - [ ] Apresentar somente Administrador, Responsável e Integrante na experiência de gestão, associados a pessoas acompanhadas; nenhuma matriz de permissões por operação ou perfis personalizados no MVP.
-- [ ] Administrador autorizado identifica quem acompanha cada pessoa, papel e situação ativa, sem acesso automático a dados clínicos ou infantis.
+- [ ] Administrador autorizado identifica quem acompanha cada pessoa, papel e situação ativa, e atua como responsável nas áreas habilitadas das pessoas da própria família (decisão 1A), sem acesso a outras famílias.
 - [ ] Pessoa acompanhada com conta pode entender quem possui acesso ativo aos seus próprios dados, sem adquirir administração.
 - [ ] Convites pendentes não aparecem como acesso ativo; revogação mantém isolamento e histórico.
 - [ ] Permitir compreender claramente quem pode acessar os cuidados da Vovó, preservando sua autonomia.
@@ -180,7 +184,7 @@ Fornece identidade, família, pessoa, conta, autorizações e dados resumidos pa
 ### Limites e compatibilidade
 
 - A especificação v1.3 de cadastro progressivo permanece: **não** tornar e-mail, senha, data de nascimento ou tipo operacional obrigatórios para criar pessoa.
-- **Não** tornar Ator/Integrante funções exclusivas, não criar quarto papel, não converter checboxes de funcionalidades em autorizações livres, não liberar permissões do administrador a conteúdo clínico/infantil.
+- **Não** tornar Ator/Integrante funções exclusivas, não criar quarto papel, não converter checboxes de funcionalidades em autorizações livres. O administrador recebe acesso de responsável na própria família conforme decisão 1A (29/11/2026); demais perfis continuam só com concessão explícita.
 - A decisão anterior de mostrar cartões por pessoa em FUN-05/FUN-06 passa a ser **fallback para múltiplos contextos**, não uma etapa obrigatória quando houver apenas um contexto; UX define a transição minimizando toques.
 - Não alterar Módulos 02/03/04 nem migrar usuários existentes sem plano e testes; não duplicar dados nem permitir tomada indevida de contas.
 
@@ -250,6 +254,8 @@ O detalhamento de execução E1 foi concluído; os requisitos funcionais deste d
 
 **Decisão L3 APROVADA pelo responsável do Produto em 2026-11-21.** Após reprovação humana da entrada da E1, o responsável aceitou a proposta de cadastro da família pela interface e esclareceu: dispensar **apenas o envio da mensagem de e-mail** neste momento. Nome, e-mail e senha da primeira conta continuam no cadastro. Esta decisão substitui a exclusividade do provisionamento privado da v1.7 §13; mantém conta pessoal em uma única família, login contextual e autorizações existentes.
 
+**Adendo (13/12/2026):** o conteúdo das boas-vindas públicas evolui conforme a seção 19 (PIL-P01); os caminhos, a jornada e os dados mínimos abaixo permanecem vigentes.
+
 ### Jornada e dados mínimos
 
 1. Visitante em `/` ou `/f` encontra boas-vindas com **Criar minha família** e **Acessar minha família**. As duas URLs oferecem o mesmo destino útil; não renderizar tela vazia, instrução técnica isolada ou atalho fixo para família de teste.
@@ -315,7 +321,7 @@ Manter três destinos administrativos: Pessoas; Acessos e responsabilidades; Con
 
 Permitir conceder somente combinações já suportadas: Cuidados com Responsável ou Integrante; Desenvolvimento com Responsável. Quem já possui conta recebe concessão; quem ainda não possui segue para convite. Revisar em frase compreensível, como “Mikaela acompanhará Laurinha em Desenvolvimento como Responsável”. Não pré-conceder acesso só por parentesco ou por cadastrar pessoa.
 
-Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme regra vigente, preservando autoria e histórico. Acesso próprio continua conforme seção 11; administrador não recebe conteúdo clínico/infantil por presunção. Não introduzir matriz técnica na interface, papéis personalizados ou Integrante em Desenvolvimento.
+Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme regra vigente, preservando autoria e histórico. Acesso próprio continua conforme seção 11. Administrador mantém acesso de responsável às pessoas da própria família (decisão 1A); revogar uma concessão isolada de outro participante não remove esse alcance do administrador. Não introduzir matriz técnica na interface, papéis personalizados ou Integrante em Desenvolvimento.
 
 ### Critérios de aceite E2
 
@@ -332,13 +338,13 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 
 **Fora:** envio automático de mensagens, recuperação de senha, papéis novos, ampliação de autorizações, alteração de estrelas/IA e publicação. Implementação E2 homologada na V1; histórico técnico recuperável no Git.
 
-## 16. Data de nascimento para Desenvolvimento (aprovada em 2026-11-25)
+## 16. Data de nascimento para Desenvolvimento (aprovada em 2026-11-25; entrada revisada em 2026-11-29)
 
-**Decisão L3 aprovada pelo responsável do Produto em 2026-11-25**, ligada ao catálogo ampliado do [Módulo 03, seção 15](../03-desenvolvimento-laurinha/ESPECIFICACAO.md) (DEV-CAT-P05). Vigora a partir da implementação homologada.
+**Decisão L3 aprovada pelo responsável do Produto em 2026-11-25**, ligada ao catálogo ampliado do [Módulo 03, seção 15](../03-desenvolvimento-laurinha/ESPECIFICACAO.md) (DEV-CAT-P05). **Revisão L3 em 2026-11-29 (homologação M1-CORRECOES-2911):** Desenvolvimento **abre sem** exigir a data; a data é pedida quando a faixa etária for necessária (ex.: sugerir brincadeiras). Vigora a partir da implementação homologada.
 
 - O cadastro de pessoa continua exigindo somente o nome (seções 3 e 11). A data de nascimento continua opcional para quem não usa Desenvolvimento.
 - Conceder acompanhamento em Desenvolvimento exige que a pessoa acompanhada tenha data de nascimento. Se faltar, a concessão pede a data no mesmo fluxo, sem criar etapa separada.
-- Pessoa que já tem Desenvolvimento e não tem data de nascimento: ao abrir Desenvolvimento, o responsável autorizado informa a data antes de continuar. Nenhum dado existente é apagado.
+- Pessoa com acesso a Desenvolvimento e sem data de nascimento: **abre a área normalmente** (jogos e navegação). Ao iniciar uma ação que prioriza pela faixa (ex.: **Sugerir brincadeiras**), o responsável autorizado informa a data antes de concluir essa ação. Nenhum dado existente é apagado.
 - A data é dado pessoal da família: segue o isolamento por família e não aparece para quem não tem acesso à pessoa. Corrigir a data recalcula a faixa padrão sem alterar descobertas ou participações já registradas.
 - Cuidados não muda.
 
@@ -346,36 +352,27 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 |---|---|
 | FF-NASC-ACE-01 | Criar pessoa só com nome continua possível. |
 | FF-NASC-ACE-02 | Conceder Desenvolvimento sem data de nascimento pede a data e só conclui após persistir; API direta aplica a mesma regra. |
-| FF-NASC-ACE-03 | Pessoa com Desenvolvimento e sem data é orientada a informar a data; progresso e histórico continuam preservados. |
+| FF-NASC-ACE-03 | Pessoa com Desenvolvimento e sem data **abre a área**; ao sugerir brincadeiras (faixa), é orientada a informar a data; progresso e histórico continuam preservados. |
 | FF-NASC-ACE-04 | Corrigir a data muda a faixa padrão do Módulo 03 sem reescrever registros anteriores. |
 
 ## 17. Preparação para o lançamento: apresentação, sugestões e operação (aprovada em 2026-11-27)
 
-**Decisão L3 aprovada pelo responsável pelo Produto em 2026-11-27.** O responsável escolheu, entre as opções apresentadas, só a apresentação no primeiro acesso (sem tour com balões sobre a tela, sem novo conteúdo na tela pública e sem cartão de primeiros passos), o acesso de operação **somente leitura e sem dados das famílias** e sugestões **anônimas por padrão**, com contato opcional. Vigora a partir da implementação homologada. Execução: [`docs/esteira/tickets/preparacao-lancamento/`](../../esteira/tickets/preparacao-lancamento/spec.md).
+**Decisão L3 aprovada pelo responsável pelo Produto em 2026-11-27.** O responsável escolheu, entre as opções apresentadas, só a apresentação no primeiro acesso (sem tour com balões sobre a tela, sem novo conteúdo na tela pública e sem cartão de primeiros passos), o acesso de operação **somente leitura e sem dados das famílias** e sugestões **anônimas por padrão**, com contato opcional. Vigora a partir da implementação homologada. Execução: [`docs/esteira/tickets/preparacao-lancamento/`](../../esteira/tickets/preparacao-lancamento/spec.md). **Adendo (13/12/2026):** a decisão PIL-P01 A (seção 19) substitui exclusivamente a restrição histórica de não ampliar as boas-vindas públicas e a redação anterior da apresentação. Os demais limites continuam vigentes.
 
 ### 17.1 Apresentação no primeiro acesso (FUN-10)
 
-**Entrada pública.** Para visitantes, /criar e /f/criar apresentam a mesma sequência. Manter o redirecionamento de quem já tem sessão.
-
-1. **Boas-vindas à Plataforma Familiar.** “Aqui, sua família tem um espaço para acompanhar os cuidados e o desenvolvimento de quem você ama. Vocês podem organizar os cuidados do dia, descobrir brincadeiras e acompanhar cada nova conquista.” Botão **Conhecer o cadastro** e link **Já tenho acesso**.
-2. **Vamos preparar o espaço da sua família?** “Veja o que você vai preencher para criar seu acesso.” Mostrar captura real do formulário com dados fictícios, senha mascarada e legendas legíveis fora da imagem. **Nome da família / Seu nome** — “Escolha um nome para o espaço da família e conte como você quer ser chamado.” **E-mail / Senha** — “Você vai usá-los para voltar. Escolha uma senha com pelo menos 8 caracteres.” **Endereço de acesso** — “Sugerimos um endereço para sua família. Você pode ajustá-lo antes de continuar.” Ações **Ir para o cadastro** e **Voltar**.
-3. **Criar minha família.** Formulário real na ordem da captura. Preservar o preenchimento ao voltar à prévia, com senha apenas em memória. Manter confirmação, cópia do endereço e acesso à família.
-
-**Primeira visita por área.** Na própria tela, apresentar uma frase por aba ou destino visível, na ordem e com os rótulos reais. Usar as autorizações efetivas para a pessoa em contexto.
-
-| Área | Mensagem e conteúdo |
-|---|---|
-| Inicial | “O que sua família gostaria de acompanhar hoje?” Para Desenvolvimento, “Descubram brincadeiras e acompanhem cada nova conquista.” Para Cuidado, “Vejam os medicamentos e os cuidados do dia.” Com um único destino, usar “Seu espaço na família” e apresentar a área disponível. |
-| Configuração | “Cada família tem seu jeito. Veja o que você pode ajustar por aqui.” Explicar cada aba disponível. |
-| Cuidado | “Vamos acompanhar os cuidados de [nome]?” Para consulta, “Veja os medicamentos e os horários de [nome].” Com permissão para registrar, acrescentar “Quando uma dose for tomada, você pode registrar aqui.” Aplicar o mesmo princípio às demais abas. |
-| Desenvolvimento | Para o responsável, “Que tal descobrir uma brincadeira para fazer com [nome]?” Para a criança, “Vamos brincar, [nome]?” Explicar as opções disponíveis para escolher uma atividade presencial ou continuar um jogo. |
-| Sugestão | “Tem uma ideia para deixar este espaço melhor para sua família? A gente quer ouvir.” Orientar sobre Ideia, Problema e Outro no formulário existente. Manter aviso de privacidade e contato opcional. |
-
-**Entendi** ou **Pular** mantém a pessoa na área e registra a conclusão no servidor por conta e área, de modo idempotente. Falha ao gravar permite continuar e tentar novamente em outra visita. Contas que viram o passeio anterior recebem as novas orientações. **Como funciona** reabre as orientações autorizadas sem alterar o registro. Manter o acesso de revisão existente nas configurações.
-
-**Menu lateral:** Perfil → Configuração → Sugestão → Como funciona. Como funciona encerra a navegação no desktop e no celular. Respeitar essa ordem também no teclado e preservar as permissões e destinos existentes.
-
-**Acessibilidade:** foco no título da etapa, teclado e toque, texto equivalente à captura, movimento reduzido e legibilidade a 320 px sem rolagem horizontal.
+- **Quando:** depois do primeiro login bem-sucedido de cada conta, antes da página inicial. A tela pública de boas-vindas (seção 14) não muda na entrega de 27/11/2026; **a evolução pós-V2 aprovada em 13/12/2026 está na seção 19 (PIL-P01)**.
+- **Formato:** uma sequência curta de telas, uma ideia por tela, com **Anterior**, **Próximo** e **Pular** sempre visíveis e indicação textual da posição ("2 de 4"). Arrastar para o lado é atalho, nunca o único meio. Sem avanço automático, sem balões sobre a interface e sem vídeo. Ícones da biblioteca vigente; nenhuma imagem é obrigatória para entender o texto.
+- **Conteúdo por perfil de experiência (FUN-04):** a versão segue o perfil mais amplo da conta: Administrador, depois Responsável, depois Integrante.
+  - **Administrador, até quatro telas:** o que a plataforma faz (lembrar, cuidar, organizar e acompanhar a evolução de cada pessoa); comece pelas pessoas em **Gestão da família**; convide quem ajuda e defina o que cada um acompanha; cada pessoa tem seu espaço (Cuidados, Desenvolvimento, Histórico e Resumo). **Nota 29/11/2026:** a decisão 1A concede ao administrador acesso de responsável na própria família; a decisão 5A manteve a experiência de entrada/ajuda/menu nesta bateria — o texto exibido no tour pode ainda refletir a redação anterior até uma revisão explícita do conteúdo.
+  - **Responsável, até três telas:** o que a plataforma faz; você acompanha as pessoas que lhe foram confiadas, na área autorizada; os registros viram Histórico e Resumo sem digitar de novo.
+  - **Integrante, até duas telas:** o que a plataforma faz; você vê e registra só o que foi combinado com a família, sem obrigação de preencher tudo.
+  - Os textos finais são decisão de UX dentro destes limites: frases curtas, sem jargão, sem cobrança, sem prometer recurso inexistente (por exemplo, lembretes por notificação).
+- **Fim:** **Começar** (na última tela) ou **Pular** (em qualquer tela) registram a apresentação como vista e levam à página inicial da família.
+- **Registro:** a conta guarda **quando** a apresentação foi vista, no servidor, para não reaparecer em outro aparelho, navegador ou app instalado. Não registrar telas visitadas, tempo nem cliques. Se a gravação falhar, a pessoa segue para a página inicial e a apresentação volta a aparecer no próximo login.
+- **Rever:** **Configurações → Como funciona** abre a mesma apresentação do perfil atual, a qualquer momento, sem alterar o registro.
+- **Contas existentes:** veem a apresentação uma vez no primeiro login após a publicação.
+- **Acessibilidade:** foco na primeira tela ao abrir, título de cada tela anunciado, botões por teclado e toque, contraste do guia de UX, respeito a movimento reduzido e uso em 320 px sem rolagem horizontal.
 
 ### 17.2 Sugestões (FUN-11)
 
@@ -420,3 +417,80 @@ Retirar acompanhamento bloqueia operações futuras e invalida sessões conforme
 | LAN-OPE-04 | Ser operador não altera as autorizações na própria família nem dá acesso a rotas de outras famílias (regressão `smoke:authz`). |
 | LAN-OPE-05 | Texto da sugestão é exibido como texto puro, sem interpretar HTML ou links. |
 
+### 17.5 Encerramento (2026-12-04)
+
+O responsável pelo Produto encerrou a preparação para o lançamento como **entregue**. A revisão posterior da comunicação pública e apresentação (PIL-P01, seção 19) não reabre essa entrega técnica. Ficam vigentes a apresentação por perfil com **Configurações → Como funciona** (17.1), o envio de sugestões (17.2) e a operação só de leitura (17.3), conforme implementados. A homologação de 28/11 reprovou a apresentação e pediu boas-vindas em `/criar` e ajuda por área. Essa correção foi **cancelada** em 2026-12-04, porque a experiência atual atende. A revisão de segurança planejada como ticket 04 não foi executada nesta demanda e continua como pendência antes do uso real (`STATUS-E-ESCOPO.md` §4).
+
+## 18. Desativar pessoa (aprovada em 2026-12-04)
+
+**Decisão L3 aprovada pelo responsável pelo Produto em 2026-12-04**, substituindo a remoção de pessoa da decisão 4A de 29/11/2026 (bateria M1-CORRECOES-2911, Entrega 3). Desativar **não apaga** nada. A desativação, que a E1 deixava fora do escopo, entra a partir desta seção. Execução: [`m1-correcoes-2911/03-remocao-pessoa.md`](../../esteira/tickets/m1-correcoes-2911/03-remocao-pessoa.md).
+
+- **Quem:** só o administrador, na própria família, em **Gestão da família → Pessoas**.
+- **Quem pode ser desativado:** qualquer pessoa da família, com ou sem conta, inclusive outro administrador. A exceção é o **administrador que criou a família**: a proteção vale na interface (sem a ação) e na API (recusa).
+- **Confirmação:** a pessoa digita o nome de quem será desativado, com uma explicação curta do efeito.
+- **Efeitos:**
+  - A pessoa sai da lista de pessoas, do menu, dos seletores, do resumo familiar e das telas por pessoa. URL direta responde como inexistente.
+  - Deixam de valer os acessos dela e os acessos de outros sobre ela. Convites pendentes ligados a ela são revogados.
+  - Com conta, o login é recusado e uma sessão já aberta falha na próxima operação.
+- **Preservado:** histórico, registros, anexos, estrelas, progresso e autoria. Nos históricos de outras pessoas, a autoria continua mostrando o nome.
+- **Revogar uma permissão isolada** continua sendo outra ação: preserva a pessoa e os demais acessos.
+- **Fora desta versão:** reativar pela interface, listar pessoas desativadas, apagar dados, exportar dados da pessoa desativada.
+
+| ID | Critério |
+|---|---|
+| DES-ACE-01 | Administrador desativa pessoa sem conta, pessoa com conta e outro administrador, confirmando pelo nome. |
+| DES-ACE-02 | O criador da família não pode ser desativado: a ação não aparece e a API recusa. |
+| DES-ACE-03 | A pessoa desativada some da lista, do menu, dos seletores, do resumo familiar e das telas por pessoa; URL direta responde como inexistente. |
+| DES-ACE-04 | Acessos dela e sobre ela deixam de valer e convites pendentes são revogados; com conta, o login é recusado e a sessão aberta falha na próxima operação. |
+| DES-ACE-05 | Histórico, registros, anexos e autoria preservados; nada é apagado. |
+| DES-ACE-06 | Revogar uma permissão isolada preserva a pessoa e os demais acessos. |
+| DES-ACE-07 | Não administrador não desativa, e nenhuma família desativa pessoa de outra (regressão `smoke:authz`). |
+
+
+
+## 19. Boas-vindas públicas e apresentação por perfil — evolução pós-V2 (13/12/2026)
+
+**Decisão de Produto L3: P01 A, aprovada em 13/12/2026 na condução do piloto do Conselho.** Evoluir os dois fluxos existentes: página pública de boas-vindas e apresentação autenticada FUN-10 (também acessível em Como funciona). Substitui exclusivamente a restrição histórica de não ampliar a comunicação pública e atualiza o roteiro da seção 17.1. Não reabre o aceite da preparação para o lançamento nem altera papéis, permissões, cadastro ou autenticação. Planejamento aprovado; implementação, homologação e lançamento permanecem etapas distintas. Após a reprovação da V2 em 13/12/2026, o PILOTO-01 foi liberado e seu ticket 19 assume o fechamento anterior. Respeitar apenas as dependências internas.
+
+| ID | Requisito |
+|---|---|
+| PIL-P01-01 | A página pública compartilhada por `/` e `/f` apresenta de modo acolhedor e convidativo o propósito da plataforma, seu caráter gratuito e o valor de praticar cuidados, brincadeiras e desenvolvimento no cotidiano, para famílias em diferentes contextos. Preservar o destaque para Criar minha família e Acessar minha família, com os destinos e fluxos da seção 14. |
+| PIL-P01-02 | Apresentar os três eixos Cuidados, Desenvolvimento e Evolução em blocos enxutos e compreensíveis, com exemplos de recursos existentes e de uso familiar. Mostrar o benefício da prática e do vínculo sem promessa de vantagem escolar/profissional, garantia de resultados, comparações entre crianças ou cobrança. A tecnologia auxilia experiências reais, sem substituir a convivência, a escola ou acompanhamento profissional. Não apresentar recursos planejados (por exemplo, Árvore da Vida, IA ou notificações indisponíveis), nem anunciar lançamento, disponibilidade pública irrestrita ou prometer condições comerciais futuras. |
+| PIL-P01-03 | Revisar FUN-10 como minitutorial autenticado, por perfil: Administrador até quatro telas, Responsável até três, Integrante até duas, com uma ideia principal e um próximo passo concreto. Manter seleção do perfil mais amplo, primeiro login, navegação Pular / Anterior / Próximo / Começar e reabertura em Configurações → Como funciona. Não introduzir tour obrigatório, balões, novas permissões ou coleta de dados. |
+| PIL-P01-04 | Roteiro por perfil, coerente com FUN-04: Administrador aprende a organizar pessoas, convidar participantes e acompanhar áreas habilitadas das pessoas da própria família (decisão 1A de 29/11/2026), sem ampliar acesso para outras famílias; Responsável conhece a pessoa e área que acompanha, as ações de organização e o Histórico/Resumo conforme a autorização; Integrante conhece a rotina autorizada e as marcações/observações que lhe cabem, sem obrigação de preencher tudo. Exemplos de navegação nunca concedem acesso a recursos indisponíveis. |
+| PIL-P01-05 | Os dois fluxos obedecem Família Viva, mobile-first e acessibilidade: texto breve, hierarquia e exemplos legíveis, botões e foco visíveis, toque e teclado, contraste e movimento reduzido, sem rolagem horizontal em 320 px. Ilustrações ou demonstrações de interface são opcionais, genéricas, próprias/licenciadas e sem dados reais; a compreensão não depende delas. |
+| PIL-P01-06 | Preservar a semântica e armazenamento unitário de apresentação vista (servidor, por conta), recuperação em caso de falha e regra de revisão sem alterar o registro; contas que já a viram podem consultar a versão atual por Como funciona, sem reexibição automática, reset de estado, novo versionamento ou métricas de cliques. Preservar a jornada pública, autenticação e limites de acesso sem regressão. |
+
+### Direção de comunicação aprovada
+
+Redação de referência para a página pública, não texto imutável: **“Cuide de quem você ama. Acompanhe cada pequena conquista.”** Um espaço gratuito para organizar os cuidados, estimular o desenvolvimento das crianças e acompanhar a evolução das pessoas da família, sem transformar o dia a dia em obrigação.
+
+- **Desenvolvimento:** atividades reais e jogos convidam a praticar memória, atenção, criatividade e raciocínio. Brincar, conversar e solucionar desafios juntos são oportunidades de aprender, respeitando o ritmo individual.
+- **Cuidados:** organizar medicamentos, consultas e exames, acompanhar a rotina e dividir o cuidado com quem pode ajudar.
+- **Evolução:** consultar histórico e resumos dos registros existentes sem redigitar as informações.
+
+CTA principal Criar minha família e CTA de entrada Acessar minha família, com campo e validação de identificador já existentes. Tom positivo, orientado a benefícios cotidianos, não publicitário enganoso: não sugerir desempenho garantido ou que a criança precise usar jogos para se desenvolver. A gratuidade expressa a intenção de ajudar sem cobrança de uso; não representa autorização de lançamento ou garantia comercial futura. Como fundamento da redação, consultar [UNICEF Brasil — As crianças aprendem por meio das brincadeiras](https://www.unicef.org/brazil/central-da-primeira-infancia/criancas-aprendem-por-meio-das-brincadeiras). A fonte apoia a ideia geral de brincar e aprender, não demonstra eficácia específica da plataforma.
+
+### Roteiro do minitutorial por perfil
+
+Cada linha contém um conteúdo esperado e uma direção de ação. Ajustes de frase, ícones, exemplos e composição são L1/L2 de UX, desde que atendam os requisitos; não exigem aprovação individual.
+
+| Perfil | Tela | Propósito e ação concreta |
+|---|---:|---|
+| Administrador | 1 | Boas-vindas e impacto: um espaço para cuidados, desenvolvimento e memórias, sem cobrança. |
+| Administrador | 2 | Gestão da família → adicionar pessoas e organizar participantes/convites conforme as permissões vigentes. |
+| Administrador | 3 | Selecionar uma pessoa → Cuidados (Rotina, Medicamentos, Consultas e exames) ou Desenvolvimento (Biblioteca, atividades reais e jogos, Recompensas), conforme áreas habilitadas. |
+| Administrador | 4 | Acompanhar Histórico/Resumo de cada pessoa; rever a explicação em Configurações → Como funciona. |
+| Responsável | 1 | Cuidar e estimular no cotidiano, registrar o necessário e valorizar experiências, não pontuações como medida de capacidade. |
+| Responsável | 2 | Selecionar a pessoa → Cuidados: encontrar a rotina e organizar os cuidados autorizados, se a área estiver disponível. |
+| Responsável | 3 | Desenvolvimento: Biblioteca, atividades reais/jogos e Recompensas; acompanhar Histórico/Resumo quando autorizados. Recurso indisponível é apresentado apenas como exemplo de uma área da plataforma, não como ação concedida. |
+| Integrante | 1 | Cuidar em conjunto, com simplicidade e respeito à autonomia de cada pessoa. |
+| Integrante | 2 | Selecionar a pessoa e sua Rotina autorizada → consultar o combinado e registrar observação/ocorrência quando necessário e permitido. |
+
+### Critérios de aceitação adicionais
+
+- CA-PIL-P01-01 (PIL-P01-01/02): sessão anônima acessa `/` e `/f` e encontra a mesma proposta de valor, informação de gratuidade, os três eixos e os dois caminhos Criar/Acessar. A criação abre `/f/criar`; endereço válido leva a `/f/{slug}/entrar`; validação de endereço inválido e convite permanecem funcionais. Não aparece referência a família real, promessa de lançamento ou recurso ausente.
+- CA-PIL-P01-02 (PIL-P01-02/05): revisão de conteúdo confirma exemplos verídicos das três áreas, linguagem de benefício não determinista, nenhuma promessa clínica/escolar/profissional, nenhum material que incentive comparação, cobrança ou tela em lugar de convívio. Em 320, 390 e 1280 px, título, blocos e CTAs são legíveis e operáveis, sem rolagem horizontal; foco, contraste e alvos de toque conforme guia vigente.
+- CA-PIL-P01-03 (PIL-P01-03/04): com contas fictícias dos três perfis, conferir as sequências de 4, 3 e 2 telas, respectivamente, conteúdo específico do perfil e caminhos condizentes com as autorizações. Administrador recebe orientação consistente com a decisão 1A, sem a afirmação antiga de que não vê automaticamente dados da própria família; Responsável e Integrante não recebem promessa de acesso irrestrito. Preservar os títulos anunciados, indicador de posição e controles com toque e teclado.
+- CA-PIL-P01-04 (PIL-P01-03/05/06): manter aceites LAN-APR-01 a LAN-APR-05: Pular/Começar registram visto; novo login em outro navegador não reexibe; falha não bloqueia entrada; Configurações → Como funciona exibe o roteiro vigente sem modificar o registro; movimento reduzido, foco e 320 px sem rolagem horizontal. Conta com apresentação já vista não é reiniciada pela atualização da copy.
+- CA-PIL-P01-05 (PIL-P01-01/04/06): regressões E1-ENT e FUN-04 passam; nenhuma alteração de permissão, endpoint, regra de persistência, criação de conta, cadastro, convite, sessão, rota de acesso ou dado sensível. Sem métricas novas de apresentação.

@@ -1,12 +1,12 @@
 /** Testes do validador, do sincronizador e da exportação, em diretórios temporários. */
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { exportarKit } from "./exportar-kit.mjs";
 import { sincronizar } from "./sincronizar-agentes.mjs";
-import { SEM_ADAPTADOR, validar } from "./validar-esteira.mjs";
+import { SEM_ADAPTADOR, qg2PorTicket, ticketAberto, validar } from "./validar-esteira.mjs";
 
 function kit(t, { adaptador = true } = {}) {
   const raiz = mkdtempSync(join(tmpdir(), "kit-"));
@@ -90,6 +90,40 @@ test("acusa comando inexistente, crítico opcional e requisito indefinido", (t) 
   for (const m of ["comando inexistente", "não aceita seExistir", "regex inválida", 'requer "z"']) acusa(m);
 });
 
+test("acusa reaproveitavel fora dos perfis ou não booleano", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.criticos.push({ nome: "r", cmd: "npm run lint", padroes: ["^x/"], reaproveitavel: true });
+  });
+  acusa("só perfis aceitam reaproveitavel");
+  editarJson("esteira.config.json", (c) => {
+    c.criticos.pop();
+    c.perfis.qg1.push({ nome: "b", cmd: "npm run lint", reaproveitavel: "sim" });
+  });
+  acusa("reaproveitavel deve ser true ou false");
+});
+
+test("acusa qg2NoTicket que não é lista de regex válidas", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.qg2NoTicket = ["["];
+  });
+  acusa("regex inválida em qg2NoTicket");
+  editarJson("esteira.config.json", (c) => {
+    c.qg2NoTicket = "^src/";
+  });
+  acusa("qg2NoTicket deve ser lista");
+});
+
+test("acusa telasPorArea sem rota, com regex inválida ou perfil indefinido", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.limiteCapturasVistas = 0;
+    c.telasPorArea = [{ padroes: ["["], rotas: ["sem-barra"], perfil: "fantasma" }];
+  });
+  for (const m of ["regex inválida em telasPorArea/0", "rotas começando por /", 'perfil "fantasma"', "limiteCapturasVistas"]) acusa(m);
+});
+
 test("acusa espelho divergente e arquivo sem fonte", (t) => {
   const { raiz, editar, acusa } = kit(t);
   editar(".agents/skills/tdd/SKILL.md", (x) => `${x}mudou`);
@@ -108,12 +142,70 @@ test("sincronizar remove só o que gerou", (t) => {
   assert.ok(existsSync(join(raiz, ".agents/skills/solto.md")));
 });
 
+test("acusa ticket aberto com QG-2 por ticket e pasta sem Fecha entrega", (t) => {
+  const { raiz, editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.tickets = "tk";
+  });
+  const ticket = (rel, status, execucao, extra = "") => {
+    mkdirSync(join(raiz, "tk", rel, ".."), { recursive: true });
+    writeFileSync(join(raiz, "tk", rel), `# T\n\n**Status:** ${status}\n${extra}\n## Execução no Claude Code\n\n${execucao}\n\n## Outra\n\nQG-2 aqui não conta.\n`);
+  };
+  const porTicket = "`/implementar` com tdd, QG-1, verificador, QG-2 e revisao-codigo.";
+  const padrao = "`/implementar` (tdd, QG-1, revisao-codigo, verificador; QG-2 só se casar com qg2NoTicket).";
+  ticket("d1/01-a.md", "PENDING", porTicket);
+  ticket("d1/02-b.md", "aguarda 01", padrao);
+  ticket("d1/03-c.md", "COMPLETED", porTicket);
+  ticket("d2/01-x.md", "COMPLETED", porTicket);
+  ticket("d2/02-y.md", "PENDING — proposto, aguarda priorização", padrao);
+  ticket("d2/03-z.md", "BLOCKED — descartado", padrao);
+  ticket("d2/04-w.md", "**FECHAMENTO TRANSFERIDO** para outro", padrao);
+  const erros = () => validar(raiz).erros.filter((e) => e.startsWith("tk/"));
+  acusa("tk/d1/01-a.md: execução manda rodar QG-2 por ticket");
+  acusa('tk/d1: tickets abertos sem nenhum "**Fecha entrega:** sim"');
+  assert.equal(erros().length, 2, JSON.stringify(erros()));
+
+  ticket("d1/01-a.md", "PENDING", padrao);
+  ticket("d1/02-b.md", "aguarda 01", padrao, "\n**Fecha entrega:** sim\n");
+  assert.deepEqual(erros(), []);
+  // Fecha entrega só conta em ticket aberto.
+  ticket("d1/02-b.md", "COMPLETED", padrao, "\n**Fecha entrega:** sim\n");
+  acusa('tk/d1: tickets abertos sem nenhum "**Fecha entrega:** sim"');
+});
+
+test("acusa recargaLocal com requisito sem URL, sem comandos ou exceto inexistente", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.ambiente.cmdApenas = { cmd: "x" };
+    c.recargaLocal = { requisito: "cmdApenas", exceto: ["fantasma"] };
+    delete c.ambienteTela;
+  });
+  for (const m of ['recargaLocal requer "cmdApenas"', "recargaLocal sem cmds", "checagem inexistente fantasma"]) acusa(m);
+});
+
+test("ticketAberto e qg2PorTicket", () => {
+  assert.equal(ticketAberto("**Status:** READY"), true);
+  assert.equal(ticketAberto("**Demanda:** `X` · **Status:** PENDING · **Depende de:** 02"), true);
+  assert.equal(ticketAberto("**Status:** PENDING: proposto."), false);
+  assert.equal(ticketAberto("**Status:** COMPLETED (base `a`)"), false);
+  assert.equal(ticketAberto("**Status:** NÃO EXECUTADO — encerrada"), false);
+  assert.equal(ticketAberto("**Status:** SUPERSEDED — absorvido"), false);
+  assert.equal(ticketAberto("sem status"), false);
+  assert.equal(qg2PorTicket("## Execução no Claude Code\n\nQG-1 e QG-2.\n"), true);
+  assert.equal(qg2PorTicket("## Execução no Claude Code\n\nQG-2 só se casar com qg2NoTicket.\n"), false);
+  assert.equal(qg2PorTicket("## Execução no Claude Code\n\nQG-1.\n\n## Depois\n\nQG-2 PASS.\n"), false);
+});
+
 test("acusa hook sem PowerShell, CLAUDE.md longo e estado inválido", (t) => {
   const { editar, editarJson, acusa } = kit(t);
   editarJson(".claude/settings.json", (s) => {
     s.hooks.PreToolUse[0].matcher = "Bash|mcp__.*";
   });
   acusa("não cobre PowerShell");
+  editarJson(".claude/settings.json", (s) => {
+    delete s.hooks.UserPromptSubmit;
+  });
+  acusa("UserPromptSubmit");
   editar("CLAUDE.md", (x) => x + "\nlinha".repeat(40));
   acusa("menos de 40");
   editarJson("docs/esteira/estado/atual.json", (e) => {

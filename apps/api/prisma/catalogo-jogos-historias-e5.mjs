@@ -4,8 +4,13 @@
  * duas variantes por fase, aprovadas pela régua (npm run regua:jogos -w @pef/api -- --estrito).
  * Conteúdo gerado e congelado; revisão humana na homologação.
  */
-/* v3 (ticket 13): três degraus — com nome, só figura e com cena intrusa. */
-export const CATALOGO_JOGOS_HISTORIAS_E5 = [
+import { NIVEIS_HISTORIAS } from "./catalogo-jogos-historias-niveis.mjs";
+
+/**
+ * Fácil na raiz das fases.
+ * v3 (ticket 13): três degraus — com nome, só figura e com cena intrusa.
+ */
+const HISTORIAS_FACIL = [
   {
     id: "historias-cenas",
     nome: "Histórias em cenas",
@@ -22,7 +27,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 1,
         trilha: "pequenos",
         titulo: "2 cenas",
-        objetivo: "Ordene as 2 cenas do começo ao fim.",
+        objetivo: "Ordene as cenas do começo ao fim.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -63,7 +68,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 2,
         trilha: "pequenos",
         titulo: "3 cenas",
-        objetivo: "Ordene as 3 cenas do começo ao fim.",
+        objetivo: "Ordene as cenas do começo ao fim.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -116,7 +121,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 3,
         trilha: "pequenos",
         titulo: "3 cenas",
-        objetivo: "Ordene as 3 cenas do começo ao fim.",
+        objetivo: "Ordene as cenas do começo ao fim.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -167,7 +172,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 4,
         trilha: "pequenos",
         titulo: "4 cenas",
-        objetivo: "Ordene as 4 cenas do começo ao fim.",
+        objetivo: "Ordene as cenas do começo ao fim.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -230,7 +235,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 5,
         trilha: "pequenos",
         titulo: "4 cenas",
-        objetivo: "Ordene as 4 cenas do começo ao fim.",
+        objetivo: "Ordene as cenas do começo ao fim.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -291,7 +296,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 6,
         trilha: "medios",
         titulo: "4 cenas só com figuras",
-        objetivo: "Ordene as 4 cenas olhando só as figuras.",
+        objetivo: "Ordene as cenas olhando só as figuras.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -356,7 +361,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 7,
         trilha: "medios",
         titulo: "5 cenas só com figuras",
-        objetivo: "Ordene as 5 cenas olhando só as figuras.",
+        objetivo: "Ordene as cenas olhando só as figuras.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -431,7 +436,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 8,
         trilha: "medios",
         titulo: "5 cenas só com figuras",
-        objetivo: "Ordene as 5 cenas olhando só as figuras.",
+        objetivo: "Ordene as cenas olhando só as figuras.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -504,7 +509,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 9,
         trilha: "medios",
         titulo: "6 cenas só com figuras",
-        objetivo: "Ordene as 6 cenas olhando só as figuras.",
+        objetivo: "Ordene as cenas olhando só as figuras.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -589,7 +594,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 10,
         trilha: "medios",
         titulo: "6 cenas só com figuras",
-        objetivo: "Ordene as 6 cenas olhando só as figuras.",
+        objetivo: "Ordene as cenas olhando só as figuras.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -672,7 +677,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 11,
         trilha: "grandes",
         titulo: "6 cenas e 1 intrusa",
-        objetivo: "Ordene as 6 cenas da história e deixe de fora a que não faz parte.",
+        objetivo: "Ordene as cenas da história e deixe de fora as que não fazem parte.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -771,7 +776,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 12,
         trilha: "grandes",
         titulo: "7 cenas e 1 intrusa",
-        objetivo: "Ordene as 7 cenas da história e deixe de fora a que não faz parte.",
+        objetivo: "Ordene as cenas da história e deixe de fora as que não fazem parte.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -880,7 +885,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 13,
         trilha: "grandes",
         titulo: "7 cenas e 1 intrusa",
-        objetivo: "Ordene as 7 cenas da história e deixe de fora a que não faz parte.",
+        objetivo: "Ordene as cenas da história e deixe de fora as que não fazem parte.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -987,7 +992,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 14,
         trilha: "grandes",
         titulo: "8 cenas e 2 intrusas",
-        objetivo: "Ordene as 8 cenas da história e deixe de fora a que não faz parte.",
+        objetivo: "Ordene as cenas da história e deixe de fora as que não fazem parte.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1116,7 +1121,7 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
         numero: 15,
         trilha: "grandes",
         titulo: "8 cenas e 2 intrusas",
-        objetivo: "Ordene as 8 cenas da história e deixe de fora a que não faz parte.",
+        objetivo: "Ordene as cenas da história e deixe de fora as que não fazem parte.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1242,3 +1247,23 @@ export const CATALOGO_JOGOS_HISTORIAS_E5 = [
     ]
   }
 ];
+
+/**
+ * PILOTO-01, ticket 02 (PIL-P03-01/02): Médio, Difícil e Expert com histórias próprias em cada fase,
+ * no lugar do deslocamento com teto. O objetivo fica na raiz da fase e vale para os quatro níveis,
+ * que têm quantidades de cenas diferentes; por isso ele não diz quantas cenas há.
+ */
+export const CATALOGO_JOGOS_HISTORIAS_E5 = HISTORIAS_FACIL.map((jogo) => ({
+  ...jogo,
+  fases: jogo.fases.map((fase, indice) => ({
+    ...fase,
+    configuracao: {
+      ...fase.configuracao,
+      niveis: {
+        medio: NIVEIS_HISTORIAS.medio[indice],
+        dificil: NIVEIS_HISTORIAS.dificil[indice],
+        expert: NIVEIS_HISTORIAS.expert[indice],
+      },
+    },
+  })),
+}));

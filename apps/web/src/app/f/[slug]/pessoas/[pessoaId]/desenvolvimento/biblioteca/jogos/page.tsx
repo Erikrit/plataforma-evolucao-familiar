@@ -2,48 +2,42 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import {
-  Button,
-  Card,
   Container,
-  Drawer,
-  Progress,
-  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
   Text,
   Title,
   UnstyledButton,
+  VisuallyHidden,
 } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { CabecalhoBiblioteca } from "@/componentes/desenvolvimento/cabecalho-biblioteca";
-import { IconeJogoCatalogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
+import { corDoJogo, IconeJogoCatalogo } from "@/componentes/desenvolvimento/icone-jogo-catalogo";
 import { NavegacaoBiblioteca } from "@/componentes/desenvolvimento/navegacao-biblioteca";
+import { CapaJogo } from "@/componentes/desenvolvimento/jogos/capa-jogo";
 import { CatalogoJogosAutorizado } from "@/componentes/desenvolvimento/jogos/catalogo-jogos";
 import estilosJogos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 import { EstadoCarregando, EstadoVazio } from "@/componentes/feedback";
 import { coresPef } from "@/tema/mantine";
-import type { FaseJogoResumo, JogoResumo } from "@/lib/api";
-import { agruparPorTrilha } from "@/lib/trilhas-jogos";
-import { Figura } from "@/componentes/desenvolvimento/jogos/figura";
+import type { JogoResumo } from "@/lib/api";
 import { CREDITO_TWEMOJI } from "@/lib/figuras-twemoji";
 import {
   jogoComTodasFasesConcluidas,
+  jogoCorrespondeASituacao,
   nomeCurtoJogo,
-  primeiraFasePendente,
 } from "@/lib/catalogo-visual-jogos";
+import { destinoAberturaDoJogo } from "@/lib/mapa-fases";
 import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
 import {
   categoriaDosJogos,
   consultaCatalogoJogos,
-  faseCorrespondeAoFiltro,
   filtroFasesDosJogos,
   TODAS_CATEGORIAS_JOGOS,
-  type FiltroFasesJogos,
 } from "@/lib/filtros-jogos";
+import { jogoParaContinuar } from "@/lib/comemoracao-jogo";
 
 const CATEGORIAS = [
   { value: TODAS_CATEGORIAS_JOGOS, label: "Todas" },
@@ -53,205 +47,117 @@ const CATEGORIAS = [
   })),
 ];
 
-const ROTULOS_FASE: Record<FaseJogoResumo["estado"], string> = {
-  nao_explorada: "Não explorada",
-  experimentada: "Experimentada",
-  concluida: "Concluída",
-};
+/** PALCO 08D: Situação por jogo (parâmetro `fases` mantido na URL para links já salvos). */
+const SITUACOES = [
+  { value: "todas", label: "Todos" },
+  { value: "concluidas", label: "Concluídos" },
+  { value: "pendentes", label: "Não concluídos" },
+];
 
-function IconeEstadoFase({ estado }: { estado: FaseJogoResumo["estado"] }) {
-  const comum = {
-    width: 14,
-    height: 14,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2.2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-    className: estilosJogos.iconeEstadoFase,
-  };
-
-  if (estado === "concluida") {
-    return (
-      <svg {...comum}>
-        <path d="M20 6 9 17l-5-5" />
-      </svg>
-    );
-  }
-  if (estado === "experimentada") {
-    return (
-      <svg {...comum}>
-        <circle cx="12" cy="12" r="7" />
-        <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...comum}>
-      <circle cx="12" cy="12" r="7" />
-    </svg>
-  );
+function consultaComMapa(consulta: string) {
+  if (!consulta) return "?mapa=1";
+  return `${consulta}&mapa=1`;
 }
 
-function fasesVisiveis(jogo: JogoResumo, filtro: FiltroFasesJogos) {
-  return jogo.fases.filter((fase) => faseCorrespondeAoFiltro(fase, filtro));
+/** Filtros atuais do catálogo + nível em que o jogo continua, para o link de entrada. */
+function consultaDoJogo(consulta: string, jogo: JogoResumo) {
+  const busca = new URLSearchParams(consulta.startsWith("?") ? consulta.slice(1) : consulta);
+  return consultaCatalogoJogos({
+    categoria: busca.get("categoria"),
+    fases: busca.get("fases"),
+    nivel: jogo.nivelContinuar ?? "facil",
+  });
 }
 
-function ItemCatalogoJogo({
-  jogo,
+/** JOG-V2-01: jogo em andamento; abre a fase pendente. */
+function CartaoContinuar({
+  jogos,
   consulta,
   biblioteca,
 }: {
-  jogo: JogoResumo;
+  jogos: JogoResumo[];
   consulta: string;
   biblioteca: string;
 }) {
-  const router = useRouter();
-  const ehCelular = useMediaQuery("(max-width: 47.99em)", true);
-  const [escolhaAberta, setEscolhaAberta] = useState(false);
-  const concluidas = jogo.fases.filter((fase) => fase.estado === "concluida")
-    .length;
-  const total = jogo.fases.length;
-  const completo = jogoComTodasFasesConcluidas(jogo.fases);
-  const pendente = primeiraFasePendente(jogo.fases);
+  const continuar = jogoParaContinuar(jogos);
+  if (!continuar) return null;
+  const { jogo, faseNumero } = continuar;
+  const cores = corDoJogo(jogo.id);
   const nomeCurto = nomeCurtoJogo(jogo.id, jogo.nome);
-  const percentual = total > 0 ? (concluidas / total) * 100 : 0;
-  const trilhas = agruparPorTrilha(jogo.fases);
-
-  function aoTocarIcone() {
-    if (completo || pendente == null) {
-      setEscolhaAberta(true);
-      return;
-    }
-    router.push(
-      `${biblioteca}/${jogo.id}/fases/${pendente}/jogar${consulta}`,
-    );
-  }
-
+  const consultaNivel = consultaDoJogo(consulta, jogo);
+  // PALCO 08: sem números/marcadores de fase na tela do catálogo; só nome e ícone.
   return (
-    <Stack gap={6} className={estilosJogos.itemCatalogo}>
-      <UnstyledButton
-        type="button"
-        className={estilosJogos.miniaturaJogo}
-        aria-label={jogo.nome}
-        onClick={aoTocarIcone}
-      >
-        <span className={estilosJogos.miniaturaIcone}>
-          <IconeJogoCatalogo jogoId={jogo.id} />
-        </span>
-        <Text
-          component="span"
-          size="xs"
-          fw={600}
-          ta="center"
-          lineClamp={2}
-          className={estilosJogos.miniaturaNome}
-        >
+    <UnstyledButton
+      component={Link}
+      href={`${biblioteca}/${jogo.id}/fases/${faseNumero}/jogar${consultaNivel}`}
+      className={estilosJogos.cartaoContinuar}
+      style={{
+        ["--fundo-jogo" as string]: cores.fundo,
+        ["--base-jogo" as string]: cores.traço,
+      }}
+      aria-label={`Continuar ${jogo.nome}`}
+    >
+      <span className={estilosJogos.cartaoContinuarIcone}>
+        <IconeJogoCatalogo jogoId={jogo.id} />
+      </span>
+      <Stack gap={0} style={{ minWidth: 0 }}>
+        <Text size="sm" fw={700} c={coresPef.desenvolvimentoTexto}>
+          Continuar
+        </Text>
+        <Text fw={800} size="lg" lineClamp={1} ff="heading">
           {nomeCurto}
         </Text>
-      </UnstyledButton>
-      <Text size="xs" c="dimmed" ta="center" aria-live="polite">
-        {concluidas} de {total}
-      </Text>
-      <Progress
-        value={percentual}
-        size="sm"
-        radius="xl"
-        aria-label={`${concluidas} de ${total} fases concluídas`}
-        styles={{
-          root: { backgroundColor: "#E6F6EA" },
-          section: { backgroundColor: "#8FD6A0" },
-        }}
-      />
-      {/* Ticket 15: Escolher fase só aparece depois de concluir a trilha inteira. */}
-      {completo ? (
-        <Button
-          type="button"
-          variant="light"
-          size="compact-sm"
-          fullWidth
-          style={{ minHeight: 40 }}
-          onClick={() => setEscolhaAberta(true)}
-        >
-          Escolher fase
-        </Button>
-      ) : null}
+      </Stack>
+    </UnstyledButton>
+  );
+}
 
-      <Drawer
-        opened={escolhaAberta}
-        onClose={() => setEscolhaAberta(false)}
-        position={ehCelular ? "bottom" : "right"}
-        title={jogo.nome}
-        padding="md"
-        size={ehCelular ? "auto" : "md"}
+/** Destino do toque no cartão: primeira fase pendente, ou o mapa se tudo estiver concluído. */
+function destinoDoCartao(jogo: JogoResumo, consulta: string, biblioteca: string, abrirMapa: boolean) {
+  const destino = destinoAberturaDoJogo(jogo.fases);
+  const consultaNivel = consultaDoJogo(consulta, jogo);
+  if (destino.tipo === "mapa") {
+    const faseBase = jogo.fases[0]?.numero ?? 1;
+    return `${biblioteca}/${jogo.id}/fases/${faseBase}/jogar${consultaComMapa(consultaNivel)}`;
+  }
+  return `${biblioteca}/${jogo.id}/fases/${destino.numero}/jogar${
+    abrirMapa ? consultaComMapa(consultaNivel) : consultaNivel
+  }`;
+}
+
+/** PALCO 08D: cartão inteiro acionável, com capa ilustrada, nome completo e ✓ discreto. */
+function CartaoJogo({
+  jogo,
+  indice,
+  consulta,
+  biblioteca,
+  abrirMapa,
+}: {
+  jogo: JogoResumo;
+  indice: number;
+  consulta: string;
+  biblioteca: string;
+  abrirMapa: boolean;
+}) {
+  const concluido = jogoComTodasFasesConcluidas(jogo.fases);
+  return (
+    <li className={estilosJogos.itemCatalogo}>
+      <Link
+        href={destinoDoCartao(jogo, consulta, biblioteca, abrirMapa)}
+        className={estilosJogos.cartaoJogo}
       >
-        <Stack gap="sm">
-          <Text size="sm" c="dimmed">
-            {concluidas} de {total} fases concluídas
-          </Text>
-          {trilhas.map((grupo) => (
-            <Stack key={grupo.trilha} gap={6}>
-              {trilhas.length > 1 ? (
-                <Title order={3} size="sm" id={`trilha-${jogo.id}-${grupo.trilha}`}>
-                  {grupo.nome}
-                </Title>
-              ) : null}
-              <div
-                role="list"
-                aria-labelledby={
-                  trilhas.length > 1 ? `trilha-${jogo.id}-${grupo.trilha}` : undefined
-                }
-                className={estilosJogos.seletorFases}
-                style={{
-                  gridTemplateColumns: `repeat(${Math.min(grupo.fases.length, 5)}, minmax(0, 1fr))`,
-                }}
-              >
-                {grupo.fases.map((fase) => {
-                  const rotuloEstado = ROTULOS_FASE[fase.estado];
-                  // Ticket 15: até concluir a trilha, só a próxima fase pendente abre.
-                  if (!fase.liberada) {
-                    return (
-                      <div
-                        key={fase.numero}
-                        role="listitem"
-                        aria-disabled="true"
-                        aria-label={`Fase ${fase.numero}, ${fase.titulo}, bloqueada até concluir as anteriores`}
-                        className={estilosJogos.opcaoFase}
-                        data-estado="bloqueada"
-                      >
-                        <span aria-hidden="true"><Figura simbolo="🔒" /></span>
-                        <span className={estilosJogos.numeroFase}>{fase.numero}</span>
-                        <span className={estilosJogos.rotuloEstadoFase}>Bloqueada</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <UnstyledButton
-                      key={fase.numero}
-                      type="button"
-                      role="listitem"
-                      component={Link}
-                      href={`${biblioteca}/${jogo.id}/fases/${fase.numero}/jogar${consulta}`}
-                      aria-label={`Fase ${fase.numero}, ${fase.titulo}, ${rotuloEstado}`}
-                      className={estilosJogos.opcaoFase}
-                      data-estado={fase.estado}
-                    >
-                      <IconeEstadoFase estado={fase.estado} />
-                      <span className={estilosJogos.numeroFase}>{fase.numero}</span>
-                      <span className={estilosJogos.rotuloEstadoFase}>
-                        {rotuloEstado}
-                      </span>
-                    </UnstyledButton>
-                  );
-                })}
-              </div>
-            </Stack>
-          ))}
-        </Stack>
-      </Drawer>
-    </Stack>
+        <CapaJogo jogoId={jogo.id} indice={indice} concluido={concluido} />
+        <span className={estilosJogos.legendaJogo}>
+          <span className={estilosJogos.nomeJogo}>
+            {jogo.nome}
+            {concluido ? <VisuallyHidden>, concluído</VisuallyHidden> : null}
+          </span>
+          <span className={estilosJogos.jogarJogo} aria-hidden>
+            ▶
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }
 
@@ -260,11 +166,12 @@ function ListaJogos() {
   const router = useRouter();
   const busca = useSearchParams();
   const filtroCategoria = categoriaDosJogos(busca.get("categoria"));
-  const filtroFases = filtroFasesDosJogos(busca.get("fases"));
+  const situacao = filtroFasesDosJogos(busca.get("fases"));
+  const escolher = busca.get("escolher");
   const biblioteca = caminho + "/biblioteca/jogos";
   const consulta = consultaCatalogoJogos({
     categoria: filtroCategoria,
-    fases: filtroFases,
+    fases: situacao,
   });
 
   function atualizarConsulta(parcial: {
@@ -275,113 +182,80 @@ function ListaJogos() {
       biblioteca +
         consultaCatalogoJogos({
           categoria: parcial.categoria ?? filtroCategoria,
-          fases: parcial.fases ?? filtroFases,
+          fases: parcial.fases ?? situacao,
         }),
       { scroll: false },
     );
   }
 
   return (
-    <Container size="sm" px={0}>
+    <Container size="md" px={0}>
       <Stack gap="lg">
         <CabecalhoBiblioteca />
         <NavegacaoBiblioteca atual="jogos" />
         <CatalogoJogosAutorizado>
-          {({ jogos, destaques }) => {
+          {({ jogos }) => {
             if (jogos.length === 0) {
-              return <EstadoVazio titulo="Nenhum jogo disponível" />;
+              return <EstadoVazio area="desenvolvimento" titulo="Nenhum jogo disponível" />;
             }
 
             const porCategoria =
               filtroCategoria === TODAS_CATEGORIAS_JOGOS
                 ? jogos
                 : jogos.filter((jogo) => jogo.categoria === filtroCategoria);
-            const filtrados = porCategoria.filter(
-              (jogo) => fasesVisiveis(jogo, filtroFases).length > 0,
+            const filtrados = porCategoria.filter((jogo) =>
+              jogoCorrespondeASituacao(jogo.fases, situacao),
             );
-            const porId = new Map(porCategoria.map((jogo) => [jogo.id, jogo]));
-            const emDestaque = (destaques ?? [])
-              .map((id) => porId.get(id))
-              .filter((jogo): jogo is JogoResumo => jogo !== undefined);
 
             return (
-              <Stack gap="md">
-                <Select
-                  label="Categoria"
-                  allowDeselect={false}
-                  value={filtroCategoria}
-                  data={CATEGORIAS}
-                  onChange={(valor) =>
-                    atualizarConsulta({
-                      categoria: valor ?? TODAS_CATEGORIAS_JOGOS,
-                    })
-                  }
+              <Stack gap="md" className={estilosJogos.areaCatalogo}>
+                <CartaoContinuar
+                  jogos={jogos}
+                  consulta={consulta}
+                  biblioteca={biblioteca}
                 />
-                <SegmentedControl
-                  fullWidth
-                  value={filtroFases}
-                  onChange={(valor) =>
-                    atualizarConsulta({ fases: valor })
-                  }
-                  data={[
-                    { label: "Todas", value: "todas" },
-                    { label: "Concluídas", value: "concluidas" },
-                    { label: "Não concluídas", value: "pendentes" },
-                  ]}
-                  aria-label="Filtro de fases"
-                />
-                {emDestaque.length ? (
-                  <Card
-                    withBorder
-                    padding="md"
-                    radius="md"
-                    style={{
-                      background: `linear-gradient(180deg, ${coresPef.primariaSuave}, #F8FBFF)`,
-                      borderColor: "#C9D8F2",
-                    }}
-                  >
-                    <Stack gap="xs">
-                      <Title order={2} size="h4">
-                        Em destaque
-                      </Title>
-                      {emDestaque.map((jogo) => {
-                        const concluidas = jogo.fases.filter(
-                          (fase) => fase.estado === "concluida",
-                        ).length;
-                        return (
-                          <Text key={jogo.id} size="sm">
-                            <Text span fw={600}>
-                              {jogo.nome}
-                            </Text>
-                            {" · "}
-                            {concluidas} de {jogo.fases.length} fases
-                          </Text>
-                        );
-                      })}
-                    </Stack>
-                  </Card>
-                ) : null}
+                <Title order={2} className={estilosJogos.tituloCatalogo}>
+                  Jogos digitais
+                </Title>
+                <SimpleGrid cols={2} spacing={9} className={estilosJogos.filtrosCatalogo}>
+                  <Select
+                    label="Categoria"
+                    allowDeselect={false}
+                    value={filtroCategoria}
+                    data={CATEGORIAS}
+                    onChange={(valor) =>
+                      atualizarConsulta({
+                        categoria: valor ?? TODAS_CATEGORIAS_JOGOS,
+                      })
+                    }
+                  />
+                  <Select
+                    label="Situação"
+                    allowDeselect={false}
+                    value={situacao}
+                    data={SITUACOES}
+                    onChange={(valor) => atualizarConsulta({ fases: valor ?? "todas" })}
+                  />
+                </SimpleGrid>
                 {filtrados.length === 0 ? (
                   <EstadoVazio
+                    area="desenvolvimento"
                     titulo="Nenhum jogo neste filtro"
-                    descricao="Ajuste a categoria ou o filtro de fases."
+                    descricao="Ajuste a categoria ou a situação."
                   />
                 ) : (
-                  <SimpleGrid
-                    cols={4}
-                    spacing={{ base: 8, sm: "md" }}
-                    verticalSpacing="md"
-                    className={estilosJogos.gradeCatalogo}
-                  >
-                    {filtrados.map((jogo) => (
-                      <ItemCatalogoJogo
+                  <ul className={estilosJogos.gradeCatalogo} aria-label="Jogos">
+                    {filtrados.map((jogo, indice) => (
+                      <CartaoJogo
                         key={jogo.id}
                         jogo={jogo}
+                        indice={indice}
                         consulta={consulta}
                         biblioteca={biblioteca}
+                        abrirMapa={escolher === jogo.id}
                       />
                     ))}
-                  </SimpleGrid>
+                  </ul>
                 )}
               </Stack>
             );

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semente ao Vento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#355d58,#172c29 83%);color:#fff1ce;font:16px system-ui,sans-serif}main{width:min(94vw,560px);margin:auto;padding:15px 0 20px}h1{font:700 clamp(30px,7vw,45px)/1 Georgia;margin:5px 0 9px}p{color:#e7efdb;margin:8px 0 14px}.scene{border:1px solid #a7ad82;border-radius:22px;overflow:hidden;box-shadow:0 14px 32px #14251d99}svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}.cuttable{cursor:crosshair}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{font:inherit;font-weight:700;min-height:44px;padding:8px 13px;border-radius:11px;background:#2b5147;color:#fff4d9;border:1px solid #96af98;cursor:pointer}button.primary{background:#f8ce80;color:#343424;border-color:#f8ce80}button:focus-visible,svg:focus-visible{outline:3px solid #ffe49e;outline-offset:3px}button:disabled{opacity:.5;cursor:default}#status{min-height:30px}.guide{pointer-events:none}.letter{font:700 13px system-ui;fill:#fff3d1;letter-spacing:.04em;text-anchor:middle}
+</style>
+<main>
+<h1>Semente ao Vento</h1>
+<p>Corte a corda no momento certo para a semente cair no vaso.</p>
+<div class="scene"><svg id="scene" viewBox="0 0 480 444" tabindex="0" role="group" aria-label="Corte a corda com um toque ou gesto. Enter também corta.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#73a8a2"/><stop offset="1" stop-color="#e9d69a"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#9c7255"/><stop offset="1" stop-color="#5e5140"/></linearGradient>
+<radialGradient id="seed" cx="32%" cy="28%"><stop stop-color="#ffe2a0"/><stop offset="1" stop-color="#c88051"/></radialGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#1f3a2c" flood-opacity=".55"/></filter>
+</defs>
+<rect width="480" height="444" fill="url(#sky)"/>
+<circle cx="372" cy="92" r="41" fill="#f5e0a5" opacity=".85"/>
+<path d="M0 248Q75 179 168 229T324 201T480 225V444H0Z" fill="#8aaf82"/>
+<path d="M0 316Q95 260 196 298T480 281V444H0Z" fill="#688e68"/>
+<path d="M0 390Q112 365 233 391T480 385V444H0Z" fill="#4c7558"/>
+<path d="M-16 68Q62 57 107 70T213 92Q227 101 213 111Q146 111 96 98T-13 105Z" fill="url(#wood)" stroke="#514c3b" stroke-width="3"/>
+<path d="M31 64q-18-27-31-24v17Zm47 5Q98 37 117 47Q101 69 78 69Zm54 9Q116 50 99 56Q113 76 132 78Z" fill="#4c785b" stroke="#39664c" stroke-width="2"/>
+<circle cx="203" cy="95" r="9" fill="#e7d3a1" stroke="#5c5141" stroke-width="3"/>
+<g filter="url(#shadow)">
+<ellipse cx="333" cy="414" rx="54" ry="9" fill="#314e40" opacity=".65"/>
+<path d="M284 362H382L371 409Q333 421 295 409Z" fill="#aa6e58" stroke="#6e4f42" stroke-width="3"/>
+<path d="M289 386Q333 396 376 386" fill="none" stroke="#d3906e" stroke-width="4"/>
+<ellipse cx="333" cy="360" rx="49" ry="11" fill="#674b42" stroke="#e1a281" stroke-width="5"/>
+</g>
+<g id="sprout" visibility="hidden"><path d="M333 359Q335 335 329 316" fill="none" stroke="#315f48" stroke-width="5" stroke-linecap="round"/><path d="M332 343Q299 337 298 313Q326 313 332 343ZM333 333Q346 302 366 311Q357 335 333 333Z" fill="#a8cb78" stroke="#3c7552" stroke-width="2"/></g>
+<g id="hintpath" class="guide" visibility="hidden"><path id="preview" fill="none" stroke="#fff5c2" stroke-width="4" stroke-dasharray="4 8" stroke-linecap="round"/><ellipse id="landing" cy="360" rx="9" ry="4" fill="none" stroke="#ffe5a1" stroke-width="2"/></g>
+<line id="rope" x1="203" y1="95" stroke="#f7dfab" stroke-width="5" stroke-linecap="round"/>
+<line id="cutzone" class="cuttable" x1="203" y1="95" stroke="transparent" stroke-width="31" stroke-linecap="round"/>
+<g id="ball" filter="url(#shadow)">
+<path d="M-15 4Q-23-10-7-18Q9-21 17-6Q24 9 8 17Q-7 23-15 4Z" fill="url(#seed)" stroke="#6d5141" stroke-width="2"/>
+<path d="M-8 8Q-11-4 4-12" fill="none" stroke="#f9dc9d" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg></div>
+<div class="actions"><button class="primary" id="cut">✂ Cortar corda</button><button id="hint" aria-pressed="false">Dica de trajetória</button><button id="reset">Recomeçar</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),scene=$('scene');
+const anchor={x:203,y:95},length=158,gravity=560,floor=360;
+const landingMin=292,landingMax=374;
+let mode,theta,omega,body,last,help=false,gesture=null;
+function pendulum(theta,omega){
+ return{x:anchor.x+length*Math.sin(theta),y:anchor.y+length*Math.cos(theta),vx:length*omega*Math.cos(theta),vy:-length*omega*Math.sin(theta)};
+}
+function advanceSwing(t,w,dt){
+ w-=gravity/length*Math.sin(t)*dt;
+ return[t+w*dt,w];
+}
+function advanceDrop(b,dt){return{x:b.x+b.vx*dt,y:b.y+b.vy*dt+gravity*dt*dt/2,vx:b.vx,vy:b.vy+gravity*dt};}
+function crossing(a,b){
+ if(a.y>floor||b.y<floor||b.y<=a.y)return null;
+ const x=a.x+(b.x-a.x)*(floor-a.y)/(b.y-a.y);
+ return{x,win:x>=landingMin&&x<=landingMax};
+}
+function reset(){
+ mode='ready';theta=-.93;omega=0;body=pendulum(theta,omega);gesture=null;last=undefined;
+ $('cut').disabled=false;$('sprout').setAttribute('visibility','hidden');
+ $('status').textContent='Toque na cena ou em Cortar corda para começar o balanço.';
+ $('cut').textContent='Começar balanço';
+ draw();
+}
+function start(){
+ if(mode!=='ready')return;
+ mode='swing';$('cut').textContent='✂ Cortar corda';
+ $('status').textContent='Deslize sobre a corda, toque nela ou use o botão para cortar.';
+}
+function cut(){
+ if(mode==='ready'){start();return;}
+ if(mode!=='swing')return;
+ mode='drop';$('cut').disabled=true;
+ $('status').textContent='A semente está caindo.';
+}
+function draw(){
+ const attached=mode==='ready'||mode==='swing';
+ for(const name of ['rope','cutzone']){
+  const el=$(name);el.setAttribute('x2',body.x);el.setAttribute('y2',body.y);
+  el.setAttribute('visibility',attached?'visible':'hidden');
+ }
+ $('ball').setAttribute('transform',`translate(${body.x} ${body.y})`);
+ $('ball').setAttribute('visibility',mode==='won'?'hidden':'visible');
+ $('hintpath').setAttribute('visibility',help&&attached?'visible':'hidden');
+ if(!help||!attached)return;
+ const time=(-body.vy+Math.sqrt(body.vy**2+2*gravity*(floor-body.y)))/gravity;
+ let d='';
+ for(let i=0;i<=16;i++){
+  const p=advanceDrop(body,time*i/16);d+=(i?'L':'M')+p.x+' '+p.y;
+ }
+ $('preview').setAttribute('d',d);
+ $('landing').setAttribute('cx',advanceDrop(body,time).x);
+}
+function tick(now){
+ if(last===undefined)last=now;
+ const dt=Math.min(.04,(now-last)/1000);last=now;
+ if(mode==='swing'){
+  [theta,omega]=advanceSwing(theta,omega,dt);body=pendulum(theta,omega);
+ }else if(mode==='drop'){
+  const old=body;body=advanceDrop(body,dt);
+  const hit=crossing(old,body);
+  if(hit?.win){
+   mode='won';$('sprout').setAttribute('visibility','visible');
+   $('status').textContent='A semente chegou ao vaso e brotou!';
+  }else if(body.y>421||body.x<-30||body.x>510){
+   mode='miss';body.x=Math.max(17,Math.min(463,body.x));body.y=Math.min(421,body.y);
+   $('status').textContent='A semente caiu fora do vaso. Recomece e tente outro momento.';
+  }
+ }
+ draw();requestAnimationFrame(tick);
+}
+function point(e){const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(scene.getScreenCTM().inverse());}
+function touchesRope(from,to){
+ const dx=body.x-anchor.x,dy=body.y-anchor.y;
+ const steps=Math.ceil(Math.hypot(to.x-from.x,to.y-from.y)/6)+1;
+ for(let i=0;i<=steps;i++){
+  const x=from.x+(to.x-from.x)*i/steps,y=from.y+(to.y-from.y)*i/steps;
+  const t=((x-anchor.x)*dx+(y-anchor.y)*dy)/(dx*dx+dy*dy);
+  if(t>.06&&t<.96&&Math.hypot(x-anchor.x-t*dx,y-anchor.y-t*dy)<15)return true;
+ }
+ return false;
+}
+scene.onpointerdown=e=>{
+ if(e.button!==0||gesture)return;
+ if(mode==='ready'){start();return;}
+ if(mode!=='swing')return;
+ const p=point(e);gesture={id:e.pointerId,p};scene.setPointerCapture(e.pointerId);
+ if(touchesRope(p,p))cut();
+};
+scene.onpointermove=e=>{
+ if(mode!=='swing'||gesture?.id!==e.pointerId)return;
+ const p=point(e);if(touchesRope(gesture.p,p))cut();gesture.p=p;
+};
+scene.onpointerup=scene.onpointercancel=e=>{if(gesture?.id===e.pointerId)gesture=null;};
+scene.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cut();}};
+$('cut').onclick=cut;
+$('hint').onclick=()=>{help=!help;$('hint').setAttribute('aria-pressed',String(help));draw();};
+$('reset').onclick=reset;
+reset();requestAnimationFrame(tick);
+</script>
+</html>

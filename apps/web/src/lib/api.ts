@@ -1,4 +1,5 @@
 import type { FaixaEtaria } from "./faixas-etarias";
+import type { MetadadosArquivo } from "./arquivo-exame";
 
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -36,6 +37,8 @@ export type CartaoInicio = {
   estadoConta?: EstadoContaPessoa;
   /** Só para administrador: se a pessoa já tem data de nascimento (M01 §16). */
   possuiDataNascimento?: boolean;
+  /** Só para quem administra: quem criou a família não pode ser desativado (M01 §18). */
+  criadorFamilia?: boolean;
   resumo: string;
   areasAutorizadas?: AreasAutorizadasCartao;
 };
@@ -195,7 +198,7 @@ export function formatarValidadeConvite(expiraEm?: string | null): string {
 }
 
 export const TEXTO_ADMINISTRACAO_FAMILIA =
-  "Gerencia pessoas, convites e acessos da família. O acesso a Cuidados e Desenvolvimento depende das responsabilidades de cada pessoa.";
+  "Gerencia pessoas, convites e acessos da família. Quem administra já acompanha Cuidados e Desenvolvimento das pessoas da família; demais participantes seguem as responsabilidades concedidas.";
 
 export type AcessosResposta = {
   modo: "administracao" | "proprios_dados";
@@ -547,6 +550,24 @@ export async function criarPessoa(
   return (await resposta.json()) as PessoaResumo;
 }
 
+/** Desativa pessoa da família (M01 §18); a API confere o nome digitado. */
+export async function desativarPessoa(
+  familiaId: string,
+  pessoaId: string,
+  nomeConfirmacao: string,
+) {
+  const resposta = await fetchApi(
+    `/familias/${familiaId}/pessoas/${pessoaId}/desativacao`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nomeConfirmacao }),
+    },
+  );
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return resposta.json();
+}
+
 export async function obterPessoa(familiaId: string, pessoaId: string) {
   const resposta = await fetchApi(
     `/familias/${familiaId}/pessoas/${pessoaId}`,
@@ -727,6 +748,8 @@ export type ExameLista = {
   consultaId?: string | null;
   anexoId?: string | null;
   criadoEm?: string;
+  /** Só metadados, e só para quem pode ver anexos de Cuidados (CUI-V2-ACE-08). */
+  anexo?: MetadadosArquivo | null;
 };
 
 export async function listarExames(pessoaId: string) {
@@ -763,7 +786,9 @@ export async function cadastrarMedicamento(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -799,6 +824,19 @@ export async function registrarDose(
   return resposta.json();
 }
 
+export async function corrigirDose(
+  registroId: string,
+  corpo: { situacao: string },
+) {
+  const resposta = await fetchApi(`/registros-doses/${registroId}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(corpo),
+  });
+  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  return resposta.json();
+}
+
 export async function registrarAtividadeApoio(
   pessoaId: string,
   descricao: string,
@@ -825,7 +863,9 @@ export async function criarConsulta(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -861,7 +901,9 @@ export async function criarExame(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json();
 }
 
@@ -879,7 +921,9 @@ export async function criarAnexo(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(corpo),
   });
-  if (!resposta.ok) throw new Error(await lerErro(resposta));
+  if (!resposta.ok) {
+    throw new ErroApi(await lerErro(resposta), { status: resposta.status });
+  }
   return resposta.json() as Promise<{ id: string; nomeArquivo: string }>;
 }
 
@@ -1559,7 +1603,11 @@ export type FaseJogoResumo = {
   titulo: string;
   objetivo: string;
   estado: "nao_explorada" | "experimentada" | "concluida";
+  /** EST-01 a 05: melhor avaliação visual (1 a 3); `null` sem conclusão avaliada. */
+  melhorEstrelas: number | null;
 };
+
+export type NivelJogo = "facil" | "medio" | "dificil" | "expert";
 
 export type JogoResumo = {
   id: string;
@@ -1569,7 +1617,12 @@ export type JogoResumo = {
   instrucoes: string;
   versao: number;
   tipoMecanica?: string;
+  /** Progresso do nível de continuidade (catálogo / Continuar). */
   fases: FaseJogoResumo[];
+  niveisComConteudo?: NivelJogo[];
+  niveisLiberados?: NivelJogo[];
+  nivelContinuar?: NivelJogo;
+  fasesPorNivel?: Partial<Record<NivelJogo, FaseJogoResumo[]>>;
 };
 
 export type CatalogoJogos = { jogos: JogoResumo[]; destaques: string[] };
@@ -1602,6 +1655,8 @@ export type ConteudoEscolha = {
   dica?: string;
   /** Ticket 09: nomes só aparecem depois do acerto. */
   ocultarNomes?: boolean;
+  /** Letra inicial (V2-PALCO 05): letra ou sílaba pedida, mostrada no cartaz. */
+  inicio?: string;
 };
 export type ConteudoOrdenacao = {
   tipo: "ordenacao";
@@ -1708,6 +1763,25 @@ export type ConteudoBarquinho = {
   /** Linhas por segundo. */
   correnteza: number;
 };
+/** V2-JOGOS-2D, ticket 02: Trilha das Estrelas (2D, PixiJS pela ADR-018). */
+export type ConteudoEstrelas = {
+  tipo: "estrelas";
+  /** Coordenadas normalizadas na área jogável 4:3, origem no alto à esquerda. */
+  raposa: [number, number];
+  estrelas: [number, number][];
+  /** Pedras fixas: x, y e raio (em alturas da área). */
+  pedras: [number, number, number][];
+  pedraMovel?: { centro: number; y: number; alcance: number; raio: number; velocidade: number };
+};
+/** V2-JOGOS-2D, ticket 03: Jardim dos Cristais (2D, PixiJS pela ADR-018). */
+export type ConteudoCristais = {
+  tipo: "cristais";
+  tamanho: number;
+  tipos: number;
+  meta: number;
+  celulas: number[][];
+  semente: number;
+};
 /** Ticket 12: Robô com setas. */
 export type ConteudoRobo = {
   tipo: "robo";
@@ -1731,22 +1805,48 @@ export type ConteudoPartida =
   | ConteudoSudoku
   | ConteudoRobo
   | ConteudoBarquinho
+  | ConteudoEstrelas
+  | { tipo: "cobrinha"; cobras: number[][] }
+  | { tipo: "orquestra"; sequencias: string[] }
+  | { tipo: "feira"; pedidos: [number, number, number][] }
+  | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem
   | ConteudoClassificar
   | ConteudoDiferencas
   | ConteudoTracado;
+/** Tempo da tentativa (V2-PALCO 05, DIF): limite já com o acréscimo das expirações seguidas. */
+export type TempoPartida = {
+  baseSegundos: number;
+  limiteMs: number;
+  acrescimoPercentual: number;
+  expiracoesConsecutivas: number;
+};
+
 export type InicioPartida = {
   versao: number;
   tipoMecanica?: string;
+  nivel?: NivelJogo;
   conteudo: ConteudoPartida;
+  /** `null` enquanto o jogo não tem tempo (lotes seguintes do PALCO 05). */
+  tempo: TempoPartida | null;
+  melhorEstrelas: number | null;
 };
 
 export type ConclusaoPartida = {
   concluidaEm: string;
   versaoConclusao: number;
   primeiraDescoberta: boolean;
+  /** Avaliação desta tentativa; `null` em jogo sem tempo. */
+  estrelas: number | null;
+  melhorEstrelas: number | null;
+  nivel?: NivelJogo;
+  niveisLiberados?: NivelJogo[];
+  proximoNivel?: NivelJogo | null;
 };
+
+/** Tentativa desta partida: tempo ativo congelado e se usou dica (EST-01 a 05). */
+export type ResultadoTentativa = { tempoAtivoMs: number; usouDica: boolean };
 
 async function requisitarJogo<T>(caminho: string, init: RequestInit): Promise<T> {
   const resposta = await fetchApi(caminho, init);
@@ -1762,22 +1862,52 @@ function caminhoFaseJogo(pessoaId: string, jogoId: string, fase: number) {
   return `/pessoas/${encodeURIComponent(pessoaId)}/jogos/${encodeURIComponent(jogoId)}/fases/${fase}`;
 }
 
-export function iniciarJogo(pessoaId: string, jogoId: string, fase: number, signal: AbortSignal) {
-  return requisitarJogo<InicioPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/iniciar", {
-    method: "POST",
-    signal,
-  });
+function comNivelNaQuery(caminho: string, nivel: NivelJogo | undefined) {
+  if (!nivel || nivel === "facil") return caminho;
+  const sep = caminho.includes("?") ? "&" : "?";
+  return `${caminho}${sep}nivel=${encodeURIComponent(nivel)}`;
+}
+
+export function iniciarJogo(
+  pessoaId: string,
+  jogoId: string,
+  fase: number,
+  signal: AbortSignal,
+  nivel: NivelJogo = "facil",
+) {
+  return requisitarJogo<InicioPartida>(
+    comNivelNaQuery(caminhoFaseJogo(pessoaId, jogoId, fase) + "/iniciar", nivel),
+    { method: "POST", signal },
+  );
 }
 
 export function concluirJogo(
   pessoaId: string, jogoId: string, fase: number,
-  confirmacao: { versao: number; chave: string }, signal: AbortSignal,
+  confirmacao: { versao: number; chave: string; nivel?: NivelJogo } & Partial<ResultadoTentativa>,
+  signal: AbortSignal,
 ) {
   return requisitarJogo<ConclusaoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/concluir", {
     method: "POST",
     signal,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(confirmacao),
+  });
+}
+
+/** Tempo esgotado (DIF): a chave da tentativa evita contar duas vezes no reenvio. */
+export function expirarJogo(
+  pessoaId: string,
+  jogoId: string,
+  fase: number,
+  chave: string,
+  signal?: AbortSignal,
+  nivel: NivelJogo = "facil",
+) {
+  return requisitarJogo<TempoPartida>(caminhoFaseJogo(pessoaId, jogoId, fase) + "/expirar", {
+    method: "POST",
+    signal,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chave, nivel }),
   });
 }
 

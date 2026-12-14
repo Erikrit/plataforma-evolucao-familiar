@@ -1,0 +1,149 @@
+/* A mesa usa a janela já medida pelo palco entre as placas do HUD. */
+.mesa {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  padding-top: min(6dvh, 42px);
+}
+
+.cartas {
+  --colunas: 4;
+  --espaco: clamp(5px, 2vw, 12px);
+  display: grid;
+  width: min(100cqw, 570px);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: var(--espaco);
+}
+
+.cartas[data-colunas="2"] {
+  --colunas: 2;
+  width: min(65vw, 100cqw, 345px);
+}
+
+.cartas[data-colunas="3"] {
+  --colunas: 3;
+}
+
+.carta {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 44px;
+  max-height: calc((100cqh - 4 * var(--espaco)) / 5);
+  border-radius: clamp(7px, 2vw, 16px);
+  perspective: 700px;
+  touch-action: manipulation;
+}
+
+.cartas[data-colunas="2"] .carta {
+  max-height: calc((100cqh - var(--espaco)) / 2);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d3a853;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 20%, #346e65, #143d38 58%, #0f2523);
+  box-shadow: 0 4px 8px #000a;
+  color: #f9d689;
+  line-height: 1;
+  container-type: size;
+}
+
+.face[data-aberta="false"]::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #e8c5788a;
+  border-radius: inherit;
+  content: "";
+}
+
+.folha {
+  font: 700 clamp(22px, 38cqh, 52px) Georgia, serif;
+}
+
+/* As dicas nomeiam as posições pelo número da carta. */
+.folha + span {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: #183e37;
+  font: 700 12px/1.1 system-ui, sans-serif;
+}
+
+.face[data-aberta="true"] {
+  border-color: #ffdc91;
+  background: radial-gradient(circle, #fff3ce, #e0af6b);
+  color: #482408;
+}
+
+.face [data-face] {
+  font-size: clamp(20px, 58cqh, 60px);
+}
+
+.marcaPar {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  width: clamp(15px, 25cqh, 23px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #285535;
+  color: white;
+  font: 700 clamp(12px, 18cqh, 16px)/1 system-ui, sans-serif;
+}
+
+.carta[data-dica="true"] .face {
+  outline: 3px dashed #ffedaa;
+  outline-offset: -5px;
+}
+
+.carta:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.mensagem {
+  max-width: 70%;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #192820f0;
+  color: #fff4d2;
+  font: 600 14px/1.2 system-ui, sans-serif;
+}
+
+@media (orientation: landscape) {
+  .mesa {
+    padding-top: 0;
+  }
+  .cartas {
+    --colunas: 5;
+    --espaco: 6px;
+    width: min(70vw, 100cqw, 620px);
+  }
+  .carta {
+    aspect-ratio: auto;
+    height: clamp(44px, 14dvh, 75px);
+    max-height: calc((100cqh - 3 * var(--espaco)) / 4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .face[data-aberta="true"] {
+    animation: virar 230ms ease-out;
+  }
+  @keyframes virar {
+    from { transform: rotateY(80deg); }
+    to { transform: rotateY(0); }
+  }
+}

@@ -31,22 +31,30 @@ const acompanhamento = readFileSync(
   "utf8",
 );
 
+// CUI-V2-06 (ticket 06): a confirmação do download mora nesta lib.
+const arquivoExame = readFileSync(
+  join(raiz, "apps/web/src/lib/arquivo-exame.ts"),
+  "utf8",
+);
+
 reg(
   "E3-EX-01-ui-baixar",
-  consultas.includes("Baixar arquivo") &&
+  consultas.includes('"Baixar"') &&
+    consultas.includes("Baixando…") &&
     consultas.includes("obterAnexoPrivado") &&
     consultas.includes("baixarBytesBase64") &&
     !consultas.includes("visualizador") &&
     !consultas.includes("pdf.js") &&
     !consultas.includes("react-pdf"),
-  "Detalhe do exame com download e sem viewer embutido",
+  "Lista e detalhe do exame com Baixar e sem viewer embutido (CUI-V2-06)",
 );
 reg(
   "E3-EX-02-contexto",
-  consultas.includes("aplicativo do seu dispositivo") &&
-    consultas.includes("abertura automática não é garantida") &&
+  arquivoExame.includes("aplicativo do aparelho") &&
+    consultas.includes("MENSAGEM_DOWNLOAD_CONCLUIDO") &&
+    !/abrirá|vai abrir/i.test(arquivoExame + consultas) &&
     consultas.includes("Tentar novamente"),
-  "Microcopy de abertura externa e retry",
+  "Confirmação de abertura no aplicativo do aparelho, sem prometer abrir, e retry",
 );
 reg(
   "E3-EX-03-authz-api",

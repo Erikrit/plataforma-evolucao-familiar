@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
-import { Group, Stack, Text } from "@mantine/core";
+import type { KeyboardEvent, PointerEvent } from "react";
+import { Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import type { ConteudoTracado } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { dicaTracado } from "./dicas-jogos";
 import { Figura } from "./figura";
+import { NoHud } from "./palco-partida";
 import estilos from "./jogos.module.css";
+import { plural } from "@/lib/plural";
 
 type Props = { conteudo: ConteudoTracado } & ContratoTabuleiro;
 
@@ -30,7 +32,7 @@ function tamanhos(total: number) {
  * por posição (de cima para baixo, da esquerda para a direita), e Enter liga o ponto em foco.
  * Ao ligar o último ponto, o contorno fecha e a figura aparece.
  */
-export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: Props) {
+export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica, aoAgir }: Props) {
   const [ligados, setLigados] = useState(0);
   const [mensagem, setMensagem] = useState("");
   const [destaque, setDestaque] = useState<number | null>(null);
@@ -76,7 +78,6 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
       const texto = dicaTracado(conteudo, atual, pedidosDica.current);
       // No 2º nível, o próximo ponto também ganha um anel em volta.
       if (pedidosDica.current >= 2 && atual < conteudo.pontos.length) setDestaque(atual);
-      setMensagem(texto);
       return texto;
     });
     return () => registrarObterDica(null);
@@ -84,6 +85,8 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
 
   function tocarPonto(indice: number) {
     if (concluiu.current) return;
+    // Tocar um ponto é a ação válida, certo ou não: o tempo começa aqui (DIF).
+    aoAgir?.();
     if (indice !== ligados) {
       setMensagem(indice < ligados
         ? `O ${numero(indice)} já está ligado. Procure o ${numero(ligados)}.`
@@ -103,11 +106,14 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
     aoConcluir();
   }
 
-  /** Toque ou clique: vale o ponto esperado se estiver no alcance; senão, o ponto mais perto. */
-  function tocarQuadro(evento: MouseEvent<SVGSVGElement>) {
+  /**
+   * Toque ou clique, já no `pointerdown` (PAL-03): vale o ponto esperado se estiver no alcance;
+   * senão, o ponto mais perto.
+   */
+  function tocarQuadro(evento: PointerEvent<SVGSVGElement>) {
     const svg = quadro.current;
     const matriz = svg?.getScreenCTM();
-    if (!svg || !matriz || evento.detail === 0) return;
+    if (!svg || !matriz || !evento.isPrimary || evento.button !== 0) return;
     const local = new DOMPoint(evento.clientX, evento.clientY).matrixTransform(matriz.inverse());
     const unidadesPorPx = (100 + 2 * MARGEM) / svg.getBoundingClientRect().width;
     const alcance = RAIO_TOQUE_PX * unidadesPorPx;
@@ -129,20 +135,21 @@ export function TabuleiroTracado({ conteudo, aoConcluir, registrarObterDica }: P
   const traco = pontos.slice(0, ligados).map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
-    <Stack gap="md" ref={foco} tabIndex={-1}>
-      <Text fw={600} size="lg">
-        {conteudo.enunciado}
-      </Text>
-      <Text size="sm" aria-live="polite">
-        Ligados: {ligados} de {total}
-      </Text>
+    <Stack gap="sm" ref={foco} tabIndex={-1} className={estilos.mesaTracado}>
+      <NoHud lugar="contador">
+        {/* Curto à vista para caber ao lado do tempo em 320 px (V2-PALCO 05); completo no leitor. */}
+        <Text size="sm" fw={700} aria-live="polite">
+          <VisuallyHidden>Ligados: </VisuallyHidden>
+          {ligados} de {total}
+        </Text>
+      </NoHud>
       <div className={estilos.quadroTracado}>
         <svg
           ref={quadro}
           viewBox={VISTA}
           role="group"
-          aria-label={`Quadro com ${total} pontos numerados`}
-          onClick={tocarQuadro}
+          aria-label={`Quadro com ${plural(total, "ponto numerado", "pontos numerados")}`}
+          onPointerDown={tocarQuadro}
         >
           {completa ? (
             <polygon points={pontos.map(([x, y]) => `${x},${y}`).join(" ")} className={estilos.figuraTracado} />

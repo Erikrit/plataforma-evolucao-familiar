@@ -1,7 +1,9 @@
 /**
- * Smoke authz crítico pós-E1: admin puro, concessão contextual e isolamento.
+ * Smoke authz crítico pós-E1: admin com alcance de responsável, demais perfis
+ * e isolamento entre famílias (M1-CORR-01A / 29/11/2026).
  * Provisiona famílias fictícias — não depende do seed legado.
  */
+import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { provisionarFamiliaComAdmin } from "./lib-provisionar-familia.mjs";
 import {
@@ -14,6 +16,12 @@ const prisma = new PrismaClient();
 const stamp = Date.now();
 const resultados = [];
 const reg = (nome, ok, detalhe) => resultados.push({ nome, ok, detalhe });
+
+function hashSenha(senha) {
+  const sal = randomBytes(16).toString("hex");
+  const hash = scryptSync(senha, sal, 64).toString("hex");
+  return `${sal}:${hash}`;
+}
 
 async function login(email, senha, familiaSlug) {
   const r = await json(
@@ -86,23 +94,60 @@ try {
   const idA = pessoaA.corpo.id;
   const idB = pessoaB.corpo.id;
 
-  const adminNegado = await json(
+  const adminSemConcessao = await json(
     await fetch(`${base}/pessoas/${idA}/cuidados/hoje`, { headers: hA }),
   );
-  reg("admin-puro-negado-rotina", adminNegado.status === 403, {
-    status: adminNegado.status,
+  reg("admin-sem-concessao-rotina-ok", adminSemConcessao.status < 300, {
+    status: adminSemConcessao.status,
   });
 
-  const pdfNegado = await json(
+  const pdfAdmin = await json(
     await fetch(
       `${base}/pessoas/${idA}/relatorio.pdf?de=${encodeURIComponent(new Date(0).toISOString())}&ate=${encodeURIComponent(new Date().toISOString())}`,
       { headers: hA },
     ),
   );
-  reg("admin-puro-negado-pdf", pdfNegado.status === 403, {
-    status: pdfNegado.status,
+  reg("admin-sem-concessao-pdf-ok", pdfAdmin.status < 300, {
+    status: pdfAdmin.status,
   });
 
+  await prisma.pessoa.update({
+    where: { id: idA },
+    data: { dataNascimento: new Date("2018-05-10") },
+  });
+  const inicioA = await json(
+    await fetch(`${base}/familias/${famA.familia.id}/inicio`, { headers: hA }),
+  );
+  const cartaoAlvo = (inicioA.corpo?.cartoes ?? []).find((c) => c.pessoaId === idA);
+  const adminDesenvolvimento = await json(
+    await fetch(`${base}/pessoas/${idA}/desafios?disponibilidade=explorar`, {
+      headers: hA,
+    }),
+  );
+  const adminSugerir = await json(
+    await fetch(`${base}/pessoas/${idA}/sugestoes/renovar`, {
+      method: "POST",
+      headers: { ...hA, "content-type": "application/json" },
+      body: "{}",
+    }),
+  );
+  reg(
+    "admin-contexto-pessoa-nova",
+    inicioA.status < 300 &&
+      cartaoAlvo?.areasAutorizadas?.cuidados === true &&
+      cartaoAlvo?.areasAutorizadas?.desenvolvimento === true &&
+      adminDesenvolvimento.status < 300 &&
+      adminSugerir.status < 300,
+    {
+      status: inicioA.status,
+      cuidados: cartaoAlvo?.areasAutorizadas?.cuidados,
+      desenvolvimento: cartaoAlvo?.areasAutorizadas?.desenvolvimento,
+      desafios: adminDesenvolvimento.status,
+      sugerir: adminSugerir.status,
+    },
+  );
+
+  // Concessão explícita continua válida; não é necessária para o admin.
   await garantirResponsavelCuidados(
     base,
     hA,
@@ -124,6 +169,68 @@ try {
   reg("sessao-A-pessoa-B-404", cruzado.status === 404, {
     status: cruzado.status,
   });
+
+  const emailInt = `authz.int.${stamp}@pef.local`;
+  const senhaInt = `authz-int-${stamp}-segura`;
+  const pessoaExtra = await json(
+    await fetch(`${base}/familias/${famA.familia.id}/pessoas`, {
+      method: "POST",
+      headers: hA,
+      body: JSON.stringify({ nome: `Extra Authz A ${stamp}` }),
+    }),
+  );
+  const idExtra = pessoaExtra.corpo?.id;
+  const integrante = await prisma.$transaction(async (tx) => {
+    const pessoaInt = await tx.pessoa.create({
+      data: {
+        familiaId: famA.familia.id,
+        nome: `Integrante Authz A ${stamp}`,
+      },
+    });
+    const usuarioInt = await tx.usuario.create({
+      data: {
+        pessoaId: pessoaInt.id,
+        email: emailInt,
+        senhaHash: hashSenha(senhaInt),
+      },
+    });
+    await tx.autorizacao.create({
+      data: {
+        familiaId: famA.familia.id,
+        usuarioId: usuarioInt.id,
+        responsabilidade: "colaboradora_cuidados",
+        pessoaAlvoId: idA,
+        ativa: true,
+      },
+    });
+    return { pessoaId: pessoaInt.id, usuarioId: usuarioInt.id };
+  });
+  const sessInt = await login(emailInt, senhaInt, slugA);
+  const hInt = headers(sessInt.token);
+  const intNoAlvo = await json(
+    await fetch(`${base}/pessoas/${idA}/cuidados/hoje`, { headers: hInt }),
+  );
+  const intNegadoExtra = await json(
+    await fetch(`${base}/pessoas/${idExtra}/cuidados/hoje`, { headers: hInt }),
+  );
+  const intNegadoPdf = await json(
+    await fetch(
+      `${base}/pessoas/${idA}/relatorio.pdf?de=${encodeURIComponent(new Date(0).toISOString())}&ate=${encodeURIComponent(new Date().toISOString())}`,
+      { headers: hInt },
+    ),
+  );
+  reg(
+    "integrante-comum-limites",
+    integrante.usuarioId &&
+      intNoAlvo.status < 300 &&
+      intNegadoExtra.status === 403 &&
+      intNegadoPdf.status === 403,
+    {
+      noAlvo: intNoAlvo.status,
+      extra: intNegadoExtra.status,
+      pdf: intNegadoPdf.status,
+    },
+  );
 
   const gestaoA = await json(
     await fetch(`${base}/familias/${famA.familia.id}/acessos`, { headers: hA }),

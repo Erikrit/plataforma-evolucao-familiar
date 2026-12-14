@@ -1,0 +1,162 @@
+.raiz {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4rem;
+  padding: var(--hud-topo, 3.5rem) .5rem var(--hud-base, 3.5rem);
+  background: #102726 url("./bosque.webp") center top / cover;
+  color: #fff3cf;
+  overflow-x: hidden;
+}
+
+.palco {
+  width: min(92vw, 58dvh, 520px);
+  aspect-ratio: 520 / 360;
+  position: relative;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px #000a;
+}
+
+.arte,
+.arte canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.musicos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2.6%;
+  padding: 2.6%;
+}
+
+.musicos[data-colunas="3"] {
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.musicos button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: #fff3cf;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem;
+  font: inherit;
+  line-height: 1.1;
+}
+
+/* H10: nota + instrumento + nome uma vez no HTML; Pixi só pinta o cartão. */
+.musicos button .rotulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 10px;
+  background: rgb(16 39 38 / 72%);
+  text-shadow: 0 1px 1px #0008;
+}
+
+.musicos button .rotulo strong {
+  font-size: clamp(0.95rem, 3vw, 1.2rem);
+  font-weight: 800;
+  text-transform: lowercase;
+}
+
+.musicos button .rotulo small {
+  font-size: clamp(0.7rem, 2.3vw, 0.9rem);
+  opacity: 0.95;
+}
+
+.musicos button .rotulo span {
+  font-size: clamp(0.65rem, 2.1vw, 0.8rem);
+  opacity: 0.9;
+}
+
+.musicos button[data-aceso="1"] .rotulo,
+.musicos button[data-resposta] .rotulo {
+  background: rgb(188 122 38 / 88%);
+  box-shadow: 0 0 0 2px #fff0ad;
+}
+
+.musicos button[data-resposta="certo"] .rotulo {
+  background: rgb(85 138 67 / 88%);
+}
+
+.musicos button[data-resposta="errado"] .rotulo {
+  background: rgb(159 85 61 / 88%);
+}
+
+.musicos button:focus-visible {
+  outline: 3px dashed #fff0ad;
+  outline-offset: -4px;
+}
+
+.musicos button:disabled {
+  cursor: default;
+}
+
+.avisoSom {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(16 39 38 / 78%);
+  border: 1px solid #ffe4a3;
+  color: #fff0c7;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  justify-content: center;
+  max-width: 32rem;
+}
+
+.acoes button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .4rem .9rem;
+  border-radius: 10px;
+  border: 1px solid #ffe4a3;
+  background: #29487d;
+  color: #fff0c7;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.acoes button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+@media (max-height: 500px) {
+  .raiz {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, min(200px, 40vw));
+    align-items: center;
+  }
+  .palco {
+    width: min(62vw, 58dvh, 520px);
+    grid-row: span 3;
+  }
+}

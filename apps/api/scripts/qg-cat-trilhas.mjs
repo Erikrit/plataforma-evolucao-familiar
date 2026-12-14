@@ -4,6 +4,7 @@
  * 2) Aplica a migração de trilhas: fases antigas recebem a trilha pelo número.
  * 3) Carga oficial ×2: contagens vêm do catálogo, sem duplicar; progresso preservado;
  *    Atividades Reais ativas e arquivadas conforme TOTAIS_ATIVIDADES (DEV-CAT-M1-CONTEUDO, ticket 03).
+ * 4) V2-PALCO 05A e 05B: carga ×2 sobre base com os oito títulos de CAT-01 A e Robô com setas ativos e progresso fictício.
  * Só cria e apaga o banco descartável abaixo; nunca toca `pef` nem a VPS.
  */
 import { spawnSync } from "node:child_process";
@@ -65,6 +66,65 @@ const carga = () => executar(process.execPath, [join(raizApi, "prisma", "carga-o
 const agora = new Date("2026-11-20T15:00:00.000Z");
 const progresso = (prisma) =>
   prisma.progressoFaseJogo.findMany({ where: { familiaId: "familia_trilhas" }, orderBy: [{ jogoId: "asc" }, { fase: "asc" }] });
+
+/**
+ * V2-PALCO 05A (CAT-01 A) e 05B: base carregada com os títulos arquivados ativos e progresso fictício neles.
+ * Carga ×2: N ativos (catálogo oficial) e N×15 fases ativas; títulos, fases, progresso, estrelas,
+ * tentativas e saldo dos arquivados ficam como estavam.
+ */
+const ARQUIVADOS_CAT01 = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
+  "animais-habitat", "encontre-diferencas", "ache-escondido", "robo-setas"];
+
+async function retiradaCat01(prisma) {
+  const nAtivos = ativos(CATALOGO_JOGOS_E5).length;
+  const nFases = nAtivos * 15;
+  await prisma.jogoDigital.updateMany({ where: { id: { in: ARQUIVADOS_CAT01 } }, data: { ativo: true } });
+  for (const [indice, jogoId] of ARQUIVADOS_CAT01.entries()) {
+    await prisma.progressoFaseJogo.create({
+      data: {
+        familiaId: "familia_trilhas", pessoaId: "pessoa_trilhas", jogoId, fase: 1,
+        primeiraExploracaoEm: agora, versaoPrimeiraExploracao: 1, ultimaAberturaEm: agora, versaoUltimaAbertura: 1,
+        concluidaEm: agora, versaoConclusao: 1, chaveConclusao: `05a-${jogoId}`.padEnd(32, "0"),
+        nomeNaConclusao: jogoId, categoriaNaConclusao: "linguagem", melhorEstrelas: 1 + (indice % 3),
+      },
+    });
+    await prisma.progressoFaseJogo.create({
+      data: {
+        familiaId: "familia_trilhas", pessoaId: "pessoa_trilhas", jogoId, fase: 2,
+        primeiraExploracaoEm: agora, versaoPrimeiraExploracao: 1, ultimaAberturaEm: agora, versaoUltimaAbertura: 1,
+        expiracoesConsecutivas: 2, chaveUltimaExpiracao: `exp-${jogoId}`, limiteTentativaMs: 90_000,
+      },
+    });
+  }
+  await prisma.movimentoEstrelas.create({
+    data: { pessoaId: "pessoa_trilhas", tipo: "credito", quantidade: 5, saldoApos: 5, criadoEm: agora },
+  });
+  const retrato = async () => JSON.stringify(await Promise.all([
+    progresso(prisma),
+    prisma.faseJogoDigital.findMany({ where: { jogoId: { in: ARQUIVADOS_CAT01 } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }] }),
+    prisma.movimentoEstrelas.findMany({ where: { pessoaId: "pessoa_trilhas" }, orderBy: { id: "asc" } }),
+  ]));
+  const antes = await retrato();
+  const ativosBase = await prisma.jogoDigital.count({ where: { ativo: true } });
+  conferir("05A/05B: base com os títulos oficiais mais os arquivados ainda ativos",
+    ativosBase === nAtivos + ARQUIVADOS_CAT01.length, { ativosBase, nAtivos });
+
+  for (const execucao of [1, 2]) {
+    const resultado = carga();
+    conferir(`05A/05B: carga ${execucao} sobre base com progresso`, resultado.status === 0,
+      resultado.status ? (resultado.stderr || resultado.stdout).slice(-400) : undefined);
+    const [jogosAtivos, fasesAtivas, arquivados] = await Promise.all([
+      prisma.jogoDigital.count({ where: { ativo: true } }),
+      prisma.faseJogoDigital.count({ where: { jogo: { ativo: true } } }),
+      prisma.jogoDigital.findMany({ where: { id: { in: ARQUIVADOS_CAT01 } }, select: { id: true, ativo: true } }),
+    ]);
+    conferir(`05A/05B: carga ${execucao} deixa ${nAtivos} ativos e ${nFases} fases ativas`,
+      jogosAtivos === nAtivos && fasesAtivas === nFases, { jogosAtivos, fasesAtivas });
+    conferir(`05A/05B: carga ${execucao} arquiva os nove títulos sem apagar`,
+      arquivados.length === ARQUIVADOS_CAT01.length && arquivados.every((jogo) => jogo.ativo === false));
+    conferir(`05A/05B: carga ${execucao} preserva fases, progresso, estrelas, tentativas e saldo`, (await retrato()) === antes);
+  }
+}
 
 async function main() {
   conferir("banco descartável criado", recriarBanco());
@@ -147,6 +207,8 @@ async function main() {
       ativosApos,
       ativosCatalogo,
     });
+
+    await retiradaCat01(prisma);
   } finally {
     await prisma.$disconnect();
     psql(`DROP DATABASE IF EXISTS ${banco};`);

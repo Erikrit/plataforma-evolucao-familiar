@@ -1,10 +1,8 @@
 "use client";
 
-import { ID_ACOES_PARTIDA } from "@/lib/acoes-partida";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
-  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -14,7 +12,6 @@ import {
   AppShell,
   Burger,
   Button,
-  Container,
   Drawer,
   Group,
   NavLink,
@@ -23,6 +20,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useSessao } from "@/componentes/contexto-sessao";
+import { PalcoPartida } from "@/componentes/desenvolvimento/jogos/palco-partida";
 import { podeOrganizarDesenvolvimento } from "@/lib/rotulos-experiencia";
 import {
   extrairSlugDaUrl,
@@ -36,6 +34,8 @@ import {
   sair,
   type AreasAutorizadasCartao,
 } from "@/lib/api";
+import { AvatarPessoa } from "@/componentes/avatar-pessoa";
+import { corDaPessoa } from "@/tema/cor-pessoa";
 import { coresPef } from "@/tema/mantine";
 
 type AreaNav = {
@@ -629,14 +629,17 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
   );
 }
 
-function SaidaDaPartida({ destino }: { destino: string }) {
-  const busca = useSearchParams();
-  const consulta = busca.size ? "?" + busca.toString() : "";
-  return (
-    <Button component={Link} href={destino + consulta} variant="default">
-      Sair do jogo
-    </Button>
-  );
+const ROTULOS_AREA: Record<string, string> = {
+  cuidados: "Cuidados",
+  desenvolvimento: "Desenvolvimento",
+  historico: "Histórico",
+  resumo: "Resumo",
+};
+
+/** Rótulo da área pelo segmento logo após /pessoas/{id}/. */
+function rotuloAreaDaTela(pathname: string): string {
+  const segmento = pathname.match(/\/pessoas\/[^/]+\/([^/?#]+)/)?.[1];
+  return (segmento && ROTULOS_AREA[segmento]) || "Acompanhamento por pessoa";
 }
 
 export function NavegacaoApp({ children }: { children: ReactNode }) {
@@ -649,6 +652,8 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
   const nomePessoa = contextoUrlCompativel
     ? (cartoes.find((c) => c.pessoaId === pessoaId)?.nome ?? null)
     : null;
+  // Topo na cor da pessoa só quando ela está entre os cartões autorizados.
+  const corPessoa = pessoaId && nomePessoa ? corDaPessoa(pessoaId) : null;
 
   const titulo = pathname.startsWith("/operacao/sugestoes")
     ? "Operação · Sugestões"
@@ -659,36 +664,14 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         : "Nossa família";
 
   const retornoPartida = rotaRetornoPartida(pathname);
+  // ADR-020: a partida é um palco em tela inteira, sem cabeçalho nem menu do app.
   if (retornoPartida) {
-    return (
-      <main style={{ background: coresPef.fundo, minHeight: "100vh" }}>
-        <Container size="sm" pt="md">
-          <Group justify="flex-end" gap="xs">
-            {/* Ticket 15: a partida coloca o botão Dica aqui, ao lado de Sair. */}
-            <div id={ID_ACOES_PARTIDA} style={{ display: "contents" }} />
-            <Suspense
-              fallback={
-                <Button
-                  component={Link}
-                  href={retornoPartida}
-                  variant="default"
-                >
-                  Sair do jogo
-                </Button>
-              }
-            >
-              <SaidaDaPartida destino={retornoPartida} />
-            </Suspense>
-          </Group>
-        </Container>
-        {children}
-      </main>
-    );
+    return <PalcoPartida destino={retornoPartida}>{children}</PalcoPartida>;
   }
 
   return (
     <AppShell
-      header={{ height: 56 }}
+      header={{ height: 64 }}
       navbar={{
         width: 280,
         breakpoint: "sm",
@@ -699,12 +682,14 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         main: { background: coresPef.fundo },
         navbar: {
           background: coresPef.superficie,
-          borderRight: `1px solid ${coresPef.primariaSuave}`,
+          borderRight: `1px solid ${coresPef.borda}`,
         },
-        header: {
-          background: coresPef.superficie,
-          borderBottom: `1px solid ${coresPef.primariaSuave}`,
-        },
+        header: corPessoa
+          ? { background: corPessoa.faixa, borderBottom: "none" }
+          : {
+              background: coresPef.superficie,
+              borderBottom: `1px solid ${coresPef.borda}`,
+            },
       }}
     >
       <AppShell.Header>
@@ -715,13 +700,27 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
               onClick={() => setMenuAberto((v) => !v)}
               hiddenFrom="sm"
               size="sm"
+              color={corPessoa?.textoFaixa}
               aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
             />
+            {corPessoa && pessoaId && nomePessoa ? (
+              <AvatarPessoa pessoaId={pessoaId} nome={nomePessoa} tamanho={40} />
+            ) : null}
             <Stack gap={0}>
-              <Title order={4} component="p" style={{ margin: 0 }}>
+              {corPessoa ? (
+                <Text size="sm" c={corPessoa.textoFaixa}>
+                  {rotuloAreaDaTela(pathname)}
+                </Text>
+              ) : null}
+              <Title
+                order={4}
+                component="p"
+                c={corPessoa?.textoFaixa}
+                style={{ margin: 0 }}
+              >
                 {titulo}
               </Title>
-              {usuario && pessoaId && contextoUrlCompativel ? (
+              {corPessoa ? null : usuario && pessoaId && contextoUrlCompativel ? (
                 <Text size="xs" c="dimmed">
                   Acompanhamento por pessoa
                 </Text>

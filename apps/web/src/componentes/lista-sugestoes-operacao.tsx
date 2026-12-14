@@ -15,7 +15,13 @@ import {
   type ItemSugestaoOperacao,
   type TipoSugestaoPlataforma,
 } from "@/lib/api";
-import { EstadoCarregando, mensagemErroAmigavel } from "@/componentes/feedback";
+import {
+  EstadoCarregando,
+  EstadoVazio,
+  mensagemErroAmigavel,
+} from "@/componentes/feedback";
+import { CartaoSecao, SeloStatus } from "@/componentes/familia-viva";
+import { tomTipoSugestao } from "@/lib/selos-estado";
 
 const OPCOES_TIPO = [
   { value: "", label: "Todos os tipos" },
@@ -43,35 +49,32 @@ function formatarData(iso: string): string {
 
 function ItemSugestao({ item }: { item: ItemSugestaoOperacao }) {
   return (
-    <Stack
-      gap={6}
-      component="article"
-      p="md"
-      style={{
-        borderTop: "1px solid var(--mantine-color-gray-3)",
-      }}
-    >
-      <Group justify="space-between" gap="sm" wrap="wrap">
-        <Text fw={600}>{ROTULO_TIPO[item.tipo] ?? item.tipo}</Text>
-        <Text size="sm" c="dimmed">
-          {formatarData(item.criadaEm)}
+    <CartaoSecao component="article">
+      <Stack gap={6}>
+        <Group justify="space-between" gap="sm" wrap="wrap">
+          <SeloStatus tom={tomTipoSugestao(item.tipo)}>
+            {ROTULO_TIPO[item.tipo] ?? item.tipo}
+          </SeloStatus>
+          <Text size="sm" c="dimmed">
+            {formatarData(item.criadaEm)}
+          </Text>
+        </Group>
+        <Text
+          style={{
+            whiteSpace: "pre-wrap",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {item.texto}
         </Text>
-      </Group>
-      <Text
-        style={{
-          whiteSpace: "pre-wrap",
-          overflowWrap: "anywhere",
-        }}
-      >
-        {item.texto}
-      </Text>
-      <Text size="sm" c="dimmed">
-        {item.telaOrigem} · versão {item.versaoAplicativo}
-      </Text>
-      {item.email ? (
-        <Text size="sm">Contato: {item.email}</Text>
-      ) : null}
-    </Stack>
+        <Text size="sm" c="dimmed">
+          {item.telaOrigem} · versão {item.versaoAplicativo}
+        </Text>
+        {item.email ? (
+          <Text size="sm">Contato: {item.email}</Text>
+        ) : null}
+      </Stack>
+    </CartaoSecao>
   );
 }
 
@@ -141,7 +144,7 @@ export function ListaSugestoesOperacao({ onNaoEncontrada }: Props) {
       ) : null}
 
       {!carregando && !erro && itens.length === 0 ? (
-        <Text c="dimmed">Nenhuma sugestão por agora.</Text>
+        <EstadoVazio titulo="Nenhuma sugestão por agora." />
       ) : null}
 
       {!carregando && !erro

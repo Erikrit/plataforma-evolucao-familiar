@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Planejar
 
-Serve também para replanejar após `BLOCKED` ou `NEEDS_DECISION`.
+Serve também para replanejar após `BLOCKED` ou `NEEDS_DECISION`. Pacote completo QP6 aprovado: triagem curta de adoção, não executar este fluxo novamente. Replanejar apenas lacuna material, preservando costuras/tickets e decisões aprovadas.
 
 Sintetiza o que já foi decidido; a entrega são documentos, e o código fica para `/implementar`. Decisão em aberto volta para `/sabatina`.
 
@@ -45,7 +45,7 @@ Concluído quando todo requisito está em ao menos um ticket, e todo critério d
 
 ## 6. Aprovar e publicar
 
-Mostrar lista numerada: título, bloqueado por, o que entrega, risco. Perguntar sobre granularidade, bloqueios e junções. Iterar até a aprovação e então publicar conforme `docs/agents/rastreador.md`.
+Mostrar lista numerada: título, bloqueado por, o que entrega, risco. Resolver granularidade, bloqueios e junções operacionais dentro da autonomia; consultar somente mudanças materiais fora dela. Usar aprovação registrada ou iterar apenas decisões pendentes até a aprovação e então publicar conforme `docs/agents/rastreador.md`.
 
 Atualizar a `demanda` para `READY` (ou `BLOCKED`/`PENDING` com motivo) e o registro com entrada curta.
 

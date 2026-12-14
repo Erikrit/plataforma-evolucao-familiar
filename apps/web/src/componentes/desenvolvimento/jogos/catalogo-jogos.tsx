@@ -48,7 +48,7 @@ export function CatalogoJogosAutorizado({
 
   return (
     <Stack align="flex-start">
-      <EstadoVazio titulo="Jogos indisponíveis" descricao={consulta.mensagem} />
+      <EstadoVazio area="desenvolvimento" titulo="Jogos indisponíveis" descricao={consulta.mensagem} />
       {consulta.acessoNegado ? null : (
         <Button variant="light" onClick={() => {
           setConsulta({ estado: "carregando" });

@@ -1,0 +1,290 @@
+/**
+ * Régua de progressão por nível (PIL-P03-01, PILOTO-01 ticket 01).
+ * Rodar: npm run test:regua-niveis -w @pef/api
+ * Diagnóstico: npm run regua:niveis -w @pef/api [-- --jogo <id> | --json | --estrito]
+ * Linha de base: scripts/regua-niveis-baseline.json; fiscalizados: scripts/regua-niveis-migrados.json
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
+import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
+import { aplicarPoliticaNiveis, avaliarNiveisCatalogo, gerarBaseline } from "./lib-regua-niveis.mjs";
+
+const NIVEIS = ["facil", "medio", "dificil", "expert"];
+
+/**
+ * Pedidos da Feira com `itens` no total. `s` desloca a distribuição (um por nível, para não repetir
+ * configuração entre níveis); `rot` gira as colunas e gera outra variante com as mesmas métricas.
+ */
+function pedidos(itens, rot = 0, misto = false, s = 0) {
+  const a = Math.ceil(itens / 3) + s;
+  const b = Math.floor(itens / 3);
+  const c = itens - Math.ceil(itens / 3) - b - s;
+  const base = misto ? [[a - 1, 1, 0], [0, b, 0], [0, 0, c]] : [[a, 0, 0], [0, b, 0], [0, 0, c]];
+  return base.map((p) => p.map((_, i) => p[(i + rot) % 3]));
+}
+
+const cenarios = (itens, misto = false, s = 0) => ({ cenarios: [pedidos(itens, 0, misto, s), pedidos(itens, 1, misto, s)] });
+
+/** Feira com 15 fases; `itensDe(nivel, fase)` dá o total de itens da variante mais fácil. */
+function feira(itensDe, id = "feira-teste", ajustar = () => {}) {
+  const fases = Array.from({ length: 15 }, (_, i) => {
+    const numero = i + 1;
+    const niveis = Object.fromEntries(
+      NIVEIS.slice(1).map((n) => [n, cenarios(itensDe(n, numero), false, NIVEIS.indexOf(n))]),
+    );
+    return { numero, configuracao: { ...cenarios(itensDe("facil", numero)), niveis } };
+  });
+  ajustar(fases);
+  return { id, nome: id, tipoMecanica: "feira", fases };
+}
+
+const progressaoReal = (nivel, fase) => 3 + fase + 3 * NIVEIS.indexOf(nivel);
+const achadosDe = (relatorio, criterio) => relatorio.achados.filter((a) => a.criterio === criterio);
+
+test("progressão real fase a fase e entre níveis é aprovada em todas as variantes", () => {
+  const relatorio = avaliarNiveisCatalogo([feira(progressaoReal)]);
+  assert.deepEqual(relatorio.achados, []);
+  assert.equal(relatorio.aprovado, true);
+  const [jogo] = relatorio.jogos;
+  assert.equal(jogo.status, "PASS");
+  assert.deepEqual(Object.keys(jogo.niveis), NIVEIS);
+  assert.equal(jogo.niveis.expert[14].fase, 15);
+  assert.equal(jogo.niveis.expert[14].metricas.itens, 27);
+  assert.equal(jogo.niveis.expert[14].variantes.length, 2);
+  assert.equal(jogo.niveis.medio[7].criterios.progressaoNivel, "PASS");
+  assert.equal(jogo.niveis.facil[0].criterios.progressaoNivel, "NAO_APLICAVEL");
+  assert.equal(jogo.niveis.facil[0].criterios.progressaoFase, "NAO_APLICAVEL");
+});
+
+test("quatro níveis montáveis com configuração repetida (deslocamento com teto) são reprovados", () => {
+  const facil = Array.from({ length: 15 }, (_, i) => ({
+    numero: i + 1,
+    configuracao: cenarios(progressaoReal("facil", i + 1)),
+  }));
+  const saturado = { id: "feira-saturada", nome: "x", tipoMecanica: "feira", fases: enriquecerFasesComNiveis(facil) };
+  const relatorio = avaliarNiveisCatalogo([saturado]);
+  assert.equal(relatorio.aprovado, false);
+  const repeticoes = achadosDe(relatorio, "repeticao");
+  // Expert na fase 15 repete exatamente o Fácil da fase 15.
+  assert.ok(repeticoes.some((a) => a.nivel === "expert" && a.fase === 15 && /facil fase 15/.test(a.detalhe)));
+  // Médio fase 1 é o Fácil da fase 6: repetição mesmo com métrica maior.
+  assert.ok(repeticoes.some((a) => a.nivel === "medio" && a.fase === 1));
+  // Na fase 15 os quatro níveis são iguais: a mesma fase não cresce entre níveis.
+  for (const nivel of ["medio", "dificil", "expert"]) {
+    assert.ok(achadosDe(relatorio, "progressao-nivel").some((a) => a.nivel === nivel && a.fase === 15), nivel);
+  }
+  assert.equal(relatorio.jogos[0].niveis.expert[14].criterios.repeticao, "FAIL");
+});
+
+test("regressão na fase seguinte e entre níveis é reprovada; empate com dimensão secundária maior é aceito", () => {
+  const relatorio = avaliarNiveisCatalogo([
+    feira(progressaoReal, "feira-regride", (fases) => {
+      fases[7].configuracao.niveis.medio = cenarios(progressaoReal("facil", 8) - 1, false, 1);
+      // Expert fase 10 empata em itens com a fase 9, mas com pedidos mistos (mais difícil).
+      fases[9].configuracao.niveis.expert = cenarios(progressaoReal("expert", 9), true, 3);
+    }),
+  ]);
+  const nivel = achadosDe(relatorio, "progressao-nivel");
+  assert.ok(nivel.some((a) => a.nivel === "medio" && a.fase === 8 && /cai/.test(a.detalhe)));
+  assert.ok(achadosDe(relatorio, "progressao-fase").some((a) => a.nivel === "medio" && a.fase === 8));
+  assert.ok(!relatorio.achados.some((a) => a.nivel === "expert" && a.fase === 10 && a.criterio.startsWith("progressao")));
+});
+
+test("contagem igual e conteúdo só reordenado não demonstram progressão", () => {
+  const relatorio = avaliarNiveisCatalogo([
+    feira(progressaoReal, "feira-plana", (fases) => {
+      // Difícil fase 5 com as mesmas métricas da fase 4 do mesmo nível, só com pedidos em outra ordem.
+      const itens = progressaoReal("dificil", 4);
+      const [[a], [, b], [, , c]] = pedidos(itens, 0, false, 2);
+      fases[4].configuracao.niveis.dificil = { cenarios: [pedidos(itens, 2, false, 2), [[0, 0, c], [0, b, 0], [a, 0, 0]]] };
+    }),
+  ]);
+  assert.ok(achadosDe(relatorio, "progressao-fase").some((a) => a.nivel === "dificil" && a.fase === 5 && /não cresce/.test(a.detalhe)));
+});
+
+test("a variante mais fácil conta, e falha de solução de qualquer variante é registrada", () => {
+  const relatorio = avaliarNiveisCatalogo([
+    feira(progressaoReal, "feira-variante", (fases) => {
+      const itens = progressaoReal("expert", 12);
+      fases[11].configuracao.niveis.expert = {
+        cenarios: [pedidos(itens, 0, false, 3), pedidos(5, 0, false, 1), [[13, 0, 0], [0, 1, 0], [0, 0, 1]]],
+      };
+    }),
+  ]);
+  assert.ok(achadosDe(relatorio, "progressao-nivel").some((a) => a.nivel === "expert" && a.fase === 12));
+  const solucao = achadosDe(relatorio, "solucao").find((a) => a.nivel === "expert" && a.fase === 12);
+  assert.equal(solucao?.variante, 3);
+  assert.equal(relatorio.jogos[0].niveis.expert[11].variantes.length, 3);
+});
+
+test("nível sem conteúdo ou mecânica sem verificador não é aprovada por ausência de verificação", () => {
+  const semNivel = feira(progressaoReal, "feira-sem-expert", (fases) => {
+    delete fases[2].configuracao.niveis.expert;
+  });
+  const relatorio = avaliarNiveisCatalogo([
+    semNivel,
+    { id: "mecanica-nova", nome: "x", tipoMecanica: "inexistente", fases: semNivel.fases },
+  ]);
+  assert.ok(achadosDe(relatorio, "conteudo").some((a) => a.jogo === "feira-sem-expert" && a.nivel === "expert" && a.fase === 3));
+  const lacuna = relatorio.jogos.find((j) => j.id === "mecanica-nova");
+  assert.equal(lacuna.status, "LACUNA");
+  assert.ok(achadosDe(relatorio, "lacuna").some((a) => a.jogo === "mecanica-nova"));
+  assert.equal(relatorio.aprovado, false);
+});
+
+test("cada achado tem identificador estável por jogo/nível/fase/variante/critério", () => {
+  const relatorio = avaliarNiveisCatalogo([
+    feira(progressaoReal, "feira-id", (fases) => {
+      fases[7].configuracao.niveis.medio = cenarios(progressaoReal("facil", 8) - 1, false, 1);
+    }),
+  ]);
+  const achado = achadosDe(relatorio, "progressao-nivel").find((a) => a.nivel === "medio" && a.fase === 8);
+  assert.equal(achado.id, "feira-id|medio|f8|v0|progressao-nivel");
+  assert.match(relatorio.hashCatalogo, /^sha256:[0-9a-f]{64}$/);
+});
+
+// --- Política incremental (PIL-P03-01c) ---
+
+const saturada = (id) => {
+  const facil = Array.from({ length: 15 }, (_, i) => ({ numero: i + 1, configuracao: cenarios(progressaoReal("facil", i + 1)) }));
+  return { id, nome: id, tipoMecanica: "feira", fases: enriquecerFasesComNiveis(facil) };
+};
+const linhaDeBase = gerarBaseline(avaliarNiveisCatalogo([saturada("legado"), feira(progressaoReal, "corrigido-depois")]), {
+  geradoEm: "2026-12-13",
+});
+
+test("título fora da migração com falha da linha de base continua diagnosticado, sem reprovar", () => {
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([saturada("legado")]), { baseline: linhaDeBase, migrados: [] });
+  assert.equal(politica.aprovado, true);
+  assert.deepEqual(politica.novos, []);
+  assert.ok(politica.pendentes.length > 0);
+  assert.ok(politica.pendentes.every((a) => a.jogo === "legado"));
+  assert.equal(politica.diagnosticoAprovado, false, "pendência preexistente não vira PASS geral");
+});
+
+test("nova regressão em título fora da migração reprova", () => {
+  const legado = saturada("legado");
+  legado.fases[2].configuracao.niveis.medio = cenarios(4, false, 1);
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([legado]), { baseline: linhaDeBase, migrados: [] });
+  assert.equal(politica.aprovado, false);
+  assert.ok(politica.novos.some((a) => a.jogo === "legado" && a.nivel === "medio" && a.fase === 3));
+});
+
+test("piora numérica no mesmo lugar de um achado antigo reprova, mesmo sem id novo", () => {
+  const legado = saturada("legado");
+  // Médio fase 15 passa a ser o Fácil da fase 14: os mesmos achados (repetição, progressão), porém mais fácil.
+  legado.fases[14].configuracao.niveis.medio = cenarios(progressaoReal("facil", 14));
+  const relatorio = avaliarNiveisCatalogo([legado]);
+  const politica = aplicarPoliticaNiveis(relatorio, { baseline: linhaDeBase, migrados: [] });
+  assert.ok(relatorio.achados.filter((a) => a.nivel === "medio" && a.fase === 15).every((a) => linhaDeBase.achados.includes(a.id)));
+  assert.equal(politica.aprovado, false);
+  assert.ok(politica.novos.some((a) => a.id === "legado|medio|f15|v0|piora" && /itens 18 → 17/.test(a.detalhe)));
+});
+
+test("título marcado como migrado com a mesma falha da linha de base reprova", () => {
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([saturada("legado")]), { baseline: linhaDeBase, migrados: ["legado"] });
+  assert.equal(politica.aprovado, false);
+  assert.ok(politica.estritos.length > 0);
+  assert.ok(politica.estritos.every((a) => a.jogo === "legado"));
+});
+
+test("título novo, fora da linha de base, é fiscalizado de forma estrita", () => {
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([saturada("titulo-novo")]), { baseline: linhaDeBase, migrados: [] });
+  assert.equal(politica.aprovado, false);
+  assert.ok(politica.estritos.some((a) => a.jogo === "titulo-novo"));
+});
+
+test("aprovação após a correção não reabre o achado antigo", () => {
+  const corrigido = feira(progressaoReal, "legado");
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([corrigido]), { baseline: linhaDeBase, migrados: ["legado"] });
+  assert.equal(politica.aprovado, true);
+  assert.deepEqual(politica.pendentes, []);
+  assert.ok(politica.resolvidos.some((id) => id.startsWith("legado|expert|f15|")));
+});
+
+test("lista de migrados com título desconhecido reprova em vez de deixar de fiscalizar", () => {
+  const politica = aplicarPoliticaNiveis(avaliarNiveisCatalogo([saturada("legado")]), { baseline: linhaDeBase, migrados: ["legad0"] });
+  assert.equal(politica.aprovado, false);
+  assert.deepEqual(politica.migradosDesconhecidos, ["legad0"]);
+});
+
+test("linha de base guarda versão do catálogo, estado por critério e achados reexecutáveis", () => {
+  assert.equal(linhaDeBase.geradoEm, "2026-12-13");
+  assert.match(linhaDeBase.hashCatalogo, /^sha256:/);
+  assert.match(linhaDeBase.comando, /regua:niveis/);
+  assert.deepEqual(linhaDeBase.jogos.map((j) => j.id), ["legado", "corrigido-depois"]);
+  const legado = linhaDeBase.jogos[0];
+  assert.equal(legado.status, "FAIL");
+  assert.equal(legado.niveis.expert.length, 15);
+  assert.match(legado.niveis.expert[14], /^f15 itens=18 mistos=0 pico=6 triplos=0 \| v=2 \[18\/0\/6\/0; 18\/0\/6\/0\] \| .*repeticao=FAIL/);
+  assert.ok(linhaDeBase.achados.includes("legado|expert|f15|v0|progressao-nivel"));
+});
+
+// --- Catálogo real (PIL-P03-01b/d) ---
+
+const P03 = ["historias-cenas", "ligue-pontos", "trilha-estrelas", "cobrinha-no-saida", "feira-quintal"];
+const lerJson = (nome) => JSON.parse(readFileSync(new URL(nome, import.meta.url), "utf8"));
+const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
+const real = avaliarNiveisCatalogo(jogosAtivos);
+
+test("diagnóstico cobre todos os jogos ativos nos 4 níveis × 15 fases e todas as variantes", () => {
+  assert.deepEqual(real.jogos.map((j) => j.id), jogosAtivos.map((j) => j.id));
+  assert.equal(real.cobertura.configuracoes, jogosAtivos.length * 4 * 15);
+  for (const jogo of real.jogos) {
+    for (const nivel of NIVEIS) {
+      assert.equal(jogo.niveis[nivel].length, 15, `${jogo.id} ${nivel}`);
+      for (const fase of jogo.niveis[nivel]) assert.ok(fase.variantes.length >= 1, `${jogo.id} ${nivel} fase ${fase.fase}`);
+    }
+  }
+  assert.equal(real.aprovado, false, "achado de progressão impede PASS geral");
+});
+
+test("saturação na fase 15 dos jogos do P03 ainda não migrados não passa silenciosamente", () => {
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  for (const id of P03.filter((jogo) => !migrados.includes(jogo))) {
+    const jogo = real.jogos.find((j) => j.id === id);
+    assert.equal(jogo?.status, "FAIL", id);
+    for (const nivel of ["medio", "dificil", "expert"]) {
+      assert.equal(jogo.niveis[nivel][14].criterios.progressaoNivel, "FAIL", `${id} ${nivel} fase 15`);
+      assert.equal(jogo.niveis[nivel][14].criterios.repeticao, "FAIL", `${id} ${nivel} fase 15`);
+    }
+  }
+});
+
+// PILOTO-01, ticket 02 (PIL-P03-01/02/03): Histórias e Ligue os Pontos corrigidos e fiscalizados.
+test("Histórias e Ligue os Pontos migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  for (const id of ["historias-cenas", "ligue-pontos"]) {
+    assert.ok(migrados.includes(id), `${id} na lista de migrados`);
+    const jogo = real.jogos.find((j) => j.id === id);
+    assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);
+    assert.equal(jogo.status, "PASS", id);
+    for (const nivel of NIVEIS) assert.equal(jogo.niveis[nivel].length, 15, `${id} ${nivel}`);
+  }
+});
+
+test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
+  const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
+  const recuos = [];
+  for (let i = 1; i < NIVEIS.length; i += 1) {
+    niveis[NIVEIS[i]].forEach((fase, f) => {
+      const abaixo = niveis[NIVEIS[i - 1]][f].metricas.curvas;
+      if (fase.metricas.curvas < abaixo) recuos.push(`${NIVEIS[i]} fase ${f + 1}: ${abaixo} → ${fase.metricas.curvas}`);
+    });
+  }
+  assert.deepEqual(recuos, []);
+});
+
+test("portão incremental passa no catálogo atual contra a linha de base versionada, sem dar conteúdo por corrigido", () => {
+  const baseline = lerJson("./regua-niveis-baseline.json");
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  for (const id of P03) assert.equal(baseline.jogos.find((j) => j.id === id)?.status, "FAIL", `linha de base ${id}`);
+  assert.equal(baseline.cobertura.configuracoes, baseline.jogos.length * 60);
+  const politica = aplicarPoliticaNiveis(real, { baseline, migrados });
+  assert.deepEqual([...politica.novos, ...politica.estritos].map((a) => a.id), []);
+  assert.deepEqual(politica.migradosDesconhecidos, []);
+  assert.equal(politica.aprovado, true);
+  assert.equal(politica.diagnosticoAprovado, false);
+});

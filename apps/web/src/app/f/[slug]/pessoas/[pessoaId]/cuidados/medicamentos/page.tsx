@@ -5,12 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
   Accordion,
+  Box,
   Button,
-  Card,
   Checkbox,
   Container,
   Drawer,
-  Group,
   NumberInput,
   SegmentedControl,
   Select,
@@ -25,8 +24,17 @@ import {
   EstadoCarregando,
   EstadoVazio,
   MensagemFeedback,
+  mensagemErroAmigavel,
 } from "@/componentes/feedback";
+import { ErroValidacaoPopup } from "@/componentes/erro-validacao-popup";
 import { IconeMedicamento } from "@/componentes/icones-experiencia";
+import {
+  CabecalhoArea,
+  CartaoSecao,
+  LinhaItem,
+  SeloStatus,
+} from "@/componentes/familia-viva";
+import type { TomSelo } from "@/lib/relato-dose";
 import {
   cadastrarMedicamento,
   encerrarOuSuspenderMedicamento,
@@ -35,7 +43,15 @@ import {
   obterPessoa,
   type MedicamentoLista,
 } from "@/lib/api";
+import {
+  type ErroValidacaoCuidados,
+  ehErroRedeOuServidor,
+  erroHorariosRepetidos,
+  resolverErroValidacaoCuidados,
+} from "@/lib/erro-validacao-cuidados";
+import { levarAoCampo } from "@/lib/levar-ao-campo";
 import { podeGerenciarProgramacaoCuidados } from "@/lib/rotulos-experiencia";
+import { plural } from "@/lib/plural";
 
 const HORAS_CHEIAS = Array.from({ length: 24 }, (_, i) => {
   const h = `${String(i).padStart(2, "0")}:00`;
@@ -54,6 +70,8 @@ export default function PaginaMedicamentos() {
   const [nomePessoa, setNomePessoa] = useState("");
   const [lista, setLista] = useState<MedicamentoLista[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [erroValidacao, setErroValidacao] =
+    useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [enviandoForm, setEnviandoForm] = useState(false);
@@ -105,6 +123,10 @@ export default function PaginaMedicamentos() {
   const carregar = useCallback(async (pessoaId: string) => {
     setLista(await listarMedicamentos(pessoaId));
   }, []);
+
+  useEffect(() => {
+    if (mostrarCadastro) levarAoCampo("cuidado-med-nome");
+  }, [mostrarCadastro]);
 
   useEffect(() => {
     void (async () => {
@@ -166,9 +188,29 @@ export default function PaginaMedicamentos() {
   async function aoCadastrarMedicamento(evento: FormEvent) {
     evento.preventDefault();
     if (!podeGerenciar || enviandoForm) return;
-    setEnviandoForm(true);
     setErro(null);
+    setErroValidacao(null);
     setSucesso(null);
+
+    if (!nomeMed.trim()) {
+      setErroValidacao(resolverErroValidacaoCuidados("Digite o nome do remédio."));
+      return;
+    }
+    if (!horariosConferidos) {
+      setErroValidacao(
+        resolverErroValidacaoCuidados(
+          "Marque que conferiu os horários com a orientação vigente.",
+        ),
+      );
+      return;
+    }
+    const repetidos = erroHorariosRepetidos(horariosLista);
+    if (repetidos) {
+      setErroValidacao(repetidos);
+      return;
+    }
+
+    setEnviandoForm(true);
     try {
       await cadastrarMedicamento(params.pessoaId, {
         nome: nomeMed.trim(),
@@ -190,9 +232,17 @@ export default function PaginaMedicamentos() {
       await carregar(params.pessoaId);
       setSucesso("Medicamento cadastrado.");
     } catch (e) {
-      setErro(
-        e instanceof Error ? e.message : "Não foi possível cadastrar o medicamento.",
-      );
+      if (ehErroRedeOuServidor(e)) {
+        setErro(mensagemErroAmigavel(e, "Não foi possível cadastrar o medicamento."));
+      } else {
+        setErroValidacao(
+          resolverErroValidacaoCuidados(
+            e instanceof Error
+              ? e.message
+              : "Não foi possível cadastrar o medicamento.",
+          ),
+        );
+      }
     } finally {
       setEnviandoForm(false);
     }
@@ -234,14 +284,25 @@ export default function PaginaMedicamentos() {
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
-        <Title order={1}>
-          Medicamentos{nomePessoa ? ` · ${nomePessoa}` : ""}
-        </Title>
+        <CabecalhoArea
+          area="cuidados"
+          titulo="Medicamentos"
+          subtitulo={nomePessoa || undefined}
+        />
+        {podeVer && !podeGerenciar ? (
+          <Text size="sm" c="dimmed">
+            Quem cadastra e altera é o responsável pelos cuidados.
+          </Text>
+        ) : null}
 
         {carregando ? (
           <EstadoCarregando rotulo="Carregando medicamentos…" />
         ) : null}
         <MensagemFeedback erro={erro} sucesso={sucesso} />
+        <ErroValidacaoPopup
+          erro={erroValidacao}
+          onFechar={() => setErroValidacao(null)}
+        />
 
         {!autenticado && !carregando ? (
           <Button variant="light" onClick={() => router.push(rotaFamilia(String(params.slug ?? ""), "/entrar"))}>
@@ -253,11 +314,19 @@ export default function PaginaMedicamentos() {
           <>
             {vigentes.length === 0 ? (
               <EstadoVazio
+                area="cuidados"
                 titulo="Nenhum medicamento cadastrado"
                 descricao={
                   podeGerenciar
                     ? "Adicione a programação quando houver orientação vigente."
                     : "Quando houver programação autorizada, ela aparece aqui."
+                }
+                acao={
+                  podeGerenciar && !mostrarCadastro ? (
+                    <Button onClick={() => setMostrarCadastro(true)}>
+                      Adicionar medicamento
+                    </Button>
+                  ) : undefined
                 }
               />
             ) : (
@@ -267,40 +336,23 @@ export default function PaginaMedicamentos() {
                 style={{ listStyle: "none", margin: 0, padding: 0 }}
               >
                 {vigentes.map((m) => (
-                  <Card
-                    key={m.id}
-                    component="li"
-                    withBorder
-                    padding="md"
-                    radius="md"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => {
-                      setConfirmacao(null);
-                      setSelecionado(m);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
+                  <Box component="li" key={m.id}>
+                    <LinhaItem
+                      icone={<IconeMedicamento />}
+                      titulo={m.nome}
+                      detalhe={resumoProgramacao(m)}
+                      selo={
+                        <SeloStatus tom={tomStatus(m.status)}>
+                          {rotuloStatus(m.status)}
+                        </SeloStatus>
+                      }
+                      acao="Ver detalhes"
+                      onAbrir={() => {
                         setConfirmacao(null);
                         setSelecionado(m);
-                      }
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <Group gap="sm" wrap="nowrap" align="flex-start">
-                      <IconeMedicamento />
-                      <Stack gap={2}>
-                        <Text fw={600}>{m.nome}</Text>
-                        <Text size="sm" c="dimmed">
-                          {resumoProgramacao(m)}
-                        </Text>
-                        <Text size="sm" c="azul" fw={500}>
-                          Ver detalhes
-                        </Text>
-                      </Stack>
-                    </Group>
-                  </Card>
+                      }}
+                    />
+                  </Box>
                 ))}
               </Stack>
             )}
@@ -314,31 +366,21 @@ export default function PaginaMedicamentos() {
                   <Accordion.Panel>
                     <Stack gap="sm">
                       {outros.map((m) => (
-                        <Card
+                        <LinhaItem
                           key={m.id}
-                          withBorder
-                          padding="sm"
-                          radius="md"
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => {
+                          icone={<IconeMedicamento />}
+                          titulo={m.nome}
+                          detalhe={resumoProgramacao(m)}
+                          selo={
+                            <SeloStatus tom={tomStatus(m.status)}>
+                              {rotuloStatus(m.status)}
+                            </SeloStatus>
+                          }
+                          onAbrir={() => {
                             setConfirmacao(null);
                             setSelecionado(m);
                           }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              setConfirmacao(null);
-                              setSelecionado(m);
-                            }
-                          }}
-                          style={{ cursor: "pointer" }}
-                        >
-                          <Text fw={600}>{m.nome}</Text>
-                          <Text size="sm" c="dimmed">
-                            {rotuloStatus(m.status)} · {resumoProgramacao(m)}
-                          </Text>
-                        </Card>
+                        />
                       ))}
                     </Stack>
                   </Accordion.Panel>
@@ -349,109 +391,146 @@ export default function PaginaMedicamentos() {
             {podeGerenciar ? (
               <Stack gap="sm">
                 {!mostrarCadastro ? (
-                  <Button variant="light" onClick={() => setMostrarCadastro(true)}>
-                    Adicionar medicamento
-                  </Button>
+                  vigentes.length > 0 ? (
+                    <Button variant="light" onClick={() => setMostrarCadastro(true)}>
+                      Adicionar medicamento
+                    </Button>
+                  ) : null
                 ) : (
-                  <form onSubmit={aoCadastrarMedicamento}>
-                    <Stack gap="sm">
-                      <Title order={2}>Novo medicamento</Title>
-                      <TextInput
-                        label="Nome"
-                        value={nomeMed}
-                        onChange={(e) => setNomeMed(e.currentTarget.value)}
-                        required
-                      />
-                      <NumberInput
-                        label="Doses ao dia"
-                        value={dosesPorDia}
-                        onChange={setDosesPorDia}
-                        min={1}
-                        max={24}
-                        required
-                      />
-                      <SegmentedControl
-                        fullWidth
-                        value={duracaoTipo}
-                        onChange={(v) => setDuracaoTipo(v as "continua" | "dias")}
-                        data={[
-                          { label: "Uso contínuo", value: "continua" },
-                          { label: "Por dias", value: "dias" },
-                        ]}
-                      />
-                      {duracaoTipo === "dias" ? (
-                        <NumberInput
-                          label="Quantidade de dias"
-                          value={duracaoDias}
-                          onChange={setDuracaoDias}
-                          min={1}
+                  <CartaoSecao component="section">
+                    <form onSubmit={aoCadastrarMedicamento}>
+                      <Stack gap="sm">
+                        <Title order={2}>Novo medicamento</Title>
+                        <TextInput
+                          id="cuidado-med-nome"
+                          label="Nome"
+                          value={nomeMed}
+                          onChange={(e) => setNomeMed(e.currentTarget.value)}
                           required
+                          error={
+                            erroValidacao?.campo === "cuidado-med-nome"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
                         />
-                      ) : null}
-
-                      <Text size="sm" fw={500}>
-                        Horários prescritos
-                      </Text>
-                      {horariosLista.map((horario, indice) => (
-                        <SeletorHorarioDose
-                          key={`horario-${indice}`}
-                          indice={indice}
-                          valor={horario}
-                          modo={modosHorario[indice] ?? "cheia"}
-                          onChange={atualizarHorario}
+                        <NumberInput
+                          id="cuidado-med-doses"
+                          label="Doses ao dia"
+                          value={dosesPorDia}
+                          onChange={setDosesPorDia}
+                          min={1}
+                          max={24}
+                          required
+                          error={
+                            erroValidacao?.campo === "cuidado-med-doses"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
                         />
-                      ))}
+                        <SegmentedControl
+                          fullWidth
+                          value={duracaoTipo}
+                          onChange={(v) => setDuracaoTipo(v as "continua" | "dias")}
+                          data={[
+                            { label: "Uso contínuo", value: "continua" },
+                            { label: "Por dias", value: "dias" },
+                          ]}
+                        />
+                        {duracaoTipo === "dias" ? (
+                          <NumberInput
+                            id="cuidado-med-dias"
+                            label="Quantidade de dias"
+                            value={duracaoDias}
+                            onChange={setDuracaoDias}
+                            min={1}
+                            required
+                            error={
+                              erroValidacao?.campo === "cuidado-med-dias"
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        ) : null}
 
-                      <Accordion variant="separated" radius="md">
-                        <Accordion.Item value="avancado">
-                          <Accordion.Control>Opções avançadas</Accordion.Control>
-                          <Accordion.Panel>
-                            <Stack gap="sm">
-                              <NumberInput
-                                label="Intervalo em horas (opcional)"
-                                description="Use só se a orientação disser algo como “a cada 8 horas”."
-                                value={intervaloHoras}
-                                onChange={setIntervaloHoras}
-                                min={1}
-                                max={24}
-                                allowDecimal={false}
-                              />
-                              <Button
-                                type="button"
-                                variant="light"
-                                onClick={aplicarSugestaoIntervalo}
-                              >
-                                Sugerir horários para conferência
-                              </Button>
-                            </Stack>
-                          </Accordion.Panel>
-                        </Accordion.Item>
-                      </Accordion>
+                        <Text size="sm" fw={500}>
+                          Horários prescritos
+                        </Text>
+                        {horariosLista.map((horario, indice) => (
+                          <SeletorHorarioDose
+                            key={`horario-${indice}`}
+                            indice={indice}
+                            valor={horario}
+                            modo={modosHorario[indice] ?? "cheia"}
+                            onChange={atualizarHorario}
+                            mensagemErro={
+                              erroValidacao?.campo ===
+                              `cuidado-med-horario-${indice}`
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        ))}
 
-                      <Checkbox
-                        checked={horariosConferidos}
-                        onChange={(e) =>
-                          setHorariosConferidos(e.currentTarget.checked)
-                        }
-                        label="Confirmei estes horários com a orientação vigente"
-                      />
-                      <Button
-                        type="submit"
-                        loading={enviandoForm}
-                        disabled={!horariosConferidos}
-                      >
-                        Cadastrar e ativar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        onClick={() => setMostrarCadastro(false)}
-                        disabled={enviandoForm}
-                      >
-                        Cancelar
-                      </Button>
-                    </Stack>
-                  </form>
+                        <Accordion variant="separated" radius="md">
+                          <Accordion.Item value="avancado">
+                            <Accordion.Control>Opções avançadas</Accordion.Control>
+                            <Accordion.Panel>
+                              <Stack gap="sm">
+                                <NumberInput
+                                  id="cuidado-med-intervalo"
+                                  label="Intervalo em horas (opcional)"
+                                  description="Use só se a orientação disser algo como “a cada 8 horas”."
+                                  value={intervaloHoras}
+                                  onChange={setIntervaloHoras}
+                                  min={1}
+                                  max={24}
+                                  allowDecimal={false}
+                                  error={
+                                    erroValidacao?.campo === "cuidado-med-intervalo"
+                                      ? erroValidacao.texto
+                                      : undefined
+                                  }
+                                />
+                                <Button
+                                  type="button"
+                                  variant="light"
+                                  onClick={aplicarSugestaoIntervalo}
+                                >
+                                  Sugerir horários para conferência
+                                </Button>
+                              </Stack>
+                            </Accordion.Panel>
+                          </Accordion.Item>
+                        </Accordion>
+
+                        <Checkbox
+                          id="cuidado-med-conferidos"
+                          checked={horariosConferidos}
+                          onChange={(e) =>
+                            setHorariosConferidos(e.currentTarget.checked)
+                          }
+                          label="Confirmei estes horários com a orientação vigente"
+                          error={
+                            erroValidacao?.campo === "cuidado-med-conferidos"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
+                        />
+                        {/* R2: sem a confirmação, o envio abre o pop-up de validação (CUI-V2-01). */}
+                        <Button type="submit" loading={enviandoForm}>
+                          Cadastrar e ativar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          onClick={() => setMostrarCadastro(false)}
+                          disabled={enviandoForm}
+                        >
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    </form>
+                  </CartaoSecao>
                 )}
               </Stack>
             ) : null}
@@ -551,16 +630,20 @@ function SeletorHorarioDose({
   valor,
   modo,
   onChange,
+  mensagemErro,
 }: {
   indice: number;
   valor: string;
   modo: "cheia" | "exato";
   onChange: (indice: number, valor: string, modo: "cheia" | "exato") => void;
+  mensagemErro?: string;
 }) {
   const valorSelect = modo === "exato" ? OPCAO_OUTRO : valor;
+  const idCampo = `cuidado-med-horario-${indice}`;
   return (
     <Stack gap={6}>
       <Select
+        id={idCampo}
         label={indice === 0 ? "Horário 1 (primeiro)" : `Horário ${indice + 1}`}
         data={[...HORAS_CHEIAS, { value: OPCAO_OUTRO, label: "Outro horário da prescrição" }]}
         value={valorSelect}
@@ -574,9 +657,11 @@ function SeletorHorarioDose({
         }}
         searchable
         required
+        error={mensagemErro}
       />
       {modo === "exato" ? (
         <TextInput
+          id={`${idCampo}-exato`}
           label="Horário exato da prescrição"
           type="time"
           value={valor}
@@ -584,6 +669,7 @@ function SeletorHorarioDose({
             onChange(indice, normalizarHoraInput(e.currentTarget.value), "exato")
           }
           required
+          error={Boolean(mensagemErro)}
         />
       ) : null}
     </Stack>
@@ -597,11 +683,17 @@ function resumoProgramacao(m: MedicamentoLista) {
     : [];
   const duracao =
     prog?.duracaoTipo === "dias" && prog.duracaoDias
-      ? `${prog.duracaoDias} dias`
+      ? plural(prog.duracaoDias, "dia", "dias")
       : "uso contínuo";
   const parteHorarios =
     horarios.length > 0 ? horarios.join(" · ") : "Horários não informados";
   return `${parteHorarios} · ${duracao}`;
+}
+
+function tomStatus(status: string): TomSelo {
+  if (status === "ativo") return "sucesso";
+  if (status === "suspenso") return "atencao";
+  return "neutro";
 }
 
 function rotuloStatus(status: string) {

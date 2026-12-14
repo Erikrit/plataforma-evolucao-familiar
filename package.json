@@ -11,6 +11,8 @@
     "build": "npm run build -w @pef/api && npm run build -w @pef/web",
     "typecheck": "npm run typecheck -w @pef/api && npm run typecheck -w @pef/web",
     "lint": "eslint .",
+    "test": "npm run test -w @pef/web && npm run test:regras-tempo -w @pef/api",
+    "test:afetados": "npm run test -w @pef/web && npm run test:regras-tempo -w @pef/api && npm run test:regras-niveis -w @pef/api",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "db:generate": "npm run prisma:generate -w @pef/api",
@@ -21,7 +23,8 @@
     "esteira:qg": "node scripts/esteira/qg.mjs",
     "esteira:validar": "node scripts/esteira/validar-esteira.mjs",
     "esteira:sincronizar": "node scripts/esteira/sincronizar-agentes.mjs",
-    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/validar-esteira.test.mjs"
+    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/servidores-locais.test.mjs scripts/esteira/validar-esteira.test.mjs scripts/esteira/verificar-tela.test.mjs scripts/esteira/publicar-ticket.test.mjs",
+    "esteira:tela": "node scripts/esteira/verificar-tela.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

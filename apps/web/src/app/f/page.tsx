@@ -2,6 +2,7 @@
 
 import { Container } from "@mantine/core";
 import { BoasVindasFamilia } from "@/componentes/boas-vindas-familia";
+import { TelaPublica } from "@/componentes/familia-viva";
 import { RedirecionarRotaLegada } from "@/componentes/redirecionar-rota-legada";
 import { useSessao } from "@/componentes/contexto-sessao";
 import { EstadoCarregando } from "@/componentes/feedback";
@@ -22,8 +23,8 @@ export default function PaginaEspacoFamiliar() {
   }
 
   return (
-    <Container component="main" size="sm" px={0} py="md">
+    <TelaPublica>
       <BoasVindasFamilia />
-    </Container>
+    </TelaPublica>
   );
 }

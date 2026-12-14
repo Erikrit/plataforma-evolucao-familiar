@@ -6,6 +6,7 @@ import {
   Anchor,
   Button,
   Card,
+  Group,
   SimpleGrid,
   Stack,
   Text,
@@ -17,9 +18,16 @@ import {
   EstadoVazio,
   MensagemFeedback,
 } from "@/componentes/feedback";
-import { type AcessoResumo, type ContextoOperacional } from "@/lib/api";
+import {
+  type AcessoResumo,
+  type CartaoInicio,
+  type ContextoOperacional,
+} from "@/lib/api";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
+import { AvatarPessoa } from "@/componentes/avatar-pessoa";
+import { IconeArea, VISUAL_AREA } from "@/componentes/familia-viva";
+import { corDaPessoa } from "@/tema/cor-pessoa";
 
 function textoAcesso(a: AcessoResumo): string {
   const papel = rotuloPapelExperiencia(a.papel);
@@ -174,12 +182,13 @@ export function PainelFundacao() {
           </Text>
           <Stack gap="sm">
             {contextosPorPessoa.map((grupo) => (
-              <Card key={grupo.pessoaId} withBorder padding="md" radius="md">
-                <Stack gap="xs">
-                  <Text fw={600}>{grupo.nome}</Text>
-                  <GroupAreas areas={grupo.areas} />
-                </Stack>
-              </Card>
+              <CartaoContextosPessoa
+                key={grupo.pessoaId}
+                pessoaId={grupo.pessoaId}
+                nome={grupo.nome}
+                resumo={cartoes.find((c) => c.pessoaId === grupo.pessoaId)?.resumo}
+                areas={grupo.areas}
+              />
             ))}
           </Stack>
         </Stack>
@@ -218,29 +227,7 @@ export function PainelFundacao() {
           ) : (
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
               {cartoes.map((cartao) => (
-                <Card
-                  key={cartao.pessoaId}
-                  component={Link}
-                  href={rotaFamilia(slug, `/pessoas/${cartao.pessoaId}` + (cartao.areasAutorizadas?.cuidados ? "/cuidados" : cartao.areasAutorizadas?.desenvolvimento ? "/desenvolvimento/biblioteca" : cartao.areasAutorizadas?.historico ? "/historico" : ""))}
-                  withBorder
-                  padding="md"
-                  radius="md"
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
-                  <Stack gap={4}>
-                    <Text fw={600} size="lg">
-                      {cartao.nome}
-                    </Text>
-                    {cartao.resumo ? (
-                      <Text size="sm" c="dimmed">
-                        {cartao.resumo}
-                      </Text>
-                    ) : null}
-                    <Text size="sm" c="azul" fw={500}>
-                      {cartao.areasAutorizadas?.cuidados ? "Abrir rotina" : cartao.areasAutorizadas?.desenvolvimento ? "Abrir biblioteca" : cartao.areasAutorizadas?.historico ? "Abrir histórico" : "Abrir ficha"}
-                    </Text>
-                  </Stack>
-                </Card>
+                <CartaoPessoaInicio key={cartao.pessoaId} slug={slug} cartao={cartao} />
               ))}
             </SimpleGrid>
           )}
@@ -270,24 +257,117 @@ export function PainelFundacao() {
   );
 }
 
-function destinoOperacional(contexto: ContextoOperacional) {
-  return contexto.href.replace(/\/desenvolvimento$/, "/desenvolvimento/biblioteca");
+/** Faixa na cor da pessoa, com avatar e nome (protótipo aprovado, Guia §2). */
+function FaixaPessoa({
+  pessoaId,
+  nome,
+  resumo,
+}: {
+  pessoaId: string;
+  nome: string;
+  resumo?: string | null;
+}) {
+  const cor = corDaPessoa(pessoaId);
+  return (
+    <Group gap="sm" wrap="nowrap" p="md" bg={cor.faixa}>
+      <AvatarPessoa pessoaId={pessoaId} nome={nome} />
+      <Stack gap={0} style={{ minWidth: 0 }}>
+        <Text
+          fw={700}
+          fz={22}
+          lh={1.15}
+          ff="heading"
+          c={cor.textoFaixa}
+          style={{ overflowWrap: "anywhere" }}
+        >
+          {nome}
+        </Text>
+        {resumo ? (
+          <Text size="sm" c={cor.textoFaixa}>
+            {resumo}
+          </Text>
+        ) : null}
+      </Stack>
+    </Group>
+  );
 }
 
-function GroupAreas({ areas }: { areas: ContextoOperacional[] }) {
+/** Cartão de pessoa do Início: faixa na cor da pessoa e áreas autorizadas. */
+function CartaoPessoaInicio({ slug, cartao }: { slug: string; cartao: CartaoInicio }) {
+  const areas = cartao.areasAutorizadas;
+  const destino = areas?.cuidados
+    ? { caminho: "/cuidados", rotulo: "Abrir rotina" }
+    : areas?.desenvolvimento
+      ? { caminho: "/desenvolvimento/biblioteca", rotulo: "Abrir biblioteca" }
+      : areas?.historico
+        ? { caminho: "/historico", rotulo: "Abrir histórico" }
+        : { caminho: "", rotulo: "Abrir ficha" };
+  const visiveis = (["cuidados", "desenvolvimento"] as const).filter((a) => areas?.[a]);
   return (
-    <Stack gap={6}>
-      {areas.map((area) => (
-        <Button
-          key={`${area.pessoaId}-${area.area}`}
-          component={Link}
-          href={destinoOperacional(area)}
-          variant="light"
-          fullWidth
-        >
-          {rotuloArea(area.area)}
-        </Button>
-      ))}
-    </Stack>
+    <Card
+      component={Link}
+      href={rotaFamilia(slug, `/pessoas/${cartao.pessoaId}${destino.caminho}`)}
+      padding={0}
+      style={{ textDecoration: "none", color: "inherit", overflow: "hidden" }}
+    >
+      <FaixaPessoa pessoaId={cartao.pessoaId} nome={cartao.nome} resumo={cartao.resumo} />
+      <Stack gap="sm" p="md">
+        {visiveis.map((area) => (
+          <Group key={area} gap="sm" wrap="nowrap">
+            <IconeArea area={area} />
+            <Text size="sm" fw={700} c={VISUAL_AREA[area].corTexto}>
+              {VISUAL_AREA[area].rotulo}
+            </Text>
+          </Group>
+        ))}
+        <Text size="sm" c="azul" fw={700}>
+          {destino.rotulo}
+        </Text>
+      </Stack>
+    </Card>
   );
+}
+
+/** Pessoa com mais de um contexto: faixa da pessoa e um botão por área autorizada. */
+function CartaoContextosPessoa({
+  pessoaId,
+  nome,
+  resumo,
+  areas,
+}: {
+  pessoaId: string;
+  nome: string;
+  resumo?: string | null;
+  areas: ContextoOperacional[];
+}) {
+  return (
+    <Card padding={0} style={{ overflow: "hidden" }}>
+      <FaixaPessoa pessoaId={pessoaId} nome={nome} resumo={resumo} />
+      <Stack gap="sm" p="md">
+        {areas.map((area) => {
+          const visual = VISUAL_AREA[area.area];
+          return (
+            <Button
+              key={`${area.pessoaId}-${area.area}`}
+              component={Link}
+              href={destinoOperacional(area)}
+              variant="light"
+              fullWidth
+              justify="flex-start"
+              leftSection={<IconeArea area={area.area} tamanho={32} />}
+              styles={{
+                root: { background: visual.fundo, color: visual.corTexto },
+              }}
+            >
+              {rotuloArea(area.area)}
+            </Button>
+          );
+        })}
+      </Stack>
+    </Card>
+  );
+}
+
+function destinoOperacional(contexto: ContextoOperacional) {
+  return contexto.href.replace(/\/desenvolvimento$/, "/desenvolvimento/biblioteca");
 }

@@ -1,147 +1,87 @@
 {
   "schemaVersao": 2,
-  "revisao": {
-    "branch": "develop",
-    "commit": "7c63575",
-    "nota": "LAN-03 homologação humana PASS; aguarda commit; próximo LAN-04 (segurança); homologação LAN integral no ticket 05."
-  },
-  "moduloId": "03-desenvolvimento-laurinha",
-  "incrementoId": null,
-  "requisitos": [
-    "DEV-JOG-P01",
-    "DEV-JOG-P02",
-    "DEV-JOG-P03",
-    "E4-ACE-01",
-    "E4-ACE-02",
-    "E4-ACE-03",
-    "E4-ACE-04",
-    "E4-ACE-05",
-    "E4-ACE-08",
-    "E4-ACE-09",
-    "E4-HOM"
-  ],
-  "estado": "COMPLETED",
-  "dependencias": [],
-  "arquivos": [
-    "apps/api/prisma/schema.prisma",
-    "apps/api/prisma/migrations/20261125010000_atividades_reais_escolha/",
-    "apps/api/prisma/catalogo-biblioteca-e4.mjs",
-    "apps/api/prisma/carga-oficial.mjs",
-    "apps/api/src/desenvolvimento/constantes-desenvolvimento.ts",
-    "apps/api/src/desenvolvimento/servico-sugestoes.ts",
-    "apps/api/src/desenvolvimento/servico-desafios.ts",
-    "apps/api/src/desenvolvimento/servico-participacoes.ts",
-    "apps/api/src/desenvolvimento/controlador-desenvolvimento.ts",
-    "apps/api/scripts/check-e4.mjs",
-    "apps/api/scripts/smoke-e4.mjs",
-    "apps/web/src/lib/api.ts",
-    "apps/web/src/lib/rotulos-experiencia.ts",
-    "apps/web/src/componentes/desenvolvimento/biblioteca-atividades.tsx"
-  ],
-  "verificacao": {
-    "qg1": "PASS — migrate; check-e4 10/10; typecheck api+web",
-    "qg2": "PASS — build api+web; carga 24/8/40; smoke-e4 20/20; smoke:authz; smoke:e5 40/40; verifier PASS",
-    "verifier": "PASS",
-    "homologacaoHumana": "PASS — responsável pelo Produto confirmou a homologação humana de DEV-JOG-P01..P03 / E4-HOM em 2026-11-25 na conversa de aceite."
-  },
-  "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-  "proximaAcao": "Aguardar nova demanda. Push/deploy somente se o responsável pedir.",
-  "atualizadoEm": "2026-11-28",
-  "modulo": {
-    "id": "04-evolucao-familiar",
-    "status": "COMPLETED",
-    "qg3": "PASS registrado na homologação V1; evidências históricas no Git"
-  },
+  "estado": "IN_PROGRESS",
+  "proximaAcao": "PILOTO-01: 02 PENDING_HUMAN; seguir para o próximo ticket.",
+  "atualizadoEm": "2026-12-14",
   "demanda": {
-    "id": "LAN-PREPARACAO",
-    "tipo": "nova_funcionalidade",
+    "id": "PILOTO-01",
+    "tipo": "transversal",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "M01 §17 v1.11 aprovada 2026-11-27; ticket 01 antecipado pelo responsável em 2026-11-28"
+      "referencia": "P01 A, P02 A, P03, P04 A e transferência expressa do fechamento da V2 por reprovação humana em 13/12/2026; spec PILOTO-01."
     },
     "fluxo": [
-      "docs/esteira/tickets/preparacao-lancamento/spec.md"
+      "implementar",
+      "portao-qualidade",
+      "homologar"
     ],
-    "escopo": "Apresentação (01), envio de sugestão (02) e operação ler sugestões (03) COMPLETED. Homologação LAN adiada até 04 e ticket 05.",
-    "criteriosAceite": [
-      "LAN-APR-01",
-      "LAN-APR-02",
-      "LAN-APR-03",
-      "LAN-APR-04",
-      "LAN-APR-05",
-      "LAN-SUG-01",
-      "LAN-SUG-02",
-      "LAN-SUG-03",
-      "LAN-SUG-04",
-      "LAN-SUG-05",
-      "LAN-OPE-01",
-      "LAN-OPE-02",
-      "LAN-OPE-03",
-      "LAN-OPE-04",
-      "LAN-OPE-05"
-    ],
-    "arquivos": [
-      "apps/api/src/operacao/",
-      "apps/api/src/auth/controlador-sessao.ts",
-      "apps/api/src/sugestoes-plataforma/",
-      "apps/api/src/modulo-app.ts",
-      "apps/api/scripts/smoke-lan-ope.mjs",
-      "apps/api/scripts/lib-emails-operadores.cjs",
-      "apps/api/scripts/emails-operadores.test.mjs",
-      "apps/api/package.json",
-      "esteira.config.json",
-      "deploy/homolog/env.example",
-      "apps/web/src/app/operacao/sugestoes/",
-      "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
-      "apps/web/src/lib/api.ts",
-      "apps/web/src/componentes/navegacao-app.tsx"
-    ],
+    "escopo": "Piloto 01 (P01–P04), 22 tickets; QG-2 e QG-3 integrais e aceite final exclusivamente em 19, incluindo pendências V2 transferidas.",
+    "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
-    "proximaAcao": "Commit do ticket 03 pelo humano (homologação humana PASS); depois /implementar docs/esteira/tickets/preparacao-lancamento/04-revisao-seguranca.md. Homologação LAN integral (05) após 04.",
+    "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
+    "proximaAcao": "02 PENDING_HUMAN (aparelho no 19); próximo ticket desbloqueado da fila.",
     "ticketAtivo": {
-      "ticket": "03-operacao-ler-sugestoes",
-      "estado": "COMPLETED",
+      "ticket": "02-historias-e-pontos",
+      "estado": "PENDING_HUMAN",
+      "tipo": "melhoria_funcional",
+      "risco": "medio",
       "branch": "develop",
-      "base": "0d1a0cf",
+      "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
       "arquivos": [
-        "apps/api/src/operacao/",
-        "apps/api/src/auth/controlador-sessao.ts",
-        "apps/api/src/modulo-app.ts",
-        "apps/api/scripts/smoke-lan-ope.mjs",
-        "apps/api/scripts/lib-emails-operadores.cjs",
-        "apps/api/scripts/emails-operadores.test.mjs",
-        "apps/api/package.json",
-        "esteira.config.json",
-        "deploy/homolog/env.example",
-        "apps/web/src/app/operacao/sugestoes/",
-        "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/componentes/navegacao-app.tsx"
+        "apps/api/prisma/catalogo-jogos-historias-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-historias-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-tracado-e5.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "apps/api/scripts/regua-niveis-baseline.json",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/web/src/lib/objetos-figuras.ts",
+        "apps/web/src/lib/figuras-twemoji.ts",
+        "apps/web/public/figuras/twemoji/"
       ],
-      "decisoes": [
-        "2026-11-28: responsável antecipou LAN-02 antes do fechamento documental do Marco 1",
-        "2026-11-28: homologação humana do 02 confirmada; commit 0d1a0cf; iniciar 03",
-        "2026-11-28: homologação humana do 03 (LAN-OPE) confirmada pelo responsável"
+      "criterios": [
+        "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455",
+        "PIL-P03-02 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:457-459",
+        "PIL-P03-03 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:461-463"
       ],
-      "qg1": "PASS — sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-      "qg2": "PASS — build, authz, smoke-lan-ope, smoke-e1-entrada/isolamento",
-      "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
+      "revisao": "Padrões: 0 violações; julgamentos leves (booleano posicional em historias-niveis, comentário fora do lugar — corrigido, passo 2 em 2 decidido em dois lugares). Especificação: P03-01/02/03 atendidos na parte automática; pendências humanas: aparelho 1/8/15, tempo DIF/EST, revisão editorial de intrusas plausíveis/figuras e tema de Pontos.",
+      "qg1": "PASS 9/9 — sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+      "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
-      "revisao": "Padrões: 0 violações (julgamentos leves de espelho TS/CJS). Especificação: LAN-OPE-01..05 e ADR-019 ok.",
-      "homologacaoHumana": "PASS — responsável pelo Produto confirmou LAN-OPE / ticket 03 em 2026-11-28 na conversa de aceite.",
-      "mensagemCommit": "feat(fundacao): leitura de sugestões só para operadores\n\nOperação → Sugestões lista a projeção fechada via PEF_OPERADORES_EMAILS,\ncom 404 para quem não é operador e sem ampliar autorizações familiares."
+      "verificadorFingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+      "pendenciasHumanas": "Aparelho fases 1/8/15 por nível, tempo DIF/EST, toque/teclado 320 px, revisão editorial/tema, ratificar objetivo do Fácil das Histórias sem contagem — roteiro do 19.",
+      "mensagemCommit": "feat(jogos): progressão real em Histórias em cenas e Ligue os Pontos"
     },
+    "criteriosAceite": [
+      "PIL-P01-01..06",
+      "PIL-P02-01..04",
+      "PIL-P03-01..08",
+      "PIL-P04-01..05",
+      "V2-EXPERIENCIA 07 (pendências transferidas)"
+    ],
+    "bloqueios": [],
+    "decisoes": [
+      "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
+      "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
+      "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",
+      "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
+      "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
+      "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19."
+    ],
+    "atualizadoEm": "2026-12-14",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
-        "em": "2026-11-29T00:07:32.035Z",
-        "base": "0d1a0cf620c97bcff7a898b1df83ea7e19d87ec3",
-        "head": "0d1a0cf620c97bcff7a898b1df83ea7e19d87ec3",
-        "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
+        "entrega": false,
+        "em": "2026-12-14T10:20:57.967Z",
+        "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
+        "head": "035e2db6a5392052d38b08e3cf6b7e40ca67a36a",
+        "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
         "checagens": [
           {
             "nome": "lint",
@@ -157,106 +97,163 @@
           },
           {
             "nome": "testes-afetados",
-            "status": "NOT_APPLICABLE",
+            "status": "PASS",
             "comando": "npm run test:afetados",
-            "exit": null,
-            "motivo": "script ainda não existe"
+            "exit": 0
           },
           {
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
             "exit": 0
           },
           {
-            "nome": "check-e1-isolamento",
+            "nome": "check-e5",
             "status": "PASS",
-            "comando": "npm run check:e1-03 -w @pef/api",
+            "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
           },
           {
-            "nome": "smoke-lan-apr",
+            "nome": "regua-jogos",
             "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "comando": "npm run test:regua -w @pef/api",
             "exit": 0
           },
           {
-            "nome": "smoke-lan-ope",
+            "nome": "regua-niveis",
             "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg1-2026-11-29T00-07-32-035Z.json"
-      },
-      "qg2": {
-        "status": "PASS",
-        "integral": false,
-        "em": "2026-11-29T00:37:07.415Z",
-        "base": "0d1a0cf620c97bcff7a898b1df83ea7e19d87ec3",
-        "head": "0d1a0cf620c97bcff7a898b1df83ea7e19d87ec3",
-        "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-        "checagens": [
-          {
-            "nome": "build",
-            "status": "PASS",
-            "comando": "npm run build",
-            "exit": 0
-          },
-          {
-            "nome": "testes",
-            "status": "NOT_APPLICABLE",
-            "comando": "npm run test",
-            "exit": null,
-            "motivo": "script ainda não existe"
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-entrada",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-ent -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-apr",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e1-isolamento",
-            "status": "PASS",
-            "comando": "npm run smoke:e1-03 -w @pef/api",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/LAN-PREPARACAO/qg2-2026-11-29T00-37-07-415Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-14T10-20-57-967Z.json"
       }
     },
-    "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-    "ticketsPendentesValidacao": [
-      "LAN-APR-05"
-    ],
-    "atualizadoEm": "2026-11-28",
-    "decisoes": [],
-    "homologacao": {
-      "estado": "ADIADA",
-      "motivo": "Homologação LAN integral (ticket 05) após 04; tickets 01–03 com aceite humano pontual. LAN-SUG e LAN-OPE aceitos pelo responsável em 2026-11-28.",
-      "retomadaEm": "ticket 05 / após 04"
-    }
+    "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509"
   },
   "demandasConcluidas": [
+    {
+      "id": "V2-EXPERIENCIA",
+      "status": "TRANSFERIDO",
+      "resultadoHomologacaoHumana": "REPROVADA — versão VPS de teste 56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3 pelo Produto em 13/12/2026; QG-3 não aprovado/executado.",
+      "destino": "PILOTO-01 19",
+      "nota": "Ticket 07 transferido por reprovação; pendências V2 06/08/14/15/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 e aceite final na nova versão. Histórico integral do estado em 7994106. QG-2 anterior válido apenas para árvore registrada, não atribuído ao piloto.",
+      "entrega": {
+        "qg2": "PASS",
+        "integral": true,
+        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
+        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json",
+        "em": "2026-12-09",
+        "checagens": "18/18 PASS (verificar-tela NOT_APPLICABLE: nenhuma rota no diff)"
+      },
+      "verificacaoHistorica": {
+        "qg2": {
+          "status": "PASS",
+          "integral": true,
+          "entrega": true,
+          "em": "2026-12-09T23:09:34.183Z",
+          "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
+          "head": "be15b60a416ea75d6caa5109fe68fcdaeb9bda4a",
+          "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
+          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json"
+        }
+      },
+      "ticketAtivo": {
+        "ticket": "07-homologacao",
+        "estado": "TRANSFERIDO"
+      }
+    },
+    {
+      "id": "V2-PALCO",
+      "status": "IN_VALIDATION",
+      "fingerprint": "sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e",
+      "entrega": {
+        "qg2": "PASS",
+        "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
+        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
+        "fechadaEm": "2026-12-08",
+        "ticket": "08b-niveis-catalogo"
+      },
+      "nota": "Tickets 01–08F concluídos e homologados (08D em 2026-12-09); 04 BLOCKED substituído por 04B; 06 Barquinho adiado. QG-3 integral e aceite na VPS transferidos ao V2-EXPERIENCIA 07. Detalhes no Git (estado até 9594b39).",
+      "ultimoTicket": {
+        "ticket": "08d-capas-catalogo",
+        "commit": "9594b39",
+        "mensagemCommit": "feat(jogos): catálogo de Jogos Digitais com capas (PALCO 08D)"
+      },
+      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
+    },
+    {
+      "resumo": "Cinco jogos homologados no 07. QG-2 integral de entrega e verificador PASS no 08.",
+      "fingerprint": "sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1",
+      "id": "V2-JOGOS-2D",
+      "mensagemCommit": "test(jogos): estabiliza a regressão 2D e o smoke de operação",
+      "status": "COMPLETED",
+      "concluidaEm": "2026-12-08"
+    },
+    {
+      "id": "M1-CORRECOES-2911",
+      "status": "COMPLETED",
+      "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
+      "commit": "6a35e44",
+      "concluidaEm": "2026-12-04",
+      "nota": "Entregas 1 (+01b, 4ef7c81) e 3 (desativar pessoa, 6a35e44) homologadas pelo responsável em 2026-12-04. Entrega 2 cancelada. Ticket 04 (QG-3 integral e aceite na VPS, ticket 12 e M03 §15) movido para v2-experiencia/07-homologacao por decisão do responsável. Ticket 05 (contraste dimmed) proposto, pode entrar no V2-02.",
+      "mensagemCommit": "feat(fundacao): desativa pessoa preservando o histórico\n\nAdministrador desativa pessoa da família com confirmação pelo nome (M01 §18):\nacessos, convites, login e sessão deixam de valer, nada é apagado e quem\ncriou a família fica protegido na interface e na API."
+    },
+    {
+      "id": "LAN-PREPARACAO",
+      "status": "COMPLETED",
+      "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
+      "nota": "Encerrada em 2026-12-04 por declaração do responsável pelo Produto: tickets 01–03 entregues e aceitos (apresentação por perfil + Como funciona, enviar sugestão, operação só leitura); correção de boas-vindas e ajuda por área cancelada porque a experiência atual atende. Ticket 04 (revisão de segurança) não executado nesta demanda: segue como pendência do STATUS §4 item 2. Ticket 05 encerrado sem QG-3 próprio.",
+      "ticketAtivo": {
+        "ticket": "03-operacao-ler-sugestoes",
+        "estado": "COMPLETED",
+        "branch": "develop",
+        "base": "0d1a0cf",
+        "arquivos": [
+          "apps/api/src/operacao/",
+          "apps/api/src/auth/controlador-sessao.ts",
+          "apps/api/src/modulo-app.ts",
+          "apps/api/scripts/smoke-lan-ope.mjs",
+          "apps/api/scripts/lib-emails-operadores.cjs",
+          "apps/api/scripts/emails-operadores.test.mjs",
+          "apps/api/package.json",
+          "esteira.config.json",
+          "deploy/homolog/env.example",
+          "apps/web/src/app/operacao/sugestoes/",
+          "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
+          "apps/web/src/lib/api.ts",
+          "apps/web/src/componentes/navegacao-app.tsx"
+        ],
+        "decisoes": [
+          "2026-11-28: responsável antecipou LAN-02 antes do fechamento documental do Marco 1",
+          "2026-11-28: homologação humana do 02 confirmada; commit 0d1a0cf; iniciar 03",
+          "2026-11-28: homologação humana do 03 (LAN-OPE) confirmada pelo responsável"
+        ],
+        "qg1": "PASS — sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
+        "qg2": "PASS — build, authz, smoke-lan-ope, smoke-e1-entrada/isolamento",
+        "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
+        "verificador": "PASS",
+        "revisao": "Padrões: 0 violações (julgamentos leves de espelho TS/CJS). Especificação: LAN-OPE-01..05 e ADR-019 ok.",
+        "homologacaoHumana": "PASS — responsável pelo Produto confirmou LAN-OPE / ticket 03 em 2026-11-28 na conversa de aceite.",
+        "mensagemCommit": "feat(fundacao): leitura de sugestões só para operadores\n\nOperação → Sugestões lista a projeção fechada via PEF_OPERADORES_EMAILS,\ncom 404 para quem não é operador e sem ampliar autorizações familiares."
+      },
+      "concluidaEm": "2026-12-04"
+    },
     {
       "id": "DEV-CAT-M1-CONTEUDO",
       "status": "IN_PROGRESS",
@@ -289,7 +286,8 @@
         "verificador": "PASS",
         "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
         "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
-      }
+      },
+      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
     },
     {
       "id": "EST-V2-CLAUDE-CODE",

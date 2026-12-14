@@ -33,6 +33,8 @@ export type ConfigEscolha = Readonly<{
     dica?: string;
     /** Palavra e figura (ticket 09): o nome da opção só aparece depois do acerto. */
     ocultarNomes?: boolean;
+    /** Letra inicial (V2-PALCO 05): letra ou sílaba pedida, mostrada no cartaz. */
+    inicio?: string;
   }>[];
 }>;
 export type CenaOrdenacao = Readonly<{ id: string; nome: string; simbolo: string }>;
@@ -47,6 +49,8 @@ export type ConfigOrdenacao = Readonly<{
     intrusas?: readonly CenaOrdenacao[];
   }>[];
 }>;
+
+import { analisarCobras } from "./tabuleiro-cobrinha";
 
 export type MotorJogo<TConfig = unknown> = Readonly<{
   id: string;
@@ -350,12 +354,16 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       if (item.ocultarNomes != null && typeof item.ocultarNomes !== "boolean") {
         throw new BadRequestException("Configuração de nomes da escolha inválida.");
       }
+      if (item.inicio != null && (typeof item.inicio !== "string" || !/^\p{Lu}{1,3}$/u.test(item.inicio))) {
+        throw new BadRequestException("Início da escolha inválido.");
+      }
       return {
         enunciado: item.enunciado,
         opcoes,
         resposta: item.resposta,
         ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
         ...(item.ocultarNomes === true ? { ocultarNomes: true } : {}),
+        ...(typeof item.inicio === "string" ? { inicio: item.inicio } : {}),
       };
     });
     return { conjuntos };
@@ -369,6 +377,7 @@ const motorEscolha: MotorJogo<ConfigEscolha> = {
       resposta: conjunto.resposta,
       ...(conjunto.dica ? { dica: conjunto.dica } : {}),
       ...(conjunto.ocultarNomes ? { ocultarNomes: true } : {}),
+      ...(conjunto.inicio ? { inicio: conjunto.inicio } : {}),
     };
   },
 };
@@ -1048,7 +1057,265 @@ const motorBarquinho: MotorJogo<ConfigBarquinho> = {
   },
 };
 
+// ---------- Trilha das Estrelas (V2-JOGOS-2D, ticket 02): jogo 2D, ADR-018 ----------
+
+/** Coordenadas normalizadas na área jogável (origem no alto à esquerda); pedras em (x, y, raio). */
+type PontoEstrelas = readonly [number, number];
+type PedraEstrelas = readonly [number, number, number];
+type PedraMovelEstrelas = Readonly<{ centro: number; y: number; alcance: number; raio: number; velocidade: number }>;
+export type CenarioEstrelas = Readonly<{
+  raposa: PontoEstrelas;
+  estrelas: readonly PontoEstrelas[];
+  pedras: readonly PedraEstrelas[];
+  pedraMovel?: PedraMovelEstrelas;
+}>;
+export type ConfigEstrelas = Readonly<{ cenarios: readonly CenarioEstrelas[] }>;
+
+const TOTAL_ESTRELAS = 5;
+const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 } as const;
+const VELOCIDADE_PEDRA_MOVEL = { minima: 0.1, maxima: 3 } as const;
+
+function invalidoEstrelas(): never {
+  throw new BadRequestException("Cenário da Trilha das Estrelas inválido.");
+}
+
+function lerCoordenada(valor: unknown): number {
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0 || valor > 1) invalidoEstrelas();
+  return valor;
+}
+
+function lerPontoEstrelas(valor: unknown): PontoEstrelas {
+  if (!Array.isArray(valor) || valor.length !== 2) invalidoEstrelas();
+  return [lerCoordenada(valor[0]), lerCoordenada(valor[1])];
+}
+
+function lerRaioPedra(valor: unknown): number {
+  if (typeof valor !== "number" || valor < RAIO_PEDRA_ESTRELAS.minimo || valor > RAIO_PEDRA_ESTRELAS.maximo) {
+    invalidoEstrelas();
+  }
+  return valor;
+}
+
+function lerPedraMovel(valor: unknown): PedraMovelEstrelas {
+  const bruto = exigirObjeto(valor, "estrelas");
+  const alcance = bruto.alcance;
+  const velocidade = bruto.velocidade;
+  if (typeof alcance !== "number" || alcance <= 0) invalidoEstrelas();
+  if (
+    typeof velocidade !== "number" ||
+    velocidade < VELOCIDADE_PEDRA_MOVEL.minima ||
+    velocidade > VELOCIDADE_PEDRA_MOVEL.maxima
+  ) {
+    invalidoEstrelas();
+  }
+  const centro = lerCoordenada(bruto.centro);
+  // O trecho percorrido cabe na área jogável.
+  lerCoordenada(centro - alcance);
+  lerCoordenada(centro + alcance);
+  return { centro, y: lerCoordenada(bruto.y), alcance, raio: lerRaioPedra(bruto.raio), velocidade };
+}
+
+function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
+  const bruto = exigirObjeto(valor, "estrelas");
+  if (!Array.isArray(bruto.estrelas) || bruto.estrelas.length !== TOTAL_ESTRELAS) {
+    throw new BadRequestException("A Trilha das Estrelas precisa de cinco estrelas.");
+  }
+  if (!Array.isArray(bruto.pedras)) invalidoEstrelas();
+  const pedras = bruto.pedras.map((pedra: unknown): PedraEstrelas => {
+    if (!Array.isArray(pedra) || pedra.length !== 3) invalidoEstrelas();
+    return [lerCoordenada(pedra[0]), lerCoordenada(pedra[1]), lerRaioPedra(pedra[2])];
+  });
+  return {
+    raposa: lerPontoEstrelas(bruto.raposa),
+    estrelas: bruto.estrelas.map(lerPontoEstrelas),
+    pedras,
+    ...(bruto.pedraMovel == null ? {} : { pedraMovel: lerPedraMovel(bruto.pedraMovel) }),
+  };
+}
+
+const motorEstrelas: MotorJogo<ConfigEstrelas> = {
+  id: "estrelas",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "estrelas");
+    if (!Array.isArray(bruto.cenarios) || bruto.cenarios.length === 0) {
+      throw new BadRequestException("Configuração da Trilha das Estrelas sem cenários.");
+    }
+    return { cenarios: bruto.cenarios.map(lerCenarioEstrelas) };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    // Sem tráfego de movimentos: a partida roda no aparelho e só a conclusão vai ao servidor.
+    return { tipo: "estrelas", ...config.cenarios[sortear(config.cenarios.length)] };
+  },
+};
+
+// ---------- Jardim dos Cristais (V2-JOGOS-2D, ticket 03): jogo 2D, ADR-018 ----------
+
+type GradeCristais = readonly (readonly number[])[];
+export type CenarioCristais = Readonly<{ celulas: GradeCristais; semente: number }>;
+export type ConfigCristais = Readonly<{
+  tamanho: number;
+  tipos: number;
+  meta: number;
+  cenarios: readonly CenarioCristais[];
+}>;
+
+function invalidoCristais(): never {
+  throw new BadRequestException("Cenário do Jardim dos Cristais inválido.");
+}
+
+function lerGradeCristais(valor: unknown, tamanho: number, tipos: number): GradeCristais {
+  if (!Array.isArray(valor) || valor.length !== tamanho) invalidoCristais();
+  return valor.map((linha) => {
+    if (!Array.isArray(linha) || linha.length !== tamanho) invalidoCristais();
+    return linha.map((celula) => {
+      if (typeof celula !== "number" || !Number.isInteger(celula) || celula < 0 || celula >= tipos) {
+        invalidoCristais();
+      }
+      return celula;
+    });
+  });
+}
+
+function lerCenarioCristais(valor: unknown, tamanho: number, tipos: number): CenarioCristais {
+  const bruto = exigirObjeto(valor, "cristais");
+  if (typeof bruto.semente !== "number" || !Number.isInteger(bruto.semente)) invalidoCristais();
+  return { celulas: lerGradeCristais(bruto.celulas, tamanho, tipos), semente: bruto.semente };
+}
+
+const motorCristais: MotorJogo<ConfigCristais> = {
+  id: "cristais",
+  validarConfiguracao(config) {
+    const bruto = exigirObjeto(config, "cristais");
+    const { tamanho, tipos, meta } = bruto;
+    if (typeof tamanho !== "number" || !Number.isInteger(tamanho) || tamanho < 5 || tamanho > 6) {
+      throw new BadRequestException("Grade do Jardim dos Cristais inválida.");
+    }
+    if (typeof tipos !== "number" || !Number.isInteger(tipos) || tipos < 4 || tipos > 6) {
+      throw new BadRequestException("Tipos do Jardim dos Cristais inválidos.");
+    }
+    if (typeof meta !== "number" || !Number.isInteger(meta) || meta < 1) {
+      throw new BadRequestException("Meta do Jardim dos Cristais inválida.");
+    }
+    if (!Array.isArray(bruto.cenarios) || bruto.cenarios.length === 0) {
+      throw new BadRequestException("Configuração do Jardim dos Cristais sem cenários.");
+    }
+    return {
+      tamanho,
+      tipos,
+      meta,
+      cenarios: bruto.cenarios.map((cenario: unknown) => lerCenarioCristais(cenario, tamanho, tipos)),
+    };
+  },
+  montarConteudo(config, sortear = randomInt) {
+    const cenario = config.cenarios[sortear(config.cenarios.length)];
+    return {
+      tipo: "cristais",
+      tamanho: config.tamanho,
+      tipos: config.tipos,
+      meta: config.meta,
+      celulas: cenario.celulas,
+      semente: cenario.semente,
+    };
+  },
+};
+
+const motorCobrinha: MotorJogo<number[][][]> = {
+  id: "cobrinha",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "cobrinha");
+    if (!Array.isArray(cenarios) || !cenarios.length) throw new BadRequestException("Fase sem cobras.");
+    return cenarios.map(cenario => {
+      const resultado = analisarCobras(cenario);
+      if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
+      return resultado.cobras;
+    });
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)] };
+  },
+};
+
+const CODIGOS_ORQUESTRA = new Set(["S", "O", "C", "R", "T", "E"]);
+
+function lerSequenciasOrquestra(bruto: unknown): string[] {
+  if (!Array.isArray(bruto) || bruto.length !== 3) {
+    throw new BadRequestException("Orquestra precisa de três sequências.");
+  }
+  const lidas = bruto.map((item) => {
+    if (typeof item !== "string" || item.length < 2 || !/^[SOCRTE]+$/.test(item)) {
+      throw new BadRequestException("Sequência da Orquestra inválida.");
+    }
+    for (const codigo of item) {
+      if (!CODIGOS_ORQUESTRA.has(codigo)) {
+        throw new BadRequestException("Código de músico inválido.");
+      }
+    }
+    return item;
+  });
+  if (new Set(lidas).size !== 3) {
+    throw new BadRequestException("As três sequências da Orquestra precisam ser distintas.");
+  }
+  return lidas;
+}
+
+const motorOrquestra: MotorJogo<string[][]> = {
+  id: "orquestra",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "orquestra");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Orquestra sem cenários.");
+    }
+    return cenarios.map(lerSequenciasOrquestra);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "orquestra", sequencias: cenarios[sortear(cenarios.length)] };
+  },
+};
+
+function lerPedidosFeira(bruto: unknown): number[][] {
+  if (!Array.isArray(bruto) || bruto.length !== 3) {
+    throw new BadRequestException("Feira precisa de três pedidos.");
+  }
+  const lidos = bruto.map((item) => {
+    if (!Array.isArray(item) || item.length !== 3) {
+      throw new BadRequestException("Pedido da Feira inválido.");
+    }
+    const pedido = item.map((n) => {
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 0) {
+        throw new BadRequestException("Quantidade da Feira inválida.");
+      }
+      return n;
+    });
+    const soma = pedido.reduce((a, b) => a + b, 0);
+    if (soma < 1 || soma > 12) {
+      throw new BadRequestException("Soma do pedido da Feira fora de 1 a 12.");
+    }
+    return pedido;
+  });
+  if (new Set(lidos.map((p) => p.join(","))).size !== 3) {
+    throw new BadRequestException("Os três pedidos da Feira precisam ser distintos.");
+  }
+  return lidos;
+}
+
+const motorFeira: MotorJogo<number[][][]> = {
+  id: "feira",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "feira");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Feira sem cenários.");
+    }
+    return cenarios.map(lerPedidosFeira);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "feira", pedidos: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
+  cobrinha: motorCobrinha as MotorJogo,
+  orquestra: motorOrquestra as MotorJogo,
+  feira: motorFeira as MotorJogo,
   memoria: motorMemoria as MotorJogo,
   sequencia: motorSequencia as MotorJogo,
   labirinto: motorLabirinto as MotorJogo,
@@ -1057,6 +1324,8 @@ const MOTORES: Record<string, MotorJogo> = {
   sudoku: motorSudoku as MotorJogo,
   robo: motorRobo as MotorJogo,
   barquinho: motorBarquinho as MotorJogo,
+  estrelas: motorEstrelas as MotorJogo,
+  cristais: motorCristais as MotorJogo,
   cores: motorCores as MotorJogo,
   contagem: motorContagem as MotorJogo,
   classificar: motorClassificar as MotorJogo,

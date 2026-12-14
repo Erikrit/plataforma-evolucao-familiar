@@ -5,7 +5,11 @@ description: Entrega — texto da mensagemCommit e do corpo de PR para o humano 
 
 # Entrega
 
-Produz **texto**. O humano faz commit e publicação.
+Produz mensagem e orienta publicação controlada após portões. A sessão principal pode efetuar commit e push em develop exclusivamente pelo publicador da esteira. Não publicar merge, PR, tag, release ou deploy; não contornar recusa do publicador.
+
+## Publicação controlada
+
+Registrar `ticketAtivo.base` (SHA completo no início), `arquivos` exatos, `mensagemCommit`, `verificador: PASS`, `verificadorFingerprint` igual a `verificacao.qg1.fingerprint` após revisão e `estado: COMPLETED` (ou `PENDING_HUMAN` em candidato técnico de fechamento). QG-1 usa a base do ticket, QG-2 próprio pelo gatilho. Para fechamento, registrar `fechaEntrega`, `qg3Obrigatorio` e `aceiteHumanoObrigatorio` conforme spec; PILOTO-01 19 exige ambos. Publicar automaticamente por `node scripts/esteira/publicar-ticket.mjs --demanda <id> --ticket <slug>` somente após state/evidências conferirem. Em falha remota, não force nem refaça commit; relatar e reconciliar. Registrar SHA retornado na resposta; não gravar SHA de publicação no mesmo commit. Candidato técnico publicado não é homologação humana; registro do aceite final é posterior.
 
 ## `mensagemCommit`
 
@@ -18,6 +22,8 @@ Produz **texto**. O humano faz commit e publicação.
 Seguir o estilo de `git log`. Foco no porquê; a lista de arquivos já está no diff. Em correção, citar a causa confirmada. Trabalho incompleto: `N/A` com motivo.
 
 ## Corpo de PR
+
+Só com `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>` em exit 0. Senão, não gerar o corpo: relatar o motivo e apontar o fechamento de entrega. A linha de portões cita o QG-2 de entrega.
 
 ```markdown
 ## Resumo

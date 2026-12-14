@@ -1,0 +1,156 @@
+/*
+ * Sudoku de figuras (V2-PALCO 05): oficina de azulejos do protótipo aprovado.
+ * Usa a janela medida pelo palco entre as placas do HUD; o mosaico cabe inteiro em retrato e paisagem.
+ */
+.mesa {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  outline: none;
+}
+
+.bancada {
+  /* Retrato: mosaico em cima e a bandeja de figuras embaixo (uma fileira de 44 px + sombra e espaço). */
+  --lado: min(100cqw, 360px, 100cqh - 60px);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  align-items: center;
+}
+
+.mosaico {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
+  width: var(--lado);
+  height: var(--lado);
+  padding: 3px;
+  border-radius: 9px;
+  background: #1a5455;
+  box-shadow: 0 6px 16px #000a;
+}
+
+/* As linhas existem para a leitura de tela (grid → row → gridcell); o desenho é da grade. */
+.linha {
+  display: contents;
+}
+
+.azulejo {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #fff2d0;
+  color: #073f3b;
+  font-size: calc(var(--lado) / var(--n) * 0.62);
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.azulejo[data-dada="true"] {
+  background: #9bc9b8;
+  cursor: default;
+}
+
+.azulejo[data-borda-direita="true"] {
+  box-shadow: 3px 0 0 #236363;
+}
+
+.azulejo[data-borda-baixo="true"] {
+  box-shadow: 0 3px 0 #236363;
+}
+
+.azulejo[data-borda-direita="true"][data-borda-baixo="true"] {
+  box-shadow: 3px 0 0 #236363, 0 3px 0 #236363, 3px 3px 0 #236363;
+}
+
+.azulejo[aria-selected="true"] {
+  outline: 3px solid #f9bd41;
+  outline-offset: -3px;
+  background: #fffacf;
+}
+
+.azulejo[data-dica="true"] {
+  outline: 3px dashed #b0560f;
+  outline-offset: -5px;
+}
+
+.azulejo:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.bandeja {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.figura {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #ffdc8b;
+  border-radius: 12px;
+  background: linear-gradient(#f5e8be, #82c3b1);
+  box-shadow: 0 4px #664123;
+  font-size: 26px;
+  touch-action: manipulation;
+}
+
+/* Apagar casa e a mensagem ficam na faixa de controles (áreas definidas no palco para o tema sudoku). */
+.apagar {
+  grid-area: apagar;
+  justify-self: start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border: 2px solid #ffdc8b;
+  border-radius: 12px;
+  background: linear-gradient(#ffe7ad, #e6aa58);
+  box-shadow: 0 4px #664123;
+  color: #43250e;
+  font: 600 16px/1.2 system-ui, sans-serif;
+  touch-action: manipulation;
+}
+
+.apagar:disabled {
+  opacity: 0.45;
+}
+
+.figura:focus-visible,
+.apagar:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.mensagem {
+  grid-area: mensagem;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #211926dc;
+  color: #fff2d0;
+  font: 600 14px/1.25 system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Paisagem: mosaico à esquerda e a bandeja numa coluna de 175 px, como no protótipo. */
+@media (orientation: landscape) {
+  .bancada {
+    --lado: min(100cqh, 100cqw - 190px, 360px);
+    grid-template-columns: auto 175px;
+    gap: 14px;
+  }
+}

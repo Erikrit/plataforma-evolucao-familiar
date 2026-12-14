@@ -1,0 +1,10 @@
+{
+  "nota": "PIL-P03-01: títulos fiscalizados de forma estrita pela régua por nível. Um título só entra quando passa todas as variantes (npm run regua:niveis -w @pef/api -- --jogo <id>). Retirar título exige decisão registrada.",
+  "migrados": [
+    "historias-cenas",
+    "ligue-pontos"
+  ],
+  "decisoes": [
+    "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto)."
+  ]
+}

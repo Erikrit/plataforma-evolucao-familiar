@@ -8,10 +8,18 @@ export function rotuloPapelExperiencia(papel: string): string {
   return papel;
 }
 
+/** Administrador da família age como responsável (M1-CORR-01A). */
+function ehAdministradorFamilia(autorizacoes: AutorizacaoResumo[]): boolean {
+  return autorizacoes.some(
+    (a) => a.responsabilidade === "administrador" && a.pessoaAlvoId == null,
+  );
+}
+
 export function podeGerenciarProgramacaoCuidados(
   pessoaId: string,
   autorizacoes: AutorizacaoResumo[],
 ): boolean {
+  if (ehAdministradorFamilia(autorizacoes)) return true;
   return autorizacoes.some(
     (a) =>
       a.responsabilidade === "responsavel_cuidados" &&
@@ -65,13 +73,15 @@ export const ROTULOS_CATEGORIA_DESENVOLVIMENTO: Record<string, string> = {
 
 /**
  * Espelha a organização do backend (sugerir/escolher/retirar/cadastros):
- * exige `responsavel_desenvolvimento` — não basta ser a própria pessoa.
+ * responsável de desenvolvimento ou administrador da família (1A).
+ * Não basta ser a própria pessoa.
  */
 export function podeOrganizarDesenvolvimento(
   pessoaId: string,
   _usuarioPessoaId: string | null | undefined,
   autorizacoes: AutorizacaoResumo[],
 ): boolean {
+  if (ehAdministradorFamilia(autorizacoes)) return true;
   return autorizacoes.some(
     (a) =>
       a.responsabilidade === "responsavel_desenvolvimento" &&

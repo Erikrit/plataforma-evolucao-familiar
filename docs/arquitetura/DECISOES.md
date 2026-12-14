@@ -21,6 +21,7 @@ Registro histórico de decisões arquiteturais. **A V1 já possui arquitetura im
 | ADR-015 | Autenticação enxuta por sessão/cookie (uso familiar privado) | Fecha a lacuna de “auth definitiva” sem JWT nem arquitetura empresarial; corrige só falhas comprovadas |
 | ADR-016 | **PROPOSTA** — Esteira v2 no Claude Code com skills componíveis (estende ADR-012) | Separar núcleo reutilizável do adaptador e gerar evidência por script |
 | ADR-018 | Jogos 2D com PixiJS, carregado só ao abrir o jogo | Um terço do peso do Phaser; mesma experiência no teste técnico do Barquinho no rio (ADR-017 está em proposta na spec de DEV-CAT-M1) |
+| ADR-020 | Palco dos jogos: partida em tela cheia, sem o shell do app | O jogo é autônomo; a criança não precisa de outro lugar para jogar (estende a ADR-018)
 | ADR-019 | Acesso de operação por lista de e-mails, só leitura das sugestões | Ouvir quem usa sem criar papel global nem abrir o isolamento entre famílias |
 
 ## ADR-019 — Acesso de operação por lista de e-mails, só leitura das sugestões
@@ -53,6 +54,53 @@ A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a 
 - Trocar o operador exige alterar a variável e reiniciar a API.
 - Responder sugestões, mudar status, novas telas de operação ou qualquer leitura de dados de família exigem nova decisão de Produto e revisão desta ADR.
 
+## ADR-020 — Palco dos jogos: partida em tela cheia, sem o shell do app
+
+## Revisão de Produto L3 aprovada em 06/12/2026
+
+04B aprovado pelo responsável no celular em 06/12/2026. Próximo trabalho: V2-PALCO 05 por lotes com DIF-01 a 10.
+
+**DEC-01 a 04 e VIS-01.** Cartoon 2.5D com ilustrações originais geradas por IA, camadas e animação híbrida. Priorizar sprites prontos ou modelos animados pré-renderizados, depois arte por partes e movimento procedural complementar. PAL-09 admite recursos gratuitos compatíveis com uso familiar não comercial, incluindo CC0, BY, SA, NC e licenças próprias. Conferir por arquivo modificação, distribuição no Git e no cliente, atribuição e compartilhamento pela mesma licença. Registrar origem, termos, data e alterações em CREDITOS.md. Excluir origem incerta ou uso incompatível. Reavaliar antes de comercializar. Custo adicional zero.
+
+**DEC-05, 06 e VIS-02, 03.** Catálogo com ícone, nome e apenas status de conclusão. Remover contagem de fases e percentual também de Continuar. Retomar diretamente a primeira pendência. Jornada e seleção dentro do jogo, preservando bloqueios e liberação vigente. Um cenário por jogo nas 15 fases. Na Trilha, Bosque do Crepúsculo. Vale da Lua e Reino dos Cristais reservados para expansão. Ver E5-F04 e DIF-01 a 10 para tempo e bônus. Sair, progresso local, pausa e Dica visíveis. Pausa reúne continuar, reiniciar, ajuda, seleção quando liberada e sair. Instrução inicial dispensada no primeiro gesto. Preservar relatórios familiares, filtros, API e idempotência.
+
+**DEC-07.** PAL-10 e ADR-020 item 6 passam a tetos experimentais de 2,5 MB na abertura fria, 800 kB de cenário, 600 kB de personagem e 64 MB de texturas. Medir recursos transferidos e memória decodificada separadamente. Manter +2 kB gzip nas telas comuns, controle frio/quente em até 3 s/1 s no aparelho, média ≥55 fps, p95 ≤25 ms e demais critérios vigentes. Ajustar verificadores na implementação com testes de limite. Carregar por jogo e mundo.
+
+**DEC-08 a 11.** Escolher renderizador pela mecânica, PixiJS na Trilha, DOM/CSS/SVG nos tabuleiros. Acervo interno por origem, licença e título, sob demanda. Conceito → aceite visual → protótipo interativo → aceite de jogabilidade → implementação → homologação móvel. Referência de fidelidade da Trilha aprovada no laboratório V2. Cada título terá aprovação própria.
+
+### Texto anterior e requisitos complementares
+
+**Status:** **APROVADA** pelo responsável pelo Produto em 2026-12-05 (itens 1 a 6). Os orçamentos do item 6 são ponto de partida: o ticket 04 de V2-PALCO mede e ajusta, e subir um teto exige nova aprovação. Estende a ADR-018.
+
+### Contexto
+
+A partida roda como página dentro do `AppShell`, do `main` de 40 rem e de dois containers com padding. Em 390 × 844 a cena da Trilha ocupa cerca de 35 a 40% da altura (cálculo). Não há `dvh`, `safe-area`, controle de toque nem tela cheia. O responsável quer que os jogos sejam bons a ponto de a criança não precisar de outro lugar para jogar. O Laboratório de Jogos (observado em 2026-12-05) alcança o acabamento com uma ilustração WebP de 134 kB sobre canvas, e não com formas desenhadas em código.
+
+### Decisão
+
+1. A rota de partida tem layout próprio, sem `AppShell`, em `100dvh`. Título, Dica, Como jogar, pausa, reinício e **Sair** viram HUD sobre o palco. **Sair** volta ao catálogo com categoria e filtros.
+2. Palco PixiJS comum, sob demanda, com escala por cobertura, `ResizeObserver`, pausa em aba oculta e entrada por `pointerdown`. Jogos de tabuleiro em DOM usam só a moldura CSS.
+3. Biblioteca `vida` de animação procedural: idle vivo, easing, partículas e rig articulado. Com movimento reduzido, pose estática.
+4. Alvo: PWA instalado na tela inicial (Android e iPhone); navegador comum é degradação.
+5. Arte em código, a custo zero (revisado em 2026-12-05 por regra de negócio do responsável; substitui a arte híbrida): cenário e personagem desenhados pelo projeto em formas vetoriais, só com elementos próprios ou de licença gratuita (CC0). Sem ilustrador, contrato ou ferramenta paga. Origem registrada em `CREDITOS.md` (PAL-09 de V2-PALCO).
+6. Orçamentos do jogo aberto (tabela PAL-10 da spec): primeira abertura de 500 kB (teto 800 kB), cena até 250 kB, personagem até 80 kB, controle em até 3 s com cache frio, média de 55 fps e p95 do quadro de 25 ms, texturas até 48 MB, com governador de qualidade.
+
+### Consequências
+
+- Folga de 2 kB das telas comuns (ADR-018) mantida; o peso do palco e das cenas é medido por `check:peso-2d`, que passa a conferir também os tetos do item 6.
+- J2D-VIS-02 ("começar em repouso") foi revisto: personagens e cenário têm animação ociosa viva; em movimento reduzido, pose estática.
+- Fluidez em Android deve ser **medida** (meta de 55 fps na Trilha, fase 13), ao contrário do teste técnico do Marco 1.
+
+### Complemento aprovado — identidade imersiva por jogo (2026-12-05)
+
+**Decisão de Produto L3 — Opção A aprovada.** A partida não será apenas uma viewport sem AppShell: deve oferecer **um mundo visual próprio por jogo**. Cenário até as bordas com HUD *sobreposto e integrado ao mundo*, sem faixas brancas permanentes ou botões genéricos de aplicativo. **Sair, Dica, Como jogar, pausa/reinício quando disponíveis, progresso e comemoração** conservam contrato semântico, acessibilidade e a lógica compartilhada, mas assumem aparência coerente com o jogo. Ações não podem encobrir peças ou reduzir drasticamente a área jogável.
+
+**Desdobramento técnico:** o ticket 01 de V2-PALCO permanece concluído **tecnicamente**, porém o visual em faixas não obteve aceite de experiência. Abrir correção documental **01B** e homologar primeiro a Trilha das Estrelas em aparelho. Só após o aceite humano da Trilha (ticket 04) propagar o padrão aos motores DOM (ticket 05), preservando uma identidade temática distinta por jogo. Não reimplementar motores ou acoplar PixiJS aos jogos DOM: compartilhar contratos, *não* o mesmo tema visual.
+
+**Evidência:** aceitar fullscreen, safe areas e CI não comprova imersão; exigir teste ponta a ponta com controles temáticos, dica integrada, sem chrome do aplicativo, progresso preservado, responsividade, movimento reduzido e registro explícito do responsável ("parece um jogo próprio"). Critérios detalhados em [V2-PALCO §Revisão de Produto](../esteira/tickets/v2-palco-jogos/spec.md#revisão-de-produto--opção-a-imersão-por-jogo-2026-12-05).
+
+**Permanecem vigentes:** PAL-09 (arte custo zero/autoria/licença conferida), PAL-10 (orçamento), ADR-018 (carga Pixi sob demanda), retorno ao catálogo com filtros, backend, idempotência, permissões, estrelas e progresso sem alteração.
+
 ## ADR-018 — Jogos 2D com PixiJS, carregado só ao abrir o jogo
 
 **Status:** APROVADA pelo responsável pelo Produto em 2026-11-27. Teste técnico em DEV-CAT-M1-CONTEUDO, ticket 10.
@@ -64,6 +112,8 @@ A plataforma precisa de um lugar onde quem desenvolve leia as sugestões para a 
 3. O jogo 2D implementa o contrato único de tabuleiro (`contrato-tabuleiro.ts`): montar, dica sob demanda e aviso de conclusão. Os contratos de servidor de início, conclusão e versão não mudam.
 4. A regra do jogo fica numa simulação sem biblioteca (`simulacao-barquinho.ts`), testada no `check-e5`. A biblioteca só desenha.
 5. Movimento reduzido: o barco anda por linhas inteiras, sem deslizar. Toque e teclado são obrigatórios. A saída fica sempre visível na tela da partida.
+
+**Atualização de 2026-12-05:** a folga de 2 kB vale para as telas comuns. O orçamento do jogo já aberto, com arte, fica na [ADR-020](#adr-020--palco-dos-jogos-partida-em-tela-cheia-sem-o-shell-do-app).
 
 ### Medições comparadas (protótipo de uma fase, build de produção)
 

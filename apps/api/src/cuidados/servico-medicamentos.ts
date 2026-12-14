@@ -12,6 +12,12 @@ import {
   ehSituacaoDose,
   type SituacaoDose,
 } from "./permissoes-cuidados";
+import {
+  MSG_HORARIOS_REPETIDOS,
+  detectarHorariosRepetidos,
+  normalizarHorariosProgramacao,
+  normalizarUmHorario,
+} from "./horarios-programacao";
 
 type EntradaMetadadosProgramacao = {
   horarios?: string[];
@@ -92,7 +98,7 @@ export class ServicoMedicamentos {
     }
 
     const nome = (entrada.nome ?? "").trim();
-    if (!nome) throw new BadRequestException("Nome do medicamento é obrigatório.");
+    if (!nome) throw new BadRequestException("Digite o nome do remédio.");
 
     const ativar = Boolean(entrada.ativar);
     const agora = new Date();
@@ -184,7 +190,7 @@ export class ServicoMedicamentos {
       programacao.primeiroHorario == null && programacao.dosesPorDia == null;
     if (!programacao.horariosConferidos && !legadoPreV13) {
       throw new BadRequestException(
-        "Confira os horários com a orientação vigente antes de ativar.",
+        "Marque que conferiu os horários com a orientação vigente.",
       );
     }
     if (!programacao.horariosConferidos && legadoPreV13) {
@@ -501,16 +507,19 @@ export class ServicoMedicamentos {
     entrada: EntradaMetadadosProgramacao,
     opcoes: { exigirConferencia: boolean; vigenciaInicio: Date },
   ): MetadadosProgramacaoResolvidos {
-    const horarios = this.normalizarHorarios(entrada.horarios);
+    if (detectarHorariosRepetidos(entrada.horarios).length > 0) {
+      throw new BadRequestException(MSG_HORARIOS_REPETIDOS);
+    }
+    const horarios = normalizarHorariosProgramacao(entrada.horarios);
     if (horarios.length === 0) {
-      throw new BadRequestException("Informe ao menos um horário.");
+      throw new BadRequestException("Informe pelo menos um horário.");
     }
 
-    const primeiroHorario = this.normalizarUmHorario(
+    const primeiroHorario = normalizarUmHorario(
       entrada.primeiroHorario ?? horarios[0],
     );
     if (!primeiroHorario) {
-      throw new BadRequestException("Informe o primeiro horário.");
+      throw new BadRequestException("Informe o primeiro horário da programação.");
     }
 
     const dosesPorDia =
@@ -518,16 +527,18 @@ export class ServicoMedicamentos {
         ? Number(entrada.dosesPorDia)
         : horarios.length;
     if (!Number.isInteger(dosesPorDia) || dosesPorDia < 1 || dosesPorDia > 24) {
-      throw new BadRequestException("Quantidade de doses ao dia inválida.");
+      throw new BadRequestException(
+        "Informe quantas doses ao dia, entre 1 e 24.",
+      );
     }
     if (horarios.length !== dosesPorDia) {
       throw new BadRequestException(
-        "Confira os horários: a quantidade deve coincidir com as doses ao dia.",
+        "A quantidade de horários precisa ser a mesma das doses ao dia.",
       );
     }
     if (horarios[0] !== primeiroHorario) {
       throw new BadRequestException(
-        "O primeiro horário conferido deve ser o mesmo informado no cadastro.",
+        "O primeiro horário precisa ser o mesmo do cadastro.",
       );
     }
 
@@ -537,7 +548,7 @@ export class ServicoMedicamentos {
       duracaoDias = Number(entrada.duracaoDias);
       if (!Number.isInteger(duracaoDias) || duracaoDias < 1) {
         throw new BadRequestException(
-          "Informe a quantidade de dias da programação.",
+          "Informe por quantos dias dura a programação.",
         );
       }
     }
@@ -552,7 +563,9 @@ export class ServicoMedicamentos {
         intervaloHoras < 1 ||
         intervaloHoras > 24)
     ) {
-      throw new BadRequestException("Intervalo em horas inválido.");
+      throw new BadRequestException(
+        "Informe o intervalo em horas, entre 1 e 24.",
+      );
     }
 
     const legadoSemMetadados =
@@ -564,7 +577,7 @@ export class ServicoMedicamentos {
       : Boolean(entrada.horariosConferidos);
     if (opcoes.exigirConferencia && !horariosConferidos) {
       throw new BadRequestException(
-        "Confira os horários com a orientação vigente antes de ativar.",
+        "Marque que conferiu os horários com a orientação vigente.",
       );
     }
 
@@ -585,25 +598,6 @@ export class ServicoMedicamentos {
       intervaloHoras,
       vigenciaFim,
     };
-  }
-
-  private normalizarUmHorario(valor?: string | null): string | null {
-    if (!valor) return null;
-    const limpo = String(valor).trim();
-    return /^\d{2}:\d{2}$/.test(limpo) ? limpo : null;
-  }
-
-  private normalizarHorarios(horarios?: string[]): string[] {
-    if (!Array.isArray(horarios)) return [];
-    const vistos = new Set<string>();
-    const limpos: string[] = [];
-    for (const h of horarios) {
-      const limpo = this.normalizarUmHorario(h);
-      if (!limpo || vistos.has(limpo)) continue;
-      vistos.add(limpo);
-      limpos.push(limpo);
-    }
-    return limpos;
   }
 
   private async exigirPessoaVisivel(pessoaId: string, usuario: UsuarioAutenticado) {

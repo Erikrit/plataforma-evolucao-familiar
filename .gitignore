@@ -28,6 +28,8 @@ docs/esteira/evidencias/
 /docs/esteira/estado/*.local.png
 .cursor/esteira/tmp/
 .cursor/hooks/state/
+.claude/hooks/state/
+.esteira-local/
 *.ndjson
 reports/
 tmp/
@@ -38,3 +40,6 @@ tmp/
 /docs/esteira/estado/*-stdout.txt
 /docs/esteira/estado/*-stderr.txt
 /docs/esteira/estado/*.err.txt
+
+# Worktrees locais do Claude Code (cópias do repositório; nunca versionar — D8)
+.claude/worktrees/

@@ -1,5 +1,90 @@
+/*
+ * Cenário do palco (V2-PALCO, PAL-01 e 01B): cobre a tela inteira, também atrás do HUD; as peças
+ * ficam na janela que o HUD não cobre (--hud-topo, --hud-base) e dentro das áreas seguras.
+ */
 .partida {
-  padding: clamp(1rem, 3vw, 2.5rem) 0;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--hud-topo, 0px) + clamp(0.25rem, 1.5vw, 1rem))
+    calc(env(safe-area-inset-right) + clamp(0.5rem, 3vw, 1.5rem))
+    calc(var(--hud-base, 0px) + clamp(0.25rem, 1.5vw, 1rem))
+    calc(env(safe-area-inset-left) + clamp(0.5rem, 3vw, 1.5rem));
+  /*
+   * PAL-IM-01: cenário do tema do jogo; sem tema próprio, JOG-V2-02 (fundo da cor do jogo, claro o
+   * bastante para o texto escuro manter o contraste).
+   */
+  background: var(
+    --tema-fundo,
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--base-jogo, #ffb627) 20%, #fff) 0%,
+      color-mix(in srgb, var(--base-jogo, #ffb627) 8%, #fff) 100%
+    )
+  );
+}
+
+/* Mesa da partida: o tabuleiro que se encaixa (Trilha, Ligue os pontos) cresce até o fim da área. */
+.mesaPartida {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 45rem;
+  margin-inline: auto;
+}
+
+/* Jogo no palco Pixi (V2-PALCO, PAL-05): a cena vai de borda a borda, sem margem nem coluna. */
+.partida:has([data-palco-pixi]) {
+  padding: 0;
+}
+
+.mesaPartida:has([data-palco-pixi]) {
+  max-width: none;
+}
+
+:global([data-tema="letra"]) .partida {
+  background: #061620 url("./arte/letra/grafica.webp") center / cover no-repeat;
+}
+
+/* Lote Labirinto (PALCO 05): jardim lunar e jardim postal dos protótipos aprovados. */
+:global([data-tema="labirinto"]) .partida {
+  background: #0a221f url("./arte/labirinto/jardim-lunar.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="jardim"]) .partida {
+  background: #2b2a1c url("./arte/labirinto/jardim-postal.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="memoria"]) .partida {
+  background: #2a1a12 url("./arte/memoria/mesa-memoria.webp") center top / 100% 100% no-repeat;
+}
+
+/* Lote Ordenação (PALCO 05): cinema de papel e oficina de tipos dos protótipos aprovados. */
+:global([data-tema="historias"]) .partida {
+  background: #171421 url("./arte/ordenacao/cinema.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="palavra"]) .partida {
+  background: #171421 url("./arte/ordenacao/oficina.webp") center top / cover no-repeat;
+}
+
+/* Dupla Do menor ao maior + Sudoku (PALCO 05): pista das placas e oficina de azulejos aprovadas. */
+:global([data-tema="menor"]) .partida {
+  background: #171421 url("./arte/ordenacao/pista.webp") center top / cover no-repeat;
+}
+
+:global([data-tema="sudoku"]) .partida {
+  background: #171421 url("./arte/sudoku/azulejos.webp") center top / cover no-repeat;
+}
+
+/* HOM-08F-05: Ligue os pontos — noite na clareira (mesma arte da Trilha), fora da área dos pontos. */
+:global([data-tema="tracado"]) .partida {
+  background:
+    radial-gradient(circle at 82% 12%, #fff8d0 0 0.55rem, transparent 0.7rem),
+    radial-gradient(circle at 18% 22%, #fff8d088 0 0.2rem, transparent 0.35rem),
+    radial-gradient(circle at 70% 28%, #fff8d066 0 0.15rem, transparent 0.3rem),
+    radial-gradient(circle at 40% 10%, #fff8d055 0 0.12rem, transparent 0.25rem),
+    linear-gradient(180deg, #052e39 0%, #052e39cc 42%, #052e39a6 100%),
+    #052e39 url("./arte/trilha/clareira.webp") center bottom / cover no-repeat;
 }
 
 .cartas {
@@ -264,19 +349,9 @@
   font-size: 1.3rem;
 }
 
-.descoberta {
-  animation: descoberta 280ms ease-out;
-}
-
 @keyframes descoberta {
   from { transform: translateY(0.3rem); opacity: 0.65; }
   to { transform: translateY(0); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .descoberta {
-    animation: none;
-  }
 }
 
 .seletorFases {
@@ -365,46 +440,161 @@
   background: var(--barra-preenchimento);
 }
 
+/* ---- PALCO 08D: catálogo com capas (protótipo aprovado em 08/12/2026) ---- */
+
+.tituloCatalogo {
+  margin: 0;
+  color: #1d342b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 8vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+/* A grade responde à largura da área (com ou sem menu lateral), não à janela. */
+.areaCatalogo {
+  container-type: inline-size;
+}
+
+.filtrosCatalogo {
+  max-width: 33rem;
+}
+
 .gradeCatalogo {
+  display: grid;
   width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .itemCatalogo {
+  display: flex;
   min-width: 0;
 }
 
-.miniaturaJogo {
+.cartaoJogo {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
   flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem;
-  border-radius: var(--mantine-radius-md);
-  color: inherit;
+  overflow: hidden;
+  border: 1px solid #dce1d3;
+  border-radius: 17px;
+  background: #fffdf8;
+  box-shadow: 0 5px 11px #182b1b12;
+  color: #1d342b;
   text-decoration: none;
 }
 
-.miniaturaJogo:focus-visible {
-  outline: 3px solid #244e95;
-  outline-offset: 2px;
+.cartaoJogo:focus-visible {
+  outline: 3px solid #9b5126;
+  outline-offset: 4px;
 }
 
-.miniaturaIcone {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  max-width: 4.5rem;
+.capaJogo {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 2;
+  place-items: center;
+  overflow: hidden;
+  background: #42634c;
 }
 
-.miniaturaNome {
+.capaJogo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0a21175e, transparent 58%);
+  content: "";
+}
+
+.capaImagem {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.capaMotivo {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.4rem, 12cqi, 4.6rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 5px #081a14b0);
+}
+
+.capaConcluido {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff4cf;
+  color: #204636;
+  font-weight: 700;
+  line-height: 27px;
+  text-align: center;
+}
+
+.legendaJogo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 60px;
+  padding: 8px;
+  font-size: clamp(0.82rem, 3.6cqi, 1.05rem);
+  line-height: 1.14;
+}
+
+.nomeJogo {
+  min-width: 0;
+  font-weight: 700;
   overflow-wrap: anywhere;
-  line-height: 1.2;
+}
+
+.jogarJogo {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf3e7;
+  color: #24503d;
+  font-size: 10px;
+}
+
+.cartaoJogo:hover .jogarJogo {
+  background: #24503d;
+  color: #fff;
+}
+
+@container (min-width: 600px) {
+  .gradeCatalogo {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .legendaJogo {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartaoJogo {
+    transition: transform 0.15s;
+  }
+
+  .cartaoJogo:hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* Dica de 2º nível (ticket 09): destaca a opção certa. */
@@ -412,26 +602,6 @@
   outline: 3px dashed #725000;
   outline-offset: 2px;
 }
-
-/* Sudoku de figuras (ticket 12). */
-.sudoku {
-  display: grid;
-  max-width: 26rem;
-  border: 3px solid #304470;
-}
-.casaSudoku {
-  display: grid;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid #c9d4e6;
-  font-size: clamp(1.35rem, 6.5vw, 2rem);
-  min-height: 2.75rem;
-}
-.casaSudoku[data-dada="true"] { background: #eef2f7; cursor: default; }
-.casaSudoku[aria-pressed="true"] { outline: 3px solid #244e95; outline-offset: -3px; }
-.casaSudoku[data-dica="true"] { outline: 3px dashed #725000; outline-offset: -5px; }
-.casaSudoku[data-borda-direita="true"] { border-right: 3px solid #304470; }
-.casaSudoku[data-borda-baixo="true"] { border-bottom: 3px solid #304470; }
 
 /* Ticket 15: fase bloqueada até concluir as anteriores. */
 .opcaoFase[data-estado="bloqueada"] {
@@ -588,56 +758,76 @@
   line-height: 1;
 }
 
-/* Ligue os pontos (ticket 09): quadro quadrado que ocupa a largura no celular. */
+/* Ligue os pontos no palco: o quadro quadrado cabe na altura e na largura que sobram. */
+.mesaTracado {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  color: var(--tema-texto, #fffbda);
+}
+
+.enunciadoTracado {
+  color: inherit;
+  line-height: 1.25;
+}
+
 .quadroTracado {
-  width: 100%;
-  max-width: 28rem;
-  margin: 0 auto;
-  border: 2px solid #c9d3e0;
-  border-radius: 0.75rem;
-  background: #fbfcfe;
-  touch-action: manipulation;
+  flex: 1;
+  min-height: 12rem;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  /* Contraste controlado: arte da floresta fica atrás; o quadro é opaco o bastante para ler. */
+  isolation: isolate;
 }
 
 .quadroTracado svg {
   display: block;
-  width: 100%;
+  width: min(100cqw, 100cqh, 28rem);
   height: auto;
   aspect-ratio: 1;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #ffdc8c);
+  border-radius: var(--tema-raio, 24px);
+  background:
+    radial-gradient(circle at 88% 10%, #fff8d0cc 0 0.9rem, transparent 1.1rem),
+    linear-gradient(160deg, rgb(8 57 56 / 92%), rgb(5 46 57 / 94%));
+  box-shadow: 0 6px 0 var(--tema-sombra, #713717), 0 10px 22px #001a;
   cursor: pointer;
+  /* PAL-03: o toque é do jogo; sem zoom, rolagem nem atraso do navegador. */
+  touch-action: none;
 }
 
 .tracoTracado,
 .figuraTracado {
   fill: none;
-  stroke: #1d4f91;
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .figuraTracado {
-  fill: #dce9fb;
+  fill: color-mix(in srgb, var(--tema-destaque, #ffdf95) 22%, var(--tema-superficie, #083938));
 }
 
 .pontoTracado circle {
-  fill: #fff;
-  stroke: #23344f;
+  fill: #fff8e8;
+  stroke: #1a3a38;
   stroke-width: 0.8;
 }
 
 /* Ligado: preenchido (forma, não só cor). */
 .pontoTracado[data-ligado="true"] circle {
-  fill: #1d4f91;
-  stroke: #1d4f91;
+  fill: var(--tema-destaque, #ffdf95);
+  stroke: #713717;
 }
 
 .pontoTracado text {
-  fill: #1b2a40;
-  font-weight: 700;
+  fill: #fff8e8;
+  font-weight: 800;
   paint-order: stroke;
-  stroke: #fbfcfe;
-  stroke-width: 1.2;
+  stroke: #052e39;
+  stroke-width: 1.4;
   user-select: none;
 }
 
@@ -646,13 +836,13 @@
 }
 
 .pontoTracado:focus-visible circle {
-  stroke: #b4410c;
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 1.6;
 }
 
 .pontoTracado .anelDicaTracado {
   fill: none;
-  stroke: #b4410c;
+  stroke: var(--tema-destaque, #ffdf95);
   stroke-width: 0.9;
   stroke-dasharray: 2 1.2;
 }
@@ -668,4 +858,318 @@
   .reveladoTracado {
     animation: none;
   }
+}
+
+/* ---- V2 (JOG-V2-01): base colorida do ícone e cartão Continuar ---- */
+
+.placaJogo[data-base] {
+  box-shadow: 0 4px 0 var(--base-jogo), 0 6px 10px rgb(0 0 0 / 10%);
+}
+
+.cartaoContinuar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--base-jogo);
+  border-radius: 24px;
+  background: var(--fundo-jogo);
+  box-shadow: 0 4px 0 var(--base-jogo);
+  color: #1d2550;
+}
+
+.cartaoContinuar:focus-visible {
+  outline: 3px solid #3a4fe0;
+  outline-offset: 3px;
+}
+
+.cartaoContinuarIcone {
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.marcadoresFase {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marcadoresFase li {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--base-jogo);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.marcadoresFase li[data-estado="concluida"] {
+  background: var(--base-jogo);
+}
+
+.marcadoresFase li[data-atual="true"] {
+  width: 1.6rem;
+  border-radius: 999px;
+  background: #ffb627;
+  border-color: #9a5b00;
+}
+
+/* ---- V2-PALCO 01B (PAL-IM-03): dica em balão do mundo do jogo e painéis no tema ---- */
+
+/* Duas classes: vence o fundo e a borda padrão do conteúdo do Modal do Mantine. */
+.balaoDica:global(.mantine-Modal-content) {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, #6883af);
+  border-radius: 24px;
+  background: var(--tema-superficie, #fff);
+  box-shadow: 0 6px 0 var(--tema-sombra, #c9d3ee);
+  color: var(--tema-texto, #1d2550);
+}
+
+.cabecaBalao {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.tituloBalao {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: inherit;
+}
+
+/* Emblema do jogo no balão: estrela na Trilha, lápis no Ligue os pontos, lâmpada nos demais. */
+.emblemaBalao {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fff3b0 0 30%, #ffb627 31% 100%);
+}
+
+:global([data-tema="estrelas"]) .emblemaBalao {
+  border-radius: 0;
+  background: var(--tema-destaque);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+:global([data-tema="tracado"]) .emblemaBalao {
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--tema-destaque) 0 70%, #f1c27d 70% 88%, var(--tema-texto) 88%);
+  clip-path: polygon(0 35%, 76% 35%, 100% 50%, 76% 65%, 0 65%);
+}
+
+.textoBalao h3 {
+  margin: 0.6rem 0 0.15rem;
+  font-size: 0.95rem;
+}
+
+.textoBalao p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.fecharBalao {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+/* Escolha de fase (gaveta) com as cores do tema do jogo. */
+.painelTema:is(:global(.mantine-Drawer-content), :global(.mantine-Drawer-header)) {
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+}
+
+/* ---- V2 (JOG-V2-03 a 06): comemorações; no palco, com o tema do jogo (PAL-IM-05) ---- */
+
+.comemoracao:global(.mantine-Modal-content) {
+  position: relative;
+  overflow: hidden;
+  border: 3px var(--tema-estilo-borda, solid) var(--tema-borda, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tema-destaque, #ffb627) 18%, var(--tema-superficie, #fff)) 0%, var(--tema-superficie, #fff) 60%);
+  color: var(--tema-texto, #1d2550);
+}
+
+.conteudoComemoracao {
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.tituloComemoracao {
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonte-titulo), "Baloo 2", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 7vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--tema-texto, #1d2550);
+}
+
+.botaoSom {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #d5dbf0;
+  color: #1d2550;
+}
+
+.botaoSom:focus-visible,
+.botaoComemoracao:focus-visible {
+  outline: 3px solid #3a4fe0;
+  outline-offset: 3px;
+}
+
+.estrelasComemoracao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.estrelaComemoracao {
+  width: clamp(2.6rem, 13vw, 3.4rem);
+  height: clamp(2.6rem, 13vw, 3.4rem);
+  animation: surgirEstrela 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+/* EST: lugar sem estrela na avaliação da fase; contorno visível sobre o painel claro. */
+.estrelaComemoracao[data-vazia] {
+  opacity: 0.55;
+}
+
+.trofeuComemoracao {
+  position: relative;
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  animation: surgirEstrela 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.trofeuComemoracao svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brilho {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: #ffb627;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: brilhar 900ms ease-in-out 2 both;
+}
+
+.acoesComemoracao {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.botaoComemoracao {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border: 2px solid #3a4fe0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 #2a3aad;
+  color: #1d2550;
+  font-family: var(--fonte-titulo), "Baloo 2", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.botaoComemoracao[data-principal="true"] {
+  background: var(--tema-destaque, #3a4fe0);
+  color: var(--tema-texto-destaque, #fff);
+}
+
+.botaoComemoracao:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #2a3aad;
+}
+
+.confete {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confete span {
+  position: absolute;
+  top: -1rem;
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cairConfete 1600ms ease-in forwards;
+}
+
+@keyframes surgirEstrela {
+  from { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes brilhar {
+  0%, 100% { transform: scale(0.6); opacity: 0.4; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes cairConfete {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(28rem) rotate(540deg); opacity: 0; }
+}
+
+/* JOG-V2-06: sem animação, com estrelas e troféu já no lugar; confete não aparece. */
+@media (prefers-reduced-motion: reduce) {
+  .estrelaComemoracao,
+  .trofeuComemoracao,
+  .brilho {
+    animation: none;
+  }
+
+  .confete {
+    display: none;
+  }
+
+  .botaoComemoracao:active {
+    transform: none;
+  }
+}
+
+/* Sair na pausa e no tempo esgotado (V2-PALCO 05): mesmo alvo de toque dos botões do HUD. */
+.linkPausa {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--tema-borda, #6883af);
+  border-radius: var(--tema-raio, 14px);
+  background: var(--tema-superficie, #fff);
+  color: var(--tema-texto, #1d2550);
+  font-weight: 700;
+  text-decoration: none;
 }

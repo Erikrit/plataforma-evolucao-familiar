@@ -61,6 +61,10 @@ try {
       dataNascimento: new Date("1988-04-12T12:00:00.000Z"),
     },
   });
+  await prisma.familia.update({
+    where: { id: familia.id },
+    data: { criadorPessoaId: pessoaAdmin.id },
+  });
 
   const pessoaResponsavel = await prisma.pessoa.create({
     data: {

@@ -13,6 +13,11 @@ import { ServicoPrisma } from "../prisma/servico-prisma";
 import type { UsuarioAutenticado } from "../comum/tipos-requisicao";
 import { ServicoAutorizacoes } from "../autorizacoes/servico-autorizacoes";
 
+/** Confirmação pelo nome: ignora espaços nas pontas, repetidos e maiúsculas. */
+function normalizarNome(valor: string | undefined): string {
+  return (valor ?? "").trim().split(" ").filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+}
+
 @Injectable()
 export class ServicoPessoas {
   constructor(
@@ -29,8 +34,8 @@ export class ServicoPessoas {
     const pessoas = await this.prisma.pessoa.findMany({
       where:
         visao.ids === "todas"
-          ? { familiaId }
-          : { familiaId, id: { in: [...visao.ids] } },
+          ? { familiaId, desativadaEm: null }
+          : { familiaId, desativadaEm: null, id: { in: [...visao.ids] } },
       orderBy: { criadaEm: "asc" },
       select: {
         id: true,
@@ -62,6 +67,10 @@ export class ServicoPessoas {
     usuario: UsuarioAutenticado,
   ) {
     await this.garantirFamiliaDoUsuario(familiaId, usuario);
+    // URL direta de pessoa desativada responde como inexistente (M01 §18).
+    if (!(await this.autorizacoes.pessoaAtivaNaFamilia(familiaId, pessoaId))) {
+      throw new NotFoundException("Pessoa não encontrada.");
+    }
     const pode = await this.autorizacoes.podeVerPessoa(
       familiaId,
       pessoaId,
@@ -73,7 +82,7 @@ export class ServicoPessoas {
       );
     }
     const pessoa = await this.prisma.pessoa.findFirst({
-      where: { id: pessoaId, familiaId },
+      where: { id: pessoaId, familiaId, desativadaEm: null },
       select: {
         id: true,
         nome: true,
@@ -238,6 +247,104 @@ export class ServicoPessoas {
     return {
       ...pessoa,
       possuiConta: Boolean(pessoa.usuario),
+    };
+  }
+
+  /**
+   * Desativa uma pessoa da família (M01 §18): sai da navegação, perde os acessos
+   * dela e sobre ela e os convites pendentes; a conta não entra mais.
+   * Nada é apagado. O criador da família não pode ser desativado.
+   */
+  async desativar(
+    familiaId: string,
+    pessoaId: string,
+    admin: UsuarioAutenticado,
+    entrada: { nomeConfirmacao?: string },
+  ) {
+    await this.garantirFamiliaDoUsuario(familiaId, admin);
+    if (!(await this.autorizacoes.podeGerirPessoas(familiaId, admin))) {
+      throw new ForbiddenException(
+        "Somente administrador da família pode desativar pessoas.",
+      );
+    }
+    const [pessoa, familia] = await Promise.all([
+      this.prisma.pessoa.findFirst({
+        where: { id: pessoaId, familiaId, desativadaEm: null },
+        select: { id: true, nome: true, usuario: { select: { id: true } } },
+      }),
+      this.prisma.familia.findUnique({
+        where: { id: familiaId },
+        select: { criadorPessoaId: true },
+      }),
+    ]);
+    if (!pessoa) throw new NotFoundException("Pessoa não encontrada.");
+    if (familia?.criadorPessoaId === pessoa.id) {
+      throw new ForbiddenException(
+        "Quem criou a família não pode ser desativado.",
+      );
+    }
+    if (normalizarNome(entrada.nomeConfirmacao) !== normalizarNome(pessoa.nome)) {
+      throw new BadRequestException(
+        "Digite o nome da pessoa exatamente como aparece para confirmar.",
+      );
+    }
+
+    const usuarioId = pessoa.usuario?.id ?? null;
+    const agora = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      // atalho: contagem sem trava; dois administradores se desativando ao mesmo
+      // tempo poderiam zerar a administração. Evoluir se houver administração concorrente.
+      if (usuarioId) {
+        const outrosAdmins = await tx.autorizacao.count({
+          where: {
+            familiaId,
+            responsabilidade: "administrador",
+            pessoaAlvoId: null,
+            ativa: true,
+            usuarioId: { not: usuarioId },
+            usuario: { pessoa: { desativadaEm: null } },
+          },
+        });
+        if (outrosAdmins === 0) {
+          throw new BadRequestException(
+            "Não é possível desativar o último administrador da família (ADR-014).",
+          );
+        }
+      }
+      const marcada = await tx.pessoa.updateMany({
+        where: { id: pessoa.id, familiaId, desativadaEm: null },
+        data: { desativadaEm: agora },
+      });
+      if (marcada.count === 0) {
+        throw new NotFoundException("Pessoa não encontrada.");
+      }
+      await tx.autorizacao.updateMany({
+        where: {
+          familiaId,
+          ativa: true,
+          OR: [
+            { pessoaAlvoId: pessoa.id },
+            ...(usuarioId ? [{ usuarioId }] : []),
+          ],
+        },
+        data: { ativa: false, revogadaEm: agora },
+      });
+      // Revogar convite pendente = encerrar a validade; o convite fica no histórico.
+      await tx.convite.updateMany({
+        where: {
+          familiaId,
+          usadoEm: null,
+          expiraEm: { gt: agora },
+          OR: [{ pessoaAlvoId: pessoa.id }, { pessoaContaId: pessoa.id }],
+        },
+        data: { expiraEm: agora },
+      });
+    });
+
+    return {
+      id: pessoa.id,
+      desativadaEm: agora.toISOString(),
+      historicoPreservado: true,
     };
   }
 

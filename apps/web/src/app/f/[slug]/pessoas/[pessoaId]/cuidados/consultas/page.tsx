@@ -4,8 +4,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
+  Box,
   Button,
-  Card,
   Checkbox,
   Container,
   Drawer,
@@ -24,8 +24,25 @@ import {
   EstadoCarregando,
   EstadoVazio,
   MensagemFeedback,
+  mensagemErroAmigavel,
 } from "@/componentes/feedback";
-import { IconeConsulta, IconeExame } from "@/componentes/icones-experiencia";
+import { ErroValidacaoPopup } from "@/componentes/erro-validacao-popup";
+import {
+  IconeArquivo,
+  IconeConsulta,
+  IconeExame,
+} from "@/componentes/icones-experiencia";
+import {
+  MENSAGEM_DOWNLOAD_CONCLUIDO,
+  descreverArquivo,
+  tipoArquivo,
+} from "@/lib/arquivo-exame";
+import {
+  CabecalhoArea,
+  CartaoSecao,
+  LinhaItem,
+  SeloStatus,
+} from "@/componentes/familia-viva";
 import {
   atualizarConsulta,
   baixarBytesBase64,
@@ -47,6 +64,19 @@ import {
   tituloExame,
 } from "@/lib/categorias-compromissos";
 import {
+  type ErroValidacaoCuidados,
+  ehErroRedeOuServidor,
+  resolverErroValidacaoCuidados,
+} from "@/lib/erro-validacao-cuidados";
+import {
+  dividirCompromissos,
+  passouDaData,
+  seloExame,
+  seloStatusConsulta,
+  type ItemCompromisso,
+} from "@/lib/compromissos-cuidados";
+import { levarAoCampo } from "@/lib/levar-ao-campo";
+import {
   podeOrganizarConsultasExames,
   podeVerAnexosCuidados,
 } from "@/lib/rotulos-experiencia";
@@ -59,9 +89,7 @@ const HORAS_CHEIAS = Array.from({ length: 24 }, (_, i) => {
 /** Alinhado a apps/api/src/anexos/limites-anexo.ts */
 const LIMITE_BYTES_ANEXO = 8 * 1024 * 1024;
 
-type ItemLista =
-  | { kind: "consulta"; quando: number; consulta: ConsultaLista }
-  | { kind: "exame"; quando: number; exame: ExameLista };
+type ItemLista = ItemCompromisso<ConsultaLista, ExameLista>;
 
 export default function PaginaConsultasExames() {
   const params = useParams<{ slug: string; pessoaId: string }>();
@@ -75,6 +103,8 @@ export default function PaginaConsultasExames() {
   const [consultas, setConsultas] = useState<ConsultaLista[]>([]);
   const [exames, setExames] = useState<ExameLista[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [erroValidacao, setErroValidacao] =
+    useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [enviandoForm, setEnviandoForm] = useState(false);
@@ -84,12 +114,13 @@ export default function PaginaConsultasExames() {
   const [confirmacaoStatus, setConfirmacaoStatus] = useState<
     "realizada" | "cancelada" | null
   >(null);
-  const [baixandoAnexo, setBaixandoAnexo] = useState(false);
-  const [erroAnexo, setErroAnexo] = useState<string | null>(null);
-  const [metaAnexo, setMetaAnexo] = useState<{
-    nomeArquivo: string;
-    mimeTipo: string;
+  // CUI-V2-ACE-07: um download por vez; o retorno fica junto do botão do exame.
+  const [download, setDownload] = useState<{
+    exameId: string;
+    fase: "baixando" | "ok" | "erro";
+    texto?: string;
   } | null>(null);
+  const baixandoAnexo = download?.fase === "baixando";
 
   const [mostrarAgenda, setMostrarAgenda] = useState(false);
   const [consultaCategoria, setConsultaCategoria] = useState<string | null>(
@@ -162,25 +193,26 @@ export default function PaginaConsultasExames() {
     })();
   }, [params.pessoaId, carregar]);
 
-  const itens = useMemo(() => {
-    const lista: ItemLista[] = [
-      ...consultas.map((consulta) => ({
-        kind: "consulta" as const,
-        quando: new Date(consulta.dataHora).getTime() || 0,
-        consulta,
-      })),
-      ...exames.map((exame) => ({
-        kind: "exame" as const,
-        quando: exame.data
-          ? new Date(exame.data).getTime() || 0
-          : exame.criadoEm
-            ? new Date(exame.criadoEm).getTime() || 0
-            : 0,
-        exame,
-      })),
-    ];
-    return lista.sort((a, b) => b.quando - a.quando);
-  }, [consultas, exames]);
+  // C1/C2: o relógio de um minuto move a consulta para "Anteriores" e acende o
+  // "Passou da data" sem recarregar, como na Rotina.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const relogio = window.setInterval(() => setAgora(new Date()), 60_000);
+    return () => window.clearInterval(relogio);
+  }, []);
+  // C2: Próximas (crescente) e Anteriores e exames (decrescente).
+  const { proximas, anteriores } = useMemo(
+    () => dividirCompromissos(consultas, exames, agora),
+    [consultas, exames, agora],
+  );
+
+  // R3/C3: o formulário aberto recebe rolagem e foco no primeiro campo.
+  useEffect(() => {
+    if (mostrarAgenda) levarAoCampo("cuidado-consulta-categoria");
+  }, [mostrarAgenda]);
+  useEffect(() => {
+    if (mostrarExame) levarAoCampo("cuidado-exame-categoria");
+  }, [mostrarExame]);
 
   function montarDataHoraConsulta(): Date {
     if (!consultaData) throw new Error("Informe a data da consulta.");
@@ -200,13 +232,16 @@ export default function PaginaConsultasExames() {
   async function aoCriarConsulta(evento: FormEvent) {
     evento.preventDefault();
     if (!podeOrganizar || enviandoForm) return;
+    setErro(null);
+    setErroValidacao(null);
+    setSucesso(null);
     if (!consultaCategoria) {
-      setErro("Selecione a categoria da consulta.");
+      setErroValidacao(
+        resolverErroValidacaoCuidados("Selecione a categoria da consulta."),
+      );
       return;
     }
     setEnviandoForm(true);
-    setErro(null);
-    setSucesso(null);
     try {
       const dataHora = montarDataHoraConsulta();
       await criarConsulta(params.pessoaId, {
@@ -224,9 +259,17 @@ export default function PaginaConsultasExames() {
       await carregar(params.pessoaId);
       setSucesso("Consulta agendada.");
     } catch (e) {
-      setErro(
-        e instanceof Error ? e.message : "Não foi possível agendar a consulta.",
-      );
+      if (ehErroRedeOuServidor(e)) {
+        setErro(mensagemErroAmigavel(e, "Não foi possível agendar a consulta."));
+      } else {
+        setErroValidacao(
+          resolverErroValidacaoCuidados(
+            e instanceof Error
+              ? e.message
+              : "Não foi possível agendar a consulta.",
+          ),
+        );
+      }
     } finally {
       setEnviandoForm(false);
     }
@@ -257,15 +300,18 @@ export default function PaginaConsultasExames() {
   async function aoCriarExame(evento: FormEvent) {
     evento.preventDefault();
     if (!podeOrganizar || enviandoForm) return;
-    if (!exameCategoria) {
-      setErro("Selecione a categoria do exame.");
-      return;
-    }
-    setEnviandoForm(true);
     setErro(null);
+    setErroValidacao(null);
     setSucesso(null);
     setErroCampoAnexo(null);
     setEtapaEnvio(null);
+    if (!exameCategoria) {
+      setErroValidacao(
+        resolverErroValidacaoCuidados("Selecione a categoria do exame."),
+      );
+      return;
+    }
+    setEnviandoForm(true);
     try {
       let anexoId = anexoPendenteId;
       if (exameArquivo && !anexoId) {
@@ -303,9 +349,15 @@ export default function PaginaConsultasExames() {
       const mensagem =
         e instanceof Error ? e.message : "Não foi possível registrar o exame.";
       if (exameArquivo || anexoPendenteId) {
-        setErroCampoAnexo(mensagem);
+        if (ehErroRedeOuServidor(e)) {
+          setErro(mensagemErroAmigavel(e, mensagem));
+        } else {
+          setErroCampoAnexo(mensagem);
+        }
+      } else if (ehErroRedeOuServidor(e)) {
+        setErro(mensagemErroAmigavel(e, mensagem));
       } else {
-        setErro(mensagem);
+        setErroValidacao(resolverErroValidacaoCuidados(mensagem));
       }
     } finally {
       setEtapaEnvio(null);
@@ -349,19 +401,162 @@ export default function PaginaConsultasExames() {
   }
 
   const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
-  const vazio = itens.length === 0;
+  const vazio = proximas.length === 0 && anteriores.length === 0;
+  function abrirItem(item: ItemLista, confirmar: "realizada" | null = null) {
+    setConfirmacaoStatus(confirmar);
+    setSelecionado(item);
+  }
+
+  // E3-EX-01/04: conteúdo só pela rota privada; sucesso só depois do arquivo pronto.
+  async function baixarArquivoExame(exame: ExameLista) {
+    const anexoId = exame.anexoId;
+    if (!anexoId || baixandoAnexo) return;
+    setDownload({ exameId: exame.id, fase: "baixando" });
+    try {
+      const anexo = await obterAnexoPrivado(anexoId);
+      const conteudo = (anexo.conteudoBase64 ?? "").trim();
+      if (!conteudo) throw new Error("Arquivo indisponível.");
+      baixarBytesBase64(conteudo, anexo.mimeTipo, anexo.nomeArquivo);
+      setDownload({ exameId: exame.id, fase: "ok", texto: MENSAGEM_DOWNLOAD_CONCLUIDO });
+    } catch (e) {
+      setDownload({
+        exameId: exame.id,
+        fase: "erro",
+        texto: mensagemErroAmigavel(e, "Não foi possível baixar o arquivo."),
+      });
+    }
+  }
+
+  // CUI-V2-ACE-06: indicador (nome, tipo, tamanho) e Baixar, na lista e no detalhe.
+  function arquivoDoExame(exame: ExameLista, onde: "lista" | "detalhe") {
+    if (!exame.anexoId || !podeAnexos) return null;
+    const meta = exame.anexo;
+    // Com permissão e sem metadados, o anexo foi revogado: nada a baixar (E3-EX-04).
+    if (!meta) {
+      return (
+        <Text size="sm" c="dimmed">
+          Arquivo indisponível
+        </Text>
+      );
+    }
+    const deste = download?.exameId === exame.id ? download : null;
+    const idDescricao = `arquivo-${onde}-${exame.id}`;
+    return (
+      <Stack gap={6}>
+        <Group gap="xs" wrap="nowrap" align="center">
+          <IconeArquivo tipo={tipoArquivo(meta.mimeTipo)} />
+          <Text
+            id={idDescricao}
+            size="sm"
+            style={{ minWidth: 0, overflowWrap: "anywhere" }}
+          >
+            {descreverArquivo(meta)}
+          </Text>
+        </Group>
+        <Button
+          variant="light"
+          style={{ minHeight: 44 }}
+          disabled={baixandoAnexo}
+          aria-describedby={idDescricao}
+          onClick={(e) => {
+            e.stopPropagation();
+            void baixarArquivoExame(exame);
+          }}
+        >
+          {deste?.fase === "baixando"
+            ? "Baixando…"
+            : deste?.fase === "erro"
+              ? "Tentar novamente"
+              : "Baixar"}
+        </Button>
+        <Text size="sm" role="status" aria-live="polite">
+          {deste?.fase === "ok" ? deste.texto : null}
+        </Text>
+        {deste?.fase === "erro" ? (
+          <Text size="sm" c="red" role="alert">
+            {deste.texto}
+          </Text>
+        ) : null}
+      </Stack>
+    );
+  }
+  const acoesNovoItem = (
+    <Group grow preventGrowOverflow={false}>
+      <Button
+        variant="light"
+        onClick={() => {
+          setMostrarExame(false);
+          setMostrarAgenda(true);
+        }}
+      >
+        Agendar consulta
+      </Button>
+      <Button
+        variant="default"
+        onClick={() => {
+          setMostrarAgenda(false);
+          setMostrarExame(true);
+        }}
+      >
+        Registrar exame
+      </Button>
+    </Group>
+  );
+  const formularioAberto = mostrarAgenda || mostrarExame;
+
+  function cartaoItem(item: ItemLista) {
+    if (item.kind === "consulta") {
+      const selo = seloStatusConsulta(item.consulta, agora);
+      // C1: a ação abre a confirmação que já existe (CUI-F05); nada muda sozinho.
+      const confirmar = podeOrganizar && passouDaData(item.consulta, agora);
+      return (
+        <Box component="li" key={`c-${item.consulta.id}`}>
+          <LinhaItem
+            icone={<IconeConsulta />}
+            titulo={tituloConsulta(item.consulta)}
+            detalhe={`Consulta · ${formatarQuando(item.consulta.dataHora)}`}
+            selo={<SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>}
+            acao={confirmar ? "Marcar como realizada" : "Ver detalhes"}
+            onAbrir={() => abrirItem(item, confirmar ? "realizada" : null)}
+          />
+        </Box>
+      );
+    }
+    const selo = seloExame(item.exame, podeAnexos);
+    return (
+      <Box component="li" key={`e-${item.exame.id}`}>
+        <LinhaItem
+          icone={<IconeExame />}
+          titulo={tituloExame(item.exame)}
+          detalhe={`Exame · ${item.exame.data ? formatarData(item.exame.data) : "sem data"}`}
+          selo={<SeloStatus tom={selo.tom}>{selo.rotulo}</SeloStatus>}
+          acao="Ver detalhes"
+          onAbrir={() => abrirItem(item)}
+          rodape={arquivoDoExame(item.exame, "lista")}
+        />
+      </Box>
+    );
+  }
+
+  const estiloLista = { listStyle: "none", margin: 0, padding: 0 } as const;
 
   return (
     <Container component="main" size="sm" px={0} className="cuidados-mobile">
       <Stack gap="lg">
-        <Title order={1}>
-          Consultas e exames{nomePessoa ? ` · ${nomePessoa}` : ""}
-        </Title>
+        <CabecalhoArea
+          area="cuidados"
+          titulo="Consultas e exames"
+          subtitulo={nomePessoa || undefined}
+        />
 
         {carregando ? (
           <EstadoCarregando rotulo="Carregando consultas e exames…" />
         ) : null}
         <MensagemFeedback erro={erro} sucesso={sucesso} />
+        <ErroValidacaoPopup
+          erro={erroValidacao}
+          onFechar={() => setErroValidacao(null)}
+        />
 
         {!autenticado && !carregando ? (
           <Button variant="light" onClick={() => router.push(rotaFamilia(String(params.slug ?? ""), "/entrar"))}>
@@ -371,8 +566,256 @@ export default function PaginaConsultasExames() {
 
         {podeVer ? (
           <>
+            {podeOrganizar ? (
+              <Stack gap="sm">
+                {!formularioAberto ? acoesNovoItem : null}
+
+                {mostrarAgenda ? (
+                  <CartaoSecao component="section">
+                    <form onSubmit={aoCriarConsulta}>
+                      <Stack gap="sm">
+                        <Title order={2}>Agendar consulta</Title>
+                        <Select
+                          id="cuidado-consulta-categoria"
+                          label="Categoria"
+                          placeholder="Selecione"
+                          data={OPCOES_CATEGORIA_CONSULTA}
+                          value={consultaCategoria}
+                          onChange={setConsultaCategoria}
+                          clearable
+                          required
+                          error={
+                            erroValidacao?.campo === "cuidado-consulta-categoria"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
+                        />
+                        <TextInput
+                          label="Descrição complementar (opcional)"
+                          value={consultaDesc}
+                          onChange={(e) => setConsultaDesc(e.currentTarget.value)}
+                        />
+                        <TextInput
+                          id="cuidado-consulta-data"
+                          label="Data"
+                          type="date"
+                          value={consultaData}
+                          onChange={(e) => setConsultaData(e.currentTarget.value)}
+                          required
+                          error={
+                            erroValidacao?.campo === "cuidado-consulta-data"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
+                        />
+                        {modoHorario === "cheia" ? (
+                          <Select
+                            id="cuidado-consulta-hora"
+                            label="Horário"
+                            data={HORAS_CHEIAS}
+                            value={horaCheia}
+                            onChange={(v) => setHoraCheia(v ?? "09:00")}
+                            allowDeselect={false}
+                            required
+                            error={
+                              erroValidacao?.campo === "cuidado-consulta-hora"
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <TextInput
+                            id="cuidado-consulta-hora"
+                            label="Horário exato"
+                            type="time"
+                            value={horaExata}
+                            onChange={(e) =>
+                              setHoraExata(e.currentTarget.value)
+                            }
+                            required
+                            error={
+                              erroValidacao?.campo === "cuidado-consulta-hora"
+                                ? erroValidacao.texto
+                                : undefined
+                            }
+                          />
+                        )}
+                        <Checkbox
+                          checked={modoHorario === "exato"}
+                          onChange={(e) => {
+                            const exato = e.currentTarget.checked;
+                            setModoHorario(exato ? "exato" : "cheia");
+                            if (exato) setHoraExata(horaCheia);
+                            else {
+                              const [h] = horaExata.split(":");
+                              setHoraCheia(`${h.padStart(2, "0")}:00`);
+                            }
+                          }}
+                          label="Horário com minutos (ex.: 14:35)"
+                        />
+                        <Button type="submit" loading={enviandoForm}>
+                          Agendar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          onClick={() => setMostrarAgenda(false)}
+                          disabled={enviandoForm}
+                        >
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    </form>
+                  </CartaoSecao>
+                ) : null}
+
+                {mostrarExame ? (
+                  <CartaoSecao component="section">
+                    <form onSubmit={aoCriarExame}>
+                      <Stack gap="sm">
+                        <Title order={2}>Registrar exame</Title>
+                        <Select
+                          id="cuidado-exame-categoria"
+                          label="Categoria"
+                          placeholder="Selecione"
+                          data={OPCOES_CATEGORIA_EXAME}
+                          value={exameCategoria}
+                          onChange={setExameCategoria}
+                          clearable
+                          required
+                          error={
+                            erroValidacao?.campo === "cuidado-exame-categoria"
+                              ? erroValidacao.texto
+                              : undefined
+                          }
+                        />
+                        <TextInput
+                          label="Descrição complementar (opcional)"
+                          value={exameDesc}
+                          onChange={(e) => setExameDesc(e.currentTarget.value)}
+                        />
+                        <TextInput
+                          label="Data (opcional)"
+                          type="date"
+                          value={exameData}
+                          onChange={(e) => setExameData(e.currentTarget.value)}
+                        />
+                        {podeAnexos ? (
+                          <Stack gap="xs">
+                            <Text size="sm" fw={500}>
+                              Documento (opcional)
+                            </Text>
+                            {!exameArquivo && !anexoPendenteId ? (
+                              <FileButton
+                                onChange={selecionarArquivoExame}
+                                accept="image/*,.pdf,application/pdf"
+                              >
+                                {(props) => (
+                                  <Button
+                                    {...props}
+                                    variant="default"
+                                    size="md"
+                                    style={{ minHeight: 44 }}
+                                  >
+                                    Anexar arquivo
+                                  </Button>
+                                )}
+                              </FileButton>
+                            ) : (
+                              <Stack gap={6}>
+                                <Text size="sm">
+                                  {exameArquivo
+                                    ? descreverArquivo({
+                                        nomeArquivo: exameArquivo.name,
+                                        mimeTipo: exameArquivo.type,
+                                        tamanhoBytes: exameArquivo.size,
+                                      })
+                                    : "Documento já enviado — será reutilizado nesta tentativa."}
+                                </Text>
+                                <Group gap="sm" wrap="wrap">
+                                  <FileButton
+                                    onChange={selecionarArquivoExame}
+                                    accept="image/*,.pdf,application/pdf"
+                                  >
+                                    {(props) => (
+                                      <Button
+                                        {...props}
+                                        variant="default"
+                                        size="sm"
+                                        style={{ minHeight: 44 }}
+                                        disabled={enviandoForm}
+                                      >
+                                        Trocar arquivo
+                                      </Button>
+                                    )}
+                                  </FileButton>
+                                  <Button
+                                    type="button"
+                                    variant="subtle"
+                                    color="red"
+                                    size="sm"
+                                    style={{ minHeight: 44 }}
+                                    disabled={enviandoForm}
+                                    onClick={() => {
+                                      setExameArquivo(null);
+                                      setAnexoPendenteId(null);
+                                      setErroCampoAnexo(null);
+                                    }}
+                                  >
+                                    Remover
+                                  </Button>
+                                </Group>
+                              </Stack>
+                            )}
+                            <Text size="xs" c="dimmed">
+                              PDF ou imagem, até{" "}
+                              {Math.floor(LIMITE_BYTES_ANEXO / (1024 * 1024))} MB.
+                            </Text>
+                            {etapaEnvio ? (
+                              <Group gap="xs" aria-live="polite">
+                                <Loader size="sm" type="oval" />
+                                <Text size="sm">
+                                  {etapaEnvio === "anexo"
+                                    ? "Enviando arquivo…"
+                                    : "Registrando exame…"}
+                                </Text>
+                              </Group>
+                            ) : null}
+                            {erroCampoAnexo ? (
+                              <Text size="sm" c="red" role="alert">
+                                {erroCampoAnexo}
+                              </Text>
+                            ) : null}
+                          </Stack>
+                        ) : null}
+                        <Button type="submit" loading={enviandoForm}>
+                          Registrar
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          onClick={() => {
+                            setMostrarExame(false);
+                            setExameCategoria(null);
+                            setExameArquivo(null);
+                            setAnexoPendenteId(null);
+                            setErroCampoAnexo(null);
+                            setEtapaEnvio(null);
+                          }}
+                          disabled={enviandoForm}
+                        >
+                          Cancelar
+                        </Button>
+                      </Stack>
+                    </form>
+                  </CartaoSecao>
+                ) : null}
+              </Stack>
+            ) : null}
+
             {vazio ? (
               <EstadoVazio
+                area="cuidados"
                 titulo="Nenhum compromisso listado"
                 descricao={
                   podeOrganizar
@@ -381,333 +824,37 @@ export default function PaginaConsultasExames() {
                 }
               />
             ) : (
-              <Stack
-                gap="sm"
-                component="ul"
-                style={{ listStyle: "none", margin: 0, padding: 0 }}
-              >
-                {itens.map((item) =>
-                  item.kind === "consulta" ? (
-                    <Card
-                      key={`c-${item.consulta.id}`}
-                      component="li"
-                      withBorder
-                      padding="md"
-                      radius="md"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setConfirmacaoStatus(null);
-                        setErroAnexo(null);
-                        setMetaAnexo(null);
-                        setSelecionado(item);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setConfirmacaoStatus(null);
-                          setErroAnexo(null);
-                          setMetaAnexo(null);
-                          setSelecionado(item);
-                        }
-                      }}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <Group gap="sm" wrap="nowrap" align="flex-start">
-                        <IconeConsulta />
-                        <Stack gap={2}>
-                          <Text fw={600}>
-                            {tituloConsulta(item.consulta)}
-                          </Text>
-                          <Text size="sm" c="dimmed">
-                            {rotuloStatusConsulta(item.consulta.status)} ·{" "}
-                            {formatarQuando(item.consulta.dataHora)}
-                          </Text>
-                          <Text size="sm" c="azul" fw={500}>
-                            Ver detalhes
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Card>
+              <>
+                <Stack gap="sm" component="section" aria-labelledby="secao-proximas">
+                  <Title order={2} size="h3" id="secao-proximas">
+                    Próximas
+                  </Title>
+                  {proximas.length > 0 ? (
+                    <Stack gap="sm" component="ul" style={estiloLista}>
+                      {proximas.map(cartaoItem)}
+                    </Stack>
                   ) : (
-                    <Card
-                      key={`e-${item.exame.id}`}
-                      component="li"
-                      withBorder
-                      padding="md"
-                      radius="md"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => {
-                        setConfirmacaoStatus(null);
-                        setErroAnexo(null);
-                        setMetaAnexo(null);
-                        setSelecionado(item);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setConfirmacaoStatus(null);
-                          setErroAnexo(null);
-                          setMetaAnexo(null);
-                          setSelecionado(item);
-                        }
-                      }}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <Group gap="sm" wrap="nowrap" align="flex-start">
-                        <IconeExame />
-                        <Stack gap={2}>
-                          <Text fw={600}>{tituloExame(item.exame)}</Text>
-                          <Text size="sm" c="dimmed">
-                            Exame
-                            {item.exame.data
-                              ? ` · ${formatarData(item.exame.data)}`
-                              : ""}
-                            {item.exame.anexoId && podeAnexos
-                              ? " · com documento"
-                              : ""}
-                          </Text>
-                          <Text size="sm" c="azul" fw={500}>
-                            Ver detalhes
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Card>
-                  ),
-                )}
-              </Stack>
+                    <Text size="sm" c="dimmed">
+                      Nenhuma consulta marcada daqui para a frente.
+                    </Text>
+                  )}
+                </Stack>
+                <Stack gap="sm" component="section" aria-labelledby="secao-anteriores">
+                  <Title order={2} size="h3" id="secao-anteriores">
+                    Anteriores e exames
+                  </Title>
+                  {anteriores.length > 0 ? (
+                    <Stack gap="sm" component="ul" style={estiloLista}>
+                      {anteriores.map(cartaoItem)}
+                    </Stack>
+                  ) : (
+                    <Text size="sm" c="dimmed">
+                      Nenhuma consulta anterior nem exame registrado.
+                    </Text>
+                  )}
+                </Stack>
+              </>
             )}
-
-            {podeOrganizar ? (
-              <Stack gap="sm">
-                {!mostrarAgenda && !mostrarExame ? (
-                  <Group grow preventGrowOverflow={false}>
-                    <Button
-                      variant="light"
-                      onClick={() => {
-                        setMostrarExame(false);
-                        setMostrarAgenda(true);
-                      }}
-                    >
-                      Agendar consulta
-                    </Button>
-                    <Button
-                      variant="default"
-                      onClick={() => {
-                        setMostrarAgenda(false);
-                        setMostrarExame(true);
-                      }}
-                    >
-                      Registrar exame
-                    </Button>
-                  </Group>
-                ) : null}
-
-                {mostrarAgenda ? (
-                  <form onSubmit={aoCriarConsulta}>
-                    <Stack gap="sm">
-                      <Title order={2}>Agendar consulta</Title>
-                      <Select
-                        label="Categoria"
-                        placeholder="Selecione"
-                        data={OPCOES_CATEGORIA_CONSULTA}
-                        value={consultaCategoria}
-                        onChange={setConsultaCategoria}
-                        clearable
-                        required
-                      />
-                      <TextInput
-                        label="Descrição complementar (opcional)"
-                        value={consultaDesc}
-                        onChange={(e) => setConsultaDesc(e.currentTarget.value)}
-                      />
-                      <TextInput
-                        label="Data"
-                        type="date"
-                        value={consultaData}
-                        onChange={(e) => setConsultaData(e.currentTarget.value)}
-                        required
-                      />
-                      {modoHorario === "cheia" ? (
-                        <Select
-                          label="Horário"
-                          data={HORAS_CHEIAS}
-                          value={horaCheia}
-                          onChange={(v) => setHoraCheia(v ?? "09:00")}
-                          allowDeselect={false}
-                          required
-                        />
-                      ) : (
-                        <TextInput
-                          label="Horário exato"
-                          type="time"
-                          value={horaExata}
-                          onChange={(e) =>
-                            setHoraExata(e.currentTarget.value)
-                          }
-                          required
-                        />
-                      )}
-                      <Checkbox
-                        checked={modoHorario === "exato"}
-                        onChange={(e) => {
-                          const exato = e.currentTarget.checked;
-                          setModoHorario(exato ? "exato" : "cheia");
-                          if (exato) setHoraExata(horaCheia);
-                          else {
-                            const [h] = horaExata.split(":");
-                            setHoraCheia(`${h.padStart(2, "0")}:00`);
-                          }
-                        }}
-                        label="Outro horário da consulta (minutos exatos)"
-                      />
-                      <Button type="submit" loading={enviandoForm}>
-                        Agendar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        onClick={() => setMostrarAgenda(false)}
-                        disabled={enviandoForm}
-                      >
-                        Cancelar
-                      </Button>
-                    </Stack>
-                  </form>
-                ) : null}
-
-                {mostrarExame ? (
-                  <form onSubmit={aoCriarExame}>
-                    <Stack gap="sm">
-                      <Title order={2}>Registrar exame</Title>
-                      <Select
-                        label="Categoria"
-                        placeholder="Selecione"
-                        data={OPCOES_CATEGORIA_EXAME}
-                        value={exameCategoria}
-                        onChange={setExameCategoria}
-                        clearable
-                        required
-                      />
-                      <TextInput
-                        label="Descrição complementar (opcional)"
-                        value={exameDesc}
-                        onChange={(e) => setExameDesc(e.currentTarget.value)}
-                      />
-                      <TextInput
-                        label="Data (opcional)"
-                        type="date"
-                        value={exameData}
-                        onChange={(e) => setExameData(e.currentTarget.value)}
-                      />
-                      {podeAnexos ? (
-                        <Stack gap="xs">
-                          <Text size="sm" fw={500}>
-                            Documento (opcional)
-                          </Text>
-                          {!exameArquivo && !anexoPendenteId ? (
-                            <FileButton
-                              onChange={selecionarArquivoExame}
-                              accept="image/*,.pdf,application/pdf"
-                            >
-                              {(props) => (
-                                <Button
-                                  {...props}
-                                  variant="default"
-                                  size="md"
-                                  style={{ minHeight: 44 }}
-                                >
-                                  Anexar arquivo
-                                </Button>
-                              )}
-                            </FileButton>
-                          ) : (
-                            <Stack gap={6}>
-                              <Text size="sm">
-                                {exameArquivo
-                                  ? `${exameArquivo.name} · ${rotuloMime(exameArquivo.type || "application/octet-stream")} · ${formatarTamanhoArquivo(exameArquivo.size)}`
-                                  : "Documento já enviado — será reutilizado nesta tentativa."}
-                              </Text>
-                              <Group gap="sm" wrap="wrap">
-                                <FileButton
-                                  onChange={selecionarArquivoExame}
-                                  accept="image/*,.pdf,application/pdf"
-                                >
-                                  {(props) => (
-                                    <Button
-                                      {...props}
-                                      variant="default"
-                                      size="sm"
-                                      style={{ minHeight: 44 }}
-                                      disabled={enviandoForm}
-                                    >
-                                      Trocar arquivo
-                                    </Button>
-                                  )}
-                                </FileButton>
-                                <Button
-                                  type="button"
-                                  variant="subtle"
-                                  color="red"
-                                  size="sm"
-                                  style={{ minHeight: 44 }}
-                                  disabled={enviandoForm}
-                                  onClick={() => {
-                                    setExameArquivo(null);
-                                    setAnexoPendenteId(null);
-                                    setErroCampoAnexo(null);
-                                  }}
-                                >
-                                  Remover
-                                </Button>
-                              </Group>
-                            </Stack>
-                          )}
-                          <Text size="xs" c="dimmed">
-                            PDF ou imagem, até{" "}
-                            {Math.floor(LIMITE_BYTES_ANEXO / (1024 * 1024))} MB.
-                          </Text>
-                          {etapaEnvio ? (
-                            <Group gap="xs" aria-live="polite">
-                              <Loader size="sm" type="oval" />
-                              <Text size="sm">
-                                {etapaEnvio === "anexo"
-                                  ? "Enviando arquivo…"
-                                  : "Registrando exame…"}
-                              </Text>
-                            </Group>
-                          ) : null}
-                          {erroCampoAnexo ? (
-                            <Text size="sm" c="red" role="alert">
-                              {erroCampoAnexo}
-                            </Text>
-                          ) : null}
-                        </Stack>
-                      ) : null}
-                      <Button type="submit" loading={enviandoForm}>
-                        Registrar
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        onClick={() => {
-                          setMostrarExame(false);
-                          setExameCategoria(null);
-                          setExameArquivo(null);
-                          setAnexoPendenteId(null);
-                          setErroCampoAnexo(null);
-                          setEtapaEnvio(null);
-                        }}
-                        disabled={enviandoForm}
-                      >
-                        Cancelar
-                      </Button>
-                    </Stack>
-                  </form>
-                ) : null}
-              </Stack>
-            ) : null}
           </>
         ) : null}
 
@@ -717,8 +864,6 @@ export default function PaginaConsultasExames() {
             if (!acaoGestao && !baixandoAnexo) {
               setSelecionado(null);
               setConfirmacaoStatus(null);
-              setErroAnexo(null);
-              setMetaAnexo(null);
             }
           }}
           position={ehCelular ? "bottom" : "right"}
@@ -738,7 +883,7 @@ export default function PaginaConsultasExames() {
                 {tituloConsulta(selecionado.consulta)}
               </Text>
               <Text size="sm" c="dimmed">
-                {rotuloStatusConsulta(selecionado.consulta.status)}
+                {seloStatusConsulta(selecionado.consulta, agora).rotulo}
               </Text>
               <Text size="sm">{formatarQuando(selecionado.consulta.dataHora)}</Text>
               {selecionado.consulta.profissional ? (
@@ -820,58 +965,10 @@ export default function PaginaConsultasExames() {
               {selecionado.exame.anexoId ? (
                 podeAnexos ? (
                   <Stack gap="xs">
-                    <Text size="sm">
-                      {metaAnexo
-                        ? `${metaAnexo.nomeArquivo} · ${rotuloMime(metaAnexo.mimeTipo)}`
-                        : "Documento anexado"}
-                    </Text>
+                    {arquivoDoExame(selecionado.exame, "detalhe")}
                     <Text size="xs" c="dimmed">
-                      O arquivo pode ser aberto no aplicativo do seu dispositivo
-                      após o download. A abertura automática não é garantida.
+                      Depois de baixar, abra o arquivo no aplicativo do aparelho.
                     </Text>
-                    {erroAnexo ? (
-                      <Text size="sm" c="red">
-                        {erroAnexo}
-                      </Text>
-                    ) : null}
-                    <Button
-                      variant="light"
-                      loading={baixandoAnexo}
-                      onClick={() => {
-                        const anexoId = selecionado.exame.anexoId;
-                        if (!anexoId) return;
-                        void (async () => {
-                          setBaixandoAnexo(true);
-                          setErroAnexo(null);
-                          try {
-                            const anexo = await obterAnexoPrivado(anexoId);
-                            const conteudo = (anexo.conteudoBase64 ?? "").trim();
-                            if (!conteudo) {
-                              throw new Error("Arquivo indisponível.");
-                            }
-                            setMetaAnexo({
-                              nomeArquivo: anexo.nomeArquivo,
-                              mimeTipo: anexo.mimeTipo,
-                            });
-                            baixarBytesBase64(
-                              conteudo,
-                              anexo.mimeTipo,
-                              anexo.nomeArquivo,
-                            );
-                          } catch (e) {
-                            setErroAnexo(
-                              e instanceof Error
-                                ? e.message
-                                : "Não foi possível baixar o arquivo.",
-                            );
-                          } finally {
-                            setBaixandoAnexo(false);
-                          }
-                        })();
-                      }}
-                    >
-                      {erroAnexo ? "Tentar novamente" : "Baixar arquivo"}
-                    </Button>
                   </Stack>
                 ) : (
                   <Text size="sm" c="dimmed">
@@ -891,12 +988,6 @@ export default function PaginaConsultasExames() {
   );
 }
 
-function rotuloStatusConsulta(status: string) {
-  if (status === "realizada") return "Realizada";
-  if (status === "cancelada") return "Cancelada";
-  return "Agendada";
-}
-
 function formatarQuando(iso: string) {
   const data = new Date(iso);
   if (Number.isNaN(data.getTime())) return iso;
@@ -910,20 +1001,6 @@ function formatarData(iso: string) {
   const data = new Date(iso);
   if (Number.isNaN(data.getTime())) return iso;
   return data.toLocaleDateString("pt-BR");
-}
-
-function rotuloMime(mime: string) {
-  const m = (mime || "").toLowerCase();
-  if (m.includes("pdf")) return "PDF";
-  if (m.startsWith("image/")) return "Imagem";
-  if (m) return m;
-  return "Arquivo";
-}
-
-function formatarTamanhoArquivo(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function normalizarHora(valor: string) {

@@ -10,19 +10,26 @@ Branches: `develop` é a referência de desenvolvimento; `master` é a branch pa
 
 A tabela de fontes, a governança L1–L3/CT, os estados e as proibições estão em `docs/agents/projeto.md`. Ler status e governança só na **triagem de demanda nova**; ticket `READY` com aprovação registrada não os relê. Depois, só o trecho da demanda: requisito localizado pelo ID com `grep -n` e lido por faixa de linhas.
 
+**Antes de escolher o próximo ticket V2:** consultar [fila integrada](docs/esteira/PLANO-UNIFICADO-V2.md) e o campo de demanda ativa em `docs/esteira/estado/atual.json`. Executar somente o ticket sem bloqueios; consultar a demanda ativa para a sequência vigente. Decisões de cancelamento, absorção e transferência não autorizam reimplementar atividades antigas.
+
 O histórico fechado está no [snapshot Git da V1](https://github.com/Erikrit/plataforma-evolucao-familiar/tree/f58d029658499bdfc3807c0488662c0bc4557dae/docs), **não** na árvore atual; consultar somente para auditoria pontual.
 
 O `atual.json` é **compacto**. Ler o checkpoint e a `demanda` ativa, sem trazer de volta demandas antigas. Ao gravar, preservar os campos correntes e registrar apenas conclusões novas e resumidas. Não copiar documentos inteiros para prompts.
+
+## Conselho de planejamento
+
+Para concepção, melhoria de produto, curadoria ou evolução de padrões, usar **Conselho: <demanda>**. A sessão principal assume a direção, lê `docs/agents/conselho-produto.md`, convoca somente agentes relevantes (em paralelo quando independentes), consolida pareceres e solicita apenas decisões L3. A configuração em `.claude/agents` é fonte dos espelhos; os especialistas não editam diretamente fontes ou código. Padrões podem evoluir conforme governança; princípios e pilares são protegidos. Se não houver ferramentas de subagentes, declarar a limitação; revisão simulada não equivale a auditoria independente. O conselho entrega pacote aprovado para adoção direta, sem sabatina/planejamento duplicados; sucessão de demanda ativa somente com autorização humana registrada e transferência explícita de pendências.
 
 ## Esteira v2
 
 Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cursor/agents` são **gerados** por `npm run esteira:sincronizar`. O Cursor lê `.claude/skills` diretamente. Guia: `docs/esteira/COMO-USAR.md`.
 
-Fluxo: `triagem` → `sabatina` e `planejar` quando necessário → `implementar` → `homologar` conforme impacto.
+Fluxo: `triagem` curta de adoção do planejamento aprovado → `implementar` → fechamento único → `homologar` conforme impacto; `sabatina` e `planejar` apenas para lacunas/conflitos materiais.
 
-- **Implementar:** `tdd` nas costuras → QG-1 → `verificador` → QG-2 → `revisao-codigo` → conclusão com fingerprint e `mensagemCommit`.
+- **Implementar:** `tdd` nas costuras → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador` uma vez → conclusão com `qg2: PENDENTE_ENTREGA`, fingerprint, `mensagemCommit` e `/clear`. Um ticket por sessão; o hook `um-ticket-por-sessao` bloqueia o segundo `/implementar`.
+- **QG-2 por entrega:** roda uma vez no fechamento (ticket marcado `**Fecha entrega:** sim` ou pedido do humano), com `--entrega` sobre o diff inteiro desde `demanda.referenciaBase` (SHA imutável), e QG-3 se fechar módulo ou herdar fechamento integral. Não repetir QG-3 quando a evidência de entrega integral, base e fingerprint estiver válida. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
 - **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
-- **Subagentes, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`.
+- **Subagentes técnicos, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`; distintos dos especialistas de planejamento.
 - **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.
 
 Estados: `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`.
@@ -39,4 +46,4 @@ Se uma decisão já consta aprovada na fonte canônica, não solicitar nova apro
 
 ## Segurança e autorização
 
-Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. **Agentes não executam automaticamente `git commit`, `git push`, merge, PR, deploy, tags, releases nem operações destrutivas.** Não contornar hooks/restrições. Operações explícitas do responsável fora da esteira exigem autorização específica; o agente não deve generalizá-las.
+Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. **Autorização de 13/12/2026:** A sessão principal pode realizar commit e push automático exclusivamente para `origin/develop` pelo publicador controlado da esteira, após portões aplicáveis e verificador PASS, com escopo explícito e sem alterações alheias. Comandos Git diretos de commit/push, MCP de escrita remota, merge, PR, tags, releases, deploy e operações destrutivas continuam bloqueados. Publicação de ticket intermediário não é aceite final. Não contornar hooks/restrições.

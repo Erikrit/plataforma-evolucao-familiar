@@ -19,6 +19,10 @@ Classifica sem implementar. Autoridade, estados e caminhos vêm de `docs/agents/
 | `novo_modulo` | Módulo designado com especificação | `sabatina` → `planejar` → `implementar` → `portao-qualidade` |
 | `homologacao` | Validar sem, ou antes de, alterar código | `homologar`; implementação só para achado aprovado |
 
+## Adoção de planejamento e sucessão
+
+Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependências entra por triagem curta de adoção; não repete sabatina/planejamento por tamanho. Encaminhar apenas conflito/lacuna material. Reprovação com sucessor aprovado pelo Produto transfere critérios pendentes e dono único do fechamento: registrar REPROVADA/TRANSFERIDO como histórico, não exigir aceite do rejeitado, manter uma única demanda ativa, sem herdar PASS técnico. Fixar `demanda.referenciaBase` em SHA completo na adoção. Aceites intermediários de protótipo/jogabilidade não executam homologação integral. Quando houver fechamento integral herdado, QG-2 e QG-3 integrais uma vez, sem dispensar críticos.
+
 ## Passos
 
 1. Ler a demanda e só a parte ativa do estado; reconciliar com branch, commit e `git status`. Concluído quando cada divergência está listada.
@@ -28,7 +32,7 @@ Classifica sem implementar. Autoridade, estados e caminhos vêm de `docs/agents/
 5. Listar dependências e decisões pendentes.
 6. Escolher o **fluxo mínimo** da tabela.
 7. Definir critérios de aceite com IDs existentes e as verificações pertinentes.
-8. Gravar a seção `demanda` do estado (`id`, `tipo`, `origem`, `estado`, `fluxo`, `aprovacao`, `risco`, `criteriosAceite`, `arquivos`, `proximaAcao`), preservando os demais campos e o limite de demandas concluídas.
+8. Gravar a seção `demanda` do estado (`id`, `tipo`, `origem`, `estado`, `fluxo`, `aprovacao`, `risco`, `criteriosAceite`, `arquivos`, `proximaAcao`, `referenciaBase`), preservando os demais campos e o limite de demandas concluídas.
 9. Registrar entrada curta no registro se houve transição material.
 
 Concluída quando todos os campos da saída estão preenchidos e o estado gravado confere com eles.

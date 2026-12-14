@@ -16,7 +16,64 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-13 · V2 reprovada pelo Produto; fechamento transferido ao PILOTO-01.** Versão VPS de testes `56fbc7d` informada em 10/12 não recebeu aceite final nem QG-3 PASS. O QG-2 de 09/12 (18/18, `021a4aff`, HEAD `be15b60`, base `fa20322`) permanece histórico. V2-EXPERIENCIA 07 TRANSFERIDO, não COMPLETED por aceite; pendências V2 (06/08/14/15/16, M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12) integram somente o fechamento 19, QG-2 e QG-3 integrais e aceite da nova versão. PILOTO-01 READY, ticket 01 liberado, base fixa `7994106a2f766290490eadce4a229ce6e1003305`. Decisões aprovadas incorporadas aos documentos canônicos; patch original preservado no Git, removido da execução. Nenhum reset/deploy ou novo QG da V2 reprovada.
+
+- **2026-12-13 · Piloto 01 do Conselho — planejamento aprovado (P01 A, P02 A, P03 e P04 A).** [Plano, decisões e tickets](tickets/piloto-01/spec.md) PENDING na decisão inicial; bloqueio substituído pela transferência registrada acima. Curadoria: seis títulos, revisão de Canais e aceites individuais. Originalmente decisões canônicas de M01/M03, STATUS e fila estavam preparadas no patch de consolidação, agora incorporadas em decisão posterior de transferência; não tocar `atual.json`, QGs ou ambiente. A publicação deste planejamento não é implementação nem homologação.
+
+- **2026-12-10 · V2 na VPS de testes.** O responsável pelo Produto informou a imagem `56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3` disponível exclusivamente à equipe de testes. QG-2 integral PASS 18/18; QG-3 e aceite final pendentes. Sem disponibilização ampla.
+
+- **2026-12-09 · V2-PALCO 08B homologação PASS.** O responsável pelo Produto confirmou H1–H14. Aceites corretivos de 08E/08F consolidados. PALCO 08D READY para implementação.
+
+- **2026-12-09 · V2-PALCO 08F homologação PASS.** Aceite confirmado pelo responsável pelo Produto após a revisão `3f67e85`. HOM-08F-06 concluído. Lotes 08B H1–H3/H5/H12–H14 continuam pendentes antes do 08D.
+
+- **2026-12-08 · V2-PALCO 08F COMPLETED técnico.** Produto aceitou Fácil 11–15 com 6 cobras (régua). Toque Cobrinha, Orquestra notas/mute, Pontos tema Estrelas. QG-1/verificador PASS (`sha256:11ee6e72…`); QG-2 PENDENTE_ENTREGA; HOM-08F-06 PENDING_HUMAN. Próximo: `/homologar` 08F; depois 08D.
+- **2026-12-08 · V2-PALCO 08F NEEDS_DECISION.** Toque Cobrinha realinhado (e2e `--cobrinha` 2/2), Orquestra com notas/mute, Pontos no tema Estrelas. QG-1 PASS (`sha256:ffd3b3a5…`). Pendente: Produto decide Fácil ≤5 vs régua (fases 11–15); depois reaceite H6/H9/H10.
+- **2026-12-08 · V2-PALCO 08E homologação aberta.** Entrega ok; QG-3 integral FAIL só em `e2e-partida-2d` (Cobrinha `data-casa=34`; recarga Prisma EPERM); smokes PASS; roteiro 08E-H6..H11 PENDING_HUMAN; verificador do relatório PASS. Próximo: retornos no aparelho; 08D só após reaceite; `/triagem` do e2e se ainda sem ticket.
+- **2026-12-08 · V2-PALCO 08E COMPLETED técnico.** Pausa unificada (fecha ao Ver trilha), Feira avança num toque, Orquestra Médio+ com 6 notas dó–lá, Cobrinha com segmentos menores, Ligue os pontos no HUD/placa. QG-1/verificador PASS (`sha256:b6f40e71…`); QG-2 PENDENTE_ENTREGA; HOM-08E-07 PENDING_HUMAN. Próximo: `/homologar` 08E; depois `/clear` e `/implementar` 08D.
+- **2026-12-08 · V2-PALCO 08B homologação PARCIAL + 08E READY.** H4 Sudoku PASS (referência). REPROVADOS: H6 layout antigo; H7 pausa+Ver trilha; H8–H11 pausa branca/botões; H11 Conferir→próxima fase; H10 Médio+ 6 notas/melodia; H9 cobrinha a cada 5 fases. Ticket [08E](tickets/v2-palco-jogos/08e-correcao-homologacao-08b.md). H1–H3/H5/H12–H14 PENDING. Próximo: `/clear` e `/implementar` 08E (08D depois).
+- **2026-12-08 · V2-PALCO 08B homologação aberta.** Entrega ok; QG-3 integral FAIL só em `e2e-partida-2d` (Cobrinha `data-casa=34`, reproduzível); smoke-e5 85/85 PASS; roteiro humano PENDING_HUMAN (lotes); verificador do relatório PASS. Próximo: retornos no aparelho; `/triagem` do e2e; depois `/clear` e `/implementar` 08D.
+- **2026-12-08 · V2-PALCO 08B COMPLETED técnico + QG-2 entrega PASS.** Quatro níveis nos 14 ativos (deslocamento +5/+8/+10); Cobrinha completa; smoke-e5 85/85. Fingerprint `sha256:91ac0dc…`. Homologação lotes PENDING_HUMAN. Próximo: `/homologar` 08B; depois `/clear` e Curadoria 04.
+- **2026-12-08 · V2-PALCO 08A homologação PASS.** Responsável aprovou o piloto no celular; 08B READY. Próximo: `/clear` e `/implementar` 08B.
+- **2026-12-08 · V2-PALCO 08A COMPLETED técnico.** Progressão por nível (PK com `nivel`, legado Fácil), variantes sem repetir a anterior, piloto Cobrinha Fácil/Médio. QG-1/QG-2/verificador PASS (`sha256:6ef1f699…`); piloto celular PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08B.
+- **2026-12-08 · V2-PALCO 08C homologação PASS.** MAP-08C-04 aprovado no aparelho; 08 reaceito após correção. Ticket 08A READY. Próximo: `/clear` e `/implementar` 08A.
+- **2026-12-08 · V2-PALCO 08C COMPLETED técnico.** Mapa em portal na `.camada` (acima do HUD) + paisagem do protótipo v3 no tabuleiro. QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; MAP-08C-04 PENDING_HUMAN. Próximo: `/homologar` no aparelho; depois `/clear` e `/implementar` 08A.
+- **2026-12-08 · V2-PALCO 08 homologação REPROVADA.** Sobreposição mapa/jogo, dois Sair, paisagem sumindo na reentrada (caminho ok). Ticket [08C](tickets/v2-palco-jogos/08c-mapa-camadas-e-paisagem.md) READY. 08A permanece após o 08C. Próximo: `/clear` e `/implementar` 08C.
+- **2026-12-08 · V2-PALCO 08 COMPLETED técnico.** Mapa de fases comum + catálogo sem Em destaque/progresso; Ver trilha e Próxima fase. QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; homologação aparelho PENDING_HUMAN. Próximo: 08A.
+- **2026-12-08 · V2-JOGOS-2D 07 QG-2 entrega FAIL.** Homologação aparelho APROVADA; QG-1 `sha256:232cfeb7…` PASS (áudio + destroy Orquestra). QG-2 `--entrega --integral` FAIL: e2e Cobrinha (`data-casa=34` timeout) e smoke-lan-ope (LAN-OPE-03 / EPERM prisma). Ticket [08](tickets/v2-jogos-2d/08-correcao-qg2-entrega.md) READY. Demais smokes e5/carga/peso PASS.
+- **2026-12-08 · Som na partida (exceção).** Responsável autorizou áudio só em jogos listados; primeiro = Orquestra. Fontes: JOGOS-2D-V2 · Ritmo e áudio, M03 JOG-V2-05, Guia 2.6.
+- **2026-12-08 · Áudio Orquestra (código).** Ticket 07: tons S/O/C/R em apresentação e toque válido (`som-orquestra.ts`); mesma preferência `pef.jogos.som`; homologação aparelho APROVADA; crash ao concluir corrigido.
+- **2026-12-07 · V2-JOGOS-2D 07 homologação parcial.** Feira APROVADA; Cobrinha e Orquestra REPROVADAS no aparelho. Correção: sem texto de explicação na tela (lote 2D); Orquestra com personagens do protótipo (emoji). Carga oficial permanece ativa. Trilha ainda pendente.
+- **2026-12-07 · V2-JOGOS-2D 07 NEEDS_DECISION.** Lote 2D: 75 fases (15×5) sem falha na régua; jogos ainda `ativo:false`. Ativação na carga oficial espera aceite no aparelho de Orquestra, Feira e Trilha (Jardim e Cobrinha já aprovados).
+- **2026-12-07 · V2-JOGOS-2D 05 COMPLETED técnico.** Orquestra do Bosque: motor, 15 fases, Palco Pixi sob demanda, ORQ-ACE. Fingerprint `sha256:90dad715…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA; `ativo:false` até 07. Homologação PENDING_HUMAN. Próximo: Feira do Quintal (06).
+- **2026-12-07 · V2-JOGOS-2D 03A+03B homologação PASS.** Responsável aprovou o Jardim no aparelho. Próximo: protótipo da Cobrinha (04).
+- **2026-12-07 · V2-JOGOS-2D 03B COMPLETED técnico.** Visual do Jardim alinhado ao protótipo/Trilha (webp, gemas, madeira). Fingerprint `sha256:43622f57…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN. Próximo: aceite no aparelho; protótipo da Cobrinha (04).
+- **2026-12-07 · V2-JOGOS-2D 03A homologação FAIL (layout).** Mecânica ok; layout ainda antigo vs protótipo/Trilha. Ticket [03B](tickets/v2-jogos-2d/03b-jardim-fidelidade-visual.md) READY. Próximo: `/implementar` 03B.
+- **2026-12-07 · V2-JOGOS-2D 03A COMPLETED técnico.** Palco/HUD alinhados à Trilha, arraste Pointer Events e contador na placa. Fingerprint `sha256:7338b277…`; QG-1, e2e e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (URL + PWA). Próximo: aceite no aparelho; protótipo da Cobrinha (04).
+- **2026-12-07 · V2-PALCO 05 dupla Do menor ao maior + Sudoku COMPLETED técnico.** Pista das placas e oficina de azulejos, DIF/EST e tempos 50–120 / 52–220. Fingerprint `sha256:273ea3d0…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (Letra inicial também).
+- **2026-12-07 · V2-PALCO 05 lote Ordenação COMPLETED técnico.** Histórias em cenas + Forme a palavra com cinema/oficina, DIF/EST e tempos 40–100 / 50–110. Fingerprint `sha256:d6c65d7a…`; QG-1 e verificador PASS; QG-2 PENDENTE_ENTREGA. Homologação PENDING_HUMAN (Letra inicial também). Próximo: aparelho; depois Do menor ao maior.
+- **2026-12-06 (horário do Produto) · curadoria L3.** CAT-01 A, CAT-02 A e CAT-03 A aprovadas. PALCO 05A é a próxima sessão. Retomar 05 por Letra inicial. Canais do Jardim e Oficina das Pontes seguem para protótipos independentes. [Fila integrada](PLANO-UNIFICADO-V2.md).
+
 Registrar **somente transições materiais** de demandas novas: ID, tipo, branch/commit, decisão de Produto quando necessária, estado, testes pertinentes, resultado do verificador, aceite humano quando houver e próximo passo. Máximo uma entrada concisa por transição significativa; não colar saídas brutas de npm, builds e smokes.
+
+**2026-12-04 — V2-EXPERIENCIA ticket 03 homologado com achado:** responsável aprovou a homologação humana do pop-up de erros. Achado: reseleção de dose na Rotina oferece “Informou que tomou” indevido e falha ao alterar (POST em vez de PATCH). Ticket `11-correcao-relato-dose` READY. Próxima: `/clear` e `/implementar` o 11 (ou o 04, se o responsável priorizar comemorações).
+
+**2026-12-04 — M1-CORRECOES-2911 encerrada:** homologação humana das Entregas 1 (com 01b, `4ef7c81`) e 3 (desativar pessoa, `6a35e44`) aprovada pelo responsável. O ticket 04 (QG-3 integral e aceite na VPS, reconciliação do ticket 12 e M03 §15) foi movido para `v2-experiencia/07-homologacao`, por decisão do responsável. Próxima: V2-EXPERIENCIA, ticket 01.
+
+**2026-12-05 — V2-PALCO: arte a custo zero:** regra de negócio do responsável — a arte não gera custo; só vale obra própria em código ou licença gratuita (CC0). A arte híbrida e a contratação de ilustrador saem; o ticket 03 passa a produzir cenário e raposa em código, sem passo humano de imagem, e o 04 não espera terceiros. Ver [dossiê de arte](tickets/v2-palco-jogos/arte-trilha-dossie.md) e PAL-09 da [spec](tickets/v2-palco-jogos/spec.md).
+
+**2026-12-05 — V2-PALCO aprovada e ordem realinhada:** o responsável aprovou a partida em tela cheia e autônoma, a animação ociosa viva, o palco comum, a arte híbrida e os orçamentos de desempenho ([ADR-020](../arquitetura/DECISOES.md), [spec](tickets/v2-palco-jogos/spec.md)). O ticket 01a de V2-JOGOS-2D foi absorvido pelo V2-PALCO 05; os jogos novos esperam o portão do V2-PALCO 04; o Barquinho segue adiado. Ordem: V2-PALCO 01 (arte em paralelo), 02, 04, 05, 07 → V2-JOGOS-2D 03 a 07 → V2-EXPERIENCIA 07.
+
+**2026-12-05 — V2-JOGOS-2D amplia o perfil visual:** decisão do responsável documentada em `develop` sobre a base `7cb76f8`. [Ticket 01a](tickets/v2-jogos-2d/01a-perfil-jogos-existentes.md) cobre jogos ativos já existentes. A aplicação no Barquinho no Rio faz parte da revisão com aceite próprio. Execução pendente.
+
+**2026-12-04 — V2-JOGOS-2D planejada na `develop`:** cinco protótipos aprovados pelo Produto e [detalhamento para execução](tickets/v2-jogos-2d/spec.md) registrado sobre a base `512b700`. Aguardar dependências do ticket 01. Portões de implementação e homologação humana das partidas permanecem pendentes.
+
+**2026-11-29 — M1-CORRECOES-2911 ticket 01b COMPLETED técnico:** opção 1 (abrir Dev sem data; pedir na faixa). QG-1/QG-2 PASS; fingerprint `sha256:23f82bb8…`; smoke-ff-nasc 20/20, authz (admin sugerir), e5. Homologação humana da Entrega 1 (01+01b) PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 homologação:** achado humano — dispensar data de nascimento ao abrir Desenvolvimento (admin) conflita com M01 §16 / FF-NASC-ACE-03 → `NEEDS_DECISION` antes de fechar PENDING_HUMAN.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 COMPLETED técnico:** ticket `01-acesso-admin-e-status`; QG-1/QG-2 e verificador PASS; fingerprint `sha256:7d57b964…`; homologação humana PENDING_HUMAN. Próximas: Entrega 2 (renovação Atividades Reais), Entrega 3 (remoção/criador), fechamento QG-3 + aceite na VPS.
+
+**2026-11-29 — M1-CORRECOES-2911 Entrega 1 IN_PROGRESS:** triagem em `develop` @ `2e99f97` (L3 APROVADA 1A–5A). Ticket `01-acesso-admin-e-status`: admin com acesso de responsável sem autoconcessão + “Estado”→“Status”. LAN-PREPARACAO pausada (01–03 ok; 04–05 depois).
 
 **2026-11-28 — LAN-PREPARACAO, ticket 03 homologação humana PASS:** responsável confirmou LAN-OPE / Operação → Sugestões. Commit do 03 ainda pendente; depois `/implementar …/04-revisao-seguranca.md`. Homologação LAN integral (05) após 04.
 
@@ -92,3 +149,5 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 PENDING_HUMAN:** Ligue os pontos (motor `tracado`, 15 fases de 5 a 30 pontos, de 2 em 2 nos Grandes) na `develop` sobre `3d8e326`, sem commit. QG-1/QG-2 PASS, verificador PASS, revisão sem violação; fingerprint `sha256:e2f08c47…`. Catálogo com 18 jogos ativos. `PENDING_HUMAN`: E5-HOM.
 
 **2026-11-28 — DEV-CAT-M1-CONTEUDO, ticket 09 COMPLETED:** E5-HOM de Ligue os pontos aprovada pelo responsável; commit `3315486` na `develop`. Segue o ticket 12.
+
+- **08/12/2026 · níveis nos Jogos Digitais.** Produto aprovou o seletor no mapa do PALCO 08 como referência para todos os jogos ativos e novos. Primeiro mapa comum, depois piloto na Cobrinha e expansão por motor. Ordem e aceites em [fila integrada](PLANO-UNIFICADO-V2.md).
