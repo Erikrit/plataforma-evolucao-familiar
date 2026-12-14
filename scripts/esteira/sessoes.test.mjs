@@ -68,7 +68,7 @@ function sessaoFalsa(roteiro) {
   fn.chamadas = chamadas;
   return fn;
 }
-const ticketDoArgs = (args) => / ([^ ]+)$/.exec(args.at(-1))[1];
+const ticketDoArgs = (args) => /^\/implementar (\S+)/.exec(args.at(-1))[1];
 /** Passo de sessão: registra o ticket, opcionalmente corrige o texto, roda o QG-1 real e o verificador. */
 const implementar = ({corrigir = true, verificador = 'PASS', mesmoFingerprint = true} = {}) => async (raiz, args) => {
   const e = lerEstado(raiz);
@@ -135,7 +135,7 @@ test('O — CLI ausente, CLI que não responde e configuração indisponível fa
 test('O — argumentos fixos, sem shell nem bypass; ticket e --max-tickets validados', () => {
   const id = '12345678-1234-4123-8123-123456789abc';
   const a = argumentosSessao({sessaoId: id, ticket: '01-plural'});
-  assert.deepEqual(a, ['-p', '--session-id', id, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--setting-sources', 'project,local', '/implementar 01-plural']);
+  assert.deepEqual(a, ['-p', '--session-id', id, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--setting-sources', 'project,local', '/implementar 01-plural --orquestrado']);
   assert.ok(!a.some((x) => /dangerously|bypass|skip-permissions|--resume|--continue/.test(x)));
   for (const ruim of ['01; rm -rf /', '01 && x', '$(x)', '../01', '']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: ruim}));
   assert.throws(() => argumentosSessao({sessaoId: 'x', ticket: '01'}));
@@ -158,7 +158,7 @@ test('P — dois tickets seguidos: sessão nova por ticket, id do controlador no
   const ids = spawnFn.chamadas.map((c) => c.args[c.args.indexOf('--session-id') + 1]);
   assert.equal(new Set(ids).size, 2);
   assert.deepEqual(r.sessoesIds, ids);
-  assert.deepEqual(spawnFn.chamadas.map((c) => c.args.at(-1)), ['/implementar 01-plural', '/implementar 02-acento']);
+  assert.deepEqual(spawnFn.chamadas.map((c) => c.args.at(-1)), ['/implementar 01-plural --orquestrado', '/implementar 02-acento --orquestrado']);
   for (const c of spawnFn.chamadas) {
     assert.equal(c.opcoes.shell, false);
     assert.equal(c.opcoes.cwd, raiz);

@@ -283,6 +283,26 @@ export function classificarDuvida({ticket,duvida}={}) {
 
 const caminhoSeguro=c=>typeof c==='string'&&c.length<=200&&/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(c)&&!c.split('/').some(x=>x==='..'||x==='.');
 const textoCurto=(t,max)=>typeof t==='string'&&t.trim().length>0&&t.length<=max;
+const requisitoValido=r=>!!r&&typeof r==='object'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,40}$/.test(r.id??'')&&caminhoSeguro(r.caminho)&&
+  Array.isArray(r.linhas)&&r.linhas.length===2&&r.linhas.every(n=>Number.isSafeInteger(n)&&n>0)&&r.linhas[0]<=r.linhas[1];
+
+/**
+ * Forma da dúvida gravada em `ticketAtivo.duvida` pela sessão orquestrada (etapa 6b), além do que
+ * classificarDuvida confere: opções fechadas (2–6) e requisito por referência {id, caminho, linhas}.
+ */
+export function duvidaBemFormada(d) {
+  return !!d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.opcoes)&&d.opcoes.length>=2&&d.opcoes.length<=6&&
+    d.opcoes.every(o=>textoCurto(o,200))&&requisitoValido(d.requisito);
+}
+
+/** Pergunta ao Presidente, em texto para o humano: motivo, pergunta, opções numeradas e requisito. */
+export function formatarPerguntaPresidente({ticket,duvida:d,motivo}) {
+  const r=d.requisito;
+  return [`Decisão do Presidente — ticket ${ticket} (${motivo}; ${d.nivel}, área ${d.area}, natureza ${d.natureza}, tema ${d.temaId})`,
+    `Pergunta: ${d.texto.trim()}`, 'Opções:', ...d.opcoes.map((o,i)=>`  ${i+1}. ${o.trim()}`),
+    `Requisito: ${r.id} — ${r.caminho}, linhas ${r.linhas[0]}–${r.linhas[1]}`,
+    'Retomada: registrar a decisão na fonte dona; o bloco não retoma sozinho.'].join('\n');
+}
 
 /**
  * CT curto: pergunta fechada, requisito por referência (caminho e linhas, sem copiar o texto),
@@ -292,7 +312,7 @@ const textoCurto=(t,max)=>typeof t==='string'&&t.trim().length>0&&t.length<=max;
 export function montarCtCurto(e={}) {
   const r=e?.requisito, l=r?.linhas;
   if(!slug.test(e?.ticket??'')||!textoCurto(e.pergunta,500)||!Array.isArray(e.opcoes)||e.opcoes.length<2||e.opcoes.length>6||!e.opcoes.every(o=>textoCurto(o,200))||
-    !r||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,40}$/.test(r.id??'')||!caminhoSeguro(r.caminho)||!Array.isArray(l)||l.length!==2||!l.every(n=>Number.isSafeInteger(n)&&n>0)||l[0]>l[1]||
+    !requisitoValido(r)||
     !agente.test(e.dono??'')||!Array.isArray(e.areasAfetadas)||!e.areasAfetadas.every(a=>agente.test(a??''))||typeof e.criaPadrao!=='boolean'||
     !Array.isArray(e.pareceresValidos)) return par('CT_INVALIDO');
   const area=e.areasAfetadas.find(a=>a!==e.dono);

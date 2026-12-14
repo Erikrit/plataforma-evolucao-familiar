@@ -74,7 +74,7 @@ function sessaoFalsa(roteiro) {
   fn.chamadas = chamadas;
   return fn;
 }
-const ticketDoArgs = (args) => / ([^ ]+)$/.exec(args.at(-1))[1];
+const ticketDoArgs = (args) => /^\/implementar (\S+)/.exec(args.at(-1))[1];
 
 /**
  * Passo de sessão como o /implementar: assume com a base = HEAD, edita, roda o QG-1 real com a base

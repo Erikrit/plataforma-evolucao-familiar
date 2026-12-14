@@ -7,8 +7,8 @@ import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
 import {hostname} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
-import {congelarConfig, hashConfig, iniciarSessao, novoBloco, registrarSessao, resumoBloco} from './anti-loop.mjs';
-import {rotearEvento} from './roteamento.mjs';
+import {congelarConfig, hashConfig, iniciarSessao, novoBloco, registrarCt, registrarSessao, resumoBloco} from './anti-loop.mjs';
+import {classificarDuvida, duvidaBemFormada, formatarPerguntaPresidente, montarCtCurto, rotearEvento} from './roteamento.mjs';
 
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
 const par = (motivo, extra = {}) => ({acao: 'PARAR', motivo, destino: 'OPERADOR', ...extra});
@@ -119,12 +119,14 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
   return {...saida, vivos: filhos.filter(vivo)};
 }
 
-const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO'];
+const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO', 'DUVIDA'];
 const MOTIVO = /^[A-Z][A-Z0-9_]{2,40}$/;
 /** Resultado do executor é dado: só status fechado e lista de falhas; nada vira comando. */
 function resultadoValido(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v) || !STATUS.includes(v.status)) return false;
   if (v.status === 'COTA') return true;
+  // Dúvida lida de `ticketAtivo.duvida`: objeto; forma e tema conferidos em tratarDuvida.
+  if (v.status === 'DUVIDA') return !!v.duvida && typeof v.duvida === 'object' && !Array.isArray(v.duvida);
   // Parada lida do estado pelo adaptador: motivo de lista fechada em maiúsculas, nunca texto livre.
   if (v.status === 'NEEDS_DECISION' || v.status === 'INCONCLUSIVO') return MOTIVO.test(v.motivo ?? '');
   if (v.herdada !== undefined && (v.status !== 'SUCESSO' || !Array.isArray(v.herdada?.checagens) || typeof v.herdada.proposta !== 'string')) return false;
@@ -149,6 +151,50 @@ function dependenciasValidas(dep, plano) {
   return dep;
 }
 
+/**
+ * Dúvida gravada pela sessão orquestrada (etapa 6b), classificada por regra fixa (classificarDuvida)
+ * sobre o ticket lido pelo controlador. Devolve a parada, ou null com o próximo passo no journal:
+ * DECIDIR_NO_TICKET → nova sessão de desenvolvimento que decide e registra; CT_CURTO → sessão de
+ * Conselho com o CT montado (conta no teto de CT do ticket); PRESIDENTE → pergunta formatada.
+ */
+function tratarDuvida(j, estado, {ticket, duvida, sessaoId, lerTicket}) {
+  if (!duvidaBemFormada(duvida)) return par('DUVIDA_INVALIDA');
+  let texto = null;
+  try { texto = typeof lerTicket === 'function' ? lerTicket(ticket) : null; } catch { texto = null; }
+  if (typeof texto !== 'string') return par('TICKET_ILEGIVEL');
+  const c = classificarDuvida({ticket: texto, duvida});
+  if (c.saida === 'PARAR') return par(MOTIVO.test(c.motivo ?? '') ? c.motivo : 'DUVIDA_INVALIDA');
+  // Mesmo tema já tratado neste ticket: a resposta anterior não resolveu; não reabrir em laço.
+  const historico = (j.duvidas ??= []);
+  if (historico.some((h) => h.ticket === ticket && h.temaId === duvida.temaId)) return par('DUVIDA_REPETIDA', {ticket, temaId: duvida.temaId});
+  historico.push({ticket, sessaoId, temaId: duvida.temaId, saida: c.saida, ...(c.motivo ? {motivo: c.motivo} : {})});
+  if (c.saida === 'PRESIDENTE') {
+    return {...par(c.motivo), destino: 'PRESIDENTE', ticket, pergunta: formatarPerguntaPresidente({ticket, duvida, motivo: c.motivo}),
+      opcoes: duvida.opcoes.map((o) => o.trim()), requisito: {...duvida.requisito, linhas: [...duvida.requisito.linhas]}};
+  }
+  if (c.saida === 'DECIDIR_NO_TICKET') {
+    const autorizados = ((j.autorizados ??= {})[ticket] ??= []);
+    if (!autorizados.includes(duvida.temaId)) autorizados.push(duvida.temaId);
+    j.instrucao = {tipo: 'DECIDIR_DUVIDA', temaId: duvida.temaId};
+    j.proximoPapel = 'DEV';
+    return null;
+  }
+  if (c.saida === 'CT_CURTO') {
+    const ct = montarCtCurto({ticket, pergunta: duvida.texto, opcoes: duvida.opcoes, requisito: duvida.requisito, dono: c.dono,
+      areasAfetadas: (c.pareceres ?? []).filter((a) => a !== c.dono), criaPadrao: false, pareceresValidos: []});
+    if (ct.acao === 'PARAR') return par('CT_INVALIDO');
+    const limite = registrarCt(estado, ticket);
+    if (limite.acao === 'PARAR') return limite;
+    const numero = estado.porTicket[ticket].ct;
+    j.ctPendente = {ticket, numero, temaId: duvida.temaId, ct: {...ct, numero, temaId: duvida.temaId, ...(c.papelDono ? {papelDono: c.papelDono} : {})}};
+    (j.cts ??= []).push({ticket, numero, temaId: duvida.temaId, dono: ct.dono, pareceres: ct.pareceres, status: 'ABERTO'});
+    j.proximoPapel = 'CONSELHO';
+    return null;
+  }
+  // ESTEIRA_VIGENTE (ticket perdeu a faixa) e DIAGNOSTICO_TECNICO não continuam no bloco.
+  return par(c.saida === 'ESTEIRA_VIGENTE' ? 'SEM_FAIXA_DELEGADA' : 'DIAGNOSTICO_TECNICO');
+}
+
 const DESTINOS = ['OPERADOR', 'PRESIDENTE'];
 /**
  * Aplica ao journal o resultado do publicador do controlador (T05). Devolve a parada, ou null para
@@ -162,6 +208,7 @@ function aplicarPublicacao(j, r) {
     (j.publicacoes ??= []).push({ticket: u.ticket, commit: r.commit, estado: r.estado, em: u.em});
     j.posicao++;
     j.proximoPapel = 'DEV';
+    j.instrucao = null;
     // Candidato com aceite humano pendente não libera os dependentes do plano.
     const dependentes = j.plano.slice(j.posicao).filter((x) => (j.dependencias?.[x] ?? []).includes(u.ticket));
     if (r.estado === 'PENDING_HUMAN' && dependentes.length) return {parada: {...par('ACEITE_HUMANO_PENDENTE'), destino: 'PRESIDENTE', ticket: u.ticket, dependentes}};
@@ -183,7 +230,7 @@ function aplicarPublicacao(j, r) {
  * `aoMarcar` é ponto de injeção de falhas para testes (ANTES_DE_INVOCAR, DEPOIS_DE_INVOCAR).
  */
 export async function executarBloco(opcoes = {}) {
-  const {dir, tickets, executor, publicar, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, aoMarcar = () => {}} = opcoes;
+  const {dir, tickets, executor, publicar, lerTicket, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, aoMarcar = () => {}} = opcoes;
   const execucaoId = opcoes.execucaoId ?? randomUUID();
   if (typeof dir !== 'string' || typeof executor !== 'function' || (publicar !== undefined && typeof publicar !== 'function')) return par('ENTRADA_INVALIDA');
   const lock = adquirirLock(dir, {execucaoId, agora});
@@ -193,7 +240,7 @@ export async function executarBloco(opcoes = {}) {
   const gravar = () => { j.atualizadoEm = new Date(agora()).toISOString(); gravarJournal(dir, j); };
   const sair = (r, {manterLock = false} = {}) => {
     if (!manterLock) liberarLock(dir, {execucaoId});
-    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId, sessoesIds: (j.sessoes ?? []).map((s) => s.sessaoId), herdadas: j.herdadas ?? [], publicacoes: j.publicacoes ?? []} : {...r, execucaoId};
+    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId, sessoesIds: (j.sessoes ?? []).map((s) => s.sessaoId), herdadas: j.herdadas ?? [], publicacoes: j.publicacoes ?? [], duvidas: j.duvidas ?? [], cts: j.cts ?? []} : {...r, execucaoId};
   };
   const parar = (r, extra = {}) => { j.parada = {...r, ...extra}; j.fase = 'PARADA'; gravar(); return sair(j.parada, {manterLock: extra.recuperacao === true}); };
 
@@ -244,7 +291,10 @@ export async function executarBloco(opcoes = {}) {
     gravar(); // contador persistido antes de invocar
     aoMarcar('ANTES_DE_INVOCAR');
     const t0 = agora();
-    const saida = await invocar(executor, {ticket, papel, sessaoId}, {msSessao: estado.config.msSessao, sinal, msGraca});
+    // Contexto da sessão: só valores do journal (instrução fechada, CT montado, temas autorizados).
+    const ctx = {ticket, papel, sessaoId, instrucao: papel === 'DEV' ? (j.instrucao ?? {tipo: 'IMPLEMENTAR'}) : null,
+      autorizados: [...(j.autorizados?.[ticket] ?? [])], ...(papel === 'CONSELHO' ? {ct: j.ctPendente?.ct ?? null} : {})};
+    const saida = await invocar(executor, ctx, {msSessao: estado.config.msSessao, sinal, msGraca});
     aoMarcar('DEPOIS_DE_INVOCAR');
     const ms = Math.max(0, agora() - t0);
 
@@ -258,12 +308,35 @@ export async function executarBloco(opcoes = {}) {
     if (!resultadoValido(v)) { j.ultimaAcao.status = 'REJEITADA'; return parar(par('RESULTADO_INVALIDO')); }
     j.ultimaAcao.status = 'CONFIRMADA';
     if (v.status === 'COTA') return parar(par('COTA'));
-    if (v.status === 'NEEDS_DECISION') return parar({...par(v.motivo), destino: 'PRESIDENTE'});
+    if (v.status === 'NEEDS_DECISION') {
+      // Entradas citadas (ex.: decisões fora da faixa) seguem para o humano, curtas.
+      const entradas = Array.isArray(v.entradas) ? v.entradas.slice(0, 10).map((x) => String(x).slice(0, 200)) : null;
+      return parar({...par(v.motivo), destino: 'PRESIDENTE', ...(entradas ? {entradas} : {})});
+    }
     if (v.status === 'INCONCLUSIVO') return parar(par(v.motivo));
+    if (v.status === 'DUVIDA') {
+      if (papel !== 'DEV') { j.ultimaAcao.status = 'REJEITADA'; return parar(par('RESULTADO_INVALIDO')); }
+      const reg = registrarSessao(estado, {ticket, papel, ms, semEvidencia: true});
+      if (reg.acao === 'PARAR') { j.fase = 'PARADA'; gravar(); return sair(reg); }
+      const p = tratarDuvida(j, estado, {ticket, duvida: v.duvida, sessaoId, lerTicket});
+      if (p) { if (estado.parada) { j.fase = 'PARADA'; gravar(); return sair(p); } return parar(p); }
+      gravar();
+      continue;
+    }
     const reg = registrarSessao(estado, {ticket, papel, ms, evidencia: v.evidencia});
     if (reg.acao === 'PARAR') { j.fase = 'PARADA'; gravar(); return sair(reg); }
 
-    if (papel === 'DIAGNOSTICO') {
+    if (papel === 'CONSELHO') {
+      // CT respondido: o adaptador já conferiu resposta, fonte dona e ticket e limpou a dúvida.
+      if (v.status !== 'SUCESSO' || !j.ctPendente || j.ctPendente.ticket !== ticket) return parar(par('CT_SEM_RESPOSTA'));
+      const autorizados = ((j.autorizados ??= {})[ticket] ??= []);
+      if (!autorizados.includes(j.ctPendente.temaId)) autorizados.push(j.ctPendente.temaId);
+      const registro = j.cts.find((c) => c.ticket === ticket && c.numero === j.ctPendente.numero);
+      if (registro) registro.status = 'RESPONDIDO';
+      j.ctPendente = null;
+      j.instrucao = {tipo: 'IMPLEMENTAR'};
+      j.proximoPapel = 'DEV';
+    } else if (papel === 'DIAGNOSTICO') {
       // Diagnóstico só devolve ao desenvolvimento com o ambiente restabelecido; senão, parada operacional.
       if (v.status !== 'SUCESSO') return parar(par('AMBIENTE_INDISPONIVEL'));
       j.proximoPapel = 'DEV';
@@ -288,6 +361,7 @@ export async function executarBloco(opcoes = {}) {
       } else {
         j.posicao++;
         j.proximoPapel = 'DEV';
+        j.instrucao = null;
       }
     }
     gravar();

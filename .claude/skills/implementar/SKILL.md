@@ -15,6 +15,23 @@ Aceitar ticket do rastreador, demanda delimitada e aprovada pela `triagem`, ou p
 
 Em retomada, seguir [retomada.md](retomada.md) antes do ciclo.
 
+## Modo orquestrado
+
+Só com o argumento `--orquestrado`, que o controlador da EST-V3 passa ao ticket com `**Faixa delegada:**`. Sem ele, nada desta seção vale. O ciclo é o mesmo, com estas diferenças:
+
+- **Identificar o ticket.** Ao assumir, gravar `ticketAtivo.ticket` com o id recebido (nome do arquivo sem `.md`); o controlador só lê esse campo.
+- **Não publicar.** Terminar após o passo Concluir, com a `mensagemCommit` gravada no ticket; a publicação é do controlador. Não chamar o publicador nem `git commit`.
+- **Registrar cada decisão.** Toda decisão tomada no ticket vira uma linha em `## Decisões de implementação` do ticket: `- [<tema>] <decisão>`, com `<tema>` copiado da lista "Desenvolvimento decide" da faixa. O controlador para o bloco em `DECISAO_FORA_DA_FAIXA` diante de linha nova sem tema dessa lista.
+- **Não decidir fora da lista.** Decisão cujo tema não está em "Desenvolvimento decide": não decidir nem contornar. Gravar `ticketAtivo.duvida` e parar:
+  - `temaId`: tema da faixa (qualquer das três listas) em minúsculas e sem acentos, ex.: "Tom da saudação" vira `"tom da saudacao"`; ou `"outro"`;
+  - `nivel`: `L1`, `L2` ou `L3`; `natureza`: `TEXTO`, `REGRA`, `DADO`, `PERMISSAO` ou `FLUXO`; `area`: `saude`, `crianca`, `permissao` ou `nenhuma`;
+  - `texto`: a pergunta fechada (até 500 caracteres); `opcoes`: 2 a 6 opções curtas;
+  - `requisito`: `{id, caminho, linhas: [início, fim]}` do trecho que gera a dúvida, sem copiar o texto.
+
+  Gravar `NEEDS_DECISION` no estado (`ticketAtivo.estado`) e no ticket e encerrar a sessão sem portões, revisão nem verificador. Uma dúvida por sessão; o trabalho feito fica na árvore.
+- **`--decidir-duvida`.** O controlador delegou ao desenvolvimento a dúvida de `ticketAtivo.duvida`: escolher uma das opções, registrar `- [<temaId>] <decisão>`, remover `duvida`, gravar `IN_PROGRESS` e seguir o ciclo.
+- **Retomada após CT.** `ticketAtivo.duvidasResolvidas` lista as dúvidas respondidas e a fonte dona atualizada: ler o trecho da fonte e seguir o ciclo, sem perguntar de novo o mesmo tema.
+
 ## Ciclo
 
 1. **Assumir.** Dizer o título do ticket; gravar `IN_PROGRESS`, os arquivos previstos e a base do ticket (`git rev-parse HEAD`, SHA completo; registrar `ticketAtivo.base` para o publicador). Ticket `READY` com aprovação registrada dispensa reler status e governança. Localizar cada requisito e ADR pelo ID com `grep -n` e ler só o trecho (offset e limite); guardar os trechos como ID + `arquivo:linha`. Glossário só para termo novo. Arquivos de dados grandes (catálogos) são inspecionados pelos scripts que o adaptador indica, nunca lidos inteiros.

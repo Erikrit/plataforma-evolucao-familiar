@@ -171,16 +171,27 @@ export function iniciarSessao(estado, {ticket, papel}) {
 }
 
 /** Depois da sessão: tempo medido pelo controlador e evidência comparável. */
-export function registrarSessao(estado, {ticket, papel, ms, evidencia}) {
+// `semEvidencia`: sessão de desenvolvimento encerrada por dúvida, antes dos portões.
+export function registrarSessao(estado, {ticket, papel, ms, evidencia, semEvidencia = false}) {
   if (estado.parada) return estado.parada;
   const t = estado.porTicket[ticket];
   if (!t || !PAPEIS.includes(papel) || !Number.isSafeInteger(ms) || ms < 0) return parar(estado, operador('EVENTO_INVALIDO'));
   estado.ms += ms;
   if (ms > estado.config.msSessao) return parar(estado, operador('TIMEOUT_SESSAO'));
-  // Conselho e diagnóstico de ambiente não produzem evidência de teste comparável: contam no
-  // orçamento (sessões e causas pendentes), mas não viram linha de base de progresso.
-  if (papel !== 'DEV') return {acao: 'SEGUIR'};
+  // Conselho, diagnóstico de ambiente e sessão parada por dúvida não produzem evidência de teste
+  // comparável: contam no orçamento (sessões e causas pendentes), mas não viram linha de base.
+  if (papel !== 'DEV' || semEvidencia === true) return {acao: 'SEGUIR'};
   return registrarEvidencia(estado, ticket, evidencia?.falhas);
+}
+
+/** CT curto aberto no meio do ticket: conta antes da sessão de Conselho; LIMITE_CT no teto por ticket. */
+export function registrarCt(estado, ticket) {
+  if (estado.parada) return estado.parada;
+  if (!slug.test(ticket ?? '')) return parar(estado, operador('EVENTO_INVALIDO'));
+  const t = ticketDe(estado, ticket);
+  if (t.ct >= estado.config.ctTicket) return parar(estado, operador('LIMITE_CT'));
+  t.ct++;
+  return {acao: 'SEGUIR'};
 }
 
 function registrarEvidencia(estado, ticket, falhas) {
