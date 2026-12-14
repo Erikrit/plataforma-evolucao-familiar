@@ -1,6 +1,6 @@
 // Execução de bloco da EST-V3 (T02): lock exclusivo, journal atômico e contagem antes de invocar.
-// Só aceita executor injetado (nesta fase, o executor falso dos testes): não há adaptador de motor,
-// rede nem publicação. Nada aqui libera lock alheio, mata processo ou reinicia sozinho.
+// O executor é injetado: o executor falso dos testes ou o adaptador de sessão (sessoes.mjs, T04).
+// Sem publicação. Nada aqui libera lock alheio, mata processo ou reinicia sozinho.
 import {execFileSync} from 'node:child_process';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
@@ -118,11 +118,15 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
   return {...saida, vivos: filhos.filter(vivo)};
 }
 
-const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA'];
+const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO'];
+const MOTIVO = /^[A-Z][A-Z0-9_]{2,40}$/;
 /** Resultado do executor é dado: só status fechado e lista de falhas; nada vira comando. */
 function resultadoValido(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v) || !STATUS.includes(v.status)) return false;
   if (v.status === 'COTA') return true;
+  // Parada lida do estado pelo adaptador: motivo de lista fechada em maiúsculas, nunca texto livre.
+  if (v.status === 'NEEDS_DECISION' || v.status === 'INCONCLUSIVO') return MOTIVO.test(v.motivo ?? '');
+  if (v.herdada !== undefined && (v.status !== 'SUCESSO' || !Array.isArray(v.herdada?.checagens) || typeof v.herdada.proposta !== 'string')) return false;
   const falhas = v.evidencia?.falhas;
   if (!Array.isArray(falhas)) return false;
   if (v.status === 'SUCESSO') return falhas.length === 0;
@@ -150,7 +154,7 @@ export async function executarBloco(opcoes = {}) {
   const gravar = () => { j.atualizadoEm = new Date(agora()).toISOString(); gravarJournal(dir, j); };
   const sair = (r, {manterLock = false} = {}) => {
     if (!manterLock) liberarLock(dir, {execucaoId});
-    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId} : {...r, execucaoId};
+    return j ? {...resumoBloco(j.estado, r), execucaoId, blocoId: j.blocoId, sessoesIds: (j.sessoes ?? []).map((s) => s.sessaoId), herdadas: j.herdadas ?? []} : {...r, execucaoId};
   };
   const parar = (r, extra = {}) => { j.parada = {...r, ...extra}; j.fase = 'PARADA'; gravar(); return sair(j.parada, {manterLock: extra.recuperacao === true}); };
 
@@ -179,7 +183,7 @@ export async function executarBloco(opcoes = {}) {
       return sair(par('PLANO_INVALIDO'));
     }
     j = {versao: 1, blocoId: randomUUID(), configHash: hashConfig(config), estado: novoBloco(config), plano: [...tickets], posicao: 0,
-      proximoPapel: 'DEV', fase: 'PREFLIGHT', ultimaAcao: null, filhos: [], parada: null, recuperacoes: []};
+      proximoPapel: 'DEV', fase: 'PREFLIGHT', ultimaAcao: null, filhos: [], parada: null, recuperacoes: [], sessoes: [], herdadas: []};
     gravar();
   }
 
@@ -193,6 +197,8 @@ export async function executarBloco(opcoes = {}) {
     if (inicio.acao === 'PARAR') { j.fase = 'PARADA'; gravar(); return sair(inicio); }
     const sessaoId = randomUUID();
     j.ultimaAcao = {tipo: 'INVOCAR', execucaoId, sessaoId, ticket, papel, status: 'INICIADA', em: new Date(agora()).toISOString()};
+    // Histórico de sessões: id gerado pelo controlador e passado ao motor, um por invocação.
+    (j.sessoes ??= []).push({sessaoId, ticket, papel, em: j.ultimaAcao.em});
     j.fase = papel;
     gravar(); // contador persistido antes de invocar
     aoMarcar('ANTES_DE_INVOCAR');
@@ -211,6 +217,8 @@ export async function executarBloco(opcoes = {}) {
     if (!resultadoValido(v)) { j.ultimaAcao.status = 'REJEITADA'; return parar(par('RESULTADO_INVALIDO')); }
     j.ultimaAcao.status = 'CONFIRMADA';
     if (v.status === 'COTA') return parar(par('COTA'));
+    if (v.status === 'NEEDS_DECISION') return parar({...par(v.motivo), destino: 'PRESIDENTE'});
+    if (v.status === 'INCONCLUSIVO') return parar(par(v.motivo));
     const reg = registrarSessao(estado, {ticket, papel, ms, evidencia: v.evidencia});
     if (reg.acao === 'PARAR') { j.fase = 'PARADA'; gravar(); return sair(reg); }
 
@@ -224,6 +232,8 @@ export async function executarBloco(opcoes = {}) {
       if (rota.acao === 'PARAR') return parar(par(rota.motivo));
       j.proximoPapel = 'DIAGNOSTICO';
     } else if (v.status === 'SUCESSO') {
+      // FALHA_HERDADA: o ticket segue; a proposta de correção fica registrada para a triagem.
+      if (v.herdada) (j.herdadas ??= []).push({ticket, sessaoId, checagens: v.herdada.checagens, proposta: v.herdada.proposta});
       j.posicao++;
       j.proximoPapel = 'DEV';
     }
