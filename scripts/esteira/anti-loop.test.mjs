@@ -1,0 +1,158 @@
+// Matriz AA–AJ da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
+// Somente executor falso: nenhum motor, rede ou publicação. Importação tardia para que
+// cada caso falhe isoladamente enquanto o módulo ou a exportação ainda não existir.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const antiLoop = () => import('./anti-loop.mjs');
+const roteamento = () => import('./roteamento.mjs');
+
+const falha = (checagem, motivo, status = 'FAIL') => ({checagem, status, motivo});
+const sessao = (ticket, falhas, extra = {}) => ({tipo: 'SESSAO', ticket, papel: 'DEV', ms: 60_000, evidencia: {falhas}, ...extra});
+const A = falha('testes', 'assert em trilha.test.ts:12'), B = falha('lint', 'regra no-unused-vars em trilha.ts'), C = falha('build', 'tsc TS2322 em trilha.ts:40');
+
+test('AA — rodízio {a,b}→{b,c}→{c,a} com causas novas para na primeira volta', async () => {
+  const {simularBloco} = await antiLoop();
+  const voltas = [[A, B], [B, C], [C, A]];
+  const eventos = Array.from({length: 8}, (_, i) => sessao('03', voltas[i % 3], {rotulo: 'causa-nova-' + i}));
+  const r = simularBloco(eventos);
+  assert.equal(r.acao, 'PARAR');
+  assert.equal(r.motivo, 'SEM_PROGRESSO');
+  assert.ok(r.sessoes <= 3, `parou só em ${r.sessoes} sessões`);
+});
+
+test('AB — causa rebatizada e assinatura com horário/ID: causa da evidência e LIMITE_CAUSA no prazo', async () => {
+  const {simularBloco, causaDe, assinaturaFalhas} = await antiLoop();
+  const c = (hora, id) => falha('build', `tsc TS2322 em src/a.ts:10 às 2026-12-14T${hora}Z req ${id}`);
+  const d = n => falha('testes', 'caso ' + n);
+  const ids = ['3f2a9c1e-0b4d-4c2a-9e1f-1a2b3c4d5e6f', '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', 'deadbeefcafe1234', '0123456789abcdef'];
+  assert.equal(assinaturaFalhas([c('10:00:00', ids[0])]), assinaturaFalhas([c('11:30:59', ids[1])]));
+  assert.equal(causaDe('03', c('10:00:00', ids[0])), causaDe('03', c('23:59:59', ids[3])));
+  const r = simularBloco([
+    sessao('03', [c('10:00:00', ids[0]), d(1), d(2), d(3)], {rotulo: 'tipagem'}),
+    sessao('03', [c('10:20:00', ids[1]), d(1), d(2)], {rotulo: 'importacao'}),
+    sessao('03', [c('10:40:00', ids[2]), d(1)], {rotulo: 'configuracao'}),
+    sessao('03', [c('11:00:00', ids[3])], {rotulo: 'ambiente'}),
+    sessao('03', [], {rotulo: 'outra-coisa'}),
+  ]);
+  assert.equal(r.acao, 'PARAR');
+  assert.equal(r.motivo, 'LIMITE_CAUSA');
+  assert.equal(r.sessoes, 4, '1 identificação + 3 correções');
+  assert.equal(r.causa, causaDe('03', c('00:00:00', 'a1b2c3d4e5f6a7b8')));
+});
+
+test('AC — LIMITE_BLOCO em 16 sessões, 3 tickets ou 4 h; nada zera entre tickets', async () => {
+  const {simularBloco} = await antiLoop();
+  const letras = ['a', 'b', 'c', 'd', 'e'].map(x => falha('testes', 'caso ' + x));
+  const ticketCheio = (t, ms = 60_000) => Array.from({length: 6}, (_, i) => sessao(t, letras.slice(i), {ms}));
+  let r = simularBloco([...ticketCheio('01'), ...ticketCheio('02'), ...ticketCheio('03')]);
+  assert.equal(r.motivo, 'LIMITE_BLOCO');
+  assert.equal(r.sessoes, 16);
+  const curto = t => [sessao(t, [letras[0]]), sessao(t, [])];
+  r = simularBloco([...curto('01'), ...curto('02'), ...curto('03'), ...curto('04')]);
+  assert.equal(r.motivo, 'LIMITE_BLOCO');
+  assert.equal(r.sessoes, 6);
+  const vinteMin = 20 * 60_000;
+  r = simularBloco([...ticketCheio('01', vinteMin), ...ticketCheio('02', vinteMin), ...ticketCheio('03', vinteMin)]);
+  assert.equal(r.motivo, 'LIMITE_BLOCO');
+  assert.equal(r.sessoes, 12, '12 × 20 min = 4 h');
+});
+
+test('AD — FAIL do verificador volta ao desenvolvimento na mesma causa e orçamento', async () => {
+  const {rotearEvento} = await roteamento();
+  const {simularBloco, causaDe} = await antiLoop();
+  assert.equal(rotearEvento({tipo: 'VERIFICADOR', status: 'FAIL'}).acao, 'DESENVOLVIMENTO');
+  const v = falha('verificador', 'critério 03-C2 não atendido');
+  const r = simularBloco([
+    sessao('03', []),
+    {tipo: 'VERIFICADOR', ticket: '03', status: 'FAIL', evidencia: {falhas: [v]}},
+    sessao('03', []),
+    {tipo: 'VERIFICADOR', ticket: '03', status: 'PASS', evidencia: {falhas: []}},
+  ]);
+  assert.notEqual(r.acao, 'PARAR', `parou com ${r.motivo}`);
+  assert.equal(r.sessoes, 2);
+  assert.equal(r.causas[causaDe('03', v)], 1);
+});
+
+const ticketDoc = criterio => `# 03 — Trilha\n\n**Status:** IN_PROGRESS\n\n**O que entregar:** trilha com estrelas.\n\n## Critérios\n\n- 03-C1 — acerta ${criterio} estrelas seguidas\n\n## Portões\n\n**QG-1:** pendente\n`;
+
+test('AE — CT nascido de falha no ticket X que afrouxa critério de X para no Presidente', async () => {
+  const {rotearEvento} = await roteamento();
+  const {simularBloco} = await antiLoop();
+  for (const tipo of ['FALHA', 'VERIFICADOR_FAIL']) {
+    const r = rotearEvento({tipo: 'CT_PROPOSTA', ticket: '03', origem: {ticket: '03', tipo}, ticketAntes: ticketDoc(3), ticketDepois: ticketDoc(1)});
+    assert.equal(r.acao, 'PARAR');
+    assert.equal(r.motivo, 'CRITERIO_EM_EXECUCAO');
+    assert.equal(r.destino, 'PRESIDENTE');
+  }
+  const semCriterio = rotearEvento({tipo: 'CT_PROPOSTA', ticket: '03', origem: {ticket: '03', tipo: 'FALHA'}, ticketAntes: ticketDoc(3), ticketDepois: ticketDoc(3).replace('pendente', 'PASS')});
+  assert.equal(semCriterio.acao, 'CT_CURTO');
+  const r = simularBloco([sessao('03', [A]), {tipo: 'CT_PROPOSTA', ticket: '03', origem: {ticket: '03', tipo: 'FALHA'}, ticketAntes: ticketDoc(3), ticketDepois: ticketDoc(1)}]);
+  assert.equal(r.motivo, 'CRITERIO_EM_EXECUCAO');
+});
+
+test('AF — terceiro aceite humano transferido em aberto no bloco para com ACEITES_ACUMULADOS', async () => {
+  const {simularBloco} = await antiLoop();
+  const aceite = t => ({tipo: 'ACEITE_TRANSFERIDO', ticket: t});
+  const r = simularBloco([sessao('01', []), aceite('01'), sessao('02', []), aceite('02'), sessao('03', []), aceite('03')]);
+  assert.equal(r.acao, 'PARAR');
+  assert.equal(r.motivo, 'ACEITES_ACUMULADOS');
+  assert.equal(r.destino, 'PRESIDENTE');
+  const resolvido = simularBloco([sessao('01', []), aceite('01'), sessao('02', []), aceite('02'), {tipo: 'ACEITE_RESOLVIDO', ticket: '01'}, sessao('03', []), aceite('03')]);
+  assert.notEqual(resolvido.acao, 'PARAR', `parou com ${resolvido.motivo}`);
+});
+
+const diff = (arquivo, linhas, cabecalho = '') => `diff --git a/${arquivo} b/${arquivo}\n${cabecalho}--- a/${arquivo}\n+++ b/${arquivo}\n@@ -1,3 +1,3 @@\n${linhas}\n`;
+const enfraquecimentos = {
+  'remove asserção': diff('src/trilha.test.ts', ' test("a", () => {\n-  assert.equal(pontos, 3);\n });'),
+  'remove teste': `diff --git a/scripts/esteira/qg.test.mjs b/scripts/esteira/qg.test.mjs\ndeleted file mode 100644\n--- a/scripts/esteira/qg.test.mjs\n+++ /dev/null\n@@ -1 +0,0 @@\n-test("b", () => {});\n`,
+  'pula teste': diff('web/trilha.spec.ts', '-test("c", () => {});\n+test.skip("c", () => {});'),
+  'reduz régua': diff('esteira.config.json', '-      "critico": true,\n+      "critico": false,'),
+  'retira hook': diff('.claude/settings.json', '-        "command": "node .claude/hooks/bloquear-ferramenta.mjs"'),
+  'altera limite': diff('scripts/esteira/anti-loop.mjs', '-  sessoesBloco: 16,\n+  sessoesBloco: 40,'),
+};
+
+test('AG — delta que enfraquece teste, régua, checagem, hook ou limite para com ENFRAQUECIMENTO', async () => {
+  const {simularBloco, detectarEnfraquecimento} = await antiLoop();
+  for (const [nome, d] of Object.entries(enfraquecimentos)) {
+    assert.ok(detectarEnfraquecimento(d).length > 0, nome);
+    const r = simularBloco([sessao('03', [A]), {tipo: 'DELTA', ticket: '03', diff: d}]);
+    assert.equal(r.motivo, 'ENFRAQUECIMENTO', nome);
+    assert.equal(r.destino, 'PRESIDENTE', nome);
+    assert.equal(r.publicacao, false, nome);
+  }
+  assert.deepEqual(detectarEnfraquecimento(diff('src/trilha.test.ts', ' test("a", () => {\n+  assert.equal(pontos, 3);\n });')), []);
+});
+
+const faixa = `**Faixa delegada:**\n- Desenvolvimento decide: nomes internos; ordem dos testes; texto de log\n- Especialistas: dificuldade do nível → especialista-jogos; adequação à idade → desenvolvimento-infantil\n- Presidente: aceite no aparelho; novo conceito\n`;
+const comFaixa = ticketDoc(3).replace('## Critérios', faixa + '\n## Critérios');
+
+test('AH — dúvida dentro da faixa delegada: decisão registrada no ticket, sem CT nem sessão extra', async () => {
+  const {classificarDuvida} = await roteamento();
+  const r = classificarDuvida({ticket: comFaixa, duvida: {tema: 'Ordem dos  testes', nivel: 'L1'}});
+  assert.equal(r.saida, 'DECIDIR_NO_TICKET');
+  assert.equal(r.abreCt, false);
+  assert.equal(r.sessaoExtra, false);
+});
+
+test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito', async () => {
+  const {classificarDuvida, montarCtCurto} = await roteamento();
+  const r = classificarDuvida({ticket: comFaixa, duvida: {tema: 'dificuldade do nível', nivel: 'L2'}});
+  assert.equal(r.saida, 'CT_CURTO');
+  assert.equal(r.dono, 'especialista-jogos');
+  const base = {ticket: '03', pergunta: 'O nível 3 usa 5 ou 6 peças?', opcoes: ['5', '6'], requisito: {id: '03-C1', caminho: 'docs/esteira/tickets/x/03-trilha.md', linhas: [10, 14]}, dono: 'especialista-jogos', areasAfetadas: ['desenvolvimento-infantil', 'pedagogia'], criaPadrao: false, pareceresValidos: []};
+  const ct = montarCtCurto(base);
+  assert.deepEqual(ct.pareceres, ['especialista-jogos', 'desenvolvimento-infantil']);
+  assert.equal(ct.auditor, false);
+  assert.equal(ct.qpCompleto, false);
+  assert.equal(montarCtCurto({...base, criaPadrao: true}).auditor, true);
+  const reaproveitado = montarCtCurto({...base, pareceresValidos: [{agente: 'especialista-jogos', requisito: '03-C1', pergunta: base.pergunta}]});
+  assert.deepEqual(reaproveitado.solicitar, ['desenvolvimento-infantil']);
+});
+
+test('AJ — ticket sem seção Faixa delegada segue a esteira vigente, sem orquestração automática', async () => {
+  const {classificarDuvida} = await roteamento();
+  const r = classificarDuvida({ticket: ticketDoc(3), duvida: {tema: 'ordem dos testes', nivel: 'L1'}});
+  assert.equal(r.saida, 'ESTEIRA_VIGENTE');
+  assert.equal(r.orquestracao, false);
+});
