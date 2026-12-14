@@ -6,7 +6,7 @@ Antes de executar, conferir estado ativo e [fila integrada](PLANO-UNIFICADO-V2.m
 
 ## Evolução planejada — EST-V3
 
-A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). Ainda não há orquestrador ativo nem comando de execução automática. A esteira vigente e o ticket ativo não mudam até adoção segura e aceite do piloto.
+A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). Existe um protótipo de indicação em modo sombra na branch experimental (ver [ensaio 03](evolucao-est-v3/PILOTO-03-SOMBRA.md)); ainda não há orquestrador ativo nem comando de execução automática. A esteira vigente e o ticket ativo não mudam até adoção segura e aceite do piloto.
 
 ## Fluxos
 

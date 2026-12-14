@@ -1,10 +1,10 @@
 # EST-V3 — Plano de implementação incremental
 
-**Estado:** planejado, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
+**Estado:** implementação experimental parcial T01/T02 em sombra; demais etapas pendentes, não ativado. IDs abaixo são pacotes de trabalho da evolução da esteira, não tickets do PILOTO-01 e não autorização para abrir outra demanda ativa. Após checkpoint estável e autorização de sucessão/pausa conforme Governança, adotar por triagem curta e materializar tickets no formato vigente. Não repetir sabatina de questões já aprovadas; não alterar base do ticket em andamento. Sem deploy, mudanças de aplicação ou dados.
 
 ## Cenário de referência inicial
 
-O [ensaio em modo sombra do ticket 02](PILOTO-02-SOMBRA.md) registra o primeiro bloqueio real para alimentar a matriz de teste, sem transferir sua execução ao orquestrador. A implementação e ativação não recebem PASS por esta análise documental.
+O [ensaio em modo sombra do ticket 02](PILOTO-02-SOMBRA.md) registra o primeiro bloqueio real para alimentar a matriz de teste, sem transferir sua execução ao orquestrador. A implementação e ativação não recebem PASS por esta análise documental. O [ensaio executável do ticket 03](PILOTO-03-SOMBRA.md) registra a primeira seleção real em modo somente leitura e os testes do núcleo parcial.
 
 ## Sequência
 
