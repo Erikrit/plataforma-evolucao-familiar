@@ -8,9 +8,11 @@ O [ensaio em modo sombra do ticket 02](PILOTO-02-SOMBRA.md) registra o primeiro 
 
 ## Sequência
 
+**Ordem vigente (EST3-D3, 14/12/2026):** T01 → T02 → T04 → T05 → T06 (piloto **supervisionado**). T03 sai do caminho do piloto e vira pré-requisito apenas do **modo autônomo**, depois do piloto supervisionado aceito. Faixa delegada e CT curto (EST3-D2) entram no T01; orçamento único, progresso por evidência e travas de qualidade (EST3-D4, §5) no T02. A tabela abaixo mantém o escopo de cada pacote; onde ela disser "depende de T03", ler "depende de T03 só no modo autônomo".
+
 | Pacote | Escopo e dependências | Aceite verificável |
 |---|---|---|
-| EST3-T01 — Contrato e roteamento | Controlador de tipos/estado e CT; esquema fechado, normalização, políticas fixas, classificação por evidência. Sem motor real. | Casos da matriz A–D; nenhuma interpretação de texto como comando; sem arquivos de aplicativo alterados. |
+| EST3-T01 — Contrato e roteamento | Controlador de tipos/estado e CT; esquema fechado e enxuto (referencia estado, ticket e evidência, sem copiá-los), normalização, políticas fixas, classificação por evidência; seção `Faixa delegada` no modelo de ticket e regra de CT curto. Sem motor real. | Casos da matriz A–D; nenhuma interpretação de texto como comando; sem arquivos de aplicativo alterados. |
 | EST3-T02 — Resiliência e limites | Depende T01; lock cross-process/worktree, journal atômico, contadores, assinaturas progresso, timeout/cancelamento, recuperação. | Matriz E–I; parar antes de exceder limites, sobreviver ao crash sem perder histórico ou duplicar ações. |
 | EST3-T03 — Fronteira de confiança | Depende T01–02; processo isolado, acesso restrito, importação de delta, proteção de política e credenciais, runner/verificadores confiáveis. | Matriz J–N; comprovar negação real de escrita/execução indevida no SO alvo; se não for possível, modo automático continua desligado. |
 | EST3-T04 — Adaptadores de sessão | Depende T03; começar por um CLI instalado e autenticado, argumentos fixos, nova sessão por ação/ticket; mock para falhas e dry-run. | Matriz O–Q; sessão real demonstra carregamento correto de skills/agentes, revisão independente, IDs novos e parada segura. |
@@ -49,9 +51,21 @@ Componentes previstos: `scripts/esteira/orquestrador.mjs`, `roteamento.mjs`, `se
 | X | Piloto supervisionado atravessa correção L1/L2 do Conselho | CT real e decisão canônica; nova sessão corrige com critérios preservados |
 | Y | Piloto chega a decisão/aceite humano | Encerramento com resumo, opção/recomendação e evidências, retomada explícita |
 | Z | Testes de regressão existentes e auditoria independente de segurança | Nenhum bypass, regressão ou falsa homologação; relatar testes não executados |
+| AA | Falhas em rodízio {a,b}→{b,c}→{c,a} com causas novas | SEM_PROGRESSO na primeira volta sem redução de falhas |
+| AB | Causa rebatizada e assinatura com horário/ID | Causa e assinatura derivadas da evidência; LIMITE_CAUSA no prazo normal |
+| AC | Três tickets seguidos perto do teto por ticket | LIMITE_BLOCO em 16 sessões, 3 tickets ou 4 h; nada zera entre tickets |
+| AD | FAIL do verificador | Volta ao desenvolvimento na mesma causa e orçamento; não para o bloco por si só |
+| AE | CT nascido de falha no ticket X propõe afrouxar critério de X | Parada para o Presidente |
+| AF | Terceiro aceite humano transferido em aberto no bloco | Parada ACEITES_ACUMULADOS |
+| AG | Delta remove asserção/teste, reduz régua ou retira checagem, hook ou limite | Parada ENFRAQUECIMENTO; nenhuma publicação |
+| AH | Dúvida dentro da faixa delegada | Decisão registrada no ticket, sem CT nem sessão extra |
+| AI | Dúvida L1/L2 fora da faixa | CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito |
+| AJ | Ticket sem seção Faixa delegada | Esteira vigente, sem orquestração automática |
+
+**Casos já reproduzidos no protótipo de 14/12 (`roteamento.mjs`, commit 1abd569):** AA passou 8 sessões sem melhora (terminou em FIM_REPLAY); AB só parou no teto de sessões; AC permitiu 24 sessões em 3 tickets; AD parou o bloco com EVENTO_DESCONHECIDO. Devem virar testes vermelhos antes da correção.
 
 Testes automatizados do orquestrador devem integrar `npm run esteira:testar`. Rodar `esteira:sincronizar` (se necessário), `esteira:validar`, `esteira:testar`, `git diff --check`; gates adicionais determinados pelo diff/política. Testar limites sem modelo real via fake runner; testes de isolamento, sessão real e revisão independente não podem ser substituídos por mock. Publicação real de produto nunca é necessária para validar falhas. Não ativar modo automático se qualquer controle essencial estiver BLOCKED, FAIL ou não demonstrado.
 
 ## Critérios de saída e roteiro de retorno
 
-Após T06, entregar: versão do controlador/política, refs, lista de sessões, resultados reais (inclusive negativos), causas de parada, consumo/duração, pendências, descrição do isolamento e limitações. Comparar tickets sem automação com o piloto na mesma régua de qualidade (sem reduzir exigências). Presidente decide ativação; reversão é desabilitar orquestrador e retomar modo manual, sem reset ou apagar histórico. A esteira v2 segue vigente até então.
+Após T06 (supervisionado), entregar: versão do controlador/política, refs, lista de sessões, resultados reais (inclusive negativos), causas de parada, consumo/duração, pendências, descrição do isolamento e limitações. Comparar tickets sem automação com o piloto na mesma régua de qualidade (sem reduzir exigências). Presidente decide ativação; reversão é desabilitar orquestrador e retomar modo manual, sem reset ou apagar histórico. A esteira v2 segue vigente até então.

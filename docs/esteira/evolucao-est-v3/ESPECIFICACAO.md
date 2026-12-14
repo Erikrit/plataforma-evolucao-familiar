@@ -3,6 +3,15 @@
 **Direção aprovada pelo Presidente do Produto:** 13/12/2026 (horário do Produto): conectar as duas esteiras, abrir sessão independente por ticket, progredir até decisão/validação humana ou fechamento do bloco; segurança e qualidade têm prioridade e não podem ser violadas para avançar.
 **Estado:** PLANEJAMENTO DOCUMENTADO; implementação, piloto real e ativação ainda pendentes. Não substitui a esteira vigente. Não altera o estado, a base, as dependências ou os aceites da demanda ativa. A implantação incremental respeita a [Governança](../../produto/GOVERNANCA.md), o [Conselho](../../agents/conselho-produto.md) e os [portões vigentes](../COMO-USAR.md).
 
+## Decisões do Presidente — 14/12/2026
+
+Prevalecem sobre o texto anterior desta especificação onde houver conflito.
+
+- **EST3-D1 — Quem decide:** "Diretor", na integração, é o **Presidente do Produto** (humano): L3, aceite, conceito ou metodologia nova, mudança estratégica e conflito material com princípio/pilar. O agente `diretor-produto` só sintetiza pareceres do Conselho quando divergem; não é instância de decisão final. Todo o resto (L1/L2 e conteúdo dentro da metodologia vigente, GOV-02 A) é resolvido entre as esteiras e registrado na fonte dona.
+- **EST3-D2 — Acelerar decidindo antes:** a aceleração vem principalmente da **faixa delegada** escrita no ticket no planejamento (QP6), não de mais trocas durante a execução. CT no meio do ticket é exceção e segue o **CT curto** (§2A).
+- **EST3-D3 — Ordem de adoção:** o primeiro piloto é **supervisionado** (o Presidente dá a partida e fica disponível para interromper). O isolamento de sistema operacional (EST3-T03) passa a ser pré-requisito **somente do modo autônomo** (sem acompanhamento), não do piloto supervisionado. No supervisionado, as proteções são as vigentes (hooks, permissões, publicador controlado, QG, verificador) mais o orçamento único e as travas de qualidade de §5. Risco aceito: hooks e permissões são barreira de configuração, não física; o detector de enfraquecimento (§5) e a presença do Presidente reduzem, sem zerar, esse risco.
+- **EST3-D4 — Base enxuta:** reaproveitar o que já existe e não criar processo paralelo. Um único orçamento de tentativas para as duas esteiras (substitui as contagens separadas do `projeto.md` e do Conselho, sem somá-las); fila, seleção e triagem são as vigentes (fila integrada, `/esteira`, `triagem`); o envelope de transporte referencia estado, ticket e evidência em vez de copiá-los; QP completo não roda em CT no meio do ticket.
+
 ## 1. Objetivo e não objetivos
 
 - Uma execução local por bloco de tickets aprovados, sequencial, com nova sessão de IA por tentativa/ticket; contexto por referência Git e estado canônico, sem reimportar chats.
@@ -27,6 +36,21 @@ O Diretor IA resolve divergência de padrões dentro de sua competência; não r
 
 Exemplo histórico de inspeção, não estado futuro: em develop 035e2db6, PILOTO-01/02 estava IN_PROGRESS; QG-1 BLOCKED em authz e smoke-lan-sug porque a API local não respondeu em localhost:3001/saude; demais sete checagens PASS. Destino correto: diagnóstico local. Proibido dispensar authz ou mudar a régua para avançar. Verificar o estado atual na execução; não assumir que continua bloqueado.
 
+## 2A. Faixa delegada e CT curto (EST3-D2)
+
+**Faixa delegada no ticket.** Todo ticket materializado pelo Conselho (QP6) traz a seção `**Faixa delegada:**` com três listas curtas: (1) o que o desenvolvimento decide sozinho e registra no ticket; (2) que tipo de dúvida vai a qual especialista dono (L1/L2); (3) o que é do Presidente. Ticket sem a seção segue a esteira vigente, sem orquestração automática.
+
+**Classificação por regra, não por modelo.** Toda dúvida ou bloqueio cai em uma saída:
+
+| Situação | Saída |
+|---|---|
+| Dentro da faixa delegada | Desenvolvimento decide, registra no ticket e segue; não abre CT |
+| L1/L2 fora da faixa | CT curto ao dono |
+| L3, aceite, segurança, saúde/criança/permissão com impacto material | Parada para o Presidente |
+| Falha técnica, de portão ou de ambiente | Diagnóstico técnico; nunca Conselho |
+
+**CT curto (no meio do ticket).** Pergunta fechada + trecho do requisito (ID e linhas) + no máximo **2 pareceres**: o especialista dono e uma área afetada. O `diretor-produto` só sintetiza se os dois divergirem. Auditor apenas se a decisão criar ou alterar padrão reutilizável. Parecer válido não é refeito. A resposta atualiza a fonte dona e o ticket volta ao desenvolvimento em sessão nova. QP0–QP6 completos ficam para o planejamento de demanda, não para CT em execução.
+
 ## 3. Contrato e fontes (EST3-02)
 
 Reutilizar CT v1 (Governança §6), acrescentando envelope de transporte validado por esquema versionado, sem criar fonte concorrente. Detalhe em [CONTRATO.md](CONTRATO.md). O controlador gera id de execução, sessão, solicitação, correlação, sequência e referência de revisão; não confia nesses campos se apenas declarados pelo modelo. Cada solicitação deve apontar para demanda/ticket, base imutável da demanda e ticket, HEAD e fingerprint, requisitos/IDs, evidências, classificação, causa suspeita, tentativa, resultado esperado, questões abertas e decisões autorizadas.
@@ -50,11 +74,15 @@ Estados operacionais do journal (não novos estados de produto): PREFLIGHT, DEV,
 
 | Limite | Política inicial de piloto (teto) |
 |---|---|
-| Correções por causa raiz | 3 no total após a identificação inicial, somando desenvolvimento e Conselho, persistidas entre sessões/retomadas (GOV-05) |
-| Sem progresso | parar imediatamente se o mesmo resultado verificável reaparecer sem mudança relevante; não gastar as 3 tentativas por obrigação |
-| Trocas entre esteiras | até 3 ciclos CT por ticket, mesmo com mudança do rótulo da causa |
-| Sessões/ações por ticket | até 8 sessões de agente (inclui diagnóstico e Conselho; conta crashes/timeout) |
-| Bloco piloto | até 3 tickets, 16 sessões no total, 4 horas de relógio ou cota do motor, o que ocorrer primeiro |
+| Correções por causa raiz | 3 no total após a identificação inicial, num **único orçamento** para desenvolvimento e Conselho (substitui as contagens separadas, EST3-D4), persistido entre sessões/retomadas (GOV-05) |
+| Sem progresso | progresso só conta pela evidência: o conjunto de falhas obrigatórias (checagem + status + motivo normalizado, sem horário/IDs) fica subconjunto estrito do anterior ou cai abaixo do melhor já visto, ou nova decisão registrada na fonte dona. Caso contrário, parar (inclui rodízio de falhas e A→B→A). Causa e assinatura derivadas da evidência, nunca do texto do agente |
+| Trocas entre esteiras | até **2** CT curtos por ticket, mesmo com mudança do rótulo da causa |
+| Sessões/ações por ticket | até **6** sessões de agente (inclui diagnóstico e Conselho; conta crashes/timeout) |
+| Aceites humanos transferidos | no máximo 2 em aberto no bloco; o terceiro para o bloco e chama o Presidente |
+| Critério do ticket em execução | CT originado de falha ou FAIL do verificador no ticket X que altere critério de X vai ao Presidente; não se muda a régua para passar |
+| Enfraquecimento | delta que remove asserção ou teste, reduz régua ou retira checagem/hook/limite: parar e chamar o Presidente |
+| FAIL do verificador | volta ao desenvolvimento na mesma causa e no mesmo orçamento; não para o bloco por si só |
+| Bloco piloto | até 3 tickets, 16 sessões no total, 4 horas de relógio ou cota do motor, o que ocorrer primeiro; nada zera ao trocar de ticket, causa, motor ou CT |
 | Sessão | até 30 min, limite explícito de turnos quando suportado (piloto: 30), saída limitada e timeout de subprocessos |
 | Concorrência | 1 controlador e 1 ticket por repositório; revisores somente leitura podem trabalhar paralelamente dentro da sessão |
 | Negativa/aceite humano pendente | zero tentativas automáticas até ação humana ou condição externa comprovada |
@@ -76,6 +104,9 @@ Os limites podem ser reduzidos pelo operador; aumentos, alteração de política
 8. Privacidade: logs e CT sem dados reais de criança/saúde, tokens, env, URLs privadas ou informações pessoais. Redação, tamanho, acesso e retenção local; não enviar dossiê privado automaticamente a modelo/serviço. Dados de ensaio fictícios; nunca usar banco de produção/VPS automaticamente.
 
 ## 7. Aceite e ativação (EST3-06)
+
+**Atualização EST3-D3:** os dois modos têm pré-requisitos distintos. **Supervisionado:** EST3-T01, T02, T04 e T05 concluídos com a matriz aplicável, opt-in do operador por bloco e Presidente disponível durante a execução. **Autônomo:** além disso, EST3-T03 comprovado no ambiente alvo e piloto supervisionado aceito. Onde o texto abaixo exigir isolamento antes de piloto, vale só para o modo autônomo.
+
 
 Execução automática desabilitada até concluir [PLANO-DE-IMPLEMENTACAO.md](PLANO-DE-IMPLEMENTACAO.md) com testes adversariais, evidência real de isolamento, uma sessão independente real, publicação simulada em remoto de teste e piloto supervisionado. Dry-run inicial não invoca agente, não altera estado, não inicia serviços, não publica. A futura opção de execução real é opt-in do operador por bloco; nenhum daemon agendado. Primeiro piloto de até 3 tickets elegíveis após checkpoint estável; não interromper ticket ativo, não inserir novo ticket concorrente nem alterar sua base. Verificar com o Presidente o ponto de adoção e confirmar ambiente local. Após piloto, ampliar por decisão explícita, não pela autoconclusão do agente.
 
