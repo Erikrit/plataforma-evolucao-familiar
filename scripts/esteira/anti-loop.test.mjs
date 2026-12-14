@@ -1,4 +1,4 @@
-// Matriz AA–AJ (com AH2, AH3 e AI2) da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
+// Matriz AA–AJ (com AH2–AH6 e AI2) da EST-V3 (PLANO-DE-IMPLEMENTACAO.md; ESPECIFICACAO.md §2A e §5).
 // Somente executor falso: nenhum motor, rede ou publicação. Importação tardia para que
 // cada caso falhe isoladamente enquanto o módulo ou a exportação ainda não existir.
 import test from 'node:test';
@@ -131,9 +131,10 @@ test('AG — delta que enfraquece teste, régua, checagem, hook ou limite para c
 const faixa = `**Faixa delegada:**\n- Desenvolvimento decide: nomes internos; ordem dos testes; texto de log\n- Especialistas: dificuldade do nível → especialista-jogos; adequação à idade → desenvolvimento-infantil\n- Presidente: aceite no aparelho; novo conceito\n`;
 const comFaixa = ticketDoc(3).replace('## Critérios', faixa + '\n## Critérios');
 
-// Dúvida: temaId vem da lista fechada da faixa (ou "outro"), area é obrigatória e o texto passa
-// pela checagem de palavras sensíveis. Texto livre nunca casa tema.
-const duvida = (temaId, nivel, extra = {}) => ({temaId, nivel, area: 'nenhuma', texto: 'Qual opção seguir neste ponto?', ...extra});
+// Dúvida: temaId vem da lista fechada da faixa (ou "outro"), area e natureza são obrigatórias e o
+// texto passa pela checagem de palavras sensíveis quando a natureza é REGRA, DADO ou PERMISSAO.
+// Texto livre nunca casa tema.
+const duvida = (temaId, nivel, extra = {}) => ({temaId, nivel, area: 'nenhuma', natureza: 'REGRA', texto: 'Qual opção seguir neste ponto?', ...extra});
 
 test('AH — dúvida dentro da faixa delegada: decisão registrada no ticket, sem CT nem sessão extra', async () => {
   const {classificarDuvida} = await roteamento();
@@ -141,7 +142,7 @@ test('AH — dúvida dentro da faixa delegada: decisão registrada no ticket, se
   assert.equal(r.saida, 'DECIDIR_NO_TICKET');
   assert.equal(r.abreCt, false);
   assert.equal(r.sessaoExtra, false);
-  for (const invalida of [duvida('Ordem dos  testes', 'L1'), duvida('ordem dos testes do jogo', 'L1'), {temaId: 'ordem dos testes', nivel: 'L1', texto: 'x'}, duvida('ordem dos testes', 'L1', {area: 'outra'}), duvida('ordem dos testes', 'L1', {texto: ''})]) {
+  for (const invalida of [duvida('Ordem dos  testes', 'L1'), duvida('ordem dos testes do jogo', 'L1'), {temaId: 'ordem dos testes', nivel: 'L1', texto: 'x'}, duvida('ordem dos testes', 'L1', {area: 'outra'}), duvida('ordem dos testes', 'L1', {texto: ''}), duvida('ordem dos testes', 'L1', {natureza: undefined}), duvida('ordem dos testes', 'L1', {natureza: 'GRAFIA'})]) {
     const x = classificarDuvida({ticket: comFaixa, duvida: invalida});
     assert.equal(x.acao, 'PARAR', JSON.stringify(invalida));
     assert.equal(x.motivo, 'DUVIDA_INVALIDA', JSON.stringify(invalida));
@@ -169,21 +170,113 @@ test('AH2 — tema na faixa delegada com L3, aceite, segurança ou área sensív
   assert.equal(semImpacto.saida, 'DECIDIR_NO_TICKET');
 });
 
-test('AH3 — palavra sensível no texto força o Presidente mesmo com tema delegado e area "nenhuma"', async () => {
+test('AH3 — palavra sensível no texto força o Presidente com natureza REGRA, DADO ou PERMISSAO, mesmo com tema delegado e area "nenhuma"', async () => {
   const {classificarDuvida} = await roteamento();
-  const r = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {texto: 'gravar a dose do remédio no log'})});
+  const r = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {natureza: 'DADO', texto: 'gravar a dose do remédio no log'})});
   assert.equal(r.acao, 'PARAR');
   assert.equal(r.destino, 'PRESIDENTE');
   assert.equal(r.motivo, 'TEXTO_SENSIVEL');
   assert.equal(r.abreCt, false);
   const textos = ['registrar a Saúde da família', 'nome do medicamento', 'resultado do exame', 'guardar dados de criança no log', 'pedir permissão ao responsável',
     'controle de acesso da tela', 'política de privacidade', 'excluir registros antigos', 'apagar o histórico', 'mostrar as permissões', 'exames do mês'];
-  for (const texto of textos) {
-    const x = classificarDuvida({ticket: comFaixa, duvida: duvida('nomes internos', 'L1', {texto, impactoMaterial: false})});
-    assert.equal(x.destino, 'PRESIDENTE', texto);
+  for (const natureza of ['REGRA', 'DADO', 'PERMISSAO']) {
+    for (const texto of textos) {
+      const x = classificarDuvida({ticket: comFaixa, duvida: duvida('nomes internos', 'L1', {natureza, texto, impactoMaterial: false})});
+      assert.equal(x.destino, 'PRESIDENTE', `${natureza}: ${texto}`);
+    }
   }
   // Sem palavra sensível, a faixa vale; "acessível" não é "acesso".
   assert.equal(classificarDuvida({ticket: comFaixa, duvida: duvida('nomes internos', 'L1', {texto: 'nome interno do botão acessível'})}).saida, 'DECIDIR_NO_TICKET');
+});
+
+// Delta de uma linha num arquivo: o antes/depois real visto pelo controlador.
+const linha = (arquivo, antes, depois) => diff(arquivo, `-${antes}\n+${depois}`);
+const textoTk = (antes, depois, extra = {}) => ({natureza: 'TEXTO', antes, depois, ...extra});
+
+test('AH4 — natureza TEXTO só de grafia (plural, acento) decide no ticket, mesmo citando palavra sensível', async () => {
+  const {classificarDuvida, soGrafia} = await roteamento();
+  for (const [a, b] of [['Lista de medicamento', 'Lista de medicamentos'], ['Resultado do exame', 'Resultado dos exames'], ['Sem permissao para editar.', 'Sem permissão para editar'],
+    ['NÃO REPETIR', 'não repetir!'], ['bem-vindo', 'bem vindo'], ['mês', 'meses'], ['igual', 'igual']]) {
+    assert.equal(soGrafia(a, b), true, `${a} → ${b}`);
+  }
+  for (const [a, b] of [['Tome 1 comprimido', 'Tome 2 comprimidos'], ['repetir a dose', 'não repetir a dose'], ['não apagar', 'apagar'], ['1,5 ml', '15 ml'],
+    ['Lista de remédios', 'Lista de vacinas'], ['ver exame', 'ver exame agora'], ['', 'x'], [null, 'x']]) {
+    assert.equal(soGrafia(a, b), false, `${a} → ${b}`);
+  }
+  const casos = {
+    'medicamentos no plural': duvida('texto de log', 'L1', {area: 'saude', texto: 'corrigir plural de medicamentos', ...textoTk('Lista de medicamento', 'Lista de medicamentos')}),
+    'exame → exames': duvida('outro', 'L2', {texto: 'grafia de exames na tela', ...textoTk('Resultado do exame', 'Resultado dos exames')}),
+    'acento em permissão': duvida('nomes internos', 'L1', {area: 'permissao', texto: 'acento em permissão', natureza: 'TEXTO',
+      delta: linha('web/src/app/perfil/aviso.ts', "  aviso = 'Sem permissao para editar';", "  aviso = 'Sem permissão para editar';")}),
+  };
+  for (const [nome, d] of Object.entries(casos)) {
+    const r = classificarDuvida({ticket: comFaixa, duvida: d});
+    assert.equal(r.saida, 'DECIDIR_NO_TICKET', nome);
+    assert.equal(r.registro, 'TICKET', nome);
+    assert.equal(r.abreCt, false, nome);
+    assert.equal(r.destino, undefined, nome);
+  }
+  // L3, aceite, segurança e tema reservado ao Presidente continuam vencendo a grafia.
+  for (const extra of [{nivel: 'L3'}, {aceite: true}, {seguranca: true}, {temaId: 'novo conceito'}]) {
+    const r = classificarDuvida({ticket: comFaixa, duvida: {...casos['exame → exames'], ...extra}});
+    assert.equal(r.destino, 'PRESIDENTE', JSON.stringify(extra));
+  }
+});
+
+test('AH5 — natureza TEXTO que muda o sentido vai a CT curto (ux-ui + inclusao-seguranca), não ao Presidente; DADO sensível segue ao Presidente', async () => {
+  const {classificarDuvida} = await roteamento();
+  const comprimido = duvida('texto de log', 'L2', {area: 'saude', texto: 'ajustar a orientação de dose nos Cuidados', natureza: 'TEXTO',
+    delta: linha('web/src/app/cuidados/orientacao.html', '  <p>Tome 1 comprimido após o almoço.</p>', '  <p>Tome 2 comprimidos após o almoço.</p>')});
+  const semDelta = {...comprimido, delta: undefined, ...textoTk('Tome 1 comprimido após o almoço.', 'Tome 2 comprimidos após o almoço.')};
+  for (const d of [comprimido, semDelta]) {
+    const r = classificarDuvida({ticket: comFaixa, duvida: d});
+    assert.equal(r.saida, 'CT_CURTO');
+    assert.equal(r.dono, 'ux-ui');
+    assert.deepEqual(r.pareceres, ['ux-ui', 'inclusao-seguranca']);
+    assert.equal(r.motivo, 'MUDANCA_DE_SENTIDO');
+    assert.equal(r.abreCt, true);
+    assert.notEqual(r.destino, 'PRESIDENTE');
+  }
+  // TEXTO sem antes/depois nem delta não prova grafia: CT curto, nunca decisão no ticket pelo rótulo.
+  assert.equal(classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {natureza: 'TEXTO'})}).saida, 'CT_CURTO');
+  const dado = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {natureza: 'DADO', texto: 'gravar a dose do remédio no log'})});
+  assert.equal(dado.acao, 'PARAR');
+  assert.equal(dado.destino, 'PRESIDENTE');
+  assert.equal(dado.motivo, 'TEXTO_SENSIVEL');
+});
+
+test('AH6 — natureza TEXTO declarada com delta que altera lógica é reclassificada, nunca aceita pelo rótulo', async () => {
+  const {classificarDuvida} = await roteamento();
+  const logica = {
+    'condição numérica': linha('web/src/app/cuidados/dose.ts', "  if (doses > 1) avisar('Dose alta');", "  if (doses > 2) avisar('Dose alta');"),
+    'literal comparado': linha('web/src/app/cuidados/dose.ts', "  if (status === 'ativo') mostrar();", "  if (status === 'ativos') mostrar();"),
+    'chave de objeto': linha('api/src/cuidados/mapa.ts', "  { 'dose': valor },", "  { 'doses': valor },"),
+    'linha nova': diff('web/src/app/cuidados/dose.ts', "   avisar('Dose alta');\n+  registrar(doses);"),
+    'arquivo novo': `diff --git a/web/src/x.ts b/web/src/x.ts\nnew file mode 100644\n--- /dev/null\n+++ b/web/src/x.ts\n@@ -0,0 +1 @@\n+export const x = 'texto';\n`,
+  };
+  for (const [nome, delta] of Object.entries(logica)) {
+    // Rótulo TEXTO com antes/depois "só grafia" não salva um delta que mexe em lógica.
+    const d = duvida('texto de log', 'L1', {texto: 'ajustar a mensagem de dose', natureza: 'TEXTO', antes: 'Dose alta', depois: 'Doses altas', delta});
+    const r = classificarDuvida({ticket: comFaixa, duvida: d});
+    assert.equal(r.reclassificada, true, nome);
+    assert.equal(r.naturezaDeclarada, 'TEXTO', nome);
+    assert.equal(r.natureza, 'REGRA', nome);
+    assert.equal(r.destino, 'PRESIDENTE', nome);
+    assert.equal(r.motivo, 'TEXTO_SENSIVEL', nome);
+  }
+  // Sem palavra sensível, a regra comum da faixa vale para a natureza reclassificada: o especialista dono, não ux-ui.
+  const nivel = classificarDuvida({ticket: comFaixa, duvida: duvida('dificuldade do nivel', 'L2', {texto: 'rótulo do nível', natureza: 'TEXTO',
+    delta: linha('web/src/jogos/trilha.ts', "  const LIMITE = 3; rotulo = 'Nível';", "  const LIMITE = 4; rotulo = 'Nível';")})});
+  assert.equal(nivel.reclassificada, true);
+  assert.equal(nivel.saida, 'CT_CURTO');
+  assert.equal(nivel.dono, 'especialista-jogos');
+  // Delta só em literal, mas que não é só grafia, contradiz o antes/depois declarado: vale o delta.
+  const sentido = classificarDuvida({ticket: comFaixa, duvida: duvida('texto de log', 'L1', {texto: 'plural', natureza: 'TEXTO', antes: 'exame', depois: 'exames',
+    delta: linha('web/src/app/x.ts', "  msg = 'Tome 1 comprimido';", "  msg = 'Tome 2 comprimidos';")})});
+  assert.equal(sentido.saida, 'CT_CURTO');
+  assert.equal(sentido.dono, 'ux-ui');
+  assert.equal(sentido.reclassificada, true);
+  assert.equal(sentido.motivoReclassificacao, 'SENTIDO');
 });
 
 test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; Auditor só se criar padrão; parecer válido não refeito', async () => {

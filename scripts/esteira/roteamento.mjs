@@ -140,11 +140,107 @@ export function temasDaFaixa(ticket) {
   return [...f.desenvolvimento,...f.especialistas.map(e=>e.tema),...f.presidente,OUTRO];
 }
 
+// Natureza declarada da dúvida. Palavra sensível só força o Presidente nas três últimas da lista
+// SENSIVEL_POR_NATUREZA; TEXTO tem regra própria (grafia no ticket, sentido em CT curto).
+const NATUREZAS=['TEXTO','REGRA','DADO','PERMISSAO','FLUXO'];
+const SENSIVEL_POR_NATUREZA=['REGRA','DADO','PERMISSAO'];
+const CT_TEXTO=['ux-ui','inclusao-seguranca'];
+
+const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const palavras=s=>semAcento(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const digitos=s=>(s.match(/\d+/g)??[]).join(',');
+const plural=(a,b)=>a===b||a+'s'===b||b+'s'===a||a+'es'===b||b+'es'===a;
+
+/**
+ * Verdadeira apenas se os textos forem iguais depois de normalizar acentos, maiúsculas, plural simples
+ * (s/es) e pontuação, sem dígito alterado e sem "não" incluído ou removido.
+ */
+export function soGrafia(antes,depois) {
+  if(typeof antes!=='string'||typeof depois!=='string'||antes.length>2000||depois.length>2000) return false;
+  if(digitos(antes)!==digitos(depois)) return false;
+  const a=palavras(antes), b=palavras(depois), nao=p=>p.filter(x=>x==='nao').length;
+  return nao(a)===nao(b)&&a.length===b.length&&a.every((x,i)=>plural(x,b[i]));
+}
+
+// Conferência do delta de uma dúvida TEXTO. Literal de texto: string entre aspas e, em arquivo de
+// marcação, texto entre tags. Literal usado como lógica (comparado, chave de objeto, caminho de
+// import ou com interpolação) fica no esqueleto, como código. Qualquer diferença no esqueleto, arquivo
+// novo, apagado ou renomeado é mudança fora de literais. Arquivo .md/.txt é texto inteiro.
+const ARQ_TEXTO=/\.(?:md|txt)$/i;
+const ARQ_MARCACAO=/\.(?:html?|[jt]sx|vue|svelte)$/i;
+const ASPAS=/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
+const LOGICA_ANTES=/(?:[=!]==?|\bcase|\bfrom|\bimport|\brequire\s*\(|\[)\s*$/;
+const LOGICA_DEPOIS=/^\s*(?:[=!]==?|\])/;
+const CHAVE=(antes,depois)=>/(?:^|[{,])\s*$/.test(antes)&&/^\s*:(?!:)/.test(depois);
+const VAZIO='\u0000';
+
+function separarLiterais(codigo,marcacao) {
+  const literais=[];
+  let esqueleto=codigo.replace(ASPAS,(m,q,corpo,pos,todo)=>{
+    const antes=todo.slice(0,pos), depois=todo.slice(pos+m.length);
+    const logica=(q==='`'&&corpo.includes('${'))||LOGICA_ANTES.test(antes)||LOGICA_DEPOIS.test(depois)||CHAVE(antes,depois);
+    if(logica) return m;
+    literais.push(corpo); return q+VAZIO+q;
+  });
+  if(marcacao) esqueleto=esqueleto.replace(/>([^<>]*)</g,(m,corpo)=>{
+    if(!corpo.trim()||/[{}]/.test(corpo)||corpo.includes(VAZIO)) return m;
+    literais.push(corpo); return '>'+VAZIO+'<';
+  });
+  return {esqueleto:esqueleto.replace(/\s+/g,' ').trim(),literais};
+}
+
+/** {foraDeLiterais, pares:[[antes, depois]]} de um diff unificado; foraDeLiterais se ilegível. */
+function literaisDoDelta(delta) {
+  const fora={foraDeLiterais:true,pares:[]};
+  const arquivos=[];
+  let atual=null, bloco=null;
+  for(const l of delta.replace(/\r\n/g,'\n').split('\n')) {
+    const cab=/^diff --git a\/(.+?) b\/(.+)$/.exec(l);
+    if(cab) { atual={caminho:cab[2],estrutural:cab[1]!==cab[2],emHunk:false,blocos:[]}; arquivos.push(atual); bloco=null; continue; }
+    if(!atual) continue;
+    if(!atual.emHunk) {
+      if(/^(?:new|deleted) file mode|^rename |^similarity |^Binary |^(?:---|\+\+\+) \/dev\/null$/.test(l)) atual.estrutural=true;
+      if(l.startsWith('@@')) atual.emHunk=true;
+      continue;
+    }
+    if(l.startsWith('-')||l.startsWith('+')) {
+      if(!bloco) { bloco={menos:[],mais:[]}; atual.blocos.push(bloco); }
+      (l[0]==='-'?bloco.menos:bloco.mais).push(l.slice(1));
+    } else bloco=null;
+  }
+  if(!arquivos.length||arquivos.some(a=>a.estrutural||!a.blocos.length)) return fora;
+  const pares=[];
+  for(const a of arquivos) for(const b of a.blocos) {
+    const antes=b.menos.join('\n'), depois=b.mais.join('\n');
+    if(ARQ_TEXTO.test(a.caminho)) { if(!b.menos.length||!b.mais.length) return fora; pares.push([antes,depois]); continue; }
+    const marc=ARQ_MARCACAO.test(a.caminho), x=separarLiterais(antes,marc), y=separarLiterais(depois,marc);
+    if(x.esqueleto!==y.esqueleto||x.literais.length!==y.literais.length) return fora;
+    x.literais.forEach((t,i)=>{ if(t!==y.literais[i]) pares.push([t,y.literais[i]]); });
+  }
+  return pares.length?{foraDeLiterais:false,pares}:fora;
+}
+
+/**
+ * Natureza efetiva. TEXTO declarado é conferido contra o delta quando houver: mudança fora de literais
+ * reclassifica para REGRA; literal que não é só grafia vale contra o antes/depois declarado. Sem delta,
+ * a grafia só é aceita com antes/depois que passem em soGrafia; nunca pelo rótulo.
+ */
+function conferirNatureza(d) {
+  if(d.natureza!=='TEXTO') return {natureza:d.natureza};
+  const declarada=typeof d.antes==='string'&&soGrafia(d.antes,d.depois);
+  if(typeof d.delta!=='string') return {natureza:'TEXTO',grafia:declarada};
+  const r=literaisDoDelta(d.delta);
+  const reclass=motivo=>({naturezaDeclarada:'TEXTO',reclassificada:true,motivoReclassificacao:motivo});
+  if(r.foraDeLiterais) return {natureza:'REGRA',...reclass('FORA_DE_LITERAIS')};
+  const grafia=r.pares.every(([a,b])=>soGrafia(a,b));
+  return {natureza:'TEXTO',grafia,...(declarada&&!grafia?reclass('SENTIDO'):{})};
+}
+
 /**
  * Saída única para uma dúvida no meio do ticket: ESTEIRA_VIGENTE, PRESIDENTE, DIAGNOSTICO_TECNICO,
- * DECIDIR_NO_TICKET ou CT_CURTO. A dúvida traz {temaId, nivel, area, texto}: temaId é um item exato
- * de temasDaFaixa (sem aproximação), area é saude|crianca|permissao|nenhuma e o texto passa pela
- * checagem de palavras sensíveis.
+ * DECIDIR_NO_TICKET ou CT_CURTO. A dúvida traz {temaId, nivel, area, natureza, texto} e, para TEXTO,
+ * antes/depois e/ou delta: temaId é um item exato de temasDaFaixa (sem aproximação), area é
+ * saude|crianca|permissao|nenhuma e natureza é TEXTO|REGRA|DADO|PERMISSAO|FLUXO.
  */
 export function classificarDuvida({ticket,duvida}={}) {
   if(typeof ticket!=='string') return {...par('TICKET_INVALIDO'),saida:'PARAR',orquestracao:false};
@@ -154,22 +250,35 @@ export function classificarDuvida({ticket,duvida}={}) {
   if(!faixa.ok) return {...par('FAIXA_INVALIDA'),saida:'PARAR',orquestracao:false,erros:faixa.erros};
   const d=duvida;
   if(!d||typeof d!=='object'||Array.isArray(d)||typeof d.temaId!=='string'||!temasDaFaixa(ticket).includes(d.temaId)||
-    !['L1','L2','L3'].includes(d.nivel)||!AREAS.includes(d.area)||!textoCurto(d.texto,500)||
+    !['L1','L2','L3'].includes(d.nivel)||!AREAS.includes(d.area)||!NATUREZAS.includes(d.natureza)||!textoCurto(d.texto,500)||
+    (d.antes!==undefined||d.depois!==undefined)&&!(typeof d.antes==='string'&&typeof d.depois==='string'&&d.antes.length<=500&&d.depois.length<=500)||
+    d.delta!==undefined&&!(typeof d.delta==='string'&&d.delta.length<=64*1024)||
     !opcional(d.aceite)||!opcional(d.seguranca)||!opcional(d.impactoMaterial)||!opcional(d.tecnica)) return {...par('DUVIDA_INVALIDA'),saida:'PARAR'};
+  const n=conferirNatureza(d);
+  const {grafia,...natureza}=n;
+  const com=r=>({...r,...natureza});
   const tema=d.temaId;
-  // Nível, aceite, segurança, área sensível com impacto material e palavra sensível vencem a faixa:
-  // o tema estar delegado não rebaixa uma decisão humana. Impacto não declarado conta como material.
-  if(d.nivel==='L3') return presidente('DECISAO_HUMANA');
-  if(d.aceite===true) return presidente('ACEITE');
-  if(d.seguranca===true) return presidente('SEGURANCA');
-  if(d.area!=='nenhuma'&&d.impactoMaterial!==false) return presidente('AREA_SENSIVEL');
-  if(SENSIVEL.test(normalizarTema(d.texto))) return presidente('TEXTO_SENSIVEL');
-  if(faixa.presidente.includes(tema)) return presidente('DECISAO_HUMANA');
-  if(d.tecnica===true) return {saida:'DIAGNOSTICO_TECNICO',abreCt:false,sessaoExtra:false};
-  if(faixa.desenvolvimento.includes(tema)) return {saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false};
+  // Nível, aceite e segurança vencem a faixa e qualquer natureza: tema delegado não rebaixa decisão humana.
+  if(d.nivel==='L3') return com(presidente('DECISAO_HUMANA'));
+  if(d.aceite===true) return com(presidente('ACEITE'));
+  if(d.seguranca===true) return com(presidente('SEGURANCA'));
+  if(n.natureza==='TEXTO') {
+    // Texto de interface: grafia é do desenvolvimento; mudança de sentido vai a CT curto com ux-ui e
+    // inclusao-seguranca, sem Presidente. Tema que a faixa reserva ao Presidente continua com ele.
+    if(faixa.presidente.includes(tema)) return com(presidente('DECISAO_HUMANA'));
+    if(grafia) return com({saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false});
+    return com({saida:'CT_CURTO',motivo:'MUDANCA_DE_SENTIDO',dono:CT_TEXTO[0],pareceres:[...CT_TEXTO],abreCt:true});
+  }
+  // Área sensível com impacto material (não declarado conta como material) e palavra sensível em
+  // REGRA, DADO ou PERMISSAO vencem a faixa.
+  if(d.area!=='nenhuma'&&d.impactoMaterial!==false) return com(presidente('AREA_SENSIVEL'));
+  if(SENSIVEL_POR_NATUREZA.includes(n.natureza)&&SENSIVEL.test(normalizarTema(d.texto))) return com(presidente('TEXTO_SENSIVEL'));
+  if(faixa.presidente.includes(tema)) return com(presidente('DECISAO_HUMANA'));
+  if(d.tecnica===true) return com({saida:'DIAGNOSTICO_TECNICO',abreCt:false,sessaoExtra:false});
+  if(faixa.desenvolvimento.includes(tema)) return com({saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false});
   // "outro" L1/L2: o diretor-produto só designa o especialista dono; não decide o mérito.
-  if(tema===OUTRO) return {saida:'CT_CURTO',dono:'diretor-produto',papelDono:'DESIGNAR_ESPECIALISTA',decideMerito:false,abreCt:true};
-  return {saida:'CT_CURTO',dono:faixa.especialistas.find(e=>e.tema===tema).agente,abreCt:true};
+  if(tema===OUTRO) return com({saida:'CT_CURTO',dono:'diretor-produto',papelDono:'DESIGNAR_ESPECIALISTA',decideMerito:false,abreCt:true});
+  return com({saida:'CT_CURTO',dono:faixa.especialistas.find(e=>e.tema===tema).agente,abreCt:true});
 }
 
 const caminhoSeguro=c=>typeof c==='string'&&c.length<=200&&/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(c)&&!c.split('/').some(x=>x==='..'||x==='.');
