@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {causaDe, simularBloco} from './anti-loop.mjs';
+import {criarArvore} from './arvore-processos.mjs';
 import {adquirirLock, dirOrquestrador, executarBloco, gravarJournal, lerJournal, lerLock, liberarLock, recuperar, temporariosDoJournal} from './executar-bloco.mjs';
 
 const MODULO = pathToFileURL(resolve('scripts/esteira/executar-bloco.mjs')).href;
@@ -19,6 +20,17 @@ const d = (n) => falha('testes', 'caso ' + n);
 const justificativa = 'conferido o checkout: sessão não chegou a alterar arquivos';
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+const matar = (pid) => { try { process.kill(pid, 'SIGKILL'); } catch { /* já morto */ } };
+
+// Árvore real com confirmação curta; variantes com falha injetada no encerramento ou na consulta.
+const arvoreRapida = criarArvore({msConfirmar: 300});
+const semMatar = {...arvoreRapida, encerrar: () => {}};
+/** Encerramento sem /T: mata só a raiz registrada, e o neto fica órfão. */
+const soRaiz = {...arvoreRapida, encerrar: (raizes) => raizes.forEach(matar)};
+const semConsulta = {...arvoreRapida, vivos: () => null};
+// No Windows o neto sai do job do pai (detached) para sobreviver como órfão; fora dele, fica no grupo do filho.
+const NETO = `const n = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore', windowsHide: true, detached: process.platform === 'win32'});
+console.log(n.pid); setInterval(() => {}, 1000);`;
 
 /** Executor falso com roteiro: cada passo é um resultado, ou TRAVA, CRASH, FILHO. Relógio falso avança 1 min por sessão. */
 function executorFalso(roteiro, relogio = {t: 0}) {
@@ -32,6 +44,15 @@ function executorFalso(roteiro, relogio = {t: 0}) {
     // Cooperativo: só termina quando o controlador cancela.
     if (passo.tipo === 'TRAVA') return new Promise((r) => ctx.sinal.addEventListener('abort', () => r({status: 'FAIL', evidencia: {falhas: [d('x')]}}), {once: true}));
     if (passo.tipo === 'CRASH') throw new Error('motor caiu');
+    if (passo.tipo === 'NETO') {
+      // Filho que abre um neto e fica vivo; o executor registra só o filho (a raiz) e termina no cancelamento.
+      const filho = spawn(process.execPath, ['-e', NETO], {stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, detached: process.platform !== 'win32'});
+      fn.filhos.push(filho);
+      const neto = await new Promise((r) => filho.stdout.once('data', (b) => r(Number(String(b).trim()))));
+      fn.netos.push(neto);
+      ctx.registrarFilho(filho.pid);
+      return new Promise((r) => ctx.sinal.addEventListener('abort', () => r({status: 'FAIL', evidencia: {falhas: [d('x')]}}), {once: true}));
+    }
     if (passo.tipo === 'FILHO') {
       const filho = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore'});
       ctx.registrarFilho(filho.pid);
@@ -42,6 +63,7 @@ function executorFalso(roteiro, relogio = {t: 0}) {
   };
   fn.chamadas = chamadas;
   fn.filhos = [];
+  fn.netos = [];
   return Object.assign(fn, {agora: () => relogio.t});
 }
 const rodar = (dir, executor, extra = {}) => executarBloco({dir, tickets: ['01'], executor, agora: executor.agora, msGraca: 100, ...extra});
@@ -257,21 +279,36 @@ test('I — Ctrl+C entre sessões para retomável; config congelada impede retom
   assert.equal(fim.sessoes, 2);
 });
 
-test('I — processo filho sobrevivente: parada com PID registrado, sem matar nem ignorar o órfão', async (t) => {
+test('I — processo filho sobrevivente ao encerramento: parada com PID registrado; recuperação reconsulta a árvore', async (t) => {
   const dir = pasta(t);
   const ex = executorFalso([{tipo: 'FILHO'}]);
   t.after(() => ex.filhos.forEach((f) => f.kill()));
-  const r = await rodar(dir, ex, {limites: {msSessaoPorPapel: {DEV: 100}}});
+  const r = await rodar(dir, ex, {limites: {msSessaoPorPapel: {DEV: 100}}, arvore: semMatar});
   assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
   const pid = ex.filhos[0].pid;
   assert.deepEqual(r.pids, [pid]);
-  assert.ok(vivo(pid), 'controlador não mata processo');
+  assert.ok(vivo(pid), 'encerramento falhou: o órfão segue vivo e é relatado');
   assert.ok(lerLock(dir));
   const execucaoId = lerLock(dir).execucaoId;
-  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa}).motivo, 'FILHO_SOBREVIVENTE');
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa, arvore: semMatar}).motivo, 'FILHO_SOBREVIVENTE');
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa, arvore: semConsulta}).motivo, 'ARVORE_NAO_CONFIRMADA');
   ex.filhos[0].kill();
   for (let i = 0; i < 50 && vivo(pid); i++) await esperar(50);
-  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa}).acao, 'RECUPERADO');
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa, arvore: arvoreRapida}).acao, 'RECUPERADO');
+});
+
+test('I — timeout encerra a árvore real da sessão (taskkill /T /F no Windows, grupo nos demais)', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'FILHO'}]);
+  t.after(() => ex.filhos.forEach((f) => f.kill()));
+  const r = await rodar(dir, ex, {limites: {msSessaoPorPapel: {DEV: 100}}, arvore: arvoreRapida});
+  const pid = ex.filhos[0].pid;
+  for (let i = 0; i < 50 && vivo(pid); i++) await esperar(50);
+  assert.ok(!vivo(pid), 'filho encerrado pelo controlador');
+  // O executor ignorou o cancelamento (não terminou): parada para o humano, sem retomada.
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.equal(r.recuperacao, true);
+  assert.deepEqual(lerJournal(dir).journal.sessoes[0].processos, {conhecidos: [pid], vivos: []});
 });
 
 test('I — cota do motor, falha do executor, ambiente não confirmado e limite global param sem nova tentativa', async (t) => {
@@ -415,7 +452,7 @@ test('retomada automática única — crash, Ctrl+C, filho sobrevivente ou orça
 
   const comFilho = ex = executorFalso([{tipo: 'FILHO'}, {status: 'SUCESSO'}]);
   t.after(() => comFilho.filhos.forEach((f) => f.kill()));
-  r = await rodar(pasta(t), ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  r = await rodar(pasta(t), ex, {...prazoCurto, escopoRetomada: dentroDoEscopo, arvore: semMatar});
   assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
   assert.equal(ex.chamadas.length, 1);
 
@@ -441,4 +478,62 @@ test('retomada automática única — retomada de dúvida delegada volta à inst
     {tipo: 'RETOMAR', anterior: {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'}},
     {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'},
   ]);
+});
+
+// ---------------------------------------------------------------- árvore de processos (ajuste EST-V3)
+
+const prazoComSpawn = {limites: {msSessaoPorPapel: {DEV: 3_000}}};
+
+test('árvore — executor falso deixa um neto vivo depois do encerramento: parada para o humano, sem retomada', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'NETO', ms: 10}, {status: 'SUCESSO', ms: 10}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {...prazoComSpawn, escopoRetomada: dentroDoEscopo, arvore: soRaiz});
+  const [neto] = ex.netos;
+  assert.ok(vivo(neto), 'neto órfão segue vivo');
+  assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
+  assert.ok(r.pids.includes(neto), `neto ${neto} relatado em ${r.pids}`);
+  assert.equal(ex.chamadas.length, 1, 'sem retomada');
+  assert.equal(r.recuperacao, true);
+  const execucaoId = lerLock(dir).execucaoId;
+  // A recuperação humana reconsulta a árvore pelo PID raiz e pelos registrados: o neto barra.
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa, arvore: arvoreRapida}).motivo, 'FILHO_SOBREVIVENTE');
+  matar(neto);
+  for (let i = 0; i < 50 && vivo(neto); i++) await esperar(50);
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'NAO_EXECUTADO', justificativa, arvore: arvoreRapida}).acao, 'RECUPERADO');
+});
+
+test('árvore — árvore encerrada (filho e neto) e confirmada: retomada única', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'NETO', ms: 10}, {status: 'SUCESSO', ms: 10}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {...prazoComSpawn, escopoRetomada: dentroDoEscopo, arvore: arvoreRapida});
+  const [neto] = ex.netos;
+  assert.ok(!vivo(ex.filhos[0].pid) && !vivo(neto), 'filho e neto encerrados');
+  assert.equal(r.acao, 'FIM_BLOCO');
+  assert.deepEqual(ex.chamadas.map((c) => c.instrucao?.tipo), ['IMPLEMENTAR', 'RETOMAR']);
+  const j = lerJournal(dir).journal;
+  assert.equal(j.sessoes[0].fim, 'TIMEOUT');
+  assert.ok(j.sessoes[0].processos.conhecidos.includes(neto), 'neto fotografado antes do encerramento');
+  assert.deepEqual(j.sessoes[0].processos.vivos, []);
+});
+
+test('árvore — consulta de processos indisponível: nada confirmado, parada sem retomada', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'NETO', ms: 10}, {status: 'SUCESSO', ms: 10}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {...prazoComSpawn, escopoRetomada: dentroDoEscopo, arvore: semConsulta});
+  assert.equal(r.motivo, 'ARVORE_NAO_CONFIRMADA');
+  assert.equal(r.recuperacao, true);
+  assert.equal(ex.chamadas.length, 1);
+});
+
+test('árvore — Ctrl+C durante a sessão também encerra a árvore', async (t) => {
+  const dir = pasta(t);
+  const sinal = new AbortController();
+  const ex = executorFalso([{tipo: 'NETO', ms: 10}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {...prazoComSpawn, sinal: sinal.signal, arvore: arvoreRapida, aoMarcar: (m) => { if (m === 'ANTES_DE_INVOCAR') setTimeout(() => sinal.abort(), 800); }});
+  assert.equal(r.motivo, 'INTERROMPIDO_EM_SESSAO');
+  assert.ok(!vivo(ex.filhos[0].pid) && !vivo(ex.netos[0]), 'filho e neto encerrados');
 });

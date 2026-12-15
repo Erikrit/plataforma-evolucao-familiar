@@ -417,7 +417,9 @@ export function criarExecutorClaude({raiz, cli, demanda, permissoes, spawnFn = s
     if (!head) return inconclusivo('HEAD_ILEGIVEL');
     // A sessão não publica: o publicador recusa com a marca, e HEAD movido pela sessão para o bloco.
     const env = {...ambienteSessao(), [MARCA_SESSAO]: '1'};
-    const filho = spawnFn(cli, args, {cwd: raiz, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env});
+    // Fora do Windows, a sessão lidera o próprio grupo: o controlador encerra o grupo inteiro em
+    // timeout, Ctrl+C ou parada. No Windows, `taskkill /T` segue a árvore pelo PID.
+    const filho = spawnFn(cli, args, {cwd: raiz, shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'], env});
     if (filho.pid) registrarFilho(filho.pid);
     aoIniciar({sessaoId, ticket, papel, pid: filho.pid});
     const bytes = {stdout: 0, stderr: 0};

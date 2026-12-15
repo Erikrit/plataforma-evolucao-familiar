@@ -1,9 +1,12 @@
 // Execução de bloco da EST-V3 (T02): lock exclusivo, journal atômico e contagem antes de invocar.
 // O executor é injetado: o executor falso dos testes ou o adaptador de sessão (sessoes.mjs, T04).
 // Publicação só pelo publicador injetado do controlador (publicacao.mjs, T05), registrada no journal
-// antes de chamar. Nada aqui libera lock alheio nem mata processo. A única repetição automática é a
-// retomada única depois de TIMEOUT (retomadaPermitida), com as condições conferidas pelo controlador.
+// antes de chamar. Nada aqui libera lock alheio. Em timeout, Ctrl+C ou falha da sessão, a árvore de
+// processos dela é encerrada (arvore-processos.mjs), e confirmar que nada dela segue vivo é condição
+// de qualquer retomada. A única repetição automática é a retomada única depois de TIMEOUT
+// (retomadaPermitida), com as condições conferidas pelo controlador.
 import {execFileSync} from 'node:child_process';
+import {arvoreReal} from './arvore-processos.mjs';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
 import {hostname} from 'node:os';
@@ -96,11 +99,13 @@ export const temporariosDoJournal = (dir) => readdirSync(dir).filter((f) => f.st
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
 /**
- * Invoca o executor com prazo e cancelamento cooperativo. Em timeout, Ctrl+C ou falha, sinaliza o
- * executor e espera `msGraca`; filhos registrados ainda vivos são relatados, nunca mortos aqui.
- * `encerrado`: o executor terminou (dentro da graça, se cancelado).
+ * Invoca o executor com prazo e cancelamento cooperativo. Em timeout, Ctrl+C ou falha: fotografa a
+ * árvore dos filhos registrados, encerra-a (`taskkill /T /F` no Windows, grupo nos demais), sinaliza
+ * o executor, espera `msGraca` e consulta a árvore pelo PID raiz e pelos PIDs conhecidos.
+ * `encerrado`: o executor terminou. `confirmado`: a consulta respondeu (sem ela, nada se confirma).
+ * `conhecidos`: raízes e fotografia, guardados no journal para a recuperação humana reconsultar.
  */
-async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
+async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   const filhos = [];
   const cancelar = new AbortController();
   const execucao = Promise.resolve()
@@ -111,16 +116,32 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
   let prazo, aoInterromper;
   const corrida = [execucao, new Promise((r) => { prazo = setTimeout(() => r({tipo: 'TIMEOUT'}), msSessao); })];
   if (sinal) corrida.push(new Promise((r) => { aoInterromper = () => r({tipo: 'INTERROMPIDO_EM_SESSAO'}); sinal.addEventListener('abort', aoInterromper, {once: true}); }));
-  const saida = await Promise.race(corrida);
+  let saida = await Promise.race(corrida);
   clearTimeout(prazo);
   if (aoInterromper) sinal.removeEventListener('abort', aoInterromper);
-  if (saida.tipo !== 'RESULTADO') {
-    cancelar.abort();
-    let graca;
-    await Promise.race([execucao, new Promise((r) => { graca = setTimeout(r, msGraca); })]);
-    clearTimeout(graca);
+  if (saida.tipo === 'RESULTADO') {
+    if (!filhos.some(vivo)) return {...saida, encerrado, confirmado: true, conhecidos: [...filhos], vivos: []};
+    // Sessão que terminou deixando processo vivo é parada: o resultado é descartado e a árvore, encerrada.
+    saida = {tipo: 'FILHO_SOBREVIVENTE'};
   }
-  return {...saida, encerrado, vivos: filhos.filter(vivo)};
+  // Fotografia antes de matar: os descendentes ainda estão ligados à raiz.
+  const raizes = [...new Set(filhos)];
+  let fotografia = [];
+  if (raizes.length) {
+    try { fotografia = arvore.fotografar(raizes) ?? []; } catch { fotografia = []; }
+    try { arvore.encerrar(raizes, fotografia); } catch { /* a confirmação decide */ }
+  }
+  cancelar.abort();
+  let graca;
+  await Promise.race([execucao, new Promise((r) => { graca = setTimeout(r, msGraca); })]);
+  clearTimeout(graca);
+  // Filhos registrados durante a graça também entram na consulta.
+  const conhecidos = [...new Set([...raizes, ...fotografia, ...filhos])];
+  if (!conhecidos.length) return {...saida, encerrado, confirmado: true, conhecidos, vivos: []};
+  let vivos = null;
+  try { vivos = arvore.vivos([...new Set(filhos)], conhecidos); } catch { vivos = null; }
+  const confirmado = Array.isArray(vivos);
+  return {...saida, encerrado, conhecidos, confirmado, vivos: confirmado ? vivos : conhecidos.filter(vivo)};
 }
 
 const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO', 'DUVIDA'];
@@ -201,13 +222,14 @@ function tratarDuvida(j, estado, {ticket, duvida, sessaoId, lerTicket}) {
 
 /**
  * Retomada automática única depois de TIMEOUT do próprio controlador: só para sessão de
- * desenvolvimento, com o executor encerrado e nenhum filho vivo, nenhuma retomada anterior do
+ * desenvolvimento, com o executor encerrado e a árvore de processos da sessão confirmada encerrada
+ * (consulta respondida e nenhum PID vivo), nenhuma retomada anterior do
  * ticket, nenhuma publicação do ticket no journal, orçamento para mais uma sessão e alterações do
  * working tree só no escopo do ticket (conferidas por `escopoRetomada`, injetado; ausente = não).
  * Qualquer condição falsa mantém a parada para o humano.
  */
 function retomadaPermitida(j, estado, {saida, ticket, papel, escopoRetomada}) {
-  if (saida.tipo !== 'TIMEOUT' || papel !== 'DEV' || !saida.encerrado || saida.vivos.length) return false;
+  if (saida.tipo !== 'TIMEOUT' || papel !== 'DEV' || !saida.encerrado || saida.confirmado !== true || saida.vivos.length) return false;
   if ((j.retomadas ?? []).some((r) => r.ticket === ticket)) return false;
   if ((j.publicacoes ?? []).some((p) => p.ticket === ticket) || j.ultimaAcao?.tipo !== 'INVOCAR') return false;
   if (!orcamentoDisponivel(estado, ticket)) return false;
@@ -250,7 +272,7 @@ function aplicarPublicacao(j, r) {
  * `escopoRetomada({ticket})` confere, depois de um TIMEOUT, se a árvore só mudou no escopo do ticket.
  */
 export async function executarBloco(opcoes = {}) {
-  const {dir, tickets, executor, publicar, lerTicket, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, escopoRetomada, aoMarcar = () => {}} = opcoes;
+  const {dir, tickets, executor, publicar, lerTicket, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, escopoRetomada, arvore = arvoreReal, aoMarcar = () => {}} = opcoes;
   const execucaoId = opcoes.execucaoId ?? randomUUID();
   if (typeof dir !== 'string' || typeof executor !== 'function' || (publicar !== undefined && typeof publicar !== 'function')) return par('ENTRADA_INVALIDA');
   const lock = adquirirLock(dir, {execucaoId, agora});
@@ -314,7 +336,7 @@ export async function executarBloco(opcoes = {}) {
     // Contexto da sessão: só valores do journal (instrução fechada, CT montado, temas autorizados).
     const ctx = {ticket, papel, sessaoId, instrucao: papel === 'DEV' ? (j.instrucao ?? {tipo: 'IMPLEMENTAR'}) : null,
       autorizados: [...(j.autorizados?.[ticket] ?? [])], ...(papel === 'CONSELHO' ? {ct: j.ctPendente?.ct ?? null} : {})};
-    const saida = await invocar(executor, ctx, {msSessao: prazoSessao(estado.config, papel), sinal, msGraca});
+    const saida = await invocar(executor, ctx, {msSessao: prazoSessao(estado.config, papel), sinal, msGraca, arvore});
     aoMarcar('DEPOIS_DE_INVOCAR');
     const ms = Math.max(0, agora() - t0);
 
@@ -323,7 +345,9 @@ export async function executarBloco(opcoes = {}) {
       const decorrido = Math.max(1, ms);
       registrarTempo(estado, decorrido);
       j.ultimaAcao.ms = decorrido;
-      Object.assign(j.sessoes.at(-1), {ms: decorrido, fim: saida.vivos.length ? 'FILHO_SOBREVIVENTE' : saida.tipo});
+      // Sem consulta respondida, nada está confirmado: a parada diz isso, não o tipo da saída.
+      const motivo = !saida.confirmado ? 'ARVORE_NAO_CONFIRMADA' : saida.vivos.length ? 'FILHO_SOBREVIVENTE' : saida.tipo;
+      Object.assign(j.sessoes.at(-1), {ms: decorrido, fim: motivo, ...(saida.conhecidos.length ? {processos: {conhecidos: saida.conhecidos, vivos: saida.vivos}} : {})});
       if (retomadaPermitida(j, estado, {saida, ticket, papel, escopoRetomada})) {
         // A sessão de retomada segue retomada.md da skill; conta sessão e tempo como qualquer outra.
         j.ultimaAcao.status = 'RETOMADA_AUTOMATICA';
@@ -331,12 +355,14 @@ export async function executarBloco(opcoes = {}) {
         j.instrucao = {tipo: 'RETOMAR', anterior: j.instrucao ?? null};
         j.proximoPapel = 'DEV';
         j.filhos = [];
+        j.arvore = null;
         gravar();
         continue;
       }
       j.ultimaAcao.status = 'DESCONHECIDA';
       j.filhos = saida.vivos;
-      const motivo = saida.vivos.length ? 'FILHO_SOBREVIVENTE' : saida.tipo;
+      // PIDs conhecidos da sessão: a recuperação humana reconsulta a árvore antes de liberar.
+      j.arvore = saida.conhecidos.length ? {conhecidos: saida.conhecidos} : null;
       return parar(par(motivo), {recuperacao: true, ...(saida.vivos.length ? {pids: saida.vivos} : {})});
     }
     const v = saida.valor;
@@ -410,7 +436,7 @@ export async function executarBloco(opcoes = {}) {
  * declara o efeito da última invocação e justifica. O contador não é devolvido; com efeito
  * EXECUTADO, a evidência informada é registrada como resultado daquela sessão (sem repeti-la).
  */
-export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, agora = Date.now} = {}) {
+export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, agora = Date.now, arvore = arvoreReal} = {}) {
   if (typeof justificativa !== 'string' || justificativa.trim().length < 10) return par('JUSTIFICATIVA_AUSENTE');
   if (!['NAO_EXECUTADO', 'EXECUTADO'].includes(efeito)) return par('ENTRADA_INVALIDA');
   const dono = lerLock(dir);
@@ -422,7 +448,11 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   if (!u || !['INICIADA', 'DESCONHECIDA'].includes(u.status)) return par('NADA_A_RECUPERAR');
   if (u.tipo === 'PUBLICAR') return par('USAR_RECUPERAR_PUBLICACAO');
   if (u.execucaoId !== execucaoId) return par('EXECUCAO_DIVERGENTE');
-  const vivos = (j.filhos ?? []).filter(vivo);
+  // Árvore da sessão reconsultada pelos PIDs conhecidos e seus descendentes; sem resposta, não libera.
+  const conhecidos = [...new Set([...(j.arvore?.conhecidos ?? []), ...(j.filhos ?? [])])];
+  let vivos = [];
+  if (conhecidos.length) { try { vivos = arvore.vivos(conhecidos, conhecidos); } catch { vivos = null; } }
+  if (!Array.isArray(vivos)) return par('ARVORE_NAO_CONFIRMADA', {pids: conhecidos});
   if (vivos.length) return par('FILHO_SOBREVIVENTE', {pids: vivos});
   if (!dono) {
     const lock = adquirirLock(dir, {execucaoId, agora});
@@ -437,6 +467,7 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   }
   u.status = 'RECONCILIADA_' + efeito;
   j.filhos = [];
+  j.arvore = null;
   j.parada = null;
   j.fase = j.estado.parada ? 'PARADA' : 'RECUPERADA';
   j.recuperacoes.push({em: new Date(agora()).toISOString(), execucaoId, efeito, justificativa: justificativa.trim().slice(0, 500)});

@@ -26,6 +26,7 @@ const NUCLEO = [
   "scripts/esteira/roteamento.mjs",
   "scripts/esteira/anti-loop.mjs",
   "scripts/esteira/executar-bloco.mjs",
+  "scripts/esteira/arvore-processos.mjs",
   "scripts/esteira/falha-herdada.mjs",
   "scripts/esteira/sessoes.mjs",
   "scripts/esteira/publicacao.mjs",
