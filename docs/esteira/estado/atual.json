@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 02 PENDING_HUMAN; seguir para o próximo ticket.",
-  "atualizadoEm": "2026-12-14",
+  "proximaAcao": "PILOTO-01: sem ticket ativo; 02 encerrado tecnicamente (aceite no 19); seguir para o próximo ticket.",
+  "atualizadoEm": "2026-12-15",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,40 +22,22 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "02 PENDING_HUMAN (aparelho no 19); próximo ticket desbloqueado da fila.",
-    "ticketAtivo": {
-      "ticket": "02-historias-e-pontos",
-      "estado": "PENDING_HUMAN",
-      "tipo": "melhoria_funcional",
-      "risco": "medio",
-      "branch": "develop",
-      "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
-      "arquivos": [
-        "apps/api/prisma/catalogo-jogos-historias-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-historias-niveis.mjs",
-        "apps/api/prisma/catalogo-jogos-tracado-e5.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis-baseline.json",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/web/src/lib/objetos-figuras.ts",
-        "apps/web/src/lib/figuras-twemoji.ts",
-        "apps/web/public/figuras/twemoji/"
-      ],
-      "criterios": [
-        "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455",
-        "PIL-P03-02 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:457-459",
-        "PIL-P03-03 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:461-463"
-      ],
-      "revisao": "Padrões: 0 violações; julgamentos leves (booleano posicional em historias-niveis, comentário fora do lugar — corrigido, passo 2 em 2 decidido em dois lugares). Especificação: P03-01/02/03 atendidos na parte automática; pendências humanas: aparelho 1/8/15, tempo DIF/EST, revisão editorial de intrusas plausíveis/figuras e tema de Pontos.",
-      "qg1": "PASS 9/9 — sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
-      "qg2": "PENDENTE_ENTREGA",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
-      "pendenciasHumanas": "Aparelho fases 1/8/15 por nível, tempo DIF/EST, toque/teclado 320 px, revisão editorial/tema, ratificar objetivo do Fácil das Histórias sem contagem — roteiro do 19.",
-      "mensagemCommit": "feat(jogos): progressão real em Histórias em cenas e Ligue os Pontos"
-    },
+    "proximaAcao": "Sem ticket ativo; 02 encerrado tecnicamente (aceite no 19). Próximo ticket desbloqueado da fila.",
+    "ticketAtivo": null,
+    "ticketsEncerrados": [
+      {
+        "ticket": "02-historias-e-pontos",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "c09d1c6",
+        "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+        "aceiteHumano": "transferido ao 19 (aparelho 1/8/15, tempo DIF/EST, 320 px, revisão editorial/tema, objetivo do Fácil)",
+        "mensagemCommit": "feat(jogos): progressão real em Histórias em cenas e Ligue os Pontos",
+        "encerradoEm": "2026-12-15"
+      }
+    ],
     "criteriosAceite": [
       "PIL-P01-01..06",
       "PIL-P02-01..04",
@@ -70,9 +52,10 @@
       "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",
       "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
       "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
-      "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19."
+      "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
+      "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram)."
     ],
-    "atualizadoEm": "2026-12-14",
+    "atualizadoEm": "2026-12-15",
     "verificacao": {
       "qg1": {
         "status": "PASS",
