@@ -21,6 +21,7 @@ import {criarPublicador, headDe, remotoDeEnsaio} from './publicacao.mjs';
 import {MARCA_SESSAO} from './publicar-ticket.mjs';
 import {conferirAtivacao, consumirAtivacao} from './ativacao.mjs';
 import {avaliarFalhaHerdada} from './falha-herdada.mjs';
+import {lerPermissoesSessao} from './permissoes-sessao.mjs';
 import {executarChecagem, verificarFingerprint} from './qg.mjs';
 
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
@@ -38,19 +39,24 @@ const ARQUIVO_CT = /^\.esteira-local\/ct\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}-ct[1-9
  * Argumentos fixos da sessão. O prompt é só o comando com o id do ticket (slug) e argumentos de
  * lista fechada: nenhum texto do ticket passa pela linha de comando. Desenvolvimento: `/implementar
  * <ticket> --orquestrado` (com `--decidir-duvida` quando o controlador delegou a dúvida). Conselho:
- * `Conselho: CT curto <arquivo do CT>`. Sem bypass de permissões: edições aceitas, qualquer outra
- * coisa que pediria permissão é negada (`--permission-prompts none`), e só as configurações do
- * projeto valem (hooks e regras de negação do repositório).
+ * `Conselho: CT curto <arquivo do CT>`. Sem bypass de permissões: edições aceitas, os comandos de
+ * `permissoesSessao` (esteira.config.json) liberados por `--allowedTools` — sem depender de
+ * settings.json nem settings.local.json —, e qualquer outra coisa que pediria permissão é negada
+ * (`--permission-prompts none`). Hooks e regras de negação do projeto continuam valendo.
+ * Lista ausente, vazia ou fora do formato: falha fechada (exceção).
  */
-export function argumentosSessao({sessaoId, ticket, papel = 'DEV', instrucao = 'IMPLEMENTAR', ct}) {
+export function argumentosSessao({sessaoId, ticket, papel = 'DEV', instrucao = 'IMPLEMENTAR', ct, permissoes}) {
   if (!uuid.test(sessaoId ?? '') || !slug.test(ticket ?? '')) throw new Error('sessão ou ticket inválido');
+  const lista = lerPermissoesSessao({permissoesSessao: permissoes});
+  if (!lista) throw new Error('permissoesSessao ausente ou inválida');
   let prompt;
   if (papel === 'DEV' && instrucao === 'IMPLEMENTAR') prompt = `/implementar ${ticket} --orquestrado`;
   else if (papel === 'DEV' && instrucao === 'DECIDIR_DUVIDA') prompt = `/implementar ${ticket} --orquestrado --decidir-duvida`;
   else if (papel === 'CONSELHO' && ARQUIVO_CT.test(ct ?? '')) prompt = `Conselho: CT curto ${ct}`;
   else throw new Error('papel, instrução ou CT inválido');
+  // --allowedTools é variádica: a lista termina no próximo argumento de opção (--setting-sources).
   return ['-p', '--session-id', sessaoId, '--output-format', 'json', '--permission-mode', 'acceptEdits',
-    '--permission-prompts', 'none', '--setting-sources', 'project,local', prompt];
+    '--permission-prompts', 'none', '--allowedTools', ...lista, '--setting-sources', 'project,local', prompt];
 }
 
 /** Executável do Claude Code pelo PATH (arquivo existente); null se ausente. Não executa nada. */
@@ -275,20 +281,23 @@ export function textoCt(ct, {ticketCaminho}) {
     '## Pergunta', '', ct.pergunta.trim(), '', '## Opções', '', ...ct.opcoes.map((o, i) => `${i + 1}. ${o.trim()}`), '',
     '## Como responder', '',
     '1. Ler só o trecho do requisito (caminho e linhas) e o ticket.',
-    `2. Convocar só os agentes listados em **Pareceres** (no máximo 2), cada um com a pergunta, as opções e o requisito. O diretor-produto sintetiza só se divergirem.`,
+    `2. Convocar só os agentes listados em **Pareceres** (no máximo 2), cada um com a pergunta, as opções e o requisito. Se escolherem opções diferentes, convocar o diretor-produto para a síntese; senão, sem síntese.`,
     '3. Atualizar a fonte dona da regra (um arquivo .md em docs/) com a decisão.',
     `4. Registrar a decisão no ticket, em \`## Decisões de implementação\`, numa linha \`- [${ct.temaId}] <decisão> (CT ${ct.numero})\`.`,
     '5. Preencher a seção Resposta abaixo, no formato dado.',
     'Não editar código, estado da esteira nem outros arquivos; não usar Git; não implementar o ticket.', '',
     '## Resposta', '',
-    'Formato: Opção = só o número; Fonte dona = só o caminho; Pareceres = só os nomes dos agentes consultados, separados por vírgula.', '',
-    '**Opção:** ', '**Fonte dona:** ', '**Pareceres:** ', '**Justificativa:** ', ''].join('\n');
+    'Formato: Opção = só o número; Fonte dona = só o caminho; Pareceres = só os nomes dos agentes listados acima que foram consultados, separados por vírgula (no máximo 2; o diretor-produto não entra aqui);',
+    'Divergência = sim (os pareceres escolheram opções diferentes) ou não; Síntese = diretor-produto quando Divergência for sim, nenhuma quando for não.', '',
+    '**Opção:** ', '**Fonte dona:** ', '**Pareceres:** ', '**Divergência:** ', '**Síntese:** ', '**Justificativa:** ', ''].join('\n');
 }
 
 /**
  * Campos da seção `## Resposta` do CT; null se ausente ou fora do formato. Só o primeiro termo de
  * cada campo conta (número, caminho, nome do agente): anotação depois dele é ignorada, e o valor
  * segue para as mesmas conferências (opção existente, fonte dona alterada, pareceres listados).
+ * `divergencia` ('sim' | 'nao') e `sintese` (nome do agente ou null) saem null quando ausentes
+ * ou fora do formato; a coerência entre eles é conferida em `concluirCt`.
  */
 export function lerRespostaCt(texto) {
   const t = String(texto ?? '').replace(/\r\n/g, '\n');
@@ -300,7 +309,11 @@ export function lerRespostaCt(texto) {
   const fonte = /^`?([^\s`]+)/.exec(campo('Fonte dona') ?? '')?.[1];
   const pareceres = (campo('Pareceres') ?? '').split(/[,;]/).map((x) => /^`?([a-z][a-z0-9-]{0,60})/.exec(x.trim())?.[1]).filter(Boolean);
   if (!Number.isSafeInteger(opcao) || !fonte || !pareceres.length) return null;
-  return {opcao, fonte, pareceres};
+  const sem = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const div = sem(/^\S+/.exec(campo('Divergência') ?? '')?.[0] ?? '').replace(/[.,;:]$/, '');
+  const divergencia = div === 'sim' ? 'sim' : div === 'nao' ? 'nao' : null;
+  const sin = /^`?([a-z][a-z0-9-]{0,60})/.exec(sem(campo('Síntese') ?? ''))?.[1] ?? null;
+  return {opcao, fonte, pareceres, divergencia, sintese: ['nenhuma', 'nenhum', 'nao'].includes(sin) ? null : sin};
 }
 
 const FONTE_DONA = /^docs\/(?!esteira\/estado\/)[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\.md$/;
@@ -313,9 +326,15 @@ export function fotografia(raiz) {
 }
 const alteradosEntre = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((p) => a.get(p) !== b.get(p)).sort();
 
+/** Síntese só do diretor-produto, só quando os 2 pareceres divergiram; sem divergência, sem síntese. */
+export function sinteseCoerente({divergencia, sintese, pareceres}) {
+  if (divergencia === 'sim') return pareceres.length === 2 && sintese === 'diretor-produto';
+  return divergencia === 'nao' && sintese === null;
+}
+
 /**
- * Confere o CT respondido: resposta no formato, opção existente, só pareceres listados (até 2), fonte
- * dona .md em docs/ alterada, decisão do tema registrada no ticket e nada além do ticket e da fonte
+ * Confere o CT respondido: resposta no formato, opção existente, só pareceres listados (até 2),
+ * síntese coerente com a divergência (sinteseCoerente), fonte dona .md em docs/ alterada, decisão do tema registrada no ticket e nada além do ticket e da fonte
  * dona alterado na sessão. Válido: limpa `ticketAtivo.duvida` e devolve o ticket ao desenvolvimento.
  */
 export function concluirCt({raiz, demanda, ct, rel, antes, depois, ticketAntes, autorizados}) {
@@ -327,7 +346,7 @@ export function concluirCt({raiz, demanda, ct, rel, antes, depois, ticketAntes, 
   let resposta;
   try { resposta = lerRespostaCt(readFileSync(join(raiz, rel), 'utf8')); } catch { resposta = null; }
   if (!resposta || resposta.opcao < 1 || resposta.opcao > ct.opcoes.length || resposta.pareceres.length > 2 ||
-    !resposta.pareceres.every((a) => ct.pareceres.includes(a)) || !FONTE_DONA.test(resposta.fonte)) return inconclusivo('CT_RESPOSTA_INVALIDA');
+    !resposta.pareceres.every((a) => ct.pareceres.includes(a)) || !sinteseCoerente(resposta) || !FONTE_DONA.test(resposta.fonte)) return inconclusivo('CT_RESPOSTA_INVALIDA');
   const alterados = alteradosEntre(antes, depois);
   if (!alterados.every((p) => p === versoes.caminho || p === resposta.fonte || p === rel)) return {status: 'NEEDS_DECISION', motivo: 'CONSELHO_FORA_DO_ESCOPO', entradas: alterados};
   if (!alterados.includes(resposta.fonte)) return inconclusivo('FONTE_DONA_NAO_ATUALIZADA');
@@ -339,7 +358,7 @@ export function concluirCt({raiz, demanda, ct, rel, antes, depois, ticketAntes, 
   // A dúvida sai do estado pelo controlador; o Conselho não escreve no estado.
   delete t.duvida;
   t.estado = 'IN_PROGRESS';
-  (t.duvidasResolvidas ??= []).push({temaId: ct.temaId, via: 'CT_CURTO', ct: rel, opcao: resposta.opcao, fonte: resposta.fonte, pareceres: resposta.pareceres});
+  (t.duvidasResolvidas ??= []).push({temaId: ct.temaId, via: 'CT_CURTO', ct: rel, opcao: resposta.opcao, fonte: resposta.fonte, pareceres: resposta.pareceres, ...(resposta.sintese ? {sintese: resposta.sintese} : {})});
   writeFileSync(join(raiz, lido.config.estado), JSON.stringify(lido.estado, null, 2) + '\n');
   return {status: 'SUCESSO', evidencia: {falhas: []}};
 }
@@ -351,7 +370,7 @@ export function concluirCt({raiz, demanda, ct, rel, antes, depois, ticketAntes, 
  * (`--session-id`). Saída da sessão é descartada (só tamanhos); exit diferente de 0 é inconclusivo.
  * DEV roda o /implementar orquestrado; CONSELHO responde o CT curto gravado pelo controlador.
  */
-export function criarExecutorClaude({raiz, cli, demanda, spawnFn = spawn, ler = lerResultado, executarNaBase, aoIniciar = () => {}}) {
+export function criarExecutorClaude({raiz, cli, demanda, permissoes, spawnFn = spawn, ler = lerResultado, executarNaBase, aoIniciar = () => {}}) {
   return async ({ticket, papel, sessaoId, sinal, registrarFilho, instrucao, autorizados = [], ct}) => {
     if (papel !== 'DEV' && papel !== 'CONSELHO') return inconclusivo('PAPEL_SEM_ADAPTADOR');
     let args, rel = null, antes = null, ticketAntes = null;
@@ -363,11 +382,11 @@ export function criarExecutorClaude({raiz, cli, demanda, spawnFn = spawn, ler = 
       rel = arquivoCt(ticket, ct.numero);
       mkdirSync(dirname(join(raiz, rel)), {recursive: true});
       writeFileSync(join(raiz, rel), textoCt(ct, {ticketCaminho: versoes.caminho}));
-      args = argumentosSessao({sessaoId, ticket, papel, ct: rel});
+      args = argumentosSessao({sessaoId, ticket, papel, ct: rel, permissoes});
       antes = fotografia(raiz);
       ticketAntes = versoes.depois;
     } else {
-      args = argumentosSessao({sessaoId, ticket, papel, instrucao: instrucao?.tipo ?? 'IMPLEMENTAR'});
+      args = argumentosSessao({sessaoId, ticket, papel, instrucao: instrucao?.tipo ?? 'IMPLEMENTAR', permissoes});
     }
     const head = headDe(raiz);
     if (!head) return inconclusivo('HEAD_ILEGIVEL');
@@ -440,6 +459,9 @@ export async function executar({raiz, demanda, dryRun, maxTickets, sinal, public
   if (!lido) return par('CONFIG_INDISPONIVEL');
   const p = planejar(raiz, lido, demanda, maxTickets);
   if (p.acao === 'PARAR') return p;
+  // Sem lista de permissões válida, nenhuma sessão abre (nem no dry-run): falha fechada.
+  const permissoes = lerPermissoesSessao(lido.config);
+  if (!permissoes) return par('PERMISSOES_SESSAO_INVALIDAS');
   const cli = localizar();
   const dirDe = () => dirJournal ?? dirOrquestrador(raiz);
   if (dryRun) {
@@ -450,7 +472,7 @@ export async function executar({raiz, demanda, dryRun, maxTickets, sinal, public
     }
     return {acao: 'DRY_RUN', demanda, plano: p.plano, examinados: p.examinados, ignorados: p.ignorados, ...(p.explicacao ? {explicacao: p.explicacao} : {}),
       maxTickets, publicacao, cli: cli ?? null,
-      argumentos: argumentosSessao({sessaoId: '00000000-0000-4000-8000-000000000000', ticket: p.plano[0] ?? 'TICKET'}), efeitos: 'nenhum'};
+      argumentos: argumentosSessao({sessaoId: '00000000-0000-4000-8000-000000000000', ticket: p.plano[0] ?? 'TICKET', permissoes}), efeitos: 'nenhum'};
   }
   const dir = dirDe();
   const anterior = lerJournal(dir);
@@ -466,7 +488,7 @@ export async function executar({raiz, demanda, dryRun, maxTickets, sinal, public
   }
   const ok = conferir(cli);
   if (ok.acao === 'PARAR') return ok;
-  const executor = criarExecutorClaude({raiz, cli, demanda, spawnFn, executarNaBase: executarNaBase ?? executorNaBasePadrao(lido.config), aoIniciar});
+  const executor = criarExecutorClaude({raiz, cli, demanda, permissoes, spawnFn, executarNaBase: executarNaBase ?? executorNaBasePadrao(lido.config), aoIniciar});
   const lerTicket = (t) => versoesDoTicket(raiz, lido.estado.demanda.tickets, t)?.depois ?? null;
   let r;
   try {

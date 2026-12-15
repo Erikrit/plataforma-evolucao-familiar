@@ -26,7 +26,7 @@ function repo(t, {tickets = {'01-plural': ticket('01'), '02-acento': ticket('02'
   git(raiz, 'config', 'user.name', 'teste');
   const config = {versao: 1, estado: 'docs/esteira/estado/atual.json', evidencias: 'docs/esteira/evidencias', tickets: 'docs/esteira/tickets',
     fingerprint: {ignorar: ['^docs/esteira/estado/', '^docs/esteira/evidencias/', '^docs/esteira/tickets/', '^\\.esteira-local/']},
-    perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos: []};
+    permissoesSessao: ['Read', 'Grep', 'Glob', 'Bash(npm run esteira:qg:*)', 'Bash(git status:*)'], perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos: []};
   writeFileSync(join(raiz, 'esteira.config.json'), JSON.stringify(config, null, 2));
   writeFileSync(join(raiz, '.gitignore'), '.esteira-local/\ndocs/esteira/evidencias/\nreports/\n');
   writeFileSync(join(raiz, 'texto.txt'), 'Você tem 1 itens\n');
@@ -134,11 +134,13 @@ test('O — CLI ausente, CLI que não responde e configuração indisponível fa
 
 test('O — argumentos fixos, sem shell nem bypass; ticket e --max-tickets validados', () => {
   const id = '12345678-1234-4123-8123-123456789abc';
-  const a = argumentosSessao({sessaoId: id, ticket: '01-plural'});
-  assert.deepEqual(a, ['-p', '--session-id', id, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--setting-sources', 'project,local', '/implementar 01-plural --orquestrado']);
+  const permissoes = ['Read', 'Bash(npm run esteira:qg:*)', 'Bash(git status:*)'];
+  const a = argumentosSessao({sessaoId: id, ticket: '01-plural', permissoes});
+  assert.deepEqual(a, ['-p', '--session-id', id, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
+    '--allowedTools', 'Read', 'Bash(npm run esteira:qg:*)', 'Bash(git status:*)', '--setting-sources', 'project,local', '/implementar 01-plural --orquestrado']);
   assert.ok(!a.some((x) => /dangerously|bypass|skip-permissions|--resume|--continue/.test(x)));
-  for (const ruim of ['01; rm -rf /', '01 && x', '$(x)', '../01', '']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: ruim}));
-  assert.throws(() => argumentosSessao({sessaoId: 'x', ticket: '01'}));
+  for (const ruim of ['01; rm -rf /', '01 && x', '$(x)', '../01', '']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: ruim, permissoes}));
+  assert.throws(() => argumentosSessao({sessaoId: 'x', ticket: '01', permissoes}));
   assert.throws(() => lerArgs(['DEMO', '--max-tickets', '4']), /só reduz/);
   assert.throws(() => lerArgs(['DEMO', '--max-tickets', '0']));
   assert.throws(() => lerArgs(['DEMO', '--qualquer']));

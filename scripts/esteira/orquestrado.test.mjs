@@ -34,7 +34,7 @@ function repo(t) {
   git(raiz, 'remote', 'add', 'origin', origin);
   const config = {versao: 1, estado: ESTADO, evidencias: 'docs/esteira/evidencias', tickets: 'docs/esteira/tickets',
     fingerprint: {ignorar: ['^docs/esteira/estado/', '^docs/esteira/evidencias/', '^docs/esteira/tickets/', '^\\.esteira-local/']},
-    perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos: []};
+    permissoesSessao: ['Read', 'Grep', 'Glob', 'Bash(npm run esteira:qg:*)', 'Bash(git status:*)'], perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos: []};
   const w = (p, s) => { mkdirSync(join(raiz, p, '..'), {recursive: true}); writeFileSync(join(raiz, p), s); };
   w('esteira.config.json', JSON.stringify(config, null, 2));
   w('.gitignore', '.esteira-local/\ndocs/esteira/evidencias/\nreports/\n');
@@ -100,7 +100,7 @@ const implementar = ({decisoes = []} = {}) => async (raiz) => {
 };
 const arquivoDoPrompt = (args) => /^Conselho: CT curto (\S+)$/.exec(args.at(-1))?.[1];
 /** Passo de Conselho: lê o CT do prompt, atualiza a fonte dona, registra no ticket e responde. */
-const conselho = ({opcao = 1, fonte = FONTE, pareceres, tema, extra = null, semResposta = false} = {}) => async (raiz, args) => {
+const conselho = ({opcao = 1, fonte = FONTE, pareceres, tema, extra = null, semResposta = false, divergencia = 'não', sintese = 'nenhuma'} = {}) => async (raiz, args) => {
   const rel = arquivoDoPrompt(args);
   const ct = ler(raiz, rel);
   const temaCt = tema ?? /^\*\*Tema:\*\* (.+)$/m.exec(ct)[1];
@@ -109,7 +109,8 @@ const conselho = ({opcao = 1, fonte = FONTE, pareceres, tema, extra = null, semR
   registrar(raiz, `- [${temaCt}] opção ${opcao} pelo CT`);
   if (extra) writeFileSync(join(raiz, extra), 'código escrito pelo Conselho\n');
   if (!semResposta) writeFileSync(join(raiz, rel), ct.replace('**Opção:** ', `**Opção:** ${opcao}`).replace('**Fonte dona:** ', `**Fonte dona:** ${fonte}`)
-    .replace('**Pareceres:** \n', `**Pareceres:** ${lista}\n`).replace('**Justificativa:** ', '**Justificativa:** conforme o requisito'));
+    .replace('**Pareceres:** \n', `**Pareceres:** ${lista}\n`).replace('**Divergência:** \n', `**Divergência:** ${divergencia}\n`)
+    .replace('**Síntese:** \n', `**Síntese:** ${sintese}\n`).replace('**Justificativa:** ', '**Justificativa:** conforme o requisito'));
 };
 
 const rodar = (raiz, extra = {}) => executar({raiz, demanda: 'DEMO', dryRun: false, maxTickets: 1, localizar: () => 'C:/fake/claude.exe',
@@ -171,10 +172,10 @@ test('AM — CT curto: até 2 pareceres, fonte dona atualizada, dúvida limpa pe
   assert.match(ct, /^\*\*Requisito:\*\* REQ-01 — docs\/regras\/requisitos\.md, linhas 3–5$/m);
   assert.match(ct, /^1\. Formal$/m);
   assert.ok(!ct.includes('A saudação mostra a quantidade'), 'requisito por referência, sem copiar o texto');
-  assert.deepEqual(lerRespostaCt(ct), {opcao: 1, fonte: FONTE, pareceres: ['ux-ui', 'inclusao-seguranca']});
+  assert.deepEqual(lerRespostaCt(ct), {opcao: 1, fonte: FONTE, pareceres: ['ux-ui', 'inclusao-seguranca'], divergencia: 'nao', sintese: null});
   // Anotação depois do primeiro termo (como no ensaio real) é ignorada; o termo segue conferido.
   assert.deepEqual(lerRespostaCt('## Resposta\n\n**Opção:** 1 — Formal\n**Fonte dona:** `docs/x.md` (REQ-02, linha 8)\n**Pareceres:** ux-ui → opção 1; inclusao-seguranca → opção 1 (convergentes)\n'),
-    {opcao: 1, fonte: 'docs/x.md', pareceres: ['ux-ui', 'inclusao-seguranca']});
+    {opcao: 1, fonte: 'docs/x.md', pareceres: ['ux-ui', 'inclusao-seguranca'], divergencia: null, sintese: null});
   assert.equal(lerRespostaCt('## Resposta\n\n**Opção:** formal\n**Fonte dona:** docs/x.md\n**Pareceres:** ux-ui\n'), null);
   assert.notEqual(ler(raiz, FONTE), fonteAntes);
   assert.equal(estadoAposCt.duvida, undefined);
@@ -207,6 +208,70 @@ test('AM — resposta inválida, parecer não listado ou Conselho fora do escopo
     assert.equal(spawnFn.chamadas.length, 2);
     assert.equal(lerEstado(raiz).demanda.ticketAtivo.duvida.temaId, 'tom da saudacao', 'dúvida não é limpa sem resposta válida');
   }
+});
+
+test('AM2 — síntese: só do diretor-produto, em campo próprio, só quando os 2 pareceres divergem', async (t) => {
+  // TEXTO que muda o sentido: CT com 2 pareceres (ux-ui e inclusao-seguranca), onde pode haver divergência.
+  const duvida = duvidaBase({natureza: 'TEXTO', antes: 'Olá', depois: 'Seja muito bem-vindo'});
+  {
+    const {raiz} = repo(t);
+    let aposCt = null;
+    const spawnFn = sessaoFalsa([comDuvida(duvida), conselho({divergencia: 'sim', sintese: 'diretor-produto'}),
+      async (r) => { aposCt = lerEstado(r).demanda.ticketAtivo; await implementar()(r); }]);
+    const r = await rodar(raiz, {spawnFn});
+    assert.equal(r.acao, 'FIM_BLOCO');
+    assert.deepEqual(r.cts.map((c) => c.status), ['RESPONDIDO']);
+    assert.deepEqual(aposCt.duvidasResolvidas.map((d) => [d.pareceres, d.sintese]), [[['ux-ui', 'inclusao-seguranca'], 'diretor-produto']]);
+    assert.match(ler(raiz, '.esteira-local/ct/01-saudacao-ct1.md'), /^\*\*Síntese:\*\* diretor-produto$/m);
+  }
+  const casos = [
+    ['síntese sem divergência', conselho({divergencia: 'não', sintese: 'diretor-produto'})],
+    ['divergência sem síntese', conselho({divergencia: 'sim', sintese: 'nenhuma'})],
+    ['síntese de outro agente', conselho({divergencia: 'sim', sintese: 'ux-ui'})],
+    ['divergência não declarada', conselho({divergencia: '', sintese: 'nenhuma'})],
+    ['terceiro nome em Pareceres', conselho({pareceres: 'ux-ui, inclusao-seguranca, diretor-produto', divergencia: 'sim', sintese: 'diretor-produto'})],
+  ];
+  for (const [caso, passo] of casos) {
+    const {raiz} = repo(t);
+    const spawnFn = sessaoFalsa([comDuvida(duvida), passo, implementar()]);
+    const r = await rodar(raiz, {spawnFn});
+    assert.deepEqual([r.motivo, r.destino], ['CT_RESPOSTA_INVALIDA', 'OPERADOR'], caso);
+    assert.equal(spawnFn.chamadas.length, 2, caso);
+    assert.equal(lerEstado(raiz).demanda.ticketAtivo.duvida.temaId, 'tom da saudacao', caso);
+  }
+  // Divergência com um só parecer listado (fluxo: só o dono) também é inválida.
+  const {raiz} = repo(t);
+  const r = await rodar(raiz, {spawnFn: sessaoFalsa([comDuvida(duvidaBase()), conselho({divergencia: 'sim', sintese: 'diretor-produto'}), implementar()])});
+  assert.equal(r.motivo, 'CT_RESPOSTA_INVALIDA');
+});
+
+test('AU — permissoesSessao: as sessões recebem exatamente a lista do config por --allowedTools; ausente ou vazia falha fechada', async (t) => {
+  const {raiz} = repo(t);
+  const lista = JSON.parse(ler(raiz, 'esteira.config.json')).permissoesSessao;
+  const spawnFn = sessaoFalsa([comDuvida(duvidaBase()), conselho(), implementar()]);
+  const r = await rodar(raiz, {spawnFn});
+  assert.equal(r.acao, 'FIM_BLOCO');
+  for (const {args} of spawnFn.chamadas) {
+    const i = args.indexOf('--allowedTools'), j = args.indexOf('--setting-sources');
+    assert.ok(i > 0 && j > i, 'lista entre --allowedTools e a opção seguinte');
+    assert.deepEqual(args.slice(i + 1, j), lista);
+    assert.equal(args.filter((a) => a === '--allowedTools').length, 1);
+  }
+  for (const valor of [undefined, [], ['Bash'], ['Bash(git status && rm:*)'], ['Read', 'Read'], 'Read']) {
+    const g = repo(t);
+    const c = JSON.parse(ler(g.raiz, 'esteira.config.json'));
+    if (valor === undefined) delete c.permissoesSessao; else c.permissoesSessao = valor;
+    writeFileSync(join(g.raiz, 'esteira.config.json'), JSON.stringify(c));
+    const s = sessaoFalsa([implementar()]);
+    for (const dryRun of [true, false]) {
+      const x = await rodar(g.raiz, {spawnFn: s, dryRun});
+      assert.deepEqual([x.acao, x.motivo], ['PARAR', 'PERMISSOES_SESSAO_INVALIDAS'], JSON.stringify(valor));
+    }
+    assert.equal(s.chamadas.length, 0);
+    assert.equal(existsSync(join(g.raiz, '.esteira-local', 'orquestrador')), false, 'nem lock nem journal');
+  }
+  const id = '12345678-1234-4123-8123-123456789abc';
+  for (const permissoes of [undefined, []]) assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', permissoes}), /permissoesSessao/);
 });
 
 test('AM — orçamento: terceiro CT no ticket para em LIMITE_CT antes da sessão de Conselho', async (t) => {
@@ -287,9 +352,10 @@ test('AP — sessão orquestrada não chama o publicador: prompt --orquestrado, 
   assert.match(skill, /## Modo orquestrado[\s\S]*Não chamar o publicador/);
   // Argumentos fechados: papel, instrução e caminho do CT de lista fechada.
   const id = '12345678-1234-4123-8123-123456789abc';
-  assert.equal(argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct: '.esteira-local/ct/01-ct1.md'}).at(-1), 'Conselho: CT curto .esteira-local/ct/01-ct1.md');
-  for (const ct of ['../x.md', '.esteira-local/ct/01-ct1.md; rm', 'docs/x.md', '.esteira-local/ct/01-ct0.md']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct}));
-  assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', instrucao: 'PUBLICAR'}));
+  const permissoes = ['Read', 'Bash(git status:*)'];
+  assert.equal(argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct: '.esteira-local/ct/01-ct1.md', permissoes}).at(-1), 'Conselho: CT curto .esteira-local/ct/01-ct1.md');
+  for (const ct of ['../x.md', '.esteira-local/ct/01-ct1.md; rm', 'docs/x.md', '.esteira-local/ct/01-ct0.md']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct, permissoes}));
+  assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', instrucao: 'PUBLICAR', permissoes}));
 });
 
 // ---------------------------------------------------------------- AQ

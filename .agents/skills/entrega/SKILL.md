@@ -23,7 +23,7 @@ Seguir o estilo de `git log`. Foco no porquê; a lista de arquivos já está no 
 
 ## Corpo de PR
 
-Só com `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>` em exit 0. Senão, não gerar o corpo: relatar o motivo e apontar o fechamento de entrega. A linha de portões cita o QG-2 de entrega.
+Só com `npm run esteira:qg -- --verificar-entrega --demanda <id>` em exit 0. Senão, não gerar o corpo: relatar o motivo e apontar o fechamento de entrega. A linha de portões cita o QG-2 de entrega.
 
 ```markdown
 ## Resumo

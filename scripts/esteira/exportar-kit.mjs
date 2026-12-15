@@ -21,6 +21,7 @@ const NUCLEO = [
   "scripts/esteira/qg.test.mjs",
   "scripts/esteira/validar-esteira.mjs",
   "scripts/esteira/faixa-delegada.mjs",
+  "scripts/esteira/permissoes-sessao.mjs",
   "scripts/esteira/servidores-locais.mjs",
   "scripts/esteira/roteamento.mjs",
   "scripts/esteira/anti-loop.mjs",

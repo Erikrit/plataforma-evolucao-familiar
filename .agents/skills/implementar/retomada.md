@@ -2,7 +2,7 @@
 
 1. Ler a demanda ativa no estado e o ticket correspondente.
 2. `git status` e arquivos não rastreados.
-3. `node scripts/esteira/qg.mjs --verificar-fingerprint --demanda <id>`.
+3. `npm run esteira:qg -- --verificar-fingerprint --demanda <id>`.
    - **Confere:** evidências continuam válidas; seguir na `proximaAcao` sem refazer o que está válido.
    - **Diverge:** evidências antigas são inválidas; revalidar a partir do QG-1.
    - **Confere em parte:** no meio do ciclo, conferir um perfil por vez com `--perfil`.

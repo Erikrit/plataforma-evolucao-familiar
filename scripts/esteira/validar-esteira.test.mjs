@@ -28,7 +28,7 @@ function kit(t, { adaptador = true } = {}) {
     tpl("estado.template.json", "docs/esteira/estado/atual.json");
     for (const n of ["projeto", "rastreador", "dominio"]) tpl(`${n}.template.md`, `docs/agents/${n}.md`);
     writeFileSync(join(raiz, "GLOSSARIO.md"), "# Glossário\n");
-    writeFileSync(join(raiz, "package.json"), JSON.stringify({ scripts: { lint: "x", build: "x" } }));
+    writeFileSync(join(raiz, "package.json"), JSON.stringify({ scripts: { lint: "x", build: "x", "esteira:qg": "node scripts/esteira/qg.mjs" } }));
     sincronizar(raiz, JSON.parse(readFileSync(join(raiz, "esteira.config.json"), "utf8")));
   }
   const acusa = (trecho) => {
@@ -70,6 +70,41 @@ test("acusa defeitos de skill", (t) => {
   acusa("caracteres");
   editar(s("entrega"), (x) => `${x}\nVer \`/inexistente\`.\n`);
   acusa("/inexistente");
+});
+
+test("permissoesSessao: lista ausente, inválida ou com script inexistente é acusada", (t) => {
+  for (const [valor, trecho] of [
+    [undefined, "permissoesSessao ausente ou inválida"],
+    [[], "permissoesSessao ausente ou inválida"],
+    [["Bash"], "permissoesSessao ausente ou inválida"],
+    [["Read", "Bash(npm run inexistente:*)"], "script inexistente no package.json: npm run inexistente"],
+  ]) {
+    const { editarJson, acusa } = kit(t);
+    editarJson("esteira.config.json", (c) => {
+      if (valor === undefined) delete c.permissoesSessao;
+      else c.permissoesSessao = valor;
+    });
+    acusa(trecho);
+  }
+});
+
+test("comandos de checagem das skills e agentes orquestrados: únicos, da raiz e dentro de permissoesSessao", (t) => {
+  const casos = [
+    [".claude/skills/implementar/SKILL.md", "Rodar `cd /repo && npm run esteira:qg -- --perfil qg1`.", "cd /repo && npm run esteira:qg"],
+    [".claude/agents/verificador.md", "Executar `npm run esteira:qg -- --perfil qg1; echo fim`.", "npm run esteira:qg -- --perfil qg1; echo fim"],
+    [".claude/skills/portao-qualidade/SKILL.md", "```bash\nnode scripts/esteira/qg.mjs --perfil qg1 --demanda X\n```", "node scripts/esteira/qg.mjs"],
+    [".claude/skills/revisao-codigo/SKILL.md", "Usar `git -C ../outro diff`.", "git -C ../outro diff"],
+    [".claude/skills/implementar/retomada.md", "Rodar `git show HEAD`.", "git show HEAD"],
+  ];
+  for (const [arquivo, linha, trecho] of casos) {
+    const { editar, acusa } = kit(t);
+    editar(arquivo, (x) => `${x}\n${linha}\n`);
+    acusa(`${arquivo}: comando fora de permissoesSessao ou composto (cd, &&, ;): ${trecho}`);
+  }
+  // Marcadores de documentação não contam como redirecionamento ou pipe.
+  const { raiz, editar } = kit(t);
+  editar(".claude/skills/implementar/SKILL.md", (x) => `${x}\nRodar \`npm run esteira:qg -- --perfil <qg1|qg2> --demanda <id> [--entrega]\`.\n`);
+  assert.deepEqual(validar(raiz).erros.filter((e) => e.includes("comando fora")), []);
 });
 
 test("acusa termo do projeto no núcleo", (t) => {

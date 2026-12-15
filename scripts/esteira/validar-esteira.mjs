@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lerFaixa } from "./faixa-delegada.mjs";
+import { ARQUIVOS_ORQUESTRADOS, comandoPermitido, comandosCitados, lerPermissoesSessao } from "./permissoes-sessao.mjs";
 import { ARQUIVO_FILA, filaAtualizada, lerReservas } from "./fila.mjs";
 import { comandoExiste } from "./qg.mjs";
 import { diferencasEspelhos, lerFrontmatter } from "./sincronizar-agentes.mjs";
@@ -188,6 +189,28 @@ export function validar(raiz = RAIZ_PADRAO) {
     return skills.size;
   }
 
+  /**
+   * Modo orquestrado: `permissoesSessao` válida, scripts npm dela existentes no manifesto, e todo
+   * comando de checagem citado nas skills e agentes orquestrados único (sem cd, &&, ;) e coberto pela lista.
+   */
+  function validarPermissoesSessao(config) {
+    const permissoes = lerPermissoesSessao(config);
+    if (!permissoes) {
+      erro("esteira.config.json: permissoesSessao ausente ou inválida (lista não vazia de Read, Grep, Glob e Bash(<prefixo>:*), sem repetição nem comando composto)");
+      return;
+    }
+    for (const p of permissoes) {
+      const npm = /^Bash\((npm run \S+):\*\)$/.exec(p)?.[1];
+      if (npm && !comandoExiste(raiz, npm)) erro(`esteira.config.json: permissoesSessao cita script inexistente no package.json: ${npm}`);
+    }
+    for (const arquivo of ARQUIVOS_ORQUESTRADOS) {
+      if (!existsSync(join(raiz, arquivo))) continue;
+      for (const cmd of comandosCitados(ler(join(raiz, arquivo)))) {
+        if (!comandoPermitido(cmd, permissoes)) erro(`${arquivo}: comando fora de permissoesSessao ou composto (cd, &&, ;): ${cmd}`);
+      }
+    }
+  }
+
   function validarAdaptador() {
     const config = lerJson("esteira.config.json");
     if (!config) return;
@@ -211,6 +234,7 @@ export function validar(raiz = RAIZ_PADRAO) {
     };
     for (const p of lista(config.fingerprint?.ignorar ?? [], "fingerprint.ignorar")) regex(p, "fingerprint.ignorar");
     for (const p of lista(config.qg2NoTicket ?? [], "qg2NoTicket")) regex(p, "qg2NoTicket");
+    validarPermissoesSessao(config);
 
     const itens = PERFIS.flatMap((p) => lista(config.perfis?.[p], `perfis.${p}`).map((i) => ({ ...i, onde: `perfis.${p}` })));
     for (const grupo of ["criticos", "smokesPorArea"]) {

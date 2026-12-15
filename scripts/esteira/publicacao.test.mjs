@@ -33,7 +33,7 @@ function repo(t, {tickets = {'01-plural': ticket('01'), '02-acento': ticket('02'
   const config = {versao: 1, estado: ESTADO, evidencias: 'docs/esteira/evidencias', tickets: 'docs/esteira/tickets',
     fingerprint: {ignorar: ['^docs/esteira/estado/', '^docs/esteira/evidencias/', '^docs/esteira/tickets/', '^\\.esteira-local/']},
     qg2NoTicket: ['^schema/'], publicacao: {origensPermitidas: [origin]},
-    perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos};
+    permissoesSessao: ['Read', 'Grep', 'Glob', 'Bash(npm run esteira:qg:*)', 'Bash(git status:*)'], perfis: {qg1: [{nome: 'texto', cmd: 'node -e "process.exit(require(\'fs\').readFileSync(\'texto.txt\',\'utf8\').includes(\'1 itens\')?1:0)"'}]}, criticos};
   const w = (p, s) => { mkdirSync(join(raiz, p, '..'), {recursive: true}); writeFileSync(join(raiz, p), s); };
   w('esteira.config.json', JSON.stringify(config, null, 2));
   w('.gitignore', '.esteira-local/\ndocs/esteira/evidencias/\nreports/\n');
