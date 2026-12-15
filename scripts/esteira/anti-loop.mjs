@@ -23,11 +23,33 @@ export function congelarConfig(limites = {}) {
   if (!limites || typeof limites !== 'object' || Array.isArray(limites)) return null;
   const config = {...LIMITES};
   for (const [k, v] of Object.entries(limites)) {
+    if (k === 'msSessaoPorPapel') {
+      const p = congelarPrazos(v);
+      if (!p) return null;
+      config[k] = p;
+      continue;
+    }
     if (!Object.hasOwn(LIMITES, k) || !Number.isSafeInteger(v) || v <= 0 || v > LIMITES[k]) return null;
     config[k] = v;
   }
   return Object.freeze(config);
 }
+
+/** Prazos por papel: só papéis com teto, cada um inteiro positivo até o teto; o omitido fica no teto. */
+function congelarPrazos(v) {
+  const teto = LIMITES.msSessaoPorPapel;
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.keys(v).every((k) => Object.hasOwn(teto, k))) return null;
+  const prazos = {};
+  for (const k of Object.keys(teto)) {
+    const x = Object.hasOwn(v, k) ? v[k] : teto[k];
+    if (!Number.isSafeInteger(x) || x <= 0 || x > teto[k]) return null;
+    prazos[k] = x;
+  }
+  return Object.freeze(prazos);
+}
+
+/** Prazo da sessão do papel na configuração congelada; diagnóstico de ambiente usa o do DEV. */
+export const prazoSessao = (config, papel) => config.msSessaoPorPapel[papel === 'DIAGNOSTICO' ? 'DEV' : papel];
 
 export const hashConfig = (config) => 'sha256:' + sha256(JSON.stringify(Object.keys(LIMITES).map((k) => [k, config[k]])));
 
@@ -159,18 +181,40 @@ const parar = (estado, r) => (estado.parada = r);
 export function iniciarSessao(estado, {ticket, papel}) {
   if (estado.parada) return estado.parada;
   if (!slug.test(ticket ?? '') || !PAPEIS.includes(papel)) return parar(estado, operador('EVENTO_INVALIDO'));
-  const c = estado.config, novo = !estado.tickets.includes(ticket);
-  if (novo && estado.tickets.length >= c.tickets) return parar(estado, operador('LIMITE_BLOCO', {teto: 'tickets'}));
-  if (estado.sessoes >= c.sessoesBloco) return parar(estado, operador('LIMITE_BLOCO', {teto: 'sessoesBloco'}));
-  if (estado.ms >= c.msBloco) return parar(estado, operador('LIMITE_BLOCO', {teto: 'msBloco'}));
+  const teto = tetoAtingido(estado, ticket);
+  if (teto) return parar(estado, teto);
+  const novo = !estado.tickets.includes(ticket);
   const t = ticketDe(estado, ticket);
-  if (t.sessoes >= c.sessoesTicket) return parar(estado, operador('LIMITE_TICKET'));
-  const esgotada = [...t.pendentes].sort().find((causa) => (estado.causas[causa] ?? 0) >= c.correcoes);
-  if (esgotada) return parar(estado, operador('LIMITE_CAUSA', {causa: esgotada}));
   if (novo) estado.tickets.push(ticket);
   estado.sessoes++;
   t.sessoes++;
   for (const causa of t.pendentes) estado.causas[causa] = (estado.causas[causa] ?? 0) + 1;
+  return {acao: 'SEGUIR'};
+}
+
+/** Primeiro teto que impediria mais uma sessão do ticket, ou null. Só lê. */
+function tetoAtingido(estado, ticket) {
+  const c = estado.config;
+  if (!estado.tickets.includes(ticket) && estado.tickets.length >= c.tickets) return operador('LIMITE_BLOCO', {teto: 'tickets'});
+  if (estado.sessoes >= c.sessoesBloco) return operador('LIMITE_BLOCO', {teto: 'sessoesBloco'});
+  if (estado.ms >= c.msBloco) return operador('LIMITE_BLOCO', {teto: 'msBloco'});
+  const t = estado.porTicket[ticket];
+  if (!t) return null;
+  if (t.sessoes >= c.sessoesTicket) return operador('LIMITE_TICKET');
+  const esgotada = [...t.pendentes].sort().find((causa) => (estado.causas[causa] ?? 0) >= c.correcoes);
+  return esgotada ? operador('LIMITE_CAUSA', {causa: esgotada}) : null;
+}
+
+/** Cabe mais uma sessão do ticket no orçamento (bloco, ticket e causas)? Só lê. */
+export const orcamentoDisponivel = (estado, ticket) => !estado.parada && slug.test(ticket ?? '') && !tetoAtingido(estado, ticket);
+
+/**
+ * Sessão encerrada sem resultado (timeout, Ctrl+C, falha do executor): soma ao orçamento do bloco o
+ * tempo real até o encerramento, medido pelo controlador. Nunca 0: a sessão existiu.
+ */
+export function registrarTempo(estado, ms) {
+  if (!Number.isSafeInteger(ms) || ms < 1) return parar(estado, operador('EVENTO_INVALIDO'));
+  estado.ms += ms;
   return {acao: 'SEGUIR'};
 }
 
@@ -181,7 +225,7 @@ export function registrarSessao(estado, {ticket, papel, ms, evidencia, semEviden
   const t = estado.porTicket[ticket];
   if (!t || !PAPEIS.includes(papel) || !Number.isSafeInteger(ms) || ms < 0) return parar(estado, operador('EVENTO_INVALIDO'));
   estado.ms += ms;
-  if (ms > estado.config.msSessao) return parar(estado, operador('TIMEOUT_SESSAO'));
+  if (ms > prazoSessao(estado.config, papel)) return parar(estado, operador('TIMEOUT_SESSAO'));
   // Conselho, diagnóstico de ambiente e sessão parada por dúvida não produzem evidência de teste
   // comparável: contam no orçamento (sessões e causas pendentes), mas não viram linha de base.
   if (papel !== 'DEV' || semEvidencia === true) return {acao: 'SEGUIR'};

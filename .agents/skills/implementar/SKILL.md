@@ -31,6 +31,7 @@ Só com o argumento `--orquestrado`, que o controlador da EST-V3 passa ao ticket
 
   Gravar `NEEDS_DECISION` no estado (`ticketAtivo.estado`) e no ticket e encerrar a sessão sem portões, revisão nem verificador. Uma dúvida por sessão; o trabalho feito fica na árvore.
 - **`--decidir-duvida`.** O controlador delegou ao desenvolvimento a dúvida de `ticketAtivo.duvida`: escolher uma das opções, registrar `- [<temaId>] <decisão>`, remover `duvida`, gravar `IN_PROGRESS` e seguir o ciclo.
+- **`--retomar`.** O controlador encerrou por prazo a sessão anterior deste ticket e conferiu que o processo terminou, que nada foi publicado e que as alterações estão no escopo do ticket. Seguir [retomada.md](retomada.md) e continuar o ciclo do ponto válido, sem refazer o que confere. Vale uma vez por ticket: não repetir o trabalho às pressas para caber no prazo.
 - **Retomada após CT.** `ticketAtivo.duvidasResolvidas` lista as dúvidas respondidas e a fonte dona atualizada: ler o trecho da fonte e seguir o ciclo, sem perguntar de novo o mesmo tema.
 
 ## Ciclo

@@ -231,14 +231,14 @@ test('I — timeout: cancela, preserva WIP, mantém lock e journal em recuperaç
   const dir = pasta(t);
   writeFileSync(join(dir, 'wip.txt'), 'trabalho em andamento');
   const ex = executorFalso([{tipo: 'TRAVA'}]);
-  const r = await rodar(dir, ex, {limites: {msSessao: 50}});
+  const r = await rodar(dir, ex, {limites: {msSessaoPorPapel: {DEV: 50}}});
   assert.equal(r.motivo, 'TIMEOUT');
   assert.equal(r.recuperacao, true);
   assert.ok(ex.chamadas[0].sinal.aborted, 'cancelamento cooperativo enviado');
   assert.ok(lerLock(dir), 'lock mantido');
   assert.equal(lerJournal(dir).journal.ultimaAcao.status, 'DESCONHECIDA');
   assert.equal(readFileSync(join(dir, 'wip.txt'), 'utf8'), 'trabalho em andamento');
-  assert.equal((await rodar(dir, executorFalso([]), {limites: {msSessao: 50}})).motivo, 'LOCK_OCUPADO');
+  assert.equal((await rodar(dir, executorFalso([]), {limites: {msSessaoPorPapel: {DEV: 50}}})).motivo, 'LOCK_OCUPADO');
 });
 
 test('I — Ctrl+C entre sessões para retomável; config congelada impede retomar com outros tetos', async (t) => {
@@ -261,7 +261,7 @@ test('I — processo filho sobrevivente: parada com PID registrado, sem matar ne
   const dir = pasta(t);
   const ex = executorFalso([{tipo: 'FILHO'}]);
   t.after(() => ex.filhos.forEach((f) => f.kill()));
-  const r = await rodar(dir, ex, {limites: {msSessao: 100}});
+  const r = await rodar(dir, ex, {limites: {msSessaoPorPapel: {DEV: 100}}});
   assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
   const pid = ex.filhos[0].pid;
   assert.deepEqual(r.pids, [pid]);
@@ -312,4 +312,133 @@ test('journal: escrita atômica sobre arquivo existente e integridade conferida'
   assert.deepEqual(temporariosDoJournal(dir), []);
   writeFileSync(join(dir, 'journal.json'), '{"versao":1,"n":3,"integridade":"sha256:00"}');
   assert.deepEqual(lerJournal(dir), {ok: false});
+});
+
+// ---------------------------------------------------------------- ajustes pós-piloto (15/12)
+
+const prazoCurto = {limites: {msSessaoPorPapel: {DEV: 50}}};
+const dentroDoEscopo = () => true;
+
+test('tempo real no estouro — reproduz o "ms": 0 do piloto de 15/12: TIMEOUT soma o decorrido ao bloco', async (t) => {
+  const dir = pasta(t);
+  // Relógio real: a sessão trava até o controlador cancelar no prazo do DEV.
+  const r = await rodar(dir, executorFalso([{tipo: 'TRAVA'}]), {...prazoCurto, agora: Date.now});
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.ok(r.ms >= 50, `ms do bloco = ${r.ms}; no piloto era 0`);
+  const j = lerJournal(dir).journal;
+  assert.equal(j.estado.ms, r.ms);
+  assert.equal(j.ultimaAcao.ms, r.ms);
+  assert.deepEqual([j.sessoes[0].fim, j.sessoes[0].ms], ['TIMEOUT', r.ms]);
+  // Recuperação humana não soma o tempo de novo.
+  const execucaoId = lerLock(dir).execucaoId;
+  assert.equal(recuperar(dir, {execucaoId, efeito: 'EXECUTADO', evidencia: {falhas: [d(1)]}, justificativa}).acao, 'RECUPERADO');
+  assert.equal(lerJournal(dir).journal.estado.ms, r.ms);
+});
+
+test('tempo real no estouro — Ctrl+C e relógio parado registram o decorrido, nunca 0', async (t) => {
+  let dir = pasta(t);
+  const sinal = new AbortController();
+  let r = await rodar(dir, executorFalso([{tipo: 'TRAVA', antes: () => setTimeout(() => sinal.abort(), 30)}]), {sinal: sinal.signal, agora: Date.now});
+  assert.equal(r.motivo, 'INTERROMPIDO_EM_SESSAO');
+  assert.ok(r.ms >= 30, `ms = ${r.ms}`);
+  dir = pasta(t);
+  const parado = executorFalso([{tipo: 'TRAVA', ms: 0}]);
+  r = await rodar(dir, parado, prazoCurto);
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.equal(r.ms, 1, 'sessão existiu: mínimo de 1 ms');
+});
+
+test('retomada automática única — TIMEOUT com condições atendidas abre uma sessão DEV --retomar e conclui', async (t) => {
+  const dir = pasta(t);
+  // Relógio falso: 30 ms na sessão que estoura, 10 ms na retomada (dentro do prazo de 50 ms).
+  const ex = executorFalso([{tipo: 'TRAVA', ms: 30}, {status: 'SUCESSO', ms: 10}]);
+  const escopos = [];
+  const r = await rodar(dir, ex, {...prazoCurto, escopoRetomada: (x) => { escopos.push(x); return true; }});
+  assert.equal(r.acao, 'FIM_BLOCO');
+  assert.deepEqual(ex.chamadas.map((c) => [c.papel, c.instrucao?.tipo]), [['DEV', 'IMPLEMENTAR'], ['DEV', 'RETOMAR']]);
+  assert.deepEqual(escopos, [{ticket: '01'}]);
+  assert.equal(r.sessoes, 2, 'a retomada conta sessão');
+  assert.equal(r.ms, 40, 'e tempo: as duas sessões no orçamento');
+  const j = lerJournal(dir).journal;
+  assert.equal(j.retomadas.length, 1);
+  assert.equal(j.sessoes[0].fim, 'TIMEOUT');
+  assert.equal(lerLock(dir), null);
+});
+
+test('retomada automática única — segundo TIMEOUT do mesmo ticket para para o humano', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'TRAVA'}, {tipo: 'TRAVA'}, {status: 'SUCESSO'}]);
+  const r = await rodar(dir, ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.equal(r.recuperacao, true);
+  assert.equal(ex.chamadas.length, 2, 'no máximo 1 retomada por ticket');
+  assert.equal(lerJournal(dir).journal.ultimaAcao.status, 'DESCONHECIDA');
+  assert.ok(lerLock(dir), 'lock mantido para a recuperação humana');
+});
+
+test('retomada automática única — alteração fora do escopo, escopo ilegível ou ausente para', async (t) => {
+  for (const escopoRetomada of [() => false, () => { throw new Error('git falhou'); }, undefined, () => 'sim']) {
+    const dir = pasta(t);
+    const ex = executorFalso([{tipo: 'TRAVA'}, {status: 'SUCESSO'}]);
+    const r = await rodar(dir, ex, {...prazoCurto, escopoRetomada});
+    assert.equal(r.motivo, 'TIMEOUT');
+    assert.equal(ex.chamadas.length, 1);
+  }
+});
+
+test('retomada automática única — publicação do ticket já iniciada no journal para', async (t) => {
+  const dir = pasta(t);
+  const sinal = new AbortController();
+  // Bloco parado retomável antes da primeira sessão; o journal passa a registrar publicação do ticket.
+  sinal.abort();
+  assert.equal((await rodar(dir, executorFalso([]), {...prazoCurto, sinal: sinal.signal})).motivo, 'INTERROMPIDO');
+  const j = lerJournal(dir).journal;
+  j.publicacoes = [{ticket: '01', commit: 'a'.repeat(40), estado: 'PENDING_HUMAN', em: j.atualizadoEm}];
+  gravarJournal(dir, j);
+  const ex = executorFalso([{tipo: 'TRAVA'}, {status: 'SUCESSO'}]);
+  const r = await rodar(dir, ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.equal(ex.chamadas.length, 1);
+});
+
+test('retomada automática única — crash, Ctrl+C, filho sobrevivente ou orçamento esgotado param', async (t) => {
+  let ex = executorFalso([{tipo: 'CRASH'}, {status: 'SUCESSO'}]);
+  let r = await rodar(pasta(t), ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'FALHA_EXECUTOR');
+  assert.equal(ex.chamadas.length, 1);
+
+  const sinal = new AbortController();
+  ex = executorFalso([{tipo: 'TRAVA', antes: () => setImmediate(() => sinal.abort())}, {status: 'SUCESSO'}]);
+  r = await rodar(pasta(t), ex, {sinal: sinal.signal, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'INTERROMPIDO_EM_SESSAO');
+  assert.equal(ex.chamadas.length, 1);
+
+  const comFilho = ex = executorFalso([{tipo: 'FILHO'}, {status: 'SUCESSO'}]);
+  t.after(() => comFilho.filhos.forEach((f) => f.kill()));
+  r = await rodar(pasta(t), ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
+  assert.equal(ex.chamadas.length, 1);
+
+  ex = executorFalso([{tipo: 'TRAVA'}, {status: 'SUCESSO'}]);
+  r = await rodar(pasta(t), ex, {limites: {msSessaoPorPapel: {DEV: 50}, sessoesBloco: 1}, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.motivo, 'TIMEOUT');
+  assert.equal(ex.chamadas.length, 1, 'sem orçamento para outra sessão');
+});
+
+test('retomada automática única — retomada de dúvida delegada volta à instrução anterior depois do resultado', async (t) => {
+  const dir = pasta(t);
+  const sinal = new AbortController();
+  sinal.abort();
+  assert.equal((await rodar(dir, executorFalso([]), {...prazoCurto, sinal: sinal.signal})).motivo, 'INTERROMPIDO');
+  const j = lerJournal(dir).journal;
+  j.instrucao = {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'};
+  gravarJournal(dir, j);
+  const ex = executorFalso([{tipo: 'TRAVA', ms: 30}, {status: 'FAIL', falhas: [d(1)], ms: 10}, {status: 'SUCESSO', ms: 10}]);
+  const r = await rodar(dir, ex, {...prazoCurto, escopoRetomada: dentroDoEscopo});
+  assert.equal(r.acao, 'FIM_BLOCO');
+  assert.deepEqual(ex.chamadas.map((c) => c.instrucao), [
+    {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'},
+    {tipo: 'RETOMAR', anterior: {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'}},
+    {tipo: 'DECIDIR_DUVIDA', temaId: 'nome do arquivo'},
+  ]);
 });

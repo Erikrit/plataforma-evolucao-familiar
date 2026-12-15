@@ -22,7 +22,7 @@ import {MARCA_SESSAO} from './publicar-ticket.mjs';
 import {conferirAtivacao, consumirAtivacao} from './ativacao.mjs';
 import {avaliarFalhaHerdada} from './falha-herdada.mjs';
 import {lerPermissoesSessao} from './permissoes-sessao.mjs';
-import {executarChecagem, verificarFingerprint} from './qg.mjs';
+import {arquivosAlterados, executarChecagem, verificarFingerprint} from './qg.mjs';
 
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -38,7 +38,8 @@ const ARQUIVO_CT = /^\.esteira-local\/ct\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}-ct[1-9
 /**
  * Argumentos fixos da sessão. O prompt é só o comando com o id do ticket (slug) e argumentos de
  * lista fechada: nenhum texto do ticket passa pela linha de comando. Desenvolvimento: `/implementar
- * <ticket> --orquestrado` (com `--decidir-duvida` quando o controlador delegou a dúvida). Conselho:
+ * <ticket> --orquestrado` (com `--decidir-duvida` quando o controlador delegou a dúvida, ou
+ * `--retomar` na retomada única depois de TIMEOUT). Conselho:
  * `Conselho: CT curto <arquivo do CT>`. Sem bypass de permissões: edições aceitas, os comandos de
  * `permissoesSessao` (esteira.config.json) liberados por `--allowedTools` — sem depender de
  * settings.json nem settings.local.json —, e qualquer outra coisa que pediria permissão é negada
@@ -52,6 +53,7 @@ export function argumentosSessao({sessaoId, ticket, papel = 'DEV', instrucao = '
   let prompt;
   if (papel === 'DEV' && instrucao === 'IMPLEMENTAR') prompt = `/implementar ${ticket} --orquestrado`;
   else if (papel === 'DEV' && instrucao === 'DECIDIR_DUVIDA') prompt = `/implementar ${ticket} --orquestrado --decidir-duvida`;
+  else if (papel === 'DEV' && instrucao === 'RETOMAR') prompt = `/implementar ${ticket} --orquestrado --retomar`;
   else if (papel === 'CONSELHO' && ARQUIVO_CT.test(ct ?? '')) prompt = `Conselho: CT curto ${ct}`;
   else throw new Error('papel, instrução ou CT inválido');
   // --allowedTools é variádica: a lista termina no próximo argumento de opção (--setting-sources).
@@ -363,6 +365,29 @@ export function concluirCt({raiz, demanda, ct, rel, antes, depois, ticketAntes, 
   return {status: 'SUCESSO', evidencia: {falhas: []}};
 }
 
+// ---------------------------------------------------------------- retomada
+
+const SHA = /^[a-f0-9]{40}$/;
+const PROIBIDO = (p) => /(?:^|\/)(?:\.env(?:\.|$)|backups(?:\/|$)|\.git(?:\/|$))/i.test(p) || /\.(?:pem|key|p12|pfx|sql|dump|bak)$/i.test(p);
+/**
+ * Condição (c) da retomada automática: o ticket ativo é este, com base e arquivos registrados, e
+ * toda alteração desde a base (rastreada ou nova) está no escopo que o publicador aceitaria —
+ * arquivos do ticket, estado, documento do ticket e REGISTRO.md. Qualquer falta devolve false. Só lê.
+ */
+export function escopoDaRetomada({raiz, demanda, ticket}) {
+  const lido = lerConfiguracao(raiz);
+  const d = lido?.estado?.demanda, t = d?.ticketAtivo;
+  if (d?.id !== demanda || t?.ticket !== ticket || !SHA.test(t.base ?? '') || !Array.isArray(t.arquivos) || !t.arquivos.length) return false;
+  if (typeof d.tickets !== 'string' || !d.tickets.startsWith('docs/esteira/tickets/')) return false;
+  const permitido = new Set([...t.arquivos, lido.config.estado, `${d.tickets.replace(/\/$/, '')}/${ticket}.md`, 'docs/esteira/REGISTRO.md']);
+  let alterados;
+  try { alterados = arquivosAlterados(raiz, t.base); } catch { return false; }
+  return alterados.every((p) => permitido.has(p) && !PROIBIDO(p));
+}
+
+/** Prazos por papel de esteira.config.json (orquestrador.msSessaoPorPapel); ausente = tetos. */
+export const prazosDaConfig = (config) => config?.orquestrador?.msSessaoPorPapel;
+
 // ---------------------------------------------------------------- executor de sessão
 
 /**
@@ -408,7 +433,9 @@ export function criarExecutorClaude({raiz, cli, demanda, permissoes, spawnFn = s
     if (fim.code !== 0) return inconclusivo('SESSAO_SAIDA_NAO_ZERO');
     if (headDe(raiz) !== head) return inconclusivo('SESSAO_ALTEROU_HEAD');
     if (papel === 'CONSELHO') return concluirCt({raiz, demanda, ct, rel, antes, depois: fotografia(raiz), ticketAntes, autorizados});
-    return ler({raiz, demanda, ticket, executarNaBase, autorizados, exigirTema: instrucao?.tipo === 'DECIDIR_DUVIDA' ? instrucao.temaId : null});
+    // Retomada de uma sessão que decidia dúvida continua exigindo o tema delegado.
+    const decidindo = instrucao?.tipo === 'RETOMAR' ? instrucao.anterior : instrucao;
+    return ler({raiz, demanda, ticket, executarNaBase, autorizados, exigirTema: decidindo?.tipo === 'DECIDIR_DUVIDA' ? decidindo.temaId : null});
   };
 }
 
@@ -492,7 +519,9 @@ export async function executar({raiz, demanda, dryRun, maxTickets, sinal, public
   const lerTicket = (t) => versoesDoTicket(raiz, lido.estado.demanda.tickets, t)?.depois ?? null;
   let r;
   try {
-    r = await executarBloco({dir, tickets: plano, dependencias, executor, lerTicket, limites: {tickets: maxTickets}, sinal, ...(msGraca ? {msGraca} : {}),
+    const prazos = prazosDaConfig(lido.config);
+    r = await executarBloco({dir, tickets: plano, dependencias, executor, lerTicket, limites: {tickets: maxTickets, ...(prazos !== undefined ? {msSessaoPorPapel: prazos} : {})},
+      sinal, ...(msGraca ? {msGraca} : {}), escopoRetomada: ({ticket}) => escopoDaRetomada({raiz, demanda, ticket}),
       ...(publicar ? {publicar: publicador ?? criarPublicador({raiz, demanda, ativacao: aceita, dir, agora})} : {})});
   } finally {
     // A ativação vale para um bloco: consumida ao fim ou numa parada. Lock de outro processo não é

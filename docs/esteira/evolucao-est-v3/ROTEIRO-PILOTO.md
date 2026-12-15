@@ -47,7 +47,8 @@ Cada ticket recebe sessões novas, com `/implementar <ticket> --orquestrado`. De
 ## 6. Como parar e como recuperar
 
 - **Parar:** Ctrl+C. O controlador encerra a sessão em curso, preserva o WIP e mantém o lock até a recuperação. A ativação é consumida.
-- **Sessão interrompida** (Ctrl+C, timeout, queda): `npm run esteira:executar -- PILOTO-01 --recuperar-sessao <execucaoId> --justificativa "<texto>"`. A sessão é declarada não concluída e o contador não volta. Para retomar, é preciso nova ativação (passo 3) e o mesmo comando de execução.
+- **Timeout com retomada automática:** depois de um TIMEOUT de sessão DEV, o controlador abre sozinho uma única sessão `/implementar <ticket> --orquestrado --retomar`, se o processo e os filhos terminaram, se nada do ticket foi publicado no journal, se as alterações da árvore estão só no escopo do ticket e se há orçamento. A retomada conta sessão e tempo. Segundo TIMEOUT no mesmo ticket, crash, filho sobrevivente ou qualquer condição falsa param para o humano, como abaixo.
+- **Sessão interrompida** (Ctrl+C, timeout sem retomada, queda): `npm run esteira:executar -- PILOTO-01 --recuperar-sessao <execucaoId> --justificativa "<texto>"`. A sessão é declarada não concluída e o contador não volta. Para retomar, é preciso nova ativação (passo 3) e o mesmo comando de execução.
 - **`RECUPERACAO`** (commit possível sem push confirmado): ative de novo e rode `npm run esteira:executar -- PILOTO-01 --recuperar-publicacao <execucaoId> --justificativa "<texto>"`. O publicador é idempotente: só faz o push, nunca outro commit.
 - **`ATIVACAO_REMOTO_MOVIDO`** ou develop remota avançou: alguém publicou durante o bloco. Não forçar e não integrar. O humano reconcilia e, se for o caso, abre um bloco novo com nova ativação.
 - **`ATIVACAO_ADULTERADA`:** o arquivo de ativação mudou durante o bloco. Parar o piloto e investigar antes de qualquer retomada.
@@ -61,3 +62,28 @@ Registrar no relatório do piloto ao fim do T06, não no estado:
 - Sessões por ticket (DEV e CONSELHO) e CTs por ticket, tirados de `sessoesIds` e `cts`.
 - Tempo por ticket, da primeira sessão à publicação, tirado do journal.
 - Paradas, recuperações e testes não executados, inclusive os resultados negativos.
+
+## 8. Resultado do bloco de 15/12
+
+- **Ticket 03 (`03-trilha-estrelas`):** a sessão DEV parou por TIMEOUT aos 30 min, o prazo único da época. O ticket foi concluído à mão no commit `4afd290` da `develop`.
+- **Decisões:** 7 tomadas dentro da faixa delegada e 2 escaladas ao Presidente, ambas legítimas (temas da lista do Presidente).
+- **Achados que viraram ajuste da EST-V3:**
+  - o prazo único de 30 min era curto para DEV e longo para CONSELHO;
+  - o journal registrou `"ms": 0` para a sessão encerrada por TIMEOUT, e o tempo real não entrou no orçamento do bloco;
+  - um TIMEOUT limpo parava o bloco sem nenhuma retomada.
+- **Ajustes:**
+  - `orquestrador.msSessaoPorPapel` em `esteira.config.json`, com DEV 75 min e CONSELHO 15 min (o diagnóstico usa o prazo do DEV), congelado no início do bloco; teto de 4 h e demais limites sem mudança;
+  - o tempo real até o encerramento entra no orçamento em TIMEOUT, Ctrl+C e queda;
+  - retomada automática única por ticket (seção 6).
+
+## 9. Próximo bloco: 04 e 05
+
+Mesmos passos 1 a 6, com o teto em 2 tickets. O 03 já está publicado e fora do plano.
+
+```
+npm run esteira:executar -- PILOTO-01 --dry-run --publicar
+npm run esteira:ativar -- PILOTO-01 --max-tickets 2
+npm run esteira:executar -- PILOTO-01 --max-tickets 2 --publicar
+```
+
+No dry-run, o resultado esperado é `plano: ["04-cobrinha", "05-feira"]`. Se o plano vier diferente, não seguir. Um journal do bloco de 15/12 ainda aberto em `.esteira-local/orquestrador/` precisa estar encerrado antes. Como a configuração mudou, retomar aquele journal dá `CONFIG_DIVERGENTE`.

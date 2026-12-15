@@ -12,7 +12,7 @@ import {executarPerfil} from './qg.mjs';
 import {lerJournal} from './executar-bloco.mjs';
 import {decisoesForaDaFaixa} from './faixa-delegada.mjs';
 import {MARCA_SESSAO, publicarTicket} from './publicar-ticket.mjs';
-import {argumentosSessao, executar, lerRespostaCt} from './sessoes.mjs';
+import {argumentosSessao, escopoDaRetomada, executar, lerRespostaCt} from './sessoes.mjs';
 
 const git = (cwd, ...a) => execFileSync('git', a, {cwd, encoding: 'utf8', windowsHide: true}).trim();
 const ESTADO = 'docs/esteira/estado/atual.json';
@@ -356,6 +356,8 @@ test('AP — sessão orquestrada não chama o publicador: prompt --orquestrado, 
   assert.equal(argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct: '.esteira-local/ct/01-ct1.md', permissoes}).at(-1), 'Conselho: CT curto .esteira-local/ct/01-ct1.md');
   for (const ct of ['../x.md', '.esteira-local/ct/01-ct1.md; rm', 'docs/x.md', '.esteira-local/ct/01-ct0.md']) assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', ct, permissoes}));
   assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', instrucao: 'PUBLICAR', permissoes}));
+  assert.equal(argumentosSessao({sessaoId: id, ticket: '01', instrucao: 'RETOMAR', permissoes}).at(-1), '/implementar 01 --orquestrado --retomar');
+  assert.throws(() => argumentosSessao({sessaoId: id, ticket: '01', papel: 'CONSELHO', instrucao: 'RETOMAR', permissoes}));
 });
 
 // ---------------------------------------------------------------- AQ
@@ -381,4 +383,94 @@ test('AQ — dúvida malformada, tema inexistente ou incoerente: parada segura, 
     assert.equal(r.ct['01-saudacao'], 0);
     assert.equal(existsSync(join(raiz, '.esteira-local', 'ct')), false);
   }
+});
+
+// ---------------------------------------------------------------- ajustes pós-piloto (15/12)
+
+/** Prazo de DEV curto em esteira.config.json, já commitado (a base do ticket inclui a configuração). */
+function comPrazo(raiz, msSessaoPorPapel) {
+  const config = JSON.parse(ler(raiz, 'esteira.config.json'));
+  writeFileSync(join(raiz, 'esteira.config.json'), JSON.stringify({...config, orquestrador: {msSessaoPorPapel}}, null, 2));
+  git(raiz, 'commit', '-qam', 'prazo');
+  const base = git(raiz, 'rev-parse', 'HEAD');
+  const e = lerEstado(raiz);
+  e.demanda.referenciaBase = base;
+  gravarEstado(raiz, e);
+  return base;
+}
+
+/** Assume o ticket como o /implementar (base e arquivos previstos) e deixa trabalho parcial. */
+const assumir = (raiz, base, extras = []) => {
+  const e = lerEstado(raiz);
+  e.demanda.ticketAtivo = {ticket: '01-saudacao', estado: 'IN_PROGRESS', base, arquivos: ['texto.txt']};
+  gravarEstado(raiz, e);
+  writeFileSync(join(raiz, 'texto.txt'), 'Você tem 1 ite\n');
+  for (const p of extras) writeFileSync(join(raiz, p), 'x\n');
+};
+
+/** spawn falso: a 1.ª sessão assume, trabalha e trava até o controlador encerrar; as demais seguem o roteiro. */
+function sessaoQueTrava(aoTravar, roteiro) {
+  const normal = sessaoFalsa(roteiro);
+  const fn = (cli, args, opcoes) => {
+    if (fn.chamadas.length) { const f = normal(cli, args, opcoes); fn.chamadas.push(normal.chamadas.at(-1)); return f; }
+    fn.chamadas.push({cli, args, opcoes});
+    const filho = new EventEmitter();
+    filho.stdout = new EventEmitter();
+    filho.stderr = new EventEmitter();
+    filho.kill = () => setImmediate(() => filho.emit('close', null));
+    setImmediate(() => aoTravar(opcoes.cwd));
+    return filho;
+  };
+  fn.chamadas = [];
+  return fn;
+}
+
+test('retomada automática — TIMEOUT pelo prazo da config abre /implementar --orquestrado --retomar e conclui', async (t) => {
+  const {raiz} = repo(t);
+  const base = comPrazo(raiz, {DEV: 2_000});
+  const spawnFn = sessaoQueTrava((cwd) => assumir(cwd, base), [implementar()]);
+  const r = await rodar(raiz, {spawnFn});
+  assert.equal(r.acao, 'FIM_BLOCO');
+  assert.deepEqual(prompts(spawnFn), ['/implementar 01-saudacao --orquestrado', '/implementar 01-saudacao --orquestrado --retomar']);
+  assert.equal(r.sessoes, 2);
+  assert.ok(r.ms >= 2_000, `ms = ${r.ms}`);
+  const j = journal(raiz);
+  assert.equal(j.estado.config.msSessaoPorPapel.DEV, 2_000, 'prazo congelado da config');
+  assert.equal(j.retomadas.length, 1);
+});
+
+test('retomada automática — alteração fora do escopo do ticket mantém a parada para o humano', async (t) => {
+  const {raiz} = repo(t);
+  const base = comPrazo(raiz, {DEV: 300});
+  const spawnFn = sessaoQueTrava((cwd) => assumir(cwd, base, ['fora.txt']), [implementar()]);
+  const r = await rodar(raiz, {spawnFn});
+  assert.deepEqual([r.motivo, r.recuperacao], ['TIMEOUT', true]);
+  assert.equal(spawnFn.chamadas.length, 1);
+  assert.ok(r.ms >= 300);
+});
+
+test('escopoDaRetomada — só o ticket ativo, com base e arquivos, e alterações no escopo do publicador', async (t) => {
+  const {raiz, base} = repo(t);
+  const esc = () => escopoDaRetomada({raiz, demanda: 'DEMO', ticket: '01-saudacao'});
+  assert.equal(esc(), false, 'sem ticket ativo');
+  assumir(raiz, base);
+  assert.equal(esc(), true);
+  writeFileSync(join(raiz, TICKET), ticketDoc + '\n- [nome do arquivo] mantido\n');
+  assert.equal(esc(), true, 'documento do ticket e estado fazem parte do escopo');
+  assert.equal(escopoDaRetomada({raiz, demanda: 'OUTRA', ticket: '01-saudacao'}), false);
+  assert.equal(escopoDaRetomada({raiz, demanda: 'DEMO', ticket: '02-outro'}), false);
+  writeFileSync(join(raiz, 'fora.txt'), 'x\n');
+  assert.equal(esc(), false, 'arquivo novo fora do escopo');
+  rmSync(join(raiz, 'fora.txt'));
+  writeFileSync(join(raiz, 'esteira.config.json'), '{}');
+  assert.equal(esc(), false, 'configuração alterada');
+});
+
+test('prazo por papel — configuração fora dos tetos recusa o bloco antes de qualquer sessão', async (t) => {
+  const {raiz} = repo(t);
+  comPrazo(raiz, {DEV: 76 * 60 * 1000});
+  const spawnFn = sessaoFalsa([implementar()]);
+  const r = await rodar(raiz, {spawnFn});
+  assert.equal(r.motivo, 'CONFIG_INVALIDA');
+  assert.equal(spawnFn.chamadas.length, 0);
 });

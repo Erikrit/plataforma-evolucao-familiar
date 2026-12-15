@@ -1,13 +1,14 @@
 // Execução de bloco da EST-V3 (T02): lock exclusivo, journal atômico e contagem antes de invocar.
 // O executor é injetado: o executor falso dos testes ou o adaptador de sessão (sessoes.mjs, T04).
 // Publicação só pelo publicador injetado do controlador (publicacao.mjs, T05), registrada no journal
-// antes de chamar. Nada aqui libera lock alheio, mata processo ou reinicia sozinho.
+// antes de chamar. Nada aqui libera lock alheio nem mata processo. A única repetição automática é a
+// retomada única depois de TIMEOUT (retomadaPermitida), com as condições conferidas pelo controlador.
 import {execFileSync} from 'node:child_process';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
 import {hostname} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
-import {congelarConfig, hashConfig, iniciarSessao, novoBloco, registrarCt, registrarSessao, resumoBloco} from './anti-loop.mjs';
+import {congelarConfig, hashConfig, iniciarSessao, novoBloco, orcamentoDisponivel, prazoSessao, registrarCt, registrarSessao, registrarTempo, resumoBloco} from './anti-loop.mjs';
 import {classificarDuvida, duvidaBemFormada, formatarPerguntaPresidente, montarCtCurto, rotearEvento} from './roteamento.mjs';
 
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
@@ -97,6 +98,7 @@ const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { r
 /**
  * Invoca o executor com prazo e cancelamento cooperativo. Em timeout, Ctrl+C ou falha, sinaliza o
  * executor e espera `msGraca`; filhos registrados ainda vivos são relatados, nunca mortos aqui.
+ * `encerrado`: o executor terminou (dentro da graça, se cancelado).
  */
 async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
   const filhos = [];
@@ -104,6 +106,8 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
   const execucao = Promise.resolve()
     .then(() => executor({...ctx, sinal: cancelar.signal, registrarFilho: (pid) => { if (Number.isSafeInteger(pid) && pid > 0) filhos.push(pid); }}))
     .then((valor) => ({tipo: 'RESULTADO', valor}), () => ({tipo: 'FALHA_EXECUTOR'}));
+  let encerrado = false;
+  execucao.then(() => { encerrado = true; });
   let prazo, aoInterromper;
   const corrida = [execucao, new Promise((r) => { prazo = setTimeout(() => r({tipo: 'TIMEOUT'}), msSessao); })];
   if (sinal) corrida.push(new Promise((r) => { aoInterromper = () => r({tipo: 'INTERROMPIDO_EM_SESSAO'}); sinal.addEventListener('abort', aoInterromper, {once: true}); }));
@@ -116,7 +120,7 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca}) {
     await Promise.race([execucao, new Promise((r) => { graca = setTimeout(r, msGraca); })]);
     clearTimeout(graca);
   }
-  return {...saida, vivos: filhos.filter(vivo)};
+  return {...saida, encerrado, vivos: filhos.filter(vivo)};
 }
 
 const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO', 'DUVIDA'];
@@ -195,6 +199,21 @@ function tratarDuvida(j, estado, {ticket, duvida, sessaoId, lerTicket}) {
   return par(c.saida === 'ESTEIRA_VIGENTE' ? 'SEM_FAIXA_DELEGADA' : 'DIAGNOSTICO_TECNICO');
 }
 
+/**
+ * Retomada automática única depois de TIMEOUT do próprio controlador: só para sessão de
+ * desenvolvimento, com o executor encerrado e nenhum filho vivo, nenhuma retomada anterior do
+ * ticket, nenhuma publicação do ticket no journal, orçamento para mais uma sessão e alterações do
+ * working tree só no escopo do ticket (conferidas por `escopoRetomada`, injetado; ausente = não).
+ * Qualquer condição falsa mantém a parada para o humano.
+ */
+function retomadaPermitida(j, estado, {saida, ticket, papel, escopoRetomada}) {
+  if (saida.tipo !== 'TIMEOUT' || papel !== 'DEV' || !saida.encerrado || saida.vivos.length) return false;
+  if ((j.retomadas ?? []).some((r) => r.ticket === ticket)) return false;
+  if ((j.publicacoes ?? []).some((p) => p.ticket === ticket) || j.ultimaAcao?.tipo !== 'INVOCAR') return false;
+  if (!orcamentoDisponivel(estado, ticket)) return false;
+  try { return typeof escopoRetomada === 'function' && escopoRetomada({ticket}) === true; } catch { return false; }
+}
+
 const DESTINOS = ['OPERADOR', 'PRESIDENTE'];
 /**
  * Aplica ao journal o resultado do publicador do controlador (T05). Devolve a parada, ou null para
@@ -228,9 +247,10 @@ function aplicarPublicacao(j, r) {
  * Executa um bloco de tickets em sequência, uma sessão por vez, retomando do journal se existir.
  * Ordem por sessão: confere tetos → contabiliza → grava journal (INICIADA) → invoca → grava resultado.
  * `aoMarcar` é ponto de injeção de falhas para testes (ANTES_DE_INVOCAR, DEPOIS_DE_INVOCAR).
+ * `escopoRetomada({ticket})` confere, depois de um TIMEOUT, se a árvore só mudou no escopo do ticket.
  */
 export async function executarBloco(opcoes = {}) {
-  const {dir, tickets, executor, publicar, lerTicket, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, aoMarcar = () => {}} = opcoes;
+  const {dir, tickets, executor, publicar, lerTicket, limites = {}, sinal, agora = Date.now, msGraca = 2_000, confirmarAmbiente = () => false, escopoRetomada, aoMarcar = () => {}} = opcoes;
   const execucaoId = opcoes.execucaoId ?? randomUUID();
   if (typeof dir !== 'string' || typeof executor !== 'function' || (publicar !== undefined && typeof publicar !== 'function')) return par('ENTRADA_INVALIDA');
   const lock = adquirirLock(dir, {execucaoId, agora});
@@ -294,11 +314,26 @@ export async function executarBloco(opcoes = {}) {
     // Contexto da sessão: só valores do journal (instrução fechada, CT montado, temas autorizados).
     const ctx = {ticket, papel, sessaoId, instrucao: papel === 'DEV' ? (j.instrucao ?? {tipo: 'IMPLEMENTAR'}) : null,
       autorizados: [...(j.autorizados?.[ticket] ?? [])], ...(papel === 'CONSELHO' ? {ct: j.ctPendente?.ct ?? null} : {})};
-    const saida = await invocar(executor, ctx, {msSessao: estado.config.msSessao, sinal, msGraca});
+    const saida = await invocar(executor, ctx, {msSessao: prazoSessao(estado.config, papel), sinal, msGraca});
     aoMarcar('DEPOIS_DE_INVOCAR');
     const ms = Math.max(0, agora() - t0);
 
     if (saida.tipo !== 'RESULTADO' || saida.vivos.length) {
+      // Tempo real até o encerramento (graça incluída), nunca 0, somado ao orçamento do bloco.
+      const decorrido = Math.max(1, ms);
+      registrarTempo(estado, decorrido);
+      j.ultimaAcao.ms = decorrido;
+      Object.assign(j.sessoes.at(-1), {ms: decorrido, fim: saida.vivos.length ? 'FILHO_SOBREVIVENTE' : saida.tipo});
+      if (retomadaPermitida(j, estado, {saida, ticket, papel, escopoRetomada})) {
+        // A sessão de retomada segue retomada.md da skill; conta sessão e tempo como qualquer outra.
+        j.ultimaAcao.status = 'RETOMADA_AUTOMATICA';
+        (j.retomadas ??= []).push({ticket, sessaoId, ms: decorrido, em: new Date(agora()).toISOString()});
+        j.instrucao = {tipo: 'RETOMAR', anterior: j.instrucao ?? null};
+        j.proximoPapel = 'DEV';
+        j.filhos = [];
+        gravar();
+        continue;
+      }
       j.ultimaAcao.status = 'DESCONHECIDA';
       j.filhos = saida.vivos;
       const motivo = saida.vivos.length ? 'FILHO_SOBREVIVENTE' : saida.tipo;
@@ -307,6 +342,8 @@ export async function executarBloco(opcoes = {}) {
     const v = saida.valor;
     if (!resultadoValido(v)) { j.ultimaAcao.status = 'REJEITADA'; return parar(par('RESULTADO_INVALIDO')); }
     j.ultimaAcao.status = 'CONFIRMADA';
+    // Retomada concluída com resultado: as sessões seguintes voltam à instrução que foi retomada.
+    if (papel === 'DEV' && j.instrucao?.tipo === 'RETOMAR') j.instrucao = j.instrucao.anterior ?? null;
     if (v.status === 'COTA') return parar(par('COTA'));
     if (v.status === 'NEEDS_DECISION') {
       // Entradas citadas (ex.: decisões fora da faixa) seguem para o humano, curtas.
@@ -394,8 +431,8 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   if (efeito === 'EXECUTADO') {
     const v = {status: evidencia?.falhas?.length ? 'FAIL' : 'SUCESSO', evidencia};
     if (!resultadoValido(v)) { liberarLock(dir, {execucaoId}); return par('EVIDENCIA_INVALIDA'); }
-    // Duração real desconhecida: conta a sessão inteira.
-    const reg = registrarSessao(j.estado, {ticket: u.ticket, papel: u.papel, ms: j.estado.config.msSessao, evidencia});
+    // Tempo já somado no encerramento (u.ms); sem registro, duração desconhecida: conta o prazo inteiro.
+    const reg = registrarSessao(j.estado, {ticket: u.ticket, papel: u.papel, ms: u.ms !== undefined ? 0 : prazoSessao(j.estado.config, u.papel), evidencia});
     if (reg.acao !== 'PARAR' && v.status === 'SUCESSO') { if (u.papel === 'DEV') j.posicao++; j.proximoPapel = 'DEV'; }
   }
   u.status = 'RECONCILIADA_' + efeito;

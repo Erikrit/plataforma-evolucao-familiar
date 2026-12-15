@@ -2,7 +2,10 @@
 import {lerFaixa,normalizarTema} from './faixa-delegada.mjs';
 // Tetos do piloto (ESPECIFICACAO §5): por causa, CT e sessões por ticket; sessões, tickets, tempo e
 // aceites em aberto por bloco. O operador só reduz (anti-loop.mjs: congelarConfig); nada zera entre tickets.
-export const LIMITES = Object.freeze({correcoes:3, ctTicket:2, sessoesTicket:6, sessoesBloco:16, tickets:3, msBloco:4*60*60*1000, msSessao:30*60*1000, aceitesAbertos:2});
+// Prazo de sessão por papel (ajuste pós-piloto de 15/12): DEV 75 min, CONSELHO 15 min; DIAGNOSTICO usa o do DEV.
+// Os valores do bloco vêm de esteira.config.json (orquestrador.msSessaoPorPapel); estes são os tetos.
+export const LIMITES = Object.freeze({correcoes:3, ctTicket:2, sessoesTicket:6, sessoesBloco:16, tickets:3, msBloco:4*60*60*1000,
+  msSessaoPorPapel:Object.freeze({DEV:75*60*1000, CONSELHO:15*60*1000}), aceitesAbertos:2});
 const slug = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,100}$/;
 const par = motivo => ({acao:'PARAR',motivo});
 const txt = v => typeof v === 'string' ? v : '';

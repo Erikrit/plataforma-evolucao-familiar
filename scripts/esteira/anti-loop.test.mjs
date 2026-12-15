@@ -322,7 +322,7 @@ test('AJ — ticket sem seção Faixa delegada segue a esteira vigente, sem orqu
 test('LIMITES — tetos da ESPECIFICACAO §5 e configuração congelada no início do bloco', async () => {
   const {LIMITES} = await roteamento();
   const {congelarConfig, simularBloco} = await antiLoop();
-  assert.deepEqual({...LIMITES}, {correcoes: 3, ctTicket: 2, sessoesTicket: 6, sessoesBloco: 16, tickets: 3, msBloco: 4 * 60 * 60 * 1000, msSessao: 30 * 60 * 1000, aceitesAbertos: 2});
+  assert.deepEqual({...LIMITES}, {correcoes: 3, ctTicket: 2, sessoesTicket: 6, sessoesBloco: 16, tickets: 3, msBloco: 4 * 60 * 60 * 1000, msSessaoPorPapel: {DEV: 75 * 60 * 1000, CONSELHO: 15 * 60 * 1000}, aceitesAbertos: 2});
   assert.ok(Object.isFrozen(LIMITES));
   assert.equal(congelarConfig({sessoesBloco: 17}), null, 'aumento recusado');
   assert.equal(congelarConfig({desconhecido: 1}), null);
@@ -337,4 +337,45 @@ test('LIMITES — tetos da ESPECIFICACAO §5 e configuração congelada no iníc
   const r = simularBloco([sessao('01', [A]), sessao('01', []), espiao, sessao('02', [])], {limites});
   assert.equal(r.motivo, 'LIMITE_BLOCO');
   assert.equal(r.sessoes, 2);
+});
+
+test('prazo por papel — DEV de 40 min não estoura; CONSELHO de 20 min estoura; tetos só reduzem', async () => {
+  const {LIMITES} = await roteamento();
+  const {congelarConfig, hashConfig, prazoSessao, simularBloco} = await antiLoop();
+  const min = 60_000;
+  let r = simularBloco([sessao('01', [A], {ms: 40 * min}), sessao('01', [], {ms: 40 * min})]);
+  assert.equal(r.acao, 'FIM_REPLAY', 'DEV de 40 min dentro dos 75 min');
+  assert.equal(r.ms, 80 * min);
+  r = simularBloco([sessao('01', [A]), {tipo: 'SESSAO', ticket: '01', papel: 'CONSELHO', ms: 20 * min}]);
+  assert.equal(r.motivo, 'TIMEOUT_SESSAO', 'CONSELHO de 20 min passa dos 15 min');
+  r = simularBloco([sessao('01', [A]), {tipo: 'SESSAO', ticket: '01', papel: 'CONSELHO', ms: 15 * min}]);
+  assert.equal(r.acao, 'FIM_REPLAY', 'CONSELHO no limite exato não estoura');
+  assert.equal(simularBloco([sessao('01', [], {ms: 75 * min + 1})]).motivo, 'TIMEOUT_SESSAO');
+  // Teto do bloco e demais limites não mudam; prazos inválidos ou acima do teto recusados.
+  assert.equal(LIMITES.msBloco, 4 * 60 * min);
+  for (const ruim of [{msSessao: 30 * min}, {msSessaoPorPapel: {DEV: 76 * min}}, {msSessaoPorPapel: {CONSELHO: 16 * min}},
+    {msSessaoPorPapel: {QA: min}}, {msSessaoPorPapel: {DEV: 0}}, {msSessaoPorPapel: [1]}, {msSessaoPorPapel: null}]) {
+    assert.equal(congelarConfig(ruim), null, JSON.stringify(ruim));
+  }
+  const c = congelarConfig({msSessaoPorPapel: {CONSELHO: 10 * min}});
+  assert.deepEqual({...c.msSessaoPorPapel}, {DEV: 75 * min, CONSELHO: 10 * min}, 'papel omitido fica no teto');
+  assert.ok(Object.isFrozen(c.msSessaoPorPapel));
+  assert.equal(prazoSessao(c, 'DIAGNOSTICO'), 75 * min, 'diagnóstico usa o prazo do DEV');
+  // Ordem das chaves não muda o hash da configuração congelada (retomada do journal).
+  assert.equal(hashConfig(congelarConfig({msSessaoPorPapel: {CONSELHO: 9, DEV: 8}})), hashConfig(congelarConfig({msSessaoPorPapel: {DEV: 8, CONSELHO: 9}})));
+});
+
+test('orçamento e tempo real — registrarTempo soma ao bloco, nunca 0; orcamentoDisponivel só lê', async () => {
+  const {congelarConfig, iniciarSessao, novoBloco, orcamentoDisponivel, registrarTempo} = await antiLoop();
+  const estado = novoBloco(congelarConfig({sessoesBloco: 2}));
+  assert.equal(iniciarSessao(estado, {ticket: '01', papel: 'DEV'}).acao, 'SEGUIR');
+  assert.equal(registrarTempo(estado, 1_234).acao, 'SEGUIR');
+  assert.equal(estado.ms, 1_234);
+  assert.equal(orcamentoDisponivel(estado, '01'), true);
+  assert.equal(estado.sessoes, 1, 'conferir orçamento não contabiliza');
+  assert.equal(iniciarSessao(estado, {ticket: '01', papel: 'DEV'}).acao, 'SEGUIR');
+  assert.equal(orcamentoDisponivel(estado, '01'), false, 'sessoesBloco esgotado');
+  assert.equal(estado.parada, null, 'conferir orçamento não para o bloco');
+  const outro = novoBloco(congelarConfig({}));
+  assert.equal(registrarTempo(outro, 0).motivo, 'EVENTO_INVALIDO', 'sessão encerrada nunca registra 0');
 });

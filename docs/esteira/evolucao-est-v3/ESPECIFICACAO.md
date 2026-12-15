@@ -30,7 +30,7 @@ Prevalecem sobre o texto anterior desta especificação onde houver conflito.
 | Conflito material de princípios/pilares | Guardião/Auditor → Diretor IA | Solução compatível L1/L2 ou decisão L3 humana |
 | Mudança estrutural, nova metodologia, novo conceito, requisito de aprovação humana, saúde/privacidade/permissões com impacto material | Presidente humano (após parecer do Conselho) | Aprovação explícita do item e revisão exata |
 | Verificação inconclusiva, auditor ausente, segurança não demonstrada | Parada segura / dono do impedimento | Evidência suficiente, jamais aprovação implícita |
-| Cota, autenticação, motor indisponível, timeout, erro de publicação, lock | Parada operacional | Restaurar ambiente, conferir estado e retomar explicitamente |
+| Cota, autenticação, motor indisponível, timeout, erro de publicação, lock | Parada operacional | Restaurar ambiente, conferir estado e retomar explicitamente. Exceção única: TIMEOUT de sessão DEV com processo e filhos encerrados, nada publicado do ticket no journal, árvore alterada só no escopo do ticket e orçamento disponível abre uma sessão `--retomar`, no máximo 1 por ticket |
 
 O Diretor IA resolve divergência de padrões dentro de sua competência; não reclassifica L3 nem desobriga teste. O Orquestrador valida transições e referências, não julga a qualidade pedagógica nem interpreta parecer como autorização. Especialistas não publicam nem alteram fontes diretamente; sessão principal documenta decisões delegadas com escopo restrito. A aprovação do bloco não é aprovação antecipada de todas as decisões.
 
@@ -84,7 +84,7 @@ Estados operacionais do journal (não novos estados de produto): PREFLIGHT, DEV,
 | FAIL do verificador | volta ao desenvolvimento na mesma causa e no mesmo orçamento; não para o bloco por si só |
 | FALHA_HERDADA | NEEDS_DECISION do verificador **só** por checagem não crítica (todos os motivos do tipo CHECAGEM em `ticketAtivo.verificadorMotivos`, conjunto igual ao das checagens em FAIL na evidência do qg.mjs): o controlador roda a mesma checagem na `demanda.referenciaBase` num worktree temporário (removido ao fim); assinaturaFalhas idêntica → o ticket segue sem Presidente e o controlador grava proposta de ticket de correção em `reports/propostas/*.local.md`, sem tocar nos tickets canônicos. Checagem crítica (`criticos` ou origem crítica), nome de segurança/autorização/isolamento/acesso, motivo de segurança, autorização ou critério, BLOCKED, base inconclusiva e falha nova ou diferente da base: como hoje (Presidente) |
 | Bloco piloto | até 3 tickets, 16 sessões no total, 4 horas de relógio ou cota do motor, o que ocorrer primeiro; nada zera ao trocar de ticket, causa, motor ou CT |
-| Sessão | até 30 min, limite explícito de turnos quando suportado (piloto: 30), saída limitada e timeout de subprocessos |
+| Sessão | prazo por papel (`orquestrador.msSessaoPorPapel`): DEV até 75 min, CONSELHO até 15 min, diagnóstico com o prazo do DEV; o tempo real até o encerramento conta no bloco também em timeout, Ctrl+C e queda; limite explícito de turnos quando suportado (piloto: 30), saída limitada e timeout de subprocessos |
 | Concorrência | 1 controlador e 1 ticket por repositório; revisores somente leitura podem trabalhar paralelamente dentro da sessão |
 | Negativa/aceite humano pendente | zero tentativas automáticas até ação humana ou condição externa comprovada |
 | Falha de publicação ou motor | parada e diagnóstico, sem fallback silencioso para permissões/motor diferentes |
