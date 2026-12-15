@@ -1,0 +1,63 @@
+# Roteiro do piloto supervisionado (EST3-T06)
+
+Bloco de até 3 tickets reservados (03, 04 e 05 do PILOTO-01, conforme `docs/esteira/FILA.md`), com o Presidente presente durante toda a execução. O orquestrador publica no origin real só com a ativação do humano. Merge, PR e deploy continuam humanos.
+
+## 1. Pré-requisitos
+
+- A EST-V3 até a etapa 7 está na `develop`, integrada por PR humano.
+- Checkout principal na `develop`, árvore limpa, e `HEAD` igual a `origin/develop`.
+- Docker com o Postgres de pé, e banco e API locais como no QG (`scripts/verificar-local.sh` prepara os três). Sem eles, o QG-1 sai BLOCKED e o bloco para.
+- `claude --version` responde, e o Claude Code está autenticado.
+- Os tickets 03, 04 e 05 têm `**Faixa delegada:**` válida, escrita pelo humano ou pela triagem, nunca pela sessão. O `ticketAtivo` do estado não está com outro ticket em execução (hoje está com o 02): o humano resolve isso antes de começar.
+- Não há bloco anterior aberto em `.esteira-local/orquestrador/`, ou seja, sem `lock` e sem `journal.json` de bloco não encerrado.
+
+## 2. Dry-run
+
+```
+npm run esteira:executar -- PILOTO-01 --dry-run --publicar
+```
+
+Resultado esperado: `plano: ["03-trilha-estrelas", "04-cobrinha", "05-feira"]` e `efeitos: "nenhum"`. Antes da ativação, `publicacao` deve vir como `RECUSADA:REMOTO_NAO_E_ENSAIO`. Se o plano vier diferente, ler o `motivo` de cada ticket em `examinados` e não seguir.
+
+## 3. Ativação
+
+Num terminal interativo do humano, nunca dentro de uma sessão do Claude:
+
+```
+npm run esteira:ativar -- PILOTO-01 --max-tickets 3
+```
+
+Digitar exatamente `ATIVO O PILOTO PILOTO-01`. O comando grava `.esteira-local/orquestrador/ativacao.json` com a demanda, o teto, a branch `develop`, o SHA de `origin/develop`, a validade de 6 h e um nonce. Repetir o dry-run: `publicacao` deve vir como `CONTROLADOR_ORIGIN_ATIVADO`.
+
+## 4. Execução
+
+```
+npm run esteira:executar -- PILOTO-01 --max-tickets 3 --publicar
+```
+
+Cada ticket recebe sessões novas, com `/implementar <ticket> --orquestrado`. Depois de cada SUCESSO, o controlador confere fingerprint, verificador e críticos, e então publica um commit por ticket em `origin/develop`.
+
+## 5. O que observar
+
+- A linha `sessão <id> · <papel> · ticket <t> · pid <n>` de cada sessão, e se uma sessão de CONSELHO aparece só para um CT curto.
+- Paradas com destino `PRESIDENTE`, que trazem pergunta, opções e requisito. Responder pela governança e retomar explicitamente.
+- `git log origin/develop`, que deve ganhar um commit por ticket, sem commit da sessão e sem nada alheio.
+- No JSON final: `acao`, `motivo`, `publicacoes`, `sessoesIds`, `cts`, `duvidas` e `ativacao: "CONSUMIDA"`.
+
+## 6. Como parar e como recuperar
+
+- **Parar:** Ctrl+C. O controlador encerra a sessão em curso, preserva o WIP e mantém o lock até a recuperação. A ativação é consumida.
+- **Sessão interrompida** (Ctrl+C, timeout, queda): `npm run esteira:executar -- PILOTO-01 --recuperar-sessao <execucaoId> --justificativa "<texto>"`. A sessão é declarada não concluída e o contador não volta. Para retomar, é preciso nova ativação (passo 3) e o mesmo comando de execução.
+- **`RECUPERACAO`** (commit possível sem push confirmado): ative de novo e rode `npm run esteira:executar -- PILOTO-01 --recuperar-publicacao <execucaoId> --justificativa "<texto>"`. O publicador é idempotente: só faz o push, nunca outro commit.
+- **`ATIVACAO_REMOTO_MOVIDO`** ou develop remota avançou: alguém publicou durante o bloco. Não forçar e não integrar. O humano reconcilia e, se for o caso, abre um bloco novo com nova ativação.
+- **`ATIVACAO_ADULTERADA`:** o arquivo de ativação mudou durante o bloco. Parar o piloto e investigar antes de qualquer retomada.
+
+## 7. Métricas a registrar
+
+Registrar no relatório do piloto ao fim do T06, não no estado:
+
+- Chamadas ao Presidente: quantas houve e por quê (motivo da parada, tema e requisito).
+- Dúvidas resolvidas pela faixa delegada (decididas no ticket) e por CT curto, com os pareceres usados.
+- Sessões por ticket (DEV e CONSELHO) e CTs por ticket, tirados de `sessoesIds` e `cts`.
+- Tempo por ticket, da primeira sessão à publicação, tirado do journal.
+- Paradas, recuperações e testes não executados, inclusive os resultados negativos.

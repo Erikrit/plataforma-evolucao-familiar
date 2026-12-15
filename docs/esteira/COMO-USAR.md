@@ -2,7 +2,11 @@
 
 Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e recomenda o próximo passo; você decide.
 
-Antes de executar, conferir estado ativo e [fila integrada](PLANO-UNIFICADO-V2.md); não reabrir tickets cancelados, absorvidos, concluídos ou transferidos. V2 reprovada em 13/12/2026: fechamento e critérios pendentes transferidos ao único ticket 19 do [Piloto 01](tickets/piloto-01/spec.md). Não homologar a versão reprovada para iniciar correções.
+Antes de executar, conferir estado ativo e a fila em [docs/esteira/FILA.md](FILA.md); não reabrir tickets cancelados, absorvidos, concluídos ou transferidos. V2 reprovada em 13/12/2026: fechamento e critérios pendentes transferidos ao único ticket 19 do [Piloto 01](tickets/piloto-01/spec.md). Não homologar a versão reprovada para iniciar correções.
+
+## Evolução planejada — EST-V3
+
+A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). O controlador supervisionado (`npm run esteira:executar`, `esteira:ativar`, `esteira:fila`) só publica no origin real com ativação do Presidente; roteiro em [ROTEIRO-PILOTO.md](evolucao-est-v3/ROTEIRO-PILOTO.md). A esteira vigente e o ticket ativo não mudam até o aceite do piloto.
 
 ## Fluxos
 

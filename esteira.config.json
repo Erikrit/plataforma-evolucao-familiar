@@ -8,10 +8,16 @@
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": { "codex": ".codex/agents", "cursor": ".cursor/agents" } },
   "limiteDemandasConcluidas": 10,
+  "fila": { "reservas": [{ "demanda": "PILOTO-01", "tickets": ["03", "04", "05"], "para": "o bloco do piloto supervisionado da EST-V3 (EST3-T06)", "decisao": "Presidente, 14/12/2026, commit 8bc8a09 da develop" }] },
   "publicacao": { "origensPermitidas": ["https://github.com/Erikrit/plataforma-evolucao-familiar.git", "https://github.com/Erikrit/plataforma-evolucao-familiar", "git@github.com:Erikrit/plataforma-evolucao-familiar.git", "ssh://git@github.com/Erikrit/plataforma-evolucao-familiar.git"] },
   "qg2NoTicket": [
     "^apps/api/prisma/(schema[.]prisma|migrations/|carga-oficial)",
     "^apps/api/src/(auth|autorizacoes)/"
+  ],
+  "permissoesSessao": [
+    "Read", "Grep", "Glob",
+    "Bash(npm run esteira:qg:*)", "Bash(npm run lint:*)", "Bash(npm run typecheck:*)", "Bash(npm run test:afetados:*)", "Bash(npm run regua:niveis -w @pef/api:*)",
+    "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git rev-parse:*)", "Bash(git merge-base:*)", "Bash(git ls-files:*)"
   ],
   "fingerprint": {
     "ignorar": [
@@ -29,6 +35,7 @@
   },
   "recargaLocal": { "requisito": "banco-local", "exceto": ["verificar-tela"] },
   "limiteCapturasVistas": 6,
+  "leituraMaxBytes": 40000,
   "ambienteTela": {
     "urlWeb": "http://localhost:3000",
     "dirWeb": "apps/web",

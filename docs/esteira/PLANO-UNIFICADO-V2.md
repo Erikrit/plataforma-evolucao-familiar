@@ -1,5 +1,7 @@
 # Fila integrada de tickets — V1 em testes / evolução V2
 
+> **Histórico: não usar para escolher ticket.** A fila vigente é [docs/esteira/FILA.md](FILA.md). Este mapa da V2 serve só para auditoria.
+
 ## Revisão de Produto L3 aprovada em 06/12/2026
 
 04B aprovado pelo responsável no celular em 06/12/2026. A curadoria CAT-01 A, CAT-02 A e CAT-03 A insere a retirada dos oito títulos antes da retomada visual do PALCO 05. O pacote 2D aprovado continua na sequência integrada.

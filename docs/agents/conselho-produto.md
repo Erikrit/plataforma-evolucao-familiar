@@ -62,6 +62,10 @@ Resumo do problema, recomendação, benefícios à família, protótipo ou exemp
 
 Piloto 01 — [Evolução da experiência e qualidade dos jogos](../esteira/tickets/piloto-01/spec.md): P01–P04 aprovados em 13/12/2026, V2 reprovada e fechamento transferido ao 19. Árvore da Vida permanece concepção separada, sem inferir aprovação do dossiê.
 
+## Interoperabilidade planejada
+
+A [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) formaliza o retorno de bloqueios por CT e novas sessões por ticket, sem ampliar a autoridade do Conselho, substituir QG ou dispensar aceites humanos. A direção está aprovada; implementação e ativação dependem dos testes de proteção e piloto supervisionado. Até lá, manter o procedimento atual. Quando ativada (EST3-D4), as três tentativas por causa raiz deste conselho e as do projeto ([docs/agents/projeto.md](projeto.md)) passam a ser um **orçamento único**, sem somá-las; CT no meio do ticket é **curto** (pergunta fechada, requisito por ID e linhas, até 2 pareceres, sem QP completo) e o envelope **referencia** estado, ticket e evidência em vez de copiá-los. Sessão aberta pelo controlador com `Conselho: CT curto <arquivo do CT>` segue só o arquivo do CT: convoca apenas os pareceres listados, atualiza a fonte dona, registra a decisão no ticket e preenche a resposta, sem código, estado ou Git. Na resposta, `Pareceres` traz no máximo 2 nomes da lista do CT; `Divergência` diz se escolheram opções diferentes; só nesse caso o diretor-produto sintetiza, no campo próprio `Síntese` e nunca em `Pareceres`. Síntese sem divergência, divergência sem síntese ou terceiro nome em `Pareceres` invalidam a resposta (`CT_RESPOSTA_INVALIDA`).
+
 ## Verificação de instalação
 
 Executar `npm run esteira:sincronizar` e `npm run esteira:validar`; os espelhos devem coincidir com as fontes. Uma sessão real deverá demonstrar a descoberta dos agentes, delegação independente e retorno dos pareceres. Não confundir validação estática com execução multiagente real.

@@ -7,6 +7,9 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lerFaixa } from "./faixa-delegada.mjs";
+import { ARQUIVOS_ORQUESTRADOS, comandoPermitido, comandosCitados, lerPermissoesSessao } from "./permissoes-sessao.mjs";
+import { ARQUIVO_FILA, filaAtualizada, lerReservas } from "./fila.mjs";
 import { comandoExiste } from "./qg.mjs";
 import { diferencasEspelhos, lerFrontmatter } from "./sincronizar-agentes.mjs";
 
@@ -25,6 +28,9 @@ const HOOKS = {
   UserPromptSubmit: "um-ticket-por-sessao.mjs",
 };
 export const SEM_ADAPTADOR = "adaptador ausente — rode /configurar-esteira";
+const LIMITAR_LEITURA = "limitar-leitura.mjs";
+/** Nome de arquivo sem pasta: o agente não o acha sem busca. */
+const NOME_ARQUIVO = /^[\w.-]+\.(?:md|mdc|json|mjs|cjs|js|ts|tsx|ya?ml)$/i;
 const FECHA_ENTREGA = /^\*\*Fecha entrega:\*\*\s*sim\b/im;
 const ABERTOS = ["PENDING", "READY", "IN_PROGRESS", "IN_VALIDATION", "NEEDS_DECISION"];
 const ENCERRADO = /cancel|movid|supersed|encerr|não execut|transferid|descart/i;
@@ -75,6 +81,32 @@ export function validar(raiz = RAIZ_PADRAO) {
     for (const [, alvo] of texto.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
       if (/^[a-z]+:/i.test(alvo)) continue;
       if (!existsSync(join(dirname(arquivo), decodeURIComponent(alvo)))) erro(`${rel(arquivo)}: link quebrado ${alvo}`);
+    }
+  };
+
+  /**
+   * Documento de entrada de agente: links resolvem, `@import` existe e todo caminho de arquivo
+   * citado entre crases parte da raiz e existe. Nome solto (sem pasta) só vale para arquivo da raiz.
+   */
+  const referencias = (arquivo) => {
+    links(arquivo);
+    const texto = ler(arquivo).replace(/```[\s\S]*?```/g, "");
+    const onde = rel(arquivo);
+    for (const [, alvo] of texto.matchAll(/^@(\S+)\s*$/gm)) {
+      if (!existsSync(join(dirname(arquivo), alvo))) erro(`${onde}: import quebrado @${alvo}`);
+    }
+    const nomes = [
+      ...[...texto.matchAll(/`([^`\n]+)`/g)].flatMap(([, c]) => c.split(/\s+/)),
+      ...[...texto.matchAll(/\[([^\]\n]+)\]\(/g)].map(([, t]) => t),
+    ];
+    for (const bruto of nomes) {
+      const nome = bruto.replace(/[,;:.)]+$/, "");
+      if (!nome || /[<>*{}$]|^[-@/]|^[a-z]+:/i.test(nome)) continue;
+      if (nome.includes("/")) {
+        if (/\.[a-z]+$/i.test(nome) && !existsSync(join(raiz, nome))) erro(`${onde}: caminho inexistente a partir da raiz ${nome}`);
+      } else if (NOME_ARQUIVO.test(nome) && !existsSync(join(raiz, nome))) {
+        erro(`${onde}: nome solto ${nome}; use o caminho completo a partir da raiz`);
+      }
     }
   };
 
@@ -157,6 +189,29 @@ export function validar(raiz = RAIZ_PADRAO) {
     return skills.size;
   }
 
+  /**
+   * Modo orquestrado: `permissoesSessao` válida, scripts npm dela existentes no manifesto, e todo
+   * comando de checagem citado nas skills e agentes orquestrados único (sem cd, &&, ;) e coberto pela lista.
+   */
+  function validarPermissoesSessao(config) {
+    const permissoes = lerPermissoesSessao(config);
+    if (!permissoes) {
+      erro("esteira.config.json: permissoesSessao ausente ou inválida (lista não vazia de Read, Grep, Glob e Bash(<prefixo>:*), sem repetição nem comando composto)");
+      return;
+    }
+    // Só a lista fixa: as permissões das checagens qg1 seguem a conferência das próprias checagens (seExistir).
+    for (const p of config.permissoesSessao) {
+      const npm = /^Bash\((npm run \S+):\*\)$/.exec(p)?.[1];
+      if (npm && !comandoExiste(raiz, npm)) erro(`esteira.config.json: permissoesSessao cita script inexistente no package.json: ${npm}`);
+    }
+    for (const arquivo of ARQUIVOS_ORQUESTRADOS) {
+      if (!existsSync(join(raiz, arquivo))) continue;
+      for (const cmd of comandosCitados(ler(join(raiz, arquivo)))) {
+        if (!comandoPermitido(cmd, permissoes)) erro(`${arquivo}: comando fora de permissoesSessao ou composto (cd, &&, ;): ${cmd}`);
+      }
+    }
+  }
+
   function validarAdaptador() {
     const config = lerJson("esteira.config.json");
     if (!config) return;
@@ -180,6 +235,7 @@ export function validar(raiz = RAIZ_PADRAO) {
     };
     for (const p of lista(config.fingerprint?.ignorar ?? [], "fingerprint.ignorar")) regex(p, "fingerprint.ignorar");
     for (const p of lista(config.qg2NoTicket ?? [], "qg2NoTicket")) regex(p, "qg2NoTicket");
+    validarPermissoesSessao(config);
 
     const itens = PERFIS.flatMap((p) => lista(config.perfis?.[p], `perfis.${p}`).map((i) => ({ ...i, onde: `perfis.${p}` })));
     for (const grupo of ["criticos", "smokesPorArea"]) {
@@ -240,9 +296,13 @@ export function validar(raiz = RAIZ_PADRAO) {
     }
 
     for (const nome of ["projeto", "rastreador", "dominio"]) {
-      const arquivo = join(raiz, "docs/agents", `${nome}.md`);
-      if (existsSync(arquivo)) links(arquivo);
-      else erro(`docs/agents/${nome}.md ausente`);
+      if (!existsSync(join(raiz, "docs/agents", `${nome}.md`))) erro(`docs/agents/${nome}.md ausente`);
+    }
+    for (const arquivo of [
+      ...["AGENTS.md", "CLAUDE.md"].map((n) => join(raiz, n)).filter((c) => existsSync(c)),
+      ...listar(join(raiz, "docs/agents")).filter((c) => c.endsWith(".md")),
+    ]) {
+      referencias(arquivo);
     }
     if (config.glossario && !existsSync(join(raiz, config.glossario))) erro(`${config.glossario} ausente`);
 
@@ -251,7 +311,20 @@ export function validar(raiz = RAIZ_PADRAO) {
     else if (ler(claude).trimEnd().split("\n").length >= 40) erro("CLAUDE.md deve ter menos de 40 linhas");
     if (!existsSync(join(raiz, "AGENTS.md"))) erro("AGENTS.md ausente");
 
+    const maxLeitura = config.leituraMaxBytes;
+    if (maxLeitura !== undefined && !(Number.isInteger(maxLeitura) && maxLeitura > 0)) {
+      erro("esteira.config.json: leituraMaxBytes deve ser inteiro positivo");
+    }
     const settings = lerJson(".claude/settings.json");
+    if (settings && maxLeitura !== undefined) {
+      if (!existsSync(join(raiz, ".claude/hooks", LIMITAR_LEITURA))) erro(`.claude/hooks/${LIMITAR_LEITURA} ausente`);
+      const cobreRead = (settings.hooks?.PreToolUse ?? []).some(
+        (g) =>
+          new RegExp(`^(?:${g.matcher ?? ".*"})$`).test("Read") &&
+          g.hooks?.some((h) => [h.command, ...(h.args ?? [])].some((a) => String(a).includes(LIMITAR_LEITURA))),
+      );
+      if (!cobreRead) erro(`.claude/settings.json: leituraMaxBytes sem hook PreToolUse em Read (${LIMITAR_LEITURA})`);
+    }
     if (settings) {
       for (const [evento, script] of Object.entries(HOOKS)) {
         const grupos = settings.hooks?.[evento] ?? [];
@@ -277,20 +350,31 @@ export function validar(raiz = RAIZ_PADRAO) {
       if (typeof config.tickets !== "string" || !config.tickets) erro("esteira.config.json: tickets deve ser texto");
       else validarTickets(config.tickets);
     }
+    if (lerReservas(config) === null) erro("esteira.config.json: fila.reservas fora do formato (demanda, tickets por número, para, decisao)");
+    // Fila gerada: FILA.md existente precisa conferir com o gerado dos tickets e do estado.
+    if (existsSync(join(raiz, ARQUIVO_FILA))) {
+      const f = filaAtualizada(raiz);
+      if (!f.ok) erro(`${ARQUIVO_FILA}: ${f.motivo === "FILA_DESATUALIZADA" ? "desatualizado" : f.motivo} — rode npm run esteira:fila`);
+    }
   }
 
   /**
    * Tickets abertos: a execução não manda rodar QG-2 por ticket (só pelo gatilho `qg2NoTicket`)
    * e cada pasta com ticket aberto tem um ticket aberto marcado `**Fecha entrega:** sim`.
+   * Ticket com `**Faixa delegada:**` traz as três listas no formato; ticket sem a seção é isento.
    */
   function validarTickets(dirTickets) {
     const raizTickets = join(raiz, dirTickets);
     if (!existsSync(raizTickets)) return;
     for (const pasta of readdirSync(raizTickets, { withFileTypes: true }).filter((d) => d.isDirectory())) {
-      const abertos = readdirSync(join(raizTickets, pasta.name))
+      const todos = readdirSync(join(raizTickets, pasta.name))
         .filter((f) => /^\d+[a-z]?-.+\.md$/i.test(f))
-        .map((f) => ({ f, texto: ler(join(raizTickets, pasta.name, f)) }))
-        .filter(({ texto }) => ticketAberto(texto));
+        .map((f) => ({ f, texto: ler(join(raizTickets, pasta.name, f)) }));
+      for (const { f, texto } of todos) {
+        const faixa = lerFaixa(texto);
+        if (faixa && !faixa.ok) erro(`${dirTickets}/${pasta.name}/${f}: Faixa delegada inválida — ${faixa.erros.join("; ")}`);
+      }
+      const abertos = todos.filter(({ texto }) => ticketAberto(texto));
       for (const { f, texto } of abertos) {
         if (qg2PorTicket(texto)) erro(`${dirTickets}/${pasta.name}/${f}: execução manda rodar QG-2 por ticket; use o gatilho qg2NoTicket`);
       }

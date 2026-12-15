@@ -9,6 +9,11 @@
   "espelhos": { "skills": [".agents/skills"], "agentes": {} },
   "limiteDemandasConcluidas": 10,
   "qg2NoTicket": [],
+  "permissoesSessao": [
+    "Read", "Grep", "Glob",
+    "Bash(npm run esteira:qg:*)", "Bash(npm run lint:*)",
+    "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git rev-parse:*)", "Bash(git merge-base:*)", "Bash(git ls-files:*)"
+  ],
   "fingerprint": {
     "ignorar": ["^docs/esteira/estado/", "^docs/esteira/evidencias/", "^docs/esteira/tickets/"]
   },
@@ -31,6 +36,7 @@
   "criticos": [],
   "smokesPorArea": [],
   "limiteCapturasVistas": 6,
+  "leituraMaxBytes": 40000,
   "telasPorArea": [],
   "termosDoProjeto": []
 }

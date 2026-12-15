@@ -37,3 +37,13 @@ Em cada ticket:
 
 - Seção `## Execução no Claude Code` com a linha padrão, que não cita QG-2: `Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push pelo publicador controlado após portões; PR, merge e deploy humanos.`
 - O ticket de homologação ou de regressão da demanda leva a linha `**Fecha entrega:** sim`; só um ticket aberto por pasta. O validador acusa pasta com ticket aberto sem essa linha.
+- Opcional, para tickets novos: seção `**Faixa delegada:**` com três listas curtas de temas separados por `;`. Sem ela, o ticket segue a esteira como hoje; tickets antigos ficam isentos. Se presente, o validador exige as três listas no formato:
+
+  ```markdown
+  **Faixa delegada:**
+  - Desenvolvimento decide: <tema>; <tema>
+  - Especialistas: <tema> → <agente dono>; <tema> → <agente dono>
+  - Presidente: <tema>; <tema>
+  ```
+
+  Tema na faixa não rebaixa decisão humana: L3, aceite, segurança e saúde, criança ou permissão com impacto material vão ao humano mesmo assim. Dúvida em execução escolhe um tema desta lista ou `outro` (texto livre não casa tema), declara a área (`saude`, `crianca`, `permissao` ou `nenhuma`) e a natureza (`TEXTO`, `REGRA`, `DADO`, `PERMISSAO` ou `FLUXO`); com natureza REGRA, DADO ou PERMISSAO vai ao humano se o texto citar saúde, medicamento, dose, exame, dados de criança, permissão, acesso, privacidade, excluir ou apagar. Correções de grafia (acento, maiúsculas, plural, pontuação, sem número nem "não") ficam com o desenvolvimento e se registram no ticket; texto que muda o sentido vai a CT curto com `ux-ui` e `inclusao-seguranca`; TEXTO com delta fora de literais é reclassificado. `outro` L1/L2 vai ao `diretor-produto` só para designar o especialista dono.

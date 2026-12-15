@@ -11,9 +11,9 @@ Carregar só o trecho que a demanda toca: localizar o ID com `grep -n` e ler a f
 | Assunto | Fonte |
 |---|---|
 | Estado, lacunas, homologação | `docs/produto/STATUS-E-ESCOPO.md` |
-| **Fila de tickets V2, dependências e prevenção de duplicações** | **`docs/esteira/PLANO-UNIFICADO-V2.md`**, conferir estado ativo em `atual.json` antes de executar |
+| **Fila de tickets: demanda ativa, próximos elegíveis e reservas** | **`docs/esteira/FILA.md`**; conferir o estado ativo em `docs/esteira/estado/atual.json` antes de executar. `docs/esteira/PLANO-UNIFICADO-V2.md` é histórico da V2 e não serve para escolher ticket |
 | Autoridade, níveis, CT | `docs/produto/GOVERNANCA.md` |
-| Conselho de planejamento, especialistas e fluxo | [conselho-produto.md](conselho-produto.md) |
+| Conselho de planejamento, especialistas e fluxo | [docs/agents/conselho-produto.md](conselho-produto.md) |
 | Visão e limites | `docs/produto/DOCUMENTO-MESTRE.md` |
 | Regra funcional e critérios de aceite | `docs/modulos/<id>/ESPECIFICACAO.md` |
 | Experiência | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` |
@@ -35,7 +35,7 @@ Resumo; a regra está em `docs/produto/GOVERNANCA.md` §4–6.
 - Decisão `APROVADA` ou `DOCUMENTADA` vale até surgir conflito material novo.
 - Incerteza de autorização, saúde ou criança: `NEEDS_DECISION`; seguir só com o trabalho independente.
 
-- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [conselho-produto.md](conselho-produto.md); não acionar para ticket técnico READY. Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
+- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [docs/agents/conselho-produto.md](conselho-produto.md); não acionar para ticket técnico READY. Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
 
 ## Divisão do trabalho
 
@@ -53,6 +53,8 @@ Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependência
 `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`
 
 Até **3 tentativas por causa raiz**; na terceira falha, `BLOCKED` com o diagnóstico.
+
+Na EST-V3 ([docs/esteira/evolucao-est-v3/ESPECIFICACAO.md](../esteira/evolucao-est-v3/ESPECIFICACAO.md)) (EST3-D4), ainda não ativada, este limite e o do Conselho viram um **orçamento único** por causa raiz para as duas esteiras, sem somá-los, e o envelope entre elas **referencia** estado, ticket e evidência em vez de copiá-los. Até a ativação, vale a regra acima.
 
 ## Estado e evidências
 

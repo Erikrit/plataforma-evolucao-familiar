@@ -10,11 +10,11 @@ Branches: `develop` é a referência de desenvolvimento; `master` é a branch pa
 
 A tabela de fontes, a governança L1–L3/CT, os estados e as proibições estão em `docs/agents/projeto.md`. Ler status e governança só na **triagem de demanda nova**; ticket `READY` com aprovação registrada não os relê. Depois, só o trecho da demanda: requisito localizado pelo ID com `grep -n` e lido por faixa de linhas.
 
-**Antes de escolher o próximo ticket V2:** consultar [fila integrada](docs/esteira/PLANO-UNIFICADO-V2.md) e o campo de demanda ativa em `docs/esteira/estado/atual.json`. Executar somente o ticket sem bloqueios; consultar a demanda ativa para a sequência vigente. Decisões de cancelamento, absorção e transferência não autorizam reimplementar atividades antigas.
+**Antes de escolher o próximo ticket V2:** consultar a fila em [docs/esteira/FILA.md](docs/esteira/FILA.md) e o campo de demanda ativa em `docs/esteira/estado/atual.json`. `docs/esteira/PLANO-UNIFICADO-V2.md` é histórico; não usar para escolher ticket. Executar somente o ticket sem bloqueios; consultar a demanda ativa para a sequência vigente. Decisões de cancelamento, absorção e transferência não autorizam reimplementar atividades antigas.
 
 O histórico fechado está no [snapshot Git da V1](https://github.com/Erikrit/plataforma-evolucao-familiar/tree/f58d029658499bdfc3807c0488662c0bc4557dae/docs), **não** na árvore atual; consultar somente para auditoria pontual.
 
-O `atual.json` é **compacto**. Ler o checkpoint e a `demanda` ativa, sem trazer de volta demandas antigas. Ao gravar, preservar os campos correntes e registrar apenas conclusões novas e resumidas. Não copiar documentos inteiros para prompts.
+O `docs/esteira/estado/atual.json` é **compacto**. Ler o checkpoint e a `demanda` ativa, sem trazer de volta demandas antigas. Ao gravar, preservar os campos correntes e registrar apenas conclusões novas e resumidas. Não copiar documentos inteiros para prompts.
 
 ## Conselho de planejamento
 
@@ -27,7 +27,7 @@ Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cu
 Fluxo: `triagem` curta de adoção do planejamento aprovado → `implementar` → fechamento único → `homologar` conforme impacto; `sabatina` e `planejar` apenas para lacunas/conflitos materiais.
 
 - **Implementar:** `tdd` nas costuras → QG-1 → `revisao-codigo` → correções (QG-1 de novo só se o código mudou) → `verificador` uma vez → conclusão com `qg2: PENDENTE_ENTREGA`, fingerprint, `mensagemCommit` e `/clear`. Um ticket por sessão; o hook `um-ticket-por-sessao` bloqueia o segundo `/implementar`.
-- **QG-2 por entrega:** roda uma vez no fechamento (ticket marcado `**Fecha entrega:** sim` ou pedido do humano), com `--entrega` sobre o diff inteiro desde `demanda.referenciaBase` (SHA imutável), e QG-3 se fechar módulo ou herdar fechamento integral. Não repetir QG-3 quando a evidência de entrega integral, base e fingerprint estiver válida. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
+- **QG-2 por entrega:** roda uma vez no fechamento (ticket marcado `**Fecha entrega:** sim` ou pedido do humano), com `--entrega` sobre o diff inteiro desde `demanda.referenciaBase` (SHA imutável), e QG-3 se fechar módulo ou herdar fechamento integral. Não repetir QG-3 quando a evidência de entrega integral, base e fingerprint estiver válida. No ticket, só se o diff casar com `qg2NoTicket` em `esteira.config.json`. Falha vira ticket de correção pela `triagem`. `/homologar` e corpo de PR exigem `node scripts/esteira/qg.mjs --verificar-entrega` em exit 0. Críticos continuam no QG-1.
 - **Portões:** `node scripts/esteira/qg.mjs` gera os status; o agente interpreta. Configuração em `esteira.config.json`.
 - **Subagentes técnicos, somente leitura:** `verificador`, `revisor-padroes`, `revisor-especificacao`; distintos dos especialistas de planejamento.
 - **Entrada humana:** `/esteira`, `/sabatina`, `/planejar`, `/implementar`, `/homologar`, `/melhorar-arquitetura`, `/retro`, `/passagem`, `/configurar-esteira`.
