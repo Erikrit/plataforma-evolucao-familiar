@@ -26,6 +26,9 @@ const HOOKS = {
   UserPromptSubmit: "um-ticket-por-sessao.mjs",
 };
 export const SEM_ADAPTADOR = "adaptador ausente — rode /configurar-esteira";
+const LIMITAR_LEITURA = "limitar-leitura.mjs";
+/** Nome de arquivo sem pasta: o agente não o acha sem busca. */
+const NOME_ARQUIVO = /^[\w.-]+\.(?:md|mdc|json|mjs|cjs|js|ts|tsx|ya?ml)$/i;
 const FECHA_ENTREGA = /^\*\*Fecha entrega:\*\*\s*sim\b/im;
 const ABERTOS = ["PENDING", "READY", "IN_PROGRESS", "IN_VALIDATION", "NEEDS_DECISION"];
 const ENCERRADO = /cancel|movid|supersed|encerr|não execut|transferid|descart/i;
@@ -76,6 +79,32 @@ export function validar(raiz = RAIZ_PADRAO) {
     for (const [, alvo] of texto.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
       if (/^[a-z]+:/i.test(alvo)) continue;
       if (!existsSync(join(dirname(arquivo), decodeURIComponent(alvo)))) erro(`${rel(arquivo)}: link quebrado ${alvo}`);
+    }
+  };
+
+  /**
+   * Documento de entrada de agente: links resolvem, `@import` existe e todo caminho de arquivo
+   * citado entre crases parte da raiz e existe. Nome solto (sem pasta) só vale para arquivo da raiz.
+   */
+  const referencias = (arquivo) => {
+    links(arquivo);
+    const texto = ler(arquivo).replace(/```[\s\S]*?```/g, "");
+    const onde = rel(arquivo);
+    for (const [, alvo] of texto.matchAll(/^@(\S+)\s*$/gm)) {
+      if (!existsSync(join(dirname(arquivo), alvo))) erro(`${onde}: import quebrado @${alvo}`);
+    }
+    const nomes = [
+      ...[...texto.matchAll(/`([^`\n]+)`/g)].flatMap(([, c]) => c.split(/\s+/)),
+      ...[...texto.matchAll(/\[([^\]\n]+)\]\(/g)].map(([, t]) => t),
+    ];
+    for (const bruto of nomes) {
+      const nome = bruto.replace(/[,;:.)]+$/, "");
+      if (!nome || /[<>*{}$]|^[-@/]|^[a-z]+:/i.test(nome)) continue;
+      if (nome.includes("/")) {
+        if (/\.[a-z]+$/i.test(nome) && !existsSync(join(raiz, nome))) erro(`${onde}: caminho inexistente a partir da raiz ${nome}`);
+      } else if (NOME_ARQUIVO.test(nome) && !existsSync(join(raiz, nome))) {
+        erro(`${onde}: nome solto ${nome}; use o caminho completo a partir da raiz`);
+      }
     }
   };
 
@@ -241,9 +270,13 @@ export function validar(raiz = RAIZ_PADRAO) {
     }
 
     for (const nome of ["projeto", "rastreador", "dominio"]) {
-      const arquivo = join(raiz, "docs/agents", `${nome}.md`);
-      if (existsSync(arquivo)) links(arquivo);
-      else erro(`docs/agents/${nome}.md ausente`);
+      if (!existsSync(join(raiz, "docs/agents", `${nome}.md`))) erro(`docs/agents/${nome}.md ausente`);
+    }
+    for (const arquivo of [
+      ...["AGENTS.md", "CLAUDE.md"].map((n) => join(raiz, n)).filter((c) => existsSync(c)),
+      ...listar(join(raiz, "docs/agents")).filter((c) => c.endsWith(".md")),
+    ]) {
+      referencias(arquivo);
     }
     if (config.glossario && !existsSync(join(raiz, config.glossario))) erro(`${config.glossario} ausente`);
 
@@ -252,7 +285,20 @@ export function validar(raiz = RAIZ_PADRAO) {
     else if (ler(claude).trimEnd().split("\n").length >= 40) erro("CLAUDE.md deve ter menos de 40 linhas");
     if (!existsSync(join(raiz, "AGENTS.md"))) erro("AGENTS.md ausente");
 
+    const maxLeitura = config.leituraMaxBytes;
+    if (maxLeitura !== undefined && !(Number.isInteger(maxLeitura) && maxLeitura > 0)) {
+      erro("esteira.config.json: leituraMaxBytes deve ser inteiro positivo");
+    }
     const settings = lerJson(".claude/settings.json");
+    if (settings && maxLeitura !== undefined) {
+      if (!existsSync(join(raiz, ".claude/hooks", LIMITAR_LEITURA))) erro(`.claude/hooks/${LIMITAR_LEITURA} ausente`);
+      const cobreRead = (settings.hooks?.PreToolUse ?? []).some(
+        (g) =>
+          new RegExp(`^(?:${g.matcher ?? ".*"})$`).test("Read") &&
+          g.hooks?.some((h) => [h.command, ...(h.args ?? [])].some((a) => String(a).includes(LIMITAR_LEITURA))),
+      );
+      if (!cobreRead) erro(`.claude/settings.json: leituraMaxBytes sem hook PreToolUse em Read (${LIMITAR_LEITURA})`);
+    }
     if (settings) {
       for (const [evento, script] of Object.entries(HOOKS)) {
         const grupos = settings.hooks?.[evento] ?? [];

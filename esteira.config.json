@@ -29,6 +29,7 @@
   },
   "recargaLocal": { "requisito": "banco-local", "exceto": ["verificar-tela"] },
   "limiteCapturasVistas": 6,
+  "leituraMaxBytes": 40000,
   "ambienteTela": {
     "urlWeb": "http://localhost:3000",
     "dirWeb": "apps/web",

@@ -236,3 +236,32 @@ test("acusa hook sem PowerShell, CLAUDE.md longo e estado inválido", (t) => {
   });
   acusa("estado inválido");
 });
+
+test("acusa link quebrado, import ausente e nome solto em AGENTS.md, CLAUDE.md e docs/agents", (t) => {
+  const { raiz, editar, acusa } = kit(t);
+  editar("AGENTS.md", (x) => `${x}\n[fila](docs/esteira/FALTA.md)\n`);
+  acusa("AGENTS.md: link quebrado docs/esteira/FALTA.md");
+  editar("CLAUDE.md", (x) => `${x}\n@FALTA.md\n`);
+  acusa("CLAUDE.md: import quebrado @FALTA.md");
+  editar("docs/agents/dominio.md", (x) => `${x}\nVer \`DECISOES.md\` e \`GLOSSARIO.md\`.\n`);
+  acusa("docs/agents/dominio.md: nome solto DECISOES.md");
+  editar("docs/agents/projeto.md", (x) => `${x}\nFonte: \`node docs/nao/existe.mjs --x\`; ver \`docs/agents/rastreador.md\`.\n`);
+  acusa("docs/agents/projeto.md: caminho inexistente a partir da raiz docs/nao/existe.mjs");
+  writeFileSync(join(raiz, "docs/agents/extra.md"), "[conselho.md](conselho.md)\n");
+  acusa("docs/agents/extra.md: link quebrado conselho.md");
+  acusa("docs/agents/extra.md: nome solto conselho.md");
+  const erros = validar(raiz).erros.join("\n");
+  assert.ok(!/GLOSSARIO\.md|rastreador\.md/.test(erros), erros);
+});
+
+test("acusa leituraMaxBytes inválido ou sem hook de Read", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson(".claude/settings.json", (s) => {
+    s.hooks.PreToolUse = s.hooks.PreToolUse.filter((g) => g.matcher !== "Read");
+  });
+  acusa("leituraMaxBytes sem hook PreToolUse em Read");
+  editarJson("esteira.config.json", (c) => {
+    c.leituraMaxBytes = "40000";
+  });
+  acusa("leituraMaxBytes deve ser inteiro positivo");
+});

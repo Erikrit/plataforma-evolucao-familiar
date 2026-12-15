@@ -31,6 +31,7 @@
   "criticos": [],
   "smokesPorArea": [],
   "limiteCapturasVistas": 6,
+  "leituraMaxBytes": 40000,
   "telasPorArea": [],
   "termosDoProjeto": []
 }
