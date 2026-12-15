@@ -6,6 +6,13 @@
 
 **Status:** PENDING — aguardando dependências internas do PILOTO-01.
 
+**Reservado:** bloco do piloto supervisionado da EST-V3 (03, 04 e 05), decisão do Presidente em 14/12/2026. Não implementar pelo fluxo atual; o próximo ticket manual segue a fila sem estes três.
+
+**Faixa delegada:**
+- Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes; mensagens de log e diagnóstico; combinação de produtos e quantidades dentro da régua aprovada
+- Especialistas: progressão entre fases e níveis → especialista-jogos; dificuldade de contagem por idade → pedagogia; tempo proporcional ao esforço → desenvolvimento-infantil; legibilidade dos pedidos e da cesta → ux-ui
+- Presidente: aceite no aparelho; trocar cenário, personagem, mecânica ou regra de estrelas; reduzir a lista fiscalizada ou um critério deste ticket; dinheiro, comércio ou nova regra na Feira
+
 **Costura:** `catalogo-jogos-feira-v2.mjs`, motor feira, régua e e2e da partida.
 
 **Risco:** medio

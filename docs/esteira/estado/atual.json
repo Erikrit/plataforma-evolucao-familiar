@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 02 em IN_PROGRESS.",
-  "atualizadoEm": "2026-12-13",
+  "proximaAcao": "PILOTO-01: 02 PENDING_HUMAN; seguir para o próximo ticket.",
+  "atualizadoEm": "2026-12-14",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,10 +22,10 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "02-historias-e-pontos em execução.",
+    "proximaAcao": "02 PENDING_HUMAN (aparelho no 19); próximo ticket desbloqueado da fila.",
     "ticketAtivo": {
       "ticket": "02-historias-e-pontos",
-      "estado": "IN_PROGRESS",
+      "estado": "PENDING_HUMAN",
       "tipo": "melhoria_funcional",
       "risco": "medio",
       "branch": "develop",
@@ -47,7 +47,14 @@
         "PIL-P03-01 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:450-455",
         "PIL-P03-02 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:457-459",
         "PIL-P03-03 docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md:461-463"
-      ]
+      ],
+      "revisao": "Padrões: 0 violações; julgamentos leves (booleano posicional em historias-niveis, comentário fora do lugar — corrigido, passo 2 em 2 decidido em dois lugares). Especificação: P03-01/02/03 atendidos na parte automática; pendências humanas: aparelho 1/8/15, tempo DIF/EST, revisão editorial de intrusas plausíveis/figuras e tema de Pontos.",
+      "qg1": "PASS 9/9 — sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+      "qg2": "PENDENTE_ENTREGA",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+      "pendenciasHumanas": "Aparelho fases 1/8/15 por nível, tempo DIF/EST, toque/teclado 320 px, revisão editorial/tema, ratificar objetivo do Fácil das Histórias sem contagem — roteiro do 19.",
+      "mensagemCommit": "feat(jogos): progressão real em Histórias em cenas e Ligue os Pontos"
     },
     "criteriosAceite": [
       "PIL-P01-01..06",
@@ -62,18 +69,19 @@
       "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
       "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",
       "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
-      "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita."
+      "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
+      "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19."
     ],
-    "atualizadoEm": "2026-12-13",
+    "atualizadoEm": "2026-12-14",
     "verificacao": {
       "qg1": {
-        "status": "BLOCKED",
+        "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-13T20:51:01.641Z",
+        "em": "2026-12-14T10:20:57.967Z",
         "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
-        "head": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
-        "fingerprint": "sha256:648655ad1ef18bc5dcc0d482464b45c41e24061226f6691152025aeeb39ac01d",
+        "head": "035e2db6a5392052d38b08e3cf6b7e40ca67a36a",
+        "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
         "checagens": [
           {
             "nome": "lint",
@@ -95,10 +103,12 @@
           },
           {
             "nome": "authz",
-            "status": "BLOCKED",
+            "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": null,
-            "motivo": "api-local: não respondeu em http://localhost:3001/saude depois de subir"
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
           },
           {
             "nome": "check-e4",
@@ -126,16 +136,15 @@
           },
           {
             "nome": "smoke-lan-sug",
-            "status": "BLOCKED",
+            "status": "PASS",
             "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": null,
-            "motivo": "api-local: não respondeu em http://localhost:3001/saude depois de subir"
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-13T20-51-01-641Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-14T10-20-57-967Z.json"
       }
     },
-    "fingerprint": "sha256:648655ad1ef18bc5dcc0d482464b45c41e24061226f6691152025aeeb39ac01d"
+    "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509"
   },
   "demandasConcluidas": [
     {
