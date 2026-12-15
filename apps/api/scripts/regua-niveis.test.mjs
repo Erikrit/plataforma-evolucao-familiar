@@ -7,11 +7,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { gerarCenariosPorNivel } from "../prisma/catalogo-jogos-estrelas-niveis.mjs";
+import { CATALOGO_JOGO_ESTRELAS_V2 } from "../prisma/catalogo-jogos-estrelas-v2.mjs";
 import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
+import { serializarDados } from "./gerar-estrelas-niveis.mjs";
+import { fonteApi } from "./lib-fonte-api.mjs";
+import { avaliarConfiguracao } from "./lib-regua-jogos.mjs";
 import { aplicarPoliticaNiveis, avaliarNiveisCatalogo, gerarBaseline } from "./lib-regua-niveis.mjs";
 
 const NIVEIS = ["facil", "medio", "dificil", "expert"];
+const { configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 
 /**
  * Pedidos da Feira com `itens` no total. `s` desloca a distribuição (um por nível, para não repetir
@@ -253,10 +259,10 @@ test("saturação na fase 15 dos jogos do P03 ainda não migrados não passa sil
   }
 });
 
-// PILOTO-01, ticket 02 (PIL-P03-01/02/03): Histórias e Ligue os Pontos corrigidos e fiscalizados.
-test("Histórias e Ligue os Pontos migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
+// PILOTO-01, tickets 02 e 03 (PIL-P03-01/02/03/04): títulos corrigidos e fiscalizados.
+test("Histórias, Ligue os Pontos e Trilha das Estrelas migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
   const { migrados } = lerJson("./regua-niveis-migrados.json");
-  for (const id of ["historias-cenas", "ligue-pontos"]) {
+  for (const id of ["historias-cenas", "ligue-pontos", "trilha-estrelas"]) {
     assert.ok(migrados.includes(id), `${id} na lista de migrados`);
     const jogo = real.jogos.find((j) => j.id === id);
     assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);
@@ -275,6 +281,68 @@ test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com meno
     });
   }
   assert.deepEqual(recuos, []);
+});
+
+/**
+ * PIL-P03-04: nenhuma pedra é decorativa. Sem a pedra fixa, o menor percurso de coleta encurta; com o
+ * trecho inteiro da pedra móvel tratado como pedras fixas (uma barreira), ele alonga ou some. Assim a
+ * contagem de pedras da régua só mede obstáculo que de fato muda o caminho.
+ */
+const percursoEstrelas = (cenario) => {
+  const [avaliacao] = avaliarConfiguracao("estrelas", { cenarios: [cenario] }).avaliacoes;
+  return avaliacao.falhas.length ? Infinity : avaliacao.metricas.percurso;
+};
+const trechoComoPedras = ({ centro, y, alcance, raio }) => {
+  // Centros a no máximo um raio de distância (x vale 4/3 da altura): a barreira não tem fresta.
+  const n = Math.ceil((2 * alcance * (4 / 3)) / raio);
+  return Array.from({ length: n + 1 }, (_, i) => [centro - alcance + (2 * alcance * i) / n, y, raio]);
+};
+
+test("Trilha das Estrelas: toda pedra fixa e a pedra móvel mudam o caminho em todos os níveis e variantes", () => {
+  const trilha = jogosAtivos.find((j) => j.id === "trilha-estrelas");
+  const decorativas = [];
+  for (const nivel of NIVEIS) {
+    for (const fase of trilha.fases) {
+      configDoNivel(fase.configuracao, nivel).cenarios.forEach((cenario, v) => {
+        const onde = `${nivel} f${fase.numero} v${v + 1}`;
+        const { pedraMovel: _movel, ...fixas } = cenario;
+        const comPedras = percursoEstrelas(fixas);
+        cenario.pedras.forEach((_, k) => {
+          const sem = { ...fixas, pedras: cenario.pedras.filter((__, o) => o !== k) };
+          if (percursoEstrelas(sem) >= comPedras) decorativas.push(`${onde} pedra ${k + 1}`);
+        });
+        if (cenario.pedraMovel) {
+          const barreira = { ...fixas, pedras: [...cenario.pedras, ...trechoComoPedras(cenario.pedraMovel)] };
+          if (percursoEstrelas(barreira) <= comPedras) decorativas.push(`${onde} pedra móvel`);
+        }
+      });
+    }
+  }
+  assert.deepEqual(decorativas, []);
+});
+
+test("Trilha das Estrelas: dados congelados do catálogo são a saída do gerador", () => {
+  // O gerador leva dezenas de segundos; o catálogo lê os dados. Divergiu: npm run estrelas:gerar -w @pef/api.
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-estrelas-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDados(gerarCenariosPorNivel()));
+});
+
+test("Trilha das Estrelas: níveis com conteúdo próprio no catálogo de origem, sem o deslocamento de fase", () => {
+  // O catálogo oficial já vem enriquecido; o de origem só tem `niveis` quando eles são próprios.
+  const [trilha] = CATALOGO_JOGO_ESTRELAS_V2;
+  const vistos = new Map();
+  for (const fase of trilha.fases) {
+    for (const nivel of NIVEIS) {
+      const config = configDoNivel(fase.configuracao, nivel);
+      if (nivel !== "facil") assert.ok(Array.isArray(fase.configuracao.niveis?.[nivel]?.cenarios), `${nivel} fase ${fase.numero} no catálogo`);
+      config.cenarios.forEach((cenario, v) => {
+        const chave = JSON.stringify(cenario);
+        const onde = `${nivel} fase ${fase.numero} variante ${v + 1}`;
+        assert.equal(vistos.get(chave), undefined, `${onde} repete um cenário de outra fase ou nível`);
+        vistos.set(chave, onde);
+      });
+    }
+  }
 });
 
 test("portão incremental passa no catálogo atual contra a linha de base versionada, sem dar conteúdo por corrigido", () => {

@@ -59,8 +59,8 @@ Em 2026-12-05, o responsável pelo Produto estendeu o perfil **2D Animado** do L
 | Fases | Composição | Dificuldade a verificar |
 |---|---|---|
 | 1–5 | Cinco estrelas e área aberta. Variar posição de largada e ordem espacial da coleta. A fase 1 usa a Exploração de referência. | Comprimento do percurso viável de coleta aumenta ao longo da trilha. |
-| 6–10 | Cinco estrelas e 1, 2, 3, 3 e 3 pedras fixas. Fase 8 usa as Rotas de referência. | Aumentar necessidade de contorno e distância da rota segura com a mesma escala de mapa. |
-| 11–15 | Cinco estrelas, pedras fixas e uma móvel. Fase 13 usa o Desafio de referência. | Variar alcance e posição de passagem da pedra. Aumentar contornos e manter espaço de espera seguro. |
+| 6–10 | Cinco estrelas e 1, 2, 3, 3 e 3 pedras fixas. A fase 8 não usa mais as Rotas de referência: uma das pedras era decorativa, o que a PIL-P03-04 proíbe (M03 §18). Decisão do Presidente de 15/12/2026, PILOTO-01 ticket 03. | Aumentar necessidade de contorno e distância da rota segura com a mesma escala de mapa. |
+| 11–15 | Cinco estrelas, pedras fixas e uma móvel. A fase 13 não usa mais o Desafio de referência, pelo mesmo motivo e pela mesma decisão da fase 8. | Variar alcance e posição de passagem da pedra. Aumentar contornos e manter espaço de espera seguro. |
 
 **RAP-ACE** — Toque e teclado alcançam as cinco estrelas. Uma estrela nunca conta duas vezes. Um toque do outro lado da pedra exige contorno ou novo destino. Pausar e retomar preservam posição, coleta e posição da pedra móvel. Todas as cinco estrelas ficam alcançáveis nas 15 fases, inclusive com movimento reduzido. A vitória só é entregue uma vez ao motor comum.
 

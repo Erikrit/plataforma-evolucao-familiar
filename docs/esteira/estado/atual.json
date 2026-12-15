@@ -23,7 +23,33 @@
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
     "proximaAcao": "Sem ticket ativo; 02 encerrado tecnicamente (aceite no 19). Próximo ticket desbloqueado da fila.",
-    "ticketAtivo": null,
+    "ticketAtivo": {
+      "ticket": "03-trilha-estrelas",
+      "estado": "COMPLETED",
+      "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+      "arquivos": [
+        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-estrelas-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-estrelas-niveis-dados.mjs",
+        "apps/api/scripts/gerar-estrelas-niveis.mjs",
+        "apps/api/package.json",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "docs/modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md",
+        "docs/esteira/tickets/piloto-01/03-trilha-estrelas.md",
+        "docs/esteira/FILA.md"
+      ],
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
+      "qg2": "PENDENTE_ENTREGA",
+      "evidencias": {
+        "qg1": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-15T17-15-51-802Z.json",
+        "resumo": "QG-1 PASS 9/9; regua:niveis trilha-estrelas estrita PASS (catálogo sha256:70bf59bd…); test:regua-niveis 23/23; check-e5 4 níveis × 15 fases × 2 variantes, retrato/paisagem e movimento reduzido; verificador PASS",
+        "aceiteAparelho": "PENDING_HUMAN no ticket 19 (fases 1/8/15; observar pedras de ganho marginal médio f3 v1 e f11 v1)"
+      },
+      "mensagemCommit": "feat(jogos): progressão real na Trilha das Estrelas nos quatro níveis\n\nMédio, Difícil e Expert ganham percursos próprios por fase no lugar do\ndeslocamento com teto (PIL-P03-04): toda pedra muda o caminho, a pedra que\nrola fica nas fases 11–15 e o título passa à fiscalização estrita. Fácil 6–15\nregenerado sem pedras decorativas; cenários gerados ficam congelados.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    },
     "ticketsEncerrados": [
       {
         "ticket": "02-historias-e-pontos",
@@ -61,10 +87,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-14T10:20:57.967Z",
-        "base": "a486514a6b2394d2d5e3a0db3b8dadb931a6d42a",
-        "head": "035e2db6a5392052d38b08e3cf6b7e40ca67a36a",
-        "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509",
+        "em": "2026-12-15T17:15:51.802Z",
+        "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+        "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+        "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
         "checagens": [
           {
             "nome": "lint",
@@ -88,10 +114,7 @@
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
+            "exit": 0
           },
           {
             "nome": "check-e4",
@@ -124,10 +147,60 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-14T10-20-57-967Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-15T17-15-51-802Z.json"
+      },
+      "avulsas": {
+        "regua-niveis": {
+          "status": "PASS",
+          "em": "2026-12-15T16:15:30.515Z",
+          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
+          "checagens": [
+            {
+              "nome": "regua-niveis",
+              "status": "PASS",
+              "comando": "npm run test:regua-niveis -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-regua-niveis-2026-12-15T16-15-30-515Z.json"
+        },
+        "check-e5": {
+          "status": "PASS",
+          "em": "2026-12-15T16:17:19.308Z",
+          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
+          "checagens": [
+            {
+              "nome": "check-e5",
+              "status": "PASS",
+              "comando": "npm run check:e5 -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e5-2026-12-15T16-17-19-308Z.json"
+        },
+        "regua-jogos": {
+          "status": "PASS",
+          "em": "2026-12-15T16:17:51.663Z",
+          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
+          "checagens": [
+            {
+              "nome": "regua-jogos",
+              "status": "PASS",
+              "comando": "npm run test:regua -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-regua-jogos-2026-12-15T16-17-51-663Z.json"
+        }
       }
     },
-    "fingerprint": "sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509"
+    "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da"
   },
   "demandasConcluidas": [
     {

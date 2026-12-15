@@ -611,12 +611,16 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.equal(estrelas.fases.length, 15);
   assert.notEqual(estrelas.ativo, false, "lote 2D ativo no ticket 07");
   const pertoDe = (a, b, raio) => Math.hypot((b[0] - a[0]) * sim.ASPECTO, b[1] - a[1]) <= raio;
-  for (const fase of estrelas.fases) {
-    for (const [variante, cenario] of fase.configuracao.cenarios.entries()) {
+  // PILOTO-01, ticket 03 (PIL-P03-04): o mesmo vale nos quatro níveis, cada um com cenários próprios.
+  const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
+  const porNivel = estrelas.fases.flatMap((fase) => NIVEIS_JOGO.map((nivel) => [fase, nivel, configDoNivel(fase.configuracao, nivel)]));
+  for (const [fase, nivel, configuracao] of porNivel) {
+    assert.ok(configuracao?.cenarios?.length >= 2, `${nivel} fase ${fase.numero}: cenários do nível`);
+    for (const [variante, cenario] of configuracao.cenarios.entries()) {
       // O servidor aceita o cenário do catálogo e o entrega igual à partida.
-      assert.deepEqual(montarConteudoMotor("estrelas", fase.configuracao, () => variante), { tipo: "estrelas", ...cenario });
+      assert.deepEqual(montarConteudoMotor("estrelas", configuracao, () => variante), { tipo: "estrelas", ...cenario });
       for (const [movimentoReduzido, { formato, campo, naTela }] of [false, true].flatMap((m) => FORMATOS.map((f) => [m, f]))) {
-        const onde = `fase ${fase.numero}, variante ${variante + 1}, ${formato}${movimentoReduzido ? ", movimento reduzido" : ""}`;
+        const onde = `${nivel}, fase ${fase.numero}, variante ${variante + 1}, ${formato}${movimentoReduzido ? ", movimento reduzido" : ""}`;
         const controlador = criarControladorEstrelas(cenario, { movimentoReduzido });
         let vitorias = 0;
         controlador.aoConcluir = () => { vitorias += 1; };

@@ -53,6 +53,7 @@
     "check:m01-simp-cad": "node scripts/check-m01-simp-cad.mjs",
     "regua:jogos": "node scripts/regua-jogos.mjs",
     "regua:niveis": "node scripts/regua-niveis.mjs",
+    "estrelas:gerar": "node scripts/gerar-estrelas-niveis.mjs",
     "test:regua-niveis": "node --test scripts/regua-niveis.test.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",
     "test:regras-tempo": "node --test scripts/regras-tempo.test.mjs scripts/tempos-jogos.test.mjs",

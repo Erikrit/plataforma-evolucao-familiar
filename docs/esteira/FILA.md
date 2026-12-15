@@ -27,11 +27,11 @@ Não reimplementar; seguir pelo estado.
 
 Os tickets 03, 04 e 05 ficam reservados para o bloco do piloto supervisionado da EST-V3 (EST3-T06). Decisão: Presidente, 14/12/2026, commit 8bc8a09 da develop. Não implementá-los pelo fluxo manual.
 
-Plano do dry-run (`npm run esteira:executar -- PILOTO-01 --dry-run`): `03-trilha-estrelas`, `04-cobrinha`, `05-feira`.
+Plano do dry-run (`npm run esteira:executar -- PILOTO-01 --dry-run`): `04-cobrinha`, `05-feira`.
 
 | Ticket | Status | Dry-run | Motivo |
 |---|---|---|---|
-| `docs/esteira/tickets/piloto-01/03-trilha-estrelas.md` | PENDING | ENTRA | ELEGIVEL |
+| `docs/esteira/tickets/piloto-01/03-trilha-estrelas.md` | COMPLETED | FORA | STATUS_NAO_ELEGIVEL |
 | `docs/esteira/tickets/piloto-01/04-cobrinha.md` | PENDING | ENTRA | ELEGIVEL |
 | `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | ENTRA | ELEGIVEL |
 

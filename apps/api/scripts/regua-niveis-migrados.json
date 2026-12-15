@@ -2,9 +2,11 @@
   "nota": "PIL-P03-01: títulos fiscalizados de forma estrita pela régua por nível. Um título só entra quando passa todas as variantes (npm run regua:niveis -w @pef/api -- --jogo <id>). Retirar título exige decisão registrada.",
   "migrados": [
     "historias-cenas",
-    "ligue-pontos"
+    "ligue-pontos",
+    "trilha-estrelas"
   ],
   "decisoes": [
-    "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto)."
+    "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto).",
+    "2026-12-15 (PILOTO-01, ticket 03): trilha-estrelas migrado com todas as variantes aprovadas nos 4 níveis × 15 fases e nenhuma pedra decorativa; como no ticket 02, os níveis de cima ficam abaixo da cópia antiga deslocada (sem pedra que rola antes da fase 11), sempre acima do nível de baixo na mesma fase; o Presidente estendeu a este jogo, em 15/12/2026, o aceite de dente de serra do ticket 02."
   ]
 }
