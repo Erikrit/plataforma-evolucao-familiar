@@ -6,7 +6,7 @@ Antes de executar, conferir estado ativo e a fila em [docs/esteira/FILA.md](FILA
 
 ## Evolução planejada — EST-V3
 
-A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). Existe um protótipo de indicação em modo sombra na branch experimental (ver [ensaio 03](evolucao-est-v3/PILOTO-03-SOMBRA.md)); ainda não há orquestrador ativo nem comando de execução automática. A esteira vigente e o ticket ativo não mudam até adoção segura e aceite do piloto.
+A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). O controlador supervisionado (`npm run esteira:executar`, `esteira:ativar`, `esteira:fila`) só publica no origin real com ativação do Presidente; roteiro em [ROTEIRO-PILOTO.md](evolucao-est-v3/ROTEIRO-PILOTO.md). A esteira vigente e o ticket ativo não mudam até o aceite do piloto.
 
 ## Fluxos
 
