@@ -28,6 +28,8 @@ const NUCLEO = [
   "scripts/esteira/falha-herdada.mjs",
   "scripts/esteira/sessoes.mjs",
   "scripts/esteira/publicacao.mjs",
+  "scripts/esteira/ativacao.mjs",
+  "scripts/esteira/fila.mjs",
   "scripts/esteira/publicar-ticket.mjs",
   "scripts/esteira/validar-esteira.test.mjs",
   "scripts/esteira/sincronizar-agentes.mjs",

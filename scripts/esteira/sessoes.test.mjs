@@ -296,3 +296,10 @@ test('elegibilidade — plano vazio explicado no dry-run e na execução real', 
   const r2 = await executar({raiz: vazio.raiz, demanda: 'DEMO', dryRun: true, maxTickets: 3, localizar: () => null});
   assert.equal(r2.explicacao, 'Plano vazio: nenhum ticket PENDING ou READY na pasta (fora por status — COMPLETED: 1).');
 });
+
+test('lerArgs: --recuperar-sessao só sozinho (sessão interrompida, NAO_EXECUTADO)', () => {
+  assert.deepEqual(lerArgs(['DEMO', '--recuperar-sessao', 'id-1', '--justificativa', 'Ctrl+C no piloto']),
+    {dryRun: false, maxTickets: 3, demanda: 'DEMO', recuperarSessao: 'id-1', justificativa: 'Ctrl+C no piloto'});
+  assert.throws(() => lerArgs(['DEMO', '--recuperar-sessao', 'id-1', '--publicar']), /não combina/);
+  assert.throws(() => lerArgs(['DEMO', '--recuperar-sessao', 'id-1', '--recuperar-publicacao', 'id-1']), /não combina/);
+});

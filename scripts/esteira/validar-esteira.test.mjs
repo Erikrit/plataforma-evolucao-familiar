@@ -265,3 +265,17 @@ test("acusa leituraMaxBytes inválido ou sem hook de Read", (t) => {
   });
   acusa("leituraMaxBytes deve ser inteiro positivo");
 });
+
+test("acusa FILA.md desatualizado e reserva fora do formato; fila gerada passa", async (t) => {
+  const { raiz, editarJson, acusa } = kit(t);
+  const { gerarFila } = await import("./fila.mjs");
+  mkdirSync(join(raiz, "docs/esteira"), { recursive: true });
+  writeFileSync(join(raiz, "docs/esteira/FILA.md"), "# Fila editada à mão\n");
+  acusa("docs/esteira/FILA.md: desatualizado");
+  writeFileSync(join(raiz, "docs/esteira/FILA.md"), gerarFila(raiz).texto);
+  assert.deepEqual(validar(raiz).erros, []);
+  editarJson("esteira.config.json", (c) => {
+    c.fila = { reservas: [{ demanda: "X", tickets: ["03"] }] };
+  });
+  acusa("fila.reservas fora do formato");
+});

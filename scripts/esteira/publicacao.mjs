@@ -5,11 +5,16 @@
 // então chama o publicador controlado (publicar-ticket.mjs) com o escopo explícito conferido.
 // Falha depois de um commit possível vira RECUPERACAO: nada é repetido sem ação humana, e a
 // retomada usa o publicador idempotente (commit existente só recebe o push, nunca outro commit).
+// Etapa 7: com uma ativação aceita no início do bloco (ativacao.mjs), o origin real é aceito; a
+// cada publicação o controlador confere que o arquivo da ativação é o mesmo (hash), o prazo, o teto
+// de tickets, a branch develop e que origin/develop está no SHA registrado ou no último commit
+// publicado por este bloco — qualquer outro avanço é de terceiros e para.
 import {spawnSync} from 'node:child_process';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {isAbsolute, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {detectarEnfraquecimento, tocaControle} from './anti-loop.mjs';
+import {branchAtual, lerAtivacao, origemDevelop} from './ativacao.mjs';
 import {arquivosAlterados, selecionarChecagens, verificarFingerprint} from './qg.mjs';
 import {publicarTicket} from './publicar-ticket.mjs';
 
@@ -59,10 +64,30 @@ export function deltaDoTicket(raiz, base) {
 const aceiteDoc = /^\*\*Aceite humano obrigatório:\*\*\s*sim\b/im;
 
 /**
- * Publicador do controlador para `executarBloco`: devolve {acao:'PUBLICADO', commit, estado} ou
- * PARAR. `recuperacao: true` quando um commit pode existir sem push confirmado.
+ * Confere, antes de cada publicação, a ativação aceita no início do bloco. `esperado` é o SHA em
+ * que origin/develop deve estar: o registrado, ou o último commit publicado por este bloco.
  */
-export function criarPublicador({raiz, demanda, publicar = publicarTicket, exigirRemotoDeEnsaio = true}) {
+function conferirAtivacaoNoBloco({raiz, dir, aceita, esperado, publicados, agora}) {
+  const l = lerAtivacao(dir);
+  if (!l.ok || l.hash !== aceita.hash) return par('ATIVACAO_ADULTERADA', 'PRESIDENTE');
+  const a = aceita.ativacao;
+  if (agora() >= Date.parse(a.expiraEm)) return par('ATIVACAO_VENCIDA');
+  if (publicados >= a.maxTickets) return par('ATIVACAO_ESGOTADA');
+  if (branchAtual(raiz) !== 'develop') return par('ATIVACAO_FORA_DE_DEVELOP');
+  const remoto = origemDevelop(raiz);
+  if (!remoto) return par('REMOTO_ILEGIVEL');
+  if (remoto !== esperado) return par('ATIVACAO_REMOTO_MOVIDO', 'OPERADOR', {esperado, remoto});
+  return null;
+}
+
+/**
+ * Publicador do controlador para `executarBloco`: devolve {acao:'PUBLICADO', commit, estado} ou
+ * PARAR. `recuperacao: true` quando um commit pode existir sem push confirmado. Com `ativacao`
+ * (resultado aceito de `conferirAtivacao`) e `dir`, publica no origin real nos limites dela;
+ * sem ela, só em remoto de ensaio.
+ */
+export function criarPublicador({raiz, demanda, publicar = publicarTicket, exigirRemotoDeEnsaio = true, ativacao = null, dir, agora = Date.now}) {
+  let esperado = ativacao?.ativacao?.origemSha, publicados = 0;
   return async ({ticket}) => {
     let estado, config;
     try {
@@ -72,7 +97,10 @@ export function criarPublicador({raiz, demanda, publicar = publicarTicket, exigi
     const d = estado?.demanda, t = d?.ticketAtivo, v = d?.verificacao?.qg1;
     if (d?.id !== demanda || t?.ticket !== ticket) return par('TICKET_NAO_REGISTRADO');
     if (!sha.test(t.base ?? '')) return par('BASE_INVALIDA');
-    if (exigirRemotoDeEnsaio && !remotoDeEnsaio(raiz)) return par('REMOTO_NAO_E_ENSAIO');
+    if (ativacao) {
+      const p = conferirAtivacaoNoBloco({raiz, dir, aceita: ativacao, esperado, publicados, agora});
+      if (p) return p;
+    } else if (exigirRemotoDeEnsaio && !remotoDeEnsaio(raiz)) return par('REMOTO_NAO_E_ENSAIO');
 
     // 1. Fingerprint e verificador, conferidos agora pelo controlador.
     let fp;
@@ -107,6 +135,8 @@ export function criarPublicador({raiz, demanda, publicar = publicarTicket, exigi
     const headAntes = headDe(raiz);
     try {
       const r = publicar({raiz, demanda, ticket, escopo: delta.arquivos});
+      esperado = r.commit;
+      publicados++;
       return {acao: 'PUBLICADO', commit: r.commit, estado: r.estado};
     } catch (e) {
       const erro = String(e?.message ?? e).slice(0, 200);

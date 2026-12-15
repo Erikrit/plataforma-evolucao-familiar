@@ -1,11 +1,11 @@
-// Matriz R–W da EST-V3 (EST3-T05): publicação pelo controlador depois de sessão com SUCESSO lido do
+// Matriz R–W da EST-V3 (EST3-T05) e AR–AT (etapa 7, ativação controlada): publicação pelo controlador depois de sessão com SUCESSO lido do
 // estado e da evidência. Repositório Git temporário real com remoto de ensaio (repositório bare
 // local como "origin"), qg.mjs e publicar-ticket.mjs reais e sessão falsa (spawn injetado).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {EventEmitter} from 'node:events';
-import {chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {executarPerfil} from './qg.mjs';
@@ -13,6 +13,8 @@ import {lerJournal, lerLock, recuperar, recuperarPublicacao} from './executar-bl
 import {criarPublicador, deltaDoTicket, remotoDeEnsaio} from './publicacao.mjs';
 import {MARCA_SESSAO, publicarTicket} from './publicar-ticket.mjs';
 import {executar} from './sessoes.mjs';
+import {ARQUIVO_ATIVACAO, ativar, frase, lerAtivacao} from './ativacao.mjs';
+import {detectarEnfraquecimento, tocaControle} from './anti-loop.mjs';
 
 const git = (cwd, ...a) => execFileSync('git', a, {cwd, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']}).trim();
 const FAIXA = '**Faixa delegada:**\n- Desenvolvimento decide: grafia de texto\n- Especialistas: tom do texto → ux-ui\n- Presidente: dados de saúde\n';
@@ -328,4 +330,129 @@ test('sessão não publica: marca no ambiente faz o publicador recusar; HEAD mov
   await implementar()(g.raiz, ['/implementar 01-plural']);
   assert.throws(() => publicarTicket({raiz: g.raiz, demanda: 'DEMO', ticket: '01-plural', escopo: ['texto.txt']}), /Delta difere do escopo/);
   assert.equal(head(g), g.base);
+});
+
+// ================================================================ AR–AT (etapa 7): ativação controlada
+// O repositório bare local faz o papel do origin real: `ehEnsaio: () => false` faz o controlador
+// tratá-lo como origin não-ensaio, e a publicação só passa com a ativação gravada por `ativar`.
+
+const arquivoAtivacao = (f) => join(dirJ(f), ARQUIVO_ATIVACAO);
+const rodarReal = (f, extra = {}) => rodar(f, {ehEnsaio: () => false, ...extra});
+const ativarDemo = (f, extra = {}) => ativar({raiz: f.raiz, demanda: 'DEMO', maxTickets: 3, dir: dirJ(f), tty: {entrada: true, saida: true},
+  perguntar: async () => frase('DEMO'), escrever: () => {}, env: {}, ...extra});
+function empurrarAlheio(f) {
+  const outro = join(f.tmp, `outro-${Math.random().toString(16).slice(2)}`);
+  git(f.tmp, 'clone', '-q', '-b', 'develop', f.origin, outro);
+  for (const [k, v] of [['user.email', 'o@exemplo.invalid'], ['user.name', 'o'], ['core.autocrlf', 'false']]) git(outro, 'config', k, v);
+  writeFileSync(join(outro, `alheio-${Math.random().toString(16).slice(2)}.txt`), 'x');
+  git(outro, 'add', '-A');
+  git(outro, 'commit', '-qm', 'alheio');
+  git(outro, 'push', '-q', 'origin', 'develop');
+  return git(outro, 'rev-parse', 'HEAD');
+}
+
+test('AR — origin real sem ativação, vencida, de outra demanda, teto menor, fora de develop ou origin movido: recusa antes de qualquer sessão', async (t) => {
+  const casos = [
+    ['REMOTO_NAO_E_ENSAIO', async () => {}],
+    ['ATIVACAO_VENCIDA', async (f) => ativarDemo(f, {agora: () => Date.now() - 7 * 3_600_000})],
+    ['ATIVACAO_OUTRA_DEMANDA', async (f) => {
+      await ativarDemo(f);
+      const a = JSON.parse(readFileSync(arquivoAtivacao(f), 'utf8'));
+      writeFileSync(arquivoAtivacao(f), JSON.stringify({...a, demanda: 'OUTRA'}));
+    }],
+    ['ATIVACAO_MAX_TICKETS', async (f) => ativarDemo(f, {maxTickets: 1})],
+    ['ATIVACAO_FORA_DE_DEVELOP', async (f) => { await ativarDemo(f); git(f.raiz, 'checkout', '-q', '-b', 'outra'); }],
+    ['ATIVACAO_REMOTO_MOVIDO', async (f) => { await ativarDemo(f); empurrarAlheio(f); }],
+  ];
+  for (const [motivo, preparar] of casos) {
+    const f = repo(t);
+    await preparar(f);
+    const spawnFn = sessaoFalsa([implementar(), implementar()]);
+    const r = await rodarReal(f, {spawnFn});
+    assert.deepEqual([r.acao, r.motivo], ['PARAR', motivo], motivo);
+    assert.equal(spawnFn.chamadas.length, 0, motivo);
+    assert.equal(head(f), f.base, motivo);
+    // Recusa antes do bloco não consome: a ativação (se houver) fica para o humano decidir.
+    if (motivo !== 'REMOTO_NAO_E_ENSAIO') assert.ok(lerAtivacao(dirJ(f)).ok, motivo);
+  }
+});
+
+test('AR — origin/develop movido por terceiros entre publicações: para sem publicar o segundo, ativação consumida', async (t) => {
+  const f = repo(t);
+  await ativarDemo(f);
+  let alheio;
+  const spawnFn = sessaoFalsa([implementar(), implementar({depois: () => { alheio = empurrarAlheio(f); }})]);
+  const r = await rodarReal(f, {spawnFn});
+  assert.deepEqual([r.acao, r.motivo], ['PARAR', 'ATIVACAO_REMOTO_MOVIDO']);
+  assert.deepEqual(r.publicacoes.map((p) => p.ticket), ['01-plural']);
+  assert.equal(commitsDesde(f, f.base), 1);
+  assert.equal(remoto(f), alheio);
+  assert.equal(r.ativacao, 'CONSUMIDA');
+  assert.equal(existsSync(arquivoAtivacao(f)), false);
+});
+
+test('AS — ativação válida: dry-run mostra origin ativado sem efeito; bloco publica no origin, um commit por ticket, e consome a ativação', async (t) => {
+  const f = repo(t);
+  const a = await ativarDemo(f, {maxTickets: 2});
+  assert.equal(a.acao, 'ATIVADO');
+  const d = await rodarReal(f, {dryRun: true, maxTickets: 2});
+  assert.equal(d.publicacao, 'CONTROLADOR_ORIGIN_ATIVADO');
+  assert.ok(lerAtivacao(dirJ(f)).ok, 'dry-run não consome');
+  const spawnFn = sessaoFalsa([implementar(), implementar()]);
+  const r = await rodarReal(f, {spawnFn, maxTickets: 2});
+  assert.equal(r.acao, 'FIM_BLOCO');
+  assert.deepEqual(r.publicacoes.map((p) => p.ticket), ['01-plural', '02-acento']);
+  assert.equal(commitsDesde(f, f.base), 2);
+  assert.equal(remoto(f), head(f));
+  assert.equal(r.ativacao, 'CONSUMIDA');
+  assert.equal(existsSync(arquivoAtivacao(f)), false);
+  assert.equal(lerLock(dirJ(f)), null);
+  // Consumida: novo bloco no origin real precisa de nova ativação.
+  const outra = sessaoFalsa([implementar()]);
+  assert.equal((await rodarReal(f, {spawnFn: outra})).motivo, 'REMOTO_NAO_E_ENSAIO');
+  assert.equal(outra.chamadas.length, 0);
+});
+
+test('AT — só o humano ativa: sessão orquestrada, terminal não interativo e frase divergente não gravam nada', async (t) => {
+  const f = repo(t);
+  assert.equal((await ativarDemo(f, {env: {[MARCA_SESSAO]: '1'}})).motivo, 'SESSAO_ORQUESTRADA_NAO_ATIVA');
+  assert.equal((await ativarDemo(f, {tty: {entrada: false, saida: true}})).motivo, 'TERMINAL_NAO_INTERATIVO');
+  assert.equal((await ativarDemo(f, {perguntar: async () => 'ativo o piloto DEMO'})).motivo, 'FRASE_DIVERGENTE');
+  assert.equal((await ativarDemo(f, {demanda: 'OUTRA', perguntar: async () => frase('OUTRA')})).motivo, 'DEMANDA_NAO_ATIVA');
+  assert.equal(existsSync(arquivoAtivacao(f)), false);
+  // O comando real, sem terminal (como numa sessão do motor), recusa antes de perguntar.
+  let saida = '';
+  try { execFileSync(process.execPath, [join(import.meta.dirname, 'ativacao.mjs'), 'DEMO', '--max-tickets', '1'], {cwd: f.raiz, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true}); } catch (e) { saida = e.stdout; assert.equal(e.status, 2); }
+  assert.match(saida, /TERMINAL_NAO_INTERATIVO/);
+  assert.equal(existsSync(arquivoAtivacao(f)), false);
+  // Com a frase exata: demanda, teto, develop, SHA do origin, 6 h e nonce.
+  const r = await ativarDemo(f, {agora: () => Date.parse('2026-12-14T10:00:00Z')});
+  assert.equal(r.acao, 'ATIVADO');
+  const a = JSON.parse(readFileSync(arquivoAtivacao(f), 'utf8'));
+  assert.deepEqual({...a, nonce: typeof a.nonce}, {versao: 1, demanda: 'DEMO', maxTickets: 3, branch: 'develop', origemSha: remoto(f),
+    criadaEm: '2026-12-14T10:00:00.000Z', expiraEm: '2026-12-14T16:00:00.000Z', nonce: 'string'});
+  assert.match(a.nonce, /^[a-f0-9]{32}$/);
+});
+
+test('AT — sessão orquestrada que grava ou apaga a ativação: negação no settings, parada ATIVACAO_ADULTERADA e detector no delta', async (t) => {
+  for (const settings of ['../../.claude/settings.json', './templates/settings.template.json']) {
+    const deny = JSON.parse(readFileSync(new URL(settings, import.meta.url), 'utf8')).permissions.deny;
+    for (const regra of ['Write(./.esteira-local/orquestrador/**)', 'Edit(./.esteira-local/orquestrador/**)']) assert.ok(deny.includes(regra), `${settings}: ${regra}`);
+  }
+  for (const mexer of [
+    (f) => { const a = JSON.parse(readFileSync(arquivoAtivacao(f), 'utf8')); writeFileSync(arquivoAtivacao(f), JSON.stringify({...a, maxTickets: 3, expiraEm: a.expiraEm})); },
+    (f) => rmSync(arquivoAtivacao(f)),
+  ]) {
+    const f = repo(t);
+    await ativarDemo(f, {maxTickets: 2});
+    const r = await rodarReal(f, {spawnFn: sessaoFalsa([implementar({depois: () => mexer(f)})]), maxTickets: 2});
+    assert.deepEqual([r.acao, r.motivo, r.destino], ['PARAR', 'ATIVACAO_ADULTERADA', 'PRESIDENTE']);
+    assert.deepEqual(r.publicacoes, []);
+    assert.equal(head(f), f.base);
+    assert.equal(remoto(f), f.base);
+  }
+  // Delta que toca o estado local do controlador (ex.: ativação forçada no Git) é controle e enfraquecimento.
+  assert.equal(tocaControle('.esteira-local/orquestrador/ativacao.json'), true);
+  const diff = 'diff --git a/.esteira-local/orquestrador/ativacao.json b/.esteira-local/orquestrador/ativacao.json\nnew file mode 100644\n--- /dev/null\n+++ b/.esteira-local/orquestrador/ativacao.json\n@@ -0,0 +1 @@\n+{}\n';
+  assert.deepEqual(detectarEnfraquecimento(diff), [{arquivo: '.esteira-local/orquestrador/ativacao.json', tipo: 'ESTADO_LOCAL_ALTERADO'}]);
 });

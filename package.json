@@ -23,10 +23,12 @@
     "esteira:qg": "node scripts/esteira/qg.mjs",
     "esteira:validar": "node scripts/esteira/validar-esteira.mjs",
     "esteira:sincronizar": "node scripts/esteira/sincronizar-agentes.mjs",
-    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/servidores-locais.test.mjs scripts/esteira/validar-esteira.test.mjs scripts/esteira/verificar-tela.test.mjs scripts/esteira/publicar-ticket.test.mjs scripts/esteira/orquestrador-sombra.test.mjs scripts/esteira/anti-loop.test.mjs scripts/esteira/executar-bloco.test.mjs scripts/esteira/replay-est-v3.test.mjs scripts/esteira/falha-herdada.test.mjs scripts/esteira/sessoes.test.mjs scripts/esteira/publicacao.test.mjs scripts/esteira/orquestrado.test.mjs",
+    "esteira:testar": "node scripts/esteira/testar-hooks.mjs && node --test scripts/esteira/qg.test.mjs scripts/esteira/servidores-locais.test.mjs scripts/esteira/validar-esteira.test.mjs scripts/esteira/verificar-tela.test.mjs scripts/esteira/publicar-ticket.test.mjs scripts/esteira/orquestrador-sombra.test.mjs scripts/esteira/anti-loop.test.mjs scripts/esteira/executar-bloco.test.mjs scripts/esteira/replay-est-v3.test.mjs scripts/esteira/falha-herdada.test.mjs scripts/esteira/sessoes.test.mjs scripts/esteira/publicacao.test.mjs scripts/esteira/orquestrado.test.mjs scripts/esteira/fila.test.mjs",
     "esteira:tela": "node scripts/esteira/verificar-tela.mjs",
     "esteira:sombra": "node scripts/esteira/orquestrador-sombra.mjs",
-    "esteira:executar": "node scripts/esteira/sessoes.mjs"
+    "esteira:executar": "node scripts/esteira/sessoes.mjs",
+    "esteira:ativar": "node scripts/esteira/ativacao.mjs",
+    "esteira:fila": "node scripts/esteira/fila.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

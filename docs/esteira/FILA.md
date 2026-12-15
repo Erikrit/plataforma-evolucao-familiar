@@ -1,26 +1,44 @@
 # Fila de tickets
 
-Fonte curta para escolher o próximo ticket. O estado vivo está em `docs/esteira/estado/atual.json` e no `**Status:**` de cada ticket. Se houver divergência, o estado e o ticket valem. Conferir na `develop` antes de executar. Os caminhos abaixo partem da raiz. Ler cada ticket só quando ele for escolhido.
+<!-- Gerado por `npm run esteira:fila` a partir dos tickets, do estado e de `fila.reservas` em esteira.config.json. Não editar à mão: o `npm run esteira:validar` acusa divergência. -->
+
+Fonte curta para escolher o próximo ticket. O estado vivo está em `docs/esteira/estado/atual.json` e no `**Status:**` de cada ticket; se divergirem, eles valem. Conferir na `develop` antes de executar. Ler cada ticket só quando ele for escolhido.
 
 ## Demanda ativa
 
-**PILOTO-01**, com a spec em `docs/esteira/tickets/piloto-01/spec.md`. É a única demanda ativa. QG-2, QG-3 e o aceite final ficam só no ticket 19 (`docs/esteira/tickets/piloto-01/19-fechamento-piloto.md`), que recebe as pendências da V2 reprovada.
+**PILOTO-01** (IN_PROGRESS), tickets em `docs/esteira/tickets/piloto-01`, spec em `docs/esteira/tickets/piloto-01/spec.md`. É a única demanda ativa. Fechamento da entrega (QG-2, QG-3 e aceite final): `docs/esteira/tickets/piloto-01/19-fechamento-piloto.md`.
 
 ## Próximos elegíveis (fila manual)
 
-Tickets elegíveis são os que estão `PENDING`/`READY` e cujos bloqueios já foram satisfeitos. O de menor número vem primeiro. Pular a reserva abaixo.
+Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma regra do dry-run do orquestrador, sem exigir Faixa delegada. O de menor número vem primeiro. Os reservados ficam fora.
 
-| Ticket | Bloqueio | Observação |
+| Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md` | nenhum | P01; destrava o 08 |
-| `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | nenhum | P02; exige aceite visual do protótipo antes do 10 |
+| `docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md` | PENDING | nenhum |
+| `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | PENDING | nenhum |
 
-O 02 (`docs/esteira/tickets/piloto-01/02-historias-e-pontos.md`) tem o fechamento técnico na `develop`, e o aceite de aparelho foi transferido ao 19. Não reimplementar. Os demais tickets esperam a sua cadeia: 06 depende de 02–05, 08 de 07, 10–11c de 09 e 12–18 de 06 em série. O 19 depende de 01–18.
+## Em andamento
 
-## Reserva do piloto EST-V3
+Não reimplementar; seguir pelo estado.
 
-Os tickets 03 (`docs/esteira/tickets/piloto-01/03-trilha-estrelas.md`), 04 (`docs/esteira/tickets/piloto-01/04-cobrinha.md`) e 05 (`docs/esteira/tickets/piloto-01/05-feira.md`) ficam reservados ao bloco do piloto supervisionado da EST-V3 (EST3-T06). A decisão é do Presidente, de 14/12/2026, e está no commit `8bc8a09` da `develop`. Não implementá-los pelo fluxo manual.
+- `docs/esteira/tickets/piloto-01/02-historias-e-pontos.md` — IN_PROGRESS
+
+## Reserva
+
+Os tickets 03, 04 e 05 ficam reservados para o bloco do piloto supervisionado da EST-V3 (EST3-T06). Decisão: Presidente, 14/12/2026, commit 8bc8a09 da develop. Não implementá-los pelo fluxo manual.
+
+Plano do dry-run (`npm run esteira:executar -- PILOTO-01 --dry-run`): vazio.
+
+| Ticket | Status | Dry-run | Motivo |
+|---|---|---|---|
+| `docs/esteira/tickets/piloto-01/03-trilha-estrelas.md` | PENDING | FORA | SEM_FAIXA_DELEGADA |
+| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | PENDING | FORA | SEM_FAIXA_DELEGADA |
+| `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | FORA | SEM_FAIXA_DELEGADA |
+
+## Dependência não reconhecida
+
+`**Bloqueado por:**` fora do formato (números separados por vírgula, ou "nenhum") deixa o ticket fora das duas filas até conferência humana: 10, 11, 11a, 11b, 11c, 12, 13, 14, 15, 16, 17, 18 e 19.
 
 ## Não reabrir
 
-Tickets `COMPLETED`, cancelados, absorvidos ou transferidos não voltam à fila. A ordem da V2 está em `docs/esteira/PLANO-UNIFICADO-V2.md`, que serve só como histórico e não deve ser usado para escolher ticket.
+Tickets `COMPLETED`, cancelados, absorvidos ou transferidos não voltam à fila.

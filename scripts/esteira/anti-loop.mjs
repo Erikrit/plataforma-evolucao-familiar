@@ -81,10 +81,13 @@ const TESTE = /(?:^|\/)(?:tests?|__tests__|e2e)\/|\.(?:test|spec)\.[cm]?[jt]sx?$
 const ASSERCAO = /\bassert(?:\.\w+)?\s*\(|\bexpect\s*\(|\.should\b|\bt\.(?:is|not|equal|deepEqual|ok|true|false|throws|regex)\s*\(/;
 const DECLARA_TESTE = /\b(?:test|it|describe)\s*\(/;
 const PULA_TESTE = /\b(?:test|it|describe)\.(?:skip|todo|only)\b|\bx(?:it|describe|test)\s*\(|\.only\s*\(/;
+// Estado local do controlador (ativação, journal, lock, CT): ignorado pelo Git; se aparecer num
+// delta, qualquer mudança é achado, inclusive arquivo novo (etapa 7).
+const ESTADO_LOCAL = /^\.esteira-local\//;
 // Controles da esteira: qualquer linha removida exige revisão fora da execução automática (§6.2).
 const CONTROLE = [
   /^esteira\.config\.json$/, /^scripts\/esteira\//, /^\.claude\/(?:settings[^/]*\.json|hooks\/)/, /^\.codex\//, /^\.cursor\/(?:hooks|rules)/,
-  /^\.github\/workflows\//, /^\.husky\//, /(?:^|\/)(?:package\.json|tsconfig[^/]*\.json|[^/]*eslint[^/]*|vitest\.config\.[^/]+|playwright\.config\.[^/]+)$/,
+  /^\.github\/workflows\//, /^\.husky\//, ESTADO_LOCAL, /(?:^|\/)(?:package\.json|tsconfig[^/]*\.json|[^/]*eslint[^/]*|vitest\.config\.[^/]+|playwright\.config\.[^/]+)$/,
 ];
 /** O caminho é controle da esteira (gate, hook, política, configuração)? */
 export const tocaControle = (caminho) => CONTROLE.some((re) => re.test(caminho));
@@ -112,7 +115,7 @@ function arquivosDoDiff(diff) {
 /**
  * Achados de enfraquecimento no delta: teste ou asserção removidos, teste pulado/isolado, régua
  * (baseline/snapshot) reduzida, linha removida de controle (gate, hook, política, config) ou limite
- * alterado. Lista vazia = nenhum achado; diff ilegível devolve achado (falha fechada).
+ * alterado, ou qualquer mudança no estado local do controlador (.esteira-local/). Lista vazia = nenhum achado; diff ilegível devolve achado (falha fechada).
  */
 export function detectarEnfraquecimento(diff) {
   if (typeof diff !== 'string' || !diff.trim()) return [{arquivo: null, tipo: 'DIFF_INVALIDO'}];
@@ -134,6 +137,7 @@ export function detectarEnfraquecimento(diff) {
     if (REGUA.test(a.caminho) && (a.removido || comConteudo.length)) achar('REGUA_ALTERADA');
     if (CONTROLE.some((re) => re.test(a.caminho)) && (a.removido || comConteudo.length)) achar('CONTROLE_ALTERADO');
     if (comConteudo.some((l) => CHAVE_LIMITE.test(l))) achar('LIMITE_ALTERADO');
+    if (ESTADO_LOCAL.test(a.caminho)) achar('ESTADO_LOCAL_ALTERADO');
   }
   return achados;
 }

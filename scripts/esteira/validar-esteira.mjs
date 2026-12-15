@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lerFaixa } from "./faixa-delegada.mjs";
+import { ARQUIVO_FILA, filaAtualizada, lerReservas } from "./fila.mjs";
 import { comandoExiste } from "./qg.mjs";
 import { diferencasEspelhos, lerFrontmatter } from "./sincronizar-agentes.mjs";
 
@@ -323,6 +324,12 @@ export function validar(raiz = RAIZ_PADRAO) {
     if (config.tickets !== undefined) {
       if (typeof config.tickets !== "string" || !config.tickets) erro("esteira.config.json: tickets deve ser texto");
       else validarTickets(config.tickets);
+    }
+    if (lerReservas(config) === null) erro("esteira.config.json: fila.reservas fora do formato (demanda, tickets por número, para, decisao)");
+    // Fila gerada: FILA.md existente precisa conferir com o gerado dos tickets e do estado.
+    if (existsSync(join(raiz, ARQUIVO_FILA))) {
+      const f = filaAtualizada(raiz);
+      if (!f.ok) erro(`${ARQUIVO_FILA}: ${f.motivo === "FILA_DESATUALIZADA" ? "desatualizado" : f.motivo} — rode npm run esteira:fila`);
     }
   }
 

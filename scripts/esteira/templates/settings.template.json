@@ -53,6 +53,8 @@
       "PowerShell(npm publish:*)",
       "PowerShell(docker push:*)",
       "PowerShell(npm run db:reset:*)",
+      "Write(./.esteira-local/orquestrador/**)",
+      "Edit(./.esteira-local/orquestrador/**)",
       "Read(.env)",
       "Read(.env.local)"
     ]

@@ -2,11 +2,13 @@
 // Adaptador de sessão da EST-V3 (EST3-T04): uma sessão NOVA do Claude Code por ação, em modo não
 // interativo, com argumentos fixos e sem shell. O resultado de cada sessão é lido SÓ do estado
 // canônico e da evidência do qg.mjs, nunca do texto da sessão. A sessão não publica: com
-// --publicar, o controlador publica (publicacao.mjs, T05), só para remoto de ensaio.
+// --publicar, o controlador publica (publicacao.mjs, T05) em remoto de ensaio, ou no origin real
+// só com a ativação do humano (`npm run esteira:ativar`, etapa 7).
 //
 //   npm run esteira:executar -- <DEMANDA> --dry-run
 //   npm run esteira:executar -- <DEMANDA> --max-tickets N [--publicar]   (N só reduz o teto do piloto)
 //   npm run esteira:executar -- <DEMANDA> --recuperar-publicacao <execucaoId> --justificativa "<texto>"
+//   npm run esteira:executar -- <DEMANDA> --recuperar-sessao <execucaoId> --justificativa "<texto>"   (sessão interrompida: NAO_EXECUTADO)
 import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync} from 'node:fs';
@@ -14,9 +16,10 @@ import {delimiter, dirname, isAbsolute, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {LIMITES} from './roteamento.mjs';
 import {decisoesForaDaFaixa, decisoesNovas, lerFaixa, temaDaDecisao} from './faixa-delegada.mjs';
-import {dirOrquestrador, executarBloco, lerJournal, recuperarPublicacao} from './executar-bloco.mjs';
+import {dirOrquestrador, executarBloco, lerJournal, recuperar, recuperarPublicacao} from './executar-bloco.mjs';
 import {criarPublicador, headDe, remotoDeEnsaio} from './publicacao.mjs';
 import {MARCA_SESSAO} from './publicar-ticket.mjs';
+import {conferirAtivacao, consumirAtivacao} from './ativacao.mjs';
 import {avaliarFalhaHerdada} from './falha-herdada.mjs';
 import {executarChecagem, verificarFingerprint} from './qg.mjs';
 
@@ -97,8 +100,8 @@ export function lerConfiguracao(raiz) {
   } catch { return null; }
 }
 
-const statusDoc = (t) => /^\*\*Status:\*\*\s*([A-Z_]+)\b/m.exec(t)?.[1];
-const numero = (n) => /^([0-9]+[a-z]?)-/.exec(n)?.[1];
+export const statusDoc = (t) => /^\*\*Status:\*\*\s*([A-Z_]+)\b/m.exec(t)?.[1];
+export const numero = (n) => /^([0-9]+[a-z]?)-/.exec(n)?.[1];
 /** Status que podem entrar no plano; qualquer outro (PENDING_HUMAN, BLOCKED, NEEDS_DECISION, IN_VALIDATION, COMPLETED…) fica fora. */
 export const STATUS_CANDIDATOS = Object.freeze(['PENDING', 'READY']);
 const SEM_DEPENDENCIA = /^(?:—|-|nenhum|nenhuma|nada)\.?$/i;
@@ -399,6 +402,7 @@ export function lerArgs(argv) {
     if (a === '--dry-run') o.dryRun = true;
     else if (a === '--publicar') o.publicar = true;
     else if (a === '--recuperar-publicacao') o.recuperarPublicacao = String(argv[++i] ?? '');
+    else if (a === '--recuperar-sessao') o.recuperarSessao = String(argv[++i] ?? '');
     else if (a === '--justificativa') o.justificativa = String(argv[++i] ?? '');
     else if (a === '--max-tickets') {
       const n = Number(argv[++i]);
@@ -409,39 +413,74 @@ export function lerArgs(argv) {
   }
   if (!slug.test(o.demanda ?? '')) throw new Error('informe a demanda');
   if (o.recuperarPublicacao !== undefined && (o.dryRun || o.publicar)) throw new Error('--recuperar-publicacao não combina com --dry-run nem --publicar');
+  if (o.recuperarSessao !== undefined && (o.dryRun || o.publicar || o.recuperarPublicacao !== undefined)) throw new Error('--recuperar-sessao não combina com --dry-run, --publicar nem --recuperar-publicacao');
   return o;
 }
 
 /**
- * Dry-run: só lê configuração, estado e tickets e procura o executável no PATH; não cria lock,
- * journal, sessão, processo nem arquivo. Execução real: falha fechada sem CLI ou configuração.
- * Com `publicar`, o controlador publica cada ticket com SUCESSO (publicacao.mjs), só para remoto
- * de ensaio; um bloco já começado retoma o plano congelado no journal.
+ * Destino da publicação: remoto de ensaio, ou origin real só com ativação válida (etapa 7). Sem
+ * ativação, o comportamento anterior: REMOTO_NAO_E_ENSAIO. Só lê.
  */
-export async function executar({raiz, demanda, dryRun, maxTickets, sinal, publicar = false, publicador, localizar = localizarCli, conferir = conferirCli, spawnFn, executarNaBase, dirJournal, msGraca, aoIniciar}) {
+export function destinoPublicacao({raiz, dir, demanda, maxTickets, ehEnsaio = remotoDeEnsaio, agora = Date.now}) {
+  if (ehEnsaio(raiz)) return {acao: 'SEGUIR', ativacao: null};
+  const c = conferirAtivacao({raiz, dir, demanda, maxTickets, agora});
+  if (c.acao === 'PARAR') return c.motivo === 'ATIVACAO_AUSENTE' ? par('REMOTO_NAO_E_ENSAIO') : c;
+  return {acao: 'SEGUIR', ativacao: {ativacao: c.ativacao, hash: c.hash}};
+}
+
+/**
+ * Dry-run: só lê configuração, estado, tickets e ativação e procura o executável no PATH; não cria
+ * lock, journal, sessão, processo nem arquivo. Execução real: falha fechada sem CLI ou configuração.
+ * Com `publicar`, o controlador publica cada ticket com SUCESSO (publicacao.mjs): em remoto de
+ * ensaio, ou no origin real com ativação válida, que é consumida ao fim do bloco ou numa parada.
+ * Um bloco já começado retoma o plano congelado no journal.
+ */
+export async function executar({raiz, demanda, dryRun, maxTickets, sinal, publicar = false, publicador, localizar = localizarCli, conferir = conferirCli, spawnFn, executarNaBase, dirJournal, msGraca, aoIniciar, ehEnsaio = remotoDeEnsaio, agora = Date.now}) {
   const lido = lerConfiguracao(raiz);
   if (!lido) return par('CONFIG_INDISPONIVEL');
   const p = planejar(raiz, lido, demanda, maxTickets);
   if (p.acao === 'PARAR') return p;
   const cli = localizar();
+  const dirDe = () => dirJournal ?? dirOrquestrador(raiz);
   if (dryRun) {
+    let publicacao = 'DESLIGADA';
+    if (publicar) {
+      const dp = destinoPublicacao({raiz, dir: dirDe(), demanda, maxTickets, ehEnsaio, agora});
+      publicacao = dp.acao === 'PARAR' ? `RECUSADA:${dp.motivo}` : dp.ativacao ? 'CONTROLADOR_ORIGIN_ATIVADO' : 'CONTROLADOR_REMOTO_DE_ENSAIO';
+    }
     return {acao: 'DRY_RUN', demanda, plano: p.plano, examinados: p.examinados, ignorados: p.ignorados, ...(p.explicacao ? {explicacao: p.explicacao} : {}),
-      maxTickets, publicacao: publicar ? 'CONTROLADOR_REMOTO_DE_ENSAIO' : 'DESLIGADA', cli: cli ?? null,
+      maxTickets, publicacao, cli: cli ?? null,
       argumentos: argumentosSessao({sessaoId: '00000000-0000-4000-8000-000000000000', ticket: p.plano[0] ?? 'TICKET'}), efeitos: 'nenhum'};
   }
-  const dir = dirJournal ?? dirOrquestrador(raiz);
+  const dir = dirDe();
   const anterior = lerJournal(dir);
   // Bloco em andamento: o plano congelado no journal vale, não o recalculado dos tickets.
   const plano = anterior?.ok ? anterior.journal.plano : p.plano;
   const dependencias = anterior?.ok ? anterior.journal.dependencias : p.dependencias;
   if (!plano.length) return par('SEM_TICKET_ELEGIVEL', {ignorados: p.ignorados, explicacao: p.explicacao});
-  if (publicar && !remotoDeEnsaio(raiz)) return par('REMOTO_NAO_E_ENSAIO');
+  let aceita = null;
+  if (publicar) {
+    const dp = destinoPublicacao({raiz, dir, demanda, maxTickets, ehEnsaio, agora});
+    if (dp.acao === 'PARAR') return dp;
+    aceita = dp.ativacao;
+  }
   const ok = conferir(cli);
   if (ok.acao === 'PARAR') return ok;
   const executor = criarExecutorClaude({raiz, cli, demanda, spawnFn, executarNaBase: executarNaBase ?? executorNaBasePadrao(lido.config), aoIniciar});
   const lerTicket = (t) => versoesDoTicket(raiz, lido.estado.demanda.tickets, t)?.depois ?? null;
-  return executarBloco({dir, tickets: plano, dependencias, executor, lerTicket, limites: {tickets: maxTickets}, sinal, ...(msGraca ? {msGraca} : {}),
-    ...(publicar ? {publicar: publicador ?? criarPublicador({raiz, demanda})} : {})});
+  let r;
+  try {
+    r = await executarBloco({dir, tickets: plano, dependencias, executor, lerTicket, limites: {tickets: maxTickets}, sinal, ...(msGraca ? {msGraca} : {}),
+      ...(publicar ? {publicar: publicador ?? criarPublicador({raiz, demanda, ativacao: aceita, dir, agora})} : {})});
+  } finally {
+    // A ativação vale para um bloco: consumida ao fim ou numa parada. Lock de outro processo não é
+    // parada deste bloco, e a ativação continua com quem o executa.
+    if (aceita && r?.motivo !== 'LOCK_OCUPADO') {
+      const consumida = consumirAtivacao(dir, aceita.ativacao.nonce);
+      if (r) r = {...r, ativacao: consumida ? 'CONSUMIDA' : 'NAO_CONSUMIDA'};
+    }
+  }
+  return r;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
@@ -450,9 +489,22 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   const raiz = resolve(process.cwd());
   const sinal = new AbortController();
   process.once('SIGINT', () => sinal.abort());
-  // Recuperação de publicação: ação humana nomeada (execução + justificativa); o publicador é idempotente.
-  const r = await (o.recuperarPublicacao !== undefined
-    ? recuperarPublicacao(dirOrquestrador(raiz), {execucaoId: o.recuperarPublicacao, justificativa: o.justificativa, publicar: criarPublicador({raiz, demanda: o.demanda})})
+  // Recuperação de publicação: ação humana nomeada (execução + justificativa); o publicador é
+  // idempotente. No origin real, exige uma ativação nova (a do bloco foi consumida na parada).
+  const recuperarComDestino = async () => {
+    const dir = dirOrquestrador(raiz);
+    const dp = destinoPublicacao({raiz, dir, demanda: o.demanda, maxTickets: 1});
+    if (dp.acao === 'PARAR') return dp;
+    try {
+      return await recuperarPublicacao(dir, {execucaoId: o.recuperarPublicacao, justificativa: o.justificativa, publicar: criarPublicador({raiz, demanda: o.demanda, ativacao: dp.ativacao, dir})});
+    } finally { if (dp.ativacao) consumirAtivacao(dir, dp.ativacao.ativacao.nonce); }
+  };
+  // Sessão interrompida (Ctrl+C, timeout, queda): o humano declara que ela não concluiu; o contador
+  // não volta, o WIP fica na árvore e o próximo executar abre sessão nova do mesmo ticket.
+  const r = await (o.recuperarSessao !== undefined
+    ? Promise.resolve(recuperar(dirOrquestrador(raiz), {execucaoId: o.recuperarSessao, efeito: 'NAO_EXECUTADO', justificativa: o.justificativa}))
+    : o.recuperarPublicacao !== undefined
+    ? recuperarComDestino()
     : executar({raiz, ...o, sinal: sinal.signal, aoIniciar: ({sessaoId, ticket, papel, pid}) => console.error(`sessão ${sessaoId} · ${papel} · ticket ${ticket} · pid ${pid}`)}))
     .catch((e) => par('ERRO_INTERNO', {erro: String(e?.message ?? e).slice(0, 200)}));
   console.log(JSON.stringify(r, null, 2));
