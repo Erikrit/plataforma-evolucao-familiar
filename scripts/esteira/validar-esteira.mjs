@@ -199,7 +199,8 @@ export function validar(raiz = RAIZ_PADRAO) {
       erro("esteira.config.json: permissoesSessao ausente ou inválida (lista não vazia de Read, Grep, Glob e Bash(<prefixo>:*), sem repetição nem comando composto)");
       return;
     }
-    for (const p of permissoes) {
+    // Só a lista fixa: as permissões das checagens qg1 seguem a conferência das próprias checagens (seExistir).
+    for (const p of config.permissoesSessao) {
       const npm = /^Bash\((npm run \S+):\*\)$/.exec(p)?.[1];
       if (npm && !comandoExiste(raiz, npm)) erro(`esteira.config.json: permissoesSessao cita script inexistente no package.json: ${npm}`);
     }

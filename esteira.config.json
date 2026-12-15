@@ -16,7 +16,7 @@
   ],
   "permissoesSessao": [
     "Read", "Grep", "Glob",
-    "Bash(npm run esteira:qg:*)", "Bash(npm run lint:*)", "Bash(npm run typecheck:*)", "Bash(npm run test:afetados:*)",
+    "Bash(npm run esteira:qg:*)", "Bash(npm run lint:*)", "Bash(npm run typecheck:*)", "Bash(npm run test:afetados:*)", "Bash(npm run regua:niveis -w @pef/api:*)",
     "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git rev-parse:*)", "Bash(git merge-base:*)", "Bash(git ls-files:*)"
   ],
   "fingerprint": {

@@ -95,6 +95,7 @@ test("comandos de checagem das skills e agentes orquestrados: únicos, da raiz e
     [".claude/skills/portao-qualidade/SKILL.md", "```bash\nnode scripts/esteira/qg.mjs --perfil qg1 --demanda X\n```", "node scripts/esteira/qg.mjs"],
     [".claude/skills/revisao-codigo/SKILL.md", "Usar `git -C ../outro diff`.", "git -C ../outro diff"],
     [".claude/skills/implementar/retomada.md", "Rodar `git show HEAD`.", "git show HEAD"],
+    [".claude/skills/tdd/SKILL.md", "Rodar `node --test scripts/regua-niveis.test.mjs`.", "node --test scripts/regua-niveis.test.mjs"],
   ];
   for (const [arquivo, linha, trecho] of casos) {
     const { editar, acusa } = kit(t);

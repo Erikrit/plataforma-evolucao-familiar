@@ -29,6 +29,10 @@ Verifica comportamento pela interface pública e se lê como especificação. O 
 - **Tautológico:** recalcula o esperado do mesmo jeito que o código. Usar literal independente.
 - **Fatiamento horizontal:** todos os testes, depois todo o código. Fazer uma fatia por vez.
 
+## Modo orquestrado
+
+Na sessão `--orquestrado` do `implementar`: rodar testes só pelos scripts de `permissoesSessao`, que já inclui os comandos das checagens qg1 do adaptador, ex.: `npm run test:afetados`, ou por `npm run esteira:qg -- --checagem <nome> --demanda <id>`. Um comando por vez, da raiz; nunca node --test direto nem troca de pasta.
+
 Sem runner na costura, relatar a lacuna como `PENDING` com a alternativa executável mais próxima.
 
 Concluída quando todo critério em escopo tem um teste que foi visto **vermelho** e depois **verde**, ou justificativa escrita.

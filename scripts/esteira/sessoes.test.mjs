@@ -11,6 +11,7 @@ import {join} from 'node:path';
 import {executarPerfil} from './qg.mjs';
 import {lerJournal} from './executar-bloco.mjs';
 import {ambienteSessao, argumentosSessao, conferirCli, executar, lerArgs, localizarCli} from './sessoes.mjs';
+import {lerPermissoesSessao} from './permissoes-sessao.mjs';
 
 const git = (cwd, ...a) => execFileSync('git', a, {cwd, encoding: 'utf8', windowsHide: true}).trim();
 const FAIXA = '**Faixa delegada:**\n- Desenvolvimento decide: grafia de texto\n- Especialistas: tom do texto → ux-ui\n- Presidente: dados de saúde\n';
@@ -130,6 +131,26 @@ test('O — CLI ausente, CLI que não responde e configuração indisponível fa
   assert.equal(spawnFn.chamadas.length, 0);
   // Localização real: PATH sem o executável.
   assert.equal(localizarCli({env: {PATH: raiz}}), null);
+});
+
+test('O — permissões da sessão: lista fixa mais os comandos das checagens qg1 do config, sem repetição nem comando composto', () => {
+  const id = '12345678-1234-4123-8123-123456789abc';
+  const real = JSON.parse(readFileSync(new URL('../../esteira.config.json', import.meta.url), 'utf8'));
+  const a = argumentosSessao({sessaoId: id, ticket: '01', permissoes: lerPermissoesSessao(real)});
+  const lista = a.slice(a.indexOf('--allowedTools') + 1, a.indexOf('--setting-sources'));
+  // Comandos do adaptador real (checagens qg1 e lista fixa), citados sem o nome do workspace.
+  for (const trecho of ['npm run test:regua-niveis -w ', 'npm run test:regua -w ', 'npm run regua:niveis -w ']) assert.ok(lista.some((p) => p.startsWith(`Bash(${trecho}`)), trecho);
+  for (const p of ['Bash(npm run lint:*)', 'Bash(npm run test:afetados:*)']) assert.ok(lista.includes(p), p);
+  for (const c of real.criticos.filter((i) => i.perfis.includes('qg1'))) assert.ok(lista.includes(`Bash(${c.cmd}:*)`), c.nome);
+  assert.equal(new Set(lista).size, lista.length, 'sem duplicatas (lint, typecheck e test:afetados vêm da lista fixa e do qg1)');
+  // Checagem só de qg2/qg3 não entra.
+  for (const c of real.smokesPorArea.filter((i) => !i.perfis.includes('qg1'))) assert.ok(!lista.includes(`Bash(${c.cmd}:*)`), c.nome);
+  const config = {permissoesSessao: ['Read', 'Bash(git status:*)'],
+    perfis: {qg1: [{nome: 'composto', cmd: 'npm run lint && rm -rf x'}, {nome: 'pasta', cmd: 'cd apps && npm test'}, {nome: 'generico', cmd: 'npm'}, {nome: 'ok', cmd: 'npm run lint'}]},
+    criticos: [{nome: 'pipe', cmd: 'npm run x | tee y', perfis: ['qg1']}], smokesPorArea: [{nome: 'so-qg2', cmd: 'npm run outro:z', perfis: ['qg2']}]};
+  assert.deepEqual(lerPermissoesSessao(config), ['Read', 'Bash(git status:*)', 'Bash(npm run lint:*)']);
+  // Recusas da lista fixa continuam: genérico e composto falham fechado.
+  for (const fixa of [['Bash'], ['Bash(npm:*)'], ['Bash(npm run lint && rm:*)']]) assert.equal(lerPermissoesSessao({...config, permissoesSessao: fixa}), null, JSON.stringify(fixa));
 });
 
 test('O — argumentos fixos, sem shell nem bypass; ticket e --max-tickets validados', () => {
