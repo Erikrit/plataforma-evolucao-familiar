@@ -1010,6 +1010,26 @@ function analiseCobrinha(cobras) {
   for (const casa of solucao) {
     assert.ok(cobras.some((corpo) => corpo.includes(casa)), `solução: casa ${casa} no cenário`);
   }
+  // PIL-P03-08: A e B livres com rotas que não se cruzam; com as duas saindo, `bloqueada` ainda tem
+  // cobra parada no caminho e `espera` só tem A no caminho (aceita, espera A sair).
+  const trajeto = (id) => {
+    const [dx, dy] = direcao(cobras[id]);
+    const [coluna, linha] = ponto(cobras[id][0]);
+    const casas = [];
+    for (let x = coluna + dx, y = linha + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) casas.push(y * 8 + x);
+    return casas;
+  };
+  const cruza = (id, outra) => [...cobras[outra], ...trajeto(outra)].some((casa) => trajeto(id).includes(casa));
+  const livres = presentes.filter((id) => obstaculo(presentes, id) === null);
+  const simultanea = livres.flatMap((a) => livres.filter((b) => b !== a && !cruza(b, a)).map((b) => {
+    const paradas = presentes.filter((id) => id !== a && id !== b);
+    return {
+      a, b,
+      bloqueada: paradas.find((id) => obstaculo(paradas, id) !== null),
+      espera: paradas.find((id) => obstaculo(paradas, id) === null && obstaculo(presentes, id) === a),
+    };
+  })).find(({ bloqueada: x, espera: y }) => x !== undefined && y !== undefined && x !== y);
+  assert.ok(simultanea, "cenário precisa de duas saídas independentes, um bloqueio real e uma espera");
   return {
     casaBloqueada: cobras[bloqueada][cobras[bloqueada].length - 1],
     casaBloqueador: cobras[bloqueador][1] ?? cobras[bloqueador][0],
@@ -1017,6 +1037,18 @@ function analiseCobrinha(cobras) {
     cabecaTeclado: cobras[livre][0],
     vizinhaTeclado: cobras[livre][1],
     solucao,
+    simultanea: Object.fromEntries(Object.entries(simultanea).map(([nome, id]) => [nome, cobras[id][0]])),
+    ordem(restantes) {
+      // Ordem que resolve o que sobrou: sempre uma cobra sem obstáculo entre as restantes.
+      const ids = cobras.map((_, id) => id).filter((id) => restantes.includes(cobras[id][0]));
+      const casas = [];
+      while (ids.length) {
+        const proxima = ids.find((id) => obstaculo(ids, id) === null);
+        casas.push(cobras[proxima][0]);
+        ids.splice(ids.indexOf(proxima), 1);
+      }
+      return casas;
+    },
   };
 }
 
@@ -1063,14 +1095,36 @@ async function jogarCobrinha(navegador, reduzido) {
     assert.equal(conclusoes.length, 0);
     await pagina.goto(url);
     await pagina.locator(`[data-casa="${alvos.solucao[0]}"]:enabled`).waitFor({ timeout: 45_000 });
-    for (const n of alvos.solucao) {
-      await casa(n).tap();
-      await casa(n).waitFor({ state: "detached" });
+    if (reduzido) {
+      for (const n of alvos.solucao) {
+        await casa(n).tap();
+        await casa(n).waitFor({ state: "detached" });
+      }
+    } else {
+      // PIL-P03-08: B sai sem esperar a animação de A; toque repetido em A não conta duas vezes; a cobra
+      // com cobra parada no caminho recebe o aviso; a que só tem A no caminho é aceita e espera A sair.
+      const { a, b, bloqueada, espera } = alvos.simultanea;
+      await casa(a).tap();
+      await casa(a).tap();
+      await casa(b).tap();
+      await pagina.locator(`[data-casa="${b}"][data-saindo="1"]`).waitFor({ timeout: 2_000 });
+      assert.ok(await pagina.locator(`[data-casa="${a}"][data-saindo="1"]`).count(), "A ainda sai enquanto B já foi aceita");
+      await casa(bloqueada).tap();
+      await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 2_000 });
+      assert.equal(await pagina.locator(`[data-casa="${bloqueada}"][data-saindo="1"]`).count(), 0, "bloqueio real não sai");
+      await casa(espera).tap();
+      for (const n of [a, b, espera]) await casa(n).waitFor({ state: "detached", timeout: 10_000 });
+      await pagina.getByText(`3 / ${cobras.length} cobras saíram`).waitFor();
+      const restantes = await pagina.locator("[data-casa]").evaluateAll((botoes) => botoes.map((botao) => Number(botao.dataset.casa)));
+      for (const n of alvos.ordem(restantes)) {
+        await casa(n).tap();
+        await casa(n).waitFor({ state: "detached" });
+      }
     }
     await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
     assert.equal(conclusoes.length, 1);
     semErrosInesperados(erros, "cobrinha");
-    console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
+    console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, ${reduzido ? "saída" : "saídas simultâneas, espera, bloqueio"} e conclusão (reduzido=${reduzido})`);
   } finally {
     await fecharContexto(contexto);
   }

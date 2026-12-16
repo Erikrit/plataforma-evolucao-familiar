@@ -32,7 +32,7 @@ Plano do dry-run (`npm run esteira:executar -- PILOTO-01 --dry-run`): `04-cobrin
 | Ticket | Status | Dry-run | Motivo |
 |---|---|---|---|
 | `docs/esteira/tickets/piloto-01/03-trilha-estrelas.md` | COMPLETED | FORA | STATUS_NAO_ELEGIVEL |
-| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | PENDING | ENTRA | ELEGIVEL |
+| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | READY | ENTRA | ELEGIVEL |
 | `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | ENTRA | ELEGIVEL |
 
 ## Dependência não reconhecida

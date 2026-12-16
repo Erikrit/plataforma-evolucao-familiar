@@ -53,6 +53,23 @@ for (const fase of jogo.fases) {
   }
 }
 
+// Presidente, 15/12/2026: Fácil f4 v1 e f9 v1 repetiam a fase anterior; tabuleiros novos com a mesma
+// quantidade de cobras e métricas iguais ou maiores que as das repetidas.
+const { analisarCobras } = fonteApi("desenvolvimento/jogos/tabuleiro-cobrinha");
+for (const [numero, repetida] of [
+  [4, [[27,26,18], [41,49,50], [56,57,58,59], [19,11,3]]],
+  [9, [[38,30,22,14], [15,23,31,39], [47,46,54], [7,6,5], [21,20,12,13]]],
+]) {
+  const nova = configDoNivel(jogo.fases[numero - 1].configuracao, "facil").cenarios[0];
+  assert.notDeepEqual(nova, repetida);
+  const antes = analisarCobras(repetida).metricas;
+  const agora = analisarCobras(nova).metricas;
+  assert.equal(agora.quantidade, antes.quantidade, `Fácil f${numero} v1: mesma quantidade`);
+  for (const nome of ["bloqueios", "profundidade", "segmentos", "lados", "maxBloqueios"]) {
+    assert.ok(agora[nome] >= antes[nome], `Fácil f${numero} v1: ${nome} ${antes[nome]} → ${agora[nome]}`);
+  }
+}
+
 const referencia = COBRINHA_REFERENCIA_SEIS;
 assert.deepEqual(configDoNivel(jogo.fases[0].configuracao, "medio").cenarios[0], referencia);
 assert.deepEqual(referencia, [
@@ -85,4 +102,50 @@ for (const casa of [17, 34, 19, 56, 43, 15]) {
   assert.equal(partida.finalizar(saida), false);
 }
 assert.equal(partida.restantes().length, 0);
-console.log("COB-ACE: 15 fases, Médio=6, referência, bloqueio, concorrência e reinício.");
+
+// PIL-P03-08: saídas simultâneas na referência. Livres: roxa (1, sai para cima), dourada (2, baixo) e
+// rosa (5, direita). A laranja (3) só tem a roxa no caminho; a azul (0) tem a dourada parada no caminho.
+const simultanea = criarPartida(referencia);
+const roxaSaindo = simultanea.tentar(41);
+assert.deepEqual(roxaSaindo, { cobra: 1, bloqueador: null, aguarda: [] });
+assert.equal(simultanea.tentar(0), null, "toque repetido na cobra que já sai não vira nova saída");
+const rosa = simultanea.tentar(15);
+assert.deepEqual(rosa, { cobra: 5, bloqueador: null, aguarda: [] }, "rota livre e distinta: aceita sem esperar a roxa");
+assert.equal(simultanea.liberada(rosa), true);
+assert.deepEqual(simultanea.emSaida(), [1, 5]);
+const azul = simultanea.tentar(43);
+assert.equal(azul.bloqueador, 2, "bloqueio real continua: a dourada parada fica no caminho");
+assert.deepEqual(simultanea.emSaida(), [1, 5], "cobra bloqueada não entra em saída");
+const laranja = simultanea.tentar(9);
+assert.deepEqual(laranja, { cobra: 3, bloqueador: null, aguarda: [1] }, "caminho cruza a roxa que sai: espera, sem atravessar");
+assert.equal(simultanea.liberada(laranja), false);
+assert.equal(simultanea.finalizar(laranja), false, "não sai antes de a roxa deixar o tabuleiro");
+assert.equal(simultanea.finalizar(rosa), true, "a rosa termina antes da roxa");
+assert.equal(simultanea.finalizar(rosa), false, "sem remoção dupla");
+assert.equal(simultanea.finalizar(roxaSaindo), true);
+assert.equal(simultanea.liberada(laranja), true);
+assert.equal(simultanea.finalizar(laranja), true);
+assert.deepEqual(simultanea.restantes(), [0, 2, 4]);
+const dourada = simultanea.tentar(56);
+const azulEspera = simultanea.tentar(43);
+assert.deepEqual(azulEspera, { cobra: 0, bloqueador: null, aguarda: [2] }, "a dourada já saindo não bloqueia; a azul espera");
+simultanea.interromper();
+assert.deepEqual(simultanea.emSaida(), [], "pausa desfaz todas as saídas em andamento");
+assert.equal(simultanea.finalizar(dourada), false);
+assert.equal(simultanea.finalizar(azulEspera), false);
+assert.deepEqual(simultanea.restantes(), [0, 2, 4]);
+simultanea.reiniciar();
+assert.equal(simultanea.restantes().length, 6);
+let concluidas = 0;
+const lote = [17, 15, 56, 34].map((casa) => simultanea.tentar(casa));
+assert.ok(lote.every((t) => t && t.bloqueador === null));
+for (const t of lote) if (simultanea.finalizar(t)) concluidas += 1;
+for (const casa of [19, 43]) {
+  const t = simultanea.tentar(casa);
+  if (simultanea.finalizar(t)) concluidas += 1;
+  if (simultanea.finalizar(t)) concluidas += 1;
+}
+assert.equal(concluidas, 6, "cada cobra sai uma única vez");
+assert.deepEqual(simultanea.restantes(), []);
+assert.equal(simultanea.tentar(43), null, "partida concluída não aceita toque");
+console.log("COB-ACE: 15 fases, Médio=6, referência, bloqueio, saídas simultâneas, espera, pausa e reinício.");

@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: sem ticket ativo; 02 encerrado tecnicamente (aceite no 19); seguir para o próximo ticket.",
+  "proximaAcao": "PILOTO-01: 04-cobrinha READY; curva de Médio/Difícil/Expert decidida (Conselho, opção 2 com salvaguardas, aprovada pelo Presidente). Executar o bloco.",
   "atualizadoEm": "2026-12-15",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,35 +22,56 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "Sem ticket ativo; 02 encerrado tecnicamente (aceite no 19). Próximo ticket desbloqueado da fila.",
+    "proximaAcao": "04-cobrinha READY: curva de Médio/Difícil/Expert decidida pelo Conselho e aprovada pelo Presidente (opção 2 com salvaguardas, registrada no ticket); gerar os tabuleiros próprios e seguir a implementação.",
     "ticketAtivo": {
-      "ticket": "03-trilha-estrelas",
-      "estado": "COMPLETED",
-      "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+      "ticket": "04-cobrinha",
+      "estado": "READY",
+      "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
-        "apps/api/prisma/catalogo-jogos-estrelas-niveis.mjs",
-        "apps/api/prisma/catalogo-jogos-estrelas-niveis-dados.mjs",
-        "apps/api/scripts/gerar-estrelas-niveis.mjs",
-        "apps/api/package.json",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
+        "apps/api/scripts/check-cobrinha.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
-        "docs/modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md",
-        "docs/esteira/tickets/piloto-01/03-trilha-estrelas.md",
-        "docs/esteira/FILA.md"
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "docs/esteira/tickets/piloto-01/04-cobrinha.md"
       ],
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
-      "qg2": "PENDENTE_ENTREGA",
-      "evidencias": {
-        "qg1": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-15T17-15-51-802Z.json",
-        "resumo": "QG-1 PASS 9/9; regua:niveis trilha-estrelas estrita PASS (catálogo sha256:70bf59bd…); test:regua-niveis 23/23; check-e5 4 níveis × 15 fases × 2 variantes, retrato/paisagem e movimento reduzido; verificador PASS",
-        "aceiteAparelho": "PENDING_HUMAN no ticket 19 (fases 1/8/15; observar pedras de ganho marginal médio f3 v1 e f11 v1)"
-      },
-      "mensagemCommit": "feat(jogos): progressão real na Trilha das Estrelas nos quatro níveis\n\nMédio, Difícil e Expert ganham percursos próprios por fase no lugar do\ndeslocamento com teto (PIL-P03-04): toda pedra muda o caminho, a pedra que\nrola fica nas fases 11–15 e o título passa à fiscalização estrita. Fácil 6–15\nregenerado sem pedras decorativas; cenários gerados ficam congelados.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "progresso": "Feito na árvore, sem commit: saídas simultâneas (partida/tabuleiro/cena), testes no check-cobrinha, e2e atualizado (não executado), Fácil f4 v1 e f9 v1 trocadas. check-e5 PASS (checagem avulsa 2026-12-15T18-56-37-697Z), typecheck e lint limpos; regua:niveis: Fácil PASS, Médio/Difícil/Expert ainda cópias. Falta: tabuleiros próprios de Médio/Difícil/Expert (depende da dúvida), migrar o título na régua estrita, ajustar o check que exige Médio f1 = referência e, depois, QG-1, revisão e verificador.",
+      "diagnostico": "regua:niveis --jogo cobrinha-no-saida na base: 143 achados; Fácil só repeticao em f4 v1 (= f3 v2) e f9 v1 (= f8 v2); Médio/Difícil/Expert copiam fases do Fácil (repetição e progressão FAIL). Médio f1 repete o Fácil f13 (Nó de saída), mas o e2e usa COBRINHA_REFERENCIA_SEIS do Fácil f13, não o Médio.",
+      "duvidasResolvidas": [
+        {
+          "temaId": "mudar o facil ja aceito ou o medio comecando com seis",
+          "via": "PRESIDENTE",
+          "opcao": 1,
+          "decisao": "Trocar só as 2 variantes repetidas do Fácil (f4 v2, f9 v2) por tabuleiros novos, mesma quantidade de cobras e métricas iguais ou maiores",
+          "registro": "docs/esteira/tickets/piloto-01/04-cobrinha.md#decisões-de-implementação",
+          "em": "2026-12-15"
+        },
+        {
+          "temaId": "progressao entre fases e niveis",
+          "via": "CONSELHO (especialista-jogos + desenvolvimento-infantil; síntese diretor-produto), aprovado pelo Presidente",
+          "opcao": 2,
+          "decisao": "Opção 2 com salvaguardas: profundidade e bloqueios não caem entre fases; profundidade +1 no máx. por fase; na mesma fase crescem estritamente entre níveis; faixas Médio 3–4, Difícil 4–5, Expert 5; profundidade 6 vetada; Expert com livres >= 2; segmentos 26–48 sem obrigação de crescer; 4 lados e maxBloqueios >= 2; Médio f1 >= Fácil f15. Inviabilidade na grade volta ao Presidente.",
+          "registro": "docs/esteira/tickets/piloto-01/04-cobrinha.md#decisões-de-implementação",
+          "em": "2026-12-15"
+        }
+      ]
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "03-trilha-estrelas",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "4afd290",
+        "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 (fases 1/8/15; pedras médio f3 v1 e f11 v1)",
+        "mensagemCommit": "feat(jogos): progressão real na Trilha das Estrelas nos quatro níveis",
+        "encerradoEm": "2026-12-15"
+      },
       {
         "ticket": "02-historias-e-pontos",
         "estado": "ENCERRADO_TECNICO",
@@ -168,10 +189,10 @@
         },
         "check-e5": {
           "status": "PASS",
-          "em": "2026-12-15T16:17:19.308Z",
-          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
+          "em": "2026-12-15T18:56:37.697Z",
+          "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
+          "head": "c4183948266c19f008aa12e0e6be6d7ae545622b",
+          "fingerprint": "sha256:170c39a84b8f74da1130d887ecba99c07271e2d648ff61fd569691b5b86d5ce2",
           "checagens": [
             {
               "nome": "check-e5",
@@ -180,7 +201,7 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e5-2026-12-15T16-17-19-308Z.json"
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e5-2026-12-15T18-56-37-697Z.json"
         },
         "regua-jogos": {
           "status": "PASS",

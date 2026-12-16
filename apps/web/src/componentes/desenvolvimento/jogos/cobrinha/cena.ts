@@ -106,13 +106,14 @@ export async function montarCena(alvo: HTMLDivElement, corpos: number[][]) {
     camada.addChild(grupo);
     return { g, rosto, grupo, bordaAnterior: "", passosAnteriores: -1 };
   });
-  function pintar(presentes: number[], realces: number[], id = -1, passos = 0) {
+  /** `avancos`: passos já andados por cobra em saída (várias podem sair ao mesmo tempo). */
+  function pintar(presentes: number[], realces: number[], avancos: ReadonlyMap<number, number> = new Map()) {
     for (const [i, peca] of pecas.entries()) {
       const { g, rosto, grupo } = peca;
       grupo.visible = presentes.includes(i);
       if (!grupo.visible) continue;
       const borda = realces.includes(i) ? "#fff0ba" : "#0e2927";
-      const avanco = i === id ? passos : 0;
+      const avanco = avancos.get(i) ?? 0;
       if (borda === peca.bordaAnterior && avanco === peca.passosAnteriores) continue;
       peca.bordaAnterior = borda;
       peca.passosAnteriores = avanco;

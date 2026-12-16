@@ -6,9 +6,13 @@ import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import { ModalPausaPalco } from "../modal-pausa-palco";
-import { criarPartida, nomes, nomeDirecao, ponto } from "./partida";
+import { criarPartida, nomes, nomeDirecao, ponto, type Tentativa } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
+
+/** Saída aceita: `inicio` nulo enquanto espera a cobra que cruza o caminho deixar o tabuleiro. */
+type Saida = { tentativa: Tentativa; total: number; inicio: number | null };
+const MS_POR_PASSO = 102;
 
 const COMO_JOGAR =
   "Toque em uma cobra para ela sair. Libere primeiro quem está na frente. Toque na cabeça, no corpo ou na cauda. Use as setas para mover o foco e Enter ou Espaço para tentar a saída.";
@@ -23,12 +27,15 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const [pronta, preparar] = useState(false);
   const [realcesVisiveis, setRealcesVisiveis] = useState<number[]>([]);
   const [avisoBloqueio, setAvisoBloqueio] = useState<string | null>(null);
+  const [saindoVisiveis, setSaindoVisiveis] = useState<number[]>([]);
   const alvo = useRef<HTMLDivElement>(null);
   const grade = useRef<HTMLDivElement>(null);
   const desenho = useRef<Awaited<ReturnType<typeof montarCena>> | null>(null);
   const quadro = useRef(0);
   const dicas = useRef(0);
   const realces = useRef<number[]>([]);
+  const saidas = useRef(new Map<number, Saida>());
+  const avancos = useRef(new Map<number, number>());
   const reduzido = useReducedMotion(false, { getInitialValueInEffect: false });
   const saida = useSaidaDoPalco();
   const aplicarRealces = useCallback((ids: number[]) => {
@@ -36,13 +43,21 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     setRealcesVisiveis(ids);
     if (!ids.length) setAvisoBloqueio(null);
   }, []);
-  const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current), [partida]);
-  const interromper = useCallback(() => {
+  const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current, avancos.current), [partida]);
+  /** Para o laço e desfaz as saídas em andamento (as cobras voltam ao lugar). */
+  const pararSaidas = useCallback(() => {
     cancelAnimationFrame(quadro.current);
+    quadro.current = 0;
+    saidas.current.clear();
+    avancos.current.clear();
+    setSaindoVisiveis([]);
     partida.interromper();
+  }, [partida]);
+  const interromper = useCallback(() => {
+    pararSaidas();
     aplicarRealces([]);
     pintar();
-  }, [partida, pintar, aplicarRealces]);
+  }, [pararSaidas, pintar, aplicarRealces]);
 
   useEffect(() => {
     let cancelada = false;
@@ -61,11 +76,11 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     return () => {
       cancelada = true;
       document.removeEventListener("visibilitychange", visibilidade);
-      cancelAnimationFrame(quadro.current);
+      pararSaidas();
       desenho.current?.destruir();
       desenho.current = null;
     };
-  }, [cobras, partida, pintar, interromper, tentativa]);
+  }, [cobras, partida, pintar, interromper, pararSaidas, tentativa]);
 
   useEffect(() => {
     registrarObterDica(() => {
@@ -97,28 +112,49 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       return;
     }
     aplicarRealces([]);
-    const inicio = performance.now();
     const [x, y] = ponto(cobras[cobra][0]);
-    const direcao = nomeDirecao(cobras[cobra]);
     // Recorte visual na grade (overflow); passos até a cauda sumir atrás da borda.
-    const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[direcao];
-    const total = borda + cobras[cobra].length;
-    function avancar(tempo: number) {
-      const passos = reduzido ? total : Math.max(0, (tempo - inicio) / 102);
+    const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[nomeDirecao(cobras[cobra])];
+    saidas.current.set(cobra, { tentativa: tentativaAtual, total: borda + cobras[cobra].length, inicio: null });
+    setSaindoVisiveis(partida.emSaida());
+    // Laço já rodando pega a nova saída no próximo quadro; parado, anda agora (no reduzido, sai já).
+    if (!quadro.current) animar(performance.now());
+  }
+  /** Um quadro para todas as saídas: cada uma anda no próprio tempo; a que espera começa quando liberada. */
+  function animar(tempo: number) {
+    quadro.current = 0;
+    let saiu = false;
+    // Ordem de inserção: quem espera vem depois de quem ela espera, então começa no mesmo quadro.
+    for (const [cobra, { tentativa: aceita, total, inicio }] of saidas.current) {
+      if (inicio === null && !partida.liberada(aceita)) continue;
+      const comeco = inicio ?? tempo;
+      saidas.current.set(cobra, { tentativa: aceita, total, inicio: comeco });
+      const passos = reduzido ? total : Math.max(0, (tempo - comeco) / MS_POR_PASSO);
       if (passos < total) {
-        desenho.current?.pintar(partida.restantes(), [], cobra, passos);
-        quadro.current = requestAnimationFrame(avancar);
+        avancos.current.set(cobra, passos);
+        continue;
+      }
+      saidas.current.delete(cobra);
+      avancos.current.delete(cobra);
+      if (partida.finalizar(aceita)) saiu = true;
+    }
+    pintar();
+    if (saiu) {
+      atualizar(partida.restantes());
+      setSaindoVisiveis(partida.emSaida());
+      if (!partida.restantes().length) {
+        aoConcluir();
         return;
       }
-      if (!tentativaAtual || !partida.finalizar(tentativaAtual)) return;
-      atualizar(partida.restantes());
-      pintar();
-      if (!partida.restantes().length) aoConcluir();
-      else if (grade.current?.contains(document.activeElement)) {
-        grade.current.querySelector<HTMLButtonElement>(`[data-casa="${cobras[partida.restantes()[0]][0]}"]`)?.focus();
+      // Só devolve o foco se ele estava numa cobra que acabou de sair (o botão some).
+      const focada = document.activeElement;
+      const casaFocada = focada instanceof HTMLElement && grade.current?.contains(focada) ? Number(focada.dataset.casa) : NaN;
+      if (!Number.isNaN(casaFocada) && !partida.restantes().some(id => cobras[id].includes(casaFocada))) {
+        const parada = partida.restantes().find(id => !saidas.current.has(id)) ?? partida.restantes()[0];
+        grade.current?.querySelector<HTMLButtonElement>(`[data-casa="${cobras[parada][0]}"]`)?.focus();
       }
     }
-    avancar(inicio);
+    if (saidas.current.size) quadro.current = requestAnimationFrame(animar);
   }
   function mudarPausa(aberta: boolean) {
     interromper();
@@ -167,6 +203,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
         return <button key={casa} className={estilos.casa} style={{ left: x*12.5+"%", top: y*12.5+"%" }}
           disabled={!pronta || erro} tabIndex={i === 0 ? 0 : -1} data-casa={casa}
           data-realce={realcesVisiveis.includes(id) ? "1" : undefined}
+          data-saindo={saindoVisiveis.includes(id) ? "1" : undefined}
           aria-label={`${nomes[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id])}`}
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}

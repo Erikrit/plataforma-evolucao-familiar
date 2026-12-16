@@ -1,5 +1,6 @@
 export type Ponto = [number, number];
-export type Tentativa = { cobra: number; bloqueador: number | null };
+/** `aguarda`: cobras ainda saindo cujo corpo ou trajeto cruza o caminho desta (PIL-P03-08). */
+export type Tentativa = { cobra: number; bloqueador: number | null; aguarda: number[] };
 
 export const nomes = ["Azul", "Roxa", "Dourada", "Laranja", "Verde", "Rosa"];
 export const cores = ["#418dd5", "#9b55cd", "#d89c26", "#e27831", "#58a755", "#d7528f"];
@@ -19,36 +20,60 @@ export function nomeDirecao(corpo: number[]) {
   return y > 0 ? "baixo" : "cima";
 }
 
+/** Casas do caminho de saída, da frente da cabeça até a borda. */
+export function trajeto(corpo: number[]): number[] {
+  const [dx, dy] = direcao(corpo);
+  const [coluna, linha] = ponto(corpo[0]);
+  const casas: number[] = [];
+  for (let x = coluna + dx, y = linha + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) casas.push(y * 8 + x);
+  return casas;
+}
+
+/**
+ * Regras da partida (PIL-P03-08). Uma saída aceita não trava as outras: a cobra que sai continua no
+ * tabuleiro até `finalizar`, mas deixa de bloquear. Outra cobra com caminho livre sai na hora; se o
+ * caminho dela cruza o corpo ou o trajeto de uma cobra que ainda sai, ela é aceita e espera (`aguarda`),
+ * sem atravessar. Cobra parada no caminho continua sendo bloqueio real.
+ */
 export function criarPartida(corpos: number[][]) {
   const inicial = corpos.map((_, i) => i);
   let presentes = inicial;
-  let emSaida: Tentativa | null = null;
+  const saindo = new Map<number, Tentativa>();
   function obstaculo(id: number) {
-    const [dx, dy] = direcao(corpos[id]);
-    const [coluna, linha] = ponto(corpos[id][0]);
-    for (let x = coluna + dx, y = linha + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) {
-      const outro = presentes.find(i => corpos[i].includes(y * 8 + x));
+    for (const casa of trajeto(corpos[id])) {
+      const outro = presentes.find(i => !saindo.has(i) && corpos[i].includes(casa));
       if (outro !== undefined) return outro;
     }
     return null;
   }
+  function cruzamentos(id: number) {
+    const caminho = trajeto(corpos[id]);
+    return [...saindo.keys()].filter(outra => [...corpos[outra], ...trajeto(corpos[outra])].some(casa => caminho.includes(casa)));
+  }
+  const liberada = (tentativa: Tentativa) =>
+    saindo.get(tentativa.cobra) === tentativa && tentativa.aguarda.every(id => !presentes.includes(id));
   return {
     restantes: () => presentes,
-    livre: () => presentes.find(id => obstaculo(id) === null),
-    tentar(casa: number) {
+    emSaida: () => [...saindo.keys()],
+    livre: () => presentes.find(id => !saindo.has(id) && obstaculo(id) === null),
+    tentar(casa: number): Tentativa | null {
       const cobra = presentes.find(i => corpos[i].includes(casa));
-      if (emSaida || cobra === undefined) return null;
-      const tentativa = { cobra, bloqueador: obstaculo(cobra) };
-      if (tentativa.bloqueador === null) emSaida = tentativa;
+      if (cobra === undefined || saindo.has(cobra)) return null;
+      const bloqueador = obstaculo(cobra);
+      const tentativa = { cobra, bloqueador, aguarda: bloqueador === null ? cruzamentos(cobra) : [] };
+      if (bloqueador === null) saindo.set(cobra, tentativa);
       return tentativa;
     },
+    /** A saída pode começar a andar: as cobras que ela espera já deixaram o tabuleiro. */
+    liberada,
     finalizar(tentativa: Tentativa) {
-      if (tentativa !== emSaida) return false;
+      if (!liberada(tentativa)) return false;
       presentes = presentes.filter(id => id !== tentativa.cobra);
-      emSaida = null;
+      saindo.delete(tentativa.cobra);
       return true;
     },
-    interromper() { emSaida = null; },
-    reiniciar() { emSaida = null; presentes = inicial; },
+    /** Pausa, dica ou aba oculta desfazem todas as saídas em andamento; nenhuma cobra sai. */
+    interromper() { saindo.clear(); },
+    reiniciar() { saindo.clear(); presentes = inicial; },
   };
 }
