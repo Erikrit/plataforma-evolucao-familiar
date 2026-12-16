@@ -8,7 +8,7 @@
   "glossario": "GLOSSARIO.md",
   "espelhos": { "skills": [".agents/skills"], "agentes": { "codex": ".codex/agents", "cursor": ".cursor/agents" } },
   "limiteDemandasConcluidas": 10,
-  "fila": { "reservas": [{ "demanda": "PILOTO-01", "tickets": ["03", "04", "05"], "para": "o bloco do piloto supervisionado da EST-V3 (EST3-T06)", "decisao": "Presidente, 14/12/2026, commit 8bc8a09 da develop" }] },
+  "fila": { "reservas": [] },
   "publicacao": { "origensPermitidas": ["https://github.com/Erikrit/plataforma-evolucao-familiar.git", "https://github.com/Erikrit/plataforma-evolucao-familiar", "git@github.com:Erikrit/plataforma-evolucao-familiar.git", "ssh://git@github.com/Erikrit/plataforma-evolucao-familiar.git"] },
   "qg2NoTicket": [
     "^apps/api/prisma/(schema[.]prisma|migrations/|carga-oficial)",

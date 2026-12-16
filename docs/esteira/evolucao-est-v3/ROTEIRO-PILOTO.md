@@ -1,5 +1,7 @@
 # Roteiro do piloto supervisionado (EST3-T06)
 
+> **SUSPENSO — 16/12/2026.** **Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente.  O restante deste roteiro é histórico e não constitui autorização para executar o bloco.
+
 Bloco de até 3 tickets reservados (03, 04 e 05 do PILOTO-01, conforme `docs/esteira/FILA.md`), com o Presidente presente durante toda a execução. O orquestrador publica no origin real só com a ativação do humano. Merge, PR e deploy continuam humanos.
 
 ## 1. Pré-requisitos

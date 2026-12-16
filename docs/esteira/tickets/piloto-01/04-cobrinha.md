@@ -6,7 +6,9 @@
 
 **Status:** READY — 15/12/2026 (base c4183948266c19f008aa12e0e6be6d7ae545622b). Curva de Médio, Difícil e Expert decidida pelo Conselho e aprovada pelo Presidente (ver Decisões de implementação). Já está na árvore, sem commit: saídas simultâneas da Cobrinha (`partida.ts`, `tabuleiro.tsx`, `cena.ts`) com testes no `check-cobrinha.mjs` e o e2e atualizado (ainda não executado). Fácil f4 v1 e f9 v1 foram trocadas conforme a decisão do Presidente, com as mesmas métricas das repetidas: f4 com 4 cobras, bloqueios 2, profundidade 2 e 13 segmentos; f9 com 5 cobras, bloqueios 4, profundidade 3 e 18 segmentos; nas duas, 4 lados. O check-e5 passou, typecheck e lint estão limpos, e o Fácil passa inteiro em `regua:niveis`. Falta gerar os tabuleiros próprios de Médio, Difícil e Expert pela curva decidida; depois portões, revisão e verificador.
 
-**Reservado:** bloco do piloto supervisionado da EST-V3 (03, 04 e 05), decisão do Presidente em 14/12/2026. Não implementar pelo fluxo atual; o próximo ticket manual segue a fila sem estes três.
+**Retomada manual (16/12/2026):** o commit `6b9991bd` contém alterações de implementação da Cobrinha. As observações de trabalho sem commit acima são históricas. Conferir o delta, escopo, critérios e testes reais antes de corrigir ou concluir; não recomeçar nem inferir PASS. Estado READY preservado.
+
+**Reserva encerrada:** decisão do Presidente em 16/12/2026 (EST-F0-D01 A); seguir fluxo manual vigente conforme estado e fila. Tickets COMPLETED não são reabertos.
 
 **Faixa delegada:**
 - Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes; mensagens de log e diagnóstico; separação do estado de saídas em andamento; ordem das animações sem mudar a regra

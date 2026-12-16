@@ -20,6 +20,12 @@ O `docs/esteira/estado/atual.json` é **compacto**. Ler o checkpoint e a `demand
 
 Para concepção, melhoria de produto, curadoria ou evolução de padrões, usar **Conselho: <demanda>**. A sessão principal assume a direção, lê `docs/agents/conselho-produto.md`, convoca somente agentes relevantes (em paralelo quando independentes), consolida pareceres e solicita apenas decisões L3. A configuração em `.claude/agents` é fonte dos espelhos; os especialistas não editam diretamente fontes ou código. Padrões podem evoluir conforme governança; princípios e pilares são protegidos. Se não houver ferramentas de subagentes, declarar a limitação; revisão simulada não equivale a auditoria independente. O conselho entrega pacote aprovado para adoção direta, sem sabatina/planejamento duplicados; sucessão de demanda ativa somente com autorização humana registrada e transferência explícita de pendências.
 
+## Transição da EST-V3 — 16/12/2026
+
+**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente. 
+
+**Autorização complementar do Presidente:** nesta transição, ChatGPT pode registrar e publicar alterações documentais e de configuração estritamente necessárias ao fluxo manual na develop e criar/publicar a branch experimental, com escopo explícito, registro e verificações pertinentes, inclusive por GitHub MCP. Esta autorização específica prevalece sobre a proibição anterior de escrita remota para esse escopo; não autoriza alterações de produto, relaxamento de controles, force-push, merge, PR, deploy ou publicação automática de tickets por outro meio. Implementação da nova infraestrutura somente Cursor/Claude.
+
 ## Esteira v2
 
 Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cursor/agents` são **gerados** por `npm run esteira:sincronizar`. O Cursor lê `.claude/skills` diretamente. Guia: `docs/esteira/COMO-USAR.md`.

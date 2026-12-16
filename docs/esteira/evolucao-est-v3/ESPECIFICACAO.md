@@ -3,6 +3,12 @@
 **Direção aprovada pelo Presidente do Produto:** 13/12/2026 (horário do Produto): conectar as duas esteiras, abrir sessão independente por ticket, progredir até decisão/validação humana ou fechamento do bloco; segurança e qualidade têm prioridade e não podem ser violadas para avançar.
 **Estado:** PLANEJAMENTO DOCUMENTADO; implementação, piloto real e ativação ainda pendentes. Não substitui a esteira vigente. Não altera o estado, a base, as dependências ou os aceites da demanda ativa. A implantação incremental respeita a [Governança](../../produto/GOVERNANCA.md), o [Conselho](../../agents/conselho-produto.md) e os [portões vigentes](../COMO-USAR.md).
 
+## Decisão de transição — 16/12/2026
+
+**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente. 
+
+Esta decisão prevalece sobre instruções anteriores de reserva e ativação do piloto antigo. Os demais limites e regras continuam vigentes.
+
 ## Decisões do Presidente — 14/12/2026
 
 Prevalecem sobre o texto anterior desta especificação onde houver conflito.

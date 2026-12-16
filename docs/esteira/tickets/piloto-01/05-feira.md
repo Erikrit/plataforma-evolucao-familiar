@@ -6,7 +6,7 @@
 
 **Status:** PENDING — aguardando dependências internas do PILOTO-01.
 
-**Reservado:** bloco do piloto supervisionado da EST-V3 (03, 04 e 05), decisão do Presidente em 14/12/2026. Não implementar pelo fluxo atual; o próximo ticket manual segue a fila sem estes três.
+**Reserva encerrada:** decisão do Presidente em 16/12/2026 (EST-F0-D01 A); seguir fluxo manual vigente conforme estado e fila. Tickets COMPLETED não são reabertos.
 
 **Faixa delegada:**
 - Desenvolvimento decide: nomes e estrutura internos do código; organização dos testes; mensagens de log e diagnóstico; combinação de produtos e quantidades dentro da régua aprovada

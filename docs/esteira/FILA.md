@@ -14,6 +14,8 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
+| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | READY | 01 |
+| `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | 01 |
 | `docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md` | PENDING | nenhum |
 | `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | PENDING | nenhum |
 
@@ -22,18 +24,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 Não reimplementar; seguir pelo estado.
 
 - `docs/esteira/tickets/piloto-01/02-historias-e-pontos.md` — PENDING_HUMAN
-
-## Reserva
-
-Os tickets 03, 04 e 05 ficam reservados para o bloco do piloto supervisionado da EST-V3 (EST3-T06). Decisão: Presidente, 14/12/2026, commit 8bc8a09 da develop. Não implementá-los pelo fluxo manual.
-
-Plano do dry-run (`npm run esteira:executar -- PILOTO-01 --dry-run`): `04-cobrinha`, `05-feira`.
-
-| Ticket | Status | Dry-run | Motivo |
-|---|---|---|---|
-| `docs/esteira/tickets/piloto-01/03-trilha-estrelas.md` | COMPLETED | FORA | STATUS_NAO_ELEGIVEL |
-| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | READY | ENTRA | ELEGIVEL |
-| `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | ENTRA | ELEGIVEL |
 
 ## Dependência não reconhecida
 

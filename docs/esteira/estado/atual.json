@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 04-cobrinha READY; curva de Médio/Difícil/Expert decidida (Conselho, opção 2 com salvaguardas, aprovada pelo Presidente). Executar o bloco.",
-  "atualizadoEm": "2026-12-15",
+  "proximaAcao": "PILOTO-01: 04-cobrinha READY; curva de Médio/Difícil/Expert decidida (Conselho, opção 2 com salvaguardas, aprovada pelo Presidente). Retomar pelo fluxo manual após reconciliar o commit 6b9991bd e conferir ausência de execução/lock ativo.",
+  "atualizadoEm": "2026-12-16",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "04-cobrinha READY: curva de Médio/Difícil/Expert decidida pelo Conselho e aprovada pelo Presidente (opção 2 com salvaguardas, registrada no ticket); gerar os tabuleiros próprios e seguir a implementação.",
+    "proximaAcao": "04-cobrinha READY: curva de Médio/Difícil/Expert decidida pelo Conselho e aprovada pelo Presidente (opção 2 com salvaguardas, registrada no ticket); reconciliar o commit 6b9991bd, verificar trabalho existente e seguir pelo /implementar manual sem recomeçar; executar os portões aplicáveis.",
     "ticketAtivo": {
       "ticket": "04-cobrinha",
       "estado": "READY",
@@ -38,7 +38,7 @@
         "apps/web/scripts/e2e-partida-2d.mjs",
         "docs/esteira/tickets/piloto-01/04-cobrinha.md"
       ],
-      "progresso": "Feito na árvore, sem commit: saídas simultâneas (partida/tabuleiro/cena), testes no check-cobrinha, e2e atualizado (não executado), Fácil f4 v1 e f9 v1 trocadas. check-e5 PASS (checagem avulsa 2026-12-15T18-56-37-697Z), typecheck e lint limpos; regua:niveis: Fácil PASS, Médio/Difícil/Expert ainda cópias. Falta: tabuleiros próprios de Médio/Difícil/Expert (depende da dúvida), migrar o título na régua estrita, ajustar o check que exige Médio f1 = referência e, depois, QG-1, revisão e verificador.",
+      "progresso": "Registro anterior de progresso (15/12; reconciliar com commit 6b9991bd antes de retomar): saídas simultâneas (partida/tabuleiro/cena), testes no check-cobrinha, e2e atualizado (não executado), Fácil f4 v1 e f9 v1 trocadas. check-e5 PASS (checagem avulsa 2026-12-15T18-56-37-697Z), typecheck e lint limpos; regua:niveis: Fácil PASS, Médio/Difícil/Expert ainda cópias. Falta: tabuleiros próprios de Médio/Difícil/Expert (depende da dúvida), migrar o título na régua estrita, ajustar o check que exige Médio f1 = referência e, depois, QG-1, revisão e verificador.",
       "diagnostico": "regua:niveis --jogo cobrinha-no-saida na base: 143 achados; Fácil só repeticao em f4 v1 (= f3 v2) e f9 v1 (= f8 v2); Médio/Difícil/Expert copiam fases do Fácil (repetição e progressão FAIL). Médio f1 repete o Fácil f13 (Nó de saída), mas o e2e usa COBRINHA_REFERENCIA_SEIS do Fácil f13, não o Médio.",
       "duvidasResolvidas": [
         {
@@ -94,6 +94,7 @@
     ],
     "bloqueios": [],
     "decisoes": [
+      "2026-12-16: Presidente aprovou coexistência EST-F0-D01 A e Claude primeiro EST-F0-D02 A; suspender piloto orquestrado anterior, liberar reservas e continuar PILOTO-01 no fluxo manual. Nova infraestrutura em branch experimental.",
       "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
       "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
       "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",

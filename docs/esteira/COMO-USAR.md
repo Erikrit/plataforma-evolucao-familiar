@@ -6,6 +6,8 @@ Antes de executar, conferir estado ativo e a fila em [docs/esteira/FILA.md](FILA
 
 ## Evolução planejada — EST-V3
 
+**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente. 
+
 A direção aprovada para conectar Conselho e desenvolvimento, com sessões independentes e proteções fail-closed, está na [especificação EST-V3](evolucao-est-v3/ESPECIFICACAO.md). O controlador supervisionado (`npm run esteira:executar`, `esteira:ativar`, `esteira:fila`) só publica no origin real com ativação do Presidente; roteiro em [ROTEIRO-PILOTO.md](evolucao-est-v3/ROTEIRO-PILOTO.md). A esteira vigente e o ticket ativo não mudam até o aceite do piloto.
 
 ## Fluxos
