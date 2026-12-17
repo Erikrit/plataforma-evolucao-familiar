@@ -22,37 +22,46 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 05-feira COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
+    "proximaAcao": "PILOTO-01: 07-boas-vindas-publicas COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
     "ticketAtivo": {
-      "ticket": "05-feira",
+      "ticket": "07-boas-vindas-publicas",
       "estado": "COMPLETED",
-      "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
+      "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-feira-v2.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/scripts/check-feira.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
-        "docs/esteira/tickets/piloto-01/05-feira.md",
+        "apps/web/src/componentes/boas-vindas-familia.tsx",
+        "apps/api/scripts/check-e1-ent.mjs",
+        "docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md",
+        "docs/esteira/estado/atual.json",
         "docs/esteira/FILA.md"
       ],
-      "progresso": "17/12: COMPLETED técnico. QG-1 PASS 9/9 sha256:03affd11…; verificador PASS (integral e delta da FILA); régua estrita com Feira 0 achados.",
+      "progresso": "17/12: COMPLETED técnico. QG-1 PASS 4/4 sha256:76266659…; smoke-e1-entrada PASS; check:e1-ent ok; verificar-tela / e /f 320/390/1280 axe 0; verificador PASS. Console só sondagem /me herdada (contexto-sessao.tsx). Verificador PASS também no delta da FILA (QG-1 sha256:c367d3e2…).",
       "qg1": "PASS",
-      "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
+      "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (7 julgamentos leves). Especificação: nenhum ausente; teto do Médio no check alinhado a 11 por pedido (decisão ux-ui).",
+      "revisao": "Padrões: 0 violações (julgamentos leves; props dos botões unificadas). Especificação: nenhum ausente/excedente.",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-45-32-881Z.json",
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-41-05-574Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-56-26-804Z.json",
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-53-14-340Z.json",
+        "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e1-entrada-2026-12-17T14-53-39-035Z.json"
       ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
-      "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho nas fases 1/8/15 de cada nível e fronteiras; altura em 320x568 com cesta de 11 e zoom 200%; tempo e estrelas (DIF-10).",
-      "mensagemCommit": "feat(jogos): progressão real na Feira do Quintal nos quatro níveis\n\nMédio, Difícil e Expert ganham pedidos próprios: o nível sobe a composição (mais tipos por pedido) e a fase\nsobe a quantidade, com tetos por tipo e por pedido; o Fácil aceito fica intacto e o título passa à régua estrita.\nO tempo de cada fase passa a seguir o nível mais exigente (30 s + 3 s por item + fase), por decisão do Presidente."
+      "verificadorFingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
+      "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura humana do tom, contraste e das duas rotas públicas no aparelho.",
+      "mensagemCommit": "feat(fundacao): boas-vindas públicas comunicam o valor da plataforma\n\n/ e /f passam a apresentar o espaço gratuito, os três eixos (Cuidados, Desenvolvimento, Evolução) com\nrecursos já disponíveis e os caminhos Criar e Acessar, sem prometer resultados nem recursos planejados (M01 §19).\nO check:e1-ent ganha a conferência da proposta de valor e dos termos proibidos."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "05-feira",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "4657725",
+        "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho nas fases 1/8/15 de cada nível e fronteiras; altura em 320x568 com cesta de 11 e zoom 200%; tempo e estrelas (DIF-10).",
+        "mensagemCommit": "feat(jogos): progressão real na Feira do Quintal nos quatro níveis",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "04-cobrinha",
         "estado": "ENCERRADO_TECNICO",
@@ -116,10 +125,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T12:45:32.881Z",
-        "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
-        "head": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
-        "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
+        "em": "2026-12-17T14:56:26.804Z",
+        "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+        "head": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+        "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
         "checagens": [
           {
             "nome": "lint",
@@ -140,43 +149,13 @@
             "exit": 0
           },
           {
-            "nome": "authz",
+            "nome": "check-e1-isolamento",
             "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "comando": "npm run check:e1-03 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-45-32-881Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-56-26-804Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -242,10 +221,26 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-17T01-02-25-154Z.json"
+        },
+        "smoke-e1-entrada": {
+          "status": "PASS",
+          "em": "2026-12-17T14:53:39.035Z",
+          "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+          "head": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+          "fingerprint": "sha256:762666590135d31ddc21748f0f22137527fa60fb1818024c63782ced64ff559a",
+          "checagens": [
+            {
+              "nome": "smoke-e1-entrada",
+              "status": "PASS",
+              "comando": "npm run smoke:e1-ent -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e1-entrada-2026-12-17T14-53-39-035Z.json"
         }
       }
     },
-    "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561"
+    "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0"
   },
   "demandasConcluidas": [
     {

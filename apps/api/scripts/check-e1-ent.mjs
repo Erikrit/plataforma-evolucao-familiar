@@ -28,6 +28,40 @@ reg(
     boasVindas.includes("Acessar minha família"),
   "/ e /f usam boas-vindas",
 );
+// PIL-P01-01/02 (M01 §19): proposta de valor, gratuidade, três eixos e os
+// dois caminhos; nada de recurso planejado, lançamento ou promessa de resultado.
+const textoBoasVindas = boasVindas
+  .replace(/^\s*(import|\/\/|\/\*|\*).*$/gm, "")
+  .replace(/\s+/g, " ");
+reg(
+  "boas-vindas-proposta-valor",
+  /gratuit/i.test(textoBoasVindas) &&
+    ["Cuidados", "Desenvolvimento", "Evolução"].every((eixo) =>
+      textoBoasVindas.includes(eixo),
+    ) &&
+    textoBoasVindas.includes('href="/f/criar"') &&
+    textoBoasVindas.includes("/f/${encodeURIComponent(slug)}/entrar") &&
+    textoBoasVindas.includes("Recebeu um convite"),
+  "gratuidade, Cuidados/Desenvolvimento/Evolução e caminhos Criar/Acessar/convite",
+);
+const promessasProibidas = [
+  /Árvore da Vida/i,
+  /\bIA\b/,
+  /intelig[êe]ncia artificial/i,
+  /notifica/i,
+  /lan[çc]a(mento|do)/i,
+  /em breve/i,
+  /garant/i,
+  /\bnotas?\b/i,
+  /escola/i,
+  /melhor que/i,
+  /\bplanos?\b|assinatura|pre[çc]o/i,
+];
+reg(
+  "boas-vindas-sem-promessa",
+  promessasProibidas.every((padrao) => !padrao.test(textoBoasVindas)),
+  "sem recurso planejado, lançamento, garantia, comparação ou cobrança",
+);
 reg(
   "sem-atalho-oliveira",
   !boasVindas.includes("/f/oliveira") &&
