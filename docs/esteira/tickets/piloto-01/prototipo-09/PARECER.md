@@ -119,3 +119,19 @@ Ajustes aplicados na v1:
 6. **Estética geral:** destaque de 40 px, espaçamento de 28 px, Gerenciar família tracejada, densidade da lista.
 
 O aceite deve citar a versão (v1 e o sha256 acima). Pendências e correções são registradas no ticket antes de liberar o 10.
+
+## Aceite humano — 17/12/2026
+
+**Decisão do Presidente:** as seis decisões aprovadas sobre o protótipo v1 (sha256 `4c4e0285fb863970f64034b85d8f1f97dd394078dae099a3f6e831dbeb4d81fb`), com a ressalva MOD-02. Valem para os tickets 10, 11, 11a, 11b e 11c.
+
+1. **MOD-01 Tipografia:** corpo de 18 px em Cuidados e 17 px nas demais telas.
+2. **MOD-02 Título da Rotina:** usar exclusivamente o nome da pessoa, sem título de parentesco ou tratamento (Vó, Vô, Tio, Tia, Mãe, Pai etc.).
+3. **MOD-03 Conquista na Biblioteca:** aparece só se o dado de experiência recente já existir na API. Sem dado, fica de fora no 11b, sem regra nova.
+4. **MOD-04 Comparação com a V2:** o "Antes" reconstruído vale para este aceite. As capturas reais ficam para o 11c.
+5. **MOD-05 Miniaturas das sugestões:** mantidas como pista do tipo de brincadeira.
+6. **MOD-06 Estética geral:** aprovada como no protótipo (destaque de 40 px, espaçamento de 28 px, Gerenciar família tracejada, densidade da lista).
+
+**Observações da sessão (não fazem parte da decisão):**
+
+- O nome fictício "Vó Lúcia" usado no protótipo v1 não serve de modelo para o MOD-02.
+- Proposta de redação a confirmar no 11a: "Os cuidados de <nome>". A preposição "de" evita inferir o gênero da pessoa, que a escolha entre "da" e "do" exigiria.

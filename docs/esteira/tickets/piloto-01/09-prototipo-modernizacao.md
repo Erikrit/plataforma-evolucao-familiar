@@ -1,6 +1,6 @@
 # 09 — Protótipo visual de Início e Cuidados
 
-**Status:** PENDING_HUMAN — 17/12/2026, base 9402ce2d54a4cef0290d587f78b9be236979cd83; protótipo v1 entregue; QG-1 PASS (sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890); verificador PASS; aguarda aceite humano da proposta visual. Aceite da direção P02 A não equivale ao aceite deste protótipo.
+**Status:** COMPLETED — 17/12/2026, base 9402ce2d54a4cef0290d587f78b9be236979cd83; aceite do Presidente em 17/12/2026 (MOD-01 a MOD-06, ressalva MOD-02); protótipo v1 entregue; QG-1 PASS (sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a); verificador PASS; Aceite da direção P02 A não equivale ao aceite deste protótipo.
 
 **QG-2:** PENDENTE_ENTREGA
 
@@ -21,7 +21,7 @@
 - [x] PIL-P02-01 — Início, Cuidados e exemplo de Desenvolvimento acessíveis no protótipo; identidade Família Viva preservada, ausência de nova regra ou fluxo concorrente.
 - [x] PIL-P02-02 — documentar como a solução utiliza a stack atual; qualquer alternativa é motivada por lacuna concreta, não pela novidade.
 - [x] PIL-P02-04 — apresentar comparação em larguras 320, 390, 768 e 1280 px, contraste, alvos, teclado, foco, movimento reduzido, estados vazio/carregando/erro e recursos com licença.
-- [ ] Aceite humano explícito da proposta visual, associado à versão do protótipo; pendências/correções registradas antes de liberar 10. **PENDING_HUMAN** — decisões listadas no PARECER.
+- [x] Aceite humano explícito da proposta visual, associado à versão do protótipo; pendências/correções registradas antes de liberar 10. Aceite do Presidente em 17/12/2026 da v1 (sha256 4c4e0285…d81fb): seis decisões aprovadas, ressalva MOD-02 (título só com o nome da pessoa, sem parentesco ou tratamento). Registro em [PARECER · Aceite humano](prototipo-09/PARECER.md#aceite-humano--17122026).
 
 ## Evidências
 

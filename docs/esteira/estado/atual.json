@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 09 PENDING_HUMAN (aceite visual do protótipo v1); 10 aguarda o aceite.",
+  "proximaAcao": "PILOTO-01: 09 COMPLETED com aceite; próximo elegível 10 (base visual).",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,34 +22,36 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 09 PENDING_HUMAN (aceite visual do protótipo v1); 10 aguarda o aceite.",
+    "proximaAcao": "PILOTO-01: 09 COMPLETED com aceite; próximo elegível 10 (base visual).",
     "ticketAtivo": {
       "ticket": "09-prototipo-modernizacao",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
       "arquivos": [
         "docs/esteira/tickets/piloto-01/prototipo-09/Modernizacao-Inicio-Cuidados-v1.html",
         "docs/esteira/tickets/piloto-01/prototipo-09/PARECER.md",
         "docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md",
         "docs/esteira/FILA.md",
-        "docs/esteira/estado/atual.json"
+        "docs/esteira/estado/atual.json",
+        "docs/esteira/tickets/pos-v2/modernizacao-visual.md",
+        "docs/esteira/tickets/piloto-01/10-base-visual.md"
       ],
-      "progresso": "17/12: PENDING_HUMAN; protótipo v1 (sha256 4c4e0285…d81fb), QG-1 PASS, revisão 2 eixos, verificador PASS.",
+      "progresso": "17/12: COMPLETED; aceite do Presidente da v1 (MOD-01..06, ressalva MOD-02: título só com o nome da pessoa).",
       "revisao": "Padrões: FILA regenerada (2 achados corrigidos); Especificação: sem ausência, Antes reconstruído levado ao humano.",
       "qg2": "PENDENTE_ENTREGA",
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T17-57-24-063Z.json"
+        "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T18-44-28-185Z.json"
       },
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
-      "mensagemCommit": "docs(experiencia): protótipo v1 de Início e Cuidados para aceite visual\n\nAntes × depois navegável em 320–1280 px, com estados, contraste e alvos conferidos;\nparecer de stack sem dependência nova e decisões para o aceite humano antes do ticket 10.",
+      "verificadorFingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
+      "mensagemCommit": "docs(experiencia): registrar aceite do protótipo v1 e liberar a base visual\n\nPresidente aprovou as seis decisões; MOD-02 limita o título da Rotina ao nome da pessoa,\nsem parentesco ou tratamento. Ticket 10 passa a READY.",
       "pendencias": [
-        "PENDING_HUMAN: aceite da proposta visual v1 (6 decisões no PARECER) antes de liberar o 10",
         "Proposto: contraste teal 2,55:1 em cuidados/page.tsx:336 e consultas/page.tsx:907 (11a ou ticket próprio)",
         "Leitor de tela, texto 200%, aparelho e medições JS/CSS no 11c"
-      ]
+      ],
+      "aceiteHumano": "Presidente 17/12/2026: seis decisões aprovadas; MOD-02 sem parentesco/tratamento no título da Rotina."
     },
     "ticketsEncerrados": [
       {
@@ -163,10 +165,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T17:57:24.063Z",
+        "em": "2026-12-17T18:44:28.185Z",
         "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
-        "head": "9402ce2d54a4cef0290d587f78b9be236979cd83",
-        "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
+        "head": "f4b5705c3d5a63f68e6e328df3786f95e967e21a",
+        "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
         "checagens": [
           {
             "nome": "lint",
@@ -187,7 +189,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T17-57-24-063Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T18-44-28-185Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -304,7 +306,7 @@
         }
       }
     },
-    "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890"
+    "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a"
   },
   "demandasConcluidas": [
     {
