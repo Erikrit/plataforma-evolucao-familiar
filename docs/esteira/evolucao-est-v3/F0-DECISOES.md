@@ -1,8 +1,8 @@
 # EST-V3 — Decisões do Presidente da Fase 0 (17/12/2026)
 
-**Status:** EST-F0-D03 a D11 aprovadas (opções A). F0 aguarda reavaliação independente de QP4; F1 não iniciada. A homologação é condicionada, não um PASS antecipado.
+**Status:** EST-F0-D03 a D11 aprovadas (opções A). F0-REAUDITORIA concluída com **QP4 = AJUSTE**; homologação da F0 **não** registrada; F1 **não** iniciada. Encaminhado à governança. A homologação continua condicionada, não um PASS antecipado.
 
-**Referências:** F0-RELATORIO.md (commit e1a533c1da65acf368d9f8b7131c35e7e5867238) e F0-PARECER-ARQUITETURA.md (f502a3405ba4009359b67b722d86b972e2a3b587). Preservar os 11 critérios do relatório e os ajustes do parecer.
+**Referências:** `F0-RELATORIO.md` (e1a533c + errata/delta da reauditoria), `F0-PARECER-ARQUITETURA.md` (f502a34), `F0-REAUDITORIA.md` (parecer QP4 e consolidação). Preservar os 11 critérios do relatório (versão consolidada) e os ajustes do parecer.
 
 | ID | Decisão aprovada pelo Presidente |
 |---|---|
@@ -18,7 +18,10 @@
 
 Sem observações adicionais. Não é autorização de ativação em produção; Claude e Cursor são os únicos agentes de desenvolvimento. Manter develop/PILOTO-01 no fluxo manual, sem merge/deploy/publicação de produto.
 
-## Próxima atividade: F0-REAUDITORIA
-No worktree experimental, atualizar somente se limpo por fast-forward; confirmar branch e refs. Consultar AGENTS.md, governança vigente e os dois documentos referenciados. Reconvocar Auditor independente efetivamente, para revisão focal da versão ajustada do relatório e dos critérios F1 à luz das decisões acima. Não repetir baseline inteira; executar apenas checagens necessárias a evidências apontadas pelo auditor; manter os registros de falha 428, POSIX, skip e demais limitações, sem transformar retestes em PASS global. Verificar as condições de segurança, telemetria, replay, idempotência mock, isolamento, dependências e paridade. Não simular parecer nem omitir lacunas.
+## F0-REAUDITORIA — resultado
 
-Entregar parecer QP4 final (PASS/AJUSTE/BLOQUEADO conforme contrato vigente), achados com referências, resultados reais, riscos remanescentes, delta dos 11 critérios e proposta F1 consolidada. Se o auditor mantiver ressalva material, parar e encaminhar à governança. Se parecer favorável e condições satisfeitas, retornar evidências para registrar a homologação condicional já autorizada, sem nova aprovação rotineira das nove decisões. Não iniciar código F1 nesta atividade antes do registro formal da homologação. Nenhuma alteração de produto, critérios, fila, estado canônico, hooks, QG, dependências raiz, Git de escrita de produto ou modo autônomo.
+Executada na branch `experimento/est-v3-langgraph` (`cf06103`, worktree limpa). Auditor independente invocado de fato (`bccbce2f-bf39-4a4b-b850-b94295fcfcef`). **QP4 = AJUSTE.** Ressalva material: contagem sob carga incorreta; logs do spike faltantes; §3.4/D4 × D06; critérios F1 incompletos/não verificáveis; delta do parecer fora do relatório.
+
+Condições do Auditor tratadas em documentação local (sem commit nesta atividade): errata §3.1; `reauditoria-npm.log`; `MANIFESTO-SHA256.txt`; §3.4/D4 alinhados à D06; critérios §8 consolidados. Ver `F0-REAUDITORIA.md`.
+
+**Próximo passo humano:** Presidente decide se homologa a F0 condicionada às correções já documentadas (conferência mecânica) ou exige nova checagem do Auditor; decide pendências L3 (limites do contrato, autoridade de commit na branch experimental, local/dono do registro da dívida). Até o registro formal da homologação, **não** iniciar código da F1.
