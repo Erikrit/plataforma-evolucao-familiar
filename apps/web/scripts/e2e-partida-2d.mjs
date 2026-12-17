@@ -1010,8 +1010,8 @@ function analiseCobrinha(cobras) {
   for (const casa of solucao) {
     assert.ok(cobras.some((corpo) => corpo.includes(casa)), `solução: casa ${casa} no cenário`);
   }
-  // PIL-P03-08: A e B livres com rotas que não se cruzam; com as duas saindo, `bloqueada` ainda tem
-  // cobra parada no caminho e `espera` só tem A no caminho (aceita, espera A sair).
+  // PIL-P03-08: A e B livres com rotas que não se cruzam; com as duas saindo, `espera` só tem A no caminho
+  // (aceita, espera A sair) e, com ela também saindo, `bloqueada` ainda tem cobra parada no caminho.
   const trajeto = (id) => {
     const [dx, dy] = direcao(cobras[id]);
     const [coluna, linha] = ponto(cobras[id][0]);
@@ -1023,11 +1023,10 @@ function analiseCobrinha(cobras) {
   const livres = presentes.filter((id) => obstaculo(presentes, id) === null);
   const simultanea = livres.flatMap((a) => livres.filter((b) => b !== a && !cruza(b, a)).map((b) => {
     const paradas = presentes.filter((id) => id !== a && id !== b);
-    return {
-      a, b,
-      bloqueada: paradas.find((id) => obstaculo(paradas, id) !== null),
-      espera: paradas.find((id) => obstaculo(paradas, id) === null && obstaculo(presentes, id) === a),
-    };
+    const espera = paradas.find((id) => obstaculo(paradas, id) === null && obstaculo(presentes, id) === a);
+    // A que espera já está saindo quando a bloqueada é tocada: o bloqueio real vem das que ficaram paradas.
+    const restantes = paradas.filter((id) => id !== espera);
+    return { a, b, espera, bloqueada: restantes.find((id) => obstaculo(restantes, id) !== null) };
   })).find(({ bloqueada: x, espera: y }) => x !== undefined && y !== undefined && x !== y);
   assert.ok(simultanea, "cenário precisa de duas saídas independentes, um bloqueio real e uma espera");
   return {
@@ -1102,17 +1101,41 @@ async function jogarCobrinha(navegador, reduzido) {
       }
     } else {
       // PIL-P03-08: B sai sem esperar a animação de A; toque repetido em A não conta duas vezes; a cobra
-      // com cobra parada no caminho recebe o aviso; a que só tem A no caminho é aceita e espera A sair.
+      // com cobra parada no caminho recebe o aviso; a que só tem A no caminho é aceita e espera A sair, com
+      // aviso de espera que some quando ela começa a andar (Presidente, 16/12/2026).
       const { a, b, bloqueada, espera } = alvos.simultanea;
-      await casa(a).tap();
-      await casa(a).tap();
-      await casa(b).tap();
+      // O aviso de espera dura só o resto da saída de A (menos de 1 s): um observador guarda cada texto exibido.
+      // Também registra se A e B chegaram a sair juntas (B aceita sem esperar a animação de A).
+      await pagina.evaluate(([casaA, casaB]) => {
+        window.__avisosEspera = [];
+        window.__abJuntas = false;
+        new MutationObserver(() => {
+          const aviso = document.querySelector('[data-espera="1"]');
+          if (aviso && window.__avisosEspera.at(-1) !== aviso.textContent) window.__avisosEspera.push(aviso.textContent);
+          const saindo = (n) => document.querySelector(`[data-casa="${n}"][data-saindo="1"]`);
+          if (saindo(casaA) && saindo(casaB)) window.__abJuntas = true;
+        }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-saindo"] });
+      }, [a, b]);
+      // A saída de A dura menos de 1 s e cada locator.tap() leva ~0,5 s de espera de ação: os quatro toques
+      // vão direto à tela, no centro de cada casa medida antes, para caberem na saída de A.
+      const centro = async (n) => {
+        const caixa = await casa(n).boundingBox();
+        return [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
+      };
+      const [pA, pEspera, pB] = [await centro(a), await centro(espera), await centro(b)];
+      const inicio = Date.now();
+      for (const [x, y] of [pA, pEspera, pA, pB]) await pagina.touchscreen.tap(x, y);
+      const tocouEm = Date.now() - inicio;
       await pagina.locator(`[data-casa="${b}"][data-saindo="1"]`).waitFor({ timeout: 2_000 });
-      assert.ok(await pagina.locator(`[data-casa="${a}"][data-saindo="1"]`).count(), "A ainda sai enquanto B já foi aceita");
+      await pagina.locator(`[data-casa="${espera}"][data-saindo="1"]`).waitFor({ timeout: 2_000 });
+      await pagina.locator('[data-espera="1"]').waitFor({ state: "detached", timeout: 10_000 });
+      assert.ok(await pagina.evaluate(() => window.__abJuntas), `A ainda sai enquanto B já foi aceita (4 toques em ${tocouEm} ms)`);
+      const avisos = await pagina.evaluate(() => window.__avisosEspera);
+      assert.equal(avisos.length, 1, `um aviso de espera (4 toques em ${tocouEm} ms): ${JSON.stringify(avisos)}`);
+      assert.match(avisos[0], /espera a .+ sair/i);
       await casa(bloqueada).tap();
       await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 2_000 });
       assert.equal(await pagina.locator(`[data-casa="${bloqueada}"][data-saindo="1"]`).count(), 0, "bloqueio real não sai");
-      await casa(espera).tap();
       for (const n of [a, b, espera]) await casa(n).waitFor({ state: "detached", timeout: 10_000 });
       await pagina.getByText(`3 / ${cobras.length} cobras saíram`).waitFor();
       const restantes = await pagina.locator("[data-casa]").evaluateAll((botoes) => botoes.map((botao) => Number(botao.dataset.casa)));

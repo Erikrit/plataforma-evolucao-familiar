@@ -13,7 +13,7 @@ const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
 const { NIVEIS_JOGO, configDoNivel, niveisComConteudo } = fonteApi("desenvolvimento/jogos/regras-niveis");
 assert.deepEqual(avaliarCatalogo([jogo]).falhas, []);
 
-const { CELULA, LADO_GRADE, criarPartida } = fonteWeb(
+const { CELULA, LADO_GRADE, avisoEspera, criarPartida } = fonteWeb(
   "componentes/desenvolvimento/jogos/cobrinha/partida",
 );
 assert.equal(CELULA, 64, "HOM-08F-01: grade alinhada aos botões de toque");
@@ -70,8 +70,49 @@ for (const [numero, repetida] of [
   }
 }
 
+// PIL-P03-01/05, curva do Conselho aprovada pelo Presidente (15/12/2026, opção 2 com salvaguardas): tabuleiros
+// próprios de Médio, Difícil e Expert. Métricas da fase = mínimo entre as variantes, como na régua.
+const FAIXAS = { medio: [3, 4], dificil: [4, 5], expert: [5, 5] };
+const metricasDaFase = (nivel, fase) => {
+  const todas = configDoNivel(fase.configuracao, nivel).cenarios.map((c) => {
+    const analise = analisarCobras(c);
+    assert.ok(analise, `${nivel} fase ${fase.numero}: tabuleiro solucionável`);
+    return analise.metricas;
+  });
+  return Object.fromEntries(Object.keys(todas[0]).map((m) => [m, Math.min(...todas.map((v) => v[m]))]));
+};
+const curva = Object.fromEntries(Object.keys(FAIXAS).map((nivel) => [nivel, jogo.fases.map((f) => metricasDaFase(nivel, f))]));
+const facil15 = metricasDaFase("facil", jogo.fases[14]);
+let fimAnterior = facil15.profundidade;
+for (const [nivel, [minimo, maximo]] of Object.entries(FAIXAS)) {
+  const fases = curva[nivel];
+  assert.ok([0, 1].includes(fases[0].profundidade - fimAnterior), `${nivel} f1: começa igual ou +1 ao fim do anterior`);
+  fases.forEach((m, i) => {
+    const onde = `${nivel} f${i + 1}`;
+    assert.ok(m.profundidade >= minimo && m.profundidade <= maximo, `${onde}: profundidade ${m.profundidade} fora de ${minimo}–${maximo}`);
+    assert.ok(m.segmentos >= 26 && m.segmentos <= 48, `${onde}: segmentos ${m.segmentos} fora de 26–48`);
+    assert.equal(m.lados, 4, `${onde}: 4 lados`);
+    assert.ok(m.maxBloqueios >= 2, `${onde}: maxBloqueios ≥ 2`);
+    if (nivel === "expert") assert.ok(m.livres >= 2, `${onde}: Expert com livres ≥ 2`);
+    if (i === 0) return;
+    const antes = fases[i - 1];
+    assert.ok(m.profundidade >= antes.profundidade && m.profundidade - antes.profundidade <= 1, `${onde}: profundidade ${antes.profundidade} → ${m.profundidade}`);
+    assert.ok(m.bloqueios >= antes.bloqueios, `${onde}: bloqueios não caem (${antes.bloqueios} → ${m.bloqueios})`);
+  });
+  fimAnterior = fases[14].profundidade;
+}
+assert.ok(curva.medio[0].bloqueios >= facil15.bloqueios && curva.medio[0].profundidade >= facil15.profundidade, "Médio f1 ≥ Fácil f15");
+for (let i = 0; i < 15; i++) {
+  for (const [baixo, cima] of [["medio", "dificil"], ["dificil", "expert"]]) {
+    for (const m of ["profundidade", "bloqueios"]) {
+      assert.ok(curva[cima][i][m] > curva[baixo][i][m], `f${i + 1}: ${m} ${baixo} ${curva[baixo][i][m]} → ${cima} ${curva[cima][i][m]} cresce`);
+    }
+  }
+}
+
+// HOM-08F-02/03: a referência "Nó de saída" segue no Fácil f13; o Médio começa com seis, em tabuleiro próprio.
 const referencia = COBRINHA_REFERENCIA_SEIS;
-assert.deepEqual(configDoNivel(jogo.fases[0].configuracao, "medio").cenarios[0], referencia);
+assert.deepEqual(configDoNivel(jogo.fases[12].configuracao, "facil").cenarios[0], referencia);
 assert.deepEqual(referencia, [
   [43,44,45,53,61,62,54,55,47,46], [0,8,16,17,25,33,32,40,41],
   [56,48,49,57,58,59,51,50,42], [9,10,18,26,27,35,34],
@@ -119,6 +160,10 @@ assert.deepEqual(simultanea.emSaida(), [1, 5], "cobra bloqueada não entra em sa
 const laranja = simultanea.tentar(9);
 assert.deepEqual(laranja, { cobra: 3, bloqueador: null, aguarda: [1] }, "caminho cruza a roxa que sai: espera, sem atravessar");
 assert.equal(simultanea.liberada(laranja), false);
+// PIL-P03-08 (Presidente, 16/12/2026): espera com aviso específico, na faixa de status do bloqueio.
+assert.equal(avisoEspera(laranja), "A laranja espera a roxa sair.");
+assert.equal(avisoEspera(rosa), null, "saída livre e distinta não tem aviso");
+assert.equal(avisoEspera({ cobra: 0, bloqueador: null, aguarda: [1, 2] }), "A azul espera a roxa e a dourada saírem.");
 assert.equal(simultanea.finalizar(laranja), false, "não sai antes de a roxa deixar o tabuleiro");
 assert.equal(simultanea.finalizar(rosa), true, "a rosa termina antes da roxa");
 assert.equal(simultanea.finalizar(rosa), false, "sem remoção dupla");

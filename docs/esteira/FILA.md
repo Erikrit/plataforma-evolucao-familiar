@@ -14,7 +14,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/04-cobrinha.md` | READY | 01 |
 | `docs/esteira/tickets/piloto-01/05-feira.md` | PENDING | 01 |
 | `docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md` | PENDING | nenhum |
 | `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | PENDING | nenhum |

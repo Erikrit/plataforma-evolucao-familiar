@@ -6,7 +6,7 @@ import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import { ModalPausaPalco } from "../modal-pausa-palco";
-import { criarPartida, nomes, nomeDirecao, ponto, type Tentativa } from "./partida";
+import { avisoEspera, criarPartida, nomes, nomeDirecao, ponto, type Tentativa } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
 
@@ -28,6 +28,8 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const [realcesVisiveis, setRealcesVisiveis] = useState<number[]>([]);
   const [avisoBloqueio, setAvisoBloqueio] = useState<string | null>(null);
   const [saindoVisiveis, setSaindoVisiveis] = useState<number[]>([]);
+  /** Aviso da saída aceita que espera outra cobra sair; some quando ela começa a andar. */
+  const [espera, setEspera] = useState<{ cobra: number; texto: string } | null>(null);
   const alvo = useRef<HTMLDivElement>(null);
   const grade = useRef<HTMLDivElement>(null);
   const desenho = useRef<Awaited<ReturnType<typeof montarCena>> | null>(null);
@@ -51,6 +53,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     saidas.current.clear();
     avancos.current.clear();
     setSaindoVisiveis([]);
+    setEspera(null);
     partida.interromper();
   }, [partida]);
   const interromper = useCallback(() => {
@@ -117,6 +120,8 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[nomeDirecao(cobras[cobra])];
     saidas.current.set(cobra, { tentativa: tentativaAtual, total: borda + cobras[cobra].length, inicio: null });
     setSaindoVisiveis(partida.emSaida());
+    const texto = avisoEspera(tentativaAtual);
+    if (texto) setEspera({ cobra, texto });
     // Laço já rodando pega a nova saída no próximo quadro; parado, anda agora (no reduzido, sai já).
     if (!quadro.current) animar(performance.now());
   }
@@ -127,6 +132,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     // Ordem de inserção: quem espera vem depois de quem ela espera, então começa no mesmo quadro.
     for (const [cobra, { tentativa: aceita, total, inicio }] of saidas.current) {
       if (inicio === null && !partida.liberada(aceita)) continue;
+      if (inicio === null) setEspera(atual => (atual?.cobra === cobra ? null : atual));
       const comeco = inicio ?? tempo;
       saidas.current.set(cobra, { tentativa: aceita, total, inicio: comeco });
       const passos = reduzido ? total : Math.max(0, (tempo - comeco) / MS_POR_PASSO);
@@ -194,6 +200,8 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     <NoHud lugar="contador"><BotaoHud icone="pausar" somenteIcone onClick={() => mudarPausa(true)}>Pausar</BotaoHud></NoHud>
     {avisoBloqueio ? (
       <p className={estilos.avisoBloqueio} role="status" data-bloqueio="1">{avisoBloqueio}</p>
+    ) : espera ? (
+      <p className={estilos.avisoBloqueio} role="status" data-espera="1">{espera.texto}</p>
     ) : null}
     <div className={estilos.grade} ref={grade} role="group" aria-label="Grade de cobras" hidden={erro}>
       <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />

@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 04-cobrinha READY; curva de Médio/Difícil/Expert decidida (Conselho, opção 2 com salvaguardas, aprovada pelo Presidente). Retomar pelo fluxo manual após reconciliar o commit 6b9991bd e conferir ausência de execução/lock ativo.",
+  "proximaAcao": "PILOTO-01: 04-cobrinha COMPLETED técnico e publicado em develop; aceite humano no 19. Próximo: /clear e próximo elegível da FILA (05-feira).",
   "atualizadoEm": "2026-12-16",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,23 +22,23 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "04-cobrinha READY: curva de Médio/Difícil/Expert decidida pelo Conselho e aprovada pelo Presidente (opção 2 com salvaguardas, registrada no ticket); reconciliar o commit 6b9991bd, verificar trabalho existente e seguir pelo /implementar manual sem recomeçar; executar os portões aplicáveis.",
+    "proximaAcao": "PILOTO-01: 04-cobrinha COMPLETED técnico e publicado em develop; aceite humano no 19. Próximo: /clear e próximo elegível da FILA (05-feira).",
     "ticketAtivo": {
       "ticket": "04-cobrinha",
-      "estado": "READY",
-      "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
+      "estado": "COMPLETED",
+      "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
       "arquivos": [
         "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
         "apps/api/scripts/check-cobrinha.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "docs/esteira/tickets/piloto-01/04-cobrinha.md"
+        "docs/esteira/tickets/piloto-01/04-cobrinha.md",
+        "docs/esteira/FILA.md"
       ],
-      "progresso": "Registro anterior de progresso (15/12; reconciliar com commit 6b9991bd antes de retomar): saídas simultâneas (partida/tabuleiro/cena), testes no check-cobrinha, e2e atualizado (não executado), Fácil f4 v1 e f9 v1 trocadas. check-e5 PASS (checagem avulsa 2026-12-15T18-56-37-697Z), typecheck e lint limpos; regua:niveis: Fácil PASS, Médio/Difícil/Expert ainda cópias. Falta: tabuleiros próprios de Médio/Difícil/Expert (depende da dúvida), migrar o título na régua estrita, ajustar o check que exige Médio f1 = referência e, depois, QG-1, revisão e verificador.",
+      "progresso": "17/12: COMPLETED técnico na base 283aafd (rebase autorizado). QG-1 PASS 9/9 sha256:6da99803…; verificador PASS (integral desde c418394 e delta do rebase); e2e PASS (sha256:44c3f853…, mesmo código de apps).",
       "diagnostico": "regua:niveis --jogo cobrinha-no-saida na base: 143 achados; Fácil só repeticao em f4 v1 (= f3 v2) e f9 v1 (= f8 v2); Médio/Difícil/Expert copiam fases do Fácil (repetição e progressão FAIL). Médio f1 repete o Fácil f13 (Nó de saída), mas o e2e usa COBRINHA_REFERENCIA_SEIS do Fácil f13, não o Médio.",
       "duvidasResolvidas": [
         {
@@ -57,7 +57,21 @@
           "registro": "docs/esteira/tickets/piloto-01/04-cobrinha.md#decisões-de-implementação",
           "em": "2026-12-15"
         }
-      ]
+      ],
+      "qg1": "PASS",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
+      "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
+      "qg2": "PENDENTE_ENTREGA",
+      "revisao": "Padrões: 0 violações (5 julgamentos leves). Especificação: faltava feedback de espera; corrigido por decisão do Presidente (16/12).",
+      "evidencias": [
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T09-57-17-288Z.json",
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T00-58-33-637Z.json",
+        "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-17T01-02-25-154Z.json"
+      ],
+      "aceiteHumano": "PENDING_HUMAN no ticket 19: amostras no aparelho 1/8/15 por nível (incl. Fácil f4 v1 e f9 v1) e legibilidade de até 48 segmentos.",
+      "mensagemCommit": "feat(jogos): progressão real na Cobrinha e saídas que não travam a partida\n\nMédio, Difícil e Expert ganham tabuleiros próprios de seis cobras pela curva do Conselho (profundidade 3/4/5,\nbloqueios que sobem de nível a nível) e o título passa à régua estrita; uma cobra saindo não trava as outras,\ne a que precisa esperar outra sair recebe aviso.",
+      "baseOriginal": "c4183948266c19f008aa12e0e6be6d7ae545622b"
     },
     "ticketsEncerrados": [
       {
@@ -94,6 +108,8 @@
     ],
     "bloqueios": [],
     "decisoes": [
+      "2026-12-17: 04 — Presidente autorizou rebasear o ticket para 283aafd (= origin/develop, após os commits humanos 6b9991b e 283aafd), repetir QG-1 e verificador sobre o delta e publicar pelo publicador controlado. Verificação integral anterior desde c418394: QG-1 sha256:44c3f853…, e2e e verificador PASS.",
+      "2026-12-16: 04 — Presidente aprovou aviso de espera na Cobrinha (M03 §18) e a execução do e2e local; leitura da curva do Conselho registrada no ticket (prof. 3/4/5).",
       "2026-12-16: Presidente aprovou coexistência EST-F0-D01 A e Claude primeiro EST-F0-D02 A; suspender piloto orquestrado anterior, liberar reservas e continuar PILOTO-01 no fluxo manual. Nova infraestrutura em branch experimental.",
       "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
       "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
@@ -109,10 +125,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-15T17:15:51.802Z",
-        "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-        "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-        "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
+        "em": "2026-12-17T09:57:17.288Z",
+        "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
+        "head": "283aafda90dc0430c5d14515ee2eec85345d6654",
+        "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
         "checagens": [
           {
             "nome": "lint",
@@ -169,7 +185,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-15T17-15-51-802Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T09-57-17-288Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -219,10 +235,26 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-regua-jogos-2026-12-15T16-17-51-663Z.json"
+        },
+        "e2e-partida-2d": {
+          "status": "PASS",
+          "em": "2026-12-17T01:02:25.154Z",
+          "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
+          "head": "283aafda90dc0430c5d14515ee2eec85345d6654",
+          "fingerprint": "sha256:44c3f853af3ac2916b003ba01588fdc9876d7b5cca4eddb644076a6ed07d8b85",
+          "checagens": [
+            {
+              "nome": "e2e-partida-2d",
+              "status": "PASS",
+              "comando": "npm run e2e:partida-2d -w @pef/web",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-17T01-02-25-154Z.json"
         }
       }
     },
-    "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da"
+    "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0"
   },
   "demandasConcluidas": [
     {

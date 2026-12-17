@@ -29,6 +29,13 @@ export function trajeto(corpo: number[]): number[] {
   return casas;
 }
 
+/** Aviso da saída aceita que espera outras cobras deixarem o tabuleiro (PIL-P03-08); nulo se não espera. */
+export function avisoEspera({ cobra, aguarda }: Tentativa): string | null {
+  if (!aguarda.length) return null;
+  const outras = aguarda.map(id => `a ${nomes[id].toLowerCase()}`).join(" e ");
+  return `A ${nomes[cobra].toLowerCase()} espera ${outras} ${aguarda.length > 1 ? "saírem" : "sair"}.`;
+}
+
 /**
  * Regras da partida (PIL-P03-08). Uma saída aceita não trava as outras: a cobra que sai continua no
  * tabuleiro até `finalizar`, mas deixa de bloquear. Outra cobra com caminho livre sai na hora; se o

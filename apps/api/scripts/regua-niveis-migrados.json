@@ -3,10 +3,12 @@
   "migrados": [
     "historias-cenas",
     "ligue-pontos",
-    "trilha-estrelas"
+    "trilha-estrelas",
+    "cobrinha-no-saida"
   ],
   "decisoes": [
     "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto).",
-    "2026-12-15 (PILOTO-01, ticket 03): trilha-estrelas migrado com todas as variantes aprovadas nos 4 níveis × 15 fases e nenhuma pedra decorativa; como no ticket 02, os níveis de cima ficam abaixo da cópia antiga deslocada (sem pedra que rola antes da fase 11), sempre acima do nível de baixo na mesma fase; o Presidente estendeu a este jogo, em 15/12/2026, o aceite de dente de serra do ticket 02."
+    "2026-12-15 (PILOTO-01, ticket 03): trilha-estrelas migrado com todas as variantes aprovadas nos 4 níveis × 15 fases e nenhuma pedra decorativa; como no ticket 02, os níveis de cima ficam abaixo da cópia antiga deslocada (sem pedra que rola antes da fase 11), sempre acima do nível de baixo na mesma fase; o Presidente estendeu a este jogo, em 15/12/2026, o aceite de dente de serra do ticket 02.",
+    "2026-12-16 (PILOTO-01, ticket 04): cobrinha-no-saida migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam tabuleiros próprios de 6 cobras pela curva do Conselho aprovada pelo Presidente em 15/12/2026 (profundidade 3/4/5, bloqueios que não caem e sobem de nível a nível, segmentos 26–48); Fácil f4 v1 e f9 v1 trocadas por decisão do Presidente; a referência Nó de saída segue no Fácil f13."
   ]
 }
