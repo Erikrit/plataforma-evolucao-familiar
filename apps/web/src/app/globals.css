@@ -32,6 +32,14 @@ main {
   padding: 1.5rem 1rem 2.5rem;
 }
 
+/* O <main> do AppShell inclui o recuo da barra lateral: com o limite acima, as
+   telas a partir de ~1000 px ficavam com ~330 px úteis (ticket 11). O limite
+   vale para o <main> de cada página, dentro dele. */
+.mantine-AppShell-main {
+  max-width: none;
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   main {
     padding: 1rem 0.85rem 2rem;
@@ -275,9 +283,23 @@ button.secundario {
   min-height: var(--pef-alvo-submenu, 44px);
 }
 
-/* Cartão inteiro como botão (propsCartaoBotao) se eleva sob o ponteiro. */
-.mantine-Card-root[role="button"]:hover {
+/* Cartão inteiro como botão (propsCartaoBotao) ou como link (Início, ticket 11)
+   se eleva sob o ponteiro. */
+.mantine-Card-root[role="button"]:hover,
+a.mantine-Card-root:hover {
   box-shadow: var(--pef-sombra-alta);
+}
+
+/* O Card zera o contorno: o cartão-link precisa do foco visível do teclado. */
+a.mantine-Card-root:focus-visible {
+  outline: 3px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Gerenciar família no Início (protótipo 09, MOD-06): o contorno tracejado
+   ganha a superfície sob o ponteiro. */
+.pef-gerir-familia:hover {
+  background: var(--mantine-color-white);
 }
 
 /* As setas do NumberInput são <button>: a regra global de botão (2.75rem) as esticava

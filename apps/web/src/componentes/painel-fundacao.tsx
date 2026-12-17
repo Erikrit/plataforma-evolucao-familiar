@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   Anchor,
+  Box,
   Button,
   Card,
+  Grid,
   Group,
-  SimpleGrid,
   Stack,
   Text,
+  ThemeIcon,
   Title,
+  VisuallyHidden,
 } from "@mantine/core";
 import { useSessao } from "@/componentes/contexto-sessao";
 import {
@@ -22,12 +25,22 @@ import {
   type AcessoResumo,
   type CartaoInicio,
   type ContextoOperacional,
+  type DestaqueInicio,
 } from "@/lib/api";
+import { acoesCartaoInicio, dataDeHoje, quandoDestaque, type AcaoCartaoInicio } from "@/lib/inicio";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
 import { AvatarPessoa } from "@/componentes/avatar-pessoa";
-import { IconeArea, VISUAL_AREA } from "@/componentes/familia-viva";
-import { corDaPessoa } from "@/tema/cor-pessoa";
+import { IconeArea, SvgIcone, VISUAL_AREA } from "@/componentes/familia-viva";
+import { PALETA_PESSOAS, corDaPessoa } from "@/tema/cor-pessoa";
+import { coresPef } from "@/tema/tokens";
+
+/**
+ * Início (PILOTO-01 ticket 11, protótipo 09 v1 aceito, MOD-01/MOD-06): saudação
+ * como título com a data, um botão por área autorizada no cartão da pessoa,
+ * "Para acompanhar" com área, pessoa e quando, e Gerenciar família secundária.
+ * Mesmos dados, autorizações e destinos da V2.
+ */
 
 function textoAcesso(a: AcessoResumo): string {
   const papel = rotuloPapelExperiencia(a.papel);
@@ -40,6 +53,57 @@ function textoAcesso(a: AcessoResumo): string {
 
 function rotuloArea(area: ContextoOperacional["area"]): string {
   return area === "cuidados" ? "Cuidados" : "Desenvolvimento";
+}
+
+const TRACO_SETA = <path d="m9 6 6 6-6 6" />;
+const TRACO_CALENDARIO = (
+  <>
+    <rect x="4" y="5" width="16" height="15" rx="3" />
+    <path d="M8 3v4M16 3v4M4 10h16" />
+  </>
+);
+const TRACO_ENGRENAGEM = (
+  <>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+  </>
+);
+
+/** Seta de "abre outra tela" no fim de linhas tocáveis. Decorativa. */
+function Seta({ cor = coresPef.textoSecundario }: { cor?: string }) {
+  return (
+    <Box c={cor} style={{ marginLeft: "auto", flexShrink: 0, display: "flex" }}>
+      <SvgIcone tamanho={22}>{TRACO_SETA}</SvgIcone>
+    </Box>
+  );
+}
+
+/** Ícone num quadrado de 44 px, decorativo: o texto ao lado dá o sentido. */
+function Bolha({ fundo, cor, children }: { fundo: string; cor: string; children: ReactNode }) {
+  return (
+    <ThemeIcon size={44} radius={14} style={{ background: fundo, color: cor, flexShrink: 0 }}>
+      <SvgIcone tamanho={24}>{children}</SvgIcone>
+    </ThemeIcon>
+  );
+}
+
+/** Linha tocável em cartão (Para acompanhar, Continuar em, Gerenciar família). */
+const ESTILO_LINHA = { textDecoration: "none", color: "inherit" } as const;
+
+function Saudacao({ nome }: { nome?: string }) {
+  if (!nome) {
+    return <Title order={1}>Nossa família</Title>;
+  }
+  return (
+    <Stack gap={4}>
+      <Text c="dimmed" fz="sm">
+        {dataDeHoje(new Date())}
+      </Text>
+      <Title order={1}>
+        Olá, {nome}
+      </Title>
+    </Stack>
+  );
 }
 
 export function PainelFundacao() {
@@ -76,121 +140,88 @@ export function PainelFundacao() {
   }, [contextos]);
 
   if (!pronto) {
-    return <EstadoCarregando rotulo="Verificando sessão…" />;
+    return (
+      <Stack gap="lg">
+        <Saudacao />
+        <EstadoCarregando rotulo="Verificando sessão…" />
+      </Stack>
+    );
   }
 
   if (!usuario) {
     return (
-      <Card withBorder padding="lg" radius="md">
-        <Stack gap="md">
-          <Title order={2}>Sessão necessária</Title>
-          <Text c="dimmed" size="sm">
-            Entre pelo endereço da sua família para continuar.
-          </Text>
-          <Text size="sm">
-            <Anchor component={Link} href="/f">
-              Ir às boas-vindas
-            </Anchor>
-            {" · "}
-            <Anchor component={Link} href="/f/criar">
-              Criar minha família
-            </Anchor>
-          </Text>
-          <MensagemFeedback erro={erroSessao} />
-        </Stack>
-      </Card>
+      <Stack gap="lg">
+        <Saudacao />
+        <Card padding="lg">
+          <Stack gap="md">
+            <Title order={2}>Sessão necessária</Title>
+            <Text c="dimmed">
+              Entre pelo endereço da sua família para continuar.
+            </Text>
+            <Text>
+              <Anchor component={Link} href="/f">
+                Ir às boas-vindas
+              </Anchor>
+              {" · "}
+              <Anchor component={Link} href="/f/criar">
+                Criar minha família
+              </Anchor>
+            </Text>
+            <MensagemFeedback erro={erroSessao} />
+          </Stack>
+        </Card>
+      </Stack>
     );
   }
 
   const slug = usuario.familia?.slug;
   if (!slug) {
     return (
-      <Card withBorder padding="lg" radius="md">
-        <Stack gap="md">
-          <Title order={2}>Contexto incompleto</Title>
-          <Text c="dimmed" size="sm">
-            Não foi possível identificar o endereço da família nesta sessão.
-            Entre novamente na sua família.
-          </Text>
-          <MensagemFeedback erro={erroSessao} />
-        </Stack>
-      </Card>
+      <Stack gap="lg">
+        <Saudacao />
+        <Card padding="lg">
+          <Stack gap="md">
+            <Title order={2}>Contexto incompleto</Title>
+            <Text c="dimmed">
+              Não foi possível identificar o endereço da família nesta sessão.
+              Entre novamente na sua família.
+            </Text>
+            <MensagemFeedback erro={erroSessao} />
+          </Stack>
+        </Card>
+      </Stack>
     );
   }
 
   const escolhaMultipla = contextos.length > 1;
   const contextoUnico = contextos.length === 1 ? contextos[0] : null;
   const hrefGestao = rotaFamilia(slug, "/gerenciar-familia");
+  // Falha ao carregar o Início: o aviso explica; o vazio diria, sem ser verdade, que não há pessoas.
+  const semDadosPorFalha = Boolean(erroSessao) && cartoes.length === 0 && contextos.length === 0;
 
-  return (
+  const principal = (
     <Stack gap="lg">
-      <Text>
-        Olá, <Text span fw={600}>{usuario.pessoa.nome}</Text>
-      </Text>
-
-      {acessos &&
-      acessos.modo === "proprios_dados" &&
-      acessos.itens.length > 0 ? (
-        <Stack gap="sm">
-          <Title order={2}>Quem acompanha você</Title>
-          <Text c="dimmed" size="sm">
-            Somente leitura: nomes e papéis com acesso ativo aos seus dados.
-          </Text>
-          <Stack gap={6} component="ul" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {acessos.itens.map((a) => (
-              <Text key={a.id} component="li" size="sm">
-                {textoAcesso(a)}
-              </Text>
-            ))}
-          </Stack>
-        </Stack>
-      ) : null}
-
-      {destaques.length > 0 ? (
-        <Stack gap="sm">
-          <Title order={2}>Para acompanhar</Title>
-          <Stack gap="xs">
-            {destaques.map((d) => (
-              <Card
-                key={`${d.tipo}-${d.pessoaId}-${d.quando}`}
-                component={Link}
-                href={rotaFamilia(slug, `/pessoas/${d.pessoaId}/${d.tipo === "consulta_proxima" ? "cuidados/consultas" : "historico"}`)}
-                withBorder
-                padding="sm"
-                radius="md"
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <Stack gap={2}>
-                  <Text size="sm" fw={600}>
-                    {d.titulo}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {d.pessoaNome}
-                  </Text>
-                </Stack>
-              </Card>
-            ))}
-          </Stack>
-        </Stack>
-      ) : null}
-
       {escolhaMultipla ? (
-        <Stack gap="sm">
+        <Stack gap="sm" component="section">
           <Title order={2}>Escolha o acompanhamento</Title>
-          <Text c="dimmed" size="sm">
+          <Text c="dimmed">
             Você tem mais de um contexto autorizado. Abra a área desejada.
           </Text>
-          <Stack gap="sm">
+          <GradePessoas>
             {contextosPorPessoa.map((grupo) => (
-              <CartaoContextosPessoa
+              <CartaoPessoa
                 key={grupo.pessoaId}
                 pessoaId={grupo.pessoaId}
                 nome={grupo.nome}
                 resumo={cartoes.find((c) => c.pessoaId === grupo.pessoaId)?.resumo}
-                areas={grupo.areas}
+                acoes={grupo.areas.map((area) => ({
+                  area: area.area,
+                  href: destinoOperacional(area),
+                  rotulo: rotuloArea(area.area),
+                }))}
               />
             ))}
-          </Stack>
+          </GradePessoas>
         </Stack>
       ) : null}
 
@@ -198,26 +229,46 @@ export function PainelFundacao() {
         <Card
           component={Link}
           href={destinoOperacional(contextoUnico)}
-          withBorder
           padding="md"
-          radius="md"
-          style={{ textDecoration: "none", color: "inherit" }}
+          style={{ ...ESTILO_LINHA, background: VISUAL_AREA[contextoUnico.area].fundo }}
         >
-          <Text fw={600}>
-            Continuar em {rotuloArea(contextoUnico.area)} de {contextoUnico.nome}
-          </Text>
-          <Text size="sm" c="dimmed">
-            Único contexto operacional autorizado nesta sessão.
-          </Text>
+          <Group gap="md" wrap="nowrap" mih={56}>
+            <IconeArea area={contextoUnico.area} tamanho={44} />
+            <Stack gap={2} style={{ minWidth: 0 }}>
+              <Text fw={700} c={VISUAL_AREA[contextoUnico.area].corTexto}>
+                Continuar em {rotuloArea(contextoUnico.area)} de {contextoUnico.nome}
+              </Text>
+              <Text size="sm" c={coresPef.texto}>
+                Único contexto operacional autorizado nesta sessão.
+              </Text>
+            </Stack>
+            <Seta cor={VISUAL_AREA[contextoUnico.area].corTexto} />
+          </Group>
         </Card>
       ) : null}
 
-      {!escolhaMultipla && !contextoUnico ? (
-        <Stack gap="sm">
-          <Title order={2}>Pessoas</Title>
+      {!escolhaMultipla && !contextoUnico && !semDadosPorFalha ? (
+        <Stack gap="sm" component="section">
+          <Group gap="xs" align="center">
+            <Title order={2}>Pessoas</Title>
+            {cartoes.length > 0 ? (
+              <Text
+                component="span"
+                fz="sm"
+                fw={700}
+                c="dimmed"
+                bg={coresPef.superficie}
+                px={10}
+                style={{ borderRadius: 999 }}
+              >
+                {cartoes.length}
+              </Text>
+            ) : null}
+          </Group>
           {cartoes.length === 0 ? (
             <EstadoVazio
               titulo="Nenhuma pessoa por aqui ainda"
+              ilustracao={<IlustracaoInicioVazio />}
               descricao={
                 podeGerenciarFamilia
                   ? "Abra Gerenciar família no menu para adicionar a primeira pessoa."
@@ -225,36 +276,135 @@ export function PainelFundacao() {
               }
             />
           ) : (
-            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+            <GradePessoas>
               {cartoes.map((cartao) => (
-                <CartaoPessoaInicio key={cartao.pessoaId} slug={slug} cartao={cartao} />
+                <CartaoPessoa
+                  key={cartao.pessoaId}
+                  pessoaId={cartao.pessoaId}
+                  nome={cartao.nome}
+                  resumo={cartao.resumo}
+                  acoes={acoesDoCartao(slug, cartao)}
+                />
               ))}
-            </SimpleGrid>
+            </GradePessoas>
           )}
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+
+  const lateral = (
+    <Stack gap="lg">
+      {destaques.length > 0 ? (
+        <Stack gap="sm" component="section">
+          <Title order={2}>Para acompanhar</Title>
+          <Stack gap="sm">
+            {destaques.map((d) => (
+              <ItemParaAcompanhar
+                key={`${d.tipo}-${d.pessoaId}-${d.quando}`}
+                destaque={d}
+                href={rotaFamilia(slug, `/pessoas/${d.pessoaId}/${d.tipo === "consulta_proxima" ? "cuidados/consultas" : "historico"}`)}
+              />
+            ))}
+          </Stack>
+        </Stack>
+      ) : null}
+
+      {acessos &&
+      acessos.modo === "proprios_dados" &&
+      acessos.itens.length > 0 ? (
+        <Stack gap="sm" component="section">
+          <Title order={2}>Quem acompanha você</Title>
+          <Text c="dimmed">
+            Somente leitura: nomes e papéis com acesso ativo aos seus dados.
+          </Text>
+          <Card padding="md">
+            <Stack gap={6} component="ul" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {acessos.itens.map((a) => (
+                <Text key={a.id} component="li">
+                  {textoAcesso(a)}
+                </Text>
+              ))}
+            </Stack>
+          </Card>
         </Stack>
       ) : null}
 
       {podeGerenciarFamilia ? (
-        <Card
+        <Box
           component={Link}
           href={hrefGestao}
-          withBorder
-          padding="md"
-          radius="md"
-          style={{ textDecoration: "none", color: "inherit" }}
+          className="pef-gerir-familia"
+          mih={56}
+          px={14}
+          py={8}
+          style={{
+            ...ESTILO_LINHA,
+            display: "flex",
+            alignItems: "center",
+            gap: "var(--mantine-spacing-sm)",
+            border: `2px dashed ${coresPef.borda}`,
+            borderRadius: "var(--mantine-radius-lg)",
+          }}
         >
-          <Text fw={600}>Gerenciar família</Text>
-          <Text size="sm" c="dimmed">
-            {destinoEntrada === hrefGestao && contextos.length === 0
-              ? "Nenhum contexto operacional — abra a gestão da família."
-              : "Pessoas, acessos e convites — área administrativa separada do acompanhamento."}
-          </Text>
-        </Card>
+          <Bolha fundo={coresPef.primariaSuave} cor={coresPef.primaria}>
+            {TRACO_ENGRENAGEM}
+          </Bolha>
+          <Stack gap={0} style={{ minWidth: 0 }}>
+            <Text fw={700}>Gerenciar família</Text>
+            <Text size="sm" c="dimmed">
+              {destinoEntrada === hrefGestao && contextos.length === 0
+                ? "Nenhum contexto operacional — abra a gestão da família."
+                : "Pessoas, acessos e convites"}
+            </Text>
+          </Stack>
+          <Seta />
+        </Box>
       ) : null}
-
-      <MensagemFeedback erro={erroSessao} />
     </Stack>
   );
+
+  return (
+    <Stack gap="lg">
+      <Saudacao nome={usuario.pessoa.nome} />
+      {semDadosPorFalha ? <MensagemFeedback erro={erroSessao} /> : null}
+      {/* Duas colunas quando o conteúdo passa de 700 px (protótipo: `.duas`). */}
+      <Grid
+        type="container"
+        breakpoints={{ xs: "700px", sm: "800px", md: "900px", lg: "1000px", xl: "1100px" }}
+        gutter="lg"
+      >
+        <Grid.Col span={{ base: 12, xs: 7 }}>{principal}</Grid.Col>
+        <Grid.Col span={{ base: 12, xs: 5 }}>{lateral}</Grid.Col>
+      </Grid>
+      {semDadosPorFalha ? null : <MensagemFeedback erro={erroSessao} />}
+    </Stack>
+  );
+}
+
+/** Cartões de pessoa lado a lado quando cabem dois de 250 px. */
+function GradePessoas({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      style={{
+        display: "grid",
+        gap: "var(--mantine-spacing-md)",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))",
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+type AcaoPessoa = { area: AcaoCartaoInicio["area"]; href: string; rotulo: string };
+
+function acoesDoCartao(slug: string, cartao: CartaoInicio): AcaoPessoa[] {
+  return acoesCartaoInicio(cartao.areasAutorizadas).map((acao) => ({
+    area: acao.area,
+    rotulo: acao.rotulo,
+    href: rotaFamilia(slug, `/pessoas/${cartao.pessoaId}${acao.caminho}`),
+  }));
 }
 
 /** Faixa na cor da pessoa, com avatar e nome (protótipo aprovado, Guia §2). */
@@ -269,13 +419,15 @@ function FaixaPessoa({
 }) {
   const cor = corDaPessoa(pessoaId);
   return (
-    <Group gap="sm" wrap="nowrap" p="md" bg={cor.faixa}>
+    <Group gap="sm" wrap="nowrap" px={18} py="md" bg={cor.faixa}>
       <AvatarPessoa pessoaId={pessoaId} nome={nome} />
       <Stack gap={0} style={{ minWidth: 0 }}>
         <Text
-          fw={700}
-          fz={22}
-          lh={1.15}
+          component="h3"
+          m={0}
+          fw={800}
+          fz={24}
+          lh={1.1}
           ff="heading"
           c={cor.textoFaixa}
           style={{ overflowWrap: "anywhere" }}
@@ -292,79 +444,118 @@ function FaixaPessoa({
   );
 }
 
-/** Cartão de pessoa do Início: faixa na cor da pessoa e áreas autorizadas. */
-function CartaoPessoaInicio({ slug, cartao }: { slug: string; cartao: CartaoInicio }) {
-  const areas = cartao.areasAutorizadas;
-  const destino = areas?.cuidados
-    ? { caminho: "/cuidados", rotulo: "Abrir rotina" }
-    : areas?.desenvolvimento
-      ? { caminho: "/desenvolvimento/biblioteca", rotulo: "Abrir biblioteca" }
-      : areas?.historico
-        ? { caminho: "/historico", rotulo: "Abrir histórico" }
-        : { caminho: "", rotulo: "Abrir ficha" };
-  const visiveis = (["cuidados", "desenvolvimento"] as const).filter((a) => areas?.[a]);
+/** Cartão da pessoa: a faixa identifica; cada área autorizada é um botão próprio. */
+function CartaoPessoa({
+  pessoaId,
+  nome,
+  resumo,
+  acoes,
+}: {
+  pessoaId: string;
+  nome: string;
+  resumo?: string | null;
+  acoes: AcaoPessoa[];
+}) {
   return (
-    <Card
-      component={Link}
-      href={rotaFamilia(slug, `/pessoas/${cartao.pessoaId}${destino.caminho}`)}
-      padding={0}
-      style={{ textDecoration: "none", color: "inherit", overflow: "hidden" }}
-    >
-      <FaixaPessoa pessoaId={cartao.pessoaId} nome={cartao.nome} resumo={cartao.resumo} />
-      <Stack gap="sm" p="md">
-        {visiveis.map((area) => (
-          <Group key={area} gap="sm" wrap="nowrap">
-            <IconeArea area={area} />
-            <Text size="sm" fw={700} c={VISUAL_AREA[area].corTexto}>
-              {VISUAL_AREA[area].rotulo}
-            </Text>
-          </Group>
+    <Card component="article" padding={0} style={{ overflow: "hidden" }}>
+      <FaixaPessoa pessoaId={pessoaId} nome={nome} resumo={resumo} />
+      <Stack gap="xs" p="sm">
+        {acoes.map((acao) => (
+          <BotaoAreaPessoa key={acao.href} acao={acao} nome={nome} />
         ))}
-        <Text size="sm" c="azul" fw={700}>
-          {destino.rotulo}
-        </Text>
       </Stack>
     </Card>
   );
 }
 
-/** Pessoa com mais de um contexto: faixa da pessoa e um botão por área autorizada. */
-function CartaoContextosPessoa({
-  pessoaId,
-  nome,
-  resumo,
-  areas,
-}: {
-  pessoaId: string;
-  nome: string;
-  resumo?: string | null;
-  areas: ContextoOperacional[];
-}) {
+function BotaoAreaPessoa({ acao, nome }: { acao: AcaoPessoa; nome: string }) {
+  const visual = acao.area ? VISUAL_AREA[acao.area] : null;
+  const fundo = visual?.fundo ?? coresPef.primariaSuave;
+  const cor = visual?.corTexto ?? coresPef.primariaEscura;
   return (
-    <Card padding={0} style={{ overflow: "hidden" }}>
-      <FaixaPessoa pessoaId={pessoaId} nome={nome} resumo={resumo} />
-      <Stack gap="sm" p="md">
-        {areas.map((area) => {
-          const visual = VISUAL_AREA[area.area];
-          return (
-            <Button
-              key={`${area.pessoaId}-${area.area}`}
-              component={Link}
-              href={destinoOperacional(area)}
-              variant="light"
-              fullWidth
-              justify="flex-start"
-              leftSection={<IconeArea area={area.area} tamanho={32} />}
-              styles={{
-                root: { background: visual.fundo, color: visual.corTexto },
-              }}
-            >
-              {rotuloArea(area.area)}
-            </Button>
-          );
-        })}
-      </Stack>
+    <Button
+      component={Link}
+      href={acao.href}
+      fullWidth
+      justify="flex-start"
+      h={56}
+      radius="lg"
+      pl={6}
+      pr={12}
+      leftSection={
+        visual ? (
+          <Bolha fundo={coresPef.superficie} cor={visual.corIcone}>
+            {visual.icone}
+          </Bolha>
+        ) : null
+      }
+      rightSection={<Seta cor={cor} />}
+      styles={{
+        root: { background: fundo, color: cor, fontSize: `var(--mantine-font-size-md)` },
+        inner: { width: "100%" },
+        label: { flex: 1 },
+      }}
+    >
+      {acao.rotulo}
+      <VisuallyHidden> de {nome}</VisuallyHidden>
+    </Button>
+  );
+}
+
+/** Item de "Para acompanhar": ícone da área, ponto na cor da pessoa e quando. */
+function ItemParaAcompanhar({ destaque, href }: { destaque: DestaqueInicio; href: string }) {
+  const consulta = destaque.tipo === "consulta_proxima";
+  const area = VISUAL_AREA[consulta ? "cuidados" : "desenvolvimento"];
+  const quando = quandoDestaque(destaque.tipo, destaque.quando, new Date());
+  return (
+    <Card component={Link} href={href} padding="sm" px="md" style={ESTILO_LINHA}>
+      <Group gap={14} wrap="nowrap" mih={44}>
+        <Bolha fundo={area.fundo} cor={area.corIcone}>
+          {consulta ? TRACO_CALENDARIO : area.icone}
+        </Bolha>
+        <Stack gap={2} style={{ minWidth: 0 }}>
+          <Text fw={700} lh={1.3}>
+            {destaque.titulo}
+          </Text>
+          <Group gap={6} wrap="nowrap" align="center">
+            <Box
+              aria-hidden
+              w={10}
+              h={10}
+              bg={corDaPessoa(destaque.pessoaId).faixa}
+              style={{ borderRadius: "50%", flexShrink: 0 }}
+            />
+            <Text size="sm" c="dimmed">
+              {destaque.pessoaNome}
+              {quando ? ` · ${quando}` : ""}
+            </Text>
+          </Group>
+        </Stack>
+        <Seta />
+      </Group>
     </Card>
+  );
+}
+
+/** Casa da família para o Início vazio (SVG local do protótipo 09; só decoração). */
+function IlustracaoInicioVazio() {
+  const rosa = PALETA_PESSOAS[0].faixa;
+  const menta = PALETA_PESSOAS[3].faixa;
+  return (
+    <svg viewBox="0 0 148 120" width="100%" aria-hidden>
+      <ellipse cx="74" cy="108" rx="60" ry="8" fill={coresPef.primariaSuave} />
+      <path
+        d="M30 60 74 24l44 36v42H30Z"
+        fill={coresPef.superficie}
+        stroke={coresPef.primaria}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <rect x="64" y="74" width="20" height="28" rx="4" fill={coresPef.apoio} />
+      <circle cx="52" cy="66" r="7" fill={rosa} />
+      <circle cx="96" cy="66" r="7" fill={menta} />
+      <path d="M118 30c6-8 18-2 12 8l-12 10-12-10c-6-10 6-16 12-8Z" fill={rosa} />
+    </svg>
   );
 }
 

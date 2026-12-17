@@ -72,7 +72,7 @@ export const VISUAL_AREA: Record<
   },
 };
 
-function SvgIcone({ tamanho, children }: { tamanho: number; children: ReactNode }) {
+export function SvgIcone({ tamanho, children }: { tamanho: number; children: ReactNode }) {
   return (
     <svg
       width={tamanho}

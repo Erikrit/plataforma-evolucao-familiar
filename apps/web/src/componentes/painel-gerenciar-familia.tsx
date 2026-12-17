@@ -472,7 +472,7 @@ export function PainelGerenciarFamilia() {
           </Anchor>
         </Group>
         {copiaOk ? (
-          <Text size="sm" c="teal">
+          <Text size="sm" c="cuidados.7">
             Link copiado.
           </Text>
         ) : null}
