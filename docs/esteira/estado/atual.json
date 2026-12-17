@@ -22,34 +22,49 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 07-boas-vindas-publicas COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
+    "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
     "ticketAtivo": {
-      "ticket": "07-boas-vindas-publicas",
+      "ticket": "08-apresentacao-perfis",
       "estado": "COMPLETED",
-      "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+      "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
       "arquivos": [
-        "apps/web/src/componentes/boas-vindas-familia.tsx",
-        "apps/api/scripts/check-e1-ent.mjs",
-        "docs/esteira/tickets/piloto-01/07-boas-vindas-publicas.md",
+        "apps/web/src/lib/conteudo-apresentacao.ts",
+        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
+        "apps/web/scripts/selos-estado.test.mjs",
+        "docs/esteira/tickets/piloto-01/08-apresentacao-perfis.md",
         "docs/esteira/estado/atual.json",
         "docs/esteira/FILA.md"
       ],
-      "progresso": "17/12: COMPLETED técnico. QG-1 PASS 4/4 sha256:76266659…; smoke-e1-entrada PASS; check:e1-ent ok; verificar-tela / e /f 320/390/1280 axe 0; verificador PASS. Console só sondagem /me herdada (contexto-sessao.tsx). Verificador PASS também no delta da FILA (QG-1 sha256:c367d3e2…).",
+      "progresso": "17/12: COMPLETED técnico. Copy 4/3/2 do roteiro §19; testes de roteiro; QG-1 PASS 4/4 sha256:6fb54027…; check-e2 e authz PASS; verificar-tela Como funciona admin 320/390/1280 axe 0, console 0; verificador PASS. Verificador PASS também no delta da FILA (QG-1 sha256:dff5c948…).",
       "qg1": "PASS",
-      "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
+      "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (julgamentos leves; props dos botões unificadas). Especificação: nenhum ausente/excedente.",
+      "revisao": "Padrões: 0 violações (3 julgamentos leves). Especificação: nenhum ausente/divergente.",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-56-26-804Z.json",
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-53-14-340Z.json",
-        "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e1-entrada-2026-12-17T14-53-39-035Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-10-02-220Z.json",
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T15-17-16-720Z.json",
+        "docs/esteira/evidencias/PILOTO-01/checagem-check-e2-2026-12-17T15-18-06-716Z.json",
+        "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-17T16-06-59-017Z.json",
+        "docs/esteira/evidencias/PILOTO-01/telas/resumo.json"
       ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
-      "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura humana do tom, contraste e das duas rotas públicas no aparelho.",
-      "mensagemCommit": "feat(fundacao): boas-vindas públicas comunicam o valor da plataforma\n\n/ e /f passam a apresentar o espaço gratuito, os três eixos (Cuidados, Desenvolvimento, Evolução) com\nrecursos já disponíveis e os caminhos Criar e Acessar, sem prometer resultados nem recursos planejados (M01 §19).\nO check:e1-ent ganha a conferência da proposta de valor e dos termos proibidos."
+      "verificadorFingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
+      "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura no aparelho das telas 2–4 e dos perfis Responsável e Integrante (contas fictícias).",
+      "mensagemCommit": "feat(fundacao): minitutorial por perfil orienta os primeiros passos\n\nA apresentação do primeiro acesso e de Como funciona segue o roteiro do M01 §19: 4 telas para Administrador,\n3 para Responsável e 2 para Integrante, com o próximo passo concreto de cada perfil. O Administrador deixa de\nler que não vê dados da família (decisão 1A, só a própria família); Responsável e Integrante veem só o autorizado.\nSem mudança de API, registro de apresentação vista ou permissões; testes cobrem o roteiro e os termos proibidos."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "07-boas-vindas-publicas",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "463f677",
+        "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura humana do tom, contraste e das duas rotas públicas no aparelho.",
+        "mensagemCommit": "feat(fundacao): boas-vindas públicas comunicam o valor da plataforma",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "05-feira",
         "estado": "ENCERRADO_TECNICO",
@@ -125,10 +140,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T14:56:26.804Z",
-        "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
-        "head": "46577254d4c4bb5c45b2ac3985293ab917e28819",
-        "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
+        "em": "2026-12-17T16:10:02.220Z",
+        "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+        "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+        "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
         "checagens": [
           {
             "nome": "lint",
@@ -149,13 +164,13 @@
             "exit": 0
           },
           {
-            "nome": "check-e1-isolamento",
+            "nome": "smoke-lan-apr",
             "status": "PASS",
-            "comando": "npm run check:e1-03 -w @pef/api",
+            "comando": "npm run smoke:lan-apr -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T14-56-26-804Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-10-02-220Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -237,10 +252,42 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e1-entrada-2026-12-17T14-53-39-035Z.json"
+        },
+        "check-e2": {
+          "status": "PASS",
+          "em": "2026-12-17T15:18:06.716Z",
+          "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+          "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+          "fingerprint": "sha256:6fb54027133cf2bf4cba632bd91fa458622bb6ecae42f951b4be4d27b8c1da2e",
+          "checagens": [
+            {
+              "nome": "check-e2",
+              "status": "PASS",
+              "comando": "npm run check:e2 -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e2-2026-12-17T15-18-06-716Z.json"
+        },
+        "authz": {
+          "status": "PASS",
+          "em": "2026-12-17T16:06:59.017Z",
+          "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+          "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+          "fingerprint": "sha256:6fb54027133cf2bf4cba632bd91fa458622bb6ecae42f951b4be4d27b8c1da2e",
+          "checagens": [
+            {
+              "nome": "authz",
+              "status": "PASS",
+              "comando": "npm run smoke:authz -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-17T16-06-59-017Z.json"
         }
       }
     },
-    "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0"
+    "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b"
   },
   "demandasConcluidas": [
     {

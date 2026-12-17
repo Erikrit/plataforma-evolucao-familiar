@@ -33,12 +33,6 @@ const DESENHO_ICONE: Record<IconeApresentacao, ReactNode> = {
       <path d="M15.5 14.2A5 5 0 0 1 21 19" />
     </>
   ),
-  convite: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3 7 9 6 9-6" />
-    </>
-  ),
   areas: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="2" />

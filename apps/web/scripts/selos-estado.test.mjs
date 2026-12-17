@@ -52,3 +52,50 @@ test("toda tela da apresentação, em todo perfil, tem um ícone conhecido", () 
     }
   }
 });
+
+/** Texto da tela inteira, para conferir o roteiro do minitutorial (M01 §19, PIL-P01-03/04). */
+const textoDe = (perfil) =>
+  telasDaApresentacao(perfil)
+    .map((t) => `${t.titulo} ${t.texto}`)
+    .join(" ");
+
+test("minitutorial: 4, 3 e 2 telas; perfil desconhecido recebe o mais restrito", () => {
+  assert.equal(telasDaApresentacao("Administrador").length, 4);
+  assert.equal(telasDaApresentacao("Responsável").length, 3);
+  assert.equal(telasDaApresentacao("Integrante").length, 2);
+  assert.deepEqual(telasDaApresentacao(null), telasDaApresentacao("Integrante"));
+});
+
+test("Administrador: decisão 1A sem a afirmação antiga, caminhos concretos", () => {
+  const texto = textoDe("Administrador");
+  assert.doesNotMatch(texto, /não vê automaticamente/i);
+  assert.match(texto, /própria família/);
+  for (const caminho of ["Gestão da família", "Convidar participante", "Cuidados", "Desenvolvimento", "Histórico", "Resumo", "Como funciona"]) {
+    assert.ok(texto.includes(caminho), `Administrador sem "${caminho}"`);
+  }
+});
+
+test("Responsável e Integrante: só o autorizado, sem obrigação de preencher tudo", () => {
+  const resp = textoDe("Responsável");
+  for (const caminho of ["Cuidados", "Desenvolvimento", "Histórico", "Resumo"]) {
+    assert.ok(resp.includes(caminho), `Responsável sem "${caminho}"`);
+  }
+  assert.match(resp, /autoriza/);
+  const integ = textoDe("Integrante");
+  assert.match(integ, /Rotina/);
+  assert.match(integ, /combinad/);
+  assert.match(integ, /obrigação de preencher tudo/);
+  for (const perfil of ["Responsável", "Integrante"]) {
+    assert.doesNotMatch(textoDe(perfil), /todas as pessoas|acesso a tudo|Gestão da família/i);
+  }
+});
+
+test("nenhum perfil promete recurso indisponível, resultado ou cobrança", () => {
+  for (const perfil of ["Administrador", "Responsável", "Integrante"]) {
+    assert.doesNotMatch(
+      textoDe(perfil),
+      /notifica|Árvore da Vida|inteligência artificial|\bIA\b|garant|lançamento|pontuaç(ão|ões) (mede|mostra)/i,
+      perfil,
+    );
+  }
+});
