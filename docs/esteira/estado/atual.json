@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 11 COMPLETED técnico; próximos elegíveis 11a (Cuidados) e 12.",
+  "proximaAcao": "PILOTO-01: 11a COMPLETED técnico; próximos elegíveis 11b (Desenvolvimento/Evolução) e 12.",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,47 +22,57 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 11 COMPLETED técnico; próximos elegíveis 11a (Cuidados) e 12.",
+    "proximaAcao": "PILOTO-01: 11a COMPLETED técnico; próximos elegíveis 11b (Desenvolvimento/Evolução) e 12.",
     "ticketAtivo": {
-      "ticket": "11-aplicar-modernizacao-modulos",
+      "ticket": "11a-aplicar-modernizacao-cuidados",
       "estado": "COMPLETED",
-      "base": "554f679153721379722fae493c9e3a91ae7087ac",
+      "base": "b1580d9f18c6a497dfe723ac89a788f2f1908ab1",
       "arquivos": [
-        "apps/web/src/componentes/painel-fundacao.tsx",
-        "apps/web/src/app/f/[slug]/page.tsx",
-        "apps/web/src/lib/inicio.ts",
-        "apps/web/scripts/inicio.test.mjs",
-        "apps/web/package.json",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/medicamentos/page.tsx",
+        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx",
         "apps/web/src/componentes/familia-viva.tsx",
-        "apps/web/src/componentes/feedback.tsx",
+        "apps/web/src/componentes/icones-experiencia.tsx",
+        "apps/web/src/componentes/painel-fundacao.tsx",
+        "apps/web/src/lib/relato-dose.ts",
+        "apps/web/scripts/relato-dose.test.mjs",
+        "apps/web/src/tema/mantine.ts",
         "apps/web/src/app/globals.css",
-        "apps/web/src/app/f/criar/page.tsx",
-        "apps/web/src/componentes/painel-gerenciar-familia.tsx",
-        "docs/esteira/FILA.md",
-        "docs/esteira/tickets/piloto-01/11-aplicar-modernizacao-modulos.md"
+        "docs/esteira/tickets/piloto-01/11a-aplicar-modernizacao-cuidados.md",
+        "docs/esteira/FILA.md"
       ],
-      "progresso": "17/12: COMPLETED técnico; QG-1 PASS, verificador PASS; verificar-tela e extra 320/768/1280 sem achado novo.",
-      "qg2": "PENDENTE_ENTREGA",
+      "progresso": "17/12: COMPLETED técnico; QG-1 PASS, verificador PASS; verificar-tela e extra 320/768/1280 (13 estados) sem achado.",
       "pendencias": [
-        "Proposto 11a: aria-label em ThemeIcon sem role (icones-experiencia.tsx:34, axe aria-prohibited-attr na Rotina, pré-existente)",
-        "Proposto 11a: contraste teal 2,55:1 em cuidados/page.tsx:336 e consultas/page.tsx:907 — usar color=\"cuidados\"",
-        "11a aplica varsLeituraCuidados (18 px) e o mapeamento de selos por situação",
         "11c: leitor de tela, texto 200%, aparelho, comparação JS/CSS com a V2 e revisão visual das telas fora do protótipo (escala global)",
         "Humano: saudação sem horário, erro sem Tentar de novo, Quem acompanha você na lateral, rótulos por modo (ticket 11)",
-        "11b/11c: conferir Desenvolvimento a 1280 px após .mantine-AppShell-main sem limite"
+        "11b/11c: conferir Desenvolvimento a 1280 px após .mantine-AppShell-main sem limite",
+        "Humano (11a): textos \"Os cuidados de hoje\"/\"Horários de hoje\"; A confirmar em azul suave; selo sem Badge e Fechar 44 px em todos os painéis; h1 do Histórico a ≤480 px na escala do tema"
       ],
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T20-26-00-496Z.json"
+        "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T21-21-08-521Z.json"
       },
-      "revisao": "Padrões: 0 violações, 4 julgamentos (Bolha reaproveitada; rótulos por modo ao humano). Especificação: sem erro; 3 julgamentos ao humano.",
+      "qg2": "PENDENTE_ENTREGA",
+      "revisao": "Padrões: 0 violações, 7 julgamentos (BlocoHorario morto removido). Especificação: sem ausência; julgamentos ao humano.",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
-      "mensagemCommit": "feat(fundacao): Início do protótipo aceito com um botão por área\n\nSaudação com data, áreas autorizadas como botões, Para acompanhar com pessoa\ne quando, Gerenciar família secundária; telas autenticadas deixam de ficar\ncom ~330 px úteis no computador. Mesmos dados, permissões e destinos.",
-      "notaVerificador": "Verificador PASS sobre sha256:3a3575fa…; delta posterior só em docs/esteira/FILA.md (regenerada) e ticket; QG-1 refeito."
+      "verificadorFingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
+      "mensagemCommit": "feat(cuidados): Rotina do protótipo aceito com um único próximo cuidado\n\nTítulo com o nome da pessoa, leitura de 18 px, selos com ícone e texto, observação\nsob demanda e painel de relato com o nome do remédio; contraste dos botões de\nCuidados corrigido. Mesmos dados, permissões e fluxo de relato.",
+      "notaVerificador": "Verificador PASS sobre sha256:334ed0f5…; delta posterior só em docs/esteira/FILA.md (regenerada), ticket e estado; QG-1 refeito."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "11-aplicar-modernizacao-modulos",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "b1580d9",
+        "base": "554f679153721379722fae493c9e3a91ae7087ac",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de texto do Início.",
+        "mensagemCommit": "feat(fundacao): Início do protótipo aceito com um botão por área",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "10-base-visual",
         "estado": "ENCERRADO_TECNICO",
@@ -198,10 +208,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T20:26:00.496Z",
-        "base": "554f679153721379722fae493c9e3a91ae7087ac",
-        "head": "554f679153721379722fae493c9e3a91ae7087ac",
-        "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
+        "em": "2026-12-17T21:21:08.521Z",
+        "base": "b1580d9f18c6a497dfe723ac89a788f2f1908ab1",
+        "head": "b1580d9f18c6a497dfe723ac89a788f2f1908ab1",
+        "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
         "checagens": [
           {
             "nome": "lint",
@@ -226,15 +236,9 @@
             "status": "PASS",
             "comando": "npm run check:e1-03 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "check-e2",
-            "status": "PASS",
-            "comando": "npm run check:e2 -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T20-26-00-496Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T21-21-08-521Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -367,7 +371,7 @@
         }
       }
     },
-    "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7"
+    "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20"
   },
   "demandasConcluidas": [
     {

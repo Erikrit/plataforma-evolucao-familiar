@@ -2,10 +2,10 @@
 
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from "react";
 import {
-  Badge,
   Box,
   Card,
   Checkbox,
+  Container,
   Group,
   Stack,
   Text,
@@ -14,8 +14,8 @@ import {
   type CardProps,
 } from "@mantine/core";
 import Link from "next/link";
-import type { TomSelo } from "@/lib/relato-dose";
-import { TIPOGRAFIA, TONS_SELO, coresPef } from "@/tema/tokens";
+import type { IconeSituacaoDose, TomSelo, seloSituacaoDose } from "@/lib/relato-dose";
+import { TIPOGRAFIA, TONS_SELO, coresPef, varsLeituraCuidados } from "@/tema/tokens";
 
 /**
  * Vocabulário visual Família Viva em todas as telas (V2, ticket 12):
@@ -190,17 +190,79 @@ export function SeloStatus({
 }) {
   const cores = TONS_SELO[tom];
   return (
-    <Badge
-      size="md"
-      radius="xl"
-      tt="none"
+    // Não é Badge: o Badge corta com reticências, e o status precisa aparecer inteiro
+    // a 320 px e com texto ampliado (PILOTO-01 11a). Quebra a linha em vez de cortar.
+    <Box
+      component="span"
       fw={700}
       fz="sm"
-      leftSection={icone ? <SvgIcone tamanho={16}>{icone}</SvgIcone> : undefined}
-      style={{ background: cores.fundo, color: cores.texto, height: "auto", paddingBlock: 4 }}
+      lh={1.3}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        maxWidth: "100%",
+        padding: icone ? "4px 12px 4px 8px" : "4px 12px",
+        borderRadius: "var(--mantine-radius-xl)",
+        background: cores.fundo,
+        color: cores.texto,
+      }}
+    >
+      {icone ? <SvgIcone tamanho={16}>{icone}</SvgIcone> : null}
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
+    </Box>
+  );
+}
+
+/** Ícone de cada situação da dose (protótipo 09 v1): acompanha o texto do selo. */
+export const ICONES_SITUACAO_DOSE: Record<IconeSituacaoDose, ReactNode> = {
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  traco: <path d="M6 12h12" />,
+  vazio: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
+  relogio: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+};
+
+/** Selo da situação da dose: texto, tom e ícone de `seloSituacaoDose`. */
+export function SeloDose({ selo }: { selo: ReturnType<typeof seloSituacaoDose> }) {
+  return (
+    <SeloStatus tom={selo.tom} icone={ICONES_SITUACAO_DOSE[selo.icone]}>
+      {selo.rotulo}
+    </SeloStatus>
+  );
+}
+
+/** Seta de "abre outra tela" no fim de linhas tocáveis. Decorativa. */
+export function Seta({ cor = coresPef.textoSecundario }: { cor?: string }) {
+  return (
+    <Box c={cor} style={{ marginLeft: "auto", flexShrink: 0, display: "flex" }}>
+      <SvgIcone tamanho={22}>
+        <path d="m9 6 6 6-6 6" />
+      </SvgIcone>
+    </Box>
+  );
+}
+
+/**
+ * Tela de Cuidados (MOD-01): corpo e campos `md` a 18 px, para leitura por pessoas
+ * idosas. `larga` libera as duas colunas da Rotina acima de 700 px de conteúdo.
+ */
+export function TelaCuidados({ larga = false, children }: { larga?: boolean; children: ReactNode }) {
+  return (
+    <Container
+      component="main"
+      size={larga ? 1040 : "sm"}
+      px={0}
+      w="100%"
+      className={larga ? undefined : "cuidados-mobile"}
+      style={{ ...varsLeituraCuidados, fontSize: "var(--mantine-font-size-md)" }}
     >
       {children}
-    </Badge>
+    </Container>
   );
 }
 
@@ -218,38 +280,6 @@ export function propsCartaoBotao(onAbrir: () => void) {
     },
     style: { cursor: "pointer" },
   };
-}
-
-/** Horário em destaque na cor da área (doses do dia em Cuidados). */
-export function BlocoHorario({
-  area,
-  horario,
-  destaque = false,
-}: {
-  area: AreaVisual;
-  horario: string;
-  destaque?: boolean;
-}) {
-  const visual = VISUAL_AREA[area];
-  return (
-    <Stack
-      gap={0}
-      align="center"
-      justify="center"
-      miw={destaque ? 84 : 72}
-      py="xs"
-      px="sm"
-      style={{
-        borderRadius: "var(--mantine-radius-lg)",
-        background: visual.fundo,
-        color: visual.corIcone,
-      }}
-    >
-      <Text ff="heading" fw={800} fz={destaque ? 28 : 22} lh={1.1} c="inherit">
-        {horario}
-      </Text>
-    </Stack>
-  );
 }
 
 /**

@@ -226,10 +226,6 @@ button.secundario {
 }
 
 @media (max-width: 480px) {
-  .cuidados-mobile h1 {
-    font-size: 1.35rem;
-  }
-
   .acoes-relato button {
     min-height: 2.75rem;
   }

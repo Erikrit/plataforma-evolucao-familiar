@@ -8,7 +8,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Container,
   Drawer,
   NumberInput,
   SegmentedControl,
@@ -33,6 +32,7 @@ import {
   CartaoSecao,
   LinhaItem,
   SeloStatus,
+  TelaCuidados,
 } from "@/componentes/familia-viva";
 import type { TomSelo } from "@/lib/relato-dose";
 import {
@@ -52,6 +52,7 @@ import {
 import { levarAoCampo } from "@/lib/levar-ao-campo";
 import { podeGerenciarProgramacaoCuidados } from "@/lib/rotulos-experiencia";
 import { plural } from "@/lib/plural";
+import { varsLeituraCuidados } from "@/tema/tokens";
 
 const HORAS_CHEIAS = Array.from({ length: 24 }, (_, i) => {
   const h = `${String(i).padStart(2, "0")}:00`;
@@ -282,7 +283,7 @@ export default function PaginaMedicamentos() {
   );
 
   return (
-    <Container component="main" size="sm" px={0} className="cuidados-mobile">
+    <TelaCuidados>
       <Stack gap="lg">
         <CabecalhoArea
           area="cuidados"
@@ -549,6 +550,8 @@ export default function PaginaMedicamentos() {
           title="Detalhes do medicamento"
           padding="md"
           size={ehCelular ? "auto" : "md"}
+          // O painel fica fora do <main> no DOM: repete a leitura ampliada de Cuidados.
+          style={varsLeituraCuidados}
           closeOnEscape={!acaoGestao}
           closeOnClickOutside={!acaoGestao}
         >
@@ -557,9 +560,11 @@ export default function PaginaMedicamentos() {
               <Text fw={600} size="lg">
                 {selecionado.nome}
               </Text>
-              <Text size="sm" c="dimmed">
-                {rotuloStatus(selecionado.status)}
-              </Text>
+              <div>
+                <SeloStatus tom={tomStatus(selecionado.status)}>
+                  {rotuloStatus(selecionado.status)}
+                </SeloStatus>
+              </div>
               <Text size="sm">{resumoProgramacao(selecionado)}</Text>
 
               {podeGerenciar &&
@@ -573,7 +578,9 @@ export default function PaginaMedicamentos() {
                         : "Encerrar finaliza a programação. O histórico é preservado."}
                     </Text>
                     <Button
-                      color={confirmacao === "encerrar" ? "red" : "yellow"}
+                      // Tons com texto legível (≥ 4,5:1): `red`/`yellow` do Mantine ficavam abaixo.
+                      color={confirmacao === "encerrar" ? "red.9" : "apoio"}
+                      autoContrast
                       loading={acaoGestao}
                       onClick={() => void confirmarGestao()}
                     >
@@ -597,8 +604,8 @@ export default function PaginaMedicamentos() {
                       Suspender
                     </Button>
                     <Button
-                      variant="light"
-                      color="red"
+                      variant="outline"
+                      color="red.9"
                       onClick={() => setConfirmacao("encerrar")}
                     >
                       Encerrar
@@ -621,7 +628,7 @@ export default function PaginaMedicamentos() {
           ) : null}
         </Drawer>
       </Stack>
-    </Container>
+    </TelaCuidados>
   );
 }
 

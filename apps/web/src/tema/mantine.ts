@@ -205,6 +205,12 @@ export const temaPef = createTheme({
         radius: "lg",
       },
     },
+    // Painéis (relato de dose, detalhes): o X do Mantine vinha sem nome e com 28 px (ticket 11a).
+    Drawer: {
+      defaultProps: {
+        closeButtonProps: { "aria-label": "Fechar", size: ALVOS.minimo },
+      },
+    },
   },
 });
 

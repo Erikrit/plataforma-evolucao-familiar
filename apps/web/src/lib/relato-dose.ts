@@ -38,24 +38,28 @@ export function horarioChegou(horario: string, agora: Date): boolean {
   return agora.getHours() * 60 + agora.getMinutes() >= Number(m[1]) * 60 + Number(m[2]);
 }
 
+/** Ícone que acompanha o texto do selo da dose (traços em `familia-viva.tsx`). */
+export type IconeSituacaoDose = "check" | "traco" | "vazio" | "relogio";
+
 /**
- * Ticket 12 (VIV-02): situação da dose em selo com texto; o tom só reforça.
+ * Ticket 12 (VIV-02): situação da dose em selo com texto; o tom e o ícone só reforçam.
  * Ticket 16 (H4): com `horario` e `agora`, a dose de hoje sem relato fica
  * "A confirmar" até o horário chegar. Sem eles (ex.: dias passados), "Sem confirmação".
+ * PILOTO-01 11a (protótipo 09 v1): relato de que não tomou é neutro, não alerta (Guia §5.9).
  */
 export function seloSituacaoDose(
   situacao: string,
   horario?: string,
   agora?: Date,
-): { tom: TomSelo; rotulo: string } {
+): { tom: TomSelo; rotulo: string; icone: IconeSituacaoDose } {
   if (situacao === "tomou_conforme_informacao") {
-    return { tom: "sucesso", rotulo: "Tomou conforme o relato" };
+    return { tom: "sucesso", rotulo: "Tomou conforme o relato", icone: "check" };
   }
   if (situacao === "informou_nao_tomou") {
-    return { tom: "atencao", rotulo: "Informou que não tomou" };
+    return { tom: "neutro", rotulo: "Informou que não tomou", icone: "traco" };
   }
   if (horario && agora && !horarioChegou(horario, agora)) {
-    return { tom: "neutro", rotulo: "A confirmar" };
+    return { tom: "informacao", rotulo: "A confirmar", icone: "relogio" };
   }
-  return { tom: "neutro", rotulo: "Sem confirmação" };
+  return { tom: "neutro", rotulo: "Sem confirmação", icone: "vazio" };
 }

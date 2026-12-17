@@ -31,6 +31,8 @@ function MolduraIcone({
           ? { background: coresPef.cuidadosFundo, color: coresPef.cuidadosIcone }
           : undefined
       }
+      // `aria-label` num <div> sem papel é proibido (axe aria-prohibited-attr): o ícone é uma imagem.
+      role="img"
       aria-label={rotulo}
       title={rotulo}
     >
@@ -125,40 +127,6 @@ export function IconeArquivo({ tipo }: { tipo: "pdf" | "imagem" | "outro" }) {
         )}
       </SvgBase>
     </ThemeIcon>
-  );
-}
-
-export function IconeDoseTomou() {
-  return (
-    <MolduraIcone rotulo="Tomou conforme o relato" cor="teal">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="m8 12 2.5 2.5L16 9" />
-      </SvgBase>
-    </MolduraIcone>
-  );
-}
-
-export function IconeDoseNaoTomou() {
-  return (
-    <MolduraIcone rotulo="Informou que não tomou" cor="orange">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8 12h8" />
-      </SvgBase>
-    </MolduraIcone>
-  );
-}
-
-export function IconeDoseSemConfirmacao() {
-  return (
-    <MolduraIcone rotulo="Sem confirmação" cor="gray">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5" />
-        <path d="M12 16h.01" />
-      </SvgBase>
-    </MolduraIcone>
   );
 }
 
@@ -318,10 +286,4 @@ export function IconeEstrela({ tamanho = 22 }: { tamanho?: number }) {
       />
     </svg>
   );
-}
-
-export function MarcadorSituacaoDose({ situacao }: { situacao: string }) {
-  if (situacao === "tomou_conforme_informacao") return <IconeDoseTomou />;
-  if (situacao === "informou_nao_tomou") return <IconeDoseNaoTomou />;
-  return <IconeDoseSemConfirmacao />;
 }

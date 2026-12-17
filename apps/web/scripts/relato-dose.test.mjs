@@ -58,19 +58,34 @@ test("com registroId nunca registra de novo, mesmo com situação desconhecida",
 });
 
 // Ticket 12 (VIV-02): status da dose em selo com texto, sem depender só da cor.
-test("selo da dose traz rótulo e tom para cada situação", () => {
+// PILOTO-01 11a (protótipo 09 v1): cada situação tem ícone próprio; "Informou que
+// não tomou" fica neutro, como "Sem confirmação" (decisão humana de 17/12/2026).
+test("selo da dose traz rótulo, tom e ícone para cada situação", () => {
   assert.deepEqual(seloSituacaoDose("tomou_conforme_informacao"), {
     tom: "sucesso",
     rotulo: "Tomou conforme o relato",
+    icone: "check",
   });
   assert.deepEqual(seloSituacaoDose("informou_nao_tomou"), {
-    tom: "atencao",
+    tom: "neutro",
     rotulo: "Informou que não tomou",
+    icone: "traco",
   });
   assert.deepEqual(seloSituacaoDose("sem_confirmacao"), {
     tom: "neutro",
     rotulo: "Sem confirmação",
+    icone: "vazio",
   });
+});
+
+test("as quatro situações da dose têm ícones distintos", () => {
+  const icones = [
+    seloSituacaoDose("tomou_conforme_informacao").icone,
+    seloSituacaoDose("informou_nao_tomou").icone,
+    seloSituacaoDose("sem_confirmacao").icone,
+    seloSituacaoDose("sem_confirmacao", "07:00", new Date(2026, 11, 5, 6, 0)).icone,
+  ];
+  assert.equal(new Set(icones).size, 4);
 });
 
 test("situação desconhecida cai em 'Sem confirmação'", () => {
@@ -83,8 +98,9 @@ const hojeAs = (hh, mm) => new Date(2026, 11, 5, hh, mm, 0, 0);
 
 test("dose sem relato antes do horário mostra 'A confirmar'", () => {
   assert.deepEqual(seloSituacaoDose("sem_confirmacao", "07:00", hojeAs(6, 59)), {
-    tom: "neutro",
+    tom: "informacao",
     rotulo: "A confirmar",
+    icone: "relogio",
   });
 });
 

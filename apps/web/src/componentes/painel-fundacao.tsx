@@ -31,7 +31,7 @@ import { acoesCartaoInicio, dataDeHoje, quandoDestaque, type AcaoCartaoInicio } 
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
 import { AvatarPessoa } from "@/componentes/avatar-pessoa";
-import { IconeArea, SvgIcone, VISUAL_AREA } from "@/componentes/familia-viva";
+import { IconeArea, Seta, SvgIcone, VISUAL_AREA } from "@/componentes/familia-viva";
 import { PALETA_PESSOAS, corDaPessoa } from "@/tema/cor-pessoa";
 import { coresPef } from "@/tema/tokens";
 
@@ -55,7 +55,6 @@ function rotuloArea(area: ContextoOperacional["area"]): string {
   return area === "cuidados" ? "Cuidados" : "Desenvolvimento";
 }
 
-const TRACO_SETA = <path d="m9 6 6 6-6 6" />;
 const TRACO_CALENDARIO = (
   <>
     <rect x="4" y="5" width="16" height="15" rx="3" />
@@ -68,15 +67,6 @@ const TRACO_ENGRENAGEM = (
     <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
   </>
 );
-
-/** Seta de "abre outra tela" no fim de linhas tocáveis. Decorativa. */
-function Seta({ cor = coresPef.textoSecundario }: { cor?: string }) {
-  return (
-    <Box c={cor} style={{ marginLeft: "auto", flexShrink: 0, display: "flex" }}>
-      <SvgIcone tamanho={22}>{TRACO_SETA}</SvgIcone>
-    </Box>
-  );
-}
 
 /** Ícone num quadrado de 44 px, decorativo: o texto ao lado dá o sentido. */
 function Bolha({ fundo, cor, children }: { fundo: string; cor: string; children: ReactNode }) {

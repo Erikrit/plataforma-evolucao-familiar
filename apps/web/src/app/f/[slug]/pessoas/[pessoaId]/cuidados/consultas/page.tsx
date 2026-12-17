@@ -7,7 +7,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Container,
   Drawer,
   FileButton,
   Group,
@@ -42,6 +41,7 @@ import {
   CartaoSecao,
   LinhaItem,
   SeloStatus,
+  TelaCuidados,
 } from "@/componentes/familia-viva";
 import {
   atualizarConsulta,
@@ -76,6 +76,7 @@ import {
   type ItemCompromisso,
 } from "@/lib/compromissos-cuidados";
 import { levarAoCampo } from "@/lib/levar-ao-campo";
+import { varsLeituraCuidados } from "@/tema/tokens";
 import {
   podeOrganizarConsultasExames,
   podeVerAnexosCuidados,
@@ -473,7 +474,7 @@ export default function PaginaConsultasExames() {
           {deste?.fase === "ok" ? deste.texto : null}
         </Text>
         {deste?.fase === "erro" ? (
-          <Text size="sm" c="red" role="alert">
+          <Text size="sm" c="red.9" role="alert">
             {deste.texto}
           </Text>
         ) : null}
@@ -541,7 +542,7 @@ export default function PaginaConsultasExames() {
   const estiloLista = { listStyle: "none", margin: 0, padding: 0 } as const;
 
   return (
-    <Container component="main" size="sm" px={0} className="cuidados-mobile">
+    <TelaCuidados>
       <Stack gap="lg">
         <CabecalhoArea
           area="cuidados"
@@ -752,7 +753,7 @@ export default function PaginaConsultasExames() {
                                   <Button
                                     type="button"
                                     variant="subtle"
-                                    color="red"
+                                    color="red.9"
                                     size="sm"
                                     style={{ minHeight: 44 }}
                                     disabled={enviandoForm}
@@ -782,7 +783,7 @@ export default function PaginaConsultasExames() {
                               </Group>
                             ) : null}
                             {erroCampoAnexo ? (
-                              <Text size="sm" c="red" role="alert">
+                              <Text size="sm" c="red.9" role="alert">
                                 {erroCampoAnexo}
                               </Text>
                             ) : null}
@@ -874,6 +875,8 @@ export default function PaginaConsultasExames() {
           }
           padding="md"
           size={ehCelular ? "auto" : "md"}
+          // O painel fica fora do <main> no DOM: repete a leitura ampliada de Cuidados.
+          style={varsLeituraCuidados}
           closeOnEscape={!acaoGestao && !baixandoAnexo}
           closeOnClickOutside={!acaoGestao && !baixandoAnexo}
         >
@@ -882,9 +885,11 @@ export default function PaginaConsultasExames() {
               <Text fw={600} size="lg">
                 {tituloConsulta(selecionado.consulta)}
               </Text>
-              <Text size="sm" c="dimmed">
-                {seloStatusConsulta(selecionado.consulta, agora).rotulo}
-              </Text>
+              <div>
+                <SeloStatus tom={seloStatusConsulta(selecionado.consulta, agora).tom}>
+                  {seloStatusConsulta(selecionado.consulta, agora).rotulo}
+                </SeloStatus>
+              </div>
               <Text size="sm">{formatarQuando(selecionado.consulta.dataHora)}</Text>
               {selecionado.consulta.profissional ? (
                 <Text size="sm">
@@ -904,7 +909,8 @@ export default function PaginaConsultasExames() {
                         : "Cancelar esta consulta? O registro permanece no histórico."}
                     </Text>
                     <Button
-                      color={confirmacaoStatus === "cancelada" ? "red" : "teal"}
+                      // `cuidados` (6,48:1) no lugar do `teal` (2,55:1); `red.9` no lugar do `red` (3,28:1).
+                      color={confirmacaoStatus === "cancelada" ? "red.9" : "cuidados"}
                       loading={acaoGestao}
                       onClick={() => void confirmarStatus()}
                     >
@@ -931,7 +937,7 @@ export default function PaginaConsultasExames() {
                     </Button>
                     <Button
                       variant="default"
-                      color="red"
+                      color="red.9"
                       onClick={() => setConfirmacaoStatus("cancelada")}
                     >
                       Cancelar consulta
@@ -984,7 +990,7 @@ export default function PaginaConsultasExames() {
           ) : null}
         </Drawer>
       </Stack>
-    </Container>
+    </TelaCuidados>
   );
 }
 
