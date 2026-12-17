@@ -2,7 +2,9 @@
 
 **Status:** PENDING.
 
-**Bloqueado por:** PILOTO-01 10 concluído
+**Bloqueado por:** 10
+
+**Condição de liberação:** 10 concluído.
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-01, PIL-P02-03 e PIL-P02-04.
 

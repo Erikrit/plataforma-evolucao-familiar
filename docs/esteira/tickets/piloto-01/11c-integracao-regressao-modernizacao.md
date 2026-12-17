@@ -2,7 +2,9 @@
 
 **Status:** PENDING.
 
-**Bloqueado por:** PILOTO-01 11b concluído (sequência 09 → 10 → 11 → 11a → 11b)
+**Bloqueado por:** 11b
+
+**Condição de liberação:** 11b concluído (sequência 09 → 10 → 11 → 11a → 11b).
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-01 a PIL-P02-04.
 

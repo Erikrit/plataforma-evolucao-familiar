@@ -14,17 +14,8 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
+| `docs/esteira/tickets/piloto-01/06-ajuda-e-controles.md` | PENDING | 02, 03, 04, 05 |
 | `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | PENDING | nenhum |
-
-## Em andamento
-
-Não reimplementar; seguir pelo estado.
-
-- `docs/esteira/tickets/piloto-01/02-historias-e-pontos.md` — PENDING_HUMAN
-
-## Dependência não reconhecida
-
-`**Bloqueado por:**` fora do formato (números separados por vírgula, ou "nenhum") deixa o ticket fora das duas filas até conferência humana: 10, 11, 11a, 11b, 11c, 12, 13, 14, 15, 16, 17, 18 e 19.
 
 ## Não reabrir
 

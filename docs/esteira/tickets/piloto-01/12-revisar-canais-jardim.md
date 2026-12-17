@@ -2,7 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 06 (régua e controles comuns verificados)
+**Bloqueado por:** 06
+
+**Condição de liberação:** 06 concluído (régua e controles comuns verificados).
 
 **Risco:** medio
 

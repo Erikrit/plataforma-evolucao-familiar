@@ -2,7 +2,9 @@
 
 **Status:** PENDING — aguarda protótipo e aceite visual.
 
-**Bloqueado por:** PILOTO-01 09 concluído e aceite humano visual explícito
+**Bloqueado por:** 09
+
+**Condição de liberação:** 09 concluído com aceite humano visual explícito da versão do protótipo. Manter 09 PENDING_HUMAN enquanto o aceite faltar.
 
 **Referência:** [modernização visual](../pos-v2/modernizacao-visual.md), PIL-P02-02 e PIL-P02-04; PIL-P02-01 delimita a solução visual aprovada.
 

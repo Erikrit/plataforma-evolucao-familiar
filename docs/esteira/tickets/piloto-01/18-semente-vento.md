@@ -2,7 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 17 (inclui o aceite aplicável); 01–06 (régua e controles comuns)
+**Bloqueado por:** 17, 01, 02, 03, 04, 05, 06
+
+**Condição de liberação:** 17 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 

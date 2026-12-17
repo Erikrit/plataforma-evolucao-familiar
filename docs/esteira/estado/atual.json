@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 05-feira COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
+  "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico em develop; próximos elegíveis na FILA: 06-ajuda-e-controles e 09-prototipo-modernizacao. Ordem manual: 06 primeiro; aceites transferidos permanecem no 19.",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
+    "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico em develop; próximos elegíveis na FILA: 06-ajuda-e-controles e 09-prototipo-modernizacao. Ordem manual: 06 primeiro; aceites transferidos permanecem no 19.",
     "ticketAtivo": {
       "ticket": "08-apresentacao-perfis",
       "estado": "COMPLETED",

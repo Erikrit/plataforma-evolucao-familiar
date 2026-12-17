@@ -4,7 +4,7 @@
 
 **Bloqueado por:** 01
 
-**Status:** PENDING_HUMAN — base a486514a6b2394d2d5e3a0db3b8dadb931a6d42a; QG-1 PASS sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509; verificador PASS. Aceite no aparelho pendente (vai ao roteiro do 19).
+**Status:** COMPLETED técnico — encerramento registrado em 15/12/2026, commit c09d1c6; base a486514a6b2394d2d5e3a0db3b8dadb931a6d42a; QG-1 PASS sha256:e6aa6e5e8deaad4cebf364e80d60220da327fe5261cfa21713a91a7e6c51e509; verificador PASS. Aceite humano no aparelho PENDING_HUMAN transferido ao ticket 19, conforme estado da demanda; não implica homologação.
 
 **QG-2:** PENDENTE_ENTREGA
 
