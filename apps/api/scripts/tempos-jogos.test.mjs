@@ -53,8 +53,9 @@ test("Orquestra: tempo cresce com os toques das três rodadas e a fase", () => {
   assert.deepEqual(tabela("orquestra-bosque"), [59,64,69,74,79,80,85,86,87,92,97,102,103,112,117]);
 });
 
-test("Feira: tempo cresce com os itens dos três pedidos e a fase", () => {
-  assert.deepEqual(tabela("feira-quintal"), [41,45,61,65,66,76,80,84,91,95,99,106,110,114,127]);
+// PILOTO-01 05, Presidente 17/12/2026: um tempo por fase, pelo nível mais exigente (30 s + 3 s por item + fase).
+test("Feira: tempo pelo nível mais exigente da fase, 30 s + 3 s por item da maior variante + fase", () => {
+  assert.deepEqual(tabela("feira-quintal"), [61,65,75,79,83,90,94,98,105,109,119,126,133,137,144]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

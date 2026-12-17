@@ -45,9 +45,13 @@ const FORMULAS = {
   // Três rodadas de memória. Calibração humana no DIF-10.
   "orquestra-bosque": (config, numero) =>
     30 + 4 * maior(config.cenarios.map((sequencias) => sequencias.join("").length)) + numero,
-  // Três pedidos de cesta. Calibração humana no DIF-10.
-  "feira-quintal": (config, numero) =>
-    25 + 3 * maior(config.cenarios.map((pedidos) => pedidos.reduce((s, p) => s + p.reduce((a, b) => a + b, 0), 0))) + numero,
+  // Três pedidos de cesta. Um tempo por fase, pelo nível mais exigente (Presidente, PILOTO-01 05, 17/12/2026):
+  // o Expert não fica mais difícil só pelo limite. Calibração humana no DIF-10.
+  "feira-quintal": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    const itens = configs.flatMap((nivel) => nivel.cenarios.map((pedidos) => pedidos.flat().reduce((a, b) => a + b, 0)));
+    return 30 + 3 * maior(itens) + numero;
+  },
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

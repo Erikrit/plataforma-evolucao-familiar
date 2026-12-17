@@ -259,10 +259,10 @@ test("saturação na fase 15 dos jogos do P03 ainda não migrados não passa sil
   }
 });
 
-// PILOTO-01, tickets 02, 03 e 04 (PIL-P03-01/02/03/04/05): títulos corrigidos e fiscalizados.
-test("Histórias, Ligue os Pontos, Trilha das Estrelas e Cobrinha migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
+// PILOTO-01, tickets 02 a 05 (PIL-P03-01/02/03/04/05/06): títulos corrigidos e fiscalizados.
+test("Histórias, Ligue os Pontos, Trilha das Estrelas, Cobrinha e Feira migrados passam a régua estrita nos 4 níveis × 15 fases", () => {
   const { migrados } = lerJson("./regua-niveis-migrados.json");
-  for (const id of ["historias-cenas", "ligue-pontos", "trilha-estrelas", "cobrinha-no-saida"]) {
+  for (const id of P03) {
     assert.ok(migrados.includes(id), `${id} na lista de migrados`);
     const jogo = real.jogos.find((j) => j.id === id);
     assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);

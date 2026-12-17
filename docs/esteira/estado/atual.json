@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 04-cobrinha COMPLETED técnico e publicado em develop; aceite humano no 19. Próximo: /clear e próximo elegível da FILA (05-feira).",
-  "atualizadoEm": "2026-12-16",
+  "proximaAcao": "PILOTO-01: 05-feira COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
+  "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,58 +22,49 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 04-cobrinha COMPLETED técnico e publicado em develop; aceite humano no 19. Próximo: /clear e próximo elegível da FILA (05-feira).",
+    "proximaAcao": "PILOTO-01: 05-feira COMPLETED técnico; publicar em develop pelo publicador; aceite humano no 19. Próximo: /clear e próximo elegível da FILA.",
     "ticketAtivo": {
-      "ticket": "04-cobrinha",
+      "ticket": "05-feira",
       "estado": "COMPLETED",
-      "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
+      "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
-        "apps/api/scripts/check-cobrinha.mjs",
+        "apps/api/prisma/catalogo-jogos-feira-v2.mjs",
+        "apps/api/prisma/tempos-jogos.mjs",
+        "apps/api/scripts/check-feira.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
-        "docs/esteira/tickets/piloto-01/04-cobrinha.md",
+        "apps/api/scripts/tempos-jogos.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
+        "docs/esteira/tickets/piloto-01/05-feira.md",
         "docs/esteira/FILA.md"
       ],
-      "progresso": "17/12: COMPLETED técnico na base 283aafd (rebase autorizado). QG-1 PASS 9/9 sha256:6da99803…; verificador PASS (integral desde c418394 e delta do rebase); e2e PASS (sha256:44c3f853…, mesmo código de apps).",
-      "diagnostico": "regua:niveis --jogo cobrinha-no-saida na base: 143 achados; Fácil só repeticao em f4 v1 (= f3 v2) e f9 v1 (= f8 v2); Médio/Difícil/Expert copiam fases do Fácil (repetição e progressão FAIL). Médio f1 repete o Fácil f13 (Nó de saída), mas o e2e usa COBRINHA_REFERENCIA_SEIS do Fácil f13, não o Médio.",
-      "duvidasResolvidas": [
-        {
-          "temaId": "mudar o facil ja aceito ou o medio comecando com seis",
-          "via": "PRESIDENTE",
-          "opcao": 1,
-          "decisao": "Trocar só as 2 variantes repetidas do Fácil (f4 v2, f9 v2) por tabuleiros novos, mesma quantidade de cobras e métricas iguais ou maiores",
-          "registro": "docs/esteira/tickets/piloto-01/04-cobrinha.md#decisões-de-implementação",
-          "em": "2026-12-15"
-        },
-        {
-          "temaId": "progressao entre fases e niveis",
-          "via": "CONSELHO (especialista-jogos + desenvolvimento-infantil; síntese diretor-produto), aprovado pelo Presidente",
-          "opcao": 2,
-          "decisao": "Opção 2 com salvaguardas: profundidade e bloqueios não caem entre fases; profundidade +1 no máx. por fase; na mesma fase crescem estritamente entre níveis; faixas Médio 3–4, Difícil 4–5, Expert 5; profundidade 6 vetada; Expert com livres >= 2; segmentos 26–48 sem obrigação de crescer; 4 lados e maxBloqueios >= 2; Médio f1 >= Fácil f15. Inviabilidade na grade volta ao Presidente.",
-          "registro": "docs/esteira/tickets/piloto-01/04-cobrinha.md#decisões-de-implementação",
-          "em": "2026-12-15"
-        }
-      ],
+      "progresso": "17/12: COMPLETED técnico. QG-1 PASS 9/9 sha256:03affd11…; verificador PASS (integral e delta da FILA); régua estrita com Feira 0 achados.",
       "qg1": "PASS",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
-      "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
+      "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (5 julgamentos leves). Especificação: faltava feedback de espera; corrigido por decisão do Presidente (16/12).",
+      "revisao": "Padrões: 0 violações (7 julgamentos leves). Especificação: nenhum ausente; teto do Médio no check alinhado a 11 por pedido (decisão ux-ui).",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T09-57-17-288Z.json",
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T00-58-33-637Z.json",
-        "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-17T01-02-25-154Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-45-32-881Z.json",
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-41-05-574Z.json"
       ],
-      "aceiteHumano": "PENDING_HUMAN no ticket 19: amostras no aparelho 1/8/15 por nível (incl. Fácil f4 v1 e f9 v1) e legibilidade de até 48 segmentos.",
-      "mensagemCommit": "feat(jogos): progressão real na Cobrinha e saídas que não travam a partida\n\nMédio, Difícil e Expert ganham tabuleiros próprios de seis cobras pela curva do Conselho (profundidade 3/4/5,\nbloqueios que sobem de nível a nível) e o título passa à régua estrita; uma cobra saindo não trava as outras,\ne a que precisa esperar outra sair recebe aviso.",
-      "baseOriginal": "c4183948266c19f008aa12e0e6be6d7ae545622b"
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
+      "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho nas fases 1/8/15 de cada nível e fronteiras; altura em 320x568 com cesta de 11 e zoom 200%; tempo e estrelas (DIF-10).",
+      "mensagemCommit": "feat(jogos): progressão real na Feira do Quintal nos quatro níveis\n\nMédio, Difícil e Expert ganham pedidos próprios: o nível sobe a composição (mais tipos por pedido) e a fase\nsobe a quantidade, com tetos por tipo e por pedido; o Fácil aceito fica intacto e o título passa à régua estrita.\nO tempo de cada fase passa a seguir o nível mais exigente (30 s + 3 s por item + fase), por decisão do Presidente."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "04-cobrinha",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "521c58b",
+        "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: amostras no aparelho 1/8/15 por nível (incl. Fácil f4 v1 e f9 v1) e legibilidade de até 48 segmentos.",
+        "mensagemCommit": "feat(jogos): progressão real na Cobrinha e saídas que não travam a partida",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "03-trilha-estrelas",
         "estado": "ENCERRADO_TECNICO",
@@ -125,10 +116,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T09:57:17.288Z",
-        "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
-        "head": "283aafda90dc0430c5d14515ee2eec85345d6654",
-        "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
+        "em": "2026-12-17T12:45:32.881Z",
+        "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
+        "head": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
+        "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
         "checagens": [
           {
             "nome": "lint",
@@ -185,7 +176,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T09-57-17-288Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T12-45-32-881Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -254,7 +245,7 @@
         }
       }
     },
-    "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0"
+    "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561"
   },
   "demandasConcluidas": [
     {

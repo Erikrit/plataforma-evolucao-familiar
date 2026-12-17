@@ -22,7 +22,8 @@ function textoPedido(pedido: Pedido) {
     .map((tipo) => {
       const n = pedido[tipo];
       if (!n) return "";
-      return `${NOMES[tipo][2]} ${n} ${NOMES[tipo][n === 1 ? 0 : 1]}`;
+      // Espaço não separável: ícone, numeral e nome não se separam na quebra de linha em 320 px.
+      return `${NOMES[tipo][2]}\u00a0${n}\u00a0${NOMES[tipo][n === 1 ? 0 : 1]}`;
     })
     .filter(Boolean)
     .join(" · ");
