@@ -14,8 +14,13 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/06-ajuda-e-controles.md` | PENDING | 02, 03, 04, 05 |
-| `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` | PENDING | nenhum |
+| `docs/esteira/tickets/piloto-01/12-revisar-canais-jardim.md` | PENDING | 06 |
+
+## Em andamento
+
+Não reimplementar; seguir pelo estado.
+
+- `docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md` — PENDING_HUMAN
 
 ## Não reabrir
 

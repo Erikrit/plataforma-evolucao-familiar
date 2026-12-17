@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 06 COMPLETED técnico (publicar em develop); próximo elegível pela FILA após reconciliar.",
+  "proximaAcao": "PILOTO-01: 09 PENDING_HUMAN (aceite visual do protótipo v1); 10 aguarda o aceite.",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,46 +22,48 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 06 COMPLETED técnico (publicar em develop); próximo elegível pela FILA após reconciliar.",
+    "proximaAcao": "PILOTO-01: 09 PENDING_HUMAN (aceite visual do protótipo v1); 10 aguarda o aceite.",
     "ticketAtivo": {
-      "ticket": "06-ajuda-e-controles",
-      "estado": "COMPLETED",
-      "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
+      "ticket": "09-prototipo-modernizacao",
+      "estado": "PENDING_HUMAN",
+      "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/regras-labirinto.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-labirinto.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/labirinto.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-memoria.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/memoria.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-escolha.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/letra.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-sudoku.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/sudoku.module.css",
-        "apps/web/scripts/ajuda-controles-p03.test.mjs",
-        "apps/web/scripts/e2e-tempo-jogos.mjs",
-        "apps/web/package.json",
-        "docs/esteira/tickets/piloto-01/06-ajuda-e-controles.md",
+        "docs/esteira/tickets/piloto-01/prototipo-09/Modernizacao-Inicio-Cuidados-v1.html",
+        "docs/esteira/tickets/piloto-01/prototipo-09/PARECER.md",
+        "docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md",
+        "docs/esteira/FILA.md",
         "docs/esteira/estado/atual.json"
       ],
-      "progresso": "17/12: COMPLETED técnico; QG-1 PASS; revisão 2 eixos; verificador PASS.",
+      "progresso": "17/12: PENDING_HUMAN; protótipo v1 (sha256 4c4e0285…d81fb), QG-1 PASS, revisão 2 eixos, verificador PASS.",
+      "revisao": "Padrões: FILA regenerada (2 achados corrigidos); Especificação: sem ausência, Antes reconstruído levado ao humano.",
+      "qg2": "PENDENTE_ENTREGA",
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-53-00-084Z.json"
+        "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T17-57-24-063Z.json"
       },
-      "revisao": "Padrões: 0 violações, ajustes de duplicação aplicados; Especificação: inventário e roteiro registrados no ticket.",
-      "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
-      "mensagemCommit": "feat(jogos): ajuda sob demanda e setas ágeis na Entrega no jardim\n\nComo jogar da pausa deixa de consumir a dica e limitar as estrelas; palco sem instrução fixa\nem Memória, Sudoku, Letra inicial e Labirintos; dica gradual e passos sem perda nas setas.",
+      "verificadorFingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
+      "mensagemCommit": "docs(experiencia): protótipo v1 de Início e Cuidados para aceite visual\n\nAntes × depois navegável em 320–1280 px, com estados, contraste e alvos conferidos;\nparecer de stack sem dependência nova e decisões para o aceite humano antes do ticket 10.",
       "pendencias": [
-        "PENDING_HUMAN: aparelho 320 px retrato/paisagem conforme roteiro do ticket",
-        "e2e:tempo-jogos e e2e:partida-2d na entrega 19",
-        "FILA.md: reconciliar 06 como COMPLETED (fora do fingerprint deste ticket)"
+        "PENDING_HUMAN: aceite da proposta visual v1 (6 decisões no PARECER) antes de liberar o 10",
+        "Proposto: contraste teal 2,55:1 em cuidados/page.tsx:336 e consultas/page.tsx:907 (11a ou ticket próprio)",
+        "Leitor de tela, texto 200%, aparelho e medições JS/CSS no 11c"
       ]
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "06-ajuda-e-controles",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "9402ce2",
+        "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho 320 px retrato/paisagem; e2e:tempo-jogos e e2e:partida-2d na entrega.",
+        "mensagemCommit": "feat(jogos): ajuda sob demanda e setas ágeis na Entrega no jardim",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "08-apresentacao-perfis",
         "estado": "ENCERRADO_TECNICO",
@@ -161,10 +163,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T16:53:00.084Z",
-        "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
-        "head": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
-        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
+        "em": "2026-12-17T17:57:24.063Z",
+        "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
+        "head": "9402ce2d54a4cef0290d587f78b9be236979cd83",
+        "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890",
         "checagens": [
           {
             "nome": "lint",
@@ -183,21 +185,9 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-53-00-084Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T17-57-24-063Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -314,7 +304,7 @@
         }
       }
     },
-    "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97"
+    "fingerprint": "sha256:2da96dfd2be9075a1f349f652009aad2148de824e78a51c550c611d412d2b890"
   },
   "demandasConcluidas": [
     {
