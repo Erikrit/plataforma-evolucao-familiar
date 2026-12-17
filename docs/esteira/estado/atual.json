@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 09 COMPLETED com aceite; próximo elegível 10 (base visual).",
+  "proximaAcao": "PILOTO-01: 10 COMPLETED técnico; próximo elegível 11 (Fundação/Início/Conta).",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,38 +22,55 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 09 COMPLETED com aceite; próximo elegível 10 (base visual).",
+    "proximaAcao": "PILOTO-01: 10 COMPLETED técnico; próximo elegível 11 (Fundação/Início/Conta).",
     "ticketAtivo": {
-      "ticket": "09-prototipo-modernizacao",
+      "ticket": "10-base-visual",
       "estado": "COMPLETED",
-      "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
+      "base": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
       "arquivos": [
-        "docs/esteira/tickets/piloto-01/prototipo-09/Modernizacao-Inicio-Cuidados-v1.html",
-        "docs/esteira/tickets/piloto-01/prototipo-09/PARECER.md",
-        "docs/esteira/tickets/piloto-01/09-prototipo-modernizacao.md",
+        "apps/web/src/tema/tokens.ts",
+        "apps/web/src/tema/mantine.ts",
+        "apps/web/src/componentes/familia-viva.tsx",
+        "apps/web/src/componentes/navegacao-app.tsx",
+        "apps/web/src/app/globals.css",
+        "apps/web/src/lib/relato-dose.ts",
+        "apps/web/scripts/base-visual.test.mjs",
+        "apps/web/package.json",
         "docs/esteira/FILA.md",
-        "docs/esteira/estado/atual.json",
-        "docs/esteira/tickets/pos-v2/modernizacao-visual.md",
-        "docs/esteira/tickets/piloto-01/10-base-visual.md"
+        "docs/esteira/tickets/piloto-01/11-aplicar-modernizacao-modulos.md"
       ],
-      "progresso": "17/12: COMPLETED; aceite do Presidente da v1 (MOD-01..06, ressalva MOD-02: título só com o nome da pessoa).",
-      "revisao": "Padrões: FILA regenerada (2 achados corrigidos); Especificação: sem ausência, Antes reconstruído levado ao humano.",
+      "progresso": "17/12: COMPLETED técnico; QG-1 PASS, verificador PASS; verificar-tela 320/390/1280 e extra 320/768/1280 sem achado novo.",
       "qg2": "PENDENTE_ENTREGA",
+      "pendencias": [
+        "Proposto 11a: aria-label em ThemeIcon sem role (icones-experiencia.tsx:34, axe aria-prohibited-attr na Rotina, pré-existente)",
+        "Proposto 11a: contraste teal 2,55:1 em cuidados/page.tsx:336 e consultas/page.tsx:907 — usar color=\"cuidados\"",
+        "11a aplica varsLeituraCuidados (18 px) e o mapeamento de selos por situação",
+        "11c: leitor de tela, texto 200%, aparelho, comparação JS/CSS com a V2 e revisão visual das telas fora do protótipo (escala global)"
+      ],
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T18-44-28-185Z.json"
+        "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T19-24-07-340Z.json"
       },
+      "revisao": "Padrões: 0 violações, 7 julgamentos (4 corrigidos: alturas do menu via --pef-alvo-*, tamanhos em TIPOGRAFIA, tipo do Button, var sem uso). Especificação: sem erro; 768 px e rotas de Cuidados/Desenvolvimento/gestão cobertas por verificação extra.",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
-      "mensagemCommit": "docs(experiencia): registrar aceite do protótipo v1 e liberar a base visual\n\nPresidente aprovou as seis decisões; MOD-02 limita o título da Rotina ao nome da pessoa,\nsem parentesco ou tratamento. Ticket 10 passa a READY.",
-      "pendencias": [
-        "Proposto: contraste teal 2,55:1 em cuidados/page.tsx:336 e consultas/page.tsx:907 (11a ou ticket próprio)",
-        "Leitor de tela, texto 200%, aparelho e medições JS/CSS no 11c"
-      ],
-      "aceiteHumano": "Presidente 17/12/2026: seis decisões aprovadas; MOD-02 sem parentesco/tratamento no título da Rotina."
+      "verificadorFingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
+      "mensagemCommit": "feat(experiencia): base visual Família Viva do protótipo aceito\n\nTokens em fonte única (tema/tokens.ts): corpo de 17 px (18 px em Cuidados pelo 11a),\nseções a 28 px, botão de 52 px, selos com contraste ≥ 4,5:1, cor Mantine de Cuidados\nno lugar do teal e menu com 52/48 px, em gaveta até ~1000 px. Sem dependência nova.",
+      "notaVerificador": "Verificador PASS sobre sha256:df44fb8c…; delta posterior só em docs/esteira/FILA.md (regenerada) e tickets; QG-1 refeito."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "09-prototipo-modernizacao",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "a646e2e",
+        "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
+        "aceiteHumano": "Presidente 17/12/2026: seis decisões aprovadas; MOD-02 sem parentesco/tratamento no título da Rotina.",
+        "mensagemCommit": "docs(experiencia): registrar aceite do protótipo v1 e liberar a base visual",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "06-ajuda-e-controles",
         "estado": "ENCERRADO_TECNICO",
@@ -165,10 +182,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T18:44:28.185Z",
-        "base": "9402ce2d54a4cef0290d587f78b9be236979cd83",
-        "head": "f4b5705c3d5a63f68e6e328df3786f95e967e21a",
-        "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a",
+        "em": "2026-12-17T19:24:07.340Z",
+        "base": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
+        "head": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
+        "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
         "checagens": [
           {
             "nome": "lint",
@@ -187,9 +204,21 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
+          },
+          {
+            "nome": "check-e1-isolamento",
+            "status": "PASS",
+            "comando": "npm run check:e1-03 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-ope",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T18-44-28-185Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T19-24-07-340Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -303,10 +332,26 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-17T16-06-59-017Z.json"
+        },
+        "verificar-tela": {
+          "status": "FAIL",
+          "em": "2026-12-17T18:56:05.047Z",
+          "base": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
+          "head": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
+          "fingerprint": "sha256:2f7e89016e52bf4a958f928dd4f3d3b547a725303436ca5ea45a6607d9671d11",
+          "checagens": [
+            {
+              "nome": "verificar-tela",
+              "status": "FAIL",
+              "comando": "npm run -s esteira:tela",
+              "exit": 3
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-verificar-tela-2026-12-17T18-56-05-047Z.json"
         }
       }
     },
-    "fingerprint": "sha256:ecdf5091acfb61626f5b6948fdc94f74480907ea75f4b91e7743bae1f5f89d2a"
+    "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b"
   },
   "demandasConcluidas": [
     {

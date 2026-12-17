@@ -227,9 +227,10 @@ button.secundario {
   }
 }
 
-/* Guia §2: botão principal com "base" (sombra sólida inferior) para parecer tocável. */
+/* Guia §2: botão principal com "base" (sombra sólida inferior) para parecer tocável.
+   Protótipo 09 v1 (PILOTO-01 ticket 10): base de 4 px. */
 .mantine-Button-root[data-variant="filled"] {
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
   transition:
     transform 0.1s ease,
     box-shadow 0.1s ease;
@@ -261,9 +262,22 @@ button.secundario {
 }
 
 /* Guia §2: alvos de toque com 44×44 px ou mais (menu lateral e campos). */
-.mantine-NavLink-root,
 .mantine-Input-input {
   min-height: 44px;
+}
+
+/* Protótipo 09 v1 (ticket 10): alturas do menu vêm de ALVOS (tokens.ts) pelo resolver do tema. */
+.mantine-NavLink-root {
+  min-height: var(--pef-alvo-menu, 44px);
+}
+
+.mantine-NavLink-children .mantine-NavLink-root {
+  min-height: var(--pef-alvo-submenu, 44px);
+}
+
+/* Cartão inteiro como botão (propsCartaoBotao) se eleva sob o ponteiro. */
+.mantine-Card-root[role="button"]:hover {
+  box-shadow: var(--pef-sombra-alta);
 }
 
 /* As setas do NumberInput são <button>: a regra global de botão (2.75rem) as esticava
@@ -274,6 +288,10 @@ button.secundario {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mantine-Button-root[data-variant="filled"]:active:not(:disabled) {
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {

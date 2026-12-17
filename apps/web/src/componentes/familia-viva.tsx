@@ -15,7 +15,7 @@ import {
 } from "@mantine/core";
 import Link from "next/link";
 import type { TomSelo } from "@/lib/relato-dose";
-import { coresPef } from "@/tema/mantine";
+import { TIPOGRAFIA, TONS_SELO, coresPef } from "@/tema/tokens";
 
 /**
  * Vocabulário visual Família Viva em todas as telas (V2, ticket 12):
@@ -175,21 +175,28 @@ export function CartaoSecao({
   );
 }
 
-const TOM_SELO: Record<TomSelo, { fundo: string; texto: string }> = {
-  sucesso: { fundo: coresPef.cuidadosFundo, texto: coresPef.cuidadosIcone },
-  atencao: { fundo: coresPef.atencaoFundo, texto: coresPef.atencaoTexto },
-  neutro: { fundo: coresPef.primariaSuave, texto: coresPef.textoSecundario },
-};
-
-/** Status em selo com texto; o tom só reforça (contraste ≥ 4,5:1). */
-export function SeloStatus({ tom, children }: { tom: TomSelo; children: ReactNode }) {
-  const cores = TOM_SELO[tom];
+/**
+ * Status em selo com texto; o tom só reforça (contraste ≥ 4,5:1, `TONS_SELO`).
+ * `icone` (traços SVG 24×24, como em `VISUAL_AREA`) acompanha o texto, nunca o substitui.
+ */
+export function SeloStatus({
+  tom,
+  icone,
+  children,
+}: {
+  tom: TomSelo;
+  icone?: ReactNode;
+  children: ReactNode;
+}) {
+  const cores = TONS_SELO[tom];
   return (
     <Badge
       size="md"
       radius="xl"
       tt="none"
       fw={700}
+      fz="sm"
+      leftSection={icone ? <SvgIcone tamanho={16}>{icone}</SvgIcone> : undefined}
       style={{ background: cores.fundo, color: cores.texto, height: "auto", paddingBlock: 4 }}
     >
       {children}
@@ -301,18 +308,24 @@ export function LinhaItem({
   );
 }
 
-/** Estado vazio: ícone grande, uma frase convidativa e a ação principal. */
+/**
+ * Estado vazio: ícone grande (ou ilustração), uma frase convidativa e a ação principal.
+ * `ilustracao`: SVG local e decorativo (PIL-P02-01: ilustração só em vazios,
+ * boas-vindas e conquistas); substitui o ícone.
+ */
 export function EstadoVazio({
   titulo,
   descricao,
   area,
   icone,
+  ilustracao,
   acao,
 }: {
   titulo: string;
   descricao?: string;
   area?: AreaVisual;
   icone?: ReactNode;
+  ilustracao?: ReactNode;
   acao?: ReactNode;
 }) {
   const cores = area
@@ -321,22 +334,28 @@ export function EstadoVazio({
   return (
     <CartaoSecao padding="lg">
       <Stack align="center" gap="sm" ta="center">
-        <ThemeIcon
-          size={72}
-          radius="xl"
-          style={{ background: cores.fundo, color: cores.icone }}
-        >
-          <SvgIcone tamanho={36}>
-            {icone ?? (
-              <>
-                <path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
-                <path d="M4 7l2-3h12l2 3" />
-                <path d="M9 12h6" />
-              </>
-            )}
-          </SvgIcone>
-        </ThemeIcon>
-        <Text fw={700} ff="heading" fz="xl" lh={1.25}>
+        {ilustracao ? (
+          <Box aria-hidden w={148} maw="100%">
+            {ilustracao}
+          </Box>
+        ) : (
+          <ThemeIcon
+            size={72}
+            radius="xl"
+            style={{ background: cores.fundo, color: cores.icone }}
+          >
+            <SvgIcone tamanho={36}>
+              {icone ?? (
+                <>
+                  <path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
+                  <path d="M4 7l2-3h12l2 3" />
+                  <path d="M9 12h6" />
+                </>
+              )}
+            </SvgIcone>
+          </ThemeIcon>
+        )}
+        <Text fw={700} ff="heading" fz={TIPOGRAFIA.vazio} lh={1.2}>
           {titulo}
         </Text>
         {descricao ? <Text c="dimmed">{descricao}</Text> : null}

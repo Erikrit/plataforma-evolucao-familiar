@@ -28,7 +28,8 @@ export function rotuloOpcaoRelato(situacao: SituacaoRelatada) {
     : "Informou que não tomou";
 }
 
-export type TomSelo = "sucesso" | "atencao" | "neutro";
+/** `informacao`: aviso sem urgência (ex.: "A confirmar"), PILOTO-01 ticket 10. */
+export type TomSelo = "sucesso" | "atencao" | "neutro" | "informacao";
 
 /** O horário "HH:MM" de hoje já chegou? Horário ilegível conta como chegado. */
 export function horarioChegou(horario: string, agora: Date): boolean {

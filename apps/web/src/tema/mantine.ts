@@ -1,29 +1,17 @@
-import { createTheme, rem, type CSSVariablesResolver } from "@mantine/core";
+import {
+  createTheme,
+  rem,
+  type ButtonProps,
+  type CSSVariablesResolver,
+  type MantineTheme,
+} from "@mantine/core";
+import { ALVOS, PALETA_CUIDADOS, TIPOGRAFIA, coresPef } from "@/tema/tokens";
 
 /**
  * Identidade Família Viva — docs/ux-ui/GUIA-DE-EXPERIENCIA.md §2.
- * Fonte única de cor: componentes usam o tema ou `coresPef`, nunca cor fixa.
+ * Tokens em `tokens.ts` (fonte única); aqui só o tema Mantine que os aplica.
  */
-export const coresPef = {
-  primaria: "#3A4FE0",
-  primariaSuave: "#ECEEFD",
-  apoio: "#FFB627",
-  fundo: "#F4F6FD",
-  texto: "#1D2550",
-  textoSecundario: "#4A5480",
-  superficie: "#FFFFFF",
-  borda: "#D5DBF0",
-  navegacao: "#1D2550",
-  navegacaoTexto: "#C9CFF2",
-  cuidadosFundo: "#DDF5EE",
-  cuidadosIcone: "#0B6B53",
-  desenvolvimentoFundo: "#FFF1D1",
-  desenvolvimentoIcone: "#9A5B00",
-  desenvolvimentoTexto: "#8A5200",
-  atencaoFundo: "#FFF1D1",
-  atencaoTexto: "#8A5200",
-  sombraCartao: "0 6px 18px color-mix(in srgb, #1D2550 8%, transparent)",
-} as const;
+export { coresPef };
 
 const fonteCorpo =
   'var(--fonte-corpo), "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -57,20 +45,29 @@ export const temaPef = createTheme({
       "#9A5B00",
       "#3B2600",
     ],
+    // Botões cheios de Cuidados (ticket 10): `color="cuidados"`, nunca `teal` (2,55:1).
+    cuidados: [...PALETA_CUIDADOS],
   },
   fontFamily: fonteCorpo,
+  // MOD-01 (protótipo 09 v1): corpo de 17 px; as telas de Cuidados ampliam para 18
+  // com `varsLeituraCuidados` (aplicado no ticket 11a).
   fontSizes: {
-    xs: rem(12),
-    sm: rem(14),
-    md: rem(16),
-    lg: rem(18),
-    xl: rem(20),
+    xs: rem(TIPOGRAFIA.rotulo),
+    sm: rem(TIPOGRAFIA.secundario),
+    md: rem(TIPOGRAFIA.corpo),
+    lg: rem(TIPOGRAFIA.corpoCuidados),
+    xl: rem(TIPOGRAFIA.secao),
   },
   headings: {
     fontFamily: fonteTitulo,
     fontWeight: "700",
     sizes: {
-      h1: { fontSize: rem(30), lineHeight: "1.15", fontWeight: "800" },
+      // Título da tela cresce com a largura: 28 px no celular estreito, 34 px no máximo.
+      h1: {
+        fontSize: `clamp(${rem(TIPOGRAFIA.telaMin)}, 8vw, ${rem(TIPOGRAFIA.telaMax)})`,
+        lineHeight: "1.1",
+        fontWeight: "800",
+      },
       h2: { fontSize: rem(22), lineHeight: "1.25" },
       h3: { fontSize: rem(20), lineHeight: "1.3" },
     },
@@ -80,25 +77,52 @@ export const temaPef = createTheme({
     xs: rem(4),
     sm: rem(8),
     md: rem(12),
-    lg: rem(16),
+    lg: rem(18),
     xl: rem(24),
   },
+  // MOD-06: 28 px entre as seções da tela.
   spacing: {
     xs: rem(8),
     sm: rem(12),
     md: rem(16),
-    lg: rem(24),
+    lg: rem(28),
     xl: rem(32),
   },
   components: {
+    // Objeto simples (sem `Button.extend`): o tema também é lido no servidor.
     Button: {
       defaultProps: {
         size: "md",
         radius: "lg",
       },
+      // Protótipo 09: botão padrão de 52 px; tamanhos menores mantêm o mínimo de 44 px.
+      vars: (_tema: MantineTheme, props: ButtonProps) => ({
+        root:
+          (props.size ?? "md") === "md"
+            ? { "--button-height": rem(ALVOS.botao) }
+            : {},
+      }),
       styles: {
         root: {
-          minHeight: rem(44),
+          minHeight: rem(ALVOS.minimo),
+        },
+      },
+    },
+    // Menu: cantos de 16 px e item atual em azul suave; alturas em --pef-alvo-menu/-submenu (globals.css).
+    NavLink: {
+      vars: () => ({
+        root: {
+          "--nl-bg": coresPef.primariaSuave,
+          "--nl-color": coresPef.primariaEscura,
+          "--nl-hover": coresPef.fundo,
+        },
+      }),
+      styles: {
+        root: {
+          borderRadius: rem(16),
+        },
+        label: {
+          fontWeight: 700,
         },
       },
     },
@@ -125,6 +149,12 @@ export const temaPef = createTheme({
         label: {
           // Alvo de toque de 44 px (Guia §2; proposto no ticket 12, feito no 13).
           minHeight: rem(44),
+          // Ticket 10: com o corpo de 17 px, "Personalizado" era cortado em 320 px.
+          // Rótulo em 15 px e quebra de linha em vez de corte (ampliação de texto).
+          fontSize: "var(--mantine-font-size-sm)",
+          whiteSpace: "normal",
+          lineHeight: 1.2,
+          textAlign: "center",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -180,7 +210,13 @@ export const temaPef = createTheme({
 
 /** Texto secundário (`c="dimmed"`) com 4,5:1 ou mais sobre o fundo (Guia §2). */
 export const resolverVariaveisPef: CSSVariablesResolver = () => ({
-  variables: {},
+  // Variáveis para o CSS global (cartão tocável e menu), da mesma fonte dos tokens.
+  variables: {
+    "--pef-sombra-alta": coresPef.sombraAlta,
+    // Alturas do menu (ALVOS), lidas pelo CSS global do NavLink.
+    "--pef-alvo-menu": `${ALVOS.itemMenu}px`,
+    "--pef-alvo-submenu": `${ALVOS.subitemMenu}px`,
+  },
   light: {
     "--mantine-color-dimmed": coresPef.textoSecundario,
   },

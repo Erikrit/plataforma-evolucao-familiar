@@ -524,9 +524,22 @@ function MenuNavegacao({ onNavegar }: { onNavegar?: () => void }) {
 
       {pessoaId ? (
         <Stack gap={4}>
-          <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-            {nomePessoaMenu ?? "Pessoa"}
-          </Text>
+          <Group gap={6} wrap="nowrap">
+            {/* Ponto na cor da pessoa: só reforça o nome ao lado. */}
+            <span
+              aria-hidden
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: "50%",
+                flex: "none",
+                background: corDaPessoa(pessoaId).faixa,
+              }}
+            />
+            <Text size="xs" c="dimmed" tt="uppercase" fw={700}>
+              {nomePessoaMenu ?? "Pessoa"}
+            </Text>
+          </Group>
 
           {cuidados.length ? (
             <NavLink
@@ -672,9 +685,10 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
   return (
     <AppShell
       header={{ height: 64 }}
+      // Protótipo 09 v1 (ticket 10): menu em gaveta até ~1000 px; barra lateral a partir daí.
       navbar={{
         width: 280,
-        breakpoint: "sm",
+        breakpoint: "md",
         collapsed: { mobile: true },
       }}
       padding="md"
@@ -698,7 +712,7 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
             <Burger
               opened={menuAberto}
               onClick={() => setMenuAberto((v) => !v)}
-              hiddenFrom="sm"
+              hiddenFrom="md"
               size="sm"
               color={corPessoa?.textoFaixa}
               aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
@@ -734,7 +748,7 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar visibleFrom="sm" p={0} style={{ overflowY: "auto" }}>
+      <AppShell.Navbar visibleFrom="md" p={0} style={{ overflowY: "auto" }}>
         <MenuNavegacao />
       </AppShell.Navbar>
 
@@ -744,7 +758,7 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
         size="280px"
         padding={0}
         title="Menu"
-        hiddenFrom="sm"
+        hiddenFrom="md"
         position="left"
       >
         <MenuNavegacao onNavegar={() => setMenuAberto(false)} />
