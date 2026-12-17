@@ -146,6 +146,11 @@
   text-align: center;
 }
 
+/* Sem mensagem: a área fica reservada, sem a placa vazia. */
+.mensagem:empty {
+  background: none;
+}
+
 /* Paisagem: mosaico à esquerda e a bandeja numa coluna de 175 px, como no protótipo. */
 @media (orientation: landscape) {
   .bancada {

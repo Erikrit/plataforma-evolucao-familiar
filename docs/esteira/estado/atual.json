@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico em develop; próximos elegíveis na FILA: 06-ajuda-e-controles e 09-prototipo-modernizacao. Ordem manual: 06 primeiro; aceites transferidos permanecem no 19.",
+  "proximaAcao": "PILOTO-01: 06 COMPLETED técnico (publicar em develop); próximo elegível pela FILA após reconciliar.",
   "atualizadoEm": "2026-12-17",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,37 +22,58 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 08-apresentacao-perfis COMPLETED técnico em develop; próximos elegíveis na FILA: 06-ajuda-e-controles e 09-prototipo-modernizacao. Ordem manual: 06 primeiro; aceites transferidos permanecem no 19.",
+    "proximaAcao": "PILOTO-01: 06 COMPLETED técnico (publicar em develop); próximo elegível pela FILA após reconciliar.",
     "ticketAtivo": {
-      "ticket": "08-apresentacao-perfis",
+      "ticket": "06-ajuda-e-controles",
       "estado": "COMPLETED",
-      "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+      "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
       "arquivos": [
-        "apps/web/src/lib/conteudo-apresentacao.ts",
-        "apps/web/src/componentes/apresentacao-primeiro-acesso.tsx",
-        "apps/web/scripts/selos-estado.test.mjs",
-        "docs/esteira/tickets/piloto-01/08-apresentacao-perfis.md",
-        "docs/esteira/estado/atual.json",
-        "docs/esteira/FILA.md"
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/regras-labirinto.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-labirinto.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/labirinto.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-memoria.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/memoria.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-escolha.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/letra.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-sudoku.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/sudoku.module.css",
+        "apps/web/scripts/ajuda-controles-p03.test.mjs",
+        "apps/web/scripts/e2e-tempo-jogos.mjs",
+        "apps/web/package.json",
+        "docs/esteira/tickets/piloto-01/06-ajuda-e-controles.md",
+        "docs/esteira/estado/atual.json"
       ],
-      "progresso": "17/12: COMPLETED técnico. Copy 4/3/2 do roteiro §19; testes de roteiro; QG-1 PASS 4/4 sha256:6fb54027…; check-e2 e authz PASS; verificar-tela Como funciona admin 320/390/1280 axe 0, console 0; verificador PASS. Verificador PASS também no delta da FILA (QG-1 sha256:dff5c948…).",
-      "qg1": "PASS",
-      "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
+      "progresso": "17/12: COMPLETED técnico; QG-1 PASS; revisão 2 eixos; verificador PASS.",
+      "qg1": {
+        "status": "PASS",
+        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-53-00-084Z.json"
+      },
+      "revisao": "Padrões: 0 violações, ajustes de duplicação aplicados; Especificação: inventário e roteiro registrados no ticket.",
       "qg2": "PENDENTE_ENTREGA",
-      "revisao": "Padrões: 0 violações (3 julgamentos leves). Especificação: nenhum ausente/divergente.",
-      "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-10-02-220Z.json",
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T15-17-16-720Z.json",
-        "docs/esteira/evidencias/PILOTO-01/checagem-check-e2-2026-12-17T15-18-06-716Z.json",
-        "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-17T16-06-59-017Z.json",
-        "docs/esteira/evidencias/PILOTO-01/telas/resumo.json"
-      ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
-      "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura no aparelho das telas 2–4 e dos perfis Responsável e Integrante (contas fictícias).",
-      "mensagemCommit": "feat(fundacao): minitutorial por perfil orienta os primeiros passos\n\nA apresentação do primeiro acesso e de Como funciona segue o roteiro do M01 §19: 4 telas para Administrador,\n3 para Responsável e 2 para Integrante, com o próximo passo concreto de cada perfil. O Administrador deixa de\nler que não vê dados da família (decisão 1A, só a própria família); Responsável e Integrante veem só o autorizado.\nSem mudança de API, registro de apresentação vista ou permissões; testes cobrem o roteiro e os termos proibidos."
+      "verificadorFingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
+      "mensagemCommit": "feat(jogos): ajuda sob demanda e setas ágeis na Entrega no jardim\n\nComo jogar da pausa deixa de consumir a dica e limitar as estrelas; palco sem instrução fixa\nem Memória, Sudoku, Letra inicial e Labirintos; dica gradual e passos sem perda nas setas.",
+      "pendencias": [
+        "PENDING_HUMAN: aparelho 320 px retrato/paisagem conforme roteiro do ticket",
+        "e2e:tempo-jogos e e2e:partida-2d na entrega 19",
+        "FILA.md: reconciliar 06 como COMPLETED (fora do fingerprint deste ticket)"
+      ]
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "08-apresentacao-perfis",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "e3cc919",
+        "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura no aparelho das telas 2–4 e dos perfis Responsável e Integrante (contas fictícias).",
+        "mensagemCommit": "feat(fundacao): minitutorial por perfil orienta os primeiros passos",
+        "encerradoEm": "2026-12-17"
+      },
       {
         "ticket": "07-boas-vindas-publicas",
         "estado": "ENCERRADO_TECNICO",
@@ -140,10 +161,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-17T16:10:02.220Z",
-        "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-        "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-        "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
+        "em": "2026-12-17T16:53:00.084Z",
+        "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
+        "head": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
+        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
         "checagens": [
           {
             "nome": "lint",
@@ -164,13 +185,19 @@
             "exit": 0
           },
           {
-            "nome": "smoke-lan-apr",
+            "nome": "check-e4",
             "status": "PASS",
-            "comando": "npm run smoke:lan-apr -w @pef/api",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-10-02-220Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-17T16-53-00-084Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -287,7 +314,7 @@
         }
       }
     },
-    "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b"
+    "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97"
   },
   "demandasConcluidas": [
     {

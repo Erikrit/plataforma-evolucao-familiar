@@ -87,8 +87,9 @@ export function TabuleiroMemoria({
     </Text>
   );
   const diferentes = viradas.length === 2;
+  // PIL-P03-07: sem instrução fixa no início; o procedimento fica em Como jogar.
   const mensagem = diferentes ? "Essas figuras são diferentes. Escolha outra carta para continuar."
-    : viradas.length ? "Encontre a figura igual." : encontradas.length ? "Par encontrado!" : "Vire duas cartas e encontre os pares.";
+    : viradas.length ? "Encontre a figura igual." : encontradas.length ? "Par encontrado!" : "";
 
   return (
     <Stack gap="md" className={mesaDeFiguras ? mesa.mesa : undefined}

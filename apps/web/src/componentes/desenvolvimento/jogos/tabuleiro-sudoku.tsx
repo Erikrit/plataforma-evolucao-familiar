@@ -35,7 +35,8 @@ export function TabuleiroSudoku({
   const [grade, setGrade] = useState(() => conteudo.inicial.map((linha) => [...linha]));
   const [selecionada, setSelecionada] = useState<Casa | null>(() => primeiraVazia(conteudo.inicial));
   const [destacada, setDestacada] = useState<string | null>(null);
-  const [mensagem, setMensagem] = useState("Complete o mosaico sem repetir figuras na linha, coluna ou bloco.");
+  // PIL-P03-07: a regra do mosaico mora em Como jogar; no palco, só retorno e dica.
+  const [mensagem, setMensagem] = useState("");
   const concluiu = useRef(false);
   const gradeAtual = useRef(grade);
   gradeAtual.current = grade;

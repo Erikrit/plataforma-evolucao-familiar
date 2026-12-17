@@ -295,6 +295,9 @@ export function PartidaJogo({
   const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
   const [modalDicaAberto, setModalDicaAberto] = useState(false);
+  /** PIL-P03-07: Como jogar abre só as instruções, sem pedir dica nem limitar as estrelas. */
+  const [comoJogarAberto, setComoJogarAberto] = useState(false);
+  const balaoAberto = modalDicaAberto || comoJogarAberto;
   const [mapaAberto, setMapaAberto] = useState(() => busca.get("mapa") === "1");
   const [nivelMapa, setNivelMapa] = useState<NivelJogo>(nivel);
   const [niveisLiberados, setNiveisLiberados] = useState<NivelJogo[]>(
@@ -388,12 +391,13 @@ export function PartidaJogo({
     expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
     setEtapa({ tipo: "esgotada" });
     setModalDicaAberto(false);
+    setComoJogarAberto(false);
     setPausaAberta(false);
   });
   const { alternar: alternarTempo } = tempo;
   const comTempo = tempo.ativo;
   // Pausa, dica e instruções (Como jogar e escolha de fase) suspendem o tempo; sobrepostas, contam uma vez.
-  useEffect(() => alternarTempo("dica", modalDicaAberto), [alternarTempo, modalDicaAberto, comTempo]);
+  useEffect(() => alternarTempo("dica", balaoAberto), [alternarTempo, balaoAberto, comTempo]);
   useEffect(() => alternarTempo("instrucoes", mapaAberto), [alternarTempo, mapaAberto, comTempo]);
   useEffect(() => alternarTempo("pausa", pausaAberta), [alternarTempo, pausaAberta, comTempo]);
   const mudarPausaDoJogo = useCallback((pausada: boolean) => setPausaAberta(pausada), []);
@@ -430,6 +434,7 @@ export function PartidaJogo({
     const controle = new AbortController();
     requisicao.current = controle;
     setModalDicaAberto(false);
+    setComoJogarAberto(false);
     setPausaAberta(false);
     setDicaDaPartida(null);
     setDicaPronta(false);
@@ -592,6 +597,15 @@ export function PartidaJogo({
     setModalDicaAberto(true);
   }
 
+  function abrirComoJogar() {
+    setComoJogarAberto(true);
+  }
+
+  function fecharBalao() {
+    setModalDicaAberto(false);
+    setComoJogarAberto(false);
+  }
+
   const podeAbrirDica =
     dicaDaPartida != null || (etapa.tipo === "jogando" && dicaPronta);
 
@@ -641,8 +655,8 @@ export function PartidaJogo({
 
       {/* PAL-IM-03: a dica é um balão do mundo do jogo; o Modal só cuida de foco, Esc e leitor de tela. */}
       <Modal.Root
-        opened={modalDicaAberto}
-        onClose={() => setModalDicaAberto(false)}
+        opened={balaoAberto}
+        onClose={fecharBalao}
         centered
         size="md"
         portalProps={camada}
@@ -660,10 +674,14 @@ export function PartidaJogo({
               <h3>Como jogar</h3>
               <p>{jogo.instrucoes}</p>
               {mesaJogando?.conteudo.tipo === "tracado" ? <p>{mesaJogando.conteudo.enunciado}</p> : null}
-              <h3>Dica desta fase</h3>
-              <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
+              {modalDicaAberto ? (
+                <>
+                  <h3>Dica desta fase</h3>
+                  <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
+                </>
+              ) : null}
             </div>
-            <BotaoHud principal onClick={() => setModalDicaAberto(false)} className={estilos.fecharBalao}>
+            <BotaoHud principal onClick={fecharBalao} className={estilos.fecharBalao}>
               Fechar
             </BotaoHud>
           </Modal.Body>
@@ -672,7 +690,7 @@ export function PartidaJogo({
 
       {/* Pausa dos jogos DOM com tempo (DIF): o tempo fica parado e o tabuleiro fica coberto. */}
       <Modal.Root
-        opened={pausaAberta && !pausaPropria && !modalDicaAberto && !mapaAberto}
+        opened={pausaAberta && !pausaPropria && !balaoAberto && !mapaAberto}
         onClose={() => setPausaAberta(false)}
         centered
         size="sm"
@@ -688,7 +706,7 @@ export function PartidaJogo({
                 Continuar
               </BotaoHud>
               {placasDeMesa && (
-                <BotaoHud icone="dica" onClick={abrirDica} disabled={!podeAbrirDica}>
+                <BotaoHud icone="dica" onClick={abrirComoJogar}>
                   Como jogar
                 </BotaoHud>
               )}

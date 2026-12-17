@@ -397,7 +397,7 @@ async function provarEntregaNoJardim(navegador) {
 
     await mover("baixo");
     await mover("baixo");
-    await pagina.getByRole("status").filter({ hasText: "Passe pelas entregas antes de voltar à caixa postal." }).waitFor();
+    await pagina.getByRole("status").filter({ hasText: "Ainda falta 1 entrega." }).waitFor();
     assert.equal(conclusoes.length, 0, "concluiu sem a entrega");
     await pagina.clock.runFor(3_000);
     assert.equal(await rotuloTempo(pagina), "Tempo restante: 28 segundos", "o primeiro passo não deu a largada");
@@ -406,7 +406,7 @@ async function provarEntregaNoJardim(navegador) {
     await mover("cima");
     await mover("a direita");
     await mover("a direita");
-    await pagina.getByRole("status").filter({ hasText: "Entrega feita. Faltam 0." }).waitFor();
+    await pagina.getByRole("status").filter({ hasText: "Entrega feita. Nenhuma entrega pendente." }).waitFor();
     assert.equal(await pagina.getByTestId("entrega").count(), 0, "a entrega continuou no mapa");
     assert.equal(await raposa.getAttribute("data-direcao"), "direita");
     await mover("a esquerda");
