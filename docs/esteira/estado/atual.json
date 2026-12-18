@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — correção visual publicada como candidato técnico; registrar aceite visual/integrado no celular antes de liberar 14.",
-  "atualizadoEm": "2026-12-18T19:08:55.179Z",
+  "proximaAcao": "PILOTO-01: 13 COMPLETED (aceite visual/integrado em 18/12); próximo: 14 — integrar Quebra-cabeça da Clareira.",
+  "atualizadoEm": "2026-12-18T19:40:05.375Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,16 +22,14 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — correção visual publicada como candidato técnico; registrar aceite visual/integrado no celular antes de liberar 14.",
+    "proximaAcao": "PILOTO-01: 13 COMPLETED (aceite visual/integrado em 18/12); próximo: 14 — integrar Quebra-cabeça da Clareira.",
     "ticketAtivo": {
       "ticket": "13-canais-jardim",
-      "estado": "PENDING_HUMAN",
-      "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
+      "estado": "COMPLETED",
+      "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
       "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/canais/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/canais/tabuleiro.module.css",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "docs/esteira/tickets/piloto-01/13-canais-jardim.md"
+        "docs/esteira/tickets/piloto-01/13-canais-jardim.md",
+        "docs/esteira/FILA.md"
       ],
       "pendencias": [
         "Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)",
@@ -39,20 +37,24 @@
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
         "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "13: correção visual J2D-VIS-01 tecnicamente validada (verificador PASS); falta aceite visual/integrado do Presidente no celular (J2D-VIS-ACE-01..03, PIL-P04-04 início/meio/fim por nível) antes de liberar 14. Limitação: em 640×320 as casas ficam com 42 px (já antes). Avaliar faixa 5–12 × menção 4–8 e metadados/tempo."
+        "Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado)."
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: correção visual J2D-VIS-01 concluída tecnicamente (jardim ao luar reaproveitado, coluna da grade corrigida: jardim de 300 px fixos para largura do palco até 820 px); aguarda aceite visual/integrado no celular.",
+      "progresso": "18/12: correção visual publicada em 7829686; aceite visual/integrado do Presidente registrado; 14 liberado.",
       "revisao": "Padrões: 0 violações, 5 julgamentos (números mágicos/cores repetidas, baixo risco; e2e extraído em verificarCenaCanais). Especificação: lacunas de evidência corrigidas (alvos, controles na tela, sem rolagem, laterais); reserva 8rem após rolagem de 3 px em 1280×900.",
-      "mensagemCommit": "fix(jogos): Canais do Jardim ao luar e jardim na largura do palco\n\nO jardim ficava com 300 px em qualquer tela (coluna da grade do tamanho do conteúdo) sobre fundo liso; agora usa a arte local do jardim lunar no palco inteiro e amplia proporcionalmente, sem mudar motor, fases ou progresso.",
-      "qg1": "PASS sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+      "mensagemCommit": "docs(jogos): registra aceite integrado de Canais do Jardim\n\nCorreção visual ao luar aprovada pelo Presidente; ticket 13 concluído e 14 liberado.",
+      "qg1": "PASS sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+      "verificadorFingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
       "evidencias": [
         "QG-1 PASS 5/5 sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
         "checagem e2e-partida-2d PASS 31/31 (build de produção, mesmo fingerprint)",
-        "capturas locais 320/390/768/1280/667×375/844×390, animado e reduzido (não versionadas)"
-      ]
+        "capturas locais 320/390/768/1280/667×375/844×390, animado e reduzido (não versionadas)",
+        "Registro do aceite: QG-1 PASS 3/3 sobre o delta só de docs desde 7829686 — sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a"
+      ],
+      "baseCorrecao": "e204aae456b992bf558021b8998ec9a3503a7c37",
+      "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04.",
+      "notaVerificador": "Verificador PASS sobre o código da correção (publicado em 7829686, sha256:ef48c293…); delta posterior só em docs (ticket, estado, FILA regenerada); QG-1 refeito sobre esse delta."
     },
     "ticketsEncerrados": [
       {
@@ -256,16 +258,16 @@
       "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
       "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram)."
     ],
-    "atualizadoEm": "2026-12-18T15:43:30.230Z",
+    "atualizadoEm": "2026-12-18T19:40:05.375Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T18:58:30.846Z",
-        "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
-        "head": "e204aae456b992bf558021b8998ec9a3503a7c37",
-        "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+        "em": "2026-12-18T19:41:32.395Z",
+        "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
+        "head": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
+        "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
         "checagens": [
           {
             "nome": "lint",
@@ -284,21 +286,9 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T18-58-30-846Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T19-41-32-395Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -431,7 +421,7 @@
         }
       }
     },
-    "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce"
+    "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a"
   },
   "demandasConcluidas": [
     {

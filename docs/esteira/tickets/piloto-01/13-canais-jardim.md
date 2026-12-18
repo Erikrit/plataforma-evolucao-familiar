@@ -1,6 +1,6 @@
 # 13 — Integrar Canais do Jardim
 
-**Status:** PENDING_HUMAN — 18/12/2026; correção visual J2D-VIS-01 tecnicamente validada (QG-1 PASS, e2e-partida-2d PASS, verificador PASS); aceite visual/integrado no celular pendente, sem liberar 14
+**Status:** COMPLETED — 18/12/2026; aceite visual/integrado do Presidente registrado em 18/12/2026 sobre a correção J2D-VIS-01 publicada em 7829686 (base e204aae; QG-1 PASS sha256:ef48c293…, e2e-partida-2d PASS, verificador PASS). Libera o 14.
 **QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 12, 01, 02, 03, 04, 05, 06
@@ -21,7 +21,7 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 
 - **Cenário:** Jardim ao luar, vegetação discreta nas bordas, água turquesa distinguível, nascente/canos/comportas/canteiros claros. Reutilizar a ambientação local coerente com a Trilha e recursos compartilhados; reduzir o aspecto de placa verde isolada sem sacrificar contraste.
 - **Área de ação:** SVG 500×420: ampliar a projeção uniformemente apenas se couber HUD e ações; manter dimensões lógicas, CEL, posições, alvos e caminhos. Em paisagem baixa, manter controles laterais; não alterar motor, reservatório ou matriz.
-- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+- [x] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor. Aprovado pelo Presidente em 18/12/2026.
 
 **Aceite parcial do Presidente (18/12/2026):** na integração publicada em `de52295fc7508020a9de367de14e9b7c347409eb`, jogabilidade aprovada com ressalva: fundo verde sem cenário temático e ação concentrada no quadro. Corrigir apenas apresentação, com possibilidade de ampliação proporcional de baixo impacto autorizada; não repetir aceite de conceito do 12 nem modificar motor/catálogo/fases/tempos/estrelas. A validação visual e regressão focal da correção e o registro do aceite aplicável em celular permanecem pendentes; manter PENDING_HUMAN até resolver, sem liberar 14. Evidências técnicas históricas abaixo não comprovam a correção futura.
 
@@ -31,7 +31,7 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 - [x] PIL-P04-02 — Quatro níveis × 15 fases por nível e variantes conforme REJ; matriz de progressão por complexidade própria desta mecânica, resolubilidade demonstrada (solucionador/validador quando aplicável, casos de referência e ensaios jogáveis), tempo calibrado e sem saturação de níveis.
 - [x] PIL-P04-03 — Resposta ao toque, teclado/alternativa acessível, pausa/retomada/reinício, reduzir movimento, desempenho em dispositivo e orçamento de ativos; sem dependência nova por conveniência.
 - [x] PIL-P04-04 — Identificador estável, carga repetível e confirmação idempotente, progresso e melhor resultado segregados por pessoa/jogo/fase/nível; preservação de histórico; integração em ambiente fictício, sem dados reais.
-- [ ] PIL-P04-04 — Demonstrar jogabilidade representativa (início/meio/fim de cada nível e transição) no celular, registrar evidência e aceite humano individual conforme contrato vigente, antes de liberar a etapa seguinte. A aprovação do protótipo não equivale ao aceite integrado.
+- [x] PIL-P04-04 — Demonstrar jogabilidade representativa (início/meio/fim de cada nível e transição) no celular, registrar evidência e aceite humano individual conforme contrato vigente, antes de liberar a etapa seguinte. A aprovação do protótipo não equivale ao aceite integrado. Aceite integrado do Presidente em 18/12/2026 sobre 7829686.
 
 ## Execução no Claude Code
 
@@ -64,7 +64,7 @@ Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, veri
 - Orçamento: arte reaproveitada (112 kB, teto de cenário 800 kB), sem peso novo no bundle.
 - Revisão: Padrões 0 violações; Especificação com lacunas de evidência corrigidas. Verificador PASS, fingerprint conferido.
 - Limitação: em 640×320 as casas ficam com 42 px (já antes da correção); alternativa por teclado.
-- Pendente humano: aceite visual/integrado no celular (J2D-VIS-ACE-01..03 e PIL-P04-04 início/meio/fim por nível).
+- Aceite humano: "ticket 13 canal do jardim aprovado" — Presidente, 18/12/2026, sobre a correção publicada em 7829686 (J2D-VIS-ACE-01..03 e PIL-P04-04).
 
 ## Para o Produto
 
@@ -73,6 +73,16 @@ Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, veri
 - Matriz, fórmula de tempo, títulos das fases, capa/ícone/tema.
 
 ## mensagemCommit
+
+Publicação técnica: 7829686. Registro do aceite:
+
+```
+docs(jogos): registra aceite integrado de Canais do Jardim
+
+Correção visual ao luar aprovada pelo Presidente; ticket 13 concluído e 14 liberado.
+```
+
+Correção visual (publicada):
 
 ```
 fix(jogos): Canais do Jardim ao luar e jardim na largura do palco
