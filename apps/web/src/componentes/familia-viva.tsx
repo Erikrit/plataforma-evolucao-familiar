@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   Box,
   Card,
@@ -11,6 +11,7 @@ import {
   Text,
   ThemeIcon,
   Title,
+  UnstyledButton,
   type CardProps,
 } from "@mantine/core";
 import Link from "next/link";
@@ -246,6 +247,39 @@ export function Seta({ cor = coresPef.textoSecundario }: { cor?: string }) {
     </Box>
   );
 }
+
+/**
+ * Ação sob demanda (Guia §5.1, protótipo 09 v1): botão tracejado de 56 px que abre
+ * um campo ou uma seção opcional. Observação do dia (Cuidados) e sugestões (Biblioteca).
+ */
+export const BotaoSobDemanda = forwardRef<
+  HTMLButtonElement,
+  { icone: ReactNode; cor?: string; disabled?: boolean; onClick: () => void; children: ReactNode }
+>(function BotaoSobDemanda({ icone, cor = "azul", disabled, onClick, children }, ref) {
+  return (
+    <UnstyledButton
+      ref={ref}
+      onClick={onClick}
+      disabled={disabled}
+      mih={56}
+      px="md"
+      py="xs"
+      fw={700}
+      c={cor}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        border: `2px dashed ${coresPef.borda}`,
+        borderRadius: "var(--mantine-radius-lg)",
+        opacity: disabled ? 0.6 : undefined,
+      }}
+    >
+      <SvgIcone tamanho={22}>{icone}</SvgIcone>
+      {children}
+    </UnstyledButton>
+  );
+});
 
 /**
  * Tela de Cuidados (MOD-01): corpo e campos `md` a 18 px, para leitura por pessoas

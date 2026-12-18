@@ -14,7 +14,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/11b-aplicar-modernizacao-desenvolvimento-evolucao.md` | PENDING | 11a |
+| `docs/esteira/tickets/piloto-01/11c-integracao-regressao-modernizacao.md` | PENDING | 11b |
 | `docs/esteira/tickets/piloto-01/12-revisar-canais-jardim.md` | PENDING | 06 |
 
 ## Não reabrir

@@ -14,7 +14,6 @@ import {
   Text,
   Textarea,
   Title,
-  UnstyledButton,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useSessao } from "@/componentes/contexto-sessao";
@@ -24,6 +23,7 @@ import {
   MensagemFeedback,
 } from "@/componentes/feedback";
 import {
+  BotaoSobDemanda,
   CabecalhoArea,
   CartaoSecao,
   ICONES_SITUACAO_DOSE,
@@ -256,28 +256,18 @@ export default function PaginaRotinaCuidados() {
       </CartaoSecao>
     ) : (
       // Guia §5.1: campo opcional sob demanda, não um formulário sempre aberto.
-      <UnstyledButton
+      <BotaoSobDemanda
         ref={botaoAbrirObs}
         onClick={() => setObsAberta(true)}
-        mih={56}
-        px="md"
-        py="xs"
-        fw={700}
-        c="azul"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          border: `2px dashed ${coresPef.borda}`,
-          borderRadius: "var(--mantine-radius-lg)",
-        }}
+        icone={
+          <>
+            <path d="M4 20h4L19 9l-4-4L4 16Z" />
+            <path d="m13 7 4 4" />
+          </>
+        }
       >
-        <SvgIcone tamanho={22}>
-          <path d="M4 20h4L19 9l-4-4L4 16Z" />
-          <path d="m13 7 4 4" />
-        </SvgIcone>
         Adicionar observação do dia
-      </UnstyledButton>
+      </BotaoSobDemanda>
     )
   ) : null;
 

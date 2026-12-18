@@ -41,11 +41,11 @@ function MolduraIcone({
   );
 }
 
-function SvgBase({ children }: { children: ReactNode }) {
+function SvgBase({ children, tamanho = 18 }: { children: ReactNode; tamanho?: number }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width={tamanho}
+      height={tamanho}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -238,22 +238,31 @@ const TRACO_CATEGORIA: Record<string, ReactNode> = {
  * Moldura decorativa na cor sol de Desenvolvimento (spec V2, ticket 13): o nome
  * do item ou da categoria sempre aparece em texto ao lado.
  */
-function MolduraDesenvolvimento({ children }: { children: ReactNode }) {
+function MolduraDesenvolvimento({ children, tamanho = 40 }: { children: ReactNode; tamanho?: number }) {
   return (
     <ThemeIcon
-      size={40}
+      size={tamanho}
       radius="md"
       style={{ background: coresPef.desenvolvimentoFundo, color: coresPef.desenvolvimentoIcone }}
     >
-      <SvgBase>{children}</SvgBase>
+      <SvgBase tamanho={Math.round(tamanho * 0.45)}>{children}</SvgBase>
     </ThemeIcon>
   );
 }
 
-/** Ícone da categoria da atividade; sem categoria conhecida, a estrela da brincadeira. */
-export function IconeCategoriaDesenvolvimento({ categoria }: { categoria: string | null }) {
+/**
+ * Ícone da categoria da atividade; sem categoria conhecida, a estrela da brincadeira.
+ * `tamanho` maior nas sugestões: miniatura como pista do tipo de brincadeira (MOD-05).
+ */
+export function IconeCategoriaDesenvolvimento({
+  categoria,
+  tamanho,
+}: {
+  categoria: string | null;
+  tamanho?: number;
+}) {
   return (
-    <MolduraDesenvolvimento>
+    <MolduraDesenvolvimento tamanho={tamanho}>
       {(categoria && TRACO_CATEGORIA[categoria]) ?? (
         <path d="M12 3 9.5 8H4l4.5 3.5L6.5 17 12 14l5.5 3-2-5.5L20 8h-5.5Z" />
       )}

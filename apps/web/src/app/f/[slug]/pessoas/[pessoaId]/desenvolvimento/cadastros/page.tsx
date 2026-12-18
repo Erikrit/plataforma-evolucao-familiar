@@ -26,6 +26,7 @@ import {
 } from "@/lib/api";
 import {
   ROTULOS_CATEGORIA_DESENVOLVIMENTO,
+  tituloDaPessoa,
 } from "@/lib/rotulos-experiencia";
 
 const OPCOES_CATEGORIA = Object.entries(ROTULOS_CATEGORIA_DESENVOLVIMENTO).map(
@@ -114,7 +115,7 @@ export default function PaginaCadastrosDesenvolvimento() {
       <Stack gap="lg">
         <CabecalhoArea
           area="desenvolvimento"
-          titulo={`Cadastros · ${nomePessoa}`}
+          titulo={tituloDaPessoa("Cadastros", nomePessoa)}
           subtitulo="Brincadeiras e recompensas da família"
         />
         <MensagemFeedback erro={erro} sucesso={sucesso} />

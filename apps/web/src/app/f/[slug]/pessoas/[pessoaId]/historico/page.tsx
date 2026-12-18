@@ -32,7 +32,7 @@ import {
   PeriodoEmDestaque,
 } from "@/componentes/familia-viva";
 import { areaDoEvento } from "@/lib/areas-pessoa";
-import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
+import { ROTULOS_CATEGORIA_DESENVOLVIMENTO, tituloDaPessoa } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 
 const rotulosTipo: Record<string, string> = {
@@ -289,7 +289,7 @@ export default function PaginaHistorico() {
       <Stack gap="lg">
         <CabecalhoArea
           area="historico"
-          titulo={`Histórico${nomePessoa ? ` · ${nomePessoa}` : ""}`}
+          titulo={tituloDaPessoa("Histórico", nomePessoa)}
           subtitulo="Acontecimentos do período, dos mais recentes aos mais antigos."
         />
 

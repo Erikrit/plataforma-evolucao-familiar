@@ -5,6 +5,7 @@ import { CabecalhoArea } from "@/componentes/familia-viva";
 import { SaldoEstrelas } from "@/componentes/desenvolvimento/saldo-estrelas";
 import { useDesenvolvimento } from "@/componentes/contexto-desenvolvimento";
 import { obterEstrelas } from "@/lib/api";
+import { tituloDaPessoa } from "@/lib/rotulos-experiencia";
 
 type Props = {
   /** Incrementar após participação confirmada para atualizar o saldo. */
@@ -46,7 +47,7 @@ export function CabecalhoBiblioteca({ atualizacaoSaldo = 0 }: Props) {
   return (
     <CabecalhoArea
       area="desenvolvimento"
-      titulo={`Biblioteca · ${nomePessoa}`}
+      titulo={tituloDaPessoa("Biblioteca", nomePessoa)}
       lateral={<SaldoEstrelas saldo={saldo} carregando={carregando} />}
     />
   );

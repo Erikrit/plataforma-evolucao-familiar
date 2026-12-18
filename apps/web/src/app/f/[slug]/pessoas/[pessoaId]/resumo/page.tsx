@@ -48,7 +48,7 @@ import {
   IconeMedicamento,
 } from "@/componentes/icones-experiencia";
 import { tituloConsulta, tituloExame } from "@/lib/categorias-compromissos";
-import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
+import { ROTULOS_CATEGORIA_DESENVOLVIMENTO, tituloDaPessoa } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 import { plural } from "@/lib/plural";
 
@@ -350,7 +350,7 @@ export default function PaginaResumo() {
       <Stack gap="lg">
         <CabecalhoArea
           area="resumo"
-          titulo={`Resumo${nomePessoa ? ` · ${nomePessoa}` : ""}`}
+          titulo={tituloDaPessoa("Resumo", nomePessoa)}
           subtitulo="Visão do período — relatos da família, sem diagnóstico."
         />
 
