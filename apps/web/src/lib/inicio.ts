@@ -68,3 +68,20 @@ export function dataDeHoje(agora: Date): string {
   });
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+export type EstadoInicio = "carregando" | "erro" | "vazio" | "conteudo";
+
+/**
+ * O que a área principal do Início mostra (11d, PIL-P02-04). "Nenhuma pessoa" só
+ * depois da resposta do Início; falha sem dados mostra só o erro, não um vazio falso.
+ */
+export function estadoInicio(e: {
+  inicioCarregado: boolean;
+  erro: string | null;
+  pessoas: number;
+  contextos: number;
+}): EstadoInicio {
+  if (e.pessoas > 0 || e.contextos > 0) return "conteudo";
+  if (e.erro) return "erro";
+  return e.inicioCarregado ? "vazio" : "carregando";
+}

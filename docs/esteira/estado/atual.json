@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 11a COMPLETED técnico; próximos elegíveis 11b (Desenvolvimento/Evolução) e 12.",
-  "atualizadoEm": "2026-12-17",
+  "proximaAcao": "PILOTO-01: 11d COMPLETED técnico; próximo elegível 11e.",
+  "atualizadoEm": "2026-12-18",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,55 +22,52 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 11c COMPLETED técnico; tickets propostos abertos como 11d e 11e (READY); próximo elegível 11d.",
+    "proximaAcao": "PILOTO-01: 11d COMPLETED técnico; próximo elegível 11e.",
     "ticketAtivo": {
-      "ticket": "11c-integracao-regressao-modernizacao",
+      "ticket": "11d-inicio-sem-vazio-ao-carregar",
       "estado": "COMPLETED",
-      "base": "067a71ae68f4a94e64fa57aeaf6a3671129e176c",
+      "base": "924430ca10e6433f2c79b9a7e16aeee5893d322d",
       "arquivos": [
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/historico/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/resumo/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/medicamentos/page.tsx",
-        "apps/web/src/app/globals.css",
-        "apps/web/src/tema/mantine.ts",
-        "apps/web/src/componentes/familia-viva.tsx",
+        "apps/web/src/componentes/contexto-sessao.tsx",
         "apps/web/src/componentes/painel-fundacao.tsx",
-        "docs/esteira/tickets/piloto-01/11c-integracao-regressao-modernizacao.md",
-        "docs/esteira/FILA.md",
-        "docs/esteira/tickets/piloto-01/regressao-11c/RELATORIO.md",
-        "docs/esteira/tickets/piloto-01/regressao-11c/agregar.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/medir-regressao.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/cls.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/estados.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/externos.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/lcp.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/texto200real.mjs",
-        "docs/esteira/tickets/piloto-01/regressao-11c/scripts/varrer.mjs",
-        "docs/esteira/estado/atual.json"
+        "apps/web/src/lib/inicio.ts",
+        "apps/web/scripts/inicio.test.mjs",
+        "docs/esteira/tickets/piloto-01/11d-inicio-sem-vazio-ao-carregar.md",
+        "docs/esteira/estado/atual.json",
+        "docs/esteira/FILA.md"
       ],
       "pendencias": [
         "Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)",
         "Humano: saudação sem horário, erro sem Tentar de novo, Quem acompanha você na lateral, rótulos por modo (ticket 11)",
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
-        "Tickets propostos (11c): vazio passageiro do Início (contexto-sessao); limpar listas de Medicamentos/Consultas ao trocar de pessoa",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)"
       ],
       "qg2": "PENDENTE_ENTREGA",
+      "progresso": "18/12: COMPLETED técnico; QG-1 PASS, revisão sem violações, verificador PASS; CLS 0,000 em 3 rodadas.",
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T04-08-45-096Z.json"
+        "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T11-15-51-498Z.json"
       },
-      "revisao": "Padrões: 0 violações (3 julgamentos: scripts de evidência com constantes repetidas, nomes curtos, prefixo 11c em comentários, como a convenção vizinha). Especificação: lacunas de evidência cobertas (estados, teclado, rede, V2 pelo mesmo método, 3 rodadas), CLS do Início reclassificado como regressão pequena.",
+      "revisao": "Padrões: 0 violações (julgamento: teste de AbortError repetido, extração opcional). Especificação: 0 lacunas; limpar erroSessao no sucesso e gravar na entrada com falha registrados como decisões.",
       "verificador": "PASS",
-      "mensagemCommit": "fix(experiencia): regressão da modernização — estados, foco e texto ampliado\n\nCarregando abaixo do período no Histórico e no Resumo (o cartão não pula mais),\nfiltro em pílula que desce de linha a 320 px, contorno de foco nos cartões-botão,\nerro sem vazio falso em Cuidados, Medicamentos e Consultas, e duas colunas do\nInício/Cuidados com quebras em rem para texto a 200%. Relatório V2 × atual com\nmétodo reproduzível e roteiro para o ticket 19.",
-      "progresso": "18/12: COMPLETED técnico; QG-1 PASS, verificador PASS; relatório V2 × atual em regressao-11c/RELATORIO.md.",
-      "verificadorFingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
-      "notaVerificador": "Verificador PASS sobre sha256:315ba43c…; delta posterior só em docs (relatório, ticket, estado, FILA regenerada); QG-1 refeito."
+      "verificadorFingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
+      "mensagemCommit": "fix(inicio): carregando no lugar do vazio falso enquanto o Início chega\n\nO Início mostra \"Carregando…\" até a resposta chegar, o vazio só para família sem\npessoas e a falha só com o aviso. Sem a grade durante a carga, o CLS do Início\nvolta a 0,000 (era 0,033).",
+      "notaVerificador": "Verificador PASS sobre sha256:97b83437…; delta posterior só em docs (ticket, estado, FILA regenerada); QG-1 refeito."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "11c-integracao-regressao-modernizacao",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "464d85b",
+        "base": "067a71ae68f4a94e64fa57aeaf6a3671129e176c",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: roteiro em regressao-11c/RELATORIO.md",
+        "mensagemCommit": "fix(experiencia): regressão da modernização — estados, foco e texto ampliado",
+        "encerradoEm": "2026-12-18"
+      },
       {
         "ticket": "11b-aplicar-modernizacao-desenvolvimento-evolucao",
         "estado": "ENCERRADO_TECNICO",
@@ -230,10 +227,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T04:08:45.096Z",
-        "base": "067a71ae68f4a94e64fa57aeaf6a3671129e176c",
-        "head": "067a71ae68f4a94e64fa57aeaf6a3671129e176c",
-        "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
+        "em": "2026-12-18T11:15:51.498Z",
+        "base": "924430ca10e6433f2c79b9a7e16aeee5893d322d",
+        "head": "924430ca10e6433f2c79b9a7e16aeee5893d322d",
+        "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
         "checagens": [
           {
             "nome": "lint",
@@ -254,13 +251,22 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
             "nome": "check-e1-isolamento",
             "status": "PASS",
             "comando": "npm run check:e1-03 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T04-08-45-096Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T11-15-51-498Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -393,7 +399,7 @@
         }
       }
     },
-    "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248"
+    "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377"
   },
   "demandasConcluidas": [
     {

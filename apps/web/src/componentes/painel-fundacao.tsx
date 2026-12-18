@@ -27,7 +27,7 @@ import {
   type ContextoOperacional,
   type DestaqueInicio,
 } from "@/lib/api";
-import { acoesCartaoInicio, dataDeHoje, quandoDestaque, type AcaoCartaoInicio } from "@/lib/inicio";
+import { acoesCartaoInicio, dataDeHoje, estadoInicio, quandoDestaque, type AcaoCartaoInicio } from "@/lib/inicio";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
 import { AvatarPessoa } from "@/componentes/avatar-pessoa";
@@ -101,6 +101,7 @@ export function PainelFundacao() {
     pronto,
     usuario,
     cartoes,
+    inicioCarregado,
     destaques,
     acessos,
     contextos,
@@ -186,8 +187,23 @@ export function PainelFundacao() {
   const escolhaMultipla = contextos.length > 1;
   const contextoUnico = contextos.length === 1 ? contextos[0] : null;
   const hrefGestao = rotaFamilia(slug, "/gerenciar-familia");
+  const estado = estadoInicio({
+    inicioCarregado,
+    erro: erroSessao,
+    pessoas: cartoes.length,
+    contextos: contextos.length,
+  });
+  if (estado === "carregando") {
+    // Sem a grade: as duas colunas entram juntas com a resposta do Início, sem empurrar nada.
+    return (
+      <Stack gap="lg">
+        <Saudacao nome={usuario.pessoa.nome} />
+        <EstadoCarregando />
+      </Stack>
+    );
+  }
   // Falha ao carregar o Início: o aviso explica; o vazio diria, sem ser verdade, que não há pessoas.
-  const semDadosPorFalha = Boolean(erroSessao) && cartoes.length === 0 && contextos.length === 0;
+  const semDadosPorFalha = estado === "erro";
 
   const principal = (
     <Stack gap="lg">

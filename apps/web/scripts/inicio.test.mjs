@@ -12,7 +12,7 @@ const fonte = readFileSync(new URL("../src/lib/inicio.ts", import.meta.url), "ut
 const { outputText } = ts.transpileModule(fonte, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { acoesCartaoInicio, quandoDestaque, dataDeHoje } = await import(
+const { acoesCartaoInicio, quandoDestaque, dataDeHoje, estadoInicio } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -72,4 +72,24 @@ test("data inválida não quebra a lista", () => {
 
 test("data do topo por extenso, com a inicial maiúscula", () => {
   assert.equal(dataDeHoje(agora), "Quinta-feira, 17 de dezembro");
+});
+
+// 11d (PIL-P02-04): o Início só diz "Nenhuma pessoa" depois da resposta do Início.
+test("antes da resposta do Início, carregando e não vazio", () => {
+  assert.equal(estadoInicio({ inicioCarregado: false, erro: null, pessoas: 0, contextos: 0 }), "carregando");
+});
+
+test("família sem pessoas, já carregada, continua no vazio verdadeiro", () => {
+  assert.equal(estadoInicio({ inicioCarregado: true, erro: null, pessoas: 0, contextos: 0 }), "vazio");
+});
+
+test("falha na carga mostra só o erro, carregada ou não", () => {
+  assert.equal(estadoInicio({ inicioCarregado: false, erro: "Falhou", pessoas: 0, contextos: 0 }), "erro");
+  assert.equal(estadoInicio({ inicioCarregado: true, erro: "Falhou", pessoas: 0, contextos: 0 }), "erro");
+});
+
+test("com pessoas ou contextos, mostra o conteúdo", () => {
+  assert.equal(estadoInicio({ inicioCarregado: true, erro: null, pessoas: 2, contextos: 0 }), "conteudo");
+  assert.equal(estadoInicio({ inicioCarregado: true, erro: null, pessoas: 0, contextos: 1 }), "conteudo");
+  assert.equal(estadoInicio({ inicioCarregado: true, erro: "Antigo", pessoas: 1, contextos: 0 }), "conteudo");
 });

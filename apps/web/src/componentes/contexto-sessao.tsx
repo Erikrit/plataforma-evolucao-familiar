@@ -28,6 +28,8 @@ type EstadoSessao = {
   pronto: boolean;
   usuario: UsuarioSessao | null;
   cartoes: CartaoInicio[];
+  /** A resposta do Início desta sessão e família já chegou (11d): antes disso, nada de "vazio". */
+  inicioCarregado: boolean;
   destaques: DestaqueInicio[];
   acessos: AcessosResposta | null;
   autorizacoes: AutorizacaoResumo[];
@@ -52,6 +54,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [pronto, setPronto] = useState(false);
   const [usuario, setUsuario] = useState<UsuarioSessao | null>(null);
   const [cartoes, setCartoes] = useState<CartaoInicio[]>([]);
+  const [inicioCarregado, setInicioCarregado] = useState(false);
   const [destaques, setDestaques] = useState<DestaqueInicio[]>([]);
   const [acessos, setAcessos] = useState<AcessosResposta | null>(null);
   const [autorizacoes, setAutorizacoes] = useState<AutorizacaoResumo[]>([]);
@@ -67,6 +70,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     versaoInicio.current++;
     loginEmCurso.current = null;
     setCartoes([]);
+    setInicioCarregado(false);
     setDestaques([]);
     setAcessos(null);
     setAutorizacoes([]);
@@ -115,6 +119,9 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     setContextos(inicio.contextos ?? []);
     setDestinoEntrada(inicio.destinoEntrada ?? null);
     setFiltrado(inicio.filtradoPorAutorizacao);
+    setInicioCarregado(true);
+    // O aviso de uma carga anterior que falhou não vale mais.
+    setErroSessao(null);
     if (inicio.familiaSlug && inicio.familiaSlug !== atual.familia?.slug) {
       setUsuario({
         ...atual,
@@ -132,7 +139,15 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     async (atual: UsuarioSessao) => {
       loginEmCurso.current = atual;
       setUsuario(atual);
-      return aplicarInicio(atual);
+      try {
+        return await aplicarInicio(atual);
+      } catch (e) {
+        // Sem o aviso, o Início aberto depois de uma entrada com falha ficaria carregando sem fim.
+        if (!(e instanceof DOMException && e.name === "AbortError")) {
+          setErroSessao(mensagemErroAmigavel(e, "Não foi possível carregar o início"));
+        }
+        throw e;
+      }
     },
     [aplicarInicio],
   );
@@ -208,6 +223,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       pronto,
       usuario,
       cartoes: contextoUrlCompativel ? cartoes : [],
+      inicioCarregado: contextoUrlCompativel && inicioCarregado,
       destaques: contextoUrlCompativel ? destaques : [],
       acessos: contextoUrlCompativel ? acessos : null,
       autorizacoes: contextoUrlCompativel ? autorizacoes : [],
@@ -229,6 +245,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       pronto,
       usuario,
       cartoes,
+      inicioCarregado,
       destaques,
       acessos,
       autorizacoes,
