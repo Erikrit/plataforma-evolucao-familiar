@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
@@ -49,6 +49,11 @@ import {
   erroHorariosRepetidos,
   resolverErroValidacaoCuidados,
 } from "@/lib/erro-validacao-cuidados";
+import {
+  type DadosDaPessoa,
+  dadosDaPessoa,
+  receberDadosDaPessoa,
+} from "@/lib/dados-por-pessoa";
 import { levarAoCampo } from "@/lib/levar-ao-campo";
 import { podeGerenciarProgramacaoCuidados } from "@/lib/rotulos-experiencia";
 import { plural } from "@/lib/plural";
@@ -69,14 +74,16 @@ export default function PaginaMedicamentos() {
 
   const [autenticado, setAutenticado] = useState(false);
   const [nomePessoa, setNomePessoa] = useState("");
-  const [lista, setLista] = useState<MedicamentoLista[]>([]);
+  // 11e: a lista fica presa à pessoa de quem veio; ao trocar de pessoa ela some
+  // na hora, mesmo que a carga da nova falhe (sem lista = não carregada).
+  const [listaDaPessoa, setListaDaPessoa] =
+    useState<DadosDaPessoa<MedicamentoLista[]>>(null);
+  const pessoaNaTela = useRef(params.pessoaId);
   const [erro, setErro] = useState<string | null>(null);
   const [erroValidacao, setErroValidacao] =
     useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
-  // 11c: sem lista carregada (falha), não mostrar "Nenhum medicamento cadastrado".
-  const [listaCarregada, setListaCarregada] = useState(false);
   const [enviandoForm, setEnviandoForm] = useState(false);
   const [mostrarCadastro, setMostrarCadastro] = useState(false);
   const [selecionado, setSelecionado] = useState<MedicamentoLista | null>(null);
@@ -124,20 +131,39 @@ export default function PaginaMedicamentos() {
   }, [dosesNumericas, primeiroHorario]);
 
   const carregar = useCallback(async (pessoaId: string) => {
-    setLista(await listarMedicamentos(pessoaId));
-    setListaCarregada(true);
+    const medicamentos = await listarMedicamentos(pessoaId);
+    setListaDaPessoa((atual) =>
+      receberDadosDaPessoa(atual, pessoaNaTela.current, pessoaId, medicamentos),
+    );
   }, []);
 
   useEffect(() => {
     if (mostrarCadastro) levarAoCampo("cuidado-med-nome");
   }, [mostrarCadastro]);
 
+  // 11e: ao trocar de pessoa, o estado da anterior (detalhe aberto, aviso, nome)
+  // volta ao inicial ainda na renderização, antes de qualquer quadro na tela.
+  const [pessoaDoEstado, setPessoaDoEstado] = useState(params.pessoaId);
+  if (pessoaDoEstado !== params.pessoaId) {
+    setPessoaDoEstado(params.pessoaId);
+    setSelecionado(null);
+    setConfirmacao(null);
+    setSucesso(null);
+    setErro(null);
+    setNomePessoa("");
+    setCarregando(true);
+  }
+
   useEffect(() => {
+    pessoaNaTela.current = params.pessoaId;
+    // 11e: resposta atrasada da pessoa anterior não chega à tela.
+    let ativa = true;
     void (async () => {
       setCarregando(true);
       setErro(null);
       try {
         const me = await obterMe();
+        if (!ativa) return;
         if (!me) {
           setAutenticado(false);
           setErro("Entre na página inicial para ver os medicamentos.");
@@ -148,18 +174,23 @@ export default function PaginaMedicamentos() {
           me.pessoa.familiaId,
           params.pessoaId,
         )) as { nome: string };
+        if (!ativa) return;
         setNomePessoa(perfil.nome);
         await carregar(params.pessoaId);
       } catch (e) {
+        if (!ativa) return;
         setErro(
           e instanceof Error
             ? e.message
             : "Não foi possível carregar os medicamentos.",
         );
       } finally {
-        setCarregando(false);
+        if (ativa) setCarregando(false);
       }
     })();
+    return () => {
+      ativa = false;
+    };
   }, [params.pessoaId, carregar]);
 
   function atualizarHorario(indice: number, valor: string, modo: "cheia" | "exato") {
@@ -277,6 +308,10 @@ export default function PaginaMedicamentos() {
     }
   }
 
+  const listaAtual = dadosDaPessoa(listaDaPessoa, params.pessoaId);
+  // 11c: sem lista carregada (falha), não mostrar "Nenhum medicamento cadastrado".
+  const listaCarregada = listaAtual !== null;
+  const lista = listaAtual ?? [];
   const podeVer = autenticado && !carregando && listaCarregada && !erro?.startsWith("Acesso");
   const vigentes = lista.filter(
     (m) => m.status === "ativo" || m.status === "rascunho",
