@@ -14,6 +14,8 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
+| `docs/esteira/tickets/piloto-01/11d-inicio-sem-vazio-ao-carregar.md` | READY | 11c |
+| `docs/esteira/tickets/piloto-01/11e-saude-limpa-ao-trocar-pessoa.md` | READY | 11c |
 | `docs/esteira/tickets/piloto-01/12-revisar-canais-jardim.md` | PENDING | 06 |
 
 ## Não reabrir

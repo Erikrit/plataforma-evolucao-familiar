@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 11c COMPLETED técnico; próximo elegível 12; triar os 2 tickets propostos do 11c.",
+    "proximaAcao": "PILOTO-01: 11c COMPLETED técnico; tickets propostos abertos como 11d e 11e (READY); próximo elegível 11d.",
     "ticketAtivo": {
       "ticket": "11c-integracao-regressao-modernizacao",
       "estado": "COMPLETED",

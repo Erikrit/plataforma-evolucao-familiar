@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 12, 13, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14, 15, 16, 17, 18
 
-**Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
+**Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
 **Fecha entrega:** sim
 
