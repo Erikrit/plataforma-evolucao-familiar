@@ -1,0 +1,209 @@
+/* Canais do Jardim (PILOTO-01, ticket 13): arte e controles da revisão v1 no palco da plataforma. */
+.raiz {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: var(--hud-topo, 3.5rem) .5rem var(--hud-base, 3.5rem);
+  background: radial-gradient(ellipse at 50% 15%, #254f3b, #0e241e 85%);
+  color: #fff0cd;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.painel {
+  display: grid;
+  gap: .5rem;
+  width: min(100%, 630px, calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 8.5rem) * 500 / 420));
+  min-width: min(100%, 300px);
+  justify-items: stretch;
+}
+
+.meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 24px;
+}
+
+.gotas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 750;
+  color: #d5f7f3;
+}
+
+.barra {
+  width: 110px;
+  height: 14px;
+  border-radius: 7px;
+  background: #163b33;
+  border: 1px solid #6fb7b0;
+  overflow: hidden;
+}
+
+.nivel {
+  height: 100%;
+  background: #58d0e0;
+  transition: width .2s;
+}
+
+.cena {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid #779468;
+  box-shadow: 0 12px 26px #0a1d16aa;
+  background: #4a7549;
+}
+
+.cena svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cena [role="button"] {
+  cursor: pointer;
+}
+
+.cena [role="button"]:focus {
+  outline: none;
+}
+
+.cena [role="button"]:focus-visible .anel,
+.cena [role="button"]:hover .anel {
+  opacity: .95;
+}
+
+.cena [role="button"][aria-disabled="true"] {
+  cursor: default;
+}
+
+.anel {
+  fill: none;
+  stroke: #ffdf8d;
+  stroke-width: 3;
+  stroke-dasharray: 5 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.alvoDica {
+  fill: none;
+  stroke: #fff7c2;
+  stroke-width: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.destaque .alvoDica {
+  opacity: 1;
+  animation: pulso 1.1s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% { stroke-width: 2; }
+}
+
+.giro {
+  transition: transform .18s ease;
+}
+
+.agua {
+  stroke-dasharray: 3 10;
+  animation: fluxo .65s linear infinite;
+}
+
+.jato {
+  animation: fluxo .75s linear infinite;
+}
+
+@keyframes fluxo {
+  to { stroke-dashoffset: -26; }
+}
+
+.soltar {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 9px 18px;
+  border: 1px solid #f8d281;
+  border-radius: 12px;
+  background: #f8d281;
+  color: #203820;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.soltar svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.soltar:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.soltar:focus-visible {
+  outline: 3px solid #ffe382;
+  outline-offset: 3px;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agua,
+  .jato,
+  .destaque .alvoDica {
+    animation: none;
+  }
+
+  .giro,
+  .nivel {
+    transition: none;
+  }
+}
+
+/* Paisagem baixa: jardim à esquerda, reservatório, Soltar água e resultado à direita. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .painel {
+    width: min(100%, 900px);
+    grid-template-columns: auto minmax(160px, 1fr);
+    align-items: center;
+    gap: .4rem .8rem;
+  }
+
+  .cena {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 1rem) * 500 / 420);
+    max-width: 62vw;
+  }
+
+  .meta,
+  .soltar,
+  .status {
+    grid-column: 2;
+  }
+
+  .meta {
+    justify-content: center;
+  }
+}

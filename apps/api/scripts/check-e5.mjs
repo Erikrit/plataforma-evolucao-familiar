@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import "./check-cobrinha.mjs";
 import "./check-orquestra.mjs";
 import "./check-feira.mjs";
+import "./check-canais.mjs";
 import "./check-niveis-catalogo.mjs";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { fileURLToPath } from "node:url";

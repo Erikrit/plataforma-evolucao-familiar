@@ -1312,7 +1312,85 @@ const motorFeira: MotorJogo<number[][][]> = {
   },
 };
 
+/** Canais do Jardim (PILOTO-01, ticket 13): grade 6 × 5, máscara N=1, E=2, S=4, W=8. */
+const GRADE_CANAIS = { largura: 6, altura: 5 } as const;
+const TIPOS_PECA_CANAIS = new Set(["cano", "fixo", "comporta"]);
+type PecaCanais = { tipo: "cano" | "fixo" | "comporta"; x: number; y: number; m: number; giro?: number; aberta?: boolean };
+export type CenarioCanais = Readonly<{
+  fonte: readonly [number, number, number];
+  reservatorio: number;
+  canteiros: readonly (readonly [number, number, number])[];
+  pecas: readonly PecaCanais[];
+}>;
+
+function invalidoCanais(): never {
+  throw new BadRequestException("Cenário de Canais do Jardim inválido.");
+}
+
+const inteiroEntre = (v: unknown, min: number, max: number): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+const bitsDe = (m: number) => [1, 2, 4, 8].filter((b) => m & b).length;
+
+/**
+ * Forma do cenário: casas dentro da grade e sem sobreposição, máscaras com saída, comporta reta.
+ * Resolubilidade, "não começa resolvido" e progressão ficam na régua e no check-canais, com o
+ * mesmo motor do tabuleiro (canais/motor.ts).
+ */
+function lerCenarioCanais(bruto: unknown): CenarioCanais {
+  const c = exigirObjeto(bruto, "canais");
+  const ocupadas = new Set<string>();
+  const casa = (x: unknown, y: unknown) => {
+    if (!inteiroEntre(x, 0, GRADE_CANAIS.largura - 1) || !inteiroEntre(y, 0, GRADE_CANAIS.altura - 1)) invalidoCanais();
+    const chave = `${x},${y}`;
+    if (ocupadas.has(chave)) invalidoCanais();
+    ocupadas.add(chave);
+  };
+  const ponto = (v: unknown): [number, number, number] => {
+    if (!Array.isArray(v) || v.length !== 3 || !inteiroEntre(v[2], 1, 15)) invalidoCanais();
+    casa(v[0], v[1]);
+    return [v[0], v[1], v[2]];
+  };
+  if (!inteiroEntre(c.reservatorio, 1, 60)) invalidoCanais();
+  const fonte = ponto(c.fonte);
+  if (!Array.isArray(c.canteiros) || c.canteiros.length < 1 || c.canteiros.length > 4) invalidoCanais();
+  const canteiros = c.canteiros.map(ponto);
+  if (!Array.isArray(c.pecas) || c.pecas.length < 1 || c.pecas.length > 28) invalidoCanais();
+  const pecas = c.pecas.map((item: unknown): PecaCanais => {
+    const p = exigirObjeto(item, "canais");
+    if (typeof p.tipo !== "string" || !TIPOS_PECA_CANAIS.has(p.tipo)) invalidoCanais();
+    if (!inteiroEntre(p.m, 1, 15) || bitsDe(p.m) < 2) invalidoCanais();
+    if (p.tipo === "comporta" && p.m !== 5 && p.m !== 10) invalidoCanais();
+    if (p.giro !== undefined && !inteiroEntre(p.giro, 0, 3)) invalidoCanais();
+    if (p.aberta !== undefined && typeof p.aberta !== "boolean") invalidoCanais();
+    casa(p.x, p.y);
+    return {
+      tipo: p.tipo as PecaCanais["tipo"],
+      x: p.x as number,
+      y: p.y as number,
+      m: p.m,
+      ...(p.giro !== undefined ? { giro: p.giro as number } : {}),
+      ...(p.aberta !== undefined ? { aberta: p.aberta as boolean } : {}),
+    };
+  });
+  return { fonte, reservatorio: c.reservatorio, canteiros, pecas };
+}
+
+const motorCanais: MotorJogo<CenarioCanais[]> = {
+  id: "canais",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "canais");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Canais do Jardim sem cenários.");
+    }
+    return cenarios.map(lerCenarioCanais);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "canais", fase: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
+  canais: motorCanais as MotorJogo,
   cobrinha: motorCobrinha as MotorJogo,
   orquestra: motorOrquestra as MotorJogo,
   feira: motorFeira as MotorJogo,

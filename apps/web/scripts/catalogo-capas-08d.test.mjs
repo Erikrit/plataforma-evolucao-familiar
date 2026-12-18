@@ -48,7 +48,7 @@ function dimensoesWebp(arquivo) {
 const fase = (estado) => ({ numero: 1, estado });
 
 test("todo jogo ativo do catálogo oficial tem capa 600×400 leve e importada pelo componente", () => {
-  assert.equal(JOGOS_ATIVOS.length, 14);
+  assert.equal(JOGOS_ATIVOS.length, 15);
   for (const jogo of JOGOS_ATIVOS) {
     const arquivo = new URL(`${jogo.id}.webp`, PASTA_CAPAS);
     assert.ok(existsSync(arquivo), `capa ausente: ${jogo.id}`);

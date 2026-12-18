@@ -42,6 +42,9 @@ import {
 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
+import { CATALOGO_JOGO_CANAIS_V2 } from "../../api/prisma/catalogo-jogos-canais-v2.mjs";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
@@ -1290,6 +1293,108 @@ async function jogarFeira(navegador, reduzido) {
   }
 }
 
+/** Motor de Canais (o mesmo do tabuleiro), para calcular os toques que resolvem a fase. */
+async function motorCanais() {
+  const fonte = readFileSync(new URL("../src/componentes/desenvolvimento/jogos/canais/motor.ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(fonte, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+}
+
+/**
+ * PILOTO-01, ticket 13 (PIL-P04-03): Canais do Jardim no fluxo comum. Toque na nascente e nas peças,
+ * resultado anunciado, mexer seca a água, dica em dois níveis com uma peça destacada, Como jogar e
+ * Recomeçar na pausa, teclado (setas e Enter), alvos de 44 px e sem rolagem lateral em 320 px, saída
+ * sem conclusão e uma única conclusão; com e sem movimento reduzido.
+ */
+async function jogarCanais(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_CANAIS_V2;
+  const fase = jogo.fases[0].configuracao.cenarios[0];
+  const M = await motorCanais();
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "canais", fase } }], {
+    reducedMotion: reduzido ? "reduce" : "no-preference",
+    hasTouch: true,
+    viewport: { width: 320, height: 640 },
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const url = urlPartida(jogo);
+    const nascente = () => pagina.getByRole("button", { name: /^Nascente: soltar a água/ });
+    const status = () => pagina.getByRole("status").filter({ hasText: /canteiro|correndo/ });
+    const peca = (i) => pagina.locator(`[data-peca="${i}"]`);
+    const gotas = () => pagina.getByRole("img", { name: /^Reservatório: / });
+    await pagina.goto(url);
+    await nascente().waitFor();
+    await pagina.getByText("Regue o canteiro.").first().waitFor();
+    await capturar(pagina, `canais-pronta-${reduzido ? "reduzido" : "animado"}`);
+
+    // 320 px: casas e Soltar água com pelo menos 44 px; nada rola para o lado.
+    const medidas = await pagina.evaluate(() => ({
+      alvos: [...document.querySelectorAll("[data-peca], [data-nascente]")].map((g) => g.getBoundingClientRect()).map((c) => Math.min(c.width, c.height)),
+      lateral: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.ok(medidas.alvos.every((m) => m >= 44), `canais: alvo menor que 44 px (${medidas.alvos.map(Math.round)})`);
+    assert.ok(medidas.lateral <= 0, "canais: rolagem lateral em 320 px");
+    const soltarBotao = await pagina.getByRole("button", { name: "Soltar água" }).boundingBox();
+    assert.ok(soltarBotao.height >= 44 && soltarBotao.width >= 44, "canais: Soltar água menor que 44 px");
+
+    // Teste sem vitória: a água vaza; o resultado aparece e é anunciado.
+    await nascente().tap();
+    await status().filter({ hasText: /0 de 1 canteiro regado\. A água vazou\./ }).waitFor();
+    assert.match(await gotas().getAttribute("aria-label"), new RegExp(`Reservatório: \\d+ de ${fase.reservatorio} gotas`));
+    assert.notEqual(await gotas().getAttribute("aria-label"), `Reservatório: ${fase.reservatorio} de ${fase.reservatorio} gotas`);
+    // Mexer numa peça seca a água e devolve as gotas.
+    await peca(0).tap();
+    assert.equal(await gotas().getAttribute("aria-label"), `Reservatório: ${fase.reservatorio} de ${fase.reservatorio} gotas`);
+
+    // Dica: 1º pedido orienta sem destacar; 2º destaca uma peça.
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    const primeira = await pagina.getByRole("dialog").innerText();
+    assert.doesNotMatch(primeira, /destacad/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 0);
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /destacad/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 1);
+
+    // Pausa: Como jogar e Recomeçar.
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Como jogar" }).click();
+    await pagina.getByText("Toque num cano para girar.").waitFor();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+
+    // Teclado: Enter gira a peça em foco; seta leva o foco à peça vizinha.
+    await peca(1).focus();
+    const antes = await peca(1).getAttribute("aria-label");
+    await pagina.keyboard.press("Enter");
+    assert.notEqual(await peca(1).getAttribute("aria-label"), antes, "Enter não girou o cano");
+    await pagina.keyboard.press("ArrowRight");
+    assert.equal(await pagina.evaluate(() => document.activeElement?.getAttribute("data-peca")), "2");
+
+    // Sair no meio não conclui.
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+
+    // Resolver só por toques, a partir do início, e soltar a água: uma conclusão.
+    await pagina.goto(url);
+    await nascente().waitFor();
+    for (const i of M.toquesParaResolver(fase, M.estadoInicial(fase))) await peca(i).tap();
+    await nascente().tap();
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
+    await capturar(pagina, `canais-concluida-${reduzido ? "reduzido" : "animado"}`);
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "canais");
+    console.log(`ok — canais: alvos 320 px, teste, secar, dica 2 níveis, pausa, teclado, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await fecharContexto(contexto);
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   if (process.argv.includes("--cobrinha")) {
@@ -1300,6 +1405,10 @@ try {
     await jogarOrquestra(navegador, false);
     await jogarOrquestra(navegador, true);
     console.log("e2e-partida-2d: Orquestra 2/2");
+  } else if (process.argv.includes("--canais")) {
+    await jogarCanais(navegador, false);
+    await jogarCanais(navegador, true);
+    console.log("e2e-partida-2d: Canais 2/2");
   } else if (process.argv.includes("--feira")) {
     await jogarFeira(navegador, false);
     await jogarFeira(navegador, true);
@@ -1331,6 +1440,8 @@ try {
   await jogarOrquestra(navegador, true);
   await jogarFeira(navegador, false);
   await jogarFeira(navegador, true);
+  await jogarCanais(navegador, false);
+  await jogarCanais(navegador, true);
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await jogarCristais(navegador, { movimentoReduzido: false });

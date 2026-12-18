@@ -52,6 +52,13 @@ const FORMULAS = {
     const itens = configs.flatMap((nivel) => nivel.cenarios.map((pedidos) => pedidos.flat().reduce((a, b) => a + b, 0)));
     return 30 + 3 * maior(itens) + numero;
   },
+  // Canais do Jardim (PILOTO-01 13): 30 s + 4 s por gota do maior reservatório da fase entre os quatro níveis
+  // (o reservatório acompanha os trechos que a água percorre na solução) + número da fase. Um tempo por fase,
+  // pelo nível mais exigente, como na Feira. Calibração humana no DIF-10.
+  "canais-jardim": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    return 30 + 4 * maior(configs.flatMap((nivel) => nivel.cenarios.map((c) => c.reservatorio))) + numero;
+  },
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

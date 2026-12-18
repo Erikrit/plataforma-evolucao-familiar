@@ -1024,18 +1024,19 @@ test("estrelas: variante que é só o espelho horizontal da outra reprova (Varie
 
 
 // Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos
-// e o 05B arquiva Robô com setas; V2-JOGOS-2D 07 ativa o lote 2D (5 jogos): 14 ativos × 15 fases.
-test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07: catálogo com 14 jogos ativos de 15 fases aprovado pela régua", () => {
+// e o 05B arquiva Robô com setas; V2-JOGOS-2D 07 ativa o lote 2D (5 jogos); PILOTO-01 13 integra Canais do
+// Jardim: 15 ativos × 15 fases.
+test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07, PILOTO-01 13: catálogo com 15 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
   const jogosAtivos = ativos(CATALOGO_JOGOS_E5);
   assert.deepEqual(jogosAtivos.map((j) => j.id).sort(), [
-    "cobrinha-no-saida", "entrega-jardim", "feira-quintal", "forme-palavra", "historias-cenas", "jardim-cristais",
+    "canais-jardim", "cobrinha-no-saida", "entrega-jardim", "feira-quintal", "forme-palavra", "historias-cenas", "jardim-cristais",
     "labirinto", "letra-inicial", "ligue-pontos", "memoria", "menor-maior", "orquestra-bosque", "sudoku-figuras",
     "trilha-estrelas",
   ]);
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
-  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 210);
+  assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 225);
   assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
     "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
     "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo",

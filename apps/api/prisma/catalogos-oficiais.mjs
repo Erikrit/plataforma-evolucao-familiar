@@ -20,6 +20,7 @@ import { CATALOGO_JOGO_CRISTAIS_V2 } from "./catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGO_COBRINHA_V2 } from "./catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "./catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "./catalogo-jogos-feira-v2.mjs";
+import { CATALOGO_JOGO_CANAIS_V2 } from "./catalogo-jogos-canais-v2.mjs";
 import { enriquecerCatalogoComNiveis } from "./niveis-catalogo.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
@@ -43,6 +44,8 @@ const CATALOGO_JOGOS_E5_BRUTO = [
   ...CATALOGO_JOGO_COBRINHA_V2,
   ...CATALOGO_JOGO_ORQUESTRA_V2,
   ...CATALOGO_JOGO_FEIRA_V2,
+  // PILOTO-01, ticket 13 (P04): Canais do Jardim, níveis próprios.
+  ...CATALOGO_JOGO_CANAIS_V2,
 ];
 
 /** V2-PALCO 08B: ativos ganham Médio/Difícil/Expert por deslocamento de fase. */

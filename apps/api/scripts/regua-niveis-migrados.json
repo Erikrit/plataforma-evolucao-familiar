@@ -5,12 +5,14 @@
     "ligue-pontos",
     "trilha-estrelas",
     "cobrinha-no-saida",
-    "feira-quintal"
+    "feira-quintal",
+    "canais-jardim"
   ],
   "decisoes": [
     "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto).",
     "2026-12-15 (PILOTO-01, ticket 03): trilha-estrelas migrado com todas as variantes aprovadas nos 4 níveis × 15 fases e nenhuma pedra decorativa; como no ticket 02, os níveis de cima ficam abaixo da cópia antiga deslocada (sem pedra que rola antes da fase 11), sempre acima do nível de baixo na mesma fase; o Presidente estendeu a este jogo, em 15/12/2026, o aceite de dente de serra do ticket 02.",
     "2026-12-16 (PILOTO-01, ticket 04): cobrinha-no-saida migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam tabuleiros próprios de 6 cobras pela curva do Conselho aprovada pelo Presidente em 15/12/2026 (profundidade 3/4/5, bloqueios que não caem e sobem de nível a nível, segmentos 26–48); Fácil f4 v1 e f9 v1 trocadas por decisão do Presidente; a referência Nó de saída segue no Fácil f13.",
-    "2026-12-17 (PILOTO-01, ticket 05): feira-quintal migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam pedidos próprios em que o nível sobe a composição (tipos por pedido) e a fase sobe a quantidade, conforme os pareceres de especialista-jogos, pedagogia, desenvolvimento-infantil e ux-ui; Fácil aceito intacto; tempo pelo nível mais exigente da fase por decisão do Presidente."
+    "2026-12-17 (PILOTO-01, ticket 05): feira-quintal migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam pedidos próprios em que o nível sobe a composição (tipos por pedido) e a fase sobe a quantidade, conforme os pareceres de especialista-jogos, pedagogia, desenvolvimento-infantil e ux-ui; Fácil aceito intacto; tempo pelo nível mais exigente da fase por decisão do Presidente.",
+    "2026-12-18 (PILOTO-01, ticket 13): canais-jardim entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com cenários próprios por nível gerados pela matriz da revisão v1 aceita (giro → bifurcação → comportas → reservatório → três canteiros → escolha entre caminhos), sem deslocamento de fase."
   ]
 }

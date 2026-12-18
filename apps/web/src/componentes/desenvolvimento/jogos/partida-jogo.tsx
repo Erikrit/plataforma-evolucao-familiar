@@ -77,6 +77,12 @@ const TabuleiroFeira = tabuleiroSobDemanda(
   "Preparando a feira…",
 );
 
+// PILOTO-01, ticket 13: Canais do Jardim (revisão v1 aceita), pela mesma carga sob demanda.
+const TabuleiroCanais = tabuleiroSobDemanda(
+  () => import("./canais/tabuleiro").then((m) => m.TabuleiroCanais),
+  "Preparando o jardim…",
+);
+
 /** Mesa da tentativa; `resultado` congela tempo e dica na conclusão, para o reenvio mandar o mesmo. */
 type Mesa = InicioPartida & { chave: string; resultado?: ResultadoTentativa };
 type Avaliacao = { estrelas: number; melhor: number };
@@ -264,6 +270,18 @@ function Tabuleiro({
           aoReiniciar={aoReiniciar}
         />
       );
+    case "canais":
+      return (
+        <TabuleiroCanais
+          fase={conteudo.fase}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoEscolherFase={aoEscolherFase}
+          aoReiniciar={aoReiniciar}
+        />
+      );
     case "cristais":
       return (
         <TabuleiroCristais
@@ -369,7 +387,7 @@ export function PartidaJogo({
   // V2-PALCO 08: a trilha/mapa fica acessível desde a primeira visita.
   const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais"
     || jogo.tipoMecanica === "cobrinha" || jogo.tipoMecanica === "orquestra"
-    || jogo.tipoMecanica === "feira";
+    || jogo.tipoMecanica === "feira" || jogo.tipoMecanica === "canais";
   const mapaNaPausa = pausaPropria || placasDeMesa;
   const abrirMapa = useCallback(() => setMapaAberto(true), []);
   const faseAtualNoMapa = primeiraFasePendente(fasesMapa) ?? fase.numero;

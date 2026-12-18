@@ -68,6 +68,10 @@ O cenário `orquestra/bosque.webp` reproduz o WebP incorporado ao protótipo Orq
 
 O cenário `feira/feira.webp` reproduz o WebP incorporado ao protótipo Feira-do-Quintal.html. Banca, cesta e conferência por tipo seguem essa referência original do projeto.
 
+## Canais do Jardim
+
+Arte vetorial própria do projeto, desenhada em código (SVG em `canais/tabuleiro.tsx`) a partir da [revisão v1](docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html) aceita em 18/12/2026: jardim, canos de cobre, nascente com volante, comportas, canteiros, flores, vazamento e gota vazia. Sem imagem externa, sem atribuição de terceiros e sem custo (PAL-09); o tabuleiro não baixa imagem e usa a fonte do sistema (PAL-10). A capa `arte/capas/canais-jardim.webp` (600×400, 11 kB) é o mesmo desenho, convertido em WebP com sharp, já instalado; a figura 💧 (`1f4a7`) sobre ela é Twemoji 17.0.3, CC-BY 4.0, já presente no projeto.
+
 ## Capas do catálogo de Jogos Digitais (PALCO 08D)
 
 Protótipo aprovado em 08/12/2026: [Catalogo-Jogos-Digitais-Completo.html](docs/esteira/tickets/v2-palco-jogos/referencia-08d/Catalogo-Jogos-Digitais-Completo.html). Em `apps/web/src/componentes/desenvolvimento/jogos/arte/capas/`, em 09/12/2026:

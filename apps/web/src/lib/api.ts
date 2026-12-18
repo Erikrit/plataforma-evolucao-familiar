@@ -1,5 +1,6 @@
 import type { FaixaEtaria } from "./faixas-etarias";
 import type { MetadadosArquivo } from "./arquivo-exame";
+import type { FaseCanais } from "@/componentes/desenvolvimento/jogos/canais/motor";
 
 const base = () => process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
@@ -1809,6 +1810,7 @@ export type ConteudoPartida =
   | { tipo: "cobrinha"; cobras: number[][] }
   | { tipo: "orquestra"; sequencias: string[] }
   | { tipo: "feira"; pedidos: [number, number, number][] }
+  | { tipo: "canais"; fase: FaseCanais }
   | ConteudoCristais
   | ConteudoCores
   | ConteudoContagem

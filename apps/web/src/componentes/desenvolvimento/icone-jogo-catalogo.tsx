@@ -31,6 +31,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "cobrinha-no-saida": { fundo: "#E7F5EC", traço: "#285D49" },
   "orquestra-bosque": { fundo: "#EEF0FF", traço: "#3B3FA0" },
   "feira-quintal": { fundo: "#FFF6E0", traço: "#8A5A00" },
+  "canais-jardim": { fundo: "#E6F4FB", traço: "#1B5E8A" },
   "trilha-estrelas": { fundo: "#FFF1E3", traço: "#A8480A" },
 };
 
@@ -222,6 +223,13 @@ function desenho(jogoId: string) {
         <ellipse cx="42" cy="28" rx="10" ry="12" />
         <path d="M18 44h28M22 18v-6M42 18v-6" />
         <circle cx="32" cy="48" r="3" fill="#FFD23F" stroke="none" />
+      </>;
+    case "canais-jardim":
+      // PILOTO-01, ticket 13: cano em curva, comporta e gota (desenho original).
+      return <>
+        <path d="M10 22h18a8 8 0 0 1 8 8v18" strokeWidth="6" />
+        <path d="M30 44h8M30 50h8" />
+        <path d="M48 14c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12Z" fill="#7FD3E6" />
       </>;
     case "feira-quintal":
       return <>

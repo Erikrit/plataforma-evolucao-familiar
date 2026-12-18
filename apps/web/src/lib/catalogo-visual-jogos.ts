@@ -32,6 +32,7 @@ export const NOMES_CURTOS_JOGOS: Record<string, string> = {
   "cobrinha-no-saida": "Cobrinha",
   "orquestra-bosque": "Orquestra",
   "feira-quintal": "Feira",
+  "canais-jardim": "Canais",
 };
 
 export function nomeCurtoJogo(id: string, nomeCompleto: string) {
@@ -74,6 +75,7 @@ export const MOTIVOS_CAPA_JOGOS: Record<string, string | null> = {
   "cobrinha-no-saida": "🐍",
   "orquestra-bosque": "🎵",
   "feira-quintal": "🍎",
+  "canais-jardim": "💧",
   memoria: "🦋",
   labirinto: "🧭",
   "historias-cenas": "📖",

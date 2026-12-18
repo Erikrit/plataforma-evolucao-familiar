@@ -5,6 +5,7 @@ import { Figura } from "@/componentes/desenvolvimento/jogos/figura";
 import estilos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 import { carregamentoDaCapa, MOTIVOS_CAPA_JOGOS } from "@/lib/catalogo-visual-jogos";
 // PALCO 08D: recortes 600×400 do cenário de cada jogo (origem em CREDITOS.md).
+import capaCanais from "./arte/capas/canais-jardim.webp";
 import capaCobrinha from "./arte/capas/cobrinha-no-saida.webp";
 import capaEntrega from "./arte/capas/entrega-jardim.webp";
 import capaFeira from "./arte/capas/feira-quintal.webp";
@@ -21,6 +22,7 @@ import capaSudoku from "./arte/capas/sudoku-figuras.webp";
 import capaTrilha from "./arte/capas/trilha-estrelas.webp";
 
 const CAPAS: Record<string, StaticImageData | string> = {
+  "canais-jardim": capaCanais,
   "cobrinha-no-saida": capaCobrinha,
   "entrega-jardim": capaEntrega,
   "feira-quintal": capaFeira,

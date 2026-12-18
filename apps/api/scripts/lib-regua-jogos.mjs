@@ -6,7 +6,7 @@
  * a resposta e variantes repetidas. Devolve métricas por fase e as falhas;
  * qualquer falha reprova o catálogo.
  */
-import { fonteApi } from "./lib-fonte-api.mjs";
+import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /**
@@ -371,6 +371,9 @@ const METRICAS = {
   orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"] },
   // V2-JOGOS-2D, ticket 06 (FEI-03): soma dos itens; no empate, mistos, pico e triplos.
   feira: { principal: "itens", secundarias: ["mistos", "pico", "triplos"] },
+  // PILOTO-01, ticket 13 (PIL-P04-02): peças que a água encontra na solução mais fácil; no empate, peças a
+  // mudar desde o início, comportas no caminho, montagens que o reservatório elimina e canteiros.
+  canais: { principal: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas", "canteiros"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1077,6 +1080,36 @@ function contarTrocasCristais(celulas) {
   return total;
 }
 
+/** Canais do Jardim: o motor do tabuleiro (fonte única) resolve e mede; ver `canais/motor.ts`. */
+const motorCanais = () => fonteWeb("componentes/desenvolvimento/jogos/canais/motor");
+
+function avaliarCanais(fase) {
+  const M = motorCanais();
+  const vazias = { decisoes: 0, mudancas: 0, comportas: 0, armadilhas: 0, canteiros: 0 };
+  const forma = M.problemasDeForma(fase);
+  if (forma.length) return { metricas: vazias, falhas: forma.map((p) => ["solucao", p]) };
+  const med = M.medir(fase);
+  if (!med) return { metricas: vazias, falhas: [["solucao", "busca do solucionador estourou o teto"]] };
+  const falhas = [];
+  if (med.solucoes === 0) falhas.push(["solucao", "sem montagem que regue tudo dentro do reservatório"]);
+  if (med.solucoes > 2) falhas.push(["solucao", `${med.solucoes} montagens resolvem: desafio frouxo`]);
+  if (med.resolvidaNoInicio) falhas.push(["solucao", "começa resolvida"]);
+  const { decisoes, mudancas, comportas, armadilhas, canteiros } = med;
+  return { metricas: { decisoes, mudancas, comportas, armadilhas, canteiros }, falhas };
+}
+
+/** Mesma fase de cabeça para baixo (N ↔ S): não conta como variante nova. */
+function espelharCanais(fase) {
+  const virar = (m) => (m & 0b1010) | ((m & 1) << 2) | ((m & 4) >> 2);
+  const y = (v) => motorCanais().ALTURA - 1 - v;
+  return {
+    fonte: [fase.fonte[0], y(fase.fonte[1]), virar(fase.fonte[2])],
+    reservatorio: fase.reservatorio,
+    canteiros: fase.canteiros.map(([cx, cy, m]) => [cx, y(cy), virar(m)]),
+    pecas: fase.pecas.map((p) => ({ ...p, y: y(p.y), m: virar(p.m) })),
+  };
+}
+
 function avaliarCristais({ celulas, config }) {
   const falhas = [];
   const { tamanho, tipos, meta } = config;
@@ -1262,6 +1295,12 @@ const MOTORES = {
       return { metricas: { itens, mistos, pico, triplos }, falhas };
     },
     chave: (pedidos) => pedidos.map((p) => p.join(",")).join("/"),
+  },
+  canais: {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar: avaliarCanais,
+    chave: (fase) => JSON.stringify(fase),
+    espelhos: (fase) => [JSON.stringify(espelharCanais(fase))],
   },
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),

@@ -15,6 +15,7 @@ const COM_TEMPO = [
   "cobrinha-no-saida",
   "orquestra-bosque",
   "feira-quintal",
+  "canais-jardim",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -56,6 +57,11 @@ test("Orquestra: tempo cresce com os toques das três rodadas e a fase", () => {
 // PILOTO-01 05, Presidente 17/12/2026: um tempo por fase, pelo nível mais exigente (30 s + 3 s por item + fase).
 test("Feira: tempo pelo nível mais exigente da fase, 30 s + 3 s por item da maior variante + fase", () => {
   assert.deepEqual(tabela("feira-quintal"), [61,65,75,79,83,90,94,98,105,109,119,126,133,137,144]);
+});
+
+// PILOTO-01 13: um tempo por fase, pelo nível mais exigente (30 s + 4 s por gota do maior reservatório + fase).
+test("Canais do Jardim: 30 s + 4 s por gota do maior reservatório da fase nos quatro níveis + fase", () => {
+  assert.deepEqual(tabela("canais-jardim"), [79,84,85,94,95,100,101,106,111,112,117,122,123,124,129]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {
