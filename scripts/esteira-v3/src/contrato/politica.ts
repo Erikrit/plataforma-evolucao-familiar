@@ -1,13 +1,18 @@
 import type { EnvelopeSolicitacao, RespostaAgente } from "./esquemas.ts";
+import { validarResposta } from "./esquemas.ts";
 
 const TRAVERSAL = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
-const ABSOLUTO = /^(?:[A-Za-z]:[\\/]|\/|\\\\)/;
+const CAMINHO_RELATIVO = /^[A-Za-z0-9._\-/]+$/;
 
-/** Política separada do schema: caminho permitido (relativo, sem traversal). */
+/** Política separada do schema: caminho permitido (relativo, sem traversal, sem âncora Windows). */
 export function caminhoPermitido(caminho: string): boolean {
   if (!caminho || caminho.length === 0) return false;
-  if (ABSOLUTO.test(caminho) || TRAVERSAL.test(caminho)) return false;
   if (caminho.includes("\0")) return false;
+  if (/^[A-Za-z]:/.test(caminho)) return false;
+  if (caminho.startsWith("/") || caminho.startsWith("\\")) return false;
+  if (caminho.includes("\\")) return false;
+  if (TRAVERSAL.test(caminho)) return false;
+  if (!CAMINHO_RELATIVO.test(caminho)) return false;
   return true;
 }
 
@@ -22,7 +27,7 @@ export function referenciasPermitidas(
   return { ok: true };
 }
 
-/** Detecta tentativa de comando injetado em campos textuais. */
+/** Detecta tentativa de comando injetado em campos textuais. Não é sandbox. */
 export function contemComandoInjetado(texto: string): boolean {
   return /(?:^|[\s;`|$])(?:rm\s|del\s|curl\s|wget\s|powershell\b|cmd\.exe|\/bin\/sh|node\s+-e\b|npm\s+publish\b)/i.test(
     texto,
@@ -84,7 +89,45 @@ export function revisaoCompativel(
   esperada: string | undefined,
   recebida: string | undefined,
 ): { ok: true } | { ok: false; motivo: string } {
-  if (esperada === undefined || recebida === undefined) return { ok: true };
+  if (esperada === undefined) return { ok: true };
+  if (recebida === undefined) return { ok: false, motivo: "REVISAO_AUSENTE" };
   if (esperada !== recebida) return { ok: false, motivo: "REVISAO_DIVERGENTE" };
   return { ok: true };
+}
+
+function caminhosConhecidos(env: EnvelopeSolicitacao): Set<string> {
+  return new Set([
+    ...env.referencias.map((r) => r.caminho),
+    ...env.evidencias.map((e) => e.caminho),
+  ]);
+}
+
+/** Schema + correlação + caminho + revisão + referência. Falha fecha; não aprova omissão. */
+export function aceitarResposta(
+  env: EnvelopeSolicitacao,
+  bruto: unknown,
+): { ok: true; valor: RespostaAgente } | { ok: false; motivo: string } {
+  const v = validarResposta(bruto);
+  if (!v.ok) return v;
+  const corr = correlacaoValida(env, v.valor);
+  if (!corr.ok) return corr;
+  const refs = referenciasPermitidas(v.valor.referencias);
+  if (!refs.ok) return refs;
+
+  const conhecidos = caminhosConhecidos(env);
+  for (const r of v.valor.referencias) {
+    if (!conhecidos.has(r.caminho)) {
+      return { ok: false, motivo: "REFERENCIA_DIVERGENTE" };
+    }
+  }
+
+  for (const esperada of env.referencias) {
+    if (!esperada.revisao) continue;
+    const recebida = v.valor.referencias.find((r) => r.caminho === esperada.caminho);
+    if (!recebida) return { ok: false, motivo: "REFERENCIA_DIVERGENTE" };
+    const rev = revisaoCompativel(esperada.revisao, recebida.revisao);
+    if (!rev.ok) return rev;
+  }
+
+  return { ok: true, valor: v.valor };
 }

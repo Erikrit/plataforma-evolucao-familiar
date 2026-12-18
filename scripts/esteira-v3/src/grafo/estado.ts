@@ -45,3 +45,71 @@ export function ponteirosDe(env: EnvelopeSolicitacao): PonteirosGrafo {
     demanda: env.demanda,
   };
 }
+
+const FASES = new Set([
+  "PREFLIGHT",
+  "ADMISSAO",
+  "SELECIONAR",
+  "DEV",
+  "VERIFICACAO",
+  "DECIDIR",
+  "PARADA",
+  "FIM",
+]);
+
+/** Validação do estado na retomada — distinta da validação do envelope de entrada. */
+export function validarEstadoRetomada(
+  estado: unknown,
+): { ok: true; valor: EstadoGrafoTipo } | { ok: false; motivo: string } {
+  if (estado === null || estado === undefined) {
+    return { ok: false, motivo: "ESTADO_AUSENTE" };
+  }
+  if (typeof estado !== "object" || Array.isArray(estado)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  const e = estado as Record<string, unknown>;
+  if (e.envelope === undefined && e.ponteiros === undefined && e.fase === undefined) {
+    return { ok: false, motivo: "ESTADO_AUSENTE" };
+  }
+  if (e.envelope === null || e.envelope === undefined) {
+    return { ok: false, motivo: "ESTADO_AUSENTE" };
+  }
+  if (typeof e.envelope !== "object" || Array.isArray(e.envelope)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  const versao = (e.envelope as { versao?: unknown }).versao;
+  if (versao !== 1) {
+    return { ok: false, motivo: versao === undefined ? "ESTADO_CORRUPTO" : "VERSAO_DESCONHECIDA" };
+  }
+  if (typeof e.fase !== "string" || !FASES.has(e.fase)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (e.fase !== "PREFLIGHT" && e.fase !== "PARADA") {
+    if (e.ponteiros === null || e.ponteiros === undefined) {
+      return { ok: false, motivo: "PONTEIROS_AUSENTES" };
+    }
+    if (typeof e.ponteiros !== "object" || Array.isArray(e.ponteiros)) {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    }
+    const ticket = (e.ponteiros as { ticket?: unknown }).ticket;
+    if (typeof ticket !== "string" || ticket.length === 0) {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    }
+  }
+  return { ok: true, valor: estado as EstadoGrafoTipo };
+}
+
+export function estadoParada(motivo: string): EstadoGrafoTipo {
+  return {
+    envelope: null,
+    ponteiros: null,
+    fase: "PARADA",
+    motivoParada: motivo,
+    admissoesMock: [],
+    decisoes: [],
+    executor: null,
+    resultadoDev: null,
+    resultadoVerificacao: null,
+    fim: true,
+  };
+}

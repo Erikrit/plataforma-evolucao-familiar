@@ -20,12 +20,12 @@ export class PortaIdempotenteMock {
 
   async executar<T>(chave: string, efeito: () => Promise<T> | T): Promise<{
     executou: boolean;
-    resultado: T | RegistroEfeito;
+    resultado: T;
     contador: number;
   }> {
     const existente = this.feitos.get(chave);
     if (existente) {
-      return { executou: false, resultado: existente, contador: this.contador };
+      return { executou: false, resultado: existente.payload as T, contador: this.contador };
     }
     if (this.falharNaProxima) {
       this.falharNaProxima = false;

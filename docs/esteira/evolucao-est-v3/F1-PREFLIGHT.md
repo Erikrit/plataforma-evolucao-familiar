@@ -54,6 +54,7 @@ Comando: `node --test --test-name-pattern "retomada automática — TIMEOUT pelo
 - Node 24.24.0 presente.
 - TypeScript alvo do pacote: **5.8.3** (exato).
 - LangGraph **1.8.1**, Core **1.5.6**, Zod **4.1.12** (exatos no `package.json` do pacote).
+- **Errata F1-AJUSTE (2026-12-18):** o pacote e o lockfile vigentes usam Zod **4.6.6**, exigido por `@langchain/core@1.5.6` (`zod ^4.6.6`). A linha acima permanece como registro histórico do preflight.
 - `node --permission`: API `process.permission` disponível (`has`/`drop`). Sonda de escrita fora do pacote **não** reexecutada aqui (revisão automática bloqueou tentativa anterior); critério 6 registra suporte/não suporte com evidência sem contornar.
 
 ## Autorização para implementar

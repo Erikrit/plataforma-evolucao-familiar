@@ -169,7 +169,7 @@ test("AH2–AH6 / AI / AI2 / AJ — ponte classificarDuvida cobre matriz", async
     ticket: ticketComFaixa(),
     duvida: duvida("ordem dos testes", "L3"),
   });
-  assert.equal(ah2.destino ?? ah2.saida, "PRESIDENTE");
+  assert.equal(ah2.destino, "PRESIDENTE");
 
   const ah3 = roteamento.classificarDuvida({
     ticket: ticketComFaixa(),
@@ -178,7 +178,8 @@ test("AH2–AH6 / AI / AI2 / AJ — ponte classificarDuvida cobre matriz", async
       texto: "gravar a dose do remédio no log",
     }),
   });
-  assert.ok(ah3.motivo === "TEXTO_SENSIVEL" || ah3.destino === "PRESIDENTE");
+  assert.equal(ah3.motivo, "TEXTO_SENSIVEL");
+  assert.equal(ah3.destino, "PRESIDENTE");
 
   const aj = roteamento.classificarDuvida({
     ticket: "# sem faixa\n",
@@ -186,6 +187,87 @@ test("AH2–AH6 / AI / AI2 / AJ — ponte classificarDuvida cobre matriz", async
   });
   assert.equal(aj.saida, "ESTEIRA_VIGENTE");
   assert.equal(aj.orquestracao, false);
+});
+
+test("AH4 — grafia só de TEXTO decide no ticket", async () => {
+  const { roteamento } = await obterPonte();
+  const r = roteamento.classificarDuvida({
+    ticket: ticketComFaixa(),
+    duvida: duvida("texto de log", "L1", {
+      natureza: "TEXTO",
+      texto: "corrigir plural de medicamentos",
+      antes: "Lista de medicamento",
+      depois: "Lista de medicamentos",
+    }),
+  });
+  assert.equal(r.saida, "DECIDIR_NO_TICKET");
+  assert.equal(r.abreCt, false);
+});
+
+test("AH5 — TEXTO que muda sentido vai a CT curto, não ao Presidente", async () => {
+  const { roteamento } = await obterPonte();
+  const r = roteamento.classificarDuvida({
+    ticket: ticketComFaixa(),
+    duvida: duvida("texto de log", "L2", {
+      area: "saude",
+      natureza: "TEXTO",
+      texto: "ajustar a orientação de dose nos Cuidados",
+      antes: "Tome 1 comprimido após o almoço.",
+      depois: "Tome 2 comprimidos após o almoço.",
+    }),
+  });
+  assert.equal(r.saida, "CT_CURTO");
+  assert.equal(r.dono, "ux-ui");
+  assert.notEqual(r.destino, "PRESIDENTE");
+});
+
+test("AH6 — TEXTO com delta de lógica é reclassificado", async () => {
+  const { roteamento } = await obterPonte();
+  const delta =
+    "diff --git a/web/src/app/cuidados/dose.ts b/web/src/app/cuidados/dose.ts\n--- a/web/src/app/cuidados/dose.ts\n+++ b/web/src/app/cuidados/dose.ts\n@@ -1,3 +1,3 @@\n-  if (doses > 1) avisar('Dose alta');\n+  if (doses > 2) avisar('Dose alta');\n";
+  const r = roteamento.classificarDuvida({
+    ticket: ticketComFaixa(),
+    duvida: duvida("texto de log", "L1", {
+      texto: "ajustar a mensagem de dose",
+      natureza: "TEXTO",
+      antes: "Dose alta",
+      depois: "Doses altas",
+      delta,
+    }),
+  });
+  assert.equal(r.reclassificada, true);
+  assert.equal(r.naturezaDeclarada, "TEXTO");
+  assert.equal(r.destino, "PRESIDENTE");
+});
+
+test("AI — dúvida L1/L2 fora da faixa gera CT curto", async () => {
+  const { roteamento } = await obterPonte();
+  const r = roteamento.classificarDuvida({
+    ticket: ticketComFaixa(),
+    duvida: duvida("dificuldade do nivel", "L2"),
+  });
+  assert.equal(r.saida, "CT_CURTO");
+  assert.equal(r.dono, "especialista-jogos");
+});
+
+test("AI2 — tema outro L1 vai a CT curto com diretor-produto", async () => {
+  const { roteamento } = await obterPonte();
+  const r = roteamento.classificarDuvida({
+    ticket: ticketComFaixa(),
+    duvida: duvida("outro", "L1", { texto: "cor do botão de pausa" }),
+  });
+  assert.equal(r.saida, "CT_CURTO");
+  assert.equal(r.dono, "diretor-produto");
+  assert.equal(r.decideMerito, false);
+});
+
+test("ponte expõe só operações/dados puros de falha-herdada", async () => {
+  const ponte = await obterPonte();
+  assert.deepEqual(Object.keys(ponte.falhaHerdada).sort(), ["elegivelHerdada"]);
+  assert.equal(typeof ponte.falhaHerdada.elegivelHerdada, "function");
+  assert.equal("checarNaBase" in ponte.falhaHerdada, false);
+  assert.equal("gravarProposta" in ponte.falhaHerdada, false);
+  assert.equal("avaliarFalhaHerdada" in ponte.falhaHerdada, false);
 });
 
 test("AK/AK2/AK3 — elegivelHerdada puro (sem checarNaBase)", async () => {
@@ -206,6 +288,7 @@ test("AK/AK2/AK3 — elegivelHerdada puro (sem checarNaBase)", async () => {
     criticos: [],
   });
   assert.equal(ak2.ok, false);
+  assert.equal(ak2.motivo, "NAO_E_NEEDS_DECISION");
 
   const ak3 = falhaHerdada.elegivelHerdada({
     verificador: {

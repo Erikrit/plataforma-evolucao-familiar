@@ -32,7 +32,7 @@ test(".npmrc ignora scripts", () => {
   assert.match(txt, /ignore-scripts\s*=\s*true/);
 });
 
-test("node --permission disponível; sonda escrita fora registrada como política", () => {
+test("node --permission: API presente; negação efetiva de escrita fora não demonstrada nesta suíte", () => {
   const r = spawnSync(
     process.execPath,
     ["--permission", "-e", "console.log(typeof process.permission)"],
@@ -40,8 +40,24 @@ test("node --permission disponível; sonda escrita fora registrada como polític
   );
   assert.equal(r.status, 0);
   assert.match(r.stdout, /object/);
-  // Não contornar revisão: não tentamos escrever fora do pacote nesta suíte.
-  // Rede: Node 24.24.0 sem --allow-net; bloqueio físico de egress ≠ espiões.
+  // Sonda de escrita fora do pacote foi bloqueada por revisão automática na F1-BASE.
+  // Esta atividade não repete nem contorna a sonda. API disponível ≠ negação efetiva.
+});
+
+test("runtime do pacote não referencia publicação, ativação nem Git de escrita", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const arquivos: string[] = [];
+  const varrer = (dir: string) => {
+    for (const nome of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, nome.name);
+      if (nome.isDirectory()) varrer(p);
+      else if (nome.name.endsWith(".ts")) arquivos.push(p);
+    }
+  };
+  varrer(join(raiz, "src"));
+  const juntos = arquivos.map((f) => readFileSync(f, "utf8")).join("\n");
+  assert.equal(/publicacao\.mjs|ativacao\.mjs|git\s+commit|git\s+push/.test(juntos), false);
 });
 
 test("dry-run CLI recusa --executor-real", () => {

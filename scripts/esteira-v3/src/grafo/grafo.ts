@@ -1,5 +1,5 @@
 import { END, MemorySaver, START, StateGraph } from "@langchain/langgraph";
-import { EstadoGrafo, type EstadoGrafoTipo } from "./estado.ts";
+import { EstadoGrafo, estadoParada, validarEstadoRetomada, type EstadoGrafoTipo } from "./estado.ts";
 import {
   criarDependencias,
   noAdmissao,
@@ -50,10 +50,17 @@ function montarGrafo(deps: DependenciasGrafo) {
     .addEdge("DECIDIR", END);
 }
 
-export function criarGrafoDryRun(): GrafoCompilado {
+export function criarGrafoDryRun(opcoes?: {
+  interruptBefore?: Array<
+    "PREFLIGHT" | "ADMISSAO" | "SELECIONAR" | "DEV" | "VERIFICACAO" | "DECIDIR"
+  >;
+}): GrafoCompilado {
   const deps = criarDependencias();
   const checkpointer = new MemorySaver();
-  const app = montarGrafo(deps).compile({ checkpointer });
+  const app = montarGrafo(deps).compile({
+    checkpointer,
+    ...(opcoes?.interruptBefore ? { interruptBefore: opcoes.interruptBefore } : {}),
+  });
   return { deps, checkpointer, app };
 }
 
@@ -85,6 +92,24 @@ export async function retomarDryRun(
   grafo: GrafoCompilado,
   threadId: string,
 ): Promise<EstadoGrafoTipo> {
+  const antes = grafo.deps.porta.contador;
+  let snap;
+  try {
+    snap = await grafo.app.getState({ configurable: { thread_id: threadId } });
+  } catch {
+    return estadoParada("THREAD_DESCONHECIDO");
+  }
+  const checkpointId = snap?.config?.configurable?.checkpoint_id;
+  if (!checkpointId) {
+    if (grafo.deps.porta.contador !== antes) {
+      return estadoParada("EFEITO_INDEVIDO_NA_RETOMADA");
+    }
+    return estadoParada("THREAD_DESCONHECIDO");
+  }
+  const validacao = validarEstadoRetomada(snap.values);
+  if (!validacao.ok) {
+    return estadoParada(validacao.motivo);
+  }
   const saida = (await grafo.app.invoke(null, {
     configurable: { thread_id: threadId },
   })) as EstadoGrafoTipo;

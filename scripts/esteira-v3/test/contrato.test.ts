@@ -15,6 +15,7 @@ import {
   contemComandoInjetado,
   RegistroReplayMock,
   revisaoCompativel,
+  aceitarResposta,
 } from "../src/contrato/politica.ts";
 import { carregarFixtureEnvelope } from "./helpers.ts";
 
@@ -65,20 +66,7 @@ test("política D: comando injetado, caminho absoluto/traversal, correlação e 
   assert.equal(caminhoPermitido("docs/a.md"), true);
 
   const env = carregarFixtureEnvelope();
-  const respOk = {
-    versao: 1 as const,
-    solicitacaoId: env.solicitacaoId,
-    correlacaoId: env.correlacaoId,
-    sessaoId: env.sessaoId,
-    sequencia: env.sequencia,
-    resultado: "PROPOSTA_L1_L2" as const,
-    resumo: "x",
-    criterios: [],
-    referencias: [],
-    impactos: [],
-    pareceres: [],
-    pendencias: [],
-  };
+  const respOk = respostaBase(env);
   assert.equal(correlacaoValida(env, respOk).ok, true);
   assert.equal(
     correlacaoValida(env, { ...respOk, correlacaoId: "outro" }).ok,
@@ -91,6 +79,133 @@ test("política D: comando injetado, caminho absoluto/traversal, correlação e 
   assert.equal(replay.emitir("sol-1").ok, false);
   assert.equal(replay.aceitarEntrada("sol-1").ok, true);
   assert.equal(replay.aceitarEntrada("sol-1").ok, false);
+});
+
+test("política D: caminhos Windows relativos a drive/raiz e âncora permitida", () => {
+  assert.equal(caminhoPermitido("C:foo"), false);
+  assert.equal(caminhoPermitido("C:\\\\Windows\\\\a.md"), false);
+  assert.equal(caminhoPermitido("\\\\servidor\\share\\a.md"), false);
+  assert.equal(caminhoPermitido("\\Windows\\a.md"), false);
+  assert.equal(caminhoPermitido("/etc/passwd"), false);
+  assert.equal(caminhoPermitido("docs/../secret.md"), false);
+  assert.equal(caminhoPermitido("docs/esteira/evolucao-est-v3/CONTRATO.md"), true);
+});
+
+test("política D: revisão esperada presente e resposta ausente não aprova", () => {
+  assert.equal(revisaoCompativel("abc123", undefined).ok, false);
+  assert.equal(revisaoCompativel("abc123", "abc123").ok, true);
+  assert.equal(revisaoCompativel(undefined, undefined).ok, true);
+});
+
+test("política D: eco divergente de id/revisão e referência divergente param", () => {
+  const env = {
+    ...carregarFixtureEnvelope(),
+    referencias: [
+      {
+        caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md",
+        revisao: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    ],
+  };
+  const ok = {
+    ...respostaBase(env),
+    referencias: [
+      {
+        caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md",
+        revisao: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    ],
+  };
+  assert.equal(aceitarResposta(env, ok).ok, true);
+
+  assert.equal(aceitarResposta(env, { ...ok, solicitacaoId: "outro-id" }).ok, false);
+  assert.equal(aceitarResposta(env, { ...ok, sessaoId: "outra-sessao" }).ok, false);
+  assert.equal(aceitarResposta(env, { ...ok, sequencia: 99 }).ok, false);
+
+  const semRevisao = {
+    ...ok,
+    referencias: [{ caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md" }],
+  };
+  const rAusente = aceitarResposta(env, semRevisao);
+  assert.equal(rAusente.ok, false);
+  if (!rAusente.ok) assert.equal(rAusente.motivo, "REVISAO_AUSENTE");
+
+  const revDivergente = {
+    ...ok,
+    referencias: [
+      {
+        caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md",
+        revisao: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      },
+    ],
+  };
+  const rDiv = aceitarResposta(env, revDivergente);
+  assert.equal(rDiv.ok, false);
+  if (!rDiv.ok) assert.equal(rDiv.motivo, "REVISAO_DIVERGENTE");
+
+  const refDivergente = {
+    ...ok,
+    referencias: [
+      {
+        caminho: "docs/outro.md",
+        revisao: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      },
+    ],
+  };
+  assert.equal(aceitarResposta(env, refDivergente).ok, false);
+
+  const caminhoRuim = {
+    ...ok,
+    referencias: [{ caminho: "C:foo", revisao: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+  };
+  assert.equal(aceitarResposta(env, caminhoRuim).ok, false);
+});
+
+test("schema e fixture conferem com o contrato canônico (campos e fixture válida)", () => {
+  const schemaEnv = JSON.parse(
+    readFileSync(join(raiz, "schema", "envelope.v1.json"), "utf8"),
+  ) as { required: string[]; additionalProperties: boolean };
+  const schemaResp = JSON.parse(
+    readFileSync(join(raiz, "schema", "resposta.v1.json"), "utf8"),
+  ) as { required: string[]; additionalProperties: boolean };
+  for (const campo of [
+    "versao",
+    "execucaoId",
+    "sessaoId",
+    "solicitacaoId",
+    "correlacaoId",
+    "sequencia",
+    "demanda",
+    "ticket",
+    "branch",
+    "head",
+    "fingerprint",
+    "origem",
+    "destino",
+    "objetivo",
+    "limites",
+  ]) {
+    assert.ok(schemaEnv.required.includes(campo), campo);
+  }
+  for (const campo of [
+    "versao",
+    "solicitacaoId",
+    "correlacaoId",
+    "sessaoId",
+    "sequencia",
+    "resultado",
+    "resumo",
+  ]) {
+    assert.ok(schemaResp.required.includes(campo), campo);
+  }
+  assert.equal(schemaEnv.additionalProperties, false);
+  assert.equal(schemaResp.additionalProperties, false);
+  assert.equal(validarEnvelope(carregarFixtureEnvelope()).ok, true);
+});
+
+test("detecção textual de comando não é sandbox", () => {
+  assert.equal(contemComandoInjetado("objetivo ficticio sem comando"), false);
+  assert.equal(typeof contemComandoInjetado, "function");
 });
 
 test("limites provisórios: rejeita excesso sem truncar", () => {
@@ -107,3 +222,20 @@ test("fixture envelope-ok.json carrega do disco", () => {
   const raw = readFileSync(join(raiz, "fixtures", "envelope-ok.json"), "utf8");
   assert.equal(validarEnvelope(raw).ok, true);
 });
+
+function respostaBase(env: ReturnType<typeof carregarFixtureEnvelope>) {
+  return {
+    versao: 1 as const,
+    solicitacaoId: env.solicitacaoId,
+    correlacaoId: env.correlacaoId,
+    sessaoId: env.sessaoId,
+    sequencia: env.sequencia,
+    resultado: "PROPOSTA_L1_L2" as const,
+    resumo: "x",
+    criterios: [] as string[],
+    referencias: [] as Array<{ caminho: string; revisao?: string }>,
+    impactos: [] as string[],
+    pareceres: [] as string[],
+    pendencias: [] as string[],
+  };
+}
