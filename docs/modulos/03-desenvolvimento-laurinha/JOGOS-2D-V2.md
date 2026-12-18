@@ -193,3 +193,7 @@ Versionar os pedidos como quantidades inteiras por tipo, com soma de 1 a 12, zer
 ### Padrão de palco e validação visual (07/12/2026)
 
 A Trilha das Estrelas homologada é referência de composição e controles para jogos antigos e novos. Reutilizar a organização de HUD, safe areas e estados, com arte própria por título. Jogos novos exigem protótipo interativo aprovado antes de implementar. Divergências nos jogos existentes são avaliadas na regressão do PALCO 08 e no fechamento da V2.
+
+## Atualização de contrato (18/12/2026)
+
+J2D-02 mantém ordem das fases dentro de cada nível; M03 PIL-P03-09..11 prevalece: quatro níveis disponíveis desde a entrada, trilhas independentes, curva própria e desafio verificável, sem bloqueio entre níveis. A antiga divisão de três trilhas de cinco fases não configura níveis adicionais. Ver [14a](../../esteira/tickets/piloto-01/14a-recalibracao-jogos.md).

@@ -1,11 +1,11 @@
 # 14 — Integrar Quebra-cabeça da Clareira
 
-**Status:** PENDING_HUMAN — 18/12/2026; técnico concluído (QG-1 PASS sha256:f926cdc3… após FILA regenerada; código verificado em sha256:eba11f04…, e2e-partida-2d PASS 31/31, verificador PASS). Aceite humano no celular (PIL-P04-04, J2D-VIS-ACE-01..03) pendente; não libera o 15.
+**Status:** PENDING — REPROVADO pelo Presidente em 18/12/2026 (desafio inicial trivial, cortes básicos e evolução insuficiente); reexecução após 14a. PASS técnico anterior histórico, sem aceite humano.
 **QG-2:** PENDENTE_ENTREGA
 
-**Bloqueado por:** 13, 01, 02, 03, 04, 05, 06
+**Bloqueado por:** 13, 01, 02, 03, 04, 05, 06, 14a
 
-**Condição de liberação:** 13 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
+**Condição de liberação:** 13 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). 14a concluído e nova régua aplicada; reexecutar a correção, QG-1 e aceite humano individual antes de liberar 15.
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 
@@ -24,6 +24,8 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 - [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
 
 ## Critérios
+
+- [ ] Reprovação de 18/12: implementar os achados do 14a, aumentar desafio de pareamento/cortes e progressão precoce por nível independente; preservar conceito, testar áreas de toque e comprovar jogabilidade real antes do reaceite.
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.
 - [ ] PIL-P04-02 — Quatro níveis × 15 fases por nível e variantes conforme REJ; matriz de progressão por complexidade própria desta mecânica, resolubilidade demonstrada (solucionador/validador quando aplicável, casos de referência e ensaios jogáveis), tempo calibrado e sem saturação de níveis.
@@ -73,3 +75,7 @@ feat(jogos): integra Quebra-cabeça da Clareira conforme o protótipo aprovado
 
 Juntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fases × 2 variantes pela matriz figuras/parecidas/cortes, validados pela régua estrita; o aceite no celular segue pendente.
 ```
+
+## Reprovação em 18/12/2026
+
+A implementação em `3d6d817` foi reprovada, não aceita. Evidências técnicas e estado anterior preservados no Git; a régua de então não certificou desafio suficiente. As pendências de aparelho, tema, ergonomia, tempo e matriz continuam neste ticket. Executar após 14a; nenhuma nova aprovação de conceito se a correção mantiver a mecânica.

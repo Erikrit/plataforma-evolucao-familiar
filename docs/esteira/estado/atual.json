@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN — aceite do Quebra-cabeça da Clareira no celular; depois, 15.",
-  "atualizadoEm": "2026-12-18T20:51:26.092Z",
+  "proximaAcao": "PILOTO-01: /implementar 14a-recalibracao-jogos; 14 REPROVADO, PENDING por 14a; reaceite de 14 antes de 15.",
+  "atualizadoEm": "2026-12-18T23:54:05Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,73 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 22 tickets; QG-2 e QG-3 integrais e aceite final exclusivamente em 19, incluindo pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 25 tickets iniciais após 14a; lotes derivados conforme auditoria; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN — aceite do Quebra-cabeça da Clareira no celular; depois, 15.",
-    "ticketAtivo": {
-      "ticket": "14-quebra-cabeca-clareira",
-      "estado": "PENDING_HUMAN",
-      "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
-      "arquivos": [
-        "CREDITOS.md",
-        "apps/api/package.json",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-dados.mjs",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/check-quebra-cabeca.mjs",
-        "apps/api/scripts/gerar-quebra-cabeca.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/package.json",
-        "apps/web/scripts/catalogo-capas-08d.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/scripts/quebra-cabeca-motor.test.mjs",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/arte/capas/quebra-cabeca-clareira.webp",
-        "apps/web/src/componentes/desenvolvimento/jogos/capa-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/figuras.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/motor.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
-        "docs/esteira/FILA.md",
-        "docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md"
-      ],
-      "pendencias": [
-        "Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)",
-        "Humano: saudação sem horário, erro sem Tentar de novo, Quem acompanha você na lateral, rótulos por modo (ticket 11)",
-        "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
-        "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
-        "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado).",
-        "Humano (14): jogabilidade do Quebra-cabeça no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03; Produto: peças 39–41 px em paisagem baixa, diferenças do protótipo, matriz/tempo/títulos/figuras."
-      ],
-      "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: técnico concluído (QG-1, e2e, revisão, verificador PASS); aguarda aceite no celular; 15 não liberado.",
-      "qg1": "PASS sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
-      "evidencias": [
-        "QG-1 PASS 9/9 sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22 (código verificado)",
-        "checagem e2e-partida-2d PASS 31/31 (build de produção, mesmo fingerprint)",
-        "check-quebra-cabeca OK; carga oficial local 3x idempotente",
-        "Fechamento: FILA regenerada; QG-1 PASS 9/9 sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0; verificador PASS no delta só de docs"
-      ],
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
-      "mensagemCommit": "feat(jogos): integra Quebra-cabeça da Clareira conforme o protótipo aprovado\n\nJuntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fases × 2 variantes pela matriz figuras/parecidas/cortes, validados pela régua estrita; o aceite no celular segue pendente.",
-      "revisao": "Padrões: 0 violações, 6 julgamentos (2 corrigidos). Especificação: âncora da metade realinhada ao protótipo; diferenças e limitação em paisagem registradas para o Produto."
-    },
+    "proximaAcao": "PILOTO-01: /implementar 14a-recalibracao-jogos; 14 REPROVADO, PENDING por 14a; reaceite de 14 antes de 15.",
     "ticketsEncerrados": [
       {
         "ticket": "13-canais-jardim",
@@ -212,7 +150,8 @@
       "PIL-P02-01..04",
       "PIL-P03-01..08",
       "PIL-P04-01..05",
-      "V2-EXPERIENCIA 07 (pendências transferidas)"
+      "V2-EXPERIENCIA 07 (pendências transferidas)",
+      "PIL-P03-09..11"
     ],
     "bloqueios": [],
     "decisoes": [
@@ -225,211 +164,10 @@
       "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
       "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
       "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
-      "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram)."
+      "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram).",
+      "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy."
     ],
-    "atualizadoEm": "2026-12-18T19:40:05.375Z",
-    "verificacao": {
-      "qg1": {
-        "status": "PASS",
-        "integral": false,
-        "entrega": false,
-        "em": "2026-12-18T20:53:47.091Z",
-        "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
-        "head": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
-        "fingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
-        "checagens": [
-          {
-            "nome": "lint",
-            "status": "PASS",
-            "comando": "npm run lint",
-            "exit": 0
-          },
-          {
-            "nome": "typecheck",
-            "status": "PASS",
-            "comando": "npm run typecheck",
-            "exit": 0
-          },
-          {
-            "nome": "testes-afetados",
-            "status": "PASS",
-            "comando": "npm run test:afetados",
-            "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T20-53-47-091Z.json"
-      },
-      "avulsas": {
-        "regua-niveis": {
-          "status": "PASS",
-          "em": "2026-12-15T16:15:30.515Z",
-          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
-          "checagens": [
-            {
-              "nome": "regua-niveis",
-              "status": "PASS",
-              "comando": "npm run test:regua-niveis -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-regua-niveis-2026-12-15T16-15-30-515Z.json"
-        },
-        "check-e5": {
-          "status": "PASS",
-          "em": "2026-12-15T18:56:37.697Z",
-          "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
-          "head": "c4183948266c19f008aa12e0e6be6d7ae545622b",
-          "fingerprint": "sha256:170c39a84b8f74da1130d887ecba99c07271e2d648ff61fd569691b5b86d5ce2",
-          "checagens": [
-            {
-              "nome": "check-e5",
-              "status": "PASS",
-              "comando": "npm run check:e5 -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e5-2026-12-15T18-56-37-697Z.json"
-        },
-        "regua-jogos": {
-          "status": "PASS",
-          "em": "2026-12-15T16:17:51.663Z",
-          "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "head": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-          "fingerprint": "sha256:1e628c003c07dc8a1d71a03add6b5f2161bcc6bb4667f73371dba1ddccf561e5",
-          "checagens": [
-            {
-              "nome": "regua-jogos",
-              "status": "PASS",
-              "comando": "npm run test:regua -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-regua-jogos-2026-12-15T16-17-51-663Z.json"
-        },
-        "e2e-partida-2d": {
-          "status": "PASS",
-          "em": "2026-12-18T20:49:07.153Z",
-          "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
-          "head": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
-          "fingerprint": "sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22",
-          "checagens": [
-            {
-              "nome": "e2e-partida-2d",
-              "status": "PASS",
-              "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 0,
-              "servidores": [
-                "web-local: reiniciada (processo anterior ao build do disco)"
-              ]
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-18T20-49-07-153Z.json"
-        },
-        "smoke-e1-entrada": {
-          "status": "PASS",
-          "em": "2026-12-17T14:53:39.035Z",
-          "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
-          "head": "46577254d4c4bb5c45b2ac3985293ab917e28819",
-          "fingerprint": "sha256:762666590135d31ddc21748f0f22137527fa60fb1818024c63782ced64ff559a",
-          "checagens": [
-            {
-              "nome": "smoke-e1-entrada",
-              "status": "PASS",
-              "comando": "npm run smoke:e1-ent -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e1-entrada-2026-12-17T14-53-39-035Z.json"
-        },
-        "check-e2": {
-          "status": "PASS",
-          "em": "2026-12-17T15:18:06.716Z",
-          "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-          "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-          "fingerprint": "sha256:6fb54027133cf2bf4cba632bd91fa458622bb6ecae42f951b4be4d27b8c1da2e",
-          "checagens": [
-            {
-              "nome": "check-e2",
-              "status": "PASS",
-              "comando": "npm run check:e2 -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-check-e2-2026-12-17T15-18-06-716Z.json"
-        },
-        "authz": {
-          "status": "PASS",
-          "em": "2026-12-17T16:06:59.017Z",
-          "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-          "head": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-          "fingerprint": "sha256:6fb54027133cf2bf4cba632bd91fa458622bb6ecae42f951b4be4d27b8c1da2e",
-          "checagens": [
-            {
-              "nome": "authz",
-              "status": "PASS",
-              "comando": "npm run smoke:authz -w @pef/api",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-17T16-06-59-017Z.json"
-        },
-        "verificar-tela": {
-          "status": "FAIL",
-          "em": "2026-12-17T18:56:05.047Z",
-          "base": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
-          "head": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
-          "fingerprint": "sha256:2f7e89016e52bf4a958f928dd4f3d3b547a725303436ca5ea45a6607d9671d11",
-          "checagens": [
-            {
-              "nome": "verificar-tela",
-              "status": "FAIL",
-              "comando": "npm run -s esteira:tela",
-              "exit": 3
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-verificar-tela-2026-12-17T18-56-05-047Z.json"
-        }
-      }
-    },
-    "fingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0"
+    "atualizadoEm": "2026-12-18T23:54:05Z"
   },
   "demandasConcluidas": [
     {

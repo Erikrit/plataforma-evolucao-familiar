@@ -24,3 +24,7 @@ A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recor
 | 6 | Semente ao Vento | [18](../piloto-01/18-semente-vento.md) |
 
 A ordem é decisão operacional L2 do conselho, baseada na sequência de aprovação e dependências, revisável se houver benefício demonstrado e sem ultrapassar o portão de qualidade. Os critérios funcionais comuns estão no [M03](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md) e nos padrões de jogos; os tickets apenas concretizam a execução.
+
+## Atualização de P04 — 18/12/2026
+
+PIL-P04-02/04/05 subordinados também a PIL-P03-09..11: níveis independentes e livres, desafio real por nível, sem migração/backfill especial de dados fictícios. Após 13, executar [14a](../piloto-01/14a-recalibracao-jogos.md), corrigir e reaceitar 14 reprovado, seguir 15–18 e fechamento 19; novos títulos devem atender à régua desde a integração.

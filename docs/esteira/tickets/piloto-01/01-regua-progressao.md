@@ -56,3 +56,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ## Execução no Claude Code
 
 Após as dependências internas, com PILOTO-01 ativo, seguir `/implementar` para este ticket, usando TDD conforme costura, revisão de código, verificador, QG-1 e evidências/fingerprints reais da esteira. QG-2 por ticket somente se acionar `qg2NoTicket`; do contrário QG-2 como entrega no fechamento 19. Não modificar arquitetura ou requisitos fora do recorte; preservar dados fictícios no ensaio e histórico real, sem operação destrutiva. Entregar mensagem de commit e roteiro de homologação aplicável, com publicação controlada em develop após portões; sem deploy automático.
+
+## Atualização de 18/12/2026 (histórico preservado)
+
+A regra de fechamento parcial de progressão foi supersedida por PIL-P03-09..11 e 14a: exigir challenge real e PASS de todos os ativos no 19, sem reabrir 01. A baseline acima continua ponto de partida histórico e não representa os títulos/variantes do HEAD.

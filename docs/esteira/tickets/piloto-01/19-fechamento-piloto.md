@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14, 15, 16, 17, 18
 
-**Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
+**Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
 **Fecha entrega:** sim
 
@@ -19,8 +19,8 @@
 ## Critérios
 
 - [ ] PIL-P01/P02 — Boas-vindas e tutorial por perfil, Pular/Começar/Como funciona, UX mobile, privacidade, contraste, foco e ausência de regressão visual/funcional nos módulos; evidência dos protótipos aceitos e telas implementadas.
-- [ ] PIL-P03 — Matriz de todos os jogos ativos, níveis/fases/variantes e diagnóstico integral; PASS estrito dos cinco corrigidos e seis novos sem saturação/equivalência indevida, não regressão nos demais, achados preexistentes fora do recorte explicitamente encaminhados sem declarar PASS geral; verificar ajuda e controles com amostras em dispositivo.
-- [ ] PIL-P04 — Seis jogos integrados e aceites individuais registrados, incluindo cenário temático e evidências de escala/controle conforme J2D-VIS-01 e J2D-VIS-ACE-01..03 nos tickets 13–18; catálogo/carga repetível e progresso preservado; nenhuma reativação indevida.
+- [ ] PIL-P03 — Matriz de todos os jogos ativos, níveis/fases/variantes e diagnóstico integral; PASS estrito e evidência de desafio real de todos os ativos conforme PIL-P03-09..11; todos os achados de baixa dificuldade corrigidos, com testes por motor e ausência de saturação/equivalência indevida; nenhuma lacuna ou falso PASS geral; verificar ajuda e controles com amostras em dispositivo.
+- [ ] PIL-P04 — Seis jogos integrados e aceites individuais registrados, incluindo cenário temático e evidências de escala/controle conforme J2D-VIS-01 e J2D-VIS-ACE-01..03 nos tickets 13–18; catálogo/carga repetível e progresso independente; nenhuma reativação indevida; dispensar migração/backfill de dados fictícios conforme PIL-P03-11, preservar segurança e novos registros.
 - [ ] QP6 — Auditor de produto confere critérios e evidências; registrar limitações e achados concretos, sem declarar teste humano ou desempenho que não tenha sido executado. Preservar QG-2 histórico da V2 e registro de reprovação; não existe QG-3 aprovado anterior a reaproveitar.
 - [ ] Entrega técnica — Portões QG-2 e QG-3 integrais obrigatórios, um de cada no mesmo diff desde base fixa do Piloto 01, mais homologação humana solicitada apenas sobre amostras representativas e riscos/aceites obrigatórios; atualizar estado da demanda ativa só quando este piloto estiver formalmente ativo.
 
@@ -37,3 +37,14 @@ O [V2-EXPERIENCIA 07](../v2-experiencia/07-homologacao.md) foi TRANSFERIDO por r
 ## Execução no Claude Code
 
 Um ticket por sessão. /implementar este fechamento; executar QG-2 `--entrega --integral` e QG-3 `--entrega --integral`, ambos obrigatórios e únicos sobre a base fixa, incluindo smokes herdados não tocados pelo diff. Reaproveitar validações elegíveis apenas com evidência válida, mesma base e fingerprint. QG-2 no próprio ticket apenas pelo gatilho qg2NoTicket fora do fechamento. `/homologar` depois dos PASS, sem repetir QG-3 válido; registrar aceite na nova versão e consolidar o histórico. Publicar candidato técnico validado em develop pelo publicador, sem declarar aceite final pendente como PASS. Não executar deploy ou reset automático. Não usar dados reais na homologação.
+
+## Pendências humanas preservadas da suspensão do 14 (18/12/2026)
+
+- [ ] Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)
+- [ ] Humano: saudação sem horário, erro sem Tentar de novo, Quem acompanha você na lateral, rótulos por modo (ticket 11)
+- [ ] Humano (11a/11b): textos e decisões visuais listadas nos tickets
+- [ ] Limitação: texto a 200% em 320/390 px (menos achados que a V2)
+- [ ] Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)
+- [ ] Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado).
+
+As pendências específicas de 14 ficam no próprio ticket e exigem reaceite individual.
