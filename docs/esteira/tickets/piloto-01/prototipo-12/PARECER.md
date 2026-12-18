@@ -93,6 +93,14 @@ O aceite deve citar a versão (revisão v1 e o sha256 acima). Correções pedida
 7. Virar para paisagem. Ligar o "reduzir movimento" do sistema ou da bancada e conferir que o resultado aparece sem animação.
 8. Registrar: versão/sha256, aparelho, o que confundiu, decisões 1–5 e o aceite ou as correções pedidas.
 
-## Aceite humano
+## Aceite humano — 18/12/2026
 
-Pendente.
+**Decisão do humano responsável:** revisão v1 (sha256 `060e40901ac5f91243c0615e806dddc99e66423c8a05547789bdc5eecca6ff8b`) jogada no celular e **aprovada**, sem correções pedidas. A aprovação vale para a v1 como está, isto é, com a opção (a) das decisões 1 a 4 e a progressão da decisão 5:
+
+1. Ordem das comportas: vale *quais* comportas ficam abertas ao soltar a água, sem ordem no tempo.
+2. Custo da água: 1 gota por trecho e 2 por vazamento, com número e barra visíveis.
+3. A água é solta pela nascente (volante) ou pelo botão Soltar água; as comportas do caminho só abrem e fecham.
+4. Peças fixas com rebites mantidas.
+5. As seis fases são a referência de progressão para a matriz do ticket 13.
+
+Não registrado pelo humano: modelo do aparelho e pontos de confusão. Leitor de tela e texto a 200% continuam para o ticket 19. A aprovação do protótipo não equivale ao aceite integrado do ticket 13 (PIL-P04-04).

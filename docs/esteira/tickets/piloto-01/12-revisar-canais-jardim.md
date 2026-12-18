@@ -1,6 +1,6 @@
 # 12 — Revisar protótipo de Canais do Jardim
 
-**Status:** PENDING_HUMAN — 18/12/2026, base 164e953a127c8ed202d580e774fbc7ff0a12cdc4; técnico concluído: QG-1 PASS (sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef), revisão 2 eixos, verificador PASS. Falta o aceite humano da revisão v1.
+**Status:** COMPLETED — 18/12/2026, base 164e953a127c8ed202d580e774fbc7ff0a12cdc4; aceite humano da revisão v1 (sha256 060e40901ac5…) em 18/12/2026, jogada no celular, decisões 1–5 na opção da v1; QG-1 PASS (sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f, refeito após o registro do aceite); revisão 2 eixos; verificador PASS; publicado em 4ead912.
 
 **QG-2:** PENDENTE_ENTREGA
 
@@ -20,9 +20,9 @@ Revisar a mecânica de Canais conforme [registro original](../v2-curadoria/01-ca
 
 ## Critérios
 
-- [x] PIL-P04-01 — Protótipo revisado possui exemplos gradualmente mais complexos, montagem editável, retorno compreensível e alternativas resolúveis. A "ordem de abertura das comportas" do registro original não foi modelada como ordem no tempo; a marcação não cobre esse ponto até o aceite (decisão 1 do PARECER).
+- [x] PIL-P04-01 — Protótipo revisado possui exemplos gradualmente mais complexos, montagem editável, retorno compreensível e alternativas resolúveis. A "ordem de abertura das comportas" do registro original não foi modelada como ordem no tempo; aceito em 18/12/2026 como escolha de quais comportas ficam abertas (decisão 1 do PARECER).
 - [x] PIL-P04-03 — Toque, área útil, visual/controles, auxílio sob demanda, alternativas acessíveis e ativos licenciados coerentes com padrão vigente.
-- [ ] PIL-P04-01 — Aceite humano explícito da revisão jogável registrado; não aceitar automaticamente a versão antiga como revisão nova. **PENDING_HUMAN** — roteiro e decisões 1–5 em [PARECER](prototipo-12/PARECER.md#decisões-para-o-aceite-humano).
+- [x] PIL-P04-01 — Aceite humano explícito da revisão jogável registrado; não aceitar automaticamente a versão antiga como revisão nova. aprovada pelo humano em 18/12/2026, no celular — [PARECER](prototipo-12/PARECER.md#aceite-humano--18122026).
 
 ## Evidências
 
@@ -34,12 +34,13 @@ Revisar a mecânica de Canais conforme [registro original](../v2-curadoria/01-ca
 
 ## mensagemCommit
 
-```
-docs(jogos): revisão v1 jogável de Canais do Jardim para novo aceite
+Publicação técnica: 4ead912. Registro do aceite:
 
-Comportas, reservatório com gotas contadas e teste ao soltar a água da nascente,
-em seis fases resolúveis; dica em dois níveis e Como jogar na pausa.
-Verificador reproduzível com solucionador, axe e partida jogada por toque.
+```
+docs(jogos): registra aceite da revisão v1 de Canais do Jardim
+
+Revisão jogada no celular e aprovada sem correções; decisões 1 a 5
+ficam na opção da v1 e as seis fases orientam a integração do ticket 13.
 ```
 
 ## Execução no Claude Code

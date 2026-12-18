@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 12 PENDING_HUMAN — aceite da revisão v1 de Canais (prototipo-12/PARECER.md); 13 só após o aceite.",
-  "atualizadoEm": "2026-12-18",
+  "proximaAcao": "PILOTO-01: 12 COMPLETED (aceite da revisão v1 em 18/12); próximo: 13 — integrar Canais do Jardim conforme a v1 aprovada.",
+  "atualizadoEm": "2026-12-18T15:43:30.230Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,10 +22,10 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 12 PENDING_HUMAN — aceite da revisão v1 de Canais (prototipo-12/PARECER.md); 13 só após o aceite.",
+    "proximaAcao": "PILOTO-01: 12 COMPLETED (aceite da revisão v1 em 18/12); próximo: 13 — integrar Canais do Jardim conforme a v1 aprovada.",
     "ticketAtivo": {
       "ticket": "12-revisar-canais-jardim",
-      "estado": "PENDING_HUMAN",
+      "estado": "COMPLETED",
       "base": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
       "arquivos": [
         "docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html",
@@ -41,16 +41,15 @@
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
         "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "Humano (12): aceite da revisão v1 de Canais (sha256 060e40901ac5…), decisões 1–5 e roteiro em prototipo-12/PARECER.md; ticket 13 só após o aceite",
         "Ticket 13: não levar a Bancada de avaliação nem window.__canais para a integração"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: técnico concluído (QG-1 PASS, revisão 2 eixos, verificador PASS); aguardando aceite humano da revisão v1.",
+      "progresso": "18/12: técnico concluído e publicado (4ead912); aceite humano da revisão v1 registrado.",
       "revisao": "Padrões: 0 violações (duplicação solução→toques corrigida no motor). Especificação: sem ausência; gatilho da água (decisão 3) e ordem das comportas (decisão 1) ao humano.",
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T13-31-25-869Z.json"
+        "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T15-45-18-195Z.json"
       },
       "prototipo": {
         "arquivo": "docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html",
@@ -58,9 +57,10 @@
         "nota": "fingerprint da esteira ignora docs/esteira/tickets/; o protótipo é identificado pelo sha256"
       },
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
-      "mensagemCommit": "docs(jogos): revisão v1 jogável de Canais do Jardim para novo aceite\n\nComportas, reservatório com gotas contadas e teste ao soltar a água da nascente,\nem seis fases resolúveis; dica em dois níveis e Como jogar na pausa.\nVerificador reproduzível com solucionador, axe e partida jogada por toque.",
-      "notaVerificador": "Verificador PASS sobre sha256:cf1ce141…; delta posterior só em docs (ticket, estado, FILA regenerada); QG-1 refeito."
+      "verificadorFingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
+      "mensagemCommit": "docs(jogos): registra aceite da revisão v1 de Canais do Jardim\n\nRevisão jogada no celular e aprovada sem correções; decisões 1 a 5\nficam na opção da v1 e as seis fases orientam a integração do ticket 13.",
+      "notaVerificador": "Verificador PASS sobre o código do ticket (publicado em 4ead912); deltas posteriores só em docs (aceite no PARECER, ticket, estado, FILA regenerada); QG-1 refeito.",
+      "aceiteHumano": "Aprovado em 18/12/2026 no celular: revisão v1 sha256 060e40901ac5…, decisões 1–5 na opção da v1 (prototipo-12/PARECER.md). Leitor de tela e texto 200% seguem para o 19."
     },
     "ticketsEncerrados": [
       {
@@ -252,16 +252,16 @@
       "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
       "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram)."
     ],
-    "atualizadoEm": "2026-12-15",
+    "atualizadoEm": "2026-12-18T15:43:30.230Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T13:31:25.869Z",
+        "em": "2026-12-18T15:45:18.195Z",
         "base": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
-        "head": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
-        "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
+        "head": "4ead91213d379db8b044490c299ec72752f8d9d8",
+        "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
         "checagens": [
           {
             "nome": "lint",
@@ -282,7 +282,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T13-31-25-869Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T15-45-18-195Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -415,7 +415,7 @@
         }
       }
     },
-    "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef"
+    "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f"
   },
   "demandasConcluidas": [
     {
