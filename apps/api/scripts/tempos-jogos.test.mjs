@@ -16,6 +16,7 @@ const COM_TEMPO = [
   "orquestra-bosque",
   "feira-quintal",
   "canais-jardim",
+  "quebra-cabeca-clareira",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -62,6 +63,11 @@ test("Feira: tempo pelo nível mais exigente da fase, 30 s + 3 s por item da mai
 // PILOTO-01 13: um tempo por fase, pelo nível mais exigente (30 s + 4 s por gota do maior reservatório + fase).
 test("Canais do Jardim: 30 s + 4 s por gota do maior reservatório da fase nos quatro níveis + fase", () => {
   assert.deepEqual(tabela("canais-jardim"), [79,84,85,94,95,100,101,106,111,112,117,122,123,124,129]);
+});
+
+// PILOTO-01 14: um tempo por fase, pelo nível mais exigente (30 s + 5 s por peça + fase).
+test("Quebra-cabeça da Clareira: 30 s + 5 s por peça da fase com mais peças nos quatro níveis + fase", () => {
+  assert.deepEqual(tabela("quebra-cabeca-clareira"), [61,62,63,74,75,76,77,78,89,90,91,92,93,94,105]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

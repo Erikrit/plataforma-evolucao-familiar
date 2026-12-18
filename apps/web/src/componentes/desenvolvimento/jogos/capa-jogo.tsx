@@ -18,6 +18,7 @@ import capaPontos from "./arte/capas/ligue-pontos.webp";
 import capaMemoria from "./arte/capas/memoria.webp";
 import capaMenorMaior from "./arte/capas/menor-maior.webp";
 import capaOrquestra from "./arte/capas/orquestra-bosque.webp";
+import capaQuebraCabeca from "./arte/capas/quebra-cabeca-clareira.webp";
 import capaSudoku from "./arte/capas/sudoku-figuras.webp";
 import capaTrilha from "./arte/capas/trilha-estrelas.webp";
 
@@ -35,6 +36,7 @@ const CAPAS: Record<string, StaticImageData | string> = {
   memoria: capaMemoria,
   "menor-maior": capaMenorMaior,
   "orquestra-bosque": capaOrquestra,
+  "quebra-cabeca-clareira": capaQuebraCabeca,
   "sudoku-figuras": capaSudoku,
   "trilha-estrelas": capaTrilha,
 };

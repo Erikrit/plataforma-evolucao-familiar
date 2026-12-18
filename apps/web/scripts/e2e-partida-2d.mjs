@@ -43,6 +43,7 @@ import {
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
 import { CATALOGO_JOGO_CANAIS_V2 } from "../../api/prisma/catalogo-jogos-canais-v2.mjs";
+import { CATALOGO_JOGO_QUEBRA_CABECA_V2 } from "../../api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
@@ -1456,6 +1457,217 @@ async function jogarCanais(navegador, reduzido) {
   }
 }
 
+/**
+ * J2D-VIS-01 (ticket 14): em cada tamanho, a clareira da Trilha cobre o palco; peças da bandeja e
+ * silhuetas com 44 px ou mais; contagem e aviso na tela sem rolagem; em paisagem baixa, ao lado do quadro.
+ * Ampliação proporcional: o quadro passa do protótipo (640 px no máximo) só até onde a contagem cabe.
+ * Paisagem baixa: quadro pela altura da tela; as vagas da bandeja medem o que couber (limite registrado
+ * no ticket), com teclado como alternativa. Termina de volta em 320 × 640.
+ */
+async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
+  const TAMANHOS = [
+    { nome: "320", width: 320, height: 640, larguraMin: 300 },
+    { nome: "390", width: 390, height: 844, larguraMin: 370 },
+    { nome: "768", width: 768, height: 1024, larguraMin: 640 },
+    { nome: "1280", width: 1280, height: 900, larguraMin: 640 },
+    { nome: "paisagem-667", width: 667, height: 375, larguraMin: 0, lateral: true },
+    { nome: "paisagem-844", width: 844, height: 390, larguraMin: 0, lateral: true },
+  ];
+  const medidas = {};
+  for (const t of TAMANHOS) {
+    await pagina.setViewportSize({ width: t.width, height: t.height });
+    await capturar(pagina, `quebra-cabeca-${rotulo}-${t.nome}-${reduzido ? "reduzido" : "animado"}`);
+    const m = await pagina.evaluate(() => {
+      const svg = document.querySelector('svg[aria-label^="Clareira com"]');
+      const caixa = svg.getBoundingClientRect();
+      const raiz = svg.closest('[class*="raiz"]');
+      const dentro = (el) => {
+        const c = el.getBoundingClientRect();
+        return c.top >= 0 && c.left >= 0 && c.bottom <= window.innerHeight + 0.5 && c.right <= window.innerWidth + 0.5;
+      };
+      const contagem = [...raiz.querySelectorAll("strong")].find((el) => /de \d+ peças/.test(el.textContent ?? ""));
+      const lado = (sel) => [...document.querySelectorAll(sel)].map((g) => g.querySelector("rect").getBoundingClientRect()).map((c) => Math.min(c.width, c.height));
+      return {
+        largura: caixa.width,
+        direitaQuadro: caixa.right,
+        fundo: getComputedStyle(raiz).backgroundImage,
+        palcoInteiro: raiz.getBoundingClientRect().height >= window.innerHeight - 1,
+        rolagem: raiz.scrollHeight - raiz.clientHeight,
+        pecas: lado("[data-peca]"),
+        silhuetas: lado("[data-silhueta]"),
+        controles: [contagem, raiz.querySelector('[role="status"]')].map(dentro),
+        esquerdaContagem: contagem.getBoundingClientRect().left,
+      };
+    });
+    const r = `quebra-cabeça ${rotulo} ${t.nome}:`;
+    assert.match(m.fundo, /trilha\/clareira|clareira/, `${r} palco sem o cenário da clareira`);
+    assert.ok(m.palcoInteiro, `${r} cenário não preenche o palco`);
+    assert.ok(m.largura >= t.larguraMin, `${r} quadro com ${Math.round(m.largura)} px (mínimo ${t.larguraMin})`);
+    if (!t.lateral) {
+      assert.ok([...m.pecas, ...m.silhuetas].every((a) => a >= 44), `${r} alvo menor que 44 px (${[...m.pecas, ...m.silhuetas].map(Math.round)})`);
+    }
+    assert.ok(m.rolagem <= 1, `${r} palco rola ${m.rolagem} px`);
+    assert.deepEqual(m.controles, [true, true], `${r} contagem e aviso fora da tela`);
+    if (t.lateral) assert.ok(m.esquerdaContagem >= m.direitaQuadro, `${r} contagem não está ao lado do quadro`);
+    medidas[t.nome] = { quadro: Math.round(m.largura), menorPeca: Math.round(Math.min(...m.pecas)), menorSilhueta: Math.round(Math.min(...m.silhuetas)) };
+  }
+  await pagina.setViewportSize({ width: 320, height: 640 });
+  console.log(`  quebra-cabeça ${rotulo} (${reduzido ? "reduzido" : "animado"}): ${JSON.stringify(medidas)}`);
+}
+
+/** Ponto do SVG (unidades 500 × 520) na tela. */
+async function pontoNaTela(pagina, [x, y]) {
+  return pagina.evaluate(([px, py]) => {
+    const svg = document.querySelector('svg[aria-label^="Clareira com"]');
+    const p = new DOMPoint(px, py).matrixTransform(svg.getScreenCTM());
+    return { x: p.x, y: p.y };
+  }, [x, y]);
+}
+
+/** Centro da área de toque da peça, na tela, depois que ela para de voltar à bandeja (transição de .2 s). */
+async function centroDaPeca(pagina, peca) {
+  const rect = pagina.locator(`[data-peca="${peca}"] rect`).first();
+  let antes = await rect.boundingBox();
+  for (let i = 0; i < 20; i += 1) {
+    await pagina.waitForTimeout(60);
+    const agora = await rect.boundingBox();
+    if (Math.abs(agora.x - antes.x) < 0.5 && Math.abs(agora.y - antes.y) < 0.5) break;
+    antes = agora;
+  }
+  return { x: antes.x + antes.width / 2, y: antes.y + antes.height / 2 };
+}
+
+async function arrastar(pagina, de, para) {
+  await pagina.mouse.move(de.x, de.y);
+  await pagina.mouse.down();
+  for (let i = 1; i <= 8; i += 1) await pagina.mouse.move(de.x + ((para.x - de.x) * i) / 8, de.y + ((para.y - de.y) * i) / 8);
+  await pagina.mouse.up();
+}
+
+/**
+ * PILOTO-01, ticket 14 (PIL-P04-03): Quebra-cabeça da Clareira no fluxo comum, com o protótipo aprovado
+ * (Fácil f8). Toque na peça e na silhueta (errada e certa), arraste até o encaixe e para fora, dica em dois
+ * níveis com peça e silhueta destacadas, Como jogar e Recomeçar na pausa, teclado (Enter), rotação sem
+ * perder o progresso, saída sem conclusão e uma única conclusão; tamanhos com a fase de 12 peças (Expert
+ * f15); com e sem movimento reduzido.
+ */
+async function jogarQuebraCabeca(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_QUEBRA_CABECA_V2;
+  const fase = jogo.fases[7].configuracao.cenarios[0];
+  const maior = jogo.fases[14].configuracao.niveis.expert.cenarios[0];
+  const opcoes = { reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true, viewport: { width: 320, height: 640 } };
+  const url = urlPartida(jogo);
+
+  // Fase de 12 peças: tamanhos, alvos e paisagem.
+  {
+    const { contexto } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "quebra-cabeca", fase: maior } }], opcoes);
+    try {
+      const { pagina, erros } = await novaPagina(contexto);
+      await pagina.goto(url);
+      await pagina.locator("[data-peca]").first().waitFor();
+      assert.equal(await pagina.locator("[data-peca]").count(), 12);
+      await verificarCenaQuebraCabeca(pagina, reduzido, "12-pecas");
+      semErrosInesperados(erros, "quebra-cabeça 12 peças");
+    } finally {
+      await fecharContexto(contexto);
+    }
+  }
+
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "quebra-cabeca", fase } }], opcoes);
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const peca = (i) => pagina.locator(`[data-peca="${i}"]`);
+    const silhueta = (i) => pagina.locator(`[data-silhueta="${i}"]`);
+    const contagem = (n) => pagina.getByText(`${n} de 8 peças`);
+    const aviso = (texto) => pagina.getByRole("status").filter({ hasText: texto });
+    await pagina.goto(url);
+    await peca(0).waitFor();
+    await pagina.getByText("Junte as 4 figuras.").first().waitFor();
+    await contagem(0).waitFor();
+    await capturar(pagina, `quebra-cabeca-pronta-${reduzido ? "reduzido" : "animado"}`);
+    const lateral = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(lateral <= 0, "quebra-cabeça: rolagem lateral em 320 px");
+    await verificarCenaQuebraCabeca(pagina, reduzido, "prototipo");
+
+    // Toque: escolher a peça, silhueta errada (volta e segue escolhida), silhueta certa.
+    await peca(3).tap();
+    await aviso(/Pássaro, metade direita: procure a silhueta/).waitFor();
+    assert.equal(await peca(3).getAttribute("aria-pressed"), "true");
+    await silhueta(0).tap();
+    await aviso("Esse contorno é diferente").waitFor();
+    await contagem(0).waitFor();
+    await silhueta(1).tap();
+    await aviso("Peça encaixada: Pássaro, metade direita.").waitFor();
+    await contagem(1).waitFor();
+    assert.equal(await peca(3).count(), 0, "peça encaixada deixa de ser botão");
+
+    // Arraste para fora de toda silhueta: volta à bandeja com orientação.
+    await arrastar(pagina, await centroDaPeca(pagina, 2), await pontoNaTela(pagina, [250, 40]));
+    await aviso("Solte a peça em cima da silhueta").waitFor();
+    await contagem(1).waitFor();
+    // Arraste até a metade esquerda do pássaro (o dedo fica 12 unidades abaixo da peça): figura completa.
+    const [ax, ay] = fase.figuras[1].alvo;
+    await arrastar(pagina, await centroDaPeca(pagina, 2), await pontoNaTela(pagina, [ax - 17, ay + 12]));
+    await aviso("Figura completa: Pássaro!").waitFor();
+    await contagem(2).waitFor();
+
+    // Dica: 1º pedido orienta sem destacar; 2º destaca uma peça e a silhueta dela.
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /Compare o contorno/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[class*=destaque]").count(), 0);
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /brilha/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 1);
+    assert.equal(await pagina.locator("[data-silhueta][class*=destaque]").count(), 1);
+
+    // Pausa: Como jogar e Recomeçar.
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Como jogar" }).click();
+    await pagina.getByText("Cada figura foi cortada em duas peças.").waitFor();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    await contagem(0).waitFor();
+
+    // Teclado: Enter escolhe a peça em foco e encaixa na silhueta em foco.
+    await peca(0).focus();
+    await pagina.keyboard.press("Enter");
+    assert.equal(await peca(0).getAttribute("aria-pressed"), "true");
+    await silhueta(0).focus();
+    await pagina.keyboard.press(" ");
+    await contagem(1).waitFor();
+    // Girar o aparelho não perde o que foi encaixado (o Chromium só redimensiona fora da tela cheia).
+    await pagina.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));
+    await pagina.setViewportSize({ width: 640, height: 320 });
+    await contagem(1).waitFor();
+    await pagina.setViewportSize({ width: 320, height: 640 });
+
+    // Sair no meio não conclui.
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+
+    // Resolver só por toques, do início: uma conclusão.
+    await pagina.goto(url);
+    await peca(0).waitFor();
+    for (const p of fase.ordem) {
+      await peca(p).tap();
+      await silhueta(Math.floor(p / 2)).tap();
+    }
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
+    await capturar(pagina, `quebra-cabeca-concluida-${reduzido ? "reduzido" : "animado"}`);
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "quebra-cabeça");
+    console.log(`ok — quebra-cabeça: toque, arraste, dica 2 níveis, pausa, teclado, rotação, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await fecharContexto(contexto);
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   if (process.argv.includes("--cobrinha")) {
@@ -1470,6 +1682,10 @@ try {
     await jogarCanais(navegador, false);
     await jogarCanais(navegador, true);
     console.log("e2e-partida-2d: Canais 2/2");
+  } else if (process.argv.includes("--quebra-cabeca")) {
+    await jogarQuebraCabeca(navegador, false);
+    await jogarQuebraCabeca(navegador, true);
+    console.log("e2e-partida-2d: Quebra-cabeça 2/2");
   } else if (process.argv.includes("--feira")) {
     await jogarFeira(navegador, false);
     await jogarFeira(navegador, true);
@@ -1503,6 +1719,8 @@ try {
   await jogarFeira(navegador, true);
   await jogarCanais(navegador, false);
   await jogarCanais(navegador, true);
+  await jogarQuebraCabeca(navegador, false);
+  await jogarQuebraCabeca(navegador, true);
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await jogarCristais(navegador, { movimentoReduzido: false });

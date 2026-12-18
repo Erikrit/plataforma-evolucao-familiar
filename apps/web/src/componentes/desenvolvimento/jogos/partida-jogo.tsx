@@ -83,6 +83,12 @@ const TabuleiroCanais = tabuleiroSobDemanda(
   "Preparando o jardim…",
 );
 
+// PILOTO-01, ticket 14: Quebra-cabeça da Clareira (protótipo aprovado), pela mesma carga sob demanda.
+const TabuleiroQuebraCabeca = tabuleiroSobDemanda(
+  () => import("./quebra-cabeca/tabuleiro").then((m) => m.TabuleiroQuebraCabeca),
+  "Preparando a clareira…",
+);
+
 /** Mesa da tentativa; `resultado` congela tempo e dica na conclusão, para o reenvio mandar o mesmo. */
 type Mesa = InicioPartida & { chave: string; resultado?: ResultadoTentativa };
 type Avaliacao = { estrelas: number; melhor: number };
@@ -282,6 +288,18 @@ function Tabuleiro({
           aoReiniciar={aoReiniciar}
         />
       );
+    case "quebra-cabeca":
+      return (
+        <TabuleiroQuebraCabeca
+          fase={conteudo.fase}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoEscolherFase={aoEscolherFase}
+          aoReiniciar={aoReiniciar}
+        />
+      );
     case "cristais":
       return (
         <TabuleiroCristais
@@ -387,7 +405,8 @@ export function PartidaJogo({
   // V2-PALCO 08: a trilha/mapa fica acessível desde a primeira visita.
   const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais"
     || jogo.tipoMecanica === "cobrinha" || jogo.tipoMecanica === "orquestra"
-    || jogo.tipoMecanica === "feira" || jogo.tipoMecanica === "canais";
+    || jogo.tipoMecanica === "feira" || jogo.tipoMecanica === "canais"
+    || jogo.tipoMecanica === "quebra-cabeca";
   const mapaNaPausa = pausaPropria || placasDeMesa;
   const abrirMapa = useCallback(() => setMapaAberto(true), []);
   const faseAtualNoMapa = primeiraFasePendente(fasesMapa) ?? fase.numero;

@@ -1389,8 +1389,61 @@ const motorCanais: MotorJogo<CenarioCanais[]> = {
   },
 };
 
+/**
+ * Quebra-cabeça da Clareira (PILOTO-01, ticket 14): figuras com silhueta no SVG 500 × 520 e corte
+ * vertical ou horizontal; `ordem` lista cada peça (2 × figura + lado) uma vez, na ordem da bandeja.
+ * Figuras conhecidas, área e separação das silhuetas ficam no check-quebra-cabeca e na régua, com o
+ * mesmo motor do tabuleiro (quebra-cabeca/motor.ts).
+ */
+type FiguraQuebraCabeca = { figura: string; alvo: [number, number]; corte: "v" | "h" };
+export type CenarioQuebraCabeca = Readonly<{ figuras: readonly FiguraQuebraCabeca[]; ordem: readonly number[] }>;
+
+function invalidoQuebraCabeca(): never {
+  throw new BadRequestException("Cenário de Quebra-cabeça da Clareira inválido.");
+}
+
+function lerCenarioQuebraCabeca(bruto: unknown): CenarioQuebraCabeca {
+  const c = exigirObjeto(bruto, "quebra-cabeca");
+  if (!Array.isArray(c.figuras) || c.figuras.length < 2 || c.figuras.length > 6) invalidoQuebraCabeca();
+  const nomes = new Set<string>();
+  const figuras = c.figuras.map((item: unknown): FiguraQuebraCabeca => {
+    const f = exigirObjeto(item, "quebra-cabeca");
+    if (typeof f.figura !== "string" || !/^[a-z]{2,20}$/.test(f.figura) || nomes.has(f.figura)) invalidoQuebraCabeca();
+    nomes.add(f.figura);
+    if (f.corte !== "v" && f.corte !== "h") invalidoQuebraCabeca();
+    if (!Array.isArray(f.alvo) || f.alvo.length !== 2 || !inteiroEntre(f.alvo[0], 0, 500) || !inteiroEntre(f.alvo[1], 0, 520)) {
+      invalidoQuebraCabeca();
+    }
+    return { figura: f.figura, alvo: [f.alvo[0], f.alvo[1]], corte: f.corte };
+  });
+  const total = figuras.length * 2;
+  const ordem = c.ordem;
+  if (!Array.isArray(ordem) || ordem.length !== total) invalidoQuebraCabeca();
+  const vistas = new Set<number>();
+  for (const peca of ordem) {
+    if (!inteiroEntre(peca, 0, total - 1) || vistas.has(peca)) invalidoQuebraCabeca();
+    vistas.add(peca);
+  }
+  return { figuras, ordem: [...(ordem as number[])] };
+}
+
+const motorQuebraCabeca: MotorJogo<CenarioQuebraCabeca[]> = {
+  id: "quebra-cabeca",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "quebra-cabeca");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Quebra-cabeça da Clareira sem cenários.");
+    }
+    return cenarios.map(lerCenarioQuebraCabeca);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "quebra-cabeca", fase: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
   canais: motorCanais as MotorJogo,
+  "quebra-cabeca": motorQuebraCabeca as MotorJogo,
   cobrinha: motorCobrinha as MotorJogo,
   orquestra: motorOrquestra as MotorJogo,
   feira: motorFeira as MotorJogo,

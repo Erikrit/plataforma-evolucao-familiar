@@ -32,6 +32,7 @@ const CORES: Record<string, { fundo: string; traço: string }> = {
   "orquestra-bosque": { fundo: "#EEF0FF", traço: "#3B3FA0" },
   "feira-quintal": { fundo: "#FFF6E0", traço: "#8A5A00" },
   "canais-jardim": { fundo: "#E6F4FB", traço: "#1B5E8A" },
+  "quebra-cabeca-clareira": { fundo: "#EEF5E6", traço: "#3E6B2E" },
   "trilha-estrelas": { fundo: "#FFF1E3", traço: "#A8480A" },
 };
 
@@ -230,6 +231,12 @@ function desenho(jogoId: string) {
         <path d="M10 22h18a8 8 0 0 1 8 8v18" strokeWidth="6" />
         <path d="M30 44h8M30 50h8" />
         <path d="M48 14c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12Z" fill="#7FD3E6" />
+      </>;
+    case "quebra-cabeca-clareira":
+      // PILOTO-01, ticket 14: figura cortada em duas metades com encaixe (desenho original).
+      return <>
+        <path d="M30 14H14v36h16V36a4 4 0 0 1 0-8Z" />
+        <path d="M36 14h14v36H36V36a4 4 0 0 0 0-8Z" strokeDasharray="4 3" />
       </>;
     case "feira-quintal":
       return <>

@@ -1,0 +1,203 @@
+/*
+ * Quebra-cabeça da Clareira (PILOTO-01, ticket 14): mecânica do protótipo aprovado no palco da plataforma.
+ * J2D-VIS-01: a clareira ao luar da Trilha (arte local já servida) cobre o palco inteiro, inclusive atrás
+ * do HUD; o quadro do jogo (clareira ao entardecer, silhuetas e bandeja) fica numa moldura dourada.
+ */
+.raiz {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  padding: var(--hud-topo, 3.5rem) .25rem var(--hud-base, 3.5rem);
+  background: #0b1f2e url("../arte/trilha/clareira.webp") center / cover no-repeat;
+  color: #fff3d4;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.painel {
+  display: grid;
+  gap: .4rem;
+  /* Ampliação proporcional (J2D-VIS-01): o quadro cresce até onde a contagem e o aviso cabem. */
+  width: min(100%, 720px, calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 4.5rem) * 500 / 520));
+  min-width: min(100%, 300px);
+  justify-items: stretch;
+}
+
+.cena {
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid #e1b36a;
+  box-shadow: 0 0 0 2px #5b3b22, 0 12px 26px #050f18cc;
+  background: #33507a;
+}
+
+.cena svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cena [role="button"] {
+  cursor: pointer;
+}
+
+.cena [role="button"]:focus {
+  outline: none;
+}
+
+.cena [role="button"]:focus-visible .anel,
+.cena [role="button"]:hover .anel {
+  opacity: .95;
+}
+
+.cena [role="button"][aria-disabled="true"] {
+  cursor: default;
+}
+
+.anel {
+  fill: none;
+  stroke: #fff3a0;
+  stroke-width: 3;
+  stroke-dasharray: 5 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Contorno da silhueta e corpo da peça (cores e traço do protótipo). */
+.contorno {
+  fill: #435c44;
+  fill-opacity: .7;
+  stroke: #fcdda2;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+}
+
+.corpo {
+  stroke: #4a3b38;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.peca {
+  transition: transform .2s ease;
+}
+
+/* Arrastar a peça pela tela inteira sem rolar a página. */
+.pegavel {
+  cursor: grab;
+  touch-action: none;
+}
+
+.arrastada {
+  cursor: grabbing;
+  transition: none;
+}
+
+.escolhida .corpo {
+  stroke: #fff4a5;
+  stroke-width: 4;
+}
+
+.escolhida .anel {
+  opacity: 1;
+  stroke-dasharray: none;
+}
+
+/* Encaixada não recebe toque (protótipo): o toque chega à silhueta embaixo, que ainda espera a outra metade. */
+.encaixada {
+  pointer-events: none;
+}
+
+.encaixada .corpo {
+  stroke: #fff0b0;
+}
+
+.destaque .anel {
+  opacity: 1;
+  stroke-width: 5;
+  stroke-dasharray: none;
+  animation: pulso 1.1s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% { stroke-width: 2; }
+}
+
+.vagalumes circle {
+  animation: brilho 2.6s ease-in-out infinite;
+}
+
+.vagalumes circle:nth-child(2n) {
+  animation-delay: -1.3s;
+}
+
+.vagalumes circle:nth-child(3n) {
+  animation-delay: -.7s;
+}
+
+@keyframes brilho {
+  50% { opacity: .25; }
+}
+
+/* Placa escura sobre o cenário: contagem e aviso legíveis sobre qualquer parte da arte. */
+.placar {
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+}
+
+.contagem,
+.status:not(:empty) {
+  border: 1px solid #e1b36a;
+  border-radius: 999px;
+  background: rgb(8 30 40 / 84%);
+  padding: 2px 12px;
+}
+
+.contagem {
+  white-space: nowrap;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  font-weight: 650;
+}
+
+.status:not(:empty) {
+  border-radius: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peca {
+    transition: none;
+  }
+
+  .destaque .anel,
+  .vagalumes circle {
+    animation: none;
+  }
+}
+
+/* Paisagem baixa: quadro à esquerda, contagem e aviso à direita. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .painel {
+    width: min(100%, 900px);
+    grid-template-columns: auto minmax(160px, 1fr);
+    align-items: center;
+    gap: .4rem .8rem;
+  }
+
+  .cena {
+    width: calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 1rem) * 500 / 520);
+    max-width: 62vw;
+  }
+}

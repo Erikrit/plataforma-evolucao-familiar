@@ -374,6 +374,9 @@ const METRICAS = {
   // PILOTO-01, ticket 13 (PIL-P04-02): peças que a água encontra na solução mais fácil; no empate, peças a
   // mudar desde o início, comportas no caminho, montagens que o reservatório elimina e canteiros.
   canais: { principal: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas", "canteiros"] },
+  // PILOTO-01, ticket 14 (PIL-P04-02): peças a encaixar; no empate, pares de figuras de contorno parecido
+  // (mesma família) ou mais figuras cortadas na horizontal.
+  "quebra-cabeca": { principal: "pecas", secundarias: ["parecidas", "horizontais"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1110,6 +1113,26 @@ function espelharCanais(fase) {
   };
 }
 
+/** Quebra-cabeça da Clareira: o motor do tabuleiro (fonte única) confere a forma e mede; ver `quebra-cabeca/motor.ts`. */
+const motorQuebraCabeca = () => fonteWeb("componentes/desenvolvimento/jogos/quebra-cabeca/motor");
+
+function avaliarQuebraCabeca(fase) {
+  const M = motorQuebraCabeca();
+  const forma = M.problemasDeForma(fase);
+  if (forma.length) return { metricas: { pecas: 0, parecidas: 0, horizontais: 0 }, falhas: forma.map((p) => ["solucao", p]) };
+  return { metricas: { ...M.medir(fase) }, falhas: [] };
+}
+
+/** Mesma fase espelhada (esquerda ↔ direita): não conta como variante nova. */
+function espelharQuebraCabeca(fase) {
+  const { LARGURA } = motorQuebraCabeca();
+  const trocar = (peca) => (fase.figuras[Math.floor(peca / 2)].corte === "v" ? peca ^ 1 : peca);
+  return {
+    figuras: fase.figuras.map((f) => ({ ...f, alvo: [LARGURA - f.alvo[0], f.alvo[1]] })),
+    ordem: [...fase.ordem].reverse().map(trocar),
+  };
+}
+
 function avaliarCristais({ celulas, config }) {
   const falhas = [];
   const { tamanho, tipos, meta } = config;
@@ -1301,6 +1324,12 @@ const MOTORES = {
     avaliar: avaliarCanais,
     chave: (fase) => JSON.stringify(fase),
     espelhos: (fase) => [JSON.stringify(espelharCanais(fase))],
+  },
+  "quebra-cabeca": {
+    variantes: (config) => config.cenarios ?? [],
+    avaliar: avaliarQuebraCabeca,
+    chave: (fase) => JSON.stringify(fase),
+    espelhos: (fase) => [JSON.stringify(espelharQuebraCabeca(fase))],
   },
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),

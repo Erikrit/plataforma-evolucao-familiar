@@ -284,6 +284,19 @@ test("Canais do Jardim passa a régua estrita nos 4 níveis × 15 fases × 2 var
   }
 });
 
+// PILOTO-01, ticket 14 (PIL-P04-02): título novo do P04 entra fiscalizado de forma estrita.
+test("Quebra-cabeça da Clareira passa a régua estrita nos 4 níveis × 15 fases × 2 variantes", () => {
+  const { migrados } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("quebra-cabeca-clareira"));
+  const jogo = real.jogos.find((j) => j.id === "quebra-cabeca-clareira");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "quebra-cabeca-clareira").map((a) => a.id), []);
+  assert.equal(jogo.status, "PASS");
+  for (const nivel of NIVEIS) {
+    assert.equal(jogo.niveis[nivel].length, 15, nivel);
+    for (const fase of jogo.niveis[nivel]) assert.equal(fase.variantes.length, 2, `${nivel} fase ${fase.fase}`);
+  }
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];

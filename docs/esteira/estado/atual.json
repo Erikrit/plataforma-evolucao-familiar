@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 13 COMPLETED (aceite visual/integrado em 18/12); próximo: 14 — integrar Quebra-cabeça da Clareira.",
-  "atualizadoEm": "2026-12-18T19:40:05.375Z",
+  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN — aceite do Quebra-cabeça da Clareira no celular; depois, 15.",
+  "atualizadoEm": "2026-12-18T20:51:26.092Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,14 +22,45 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 13 COMPLETED (aceite visual/integrado em 18/12); próximo: 14 — integrar Quebra-cabeça da Clareira.",
+    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN — aceite do Quebra-cabeça da Clareira no celular; depois, 15.",
     "ticketAtivo": {
-      "ticket": "13-canais-jardim",
-      "estado": "COMPLETED",
-      "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
+      "ticket": "14-quebra-cabeca-clareira",
+      "estado": "PENDING_HUMAN",
+      "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
       "arquivos": [
-        "docs/esteira/tickets/piloto-01/13-canais-jardim.md",
-        "docs/esteira/FILA.md"
+        "CREDITOS.md",
+        "apps/api/package.json",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/prisma/tempos-jogos.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/check-quebra-cabeca.mjs",
+        "apps/api/scripts/gerar-quebra-cabeca.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/api/scripts/tempos-jogos.test.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/web/package.json",
+        "apps/web/scripts/catalogo-capas-08d.test.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "apps/web/scripts/quebra-cabeca-motor.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/arte/capas/quebra-cabeca-clareira.webp",
+        "apps/web/src/componentes/desenvolvimento/jogos/capa-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/figuras.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/motor.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.module.css",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/catalogo-visual-jogos.ts",
+        "docs/esteira/FILA.md",
+        "docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md"
       ],
       "pendencias": [
         "Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)",
@@ -37,26 +68,36 @@
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
         "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado)."
+        "Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado).",
+        "Humano (14): jogabilidade do Quebra-cabeça no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03; Produto: peças 39–41 px em paisagem baixa, diferenças do protótipo, matriz/tempo/títulos/figuras."
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: correção visual publicada em 7829686; aceite visual/integrado do Presidente registrado; 14 liberado.",
-      "revisao": "Padrões: 0 violações, 5 julgamentos (números mágicos/cores repetidas, baixo risco; e2e extraído em verificarCenaCanais). Especificação: lacunas de evidência corrigidas (alvos, controles na tela, sem rolagem, laterais); reserva 8rem após rolagem de 3 px em 1280×900.",
-      "mensagemCommit": "docs(jogos): registra aceite integrado de Canais do Jardim\n\nCorreção visual ao luar aprovada pelo Presidente; ticket 13 concluído e 14 liberado.",
-      "qg1": "PASS sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
+      "progresso": "18/12: técnico concluído (QG-1, e2e, revisão, verificador PASS); aguarda aceite no celular; 15 não liberado.",
+      "qg1": "PASS sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
       "evidencias": [
-        "QG-1 PASS 5/5 sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+        "QG-1 PASS 9/9 sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22 (código verificado)",
         "checagem e2e-partida-2d PASS 31/31 (build de produção, mesmo fingerprint)",
-        "capturas locais 320/390/768/1280/667×375/844×390, animado e reduzido (não versionadas)",
-        "Registro do aceite: QG-1 PASS 3/3 sobre o delta só de docs desde 7829686 — sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a"
+        "check-quebra-cabeca OK; carga oficial local 3x idempotente",
+        "Fechamento: FILA regenerada; QG-1 PASS 9/9 sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0; verificador PASS no delta só de docs"
       ],
-      "baseCorrecao": "e204aae456b992bf558021b8998ec9a3503a7c37",
-      "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04.",
-      "notaVerificador": "Verificador PASS sobre o código da correção (publicado em 7829686, sha256:ef48c293…); delta posterior só em docs (ticket, estado, FILA regenerada); QG-1 refeito sobre esse delta."
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
+      "mensagemCommit": "feat(jogos): integra Quebra-cabeça da Clareira conforme o protótipo aprovado\n\nJuntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fases × 2 variantes pela matriz figuras/parecidas/cortes, validados pela régua estrita; o aceite no celular segue pendente.",
+      "revisao": "Padrões: 0 violações, 6 julgamentos (2 corrigidos). Especificação: âncora da metade realinhada ao protótipo; diferenças e limitação em paisagem registradas para o Produto."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "13-canais-jardim",
+        "estado": "COMPLETED",
+        "commit": "09f9ec7",
+        "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
+        "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04.",
+        "mensagemCommit": "fix(jogos): Canais do Jardim ao luar e jardim na largura do palco",
+        "encerradoEm": "2026-12-18"
+      },
       {
         "ticket": "12-revisar-canais-jardim",
         "estado": "COMPLETED",
@@ -164,78 +205,6 @@
         "aceiteHumano": "Presidente 17/12/2026: seis decisões aprovadas; MOD-02 sem parentesco/tratamento no título da Rotina.",
         "mensagemCommit": "docs(experiencia): registrar aceite do protótipo v1 e liberar a base visual",
         "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "06-ajuda-e-controles",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "9402ce2",
-        "base": "3c1be19a1fbe53290b59893bcefaf18ee4300df6",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:af4090cc76e8f0fdd0dcecaf51e0143ef106e096d07d53ac8e696ffe8f6c8d97",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho 320 px retrato/paisagem; e2e:tempo-jogos e e2e:partida-2d na entrega.",
-        "mensagemCommit": "feat(jogos): ajuda sob demanda e setas ágeis na Entrega no jardim",
-        "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "08-apresentacao-perfis",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "e3cc919",
-        "base": "463f6771b0445f1422dbd7af241242e9ccc0808a",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:dff5c94863650e84e9a30acc27b0c9ef2a1797533e1ebe2995cd69bd168e764b",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura no aparelho das telas 2–4 e dos perfis Responsável e Integrante (contas fictícias).",
-        "mensagemCommit": "feat(fundacao): minitutorial por perfil orienta os primeiros passos",
-        "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "07-boas-vindas-publicas",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "463f677",
-        "base": "46577254d4c4bb5c45b2ac3985293ab917e28819",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:c367d3e24afc7ad4dbd1b1ef00d86b2a8f279dc89d981ceec255e2a849e03ac0",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: leitura humana do tom, contraste e das duas rotas públicas no aparelho.",
-        "mensagemCommit": "feat(fundacao): boas-vindas públicas comunicam o valor da plataforma",
-        "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "05-feira",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "4657725",
-        "base": "521c58bf9c957562ace04db4ffc9e04bde19feaf",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:03affd116c83d462ecd0eecfac389da64b209cd32978cde9dea1742bcb844561",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: aparelho nas fases 1/8/15 de cada nível e fronteiras; altura em 320x568 com cesta de 11 e zoom 200%; tempo e estrelas (DIF-10).",
-        "mensagemCommit": "feat(jogos): progressão real na Feira do Quintal nos quatro níveis",
-        "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "04-cobrinha",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "521c58b",
-        "base": "283aafda90dc0430c5d14515ee2eec85345d6654",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:6da99803eef9a85f91623dce458cef5182cdea32287fd784e042c9755b273db0",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: amostras no aparelho 1/8/15 por nível (incl. Fácil f4 v1 e f9 v1) e legibilidade de até 48 segmentos.",
-        "mensagemCommit": "feat(jogos): progressão real na Cobrinha e saídas que não travam a partida",
-        "encerradoEm": "2026-12-17"
-      },
-      {
-        "ticket": "03-trilha-estrelas",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "4afd290",
-        "base": "9dc046b1e2b7c5ea662c283df01638cc99e60d78",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:43fe315f54d5beda2f05ccc50edf8d5796684cf28e3c6666a41eec171a4933da",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 (fases 1/8/15; pedras médio f3 v1 e f11 v1)",
-        "mensagemCommit": "feat(jogos): progressão real na Trilha das Estrelas nos quatro níveis",
-        "encerradoEm": "2026-12-15"
       }
     ],
     "criteriosAceite": [
@@ -264,10 +233,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T19:41:32.395Z",
-        "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
-        "head": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
-        "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
+        "em": "2026-12-18T20:53:47.091Z",
+        "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
+        "head": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
+        "fingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0",
         "checagens": [
           {
             "nome": "lint",
@@ -286,9 +255,45 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T19-41-32-395Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T20-53-47-091Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -341,19 +346,22 @@
         },
         "e2e-partida-2d": {
           "status": "PASS",
-          "em": "2026-12-18T19:07:07.862Z",
-          "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
-          "head": "e204aae456b992bf558021b8998ec9a3503a7c37",
-          "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+          "em": "2026-12-18T20:49:07.153Z",
+          "base": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
+          "head": "09f9ec727e012c06f49425de6b3a879ebd0778f4",
+          "fingerprint": "sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
               "status": "PASS",
               "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 0
+              "exit": 0,
+              "servidores": [
+                "web-local: reiniciada (processo anterior ao build do disco)"
+              ]
             }
           ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-18T19-07-07-862Z.json"
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-18T20-49-07-153Z.json"
         },
         "smoke-e1-entrada": {
           "status": "PASS",
@@ -421,7 +429,7 @@
         }
       }
     },
-    "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a"
+    "fingerprint": "sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0"
   },
   "demandasConcluidas": [
     {

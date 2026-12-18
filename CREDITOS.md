@@ -72,6 +72,10 @@ O cenário `feira/feira.webp` reproduz o WebP incorporado ao protótipo Feira-do
 
 Arte vetorial própria do projeto, desenhada em código (SVG em `canais/tabuleiro.tsx`) a partir da [revisão v1](docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html) aceita em 18/12/2026: jardim, canos de cobre, nascente com volante, comportas, canteiros, flores, vazamento e gota vazia. Sem imagem externa, sem atribuição de terceiros e sem custo (PAL-09); o tabuleiro não baixa imagem e usa a fonte do sistema (PAL-10). A capa `arte/capas/canais-jardim.webp` (600×400, 11 kB) é o mesmo desenho, convertido em WebP com sharp, já instalado; a figura 💧 (`1f4a7`) sobre ela é Twemoji 17.0.3, CC-BY 4.0, já presente no projeto.
 
+## Quebra-cabeça da Clareira
+
+Arte vetorial própria do projeto, desenhada em código (SVG em `quebra-cabeca/figuras.tsx` e `quebra-cabeca/tabuleiro.tsx`) a partir do [protótipo aprovado](docs/esteira/tickets/v2-curadoria/referencias-aprovadas/Quebra-Cabeca-da-Clareira-8-Pecas.html): coelho, pássaro, morango e pera vêm do protótipo; raposa, gato, coruja, pato, maçã, laranja, tartaruga e caracol seguem o mesmo traço; costura com encaixe, silhuetas tracejadas, céu ao entardecer, vaga-lumes e bandeja de madeira. O palco reaproveita `arte/trilha/clareira.webp`, já servida pela Trilha das Estrelas (sem peso novo). Sem imagem externa, sem atribuição de terceiros e sem custo (PAL-09); o tabuleiro não baixa imagem própria e usa a fonte do sistema (PAL-10). A capa `arte/capas/quebra-cabeca-clareira.webp` (600×400, 8 kB) é o mesmo desenho, convertido em WebP com sharp, já instalado; a figura 🧩 (`1f9e9`) sobre ela é Twemoji 17.0.3, CC-BY 4.0, já presente no projeto.
+
 ## Capas do catálogo de Jogos Digitais (PALCO 08D)
 
 Protótipo aprovado em 08/12/2026: [Catalogo-Jogos-Digitais-Completo.html](docs/esteira/tickets/v2-palco-jogos/referencia-08d/Catalogo-Jogos-Digitais-Completo.html). Em `apps/web/src/componentes/desenvolvimento/jogos/arte/capas/`, em 09/12/2026:

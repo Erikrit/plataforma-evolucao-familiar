@@ -1,6 +1,7 @@
 # 14 — Integrar Quebra-cabeça da Clareira
 
-**Status:** PENDING
+**Status:** PENDING_HUMAN — 18/12/2026; técnico concluído (QG-1 PASS sha256:f926cdc3… após FILA regenerada; código verificado em sha256:eba11f04…, e2e-partida-2d PASS 31/31, verificador PASS). Aceite humano no celular (PIL-P04-04, J2D-VIS-ACE-01..03) pendente; não libera o 15.
+**QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 13, 01, 02, 03, 04, 05, 06
 
@@ -33,3 +34,42 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 ## Execução no Claude Code
 
 Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push controlados para develop após portões; PR, merge e deploy humanos.
+
+## Decisões de implementação
+
+- [motor] Mecânica do protótipo em `quebra-cabeca/motor.ts`, fonte única para tabuleiro, régua, gerador e check (via fonteWeb): figura cortada em duas metades com a mesma costura; arraste com tolerância 43 e âncora da metade -17/+19 do protótipo; toque na peça e depois na silhueta; peça errada volta à bandeja e segue escolhida. A API valida só a forma do cenário (2–6 figuras, corte, ordem completa).
+- [toque] Silhueta inteira é um alvo (100 × 100) e a metade é definida pela peça escolhida, como o arraste do protótipo já fazia (tolerância medida pela figura). Peça encaixada não recebe toque. Soltar sobre outra silhueta mostra "Esse contorno é diferente" (o protótipo só devolvia a peça), igual ao fluxo por toque.
+- [progressão] Matriz própria (gerar-quebra-cabeca.mjs): figuras 2 → 6 (peças, métrica principal); no empate, pares de figuras de contorno parecido (mesma família: frutas, aves, orelhudos, casco) ou figuras cortadas na horizontal. 4 níveis × 15 fases × 2 variantes, cada fase cresce sobre a anterior e sobre o nível de baixo (régua estrita); variantes com figuras diferentes, exceto quando só as quatro frutas atendem (4 figuras, 6 pares).
+- [referências] Fácil f8 v1 = protótipo aprovado idêntico (figuras, silhuetas, ordem da bandeja); demais geradas com semente fixa, dados congelados.
+- [tempo] Provisório (DIF-10): 30 s + 5 s × peças da fase com mais peças entre os níveis + número da fase (61–105 s).
+- [catálogo] Ativo, ordem 32, 5–12 anos, raciocínio; capa SVG própria (webp 8 kB), ícone, tema CRISTAIS reaproveitado. Oito figuras novas no traço do protótipo (raposa, gato, coruja, pato, maçã, laranja, tartaruga, caracol); cogumelo evitado por existir no cenário.
+- [cenário] J2D-VIS-01: palco inteiro com `arte/trilha/clareira.webp` (arte local já servida, mesma identidade da Trilha); quadro do jogo com céu ao entardecer, morros discretos, vaga-lumes (ociosos, estáticos com movimento reduzido) e bandeja de madeira com moldura dourada. Nenhuma figura decorativa na área de ação.
+- [escala] Ampliação proporcional escolhida: o quadro cresce com a tela até 720 px, limitado pela altura que deixa contagem e aviso visíveis (protótipo fixo em 640 px). viewBox 500×520 mantido. A bandeja foi generalizada para 4–12 peças (uma linha até 4; duas linhas em y 392/472, escala 0,74; 12 peças 0,63) — no protótipo, 8 peças em y 423/486 a 0,86 se sobrepunham entre as linhas.
+
+## Evidências
+
+- QG-1 final: PASS 9/9 — sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0 (após FILA regenerada; verificador PASS no delta só de docs). Código verificado em sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22; checagem e2e-partida-2d PASS 31/31 no build de produção, mesmo fingerprint; verificador PASS, fingerprint conferido.
+- QG-1 (antes da revisão): PASS 9/9 (lint, typecheck, testes-afetados, authz, check-e4, check-e5, regua-jogos, regua-niveis, smoke-lan-sug) — sha256:f816deee…
+- check-quebra-cabeca: 4 × 15 × 2 pela matriz, régua estrita sem achado, protótipo idêntico no Fácil f8, solução direta e pela dica, motor da API aceita e recusa forma inválida; gerador `--conferir` OK; quebra-cabeca-motor.test 7/7; testes web 215/215.
+- regua-niveis --estrito: portão PASS, quebra-cabeca-clareira [estrito] PASS.
+- Carga oficial local 3×: mesmos totais (30 jogos, 450 fases); `quebra-cabeca-clareira` ativo com 15 fases.
+- e2e `jogarQuebraCabeca` (animado e reduzido, build de produção): toque (errado/certo), arraste para fora e até o encaixe, dica em 2 níveis (peça e silhueta destacadas), Como jogar/Recomeçar na pausa, teclado (Enter/Espaço), rotação sem perder o encaixe, saída sem conclusão e uma conclusão.
+- Tamanhos (fase de 12 peças e protótipo): quadro 306/376/714/643 px em 320/390/768/1280; menor peça 45/56/106/95 px, menor silhueta 61/75/143/129 px; contagem e aviso na tela, sem rolagem; paisagem 667×375 e 844×390 com contagem ao lado do quadro.
+- Orçamento: cenário reaproveitado (318 kB já servidos pela Trilha), capa 8 kB, tabuleiro sob demanda sem imagem própria; sem dependência nova.
+- Revisão: Padrões 0 violações (6 julgamentos; nome do índice do nível e ordem de import corrigidos). Especificação: âncora da metade realinhada ao protótipo (-17/+19); diferenças e lacunas registradas abaixo.
+
+## Para o Produto
+
+- Limitação: em paisagem baixa (667×375, 844×390) as peças da bandeja medem 39–41 px (silhuetas 52–55 px); alternativa por teclado. Aceitar ou pedir ajuste da bandeja.
+- Diferenças do protótipo: bandeja generalizada (posições e escala), silhueta inteira como alvo de toque, aviso "contorno diferente" também no arraste, dica em dois níveis (PIL-P04-03).
+- Faixa 5–12 anos, matriz (figuras/parecidas/cortes), fórmula de tempo, títulos das fases, figuras novas, capa/ícone/tema.
+- Jogo ativo no catálogo antes do aceite integrado no celular (como em Canais).
+- Aceite humano pendente: jogabilidade no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03.
+
+## mensagemCommit
+
+```
+feat(jogos): integra Quebra-cabeça da Clareira conforme o protótipo aprovado
+
+Juntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fases × 2 variantes pela matriz figuras/parecidas/cortes, validados pela régua estrita; o aceite no celular segue pendente.
+```

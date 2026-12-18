@@ -59,6 +59,13 @@ const FORMULAS = {
     const configs = [config, ...Object.values(config.niveis ?? {})];
     return 30 + 4 * maior(configs.flatMap((nivel) => nivel.cenarios.map((c) => c.reservatorio))) + numero;
   },
+  // Quebra-cabeça da Clareira (PILOTO-01 14): 30 s + 5 s por peça da fase com mais peças entre os quatro
+  // níveis + número da fase. Um tempo por fase, pelo nível mais exigente, como na Feira e em Canais.
+  // Calibração humana no DIF-10.
+  "quebra-cabeca-clareira": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    return 30 + 5 * maior(configs.flatMap((nivel) => nivel.cenarios.map((c) => 2 * c.figuras.length))) + numero;
+  },
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

@@ -21,6 +21,7 @@ import { CATALOGO_JOGO_COBRINHA_V2 } from "./catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "./catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "./catalogo-jogos-feira-v2.mjs";
 import { CATALOGO_JOGO_CANAIS_V2 } from "./catalogo-jogos-canais-v2.mjs";
+import { CATALOGO_JOGO_QUEBRA_CABECA_V2 } from "./catalogo-jogos-quebra-cabeca-v2.mjs";
 import { enriquecerCatalogoComNiveis } from "./niveis-catalogo.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
@@ -46,6 +47,8 @@ const CATALOGO_JOGOS_E5_BRUTO = [
   ...CATALOGO_JOGO_FEIRA_V2,
   // PILOTO-01, ticket 13 (P04): Canais do Jardim, níveis próprios.
   ...CATALOGO_JOGO_CANAIS_V2,
+  // PILOTO-01, ticket 14 (P04): Quebra-cabeça da Clareira, níveis próprios.
+  ...CATALOGO_JOGO_QUEBRA_CABECA_V2,
 ];
 
 /** V2-PALCO 08B: ativos ganham Médio/Difícil/Expert por deslocamento de fase. */
