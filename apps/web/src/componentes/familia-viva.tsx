@@ -282,6 +282,19 @@ export const BotaoSobDemanda = forwardRef<
 });
 
 /**
+ * Pontos de quebra da grade de contêiner em duas colunas (protótipo: `.duas`, a partir de
+ * 700 px de conteúdo). Em rem (11c): com texto a 200% o ponto dobra e a tela fica em uma
+ * coluna; em px, a coluna lateral espremia os botões.
+ */
+export const QUEBRAS_DUAS_COLUNAS = {
+  xs: "43.75rem",
+  sm: "50rem",
+  md: "56.25rem",
+  lg: "62.5rem",
+  xl: "68.75rem",
+};
+
+/**
  * Tela de Cuidados (MOD-01): corpo e campos `md` a 18 px, para leitura por pessoas
  * idosas. `larga` libera as duas colunas da Rotina acima de 700 px de conteúdo.
  */

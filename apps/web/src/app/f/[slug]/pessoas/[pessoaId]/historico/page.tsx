@@ -293,7 +293,7 @@ export default function PaginaHistorico() {
           subtitulo="Acontecimentos do período, dos mais recentes aos mais antigos."
         />
 
-        {carregando ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
+        {carregando && !autenticado ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
         <MensagemFeedback erro={erro} />
 
         {!autenticado && !carregando ? (
@@ -357,6 +357,9 @@ export default function PaginaHistorico() {
                 ) : null}
               </Stack>
             </CartaoSecao>
+
+            {/* 11c: o carregamento fica abaixo do período, onde entram os dados; acima, o cartão pulava (CLS 0,14 a 0,16). */}
+            {carregando ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
 
             {podeVer && grupos.length === 0 ? (
               <EstadoVazio

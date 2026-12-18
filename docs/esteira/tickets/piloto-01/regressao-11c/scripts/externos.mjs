@@ -1,0 +1,10 @@
+import { pathToFileURL } from "node:url";
+const vt = await import(pathToFileURL(process.cwd() + "/scripts/esteira/verificar-tela.mjs").href);
+const { chromium } = await vt.carregarNavegador(process.cwd());
+const b = await chromium.launch(); const ctx = await b.newContext();
+await ctx.request.post("http://localhost:3001/sessoes",{data:{email:"admin@pef.local",senha:"admin-local",familiaSlug:"oliveira"}});
+const ext = new Set(); let total=0; ctx.on("request", r => { total++; const u = new URL(r.url()); if (!["localhost","127.0.0.1"].includes(u.hostname) && u.protocol.startsWith("http")) ext.add(u.origin); });
+const F="oliveira",C="pessoa_laurinha_seed",I="pessoa_vovo_seed";
+const p = await ctx.newPage();
+for (const r of [`/f`,`/f/${F}/entrar`,`/f/${F}`,`/f/${F}/pessoas/${C}`,`/f/${F}/pessoas/${I}/cuidados`,`/f/${F}/pessoas/${I}/cuidados/medicamentos`,`/f/${F}/pessoas/${C}/desenvolvimento/biblioteca`,`/f/${F}/pessoas/${C}/desenvolvimento/biblioteca/jogos`,`/f/${F}/pessoas/${C}/historico`,`/f/${F}/pessoas/${C}/resumo`,`/f/${F}/gerenciar-familia`,`/f/${F}/como-funciona`]) await p.goto("http://localhost:3000"+r,{waitUntil:"networkidle"});
+console.log("requisicoes", total, "origens externas:", JSON.stringify([...ext])); await b.close();

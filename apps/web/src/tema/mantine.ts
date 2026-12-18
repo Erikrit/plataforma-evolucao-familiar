@@ -145,6 +145,9 @@ export const temaPef = createTheme({
         root: {
           background: coresPef.primariaSuave,
           padding: rem(4),
+          // 11c: "Brincadeiras" e "Personalizado" não cabem num terço de 320 px nem com texto
+          // a 200%; a opção que não cabe desce de linha em vez de sair do cartão.
+          flexWrap: "wrap",
         },
         label: {
           // Alvo de toque de 44 px (Guia §2; proposto no ticket 12, feito no 13).

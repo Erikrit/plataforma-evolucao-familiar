@@ -75,6 +75,8 @@ export default function PaginaMedicamentos() {
     useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
+  // 11c: sem lista carregada (falha), não mostrar "Nenhum medicamento cadastrado".
+  const [listaCarregada, setListaCarregada] = useState(false);
   const [enviandoForm, setEnviandoForm] = useState(false);
   const [mostrarCadastro, setMostrarCadastro] = useState(false);
   const [selecionado, setSelecionado] = useState<MedicamentoLista | null>(null);
@@ -123,6 +125,7 @@ export default function PaginaMedicamentos() {
 
   const carregar = useCallback(async (pessoaId: string) => {
     setLista(await listarMedicamentos(pessoaId));
+    setListaCarregada(true);
   }, []);
 
   useEffect(() => {
@@ -274,7 +277,7 @@ export default function PaginaMedicamentos() {
     }
   }
 
-  const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
+  const podeVer = autenticado && !carregando && listaCarregada && !erro?.startsWith("Acesso");
   const vigentes = lista.filter(
     (m) => m.status === "ativo" || m.status === "rascunho",
   );

@@ -28,6 +28,7 @@ import {
   CartaoSecao,
   ICONES_SITUACAO_DOSE,
   LinhaItem,
+  QUEBRAS_DUAS_COLUNAS,
   SeloDose,
   Seta,
   SvgIcone,
@@ -214,7 +215,8 @@ export default function PaginaRotinaCuidados() {
     }
   }
 
-  const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
+  // 11c: sem rotina carregada (falha), nem "Nada previsto para hoje" nem lista: só o erro.
+  const podeVer = autenticado && !carregando && rotina != null && !erro?.startsWith("Acesso");
   const proximo = rotina?.proximoCuidado ?? null;
   const medicamentos = (rotina?.secoes.medicamentos ?? []).filter(
     (c) =>
@@ -318,7 +320,7 @@ export default function PaginaRotinaCuidados() {
           // Duas colunas quando o conteúdo passa de 700 px (protótipo: `.duas`).
           <Grid
             type="container"
-            breakpoints={{ xs: "700px", sm: "800px", md: "900px", lg: "1000px", xl: "1100px" }}
+            breakpoints={QUEBRAS_DUAS_COLUNAS}
             gutter="lg"
           >
             <Grid.Col span={{ base: 12, xs: 7 }}>

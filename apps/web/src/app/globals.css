@@ -286,7 +286,9 @@ a.mantine-Card-root:hover {
   box-shadow: var(--pef-sombra-alta);
 }
 
-/* O Card zera o contorno: o cartão-link precisa do foco visível do teclado. */
+/* O Card zera o contorno: o cartão-link e o cartão-botão (Rotina) precisam do foco
+   visível do teclado (11c: o cartão-botão ficava sem indicador). */
+.mantine-Card-root[role="button"]:focus-visible,
 a.mantine-Card-root:focus-visible {
   outline: 3px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;

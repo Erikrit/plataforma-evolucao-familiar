@@ -108,6 +108,8 @@ export default function PaginaConsultasExames() {
     useState<ErroValidacaoCuidados | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
+  // 11c: sem listas carregadas (falha), não mostrar "Nenhum compromisso listado".
+  const [listaCarregada, setListaCarregada] = useState(false);
   const [enviandoForm, setEnviandoForm] = useState(false);
   const [acaoGestao, setAcaoGestao] = useState(false);
 
@@ -161,6 +163,7 @@ export default function PaginaConsultasExames() {
     ]);
     setConsultas(c);
     setExames(e);
+    setListaCarregada(true);
   }, []);
 
   useEffect(() => {
@@ -401,7 +404,7 @@ export default function PaginaConsultasExames() {
     }
   }
 
-  const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
+  const podeVer = autenticado && !carregando && listaCarregada && !erro?.startsWith("Acesso");
   const vazio = proximas.length === 0 && anteriores.length === 0;
   function abrirItem(item: ItemLista, confirmar: "realizada" | null = null) {
     setConfirmacaoStatus(confirmar);

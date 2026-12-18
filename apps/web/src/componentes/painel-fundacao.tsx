@@ -31,7 +31,7 @@ import { acoesCartaoInicio, dataDeHoje, quandoDestaque, type AcaoCartaoInicio } 
 import { rotaFamilia } from "@/lib/rotas-familia";
 import { rotuloPapelExperiencia } from "@/lib/rotulos-experiencia";
 import { AvatarPessoa } from "@/componentes/avatar-pessoa";
-import { IconeArea, Seta, SvgIcone, VISUAL_AREA } from "@/componentes/familia-viva";
+import { IconeArea, QUEBRAS_DUAS_COLUNAS, Seta, SvgIcone, VISUAL_AREA } from "@/componentes/familia-viva";
 import { PALETA_PESSOAS, corDaPessoa } from "@/tema/cor-pessoa";
 import { coresPef } from "@/tema/tokens";
 
@@ -361,7 +361,7 @@ export function PainelFundacao() {
       {/* Duas colunas quando o conteúdo passa de 700 px (protótipo: `.duas`). */}
       <Grid
         type="container"
-        breakpoints={{ xs: "700px", sm: "800px", md: "900px", lg: "1000px", xl: "1100px" }}
+        breakpoints={QUEBRAS_DUAS_COLUNAS}
         gutter="lg"
       >
         <Grid.Col span={{ base: 12, xs: 7 }}>{principal}</Grid.Col>
@@ -379,7 +379,9 @@ function GradePessoas({ children }: { children: ReactNode }) {
       style={{
         display: "grid",
         gap: "var(--mantine-spacing-md)",
-        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))",
+        // 11c: mínimo em rem (250 px com texto a 100%); em px, com texto a 200% as duas
+        // colunas quebravam o nome no meio da palavra e cortavam "Desenvolvimento".
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 15.625rem), 1fr))",
       }}
     >
       {children}

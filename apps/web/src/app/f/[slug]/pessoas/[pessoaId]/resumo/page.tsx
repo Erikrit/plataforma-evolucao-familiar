@@ -354,7 +354,7 @@ export default function PaginaResumo() {
           subtitulo="Visão do período — relatos da família, sem diagnóstico."
         />
 
-        {carregando ? <EstadoCarregando rotulo="Carregando resumo…" /> : null}
+        {carregando && !autenticado ? <EstadoCarregando rotulo="Carregando resumo…" /> : null}
         <MensagemFeedback erro={erro ?? erroExport} />
 
         {!autenticado && !carregando ? (
@@ -411,6 +411,9 @@ export default function PaginaResumo() {
                 ) : null}
               </Stack>
             </CartaoSecao>
+
+            {/* 11c: o carregamento fica abaixo do período, onde entram os dados; acima, o cartão pulava (CLS 0,14). */}
+            {carregando ? <EstadoCarregando rotulo="Carregando resumo…" /> : null}
 
             {podeVer ? (
               <Stack gap="xl">
