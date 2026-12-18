@@ -14,6 +14,14 @@
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Farol-da-Clareira.html) sem substituir o conceito da mecânica: colocar espelhos em bases e orientar o feixe ao farol; ampliar quantidade de reflexões, alternativas e obstáculos, com soluções verificáveis.
 
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Bosque noturno, colinas e torre do farol; espelhos/bases/feixe legíveis, decoração não parece obstáculo ou reflexão; estoque sempre acessível.
+- **Área de ação:** SVG de referência 500×442: escala uniforme de todo o cenário; preservar fonte, bases, espelhos, alvo, reflexões, tolerâncias e controles. Não mover objetos para preencher a tela.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
 ## Critérios
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.

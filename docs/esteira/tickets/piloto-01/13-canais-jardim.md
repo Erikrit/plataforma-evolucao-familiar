@@ -1,6 +1,6 @@
 # 13 — Integrar Canais do Jardim
 
-**Status:** PENDING_HUMAN — 18/12/2026; técnico concluído (QG-1 PASS, verificador PASS), aceite no celular pendente
+**Status:** PENDING_HUMAN — 18/12/2026; técnico concluído (QG-1 PASS, verificador PASS), aceite de jogabilidade comunicado pelo Presidente com ressalva visual; correção e aceite integrado final pendentes
 **QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 12, 01, 02, 03, 04, 05, 06
@@ -14,6 +14,16 @@
 ## O que entregar
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Canais-do-Jardim.html) sem substituir o conceito da mecânica: conduzir água por trechos, bifurcações, controle de distribuição e planejamento de ordem; usar a revisão aceita em 12, não congelar a versão HTML antiga.
+
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Jardim ao luar, vegetação discreta nas bordas, água turquesa distinguível, nascente/canos/comportas/canteiros claros. Reutilizar a ambientação local coerente com a Trilha e recursos compartilhados; reduzir o aspecto de placa verde isolada sem sacrificar contraste.
+- **Área de ação:** SVG 500×420: ampliar a projeção uniformemente apenas se couber HUD e ações; manter dimensões lógicas, CEL, posições, alvos e caminhos. Em paisagem baixa, manter controles laterais; não alterar motor, reservatório ou matriz.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
+**Aceite parcial do Presidente (18/12/2026):** na integração publicada em `de52295fc7508020a9de367de14e9b7c347409eb`, jogabilidade aprovada com ressalva: fundo verde sem cenário temático e ação concentrada no quadro. Corrigir apenas apresentação, com possibilidade de ampliação proporcional de baixo impacto autorizada; não repetir aceite de conceito do 12 nem modificar motor/catálogo/fases/tempos/estrelas. A validação visual e regressão focal da correção e o registro do aceite aplicável em celular permanecem pendentes; manter PENDING_HUMAN até resolver, sem liberar 14. Evidências técnicas históricas abaixo não comprovam a correção futura.
 
 ## Critérios
 

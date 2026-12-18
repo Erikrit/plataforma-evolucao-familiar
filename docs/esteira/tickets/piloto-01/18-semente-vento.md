@@ -14,6 +14,14 @@
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Semente-ao-Vento.html) sem substituir o conceito da mecânica: cortar cordas para conduzir semente ao vaso; variar posição, restrições, obstáculos e planejamento/coordenação, sem depender de gestos inacessíveis.
 
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Bosque ao entardecer/noite, galho, vegetação e vaso destacados; decoração fora da trajetória, sem sugerir vento/obstáculos inexistentes.
+- **Área de ação:** SVG de referência 480×444: ampliar somente renderização com transformação de ponteiro correta; preservar âncoras, corda, gravidade, piso, obstáculos, alcance de corte e trajetórias. Manter alternativa de corte por botão/toque/teclado.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
 ## Critérios
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.

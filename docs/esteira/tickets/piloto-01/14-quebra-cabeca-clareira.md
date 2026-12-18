@@ -14,6 +14,14 @@
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Quebra-Cabeca-da-Clareira-8-Pecas.html) sem substituir o conceito da mecânica: juntar os dois pedaços de cada figura por arraste ou toque; variar número de figuras, similaridade visual e posicionamento; não trocar a mecânica por quebra-cabeça genérico.
 
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Clareira crepuscular com animais/frutas nas peças, solo e vegetação discretos; bandeja e silhuetas de encaixe bem definidas. Não colocar figuras decorativas confundíveis com peças na área de ação.
+- **Área de ação:** SVG de referência 500×520: escala uniforme das peças, estoque e encaixes; preservar posições relativas e tolerância de encaixe, arraste e alternativa por toque. Não transformar em quebra-cabeça genérico.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
 ## Critérios
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.

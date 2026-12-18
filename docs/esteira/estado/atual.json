@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — aceite de Canais do Jardim no celular; 14 aguarda esse aceite.",
+  "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — jogabilidade aprovada com ressalva visual; retomar correção no próprio 13, validar e registrar aceite antes de liberar 14.",
   "atualizadoEm": "2026-12-18T16:42:59.017Z",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 13 IN_PROGRESS — integrar Canais do Jardim conforme a revisão v1 aceita.",
+    "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — jogabilidade aprovada com ressalva visual; retomar correção no próprio 13, validar e registrar aceite antes de liberar 14.",
     "ticketAtivo": {
       "ticket": "13-canais-jardim",
       "estado": "PENDING_HUMAN",
@@ -67,7 +67,7 @@
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
         "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "13: aceite humano no celular (início/meio/fim de cada nível) antes do ticket 14; Produto: faixa 5–12 × 4–8, jogo ativo, matriz/tempo/títulos/capa; e2e jogarCanais no QG-2 de entrega"
+        "13: jogabilidade aprovada pelo Presidente (de52295) com ressalva visual; adequar cenário conforme J2D-VIS-01, avaliar ampliação proporcional de baixo impacto, regressão focal e aceite visual/integrado aplicável antes de liberar 14. Preservar pendências de evidência em aparelho (início/meio/fim por nível), avaliar faixa 5–12 × menção 4–8 e metadados/tempo; e2e jogarCanais no QG-2 de entrega."
       ],
       "qg2": "PENDENTE_ENTREGA",
       "progresso": "18/12: assumido no fluxo manual; integração da revisão v1 aceita (prototipo-12).",

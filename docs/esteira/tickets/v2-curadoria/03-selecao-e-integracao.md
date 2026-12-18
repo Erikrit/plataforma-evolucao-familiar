@@ -4,6 +4,8 @@
 
 A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recorte para os **seis** conceitos/protótipos já aprovados em 08/12/2026; preserva a aprovação histórica e substitui a seleção de três vagas restantes. A integração ocorre gradualmente, no Piloto 01, após a transferência do fechamento da V2 e a correção da régua e controles comuns (Piloto 01, tickets 01–06). Não reativar títulos retirados, nem Oficina das Pontes (reprovado) ou Barquinho no Rio.
 
+**Alinhamento visual de 18/12/2026 (Presidente e Conselho, L2):** os seis protótipos mantêm seus aceites de conceito; a integração adota [J2D-VIS-01 e a regra de área responsiva](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d), conforme orientações específicas dos tickets 13–18. Os HTML históricos não precisam ser redesenhados nem reaprovados. A ampliação é permitida somente na apresentação de baixo impacto; ambientes e arte próprios por título, sem alterar a mecânica. Aceites individuais permanecem.
+
 ## Requisitos vigentes da curadoria
 
 - **PIL-P04-01:** integrar os seis candidatos do [acervo aprovado](referencias-aprovadas/README.md) na ordem abaixo, sem exigir repetição do aceite de conceito dos cinco protótipos já aprovados. Canais exige revisão de mecânica e novo aceite da revisão jogável antes de integrar.

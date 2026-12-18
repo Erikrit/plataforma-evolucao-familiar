@@ -14,6 +14,14 @@
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Bubbler-Orbita-das-Bolhas.html) sem substituir o conceito da mecânica: mirar e soltar para agrupar três bolhas iguais; evoluir configuração, distribuição, ângulos e planejamento de disparos, não apenas velocidade.
 
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Céu estrelado sobre clareira/lago, lua discreta fora da grade e da mira; bolhas e símbolos contrastados; sem decoração confundível com alvos.
+- **Área de ação:** Canvas de referência 420×520: ampliar CSS/renderização mantendo proporção e ajuste de coordenadas do ponteiro; DPR só dentro do orçamento. Não mudar limites, grade, raio, ângulos, colisão, rebote ou física para ocupar a tela.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
 ## Critérios
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.

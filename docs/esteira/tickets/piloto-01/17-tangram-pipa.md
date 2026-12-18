@@ -14,6 +14,14 @@
 
 Integrar o [protótipo aprovado](../v2-curadoria/referencias-aprovadas/Tangram-Pipa-do-Ceu.html) sem substituir o conceito da mecânica: compor silhuetas com as sete peças, por arraste ou seleção e encaixe, incluindo rotação; evoluir silhuetas e apoios, manter alternativa por toque.
 
+## Adequação visual da integração
+
+Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d) como orientação de implementação; a referência HTML aprovada preserva a mecânica, não congela a apresentação final.
+
+- **Cenário:** Céu violeta/azul estrelado, pipa/silhueta com contraste, nuvens fora dos encaixes; bandeja e guias claramente diferenciadas.
+- **Área de ação:** SVG de referência 500×490: escalar palco, polígonos, peças, silhueta e alvos em conjunto; preservar rotação e encaixe sem deformar nem alterar tolerâncias; conferir peças menores em tela estreita e alternativa por toque.
+- [ ] J2D-VIS-ACE-01..03 — evidência comparativa de cenário, escala escolhida, toque/teclado, HUD e mesma mecânica/progresso, com orçamento e movimento reduzido; aceite integrado antes do sucessor.
+
 ## Critérios
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.

@@ -28,7 +28,7 @@ Achados estáticos rastreáveis na base examinada: `apps/api/prisma/niveis-catal
 - P03: catálogo/carga oficial × régua de conteúdo por nível, testes de motor/solucionabilidade e e2e de partida/mapa; primeiro registrar baseline e implantar fiscalização incremental, depois corrigir por jogo; não exigir todos os jogos saneados no primeiro ticket. No fechamento, verificar catálogo ativo integral: PASS estrito nos cinco corrigidos e seis novos; não regressão nos demais e diagnóstico explícito dos achados fora do recorte, sem falso PASS geral. Evitar reexecutar checagens se evidência válida e causa raiz ainda não foi corrigida.
 - P01: rotas públicas, apresentação autenticada, teste de perfil, storage de visualização existente e acessibilidade; não mexer em permissão/endpoint por apresentação.
 - P02: protótipo isolado → aceite humano → tokens/componentes → aplicação por módulos com regressão responsiva, acessibilidade e desempenho mensurado. Mantine atual é ponto de partida; POC de nova lib só se ganho demonstrado e demanda própria quando material. Não confundir referência exploratória com visual aceito.
-- P04: cada título tem referência própria, matriz e testes de resolubilidade, jogabilidade, carga repetível e progresso segregado; aprovados como conceito não são automaticamente jogos integrados homologados.
+- P04: cada título tem referência própria, matriz e testes de resolubilidade, jogabilidade, carga repetível e progresso segregado; aplicar a diretriz de cenário temático e ampliação proporcional de baixo impacto em J2D-VIS-01 (18/12/2026), conforme os tickets 13–18; aprovados como conceito não são automaticamente jogos integrados homologados.
 
 ## Ordem de execução
 
