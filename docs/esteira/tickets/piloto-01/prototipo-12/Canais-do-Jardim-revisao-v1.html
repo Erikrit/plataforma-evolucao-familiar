@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="versao" content="revisao-v1">
+<title>Canais do Jardim · revisão v1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 15%,#254f3b,#0e241e 85%);color:#fff0cd;font:16px/1.4 system-ui,sans-serif}
+main{width:min(100% - 24px,630px);margin:auto;padding:12px 0 20px}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font:700 clamp(24px,6vw,40px)/1.05 Georgia,serif;margin:4px 0;flex:1 1 auto}
+#fase{color:#fbe1a2;font-weight:750;white-space:nowrap}
+.acoes{display:flex;gap:8px}
+button{font:inherit;font-weight:750;cursor:pointer;color:#fff0cc;background:#254e3c;border:1px solid #8aa683;border-radius:12px;padding:9px 14px;min-height:48px;min-width:48px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button svg{width:20px;height:20px;flex:none}
+button.primario{background:#f8d281;color:#203820;border-color:#f8d281}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #ffe382;outline-offset:3px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+#objetivo{font-weight:750;margin:0}
+.gotas{display:flex;align-items:center;gap:6px;font-weight:750;color:#d5f7f3}
+.gotas .barra{width:110px;height:14px;border-radius:7px;background:#163b33;border:1px solid #6fb7b0;overflow:hidden}
+.gotas .nivel{height:100%;background:#58d0e0;transition:width .2s}
+.cena{border-radius:24px;overflow:hidden;border:2px solid #779468;box-shadow:0 12px 26px #0a1d16aa;background:#4a7549}
+.cena svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.barra-baixo{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+#status,#dica{margin:8px 0 0;min-height:24px}
+#dica{color:#ffe7a8}
+#dica:empty{display:none}
+[role=button]{cursor:pointer}
+[role=button]:focus{outline:none}
+[role=button]:focus-visible .anel,[role=button]:hover .anel{opacity:.95}
+.anel{fill:none;stroke:#ffdf8d;stroke-width:3;stroke-dasharray:5 5;opacity:0;pointer-events:none}
+.destaque .alvo-dica{opacity:1}
+.alvo-dica{fill:none;stroke:#fff7c2;stroke-width:5;opacity:0;pointer-events:none;animation:pulso 1.1s ease-in-out infinite}
+@keyframes pulso{50%{stroke-width:2}}
+.giro{transition:transform .18s ease}
+.agua{stroke-dasharray:3 10;animation:fluxo .65s linear infinite}
+.jato{animation:fluxo .75s linear infinite}
+@keyframes fluxo{to{stroke-dashoffset:-26}}
+.vitoria{margin-top:12px;padding:14px;border-radius:18px;background:#fff2cf;color:#203820;text-align:center}
+.vitoria h2{margin:0 0 4px;font:700 28px Georgia,serif}
+.vitoria p{margin:0 0 10px}
+.vitoria .acoes{justify-content:center}
+.vitoria button{background:#254e3c;color:#fff0cc}
+.vitoria button.primario{background:#f8d281;color:#203820;border-color:#7a5a1c}
+dialog{border:0;border-radius:20px;padding:18px;max-width:min(92vw,420px);background:#fff2cf;color:#203820}
+dialog::backdrop{background:#071510cc}
+dialog h2{margin:0 0 8px;font:700 24px Georgia,serif}
+dialog .acoes{flex-direction:column}
+dialog button{background:#254e3c;color:#fff0cc;width:100%}
+dialog ul{padding-left:20px;margin:6px 0 12px}
+.bancada{margin-top:22px;border-top:1px dashed #8aa683;padding-top:10px;color:#e4edce;font-size:14px}
+.bancada summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center}
+.bancada .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bancada button{font-size:14px;min-height:44px;min-width:44px;padding:6px 10px}
+.bancada label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.bancada input{width:22px;height:22px}
+[hidden]{display:none!important}
+body.reduzir .agua,body.reduzir .jato,body.reduzir .alvo-dica{animation:none}
+body.reduzir .giro,body.reduzir .gotas .nivel{transition:none}
+@media (prefers-reduced-motion:reduce){.agua,.jato,.alvo-dica{animation:none}.giro,.gotas .nivel{transition:none}}
+@media (orientation:landscape) and (max-height:520px){
+  main{width:min(100% - 16px,980px);display:grid;grid-template-columns:auto minmax(220px,1fr);gap:4px 14px;align-items:start;padding-top:8px}
+  .hud,.meta,.painel{grid-column:2}
+  .cena{grid-column:1;grid-row:1 / span 4;width:calc((100dvh - 20px) * 500 / 420);max-width:62vw}
+  h1{font-size:24px}
+  .bancada{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="hud">
+    <h1>Canais do Jardim</h1>
+    <span id="fase"></span>
+    <div class="acoes">
+      <button id="botao-dica" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dica</button>
+      <button id="botao-pausa" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Pausa</button>
+    </div>
+  </div>
+  <div class="meta">
+    <p id="objetivo"></p>
+    <div class="gotas" id="gotas" role="img"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12z" fill="#58d0e0" stroke="#c8fbf4" stroke-width="1.5"/></svg><div class="barra" aria-hidden="true"><div class="nivel" id="nivel-gotas"></div></div><span id="texto-gotas" aria-hidden="true"></span></div>
+  </div>
+  <div class="cena">
+    <svg id="jardim" viewBox="0 0 500 420" role="group" aria-labelledby="desc-jardim">
+      <title id="desc-jardim">Jardim</title>
+      <defs>
+        <radialGradient id="chao" cx="45%" cy="32%" r="72%"><stop stop-color="#8aaa64"/><stop offset="1" stop-color="#426c43"/></radialGradient>
+        <linearGradient id="cobre" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e6b187"/><stop offset=".55" stop-color="#b87853"/><stop offset="1" stop-color="#764833"/></linearGradient>
+        <pattern id="grama" width="35" height="34" patternUnits="userSpaceOnUse"><path d="M8 22l2 3 3-5m10-11 2 3 3-4" stroke="#cedb8b" opacity=".28" fill="none" stroke-width="1.6"/><circle cx="28" cy="24" r="1.4" fill="#233f28" opacity=".35"/></pattern>
+        <filter id="sombra" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#203c24" flood-opacity=".5"/></filter>
+      </defs>
+      <rect width="500" height="420" fill="url(#chao)"/>
+      <path d="M-25 158C103 74 278 162 520 83M-30 329C134 248 352 345 531 267" fill="none" stroke="#c4aa67" stroke-width="45" opacity=".21"/>
+      <rect width="500" height="420" fill="url(#grama)"/>
+      <g id="folhagem" aria-hidden="true"></g>
+      <g id="rede"></g>
+    </svg>
+  </div>
+  <div class="painel">
+    <div class="barra-baixo">
+      <button id="soltar" class="primario" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12z" fill="currentColor"/></svg>Soltar água</button>
+      <button id="recomecar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Recomeçar</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="dica" aria-live="polite"></p>
+    <section class="vitoria" id="vitoria" hidden aria-labelledby="titulo-vitoria">
+      <h2 id="titulo-vitoria">Muito bem!</h2>
+      <p id="texto-vitoria"></p>
+      <div class="acoes"><button id="de-novo" type="button">De novo</button><button id="proxima" class="primario" type="button">Próxima</button></div>
+    </section>
+  </div>
+
+  <details class="bancada">
+    <summary>Bancada de avaliação (adulto)</summary>
+    <p>Revisão v1 do protótipo para aceite humano. Não faz parte do jogo.</p>
+    <div class="linha" id="bancada-fases" aria-label="Ir para a fase"></div>
+    <div class="linha">
+      <label><input type="checkbox" id="bancada-reduzir"> Reduzir movimento</label>
+      <button id="bancada-solucao" type="button">Mostrar uma solução</button>
+    </div>
+    <p id="bancada-info"></p>
+  </details>
+</main>
+
+<dialog id="pausa" aria-labelledby="titulo-pausa">
+  <h2 id="titulo-pausa">Pausa</h2>
+  <div id="como-jogar" hidden>
+    <ul>
+      <li>Toque num cano para girar.</li>
+      <li>Toque numa comporta para abrir ou fechar.</li>
+      <li>Toque na nascente para soltar a água.</li>
+      <li>Cada trecho molhado gasta uma gota. Água que vaza se perde.</li>
+      <li>Regue todos os canteiros sem vazar.</li>
+    </ul>
+  </div>
+  <div class="acoes">
+    <button id="continuar" type="button">Continuar</button>
+    <button id="botao-como-jogar" type="button">Como jogar</button>
+    <button id="pausa-recomecar" type="button">Recomeçar a fase</button>
+  </div>
+</dialog>
+
+<script id="motor-canais">
+const MotorCanais = (() => {
+  'use strict';
+  const N = 1, E = 2, S = 4, W = 8;
+  const DIRS = [
+    { bit: N, dx: 0, dy: -1, op: S },
+    { bit: E, dx: 1, dy: 0, op: W },
+    { bit: S, dx: 0, dy: 1, op: N },
+    { bit: W, dx: -1, dy: 0, op: E },
+  ];
+  const chave = (x, y) => x + ',' + y;
+  const girar = (m, n) => { n = ((n % 4) + 4) % 4; return n === 0 ? m : ((m << n) | (m >> (4 - n))) & 15; };
+  const cano = (x, y, m, giro) => ({ tipo: 'cano', x, y, m, giro });
+  const fixo = (x, y, m) => ({ tipo: 'fixo', x, y, m });
+  const comporta = (x, y, m, aberta) => ({ tipo: 'comporta', x, y, m, aberta });
+
+  // Fases de demonstração, da mais simples à mais complexa. 1 e 2 são as do protótipo aprovado.
+  // cano: gira ao toque · fixo: não gira · comporta: abre e fecha ao toque.
+  const FASES = [
+    { nome: 'Girar os trechos', fonte: [0, 2, E], reservatorio: 8, canteiros: [[5, 1, W]],
+      pecas: [cano(1, 2, W | N, 1), cano(1, 1, S | E, 2), cano(2, 1, W | E, 1), cano(3, 1, W | E, 0), cano(4, 1, W | E, 1)] },
+    { nome: 'Bifurcação', fonte: [0, 2, E], reservatorio: 12, canteiros: [[5, 1, W], [5, 3, W]],
+      pecas: [cano(1, 2, W | E, 1), cano(2, 2, W | N | S, 1), cano(2, 1, S | E, 0), cano(3, 1, W | E, 1), cano(4, 1, W | E, 0), cano(2, 3, N | E, 1), cano(3, 3, W | E, 0), cano(4, 3, W | E, 1)] },
+    { nome: 'Comportas', fonte: [0, 2, E], reservatorio: 8, canteiros: [[5, 1, W]],
+      pecas: [cano(1, 2, W | E, 1), fixo(2, 2, W | N | E), comporta(2, 1, N | S, true), fixo(2, 0, N | S), comporta(3, 2, W | E, false), cano(4, 2, W | N, 2), cano(4, 1, S | E, 1)] },
+    { nome: 'Reservatório', fonte: [0, 2, E], reservatorio: 6, canteiros: [[5, 2, W | N]],
+      pecas: [fixo(1, 2, W | N | E), comporta(1, 1, N | S, true), cano(1, 0, S | E, 0), cano(2, 0, W | E, 0), cano(3, 0, W | E, 0), cano(4, 0, W | E, 1), fixo(5, 0, W | S), fixo(5, 1, N | S), comporta(2, 2, W | E, false), cano(3, 2, W | E, 1), cano(4, 2, W | E, 0)] },
+    { nome: 'Três canteiros', fonte: [0, 2, E], reservatorio: 17, canteiros: [[5, 0, W], [5, 2, W], [5, 4, W]],
+      pecas: [cano(1, 2, W | N | E, 2), cano(1, 1, S | N, 1), cano(1, 0, S | E, 0), cano(2, 0, W | E, 1), cano(3, 0, W | E, 0), cano(4, 0, W | E, 1), cano(2, 2, W | S | E, 1), cano(3, 2, W | E, 0), cano(4, 2, W | E, 1), comporta(2, 3, N | S, false), cano(2, 4, N | E, 2), cano(3, 4, W | E, 1), cano(4, 4, W | E, 0)] },
+    { nome: 'Dois caminhos', fonte: [0, 2, E], reservatorio: 14, canteiros: [[5, 0, W | S], [5, 4, W]],
+      pecas: [fixo(1, 2, W | N | E | S), comporta(1, 1, N | S, true), cano(1, 0, S | E, 1), cano(2, 0, W | E, 1), cano(3, 0, W | E, 0), cano(4, 0, W | E, 0), comporta(2, 2, W | E, true), cano(3, 2, W | E, 1), cano(4, 2, W | N, 2), cano(4, 1, S | E, 0), cano(5, 1, W | N, 1), cano(1, 3, N | S, 1), cano(1, 4, N | E, 2), cano(2, 4, W | E, 1), cano(3, 4, W | E, 0), cano(4, 4, W | E, 1)] },
+  ];
+
+  function estadoInicial(f) {
+    return { giros: f.pecas.map(p => p.giro || 0), abertas: f.pecas.map(p => !!p.aberta) };
+  }
+  function mascara(f, est, i) {
+    const p = f.pecas[i];
+    return p.tipo === 'cano' ? girar(p.m, est.giros[i]) : p.m;
+  }
+  function celulas(f) {
+    const c = new Map();
+    c.set(chave(f.fonte[0], f.fonte[1]), { tipo: 'fonte', x: f.fonte[0], y: f.fonte[1], m: f.fonte[2] });
+    f.canteiros.forEach(([x, y, m], i) => c.set(chave(x, y), { tipo: 'canteiro', i, x, y, m }));
+    f.pecas.forEach((p, i) => c.set(chave(p.x, p.y), { tipo: 'peca', i, x: p.x, y: p.y }));
+    return c;
+  }
+
+  // Solta a água da nascente, trecho a trecho. Cada trecho molhado gasta 1 gota; um vazamento
+  // desperdiça até 2. Comporta fechada segura a água sem vazar. Canteiro absorve a água.
+  function simular(f, est) {
+    const cel = celulas(f);
+    const masc = c => (c.tipo === 'peca' ? mascara(f, est, c.i) : c.m);
+    const k0 = chave(f.fonte[0], f.fonte[1]);
+    let agua = f.reservatorio, faltou = false;
+    const molhadas = new Map([[k0, 0]]), fila = [k0], vazamentos = [], bloqueadas = new Set(), secas = [], gastos = [];
+    for (let q = 0; q < fila.length; q++) {
+      const c = cel.get(fila[q]), m = masc(c), passo = molhadas.get(fila[q]);
+      if (c.tipo === 'canteiro') continue;
+      for (const d of DIRS) {
+        if (!(m & d.bit)) continue;
+        const nk = chave(c.x + d.dx, c.y + d.dy), o = cel.get(nk);
+        if (!o || !(masc(o) & d.op)) {
+          const g = Math.min(2, agua);
+          agua -= g;
+          vazamentos.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy, passo: passo + 1 });
+          gastos.push({ passo: passo + 1, gotas: g });
+          continue;
+        }
+        if (o.tipo === 'peca' && f.pecas[o.i].tipo === 'comporta' && !est.abertas[o.i]) { bloqueadas.add(o.i); continue; }
+        if (molhadas.has(nk)) continue;
+        if (agua < 1) { faltou = true; secas.push({ x: o.x, y: o.y, passo: passo + 1 }); continue; }
+        agua--;
+        molhadas.set(nk, passo + 1); fila.push(nk);
+        gastos.push({ passo: passo + 1, gotas: 1 });
+      }
+    }
+    const regados = f.canteiros.filter(([x, y]) => molhadas.has(chave(x, y))).length;
+    const ultimoPasso = Math.max(0, ...molhadas.values(), ...vazamentos.map(v => v.passo), ...secas.map(s => s.passo));
+    return {
+      molhadas, vazamentos, bloqueadas: [...bloqueadas], secas, gastos, faltou, ultimoPasso,
+      sobra: agua, gasto: f.reservatorio - agua, regados, total: f.canteiros.length,
+      vitoria: regados === f.canteiros.length && vazamentos.length === 0 && !faltou,
+    };
+  }
+
+  // Todas as montagens que regam os canteiros sem vazar e dentro do reservatório.
+  // A busca só decide as peças que a água alcança; as demais ficam livres.
+  function resolver(f, opcoes) {
+    const limite = opcoes && opcoes.limite !== undefined ? opcoes.limite : f.reservatorio;
+    const cel = celulas(f), sols = [];
+    function explorar(fix) {
+      const k0 = chave(f.fonte[0], f.fonte[1]);
+      const molhadas = new Set([k0]), fila = [k0], ordem = [];
+      let custo = 0;
+      for (let q = 0; q < fila.length; q++) {
+        const c = cel.get(fila[q]);
+        if (c.tipo === 'canteiro') continue;
+        const m = c.tipo === 'peca' ? (f.pecas[c.i].tipo === 'cano' ? fix.get(c.i).m : f.pecas[c.i].m) : c.m;
+        for (const d of DIRS) {
+          if (!(m & d.bit)) continue;
+          const nk = chave(c.x + d.dx, c.y + d.dy), o = cel.get(nk);
+          if (!o) return;
+          let om = o.m;
+          if (o.tipo === 'peca') {
+            const p = f.pecas[o.i];
+            if (p.tipo === 'cano' && !fix.has(o.i)) {
+              const vistas = new Set();
+              for (let g = 0; g < 4; g++) {
+                const mm = girar(p.m, g);
+                if (!(mm & d.op) || vistas.has(mm)) continue;
+                vistas.add(mm);
+                explorar(new Map(fix).set(o.i, { m: mm }));
+              }
+              return;
+            }
+            if (p.tipo === 'comporta' && !fix.has(o.i)) {
+              if (!(p.m & d.op)) return;
+              explorar(new Map(fix).set(o.i, { aberta: true }));
+              explorar(new Map(fix).set(o.i, { aberta: false }));
+              return;
+            }
+            om = p.tipo === 'cano' ? fix.get(o.i).m : p.m;
+            if (!(om & d.op)) return;
+            if (!ordem.includes(o.i)) ordem.push(o.i);
+            if (p.tipo === 'comporta' && !fix.get(o.i).aberta) continue;
+          }
+          if (!(om & d.op)) return;
+          if (molhadas.has(nk)) continue;
+          if (++custo > limite) return;
+          molhadas.add(nk); fila.push(nk);
+        }
+      }
+      if (f.canteiros.every(([x, y]) => molhadas.has(chave(x, y)))) sols.push({ fix, custo, ordem });
+    }
+    explorar(new Map());
+    return sols;
+  }
+
+  function diferencas(f, est, sol) {
+    return sol.ordem.filter(i => {
+      const v = sol.fix.get(i), p = f.pecas[i];
+      if (p.tipo === 'cano') return mascara(f, est, i) !== v.m;
+      if (p.tipo === 'comporta') return est.abertas[i] !== v.aberta;
+      return false;
+    });
+  }
+  const memoria = new WeakMap();
+  function solucoes(f) { if (!memoria.has(f)) memoria.set(f, resolver(f)); return memoria.get(f); }
+  function maisProxima(f, est) {
+    let melhor = null;
+    for (const s of solucoes(f)) {
+      const dif = diferencas(f, est, s);
+      if (!melhor || dif.length < melhor.dif.length) melhor = { sol: s, dif };
+    }
+    return melhor;
+  }
+
+  // Toques que levam a montagem atual até a solução dada; comportas abertas fora do caminho são fechadas.
+  function toques(f, est, sol) {
+    const lista = [];
+    for (const i of sol.ordem) {
+      const p = f.pecas[i], v = sol.fix.get(i);
+      if (p.tipo === 'comporta') { if (est.abertas[i] !== v.aberta) lista.push(i); }
+      else if (p.tipo === 'cano') { let g = est.giros[i]; while (girar(p.m, g) !== v.m) { g = (g + 1) % 4; lista.push(i); } }
+    }
+    f.pecas.forEach((p, i) => { if (p.tipo === 'comporta' && !sol.fix.has(i) && est.abertas[i]) lista.push(i); });
+    return lista;
+  }
+  function toquesParaResolver(f, est) { const alvo = maisProxima(f, est); return alvo ? toques(f, est, alvo.sol) : []; }
+
+  // Dica em dois níveis: o 1º pedido orienta pelo que aconteceu; o 2º destaca uma peça a mudar.
+  function dica(f, est, nivel, testou) {
+    const r = simular(f, est);
+    if (r.vitoria) return { texto: 'A montagem já rega todos os canteiros. Solte a água!', destaque: null };
+    const alvo = maisProxima(f, est);
+    const peca = alvo && alvo.dif.length ? alvo.dif[0] : null;
+    if (nivel >= 2 && peca !== null) {
+      const p = f.pecas[peca];
+      const texto = p.tipo === 'comporta'
+        ? (est.abertas[peca] ? 'Experimente fechar a comporta destacada.' : 'Experimente abrir a comporta destacada.')
+        : 'Experimente girar o cano destacado.';
+      return { texto, destaque: peca };
+    }
+    if (!testou) return { texto: 'Toque na nascente para soltar a água e veja até onde ela chega.', destaque: null };
+    if (r.vazamentos.length) return { texto: 'A água escapou para fora dos canos. Siga o azul até onde ela espirra.', destaque: null };
+    if (r.faltou) return { texto: 'A água acabou antes de chegar a todos os canteiros. Existe um caminho que gasta menos água?', destaque: null };
+    if (peca !== null && f.pecas[peca].tipo === 'comporta') return { texto: 'Uma comporta está mudando o caminho da água. Ela deve ficar aberta ou fechada?', destaque: null };
+    return { texto: 'Siga o cano desde a nascente: onde a água para?', destaque: null };
+  }
+
+  return { N, E, S, W, DIRS, FASES, girar, chave, estadoInicial, mascara, simular, resolver, solucoes, maisProxima, diferencas, toques, toquesParaResolver, dica };
+})();
+</script>
+
+<script>
+'use strict';
+const M = MotorCanais;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const CEL = 80, px = x => 50 + x * CEL, py = y => 50 + y * CEL;
+const LADOS = { 1: 'em cima', 2: 'à direita', 4: 'embaixo', 8: 'à esquerda' };
+const PASSO_MS = 170;
+
+let fase = 0, est, testes = 0, testou = false, usouDica = false, nivelDica = 0, destaque = null;
+let modo = 'montando'; // montando | correndo | testado | vencida
+let resultado = null, passoVisivel = 0, temporizador = null;
+
+const reduzir = () => document.body.classList.contains('reduzir') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag, attrs, pai) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  pai.append(e);
+  return e;
+}
+function caminho(m) {
+  return M.DIRS.filter(d => d.bit & m).map(d => `M0 0 L${d.dx * 38} ${d.dy * 38}`).join(' ');
+}
+function tubo(pai, m, viva) {
+  const d = caminho(m);
+  for (const [w, s] of [[24, '#503e31'], [19, 'url(#cobre)'], [10, '#624534']])
+    el('path', { d, fill: 'none', stroke: s, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, pai);
+  if (viva) {
+    el('path', { d, fill: 'none', stroke: '#34c8df', 'stroke-width': 8, 'stroke-linecap': 'round' }, pai);
+    el('path', { d, class: reduzir() ? '' : 'agua', fill: 'none', stroke: '#c8fbf4', 'stroke-width': 3 }, pai);
+  }
+  for (const dd of M.DIRS) if (m & dd.bit)
+    el('path', { d: `M${dd.dx * 36 + dd.dy * 10} ${dd.dy * 36 - dd.dx * 10} l${-dd.dy * 20} ${dd.dx * 20}`, stroke: '#edbd8b', 'stroke-width': 3, 'stroke-linecap': 'round' }, pai);
+}
+function folha(pai, x, y, s) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, pai);
+  el('path', { d: 'M0 14 Q-20 0 -15 -14 Q0 -12 0 7 Q7 -10 20 -10 Q22 3 0 14', fill: '#315d39', stroke: '#a2be69', 'stroke-width': 1.5 }, g);
+}
+[[16, 18, 1.1], [480, 24, 1.25], [12, 402, 1.1], [484, 402, 1.2], [85, 397, .7], [412, 401, .68], [460, 380, .6], [17, 110, .55], [480, 117, .55], [10, 320, .65]]
+  .forEach(a => folha($('folhagem'), ...a));
+
+function forma(m) {
+  const n = M.DIRS.filter(d => d.bit & m).length;
+  if (n === 4) return 'cruzamento';
+  if (n === 3) return 'bifurcação';
+  return (m === 5 || m === 10) ? 'reto' : 'curvo';
+}
+const lados = m => M.DIRS.filter(d => d.bit & m).map(d => LADOS[d.bit]).join(', ');
+
+function entrar(i) {
+  pararAgua();
+  fase = i; est = M.estadoInicial(M.FASES[i]);
+  testes = 0; testou = false; usouDica = false;
+  modo = 'montando'; resultado = null; passoVisivel = 0;
+  limparDica();
+  $('status').textContent = '';
+  desenhar();
+}
+function pararAgua() { if (temporizador) { clearInterval(temporizador); temporizador = null; } }
+function limparDica() { nivelDica = 0; destaque = null; $('dica').textContent = ''; }
+function secar() {
+  // Mexer na montagem seca a água e devolve as gotas ao reservatório: nova tentativa.
+  pararAgua();
+  if (modo !== 'montando') { modo = 'montando'; resultado = null; passoVisivel = 0; $('status').textContent = ''; }
+  limparDica();
+}
+
+function mexer(i) {
+  if (modo === 'vencida') return;
+  const p = M.FASES[fase].pecas[i];
+  secar();
+  if (p.tipo === 'cano') est.giros[i] = (est.giros[i] + 1) % 4;
+  else if (p.tipo === 'comporta') est.abertas[i] = !est.abertas[i];
+  desenhar(i);
+}
+
+function soltar() {
+  if (modo === 'vencida' || modo === 'correndo') return;
+  limparDica();
+  testes++; testou = true;
+  resultado = M.simular(M.FASES[fase], est);
+  modo = 'correndo';
+  $('status').textContent = 'A água está correndo…';
+  if (reduzir()) { passoVisivel = resultado.ultimoPasso; concluirTeste(); return; }
+  passoVisivel = 0;
+  desenhar();
+  temporizador = setInterval(() => {
+    passoVisivel++;
+    if (passoVisivel >= resultado.ultimoPasso) { pararAgua(); concluirTeste(); } else desenhar();
+  }, PASSO_MS);
+}
+function concluirTeste() {
+  const r = resultado;
+  modo = r.vitoria ? 'vencida' : 'testado';
+  let t = `${r.regados} de ${r.total} ${r.total === 1 ? 'canteiro regado' : 'canteiros regados'}.`;
+  if (r.vazamentos.length) t += ' A água vazou.';
+  else if (r.faltou) t += ' A água acabou.';
+  else if (!r.vitoria && r.bloqueadas.length) t += ' Uma comporta segurou a água.';
+  $('status').textContent = r.vitoria ? 'Todos os canteiros regados!' : t;
+  desenhar();
+  if (r.vitoria) {
+    $('texto-vitoria').textContent = `Fase ${fase + 1}: jardim regado com ${testes} ${testes === 1 ? 'teste' : 'testes'}.`;
+    $('vitoria').hidden = false;
+    $('proxima').focus();
+  }
+}
+
+function pedirDica() {
+  if (modo === 'vencida') return;
+  nivelDica = Math.min(2, nivelDica + 1);
+  usouDica = true;
+  const d = M.dica(M.FASES[fase], est, nivelDica, testou);
+  destaque = d.destaque;
+  $('dica').textContent = d.texto;
+  desenhar();
+}
+
+function gotasAgora() {
+  const f = M.FASES[fase];
+  if (!resultado) return f.reservatorio;
+  return f.reservatorio - resultado.gastos.filter(g => g.passo <= passoVisivel).reduce((s, g) => s + g.gotas, 0);
+}
+
+function desenhar(foco) {
+  const f = M.FASES[fase], rede = $('rede');
+  const molhada = (x, y) => resultado && (resultado.molhadas.get(M.chave(x, y)) ?? Infinity) <= passoVisivel;
+  rede.replaceChildren();
+  const focaveis = [];
+
+  // Nascente: a comporta da nascente solta a água.
+  {
+    const [x, y, m] = f.fonte;
+    const g = el('g', { transform: `translate(${px(x)} ${py(y)})`, role: 'button', tabindex: '0', 'data-nascente': '1',
+      'aria-label': `Nascente: soltar a água. Reservatório com ${f.reservatorio} gotas.`, 'aria-disabled': String(modo === 'vencida') }, rede);
+    el('rect', { x: -40, y: -40, width: 80, height: 80, fill: 'transparent' }, g);
+    el('rect', { x: -38, y: -38, width: 76, height: 76, rx: 14, class: 'anel' }, g);
+    const art = el('g', { filter: 'url(#sombra)' }, g);
+    tubo(art, m, molhada(x, y));
+    el('circle', { r: 27, fill: '#594936', stroke: '#eec88d', 'stroke-width': 4 }, art);
+    el('circle', { r: 19, fill: '#287a87', stroke: '#76e1e3', 'stroke-width': 3 }, art);
+    el('path', { d: 'M0 -12C-4 -4 -10 1 -8 7A9 9 0 0 0 8 7C10 1 4 -4 0 -12Z', fill: '#c9f9f4' }, art);
+    // volante da comporta da nascente
+    el('circle', { cx: 0, cy: -31, r: 7, fill: '#f8d281', stroke: '#5b3b22', 'stroke-width': 2 }, art);
+    const solta = () => { if (modo !== 'vencida') soltar(); };
+    g.addEventListener('click', solta);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); solta(); } else navegar(e, x, y); });
+    focaveis.push({ x, y, g });
+  }
+
+  // Canteiros
+  f.canteiros.forEach(([x, y, m]) => {
+    const viva = molhada(x, y);
+    const g = el('g', { transform: `translate(${px(x)} ${py(y)})`, filter: 'url(#sombra)', 'aria-hidden': 'true' }, rede);
+    tubo(g, m, viva);
+    el('ellipse', { rx: 27, ry: 24, fill: '#735039', stroke: '#e3bd75', 'stroke-width': 3 }, g);
+    for (const o of [-9, 8]) folha(g, o, 1, .6);
+    if (viva) for (const [cx, cy, r] of [[-11, -9, 4], [5, -12, 4], [12, 0, 3.5], [-1, 5, 3.7]])
+      el('circle', { cx, cy, r, fill: '#ffe399', stroke: '#b5651d', 'stroke-width': 1 }, g);
+  });
+
+  // Peças
+  f.pecas.forEach((p, i) => {
+    const m = M.mascara(f, est, i), viva = molhada(p.x, p.y);
+    const interativa = p.tipo !== 'fixo';
+    const attrs = { transform: `translate(${px(p.x)} ${py(p.y)})` };
+    if (interativa) {
+      const posicao = `linha ${p.y + 1}, coluna ${p.x + 1}`;
+      Object.assign(attrs, { role: 'button', tabindex: '0', 'data-peca': String(i), 'aria-disabled': String(modo === 'vencida'),
+        'aria-label': p.tipo === 'cano'
+          ? `Cano ${forma(m)}, liga ${lados(m)}, ${posicao}${viva ? ', com água' : ''}. Girar.`
+          : `Comporta ${est.abertas[i] ? 'aberta' : 'fechada'}, ${posicao}${viva ? ', com água' : ''}. ${est.abertas[i] ? 'Fechar' : 'Abrir'}.` });
+      if (destaque === i) attrs.class = 'destaque';
+    } else attrs['aria-hidden'] = 'true';
+    const g = el('g', attrs, rede);
+    el('rect', { x: -40, y: -40, width: 80, height: 80, fill: 'transparent' }, g);
+    if (interativa) {
+      el('rect', { x: -38, y: -38, width: 76, height: 76, rx: 14, class: 'anel' }, g);
+      el('rect', { x: -37, y: -37, width: 74, height: 74, rx: 14, class: 'alvo-dica' }, g);
+    }
+    const art = el('g', { filter: 'url(#sombra)' }, g);
+    if (p.tipo === 'cano') {
+      const giro = el('g', { class: 'giro', transform: `rotate(${est.giros[i] * 90})` }, art);
+      tubo(giro, p.m, viva);
+      if (foco === i && !reduzir())
+        giro.animate([{ transform: `rotate(${est.giros[i] * 90 - 90}deg)` }, { transform: `rotate(${est.giros[i] * 90}deg)` }], { duration: 180, easing: 'ease-out' });
+    } else {
+      tubo(art, m, viva);
+      if (p.tipo === 'fixo') for (const [cx, cy] of [[-8, -8], [8, 8]]) el('circle', { cx, cy, r: 3.2, fill: '#3a2c22', stroke: '#edbd8b', 'stroke-width': 1.2 }, art);
+      if (p.tipo === 'comporta') {
+        const vertical = (m & 5) === 5; // canal em pé: a tábua cruza na horizontal
+        const aberta = est.abertas[i];
+        const t = el('g', { transform: vertical ? '' : 'rotate(90)' }, art);
+        el('rect', { x: -26, y: -30, width: 6, height: 60, rx: 2, fill: '#5b3b22' }, t);
+        el('rect', { x: 20, y: -30, width: 6, height: 60, rx: 2, fill: '#5b3b22' }, t);
+        if (aberta) {
+          // tábua erguida acima do canal, com seta para cima
+          el('rect', { x: -22, y: -34, width: 44, height: 11, rx: 3, fill: '#d9b36b', stroke: '#5b3b22', 'stroke-width': 2 }, t);
+          el('path', { d: 'M0 -26 l-6 6 M0 -26 l6 6', stroke: '#5b3b22', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }, t);
+        } else {
+          // tábua baixada atravessando o canal, com faixa em X
+          el('rect', { x: -22, y: -8, width: 44, height: 16, rx: 3, fill: '#a5552e', stroke: '#3b1d0e', 'stroke-width': 2 }, t);
+          el('path', { d: 'M-14 -5 L14 5 M-14 5 L14 -5', stroke: '#fbe1a2', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, t);
+        }
+      }
+    }
+    if (interativa) {
+      g.addEventListener('click', () => mexer(i));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mexer(i); } else navegar(e, p.x, p.y); });
+      focaveis.push({ x: p.x, y: p.y, g });
+    }
+  });
+
+  // Vazamentos visíveis
+  if (resultado) for (const v of resultado.vazamentos) if (v.passo <= passoVisivel) {
+    const xx = px(v.x) + v.dx * 41, yy = py(v.y) + v.dy * 41;
+    el('path', { d: `M${xx} ${yy} l${v.dx * 14 - v.dy * 7} ${v.dy * 14 + v.dx * 7} M${xx} ${yy} l${v.dx * 14 + v.dy * 7} ${v.dy * 14 - v.dx * 7} M${xx} ${yy} l${v.dx * 18} ${v.dy * 18}`,
+      stroke: '#d9fbf8', 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': '3 4', class: reduzir() ? '' : 'jato', 'pointer-events': 'none', 'aria-hidden': 'true' }, rede);
+  }
+  // Onde a água acabou: gota vazia
+  if (resultado) for (const s of resultado.secas) if (s.passo <= passoVisivel) {
+    const g = el('g', { transform: `translate(${px(s.x)} ${py(s.y) - 30})`, 'pointer-events': 'none', 'aria-hidden': 'true' }, rede);
+    el('path', { d: 'M0 -11C-3 -5 -8 -1 -8 4a8 8 0 0 0 16 0c0-5-5-9-8-15z', fill: '#163b33', stroke: '#c8fbf4', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }, g);
+  }
+
+  // Textos e reservatório
+  const gotas = gotasAgora();
+  $('fase').textContent = `Fase ${fase + 1} de ${M.FASES.length}`;
+  $('objetivo').textContent = f.canteiros.length === 1 ? 'Regue o canteiro.' : `Regue os ${f.canteiros.length} canteiros.`;
+  $('nivel-gotas').style.width = `${(100 * gotas) / f.reservatorio}%`;
+  $('texto-gotas').textContent = `${gotas} de ${f.reservatorio}`;
+  $('gotas').setAttribute('aria-label', `Reservatório: ${gotas} de ${f.reservatorio} gotas`);
+  $('desc-jardim').textContent = `Jardim com a nascente à esquerda e ${f.canteiros.length} ${f.canteiros.length === 1 ? 'canteiro' : 'canteiros'} à direita.`;
+  $('soltar').disabled = modo === 'vencida' || modo === 'correndo';
+  $('botao-dica').disabled = modo === 'vencida';
+  if (modo !== 'vencida') $('vitoria').hidden = true;
+  $('bancada-info').textContent = `Fase ${fase + 1} · ${f.nome} · reservatório ${f.reservatorio} · soluções: ${M.solucoes(f).length} · testes: ${testes} · dica usada: ${usouDica ? 'sim' : 'não'}`;
+  focaveisAtuais = focaveis;
+  if (foco !== undefined && modo !== 'vencida') {
+    const alvo = rede.querySelector(`[data-peca="${foco}"]`);
+    if (alvo) alvo.focus({ preventScroll: true });
+  }
+}
+
+// Setas movem o foco entre as peças que se tocam, na direção pedida.
+let focaveisAtuais = [];
+function navegar(e, x, y) {
+  const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const [dx, dy] = dir;
+  let melhor = null, dist = Infinity;
+  for (const c of focaveisAtuais) {
+    const ax = c.x - x, ay = c.y - y;
+    const ao = ax * dx + ay * dy; // avanço na direção
+    if (ao <= 0) continue;
+    const lateral = Math.abs(dx ? ay : ax);
+    const d = ao + lateral * 2;
+    if (d < dist) { dist = d; melhor = c; }
+  }
+  if (melhor) melhor.g.focus();
+}
+
+// Controles
+$('soltar').addEventListener('click', soltar);
+$('recomecar').addEventListener('click', () => entrar(fase));
+$('botao-dica').addEventListener('click', pedirDica);
+$('proxima').addEventListener('click', () => entrar((fase + 1) % M.FASES.length));
+$('de-novo').addEventListener('click', () => entrar(fase));
+const pausa = $('pausa');
+$('botao-pausa').addEventListener('click', () => {
+  if (modo === 'correndo') { pararAgua(); passoVisivel = resultado.ultimoPasso; concluirTeste(); }
+  $('como-jogar').hidden = true;
+  pausa.showModal();
+});
+$('continuar').addEventListener('click', () => pausa.close());
+$('botao-como-jogar').addEventListener('click', () => { $('como-jogar').hidden = false; $('continuar').focus(); });
+$('pausa-recomecar').addEventListener('click', () => { pausa.close(); entrar(fase); });
+pausa.addEventListener('close', () => $('botao-pausa').focus());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && modo === 'correndo') { pararAgua(); passoVisivel = resultado.ultimoPasso; concluirTeste(); }
+});
+
+// Bancada (adulto)
+M.FASES.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = String(i + 1); b.setAttribute('aria-label', `Fase ${i + 1}: ${f.nome}`);
+  b.addEventListener('click', () => entrar(i));
+  $('bancada-fases').append(b);
+});
+$('bancada-reduzir').addEventListener('change', e => { document.body.classList.toggle('reduzir', e.target.checked); desenhar(); });
+const toquesParaResolver = () => M.toquesParaResolver(M.FASES[fase], est);
+$('bancada-solucao').addEventListener('click', () => {
+  if (modo === 'vencida') return;
+  for (const i of toquesParaResolver()) mexer(i);
+});
+
+window.__canais = {
+  irPara: i => entrar(i), toquesParaResolver, vencida: () => modo === 'vencida', gotas: gotasAgora,
+  reservatorio: () => M.FASES[fase].reservatorio, giro: i => est.giros[i], usouDica: () => usouDica,
+};
+entrar(0);
+</script>
+</body>
+</html>

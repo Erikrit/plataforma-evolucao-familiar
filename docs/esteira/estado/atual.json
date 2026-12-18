@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 11e COMPLETED técnico; próximo elegível 12.",
+  "proximaAcao": "PILOTO-01: 12 PENDING_HUMAN — aceite da revisão v1 de Canais (prototipo-12/PARECER.md); 13 só após o aceite.",
   "atualizadoEm": "2026-12-18",
   "demanda": {
     "id": "PILOTO-01",
@@ -22,18 +22,16 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 11e COMPLETED técnico; próximo elegível 12.",
+    "proximaAcao": "PILOTO-01: 12 PENDING_HUMAN — aceite da revisão v1 de Canais (prototipo-12/PARECER.md); 13 só após o aceite.",
     "ticketAtivo": {
-      "ticket": "11e-saude-limpa-ao-trocar-pessoa",
-      "estado": "COMPLETED",
-      "base": "d5c1dfe220d85a12ed8f556d7b784d9d86ea2aab",
+      "ticket": "12-revisar-canais-jardim",
+      "estado": "PENDING_HUMAN",
+      "base": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
       "arquivos": [
-        "apps/web/src/lib/dados-por-pessoa.ts",
-        "apps/web/scripts/dados-por-pessoa.test.mjs",
-        "apps/web/package.json",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/medicamentos/page.tsx",
-        "apps/web/src/app/f/[slug]/pessoas/[pessoaId]/cuidados/consultas/page.tsx",
-        "docs/esteira/tickets/piloto-01/11e-saude-limpa-ao-trocar-pessoa.md",
+        "docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html",
+        "docs/esteira/tickets/piloto-01/prototipo-12/verificar-canais.mjs",
+        "docs/esteira/tickets/piloto-01/prototipo-12/PARECER.md",
+        "docs/esteira/tickets/piloto-01/12-revisar-canais-jardim.md",
         "docs/esteira/estado/atual.json",
         "docs/esteira/FILA.md"
       ],
@@ -42,22 +40,41 @@
         "Humano: saudação sem horário, erro sem Tentar de novo, Quem acompanha você na lateral, rótulos por modo (ticket 11)",
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
-        "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)"
+        "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
+        "Humano (12): aceite da revisão v1 de Canais (sha256 060e40901ac5…), decisões 1–5 e roteiro em prototipo-12/PARECER.md; ticket 13 só após o aceite",
+        "Ticket 13: não levar a Bancada de avaliação nem window.__canais para a integração"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: COMPLETED técnico; QG-1 PASS, revisão (1 achado corrigido), verificador PASS.",
-      "revisao": "Padrões: 0 violações (julgamento: esqueleto de efeito repetido nas duas telas, tolerável). Especificação: resets do efeito deixavam um quadro com o detalhe da anterior — corrigido com ajuste de estado na renderização; teste de componente substituído por unitário + navegador (aceite humano pendente).",
+      "progresso": "18/12: técnico concluído (QG-1 PASS, revisão 2 eixos, verificador PASS); aguardando aceite humano da revisão v1.",
+      "revisao": "Padrões: 0 violações (duplicação solução→toques corrigida no motor). Especificação: sem ausência; gatilho da água (decisão 3) e ordem das comportas (decisão 1) ao humano.",
       "qg1": {
         "status": "PASS",
-        "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T12-56-26-171Z.json"
+        "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T13-31-25-869Z.json"
+      },
+      "prototipo": {
+        "arquivo": "docs/esteira/tickets/piloto-01/prototipo-12/Canais-do-Jardim-revisao-v1.html",
+        "sha256": "060e40901ac5f91243c0615e806dddc99e66423c8a05547789bdc5eecca6ff8b",
+        "nota": "fingerprint da esteira ignora docs/esteira/tickets/; o protótipo é identificado pelo sha256"
       },
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
-      "mensagemCommit": "fix(cuidados): Medicamentos e Consultas presos à pessoa da tela ao trocar\n\nAs listas de saúde só aparecem para a pessoa de quem vieram: ao trocar de pessoa,\nnada da anterior fica na tela, nem com falha na carga nem com resposta atrasada.\nDetalhe aberto, avisos e anexo pendente também voltam ao inicial.",
-      "notaVerificador": "Verificador PASS sobre sha256:d77265a7…; delta posterior só em docs (ticket, estado, FILA); QG-1 refeito."
+      "verificadorFingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
+      "mensagemCommit": "docs(jogos): revisão v1 jogável de Canais do Jardim para novo aceite\n\nComportas, reservatório com gotas contadas e teste ao soltar a água da nascente,\nem seis fases resolúveis; dica em dois níveis e Como jogar na pausa.\nVerificador reproduzível com solucionador, axe e partida jogada por toque.",
+      "notaVerificador": "Verificador PASS sobre sha256:cf1ce141…; delta posterior só em docs (ticket, estado, FILA regenerada); QG-1 refeito."
     },
     "ticketsEncerrados": [
+      {
+        "ticket": "11e-saude-limpa-ao-trocar-pessoa",
+        "estado": "ENCERRADO_TECNICO",
+        "commit": "164e953",
+        "base": "d5c1dfe220d85a12ed8f556d7b784d9d86ea2aab",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: teste unitário + navegador no lugar do teste de componente",
+        "mensagemCommit": "fix(cuidados): Medicamentos e Consultas presos à pessoa da tela ao trocar",
+        "encerradoEm": "2026-12-18"
+      },
       {
         "ticket": "11d-inicio-sem-vazio-ao-carregar",
         "estado": "ENCERRADO_TECNICO",
@@ -241,10 +258,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T12:56:26.171Z",
-        "base": "d5c1dfe220d85a12ed8f556d7b784d9d86ea2aab",
-        "head": "d5c1dfe220d85a12ed8f556d7b784d9d86ea2aab",
-        "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
+        "em": "2026-12-18T13:31:25.869Z",
+        "base": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
+        "head": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
+        "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef",
         "checagens": [
           {
             "nome": "lint",
@@ -265,7 +282,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T12-56-26-171Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T13-31-25-869Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -398,7 +415,7 @@
         }
       }
     },
-    "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388"
+    "fingerprint": "sha256:039704a382607b96a6289294bde962af03e596bcf92de1837336be48dafa76ef"
   },
   "demandasConcluidas": [
     {
