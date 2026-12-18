@@ -1301,6 +1301,58 @@ async function motorCanais() {
 }
 
 /**
+ * J2D-VIS-01 (correção do 13): em cada tamanho, o jardim ao luar cobre o palco; peças e nascente com
+ * 44 px ou mais; reservatório, Soltar água e resultado na tela sem rolagem; em paisagem baixa os
+ * controles ficam ao lado do jardim. Antes da correção o jardim tinha 300 px em qualquer tela (coluna
+ * da grade do tamanho do conteúdo); a largura mínima por tamanho prova a ampliação proporcional.
+ * Paisagem a partir de 667 × 375 (menor celular comum deitado); em 640 × 320 as casas ficam com 42 px.
+ * Termina de volta em 320 × 640.
+ */
+async function verificarCenaCanais(pagina, reduzido) {
+  const TAMANHOS = [
+    { nome: "320", width: 320, height: 640, larguraMin: 304 },
+    { nome: "390", width: 390, height: 844, larguraMin: 370 },
+    { nome: "768", width: 768, height: 1024, larguraMin: 640 },
+    { nome: "1280", width: 1280, height: 900, larguraMin: 640 },
+    { nome: "paisagem-667", width: 667, height: 375, larguraMin: 0, lateral: true },
+    { nome: "paisagem-844", width: 844, height: 390, larguraMin: 0, lateral: true },
+  ];
+  for (const t of TAMANHOS) {
+    await pagina.setViewportSize({ width: t.width, height: t.height });
+    await capturar(pagina, `canais-${t.nome}-${reduzido ? "reduzido" : "animado"}`);
+    const m = await pagina.evaluate(() => {
+      const svg = document.querySelector('svg[aria-label^="Jardim com a nascente"]');
+      const caixa = svg.getBoundingClientRect();
+      const raiz = svg.closest('[class*="raiz"]');
+      const dentro = (el) => {
+        const c = el.getBoundingClientRect();
+        return c.top >= 0 && c.left >= 0 && c.bottom <= window.innerHeight + 0.5 && c.right <= window.innerWidth + 0.5;
+      };
+      const soltar = [...raiz.querySelectorAll("button")].find((b) => b.textContent?.includes("Soltar água"));
+      return {
+        largura: caixa.width,
+        direitaJardim: caixa.right,
+        fundo: getComputedStyle(raiz).backgroundImage,
+        palcoInteiro: raiz.getBoundingClientRect().height >= window.innerHeight - 1,
+        rolagem: raiz.scrollHeight - raiz.clientHeight,
+        alvos: [...document.querySelectorAll("[data-peca], [data-nascente]")].map((g) => g.getBoundingClientRect()).map((c) => Math.min(c.width, c.height)),
+        controles: [raiz.querySelector('[aria-label^="Reservatório"]'), soltar, raiz.querySelector('[role="status"]')].map(dentro),
+        esquerdaSoltar: soltar.getBoundingClientRect().left,
+      };
+    });
+    const r = `canais ${t.nome}:`;
+    assert.match(m.fundo, /jardim-lunar/, `${r} palco sem o cenário do jardim ao luar`);
+    assert.ok(m.palcoInteiro, `${r} cenário não preenche o palco`);
+    assert.ok(m.largura >= t.larguraMin, `${r} jardim com ${Math.round(m.largura)} px (mínimo ${t.larguraMin})`);
+    assert.ok(m.alvos.every((a) => a >= 44), `${r} alvo menor que 44 px (${m.alvos.map(Math.round)})`);
+    assert.ok(m.rolagem <= 1, `${r} palco rola ${m.rolagem} px`);
+    assert.deepEqual(m.controles, [true, true, true], `${r} reservatório, Soltar água e resultado fora da tela`);
+    if (t.lateral) assert.ok(m.esquerdaSoltar >= m.direitaJardim, `${r} controles não estão ao lado do jardim`);
+  }
+  await pagina.setViewportSize({ width: 320, height: 640 });
+}
+
+/**
  * PILOTO-01, ticket 13 (PIL-P04-03): Canais do Jardim no fluxo comum. Toque na nascente e nas peças,
  * resultado anunciado, mexer seca a água, dica em dois níveis com uma peça destacada, Como jogar e
  * Recomeçar na pausa, teclado (setas e Enter), alvos de 44 px e sem rolagem lateral em 320 px, saída
@@ -1337,6 +1389,8 @@ async function jogarCanais(navegador, reduzido) {
     const soltarBotao = await pagina.getByRole("button", { name: "Soltar água" }).boundingBox();
     assert.ok(soltarBotao.height >= 44 && soltarBotao.width >= 44, "canais: Soltar água menor que 44 px");
 
+    await verificarCenaCanais(pagina, reduzido);
+
     // Teste sem vitória: a água vaza; o resultado aparece e é anunciado.
     await nascente().tap();
     await status().filter({ hasText: /0 de 1 canteiro regado\. A água vazou\./ }).waitFor();
@@ -1371,7 +1425,14 @@ async function jogarCanais(navegador, reduzido) {
     await peca(1).focus();
     const antes = await peca(1).getAttribute("aria-label");
     await pagina.keyboard.press("Enter");
-    assert.notEqual(await peca(1).getAttribute("aria-label"), antes, "Enter não girou o cano");
+    const girada = await peca(1).getAttribute("aria-label");
+    assert.notEqual(girada, antes, "Enter não girou o cano");
+    // Girar o aparelho não perde a montagem (o Chromium só redimensiona fora da tela cheia).
+    await pagina.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));
+    await pagina.setViewportSize({ width: 640, height: 320 });
+    assert.equal(await peca(1).getAttribute("aria-label"), girada, "canais: rotação perdeu o giro");
+    await pagina.setViewportSize({ width: 320, height: 640 });
+    await peca(1).focus();
     await pagina.keyboard.press("ArrowRight");
     assert.equal(await pagina.evaluate(() => document.activeElement?.getAttribute("data-peca")), "2");
 

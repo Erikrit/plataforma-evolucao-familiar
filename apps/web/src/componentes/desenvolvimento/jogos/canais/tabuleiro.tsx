@@ -328,7 +328,10 @@ export function TabuleiroCanais({
         <div className={estilos.cena}>
           <svg viewBox="0 0 500 420" role="group" aria-label={`Jardim com a nascente à esquerda e ${fase.canteiros.length} ${fase.canteiros.length === 1 ? "canteiro" : "canteiros"} à direita`}>
             <defs>
-              <radialGradient id="canais-chao" cx="45%" cy="32%" r="72%"><stop stopColor="#8aaa64" /><stop offset="1" stopColor="#426c43" /></radialGradient>
+              {/* Gramado ao luar (J2D-VIS-01): mais escuro que a revisão v1, para casar com o cenário e destacar canos e água. */}
+              <radialGradient id="canais-chao" cx="45%" cy="32%" r="72%"><stop stopColor="#5d8a5c" /><stop offset="1" stopColor="#264a3c" /></radialGradient>
+              <radialGradient id="canais-luar" cx="88%" cy="0%" r="60%"><stop stopColor="#e6f3ff" stopOpacity=".22" /><stop offset="1" stopColor="#e6f3ff" stopOpacity="0" /></radialGradient>
+              <radialGradient id="canais-borda" r="75%"><stop offset=".7" stopColor="#0b1f2e" stopOpacity="0" /><stop offset="1" stopColor="#0b1f2e" stopOpacity=".45" /></radialGradient>
               <linearGradient id="canais-cobre" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#e6b187" /><stop offset=".55" stopColor="#b87853" /><stop offset="1" stopColor="#764833" /></linearGradient>
               <pattern id="canais-grama" width="35" height="34" patternUnits="userSpaceOnUse"><path d="M8 22l2 3 3-5m10-11 2 3 3-4" stroke="#cedb8b" opacity=".28" fill="none" strokeWidth={1.6} /><circle cx="28" cy="24" r="1.4" fill="#233f28" opacity=".35" /></pattern>
               <filter id="canais-sombra" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2" floodColor="#203c24" floodOpacity=".5" /></filter>
@@ -336,6 +339,8 @@ export function TabuleiroCanais({
             <rect width="500" height="420" fill="url(#canais-chao)" />
             <path d="M-25 158C103 74 278 162 520 83M-30 329C134 248 352 345 531 267" fill="none" stroke="#c4aa67" strokeWidth={45} opacity=".21" />
             <rect width="500" height="420" fill="url(#canais-grama)" />
+            <rect width="500" height="420" fill="url(#canais-luar)" />
+            <rect width="500" height="420" fill="url(#canais-borda)" />
             <g aria-hidden="true">{FOLHAGEM.map(([x, y, s]) => <Folha key={`${x}-${y}`} x={x} y={y} s={s} />)}</g>
             <g ref={rede}>
               {/* Nascente: o volante solta a água. */}

@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — jogabilidade aprovada com ressalva visual; retomar correção no próprio 13, validar e registrar aceite antes de liberar 14.",
-  "atualizadoEm": "2026-12-18T16:42:59.017Z",
+  "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — correção visual publicada como candidato técnico; registrar aceite visual/integrado no celular antes de liberar 14.",
+  "atualizadoEm": "2026-12-18T19:08:55.179Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,44 +22,16 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — jogabilidade aprovada com ressalva visual; retomar correção no próprio 13, validar e registrar aceite antes de liberar 14.",
+    "proximaAcao": "PILOTO-01: 13 PENDING_HUMAN — correção visual publicada como candidato técnico; registrar aceite visual/integrado no celular antes de liberar 14.",
     "ticketAtivo": {
       "ticket": "13-canais-jardim",
       "estado": "PENDING_HUMAN",
-      "base": "4cad23c79785558fb68d5f84b00a7fcd9282dcb4",
+      "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
       "arquivos": [
-        "CREDITOS.md",
-        "apps/api/package.json",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/prisma/tempos-jogos.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/package.json",
-        "apps/web/scripts/catalogo-capas-08d.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/capa-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/temas-palco.ts",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
-        "apps/api/prisma/catalogo-jogos-canais-dados.mjs",
-        "apps/api/prisma/catalogo-jogos-canais-referencias.mjs",
-        "apps/api/prisma/catalogo-jogos-canais-v2.mjs",
-        "apps/api/scripts/check-canais.mjs",
-        "apps/api/scripts/gerar-canais.mjs",
-        "apps/web/scripts/canais-motor.test.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/arte/capas/canais-jardim.webp",
-        "apps/web/src/componentes/desenvolvimento/jogos/canais/motor.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/canais/partida.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/canais/tabuleiro.module.css",
         "apps/web/src/componentes/desenvolvimento/jogos/canais/tabuleiro.tsx",
-        "docs/esteira/FILA.md"
+        "apps/web/src/componentes/desenvolvimento/jogos/canais/tabuleiro.module.css",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "docs/esteira/tickets/piloto-01/13-canais-jardim.md"
       ],
       "pendencias": [
         "Humano (19): leitor de tela, aparelho, texto ampliado no sistema, vazios de Histórico/Resumo/Cuidados, contraste das estrelas (roteiro em regressao-11c/RELATORIO.md)",
@@ -67,14 +39,20 @@
         "Humano (11a/11b): textos e decisões visuais listadas nos tickets",
         "Limitação: texto a 200% em 320/390 px (menos achados que a V2)",
         "Humano (19): aceitar teste unitário + navegador no lugar do teste de componente do 11e (sem jsdom/RTL)",
-        "13: jogabilidade aprovada pelo Presidente (de52295) com ressalva visual; adequar cenário conforme J2D-VIS-01, avaliar ampliação proporcional de baixo impacto, regressão focal e aceite visual/integrado aplicável antes de liberar 14. Preservar pendências de evidência em aparelho (início/meio/fim por nível), avaliar faixa 5–12 × menção 4–8 e metadados/tempo; e2e jogarCanais no QG-2 de entrega."
+        "13: correção visual J2D-VIS-01 tecnicamente validada (verificador PASS); falta aceite visual/integrado do Presidente no celular (J2D-VIS-ACE-01..03, PIL-P04-04 início/meio/fim por nível) antes de liberar 14. Limitação: em 640×320 as casas ficam com 42 px (já antes). Avaliar faixa 5–12 × menção 4–8 e metadados/tempo."
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "progresso": "18/12: assumido no fluxo manual; integração da revisão v1 aceita (prototipo-12).",
-      "revisao": "Padrões: 0 violações, 8 julgamentos (reset duplicado e altura fixa corrigidos). Especificação: sem erro; asserção de escolha entre caminhos acrescentada; 6 decisões de produto ao humano.",
+      "progresso": "18/12: correção visual J2D-VIS-01 concluída tecnicamente (jardim ao luar reaproveitado, coluna da grade corrigida: jardim de 300 px fixos para largura do palco até 820 px); aguarda aceite visual/integrado no celular.",
+      "revisao": "Padrões: 0 violações, 5 julgamentos (números mágicos/cores repetidas, baixo risco; e2e extraído em verificarCenaCanais). Especificação: lacunas de evidência corrigidas (alvos, controles na tela, sem rolagem, laterais); reserva 8rem após rolagem de 3 px em 1280×900.",
+      "mensagemCommit": "fix(jogos): Canais do Jardim ao luar e jardim na largura do palco\n\nO jardim ficava com 300 px em qualquer tela (coluna da grade do tamanho do conteúdo) sobre fundo liso; agora usa a arte local do jardim lunar no palco inteiro e amplia proporcionalmente, sem mudar motor, fases ou progresso.",
+      "qg1": "PASS sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:b489fe4c2fe432bd8096a76a14d51b438e9c51f5ca68e4e8776f508647089e01",
-      "mensagemCommit": "feat(jogos): integra Canais do Jardim conforme a revisão v1 aceita\n\nMotor, tabuleiro e 4 níveis × 15 fases × 2 variantes gerados e validados por solucionador e régua estrita; o aceite no celular segue pendente."
+      "verificadorFingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+      "evidencias": [
+        "QG-1 PASS 5/5 sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
+        "checagem e2e-partida-2d PASS 31/31 (build de produção, mesmo fingerprint)",
+        "capturas locais 320/390/768/1280/667×375/844×390, animado e reduzido (não versionadas)"
+      ]
     },
     "ticketsEncerrados": [
       {
@@ -284,10 +262,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-18T16:46:23.720Z",
-        "base": "4cad23c79785558fb68d5f84b00a7fcd9282dcb4",
-        "head": "4cad23c79785558fb68d5f84b00a7fcd9282dcb4",
-        "fingerprint": "sha256:b489fe4c2fe432bd8096a76a14d51b438e9c51f5ca68e4e8776f508647089e01",
+        "em": "2026-12-18T18:58:30.846Z",
+        "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
+        "head": "e204aae456b992bf558021b8998ec9a3503a7c37",
+        "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
         "checagens": [
           {
             "nome": "lint",
@@ -308,15 +286,6 @@
             "exit": 0
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -327,27 +296,9 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T16-46-23-720Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-18T18-58-30-846Z.json"
       },
       "avulsas": {
         "regua-niveis": {
@@ -400,10 +351,10 @@
         },
         "e2e-partida-2d": {
           "status": "PASS",
-          "em": "2026-12-17T01:02:25.154Z",
-          "base": "c4183948266c19f008aa12e0e6be6d7ae545622b",
-          "head": "283aafda90dc0430c5d14515ee2eec85345d6654",
-          "fingerprint": "sha256:44c3f853af3ac2916b003ba01588fdc9876d7b5cca4eddb644076a6ed07d8b85",
+          "em": "2026-12-18T19:07:07.862Z",
+          "base": "e204aae456b992bf558021b8998ec9a3503a7c37",
+          "head": "e204aae456b992bf558021b8998ec9a3503a7c37",
+          "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
@@ -412,7 +363,7 @@
               "exit": 0
             }
           ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-17T01-02-25-154Z.json"
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-18T19-07-07-862Z.json"
         },
         "smoke-e1-entrada": {
           "status": "PASS",
@@ -480,7 +431,7 @@
         }
       }
     },
-    "fingerprint": "sha256:b489fe4c2fe432bd8096a76a14d51b438e9c51f5ca68e4e8776f508647089e01"
+    "fingerprint": "sha256:ef48c293c67703529d5001083306653d1a44a6dd1185f05526da209571eb55ce"
   },
   "demandasConcluidas": [
     {
