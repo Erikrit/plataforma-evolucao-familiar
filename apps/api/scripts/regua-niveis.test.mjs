@@ -19,6 +19,8 @@ import {
   avaliarNiveisCatalogo,
   CRITERIOS_DESAFIO,
   FASES_MARCO,
+  PLATO_MAX_FASES,
+  PLATO_MAX_FASES_TETO,
   gerarBaseline,
   REGUA_DESAFIO,
 } from "./lib-regua-niveis.mjs";
@@ -446,12 +448,15 @@ test("régua de desafio: todo motor ativo tem métrica medida, pisos que crescem
     for (const nome of [definicao.metrica, ...definicao.secundarias]) {
       assert.equal(typeof jogo.niveis.facil[0].metricas[nome], "number", `${jogo.motor}: ${nome} medido`);
     }
-    const pisos = NIVEIS.map((n) => definicao.marcos[n][0]);
-    assert.ok(pisos.every((p, i) => i === 0 || p > pisos[i - 1]), `${jogo.motor}: pisos ${pisos}`);
-    for (const nivel of NIVEIS) {
-      const marcos = definicao.marcos[nivel];
-      assert.equal(marcos.length, FASES_MARCO.length);
-      assert.ok(marcos.every((m, i) => i === 0 || m >= marcos[i - 1]), `${jogo.motor} ${nivel}: marcos ${marcos}`);
+    for (const { metrica, marcos: porNivel } of [definicao, ...(definicao.dimensoes ?? [])]) {
+      assert.equal(typeof jogo.niveis.facil[0].metricas[metrica], "number", `${jogo.motor}: ${metrica} medido`);
+      const pisos = NIVEIS.map((n) => porNivel[n][0]);
+      assert.ok(pisos.every((p, i) => i === 0 || p > pisos[i - 1]), `${jogo.motor} ${metrica}: pisos ${pisos}`);
+      for (const nivel of NIVEIS) {
+        const marcos = porNivel[nivel];
+        assert.equal(marcos.length, FASES_MARCO.length);
+        assert.ok(marcos.every((m, i) => i === 0 || m >= marcos[i - 1]), `${jogo.motor} ${metrica} ${nivel}: marcos ${marcos}`);
+      }
     }
   }
 });
@@ -582,7 +587,7 @@ test("Sudoku, Orquestra, Feira e Ordenação: casas vazias, toques repetidos, it
 
 test("Trilha e Canais na régua nova: Canais sem achado; Trilha com o Fácil 3–5 sem desvio (14k) e M/D/E sem crescer cedo (14m)", () => {
   assert.deepEqual(desafioDe(real, "canais-jardim"), []);
-  assert.deepEqual(desafioDe(real, "ligue-pontos"), []);
+  // Ligue os Pontos passava só pela contagem; com a dimensão escolhas (14n) o Expert f2–f3 tem achado com dono.
   const trilha = desafioDe(real, "trilha-estrelas");
   for (const fase of [3, 5]) assert.ok(trilha.some((a) => a.nivel === "facil" && a.fase === fase && a.criterio === "marco"), `Fácil f${fase}`);
   assert.ok(!trilha.some((a) => a.nivel === "facil" && a.fase < 3), "Fácil f1–2: acolhimento (GOV-JOG-19-02)");
@@ -631,4 +636,131 @@ test("Cobrinha: solução única ou menos de duas livres no Expert reprova (GOV-
   assert.ok(desafio.some((a) => a.nivel === "facil" && a.regra === "ordens" && /solução única/.test(a.detalhe)));
   assert.ok(desafio.some((a) => a.nivel === "expert" && a.regra === "livres"));
   assert.ok(!desafio.some((a) => a.nivel === "medio" && a.regra === "livres"), "duas livres só no Expert");
+});
+
+// --- Integridade, platô e desafio espacial (PILOTO-01, ticket 14n; GOV-JOG-19-04..06) ---
+
+/** Ligue os Pontos real com `trocar(conjunto, nivel, fase, variante)` aplicado a cada variante. */
+const pontosTrocados = (id, trocar) => {
+  const pontos = realDe("ligue-pontos");
+  const trocarNivel = (config, nivel, fase) => ({ ...config, conjuntos: config.conjuntos.map((c, k) => trocar(c, nivel, fase, k + 1)) });
+  return {
+    ...pontos,
+    id,
+    fases: pontos.fases.map((f) => ({
+      ...f,
+      configuracao: {
+        ...trocarNivel(f.configuracao, "facil", f.numero),
+        niveis: Object.fromEntries(NIVEIS.slice(1).map((n) => [n, trocarNivel(configDoNivel(f.configuracao, n), n, f.numero)])),
+      },
+    })),
+  };
+};
+
+test("integridade: métrica não finita em qualquer variante e fase reprova explicitamente, sem virar 0 nem aceitar pendência", () => {
+  // Fase intermediária (6), marco 8 na variante mais difícil e fase 15 na primeira variante.
+  const quebrar = { 6: 1, 8: 2, 15: 1 };
+  const jogo = pontosTrocados("pontos-nan", (c, nivel, fase, k) =>
+    nivel === "medio" && quebrar[fase] === k ? { ...c, pontos: c.pontos.map((p, i) => (i === 2 ? [p[0], Number.NaN] : p)) } : c);
+  const relatorio = avaliarNiveisCatalogo([jogo]);
+  const integridade = achadosDe(relatorio, "integridade").map((a) => a.id);
+  assert.deepEqual(integridade, [
+    "pontos-nan|medio|f6|v1|integridade|escolhas",
+    "pontos-nan|medio|f8|v2|integridade|escolhas",
+    "pontos-nan|medio|f15|v1|integridade|escolhas",
+  ]);
+  const doMedio = relatorio.achados.filter((a) => a.nivel === "medio" && [6, 8, 15].includes(a.fase));
+  assert.ok(!doMedio.some((a) => /escolhas (0|NaN) na fase/.test(a.detalhe)), "ausência não é normalizada nem comparada como número");
+  assert.equal(relatorio.jogos[0].niveis.medio[7].criterios.integridade, "FAIL");
+  const politica = aplicarPoliticaNiveis(relatorio, {
+    baseline: linhaDeBase,
+    migrados: ["pontos-nan"],
+    pendencias: [{ jogo: "pontos-nan", ticket: "14x", ids: integridade }],
+  });
+  assert.equal(politica.aprovado, false);
+  assert.deepEqual(politica.registrados.filter((a) => a.criterio === "integridade"), [], "dado inválido não tem dispensa");
+});
+
+test("integridade: métrica que o motor não produz reprova em toda variante; progressão de fase com NaN também", () => {
+  const regua = { feira: { ...REGUA_SINTETICA.feira, secundarias: ["ausente"] } };
+  const relatorio = avaliarNiveisCatalogo([feira(progressaoReal)], { regua });
+  assert.equal(achadosDe(relatorio, "integridade").length, 4 * 15 * 2);
+  assert.ok(achadosDe(relatorio, "integridade").every((a) => a.regra === "ausente" && a.variante));
+  assert.equal(relatorio.aprovado, false);
+  const jogo = pontosTrocados("pontos-raiz-nan", (c, nivel, fase) =>
+    nivel === "facil" && fase === 8 ? { ...c, passo: undefined, pontos: [[Number.NaN, 1], ...c.pontos.slice(1)] } : c);
+  const progressao = achadosDe(avaliarNiveisCatalogo([jogo]), "progressao-fase");
+  assert.ok(progressao.some((a) => a.nivel === "facil" && a.fase === 8 && /passo 1 → NaN: métrica ausente ou não finita/.test(a.detalhe)));
+  assert.ok(progressao.some((a) => a.nivel === "facil" && a.fase === 9 && /não finita/.test(a.detalhe)), "a fase seguinte também não compara com NaN");
+});
+
+test("novo motor sem medidor de desafio não é aprovado: lacuna impeditiva no portão", () => {
+  const relatorio = avaliarNiveisCatalogo([feira(progressaoReal, "feira-nova")], { regua: {} });
+  assert.ok(relatorio.achados.some((a) => a.id === "feira-nova|*|f0|v0|desafio"));
+  const politica = aplicarPoliticaNiveis(relatorio, { baseline: linhaDeBase, migrados: [], pendencias: [] });
+  assert.equal(politica.aprovado, false);
+});
+
+test("platô: 11 fases finais só com contagem crescente e decisão igual reprovam; consolidação de até 4 fases é aceita", () => {
+  // Feira não mista: composição 3 em toda fase, por mais itens que haja; só a contagem cresce (fora da régua).
+  const regua = { feira: { metrica: "composicao", secundarias: [], marcos: Object.fromEntries(NIVEIS.map((n) => [n, [3, 3, 3, 3, 3]])) } };
+  const relatorio = avaliarNiveisCatalogo([feira(progressaoReal, "so-contagem")], { regua });
+  const platos = relatorio.achados.filter((a) => a.regra === "plato");
+  for (const nivel of NIVEIS) {
+    assert.ok(relatorio.jogos[0].niveis[nivel][14].metricas.itens > relatorio.jogos[0].niveis[nivel][4].metricas.itens);
+    assert.deepEqual(platos.filter((a) => a.nivel === nivel).map((a) => a.fase), [10, 15], nivel);
+  }
+  assert.deepEqual([PLATO_MAX_FASES, PLATO_MAX_FASES_TETO], [4, 5], "calibração do Conselho 14n");
+  // Itens sobem até a f5, ficam iguais nas f6–f9 e voltam a subir: consolidação breve.
+  const breve = (nivel, fase) => progressaoReal(nivel, fase <= 5 ? fase : fase <= 9 ? 5 : fase - 4);
+  assert.deepEqual(avaliarNiveisCatalogo([feira(breve, "consolida")], { regua: REGUA_SINTETICA }).achados.filter((a) => a.regra === "plato"), []);
+  // Uma fase a mais parada (f6–f10) é estagnação.
+  const longo = (nivel, fase) => progressaoReal(nivel, fase <= 5 ? fase : fase <= 10 ? 5 : fase - 5);
+  const parado = avaliarNiveisCatalogo([feira(longo, "estagna")], { regua: REGUA_SINTETICA });
+  assert.deepEqual(parado.achados.filter((a) => a.regra === "plato" && a.nivel === "facil").map((a) => a.fase), [10]);
+});
+
+test("platô: no teto de referência vale até 5 fases; secundária que sobe zera a conta, oscilar não", () => {
+  const longo = (nivel, fase) => progressaoReal(nivel, fase <= 5 ? fase : fase <= 10 ? 5 : fase - 5);
+  const tetoFacil = progressaoReal("facil", 5);
+  const comTeto = { feira: { ...REGUA_SINTETICA.feira, teto: tetoFacil } };
+  const noTeto = avaliarNiveisCatalogo([feira(longo, "teto")], { regua: comTeto }).achados.filter((a) => a.regra === "plato" && a.nivel === "facil");
+  assert.deepEqual(noTeto, [], "f6–f10 parado no teto: consolidação de 5 fases");
+  const maisLongo = (nivel, fase) => progressaoReal(nivel, fase <= 5 ? fase : fase <= 11 ? 5 : fase - 6);
+  const alem = avaliarNiveisCatalogo([feira(maisLongo, "teto-longo")], { regua: comTeto }).achados.filter((a) => a.regra === "plato" && a.nivel === "facil");
+  assert.deepEqual(alem.map((a) => a.fase), [11]);
+  assert.match(alem[0].detalhe, /5 fases no teto/);
+  // Composição parada; itens como secundária: subir sempre conta como avanço, oscilar (sobe e desce) não.
+  const regua = { feira: { metrica: "composicao", secundarias: ["itens"], marcos: Object.fromEntries(NIVEIS.map((n) => [n, [3, 3, 3, 3, 3]])) } };
+  const sobe = avaliarNiveisCatalogo([feira(progressaoReal, "sobe")], { regua });
+  assert.deepEqual(sobe.achados.filter((a) => a.regra === "plato"), []);
+  const oscila = (nivel, fase) => progressaoReal(nivel, fase <= 5 ? fase : 5 + ((fase - 5) % 2));
+  const osc = avaliarNiveisCatalogo([feira(oscila, "oscila")], { regua });
+  assert.deepEqual(osc.achados.filter((a) => a.regra === "plato" && a.nivel === "facil").map((a) => a.fase), [11]);
+});
+
+test("Ligue os Pontos: mais pontos num caminho previsível não somam escolhas; a régua reprova o piso espacial", () => {
+  const medir = (pontos) => avaliarConfiguracao("tracado", { conjuntos: [{ nome: "Sol", simbolo: "☀️", inicio: 1, passo: 1, pontos }] }).avaliacoes[0].metricas;
+  const circulo = (n, raio = 45) => Array.from({ length: n }, (_, i) => [50 + raio * Math.cos((2 * Math.PI * i) / n), 50 + raio * Math.sin((2 * Math.PI * i) / n)].map(Math.round));
+  const zigue = [[10, 10], [50, 40], [90, 10], [90, 90], [50, 60], [10, 90]];
+  // Só o primeiro passo é escolha: o último ponto da roda está tão perto do 1 quanto o 2 (a direção).
+  assert.deepEqual([medir(circulo(28)).pontos, medir(circulo(28)).escolhas], [28, 1]);
+  assert.equal(medir(circulo(8)).escolhas, 1, "mais pontos na roda não somam escolhas");
+  // A razão de distâncias não depende do tamanho do desenho: metade da escala, mesmas escolhas.
+  const metade = zigue.map(([x, y]) => [10 + x / 2, 10 + y / 2]);
+  assert.equal(medir(metade).escolhas, medir(zigue).escolhas);
+  assert.ok(medir(zigue).escolhas > medir(circulo(28)).escolhas, "seis pontos em zigue-zague pedem mais busca que 28 em roda");
+  // Médio com o mesmo número de pontos e passo, mas em roda: pontos e passo passam, escolhas não.
+  const jogo = pontosTrocados("pontos-roda", (c, nivel, fase, k) => (nivel === "medio" ? { ...c, pontos: circulo(c.pontos.length, 46 - k) } : c));
+  const relatorio = avaliarNiveisCatalogo([jogo]);
+  const medio = relatorio.achados.filter((a) => a.nivel === "medio" && CRITERIOS_DESAFIO.includes(a.criterio));
+  assert.ok(medio.length > 0 && medio.every((a) => a.regra === "escolhas"), "a contagem segue cumprindo os marcos");
+  assert.deepEqual(medio.filter((a) => a.criterio === "piso").map((a) => a.fase).slice(0, 3), [1, 2, 4]);
+});
+
+test("Ligue os Pontos no catálogo: todas as variantes medidas em escolhas; Expert f2–f3 previsível fica com dono", () => {
+  const jogo = real.jogos.find((j) => j.id === "ligue-pontos");
+  for (const nivel of NIVEIS) for (const f of jogo.niveis[nivel]) assert.ok(f.variantes.every((v) => Number.isInteger(v.metricas.escolhas)), `${nivel} f${f.fase}`);
+  assert.deepEqual(desafioDe(real, "ligue-pontos").map((a) => a.id), ["ligue-pontos|expert|f2|v0|piso|escolhas", "ligue-pontos|expert|f3|v0|marco|escolhas"]);
+  assert.deepEqual(semDono("ligue-pontos"), []);
 });

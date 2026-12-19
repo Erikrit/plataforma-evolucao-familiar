@@ -867,7 +867,7 @@ test("tracado: contorno coerente aprova, com pontos e passo como métricas", () 
   const outra = { ...casa, nome: "Estrela", simbolo: "⭐", pontos: QUADRADO.toReversed() };
   const relatorio = avaliarCatalogo([jogo("tracado", [{ conjuntos: [casa, outra] }])]);
   assert.deepEqual(relatorio.falhas, []);
-  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1, curvas: 4 });
+  assert.deepEqual(relatorio.jogos[0].fases[0].metricas, { pontos: 8, passo: 1, curvas: 4, escolhas: 3 });
 });
 
 test("tracado: pontos sobrepostos, fora do quadro, poucos ou demais e passo inválido reprovam", () => {

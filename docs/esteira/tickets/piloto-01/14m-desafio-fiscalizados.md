@@ -30,3 +30,7 @@ Reproduzir: `npm run regua:niveis -w @pef/api -- --jogo <id>`.
 ## Complemento GOV-JOG-19-07
 
 Aprovado L2 por 8 achados (3 Trilha, 4 Histórias, 1 Feira). Não alterar conceito, cronômetro, estrelas/identidade ou referências aceitas por conveniência. Trilha: evidência de desvio/relevância real, não contar pedra decorativa ou distância; Histórias: candidatos plausíveis sem perder coerência narrativa; Feira: composição sem queda e contagem efetiva, não mais cliques. Se correção exceder escopo seguro de uma sessão, fatiar apenas achados concretos e ligar 14j/19. Preservar aceites anteriores como históricos; exigir reaceite apenas de mudanças materiais aplicáveis.
+
+## Complemento 14n (régua, base cc813d3)
+
+O 14n acrescentou a Ligue os Pontos a dimensão `escolhas` (passos com outro ponto ainda não ligado a até 1,5× a distância do próximo número; GOV-JOG-19-05) e registrou 2 achados por id em `apps/api/scripts/regua-niveis-migrados.json`: Expert f2 (escolhas 5, piso 6) e f3 (4, marco 6), caminho mais previsível que o da f1. Corrigir preservando passo numérico, legibilidade, alvos, curvas não abaixo do Difícil na mesma fase e sem repetir solução de outro nível. Na f3 nenhuma figura existente cumpre tudo isso a 14 pontos (conferido no 14n): exige figura nova ou redistribuição das figuras do Expert. Na f2 há candidata existente: trocar a tulipa (5 escolhas a 12 pontos) pelo cogumelo (8, curvas 10, sem solução repetida a 12 pontos), a conferir na régua. Sem novo aceite do 02 por mera mudança de medidor.

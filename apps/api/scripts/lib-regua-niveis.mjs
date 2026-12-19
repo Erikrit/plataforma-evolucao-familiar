@@ -5,7 +5,9 @@
  * real de cada nível (`configDoNivel`), nas 15 fases e em todas as variantes:
  * - fase a fase no mesmo nível, pela variante mais fácil;
  * - desafio por mecânica (ticket 14b, PIL-P03-10): piso da fase 1 e marcos 1/3/5/8/15 de cada nível, desafio
- *   que não cai na trilha e cresce cedo; os níveis se distinguem pelo piso, sem comparar a mesma fase entre níveis;
+ *   que não cai na trilha, cresce cedo e não estagna depois da fase 5 (14n); os níveis se distinguem pelo piso, sem
+ *   comparar a mesma fase entre níveis;
+ * - integridade (14n, GOV-JOG-19-06): toda métrica da régua é finita em cada variante antes do mínimo agregado;
  * - repetição da solução de uma variante em outra fase ou nível (o deslocamento com teto, por exemplo);
  * - conteúdo ausente, falhas do verificador do motor e variedade dentro da fase.
  * Mecânica sem verificador fica como LACUNA: nunca aprovada por ausência de verificação.
@@ -20,7 +22,7 @@ import { avaliarConfiguracao, compararPiora, compararProgressao, temVerificador 
 const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 
 export const FASES_POR_NIVEL = 15;
-export const CRITERIOS = ["conteudo", "solucao", "verificacao", "variedade", "progressaoFase", "repeticao", "piso", "marco", "desafio", "cresceCedo"];
+export const CRITERIOS = ["conteudo", "solucao", "verificacao", "variedade", "progressaoFase", "repeticao", "piso", "marco", "desafio", "cresceCedo", "integridade"];
 const CRITERIO_DO_ACHADO = {
   conteudo: "conteudo",
   solucao: "solucao",
@@ -32,36 +34,53 @@ const CRITERIO_DO_ACHADO = {
   marco: "marco",
   desafio: "desafio",
   "cresce-cedo": "cresceCedo",
+  integridade: "integridade",
 };
-/** Critérios do desafio por mecânica (14b): os únicos que uma pendência registrada pode deixar fora da reprovação. */
+/** Critérios do desafio por mecânica (14b): os únicos que uma pendência registrada pode deixar fora da reprovação. Integridade não. */
 export const CRITERIOS_DESAFIO = ["piso", "marco", "desafio", "cresce-cedo"];
 /** Fases dos marcos; a primeira é o piso do nível. */
 export const FASES_MARCO = [1, 3, 5, 8, 15];
+/**
+ * Depois da fase 5, até 4 fases seguidas sem avanço material são consolidação breve; a quinta é estagnação. No teto de
+ * referência do motor (`teto`), até 5, com situações distintas garantidas pelos critérios de repetição e variedade.
+ * Conselho 14n (Jogos, Pedagogia, Desenvolvimento Infantil, 19/12/2026), por maioria; provisório até a revisão profissional.
+ */
+export const PLATO_MAX_FASES = 4;
+export const PLATO_MAX_FASES_TETO = 5;
 
 /**
  * Régua de desafio por mecânica (ticket 14b; pareceres de Especialista em Jogos, Pedagogia e Desenvolvimento
  * Infantil, 19/12/2026, registrados no ticket). `metrica` é o que conta como decisão, discriminação ou
  * planejamento no motor; quantidade, tempo, aparência e exigência motora ficam de fora. `secundarias` são
  * cognitivas da mesma habilidade e só desempatam o "cresce cedo". `marcos` dá, por nível, o mínimo nas fases
- * 1/3/5/8/15 da variante mais fácil; os pisos (fase 1) crescem de nível a nível. Depois da fase 5 o platô é
- * consolidação aceita; até a fase 5 todo nível cresce, mesmo o que começa alto (verificador, 19/12/2026). `condicoes` são mínimos em toda fase (opcionalmente só
- * em alguns níveis), na variante mais fácil. Motor ativo fora desta tabela não é medido e vira achado.
+ * 1/3/5/8/15 da variante mais fácil; os pisos (fase 1) crescem de nível a nível. Até a fase 5 todo nível cresce,
+ * mesmo o que começa alto (verificador, 19/12/2026); depois dela, só consolidação breve (`PLATO_MAX_FASES`, 14n,
+ * GOV-JOG-19-04). `condicoes` são mínimos em toda fase (opcionalmente só em alguns níveis); `dimensoes` são métricas
+ * complementares com marcos próprios e o piso valendo em toda fase (14n). Tudo na variante mais fácil, depois de
+ * conferir cada variante (métrica ausente ou não finita é achado de integridade, sem pendência possível). Motor
+ * ativo fora desta tabela não é medido e vira achado.
  */
 export const REGUA_DESAFIO = {
   // Pares do mesmo grupo visual (candidato confundível); pares sozinhos são carga. Acolhimento 0 no Fácil f1–2.
-  memoria: { metrica: "semelhanca", secundarias: [], marcos: { facil: [0, 1, 2, 3, 6], medio: [2, 3, 4, 5, 6], dificil: [4, 4, 5, 6, 7], expert: [5, 5, 6, 7, 7] } },
+  memoria: { metrica: "semelhanca", secundarias: [], marcos: { facil: [0, 1, 2, 3, 6], medio: [2, 3, 4, 5, 6], dificil: [4, 4, 5, 6, 7], expert: [5, 5, 6, 7, 7] }, teto: 7 },
   // Bifurcações no caminho mais curto; passos não contam. Caminhos falsos desempatam.
   labirinto: { metrica: "decisoes", secundarias: ["becos"], marcos: { facil: [1, 2, 3, 5, 9], medio: [4, 6, 8, 10, 12], dificil: [7, 9, 11, 12, 13], expert: [9, 11, 12, 13, 14] } },
   // Posições com mais de uma peça possível mais intrusas plausíveis; ordem sem nome e sem pista desempata.
-  ordenacao: { metrica: "candidatos", secundarias: ["semNomes", "semPista"], marcos: { facil: [1, 2, 3, 4, 5], medio: [2, 3, 4, 5, 8], dificil: [3, 3, 4, 6, 9], expert: [4, 5, 6, 7, 10] } },
+  ordenacao: { metrica: "candidatos", secundarias: ["semNomes", "semPista"], marcos: { facil: [1, 2, 3, 4, 5], medio: [2, 3, 4, 5, 8], dificil: [3, 3, 4, 6, 9], expert: [4, 5, 6, 7, 10] }, teto: 10 },
   // Rodadas de dedução encadeada; casas vazias não contam.
-  sudoku: { metrica: "deducoes", secundarias: [], marcos: { facil: [1, 1, 2, 2, 4], medio: [2, 2, 3, 4, 5], dificil: [3, 3, 4, 5, 6], expert: [4, 4, 5, 6, 6] } },
+  sudoku: { metrica: "deducoes", secundarias: [], marcos: { facil: [1, 1, 2, 2, 4], medio: [2, 2, 3, 4, 5], dificil: [3, 3, 4, 5, 6], expert: [4, 4, 5, 6, 6] }, teto: 6 },
   // Distratores fonológicos ou visuais plausíveis. Acolhimento 0 no Fácil f1–2.
-  escolha: { metrica: "parecidas", secundarias: ["semelhanca"], marcos: { facil: [0, 1, 2, 3, 5], medio: [2, 3, 5, 6, 6], dificil: [4, 5, 6, 6, 6], expert: [6, 6, 6, 6, 6] } },
+  escolha: { metrica: "parecidas", secundarias: ["semelhanca"], marcos: { facil: [0, 1, 2, 3, 5], medio: [2, 3, 5, 6, 6], dificil: [4, 5, 6, 6, 6], expert: [6, 6, 6, 6, 6] }, teto: 6 },
   // Unidades a memorizar na maior sequência; toques não contam.
-  orquestra: { metrica: "span", secundarias: ["ecos"], marcos: { facil: [3, 4, 4, 5, 6], medio: [4, 5, 5, 6, 7], dificil: [5, 5, 6, 6, 7], expert: [6, 6, 6, 7, 7] } },
+  orquestra: { metrica: "span", secundarias: ["ecos"], marcos: { facil: [3, 4, 4, 5, 6], medio: [4, 5, 5, 6, 7], dificil: [5, 5, 6, 6, 7], expert: [6, 6, 6, 7, 7] }, teto: 7 },
   // Busca do próximo número entre os pontos; contar de 2 em 2 desempata. Curvas medem a aparência da figura.
-  tracado: { metrica: "pontos", secundarias: ["passo"], marcos: { facil: [5, 6, 8, 12, 20], medio: [6, 8, 10, 16, 24], dificil: [8, 10, 14, 20, 28], expert: [10, 12, 16, 22, 30] } },
+  // 14n (GOV-JOG-19-05): contagem e passo não bastam; a dimensão escolhas exige caminho não previsível em toda fase.
+  tracado: {
+    metrica: "pontos",
+    secundarias: ["passo"],
+    marcos: { facil: [5, 6, 8, 12, 20], medio: [6, 8, 10, 16, 24], dificil: [8, 10, 14, 20, 28], expert: [10, 12, 16, 22, 30] },
+    dimensoes: [{ metrica: "escolhas", motivo: "caminho previsível", marcos: { facil: [1, 1, 2, 3, 4], medio: [2, 2, 3, 5, 6], dificil: [4, 4, 5, 7, 9], expert: [6, 6, 7, 9, 12] } }],
+  },
   // Tipos a escolher e conferir por pedido (o nível sobe); a maior quantidade a contar desempata (a fase sobe).
   feira: { metrica: "composicao", secundarias: ["pico"], marcos: { facil: [3, 4, 5, 5, 7], medio: [6, 6, 6, 7, 8], dificil: [7, 7, 7, 8, 9], expert: [8, 8, 8, 9, 9] } },
   // Peças que a água encontra na solução; mudanças, comportas e armadilhas desempatam.
@@ -76,6 +95,7 @@ export const REGUA_DESAFIO = {
     metrica: "profundidade",
     secundarias: ["essenciais"],
     marcos: { facil: [1, 1, 2, 2, 3], medio: [3, 3, 3, 3, 3], dificil: [4, 4, 4, 4, 4], expert: [5, 5, 5, 5, 5] },
+    teto: 5,
     condicoes: [{ metrica: "ordens", minimo: 2, motivo: "solução única" }, { metrica: "livres", minimo: 2, niveis: ["expert"], motivo: "menos de duas livres no Expert" }],
   },
 };
@@ -98,21 +118,41 @@ export function hashCatalogo(catalogo) {
  */
 function avaliarDesafio(definicao, nivel, lista, registrar) {
   if (!definicao) return;
-  const { metrica, secundarias, marcos, condicoes = [] } = definicao;
-  const valor = (item) => item?.metricas?.[metrica];
+  const { metrica, secundarias, marcos, condicoes = [], dimensoes = [] } = definicao;
+  const aplicaveis = condicoes.filter((c) => !c.niveis || c.niveis.includes(nivel));
+  // 14n (GOV-JOG-19-06): toda métrica usada pela régua é conferida variante a variante antes do mínimo agregado.
+  const usadas = [...new Set([metrica, ...secundarias, ...dimensoes.map((d) => d.metrica), ...aplicaveis.map((c) => c.metrica)])];
+  const invalidos = new Set();
+  for (const item of lista) {
+    item.variantes.forEach((v, k) => {
+      for (const nome of usadas.filter((n) => !Number.isFinite(v.metricas?.[n]))) {
+        registrar(nivel, item.fase, k + 1, "integridade", `${nome} ${v.metricas?.[nome]} na variante ${k + 1}: métrica ausente ou não finita, desafio não medido`, nome);
+        invalidos.add(item);
+      }
+    });
+  }
+  // Fase sem conteúdo já tem achado de conteúdo; fase inválida já tem de integridade: nenhuma das duas é comparada.
+  const medido = (item) => (item?.metricas && !invalidos.has(item) ? item.metricas : null);
+  const valor = (item) => medido(item)?.[metrica];
   lista.forEach((item, i) => {
     const indiceMarco = FASES_MARCO.indexOf(item.fase);
     if (indiceMarco < 0) item.criterios.marco = "NAO_APLICAVEL";
     if (item.fase !== 1) item.criterios.piso = "NAO_APLICAVEL";
     if (item.fase !== 5) item.criterios.cresceCedo = "NAO_APLICAVEL";
     if (i === 0) item.criterios.desafio = "NAO_APLICAVEL";
-    for (const c of condicoes.filter((c) => !c.niveis || c.niveis.includes(nivel))) {
-      const medido = item.metricas?.[c.metrica];
-      if (medido != null && medido < c.minimo) {
-        registrar(nivel, item.fase, undefined, "desafio", `${c.motivo}: ${c.metrica} ${medido}; mínimo ${c.minimo}`, c.metrica);
+    if (!medido(item)) return;
+    for (const c of aplicaveis.filter((c) => item.metricas[c.metrica] < c.minimo)) {
+      registrar(nivel, item.fase, undefined, "desafio", `${c.motivo}: ${c.metrica} ${item.metricas[c.metrica]}; mínimo ${c.minimo}`, c.metrica);
+    }
+    // Dimensão complementar (14n): marcos próprios e, em toda fase, ao menos o piso do nível.
+    for (const d of dimensoes) {
+      const [piso, minimo] = [d.marcos[nivel][0], indiceMarco >= 0 ? d.marcos[nivel][indiceMarco] : d.marcos[nivel][0]];
+      if (item.metricas[d.metrica] < minimo) {
+        const criterio = indiceMarco > 0 ? "marco" : "piso";
+        const qual = indiceMarco >= 0 ? `${criterio} do ${nivel}` : `piso do ${nivel} (vale em toda fase)`;
+        registrar(nivel, item.fase, undefined, criterio, `${d.metrica} ${item.metricas[d.metrica]} na fase ${item.fase}; ${qual}: ${indiceMarco >= 0 ? minimo : piso} (${d.motivo})`, d.metrica);
       }
     }
-    if (valor(item) == null) return;
     const minimo = marcos[nivel][indiceMarco];
     if (indiceMarco >= 0 && valor(item) < minimo) {
       const criterio = indiceMarco === 0 ? "piso" : "marco";
@@ -124,11 +164,38 @@ function avaliarDesafio(definicao, nivel, lista, registrar) {
     }
   });
   const [inicio, quinta] = [lista.find((f) => f.fase === 1), lista.find((f) => f.fase === 5)];
-  if (valor(inicio) == null || valor(quinta) == null) return;
-  const cresce = valor(quinta) > valor(inicio)
-    || (valor(quinta) === valor(inicio) && secundarias.some((s) => quinta.metricas[s] > inicio.metricas[s]));
-  if (!cresce) {
-    registrar(nivel, 5, undefined, "cresce-cedo", `${metrica} ${valor(inicio)} → ${valor(quinta)} da fase 1 à 5 sem secundária que cresça: o desafio não cresce cedo`);
+  if (valor(inicio) != null && valor(quinta) != null) {
+    const cresce = valor(quinta) > valor(inicio)
+      || (valor(quinta) === valor(inicio) && secundarias.some((s) => quinta.metricas[s] > inicio.metricas[s]));
+    if (!cresce) {
+      registrar(nivel, 5, undefined, "cresce-cedo", `${metrica} ${valor(inicio)} → ${valor(quinta)} da fase 1 à 5 sem secundária que cresça: o desafio não cresce cedo`);
+    }
+  }
+  avaliarPlato(definicao, nivel, lista, medido, registrar);
+}
+
+/**
+ * Consolidação breve depois da fase 5 (14n, GOV-JOG-19-04): avanço material é a métrica ou uma secundária acima do
+ * valor da última fase que avançou (oscilar não conta). Mais de `PLATO_MAX_FASES` fases seguidas sem avanço é
+ * estagnação; com a métrica no `teto` de referência do motor (14b), mais de `PLATO_MAX_FASES_TETO`. Depois disso o
+ * avanço vem de outra dimensão da mesma habilidade (secundária), nunca de baixar o critério. Contagem,
+ * passos e outros esforços fora da régua não contam. Fase não medida interrompe a conta (já tem achado próprio).
+ */
+function avaliarPlato({ metrica, secundarias, teto = Infinity }, nivel, lista, medido, registrar) {
+  let ref = lista.find((f) => f.fase === 5);
+  for (const item of lista.filter((f) => f.fase > 5)) {
+    const [agora, antes] = [medido(item), medido(ref)];
+    if (!agora || !antes) {
+      ref = agora ? item : null;
+      continue;
+    }
+    if ([metrica, ...secundarias].some((nome) => agora[nome] > antes[nome])) {
+      ref = item;
+    } else if (item.fase - ref.fase > (antes[metrica] >= teto ? PLATO_MAX_FASES_TETO : PLATO_MAX_FASES)) {
+      const limite = antes[metrica] >= teto ? `${PLATO_MAX_FASES_TETO} fases no teto ${teto}` : `${PLATO_MAX_FASES} fases`;
+      registrar(nivel, item.fase, undefined, "desafio", `fases ${ref.fase} → ${item.fase} sem avanço de ${[metrica, ...secundarias].join(", ")}: platô além de ${limite}, estagnação`, "plato");
+      ref = item;
+    }
   }
 }
 

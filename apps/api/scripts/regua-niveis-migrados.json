@@ -16,7 +16,8 @@
     "2026-12-17 (PILOTO-01, ticket 05): feira-quintal migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam pedidos próprios em que o nível sobe a composição (tipos por pedido) e a fase sobe a quantidade, conforme os pareceres de especialista-jogos, pedagogia, desenvolvimento-infantil e ux-ui; Fácil aceito intacto; tempo pelo nível mais exigente da fase por decisão do Presidente.",
     "2026-12-18 (PILOTO-01, ticket 13): canais-jardim entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com cenários próprios por nível gerados pela matriz da revisão v1 aceita (giro → bifurcação → comportas → reservatório → três canteiros → escolha entre caminhos), sem deslocamento de fase.",
     "2026-12-18 (PILOTO-01, ticket 14): quebra-cabeca-clareira entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com fases próprias por nível geradas pela matriz figuras → figuras parecidas → cortes horizontais (scripts/gerar-quebra-cabeca.mjs), protótipo aprovado no Fácil f8, sem deslocamento de fase.",
-    "2026-12-19 (PILOTO-01, ticket 14b): régua de desafio por mecânica (REGUA_DESAFIO) e fim do portão progressao-nivel. Os achados de desafio existentes ficam em `pendencias`, cada um com ticket dono antes do 19; diagnóstico, nunca PASS geral. Só critérios de desafio (piso, marco, desafio, cresce-cedo) podem ser registrados assim."
+    "2026-12-19 (PILOTO-01, ticket 14b): régua de desafio por mecânica (REGUA_DESAFIO) e fim do portão progressao-nivel. Os achados de desafio existentes ficam em `pendencias`, cada um com ticket dono antes do 19; diagnóstico, nunca PASS geral. Só critérios de desafio (piso, marco, desafio, cresce-cedo) podem ser registrados assim.",
+    "2026-12-19 (PILOTO-01, ticket 14n): integridade por variante (métrica ausente ou não finita vira achado de integridade, sem pendência possível); platô depois da fase 5 limitado a 4 fases sem avanço da métrica ou de secundária, 5 no teto de referência do motor (GOV-JOG-19-04); dimensão escolhas em Ligue os Pontos (GOV-JOG-19-05). Calibração do Conselho 14n (Jogos, Pedagogia, Desenvolvimento Infantil), provisória até a revisão profissional. Os 55 achados históricos ficam; os novos entram aqui com o ticket dono de cada jogo."
   ],
   "notaPendencias": "Achados de desafio (14b) com ticket dono, pelos ids exatos (npm run regua:niveis -w @pef/api -- --jogo <id>). Achado novo no mesmo jogo reprova; retirar o id quando o ticket dono corrigir.",
   "pendencias": [
@@ -39,7 +40,10 @@
         "sudoku-figuras|medio|f1|v0|piso",
         "sudoku-figuras|medio|f6|v0|desafio",
         "sudoku-figuras|dificil|f3|v0|desafio",
-        "sudoku-figuras|expert|f1|v0|piso"
+        "sudoku-figuras|expert|f1|v0|piso",
+        "sudoku-figuras|medio|f14|v0|desafio|plato",
+        "sudoku-figuras|dificil|f11|v0|desafio|plato",
+        "sudoku-figuras|expert|f11|v0|desafio|plato"
       ]
     },
     {
@@ -47,14 +51,22 @@
       "jogo": "forme-palavra",
       "ids": [
         "forme-palavra|dificil|f15|v0|marco",
-        "forme-palavra|expert|f15|v0|marco"
+        "forme-palavra|expert|f15|v0|marco",
+        "forme-palavra|medio|f15|v0|desafio|plato",
+        "forme-palavra|dificil|f12|v0|desafio|plato",
+        "forme-palavra|expert|f10|v0|desafio|plato",
+        "forme-palavra|expert|f15|v0|desafio|plato"
       ]
     },
     {
       "ticket": "14e-ordenacao-niveis",
       "jogo": "menor-maior",
       "ids": [
-        "menor-maior|expert|f15|v0|marco"
+        "menor-maior|expert|f15|v0|marco",
+        "menor-maior|medio|f15|v0|desafio|plato",
+        "menor-maior|dificil|f12|v0|desafio|plato",
+        "menor-maior|expert|f10|v0|desafio|plato",
+        "menor-maior|expert|f15|v0|desafio|plato"
       ]
     },
     {
@@ -89,7 +101,10 @@
         "cobrinha-no-saida|facil|f13|v0|desafio",
         "cobrinha-no-saida|facil|f15|v0|desafio",
         "cobrinha-no-saida|medio|f5|v0|cresce-cedo",
-        "cobrinha-no-saida|expert|f5|v0|cresce-cedo"
+        "cobrinha-no-saida|expert|f5|v0|cresce-cedo",
+        "cobrinha-no-saida|medio|f10|v0|desafio|plato",
+        "cobrinha-no-saida|dificil|f10|v0|desafio|plato",
+        "cobrinha-no-saida|expert|f11|v0|desafio|plato"
       ]
     },
     {
@@ -98,7 +113,10 @@
       "ids": [
         "orquestra-bosque|facil|f9|v0|desafio",
         "orquestra-bosque|facil|f14|v0|desafio",
-        "orquestra-bosque|expert|f1|v0|piso"
+        "orquestra-bosque|expert|f1|v0|piso",
+        "orquestra-bosque|facil|f12|v0|desafio|plato",
+        "orquestra-bosque|dificil|f13|v0|desafio|plato",
+        "orquestra-bosque|expert|f11|v0|desafio|plato"
       ]
     },
     {
@@ -138,7 +156,53 @@
         "quebra-cabeca-clareira|expert|f5|v0|marco",
         "quebra-cabeca-clareira|expert|f5|v0|desafio",
         "quebra-cabeca-clareira|expert|f9|v0|desafio",
-        "quebra-cabeca-clareira|expert|f15|v0|desafio"
+        "quebra-cabeca-clareira|expert|f15|v0|desafio",
+        "quebra-cabeca-clareira|dificil|f12|v0|desafio|plato",
+        "quebra-cabeca-clareira|expert|f13|v0|desafio|plato"
+      ]
+    },
+    {
+      "ticket": "14m-desafio-fiscalizados",
+      "jogo": "ligue-pontos",
+      "ids": [
+        "ligue-pontos|expert|f2|v0|piso|escolhas",
+        "ligue-pontos|expert|f3|v0|marco|escolhas"
+      ]
+    },
+    {
+      "ticket": "14c-memoria-niveis",
+      "jogo": "memoria",
+      "ids": [
+        "memoria|dificil|f13|v0|desafio|plato",
+        "memoria|expert|f11|v0|desafio|plato"
+      ]
+    },
+    {
+      "ticket": "14d-labirintos-niveis",
+      "jogo": "labirinto",
+      "ids": [
+        "labirinto|medio|f15|v0|desafio|plato",
+        "labirinto|dificil|f12|v0|desafio|plato",
+        "labirinto|expert|f10|v0|desafio|plato",
+        "labirinto|expert|f15|v0|desafio|plato"
+      ]
+    },
+    {
+      "ticket": "14d-labirintos-niveis",
+      "jogo": "entrega-jardim",
+      "ids": [
+        "entrega-jardim|medio|f15|v0|desafio|plato",
+        "entrega-jardim|dificil|f12|v0|desafio|plato",
+        "entrega-jardim|expert|f10|v0|desafio|plato",
+        "entrega-jardim|expert|f15|v0|desafio|plato"
+      ]
+    },
+    {
+      "ticket": "14g-letra-inicial-niveis",
+      "jogo": "letra-inicial",
+      "ids": [
+        "letra-inicial|dificil|f13|v0|desafio|plato",
+        "letra-inicial|expert|f11|v0|desafio|plato"
       ]
     }
   ]

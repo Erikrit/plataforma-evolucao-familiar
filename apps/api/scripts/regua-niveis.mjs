@@ -4,7 +4,7 @@
  *   npm run regua:niveis -w @pef/api                      # diagnóstico + portão incremental; sai 0
  *   npm run regua:niveis -w @pef/api -- --estrito         # sai 1 se o portão incremental reprovar
  *   npm run regua:niveis -w @pef/api -- --jogo <id>       # linhas por nível/fase do jogo
- *   npm run regua:niveis -w @pef/api -- --marcos          # métrica de desafio nas fases 1/3/5/8/15 × mínimo (14b)
+ *   npm run regua:niveis -w @pef/api -- --marcos          # métrica e dimensões de desafio nas fases 1/3/5/8/15 × mínimo (14b, 14n)
  *   npm run regua:niveis -w @pef/api -- --json            # relatório e portão estruturados
  *   npm run regua:niveis -w @pef/api -- --gerar-baseline  # regrava a linha de base (decisão registrada)
  *
@@ -43,11 +43,14 @@ if (args.has("--json")) {
         console.log(`  ${jogo.id} (${jogo.motor}): sem métrica de desafio`);
         continue;
       }
-      const porNivel = Object.entries(jogo.niveis).map(([nivel, fases]) => {
-        const medidos = FASES_MARCO.map((f, i) => `${fases[f - 1]?.metricas?.[definicao.metrica] ?? "-"}/${definicao.marcos[nivel][i]}`);
-        return `${nivel} ${medidos.join(" ")}`;
-      });
-      console.log(`  ${jogo.id} · ${definicao.metrica}: ${porNivel.join(" · ")}`);
+      // Métrica principal e dimensões complementares (14n), cada uma com seus marcos.
+      for (const { metrica, marcos } of [definicao, ...(definicao.dimensoes ?? [])]) {
+        const porNivel = Object.entries(jogo.niveis).map(([nivel, fases]) => {
+          const medidos = FASES_MARCO.map((f, i) => `${fases[f - 1]?.metricas?.[metrica] ?? "-"}/${marcos[nivel][i]}`);
+          return `${nivel} ${medidos.join(" ")}`;
+        });
+        console.log(`  ${jogo.id} · ${metrica}: ${porNivel.join(" · ")}`);
+      }
     }
   }
   if (args.has("--jogo")) {

@@ -392,7 +392,9 @@ const METRICAS = {
   diferencas: { principal: "figuras", secundarias: ["alvos", "sutis"], naoCaem: ["alvos", "sutis"] },
   // DEV-CAT-M1-CONTEUDO, ticket 09: mais pontos; a contagem de 2 em 2 desempata e não volta a 1 em 1.
   // PILOTO-01, ticket 02 (PIL-P03-03): curvas (mudanças de direção) medem a forma e desempatam.
-  tracado: { principal: "pontos", secundarias: ["passo", "curvas"], naoCaem: ["passo"] },
+  // PILOTO-01, ticket 14n (GOV-JOG-19-05): escolhas (passos com outro ponto quase tão perto quanto o próximo número)
+  // medem o desafio espacial da busca; mais pontos num caminho previsível não sobem essa medida.
+  tracado: { principal: "pontos", secundarias: ["passo", "curvas"], naoCaem: ["passo"], extras: ["escolhas"] },
   contagem: { principal: "quantidade", secundarias: ["sobra", "variedade", "aproximacao"], naoCaem: ["sobra", "aproximacao"] },
 };
 
@@ -764,14 +766,34 @@ function contarViradas(pontos) {
   }).length;
 }
 
+/** Outro ponto ainda não ligado a até 1,5× a distância do próximo número é uma escolha plausível (14n). */
+const FATOR_ESCOLHA = 1.5;
+
+/**
+ * Passos (sem o traço que fecha a figura) em que algum ponto ainda não ligado está quase tão perto quanto o
+ * próximo número: ali a proximidade não basta e a criança precisa achar o número (GOV-JOG-19-05). Num contorno
+ * denso e regular o próximo é sempre o vizinho óbvio, então mais pontos não somam escolhas.
+ */
+function contarEscolhas(pontos) {
+  let escolhas = 0;
+  for (let i = 0; i < pontos.length - 1; i += 1) {
+    const alcance = FATOR_ESCOLHA * distancia(pontos[i], pontos[i + 1]);
+    if (pontos.slice(i + 2).some((p) => distancia(pontos[i], p) <= alcance)) escolhas += 1;
+  }
+  return escolhas;
+}
+
 function avaliarTracado(conjunto) {
   const falhas = [];
   const pontos = conjunto.pontos ?? [];
   const passo = conjunto.passo;
-  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : 0, curvas: contarViradas(pontos) };
+  // 14n: passo inválido não vira 0 (a falha de solução já o acusa e a régua vê a métrica não finita).
+  const metricas = { pontos: pontos.length, passo: Number.isInteger(passo) ? passo : Number.NaN, curvas: contarViradas(pontos) };
   if (!Array.isArray(pontos) || pontos.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isFinite))) {
-    return { metricas, falhas: [["solucao", "pontos precisam ser pares [x, y]"]] };
+    // Sem pontos válidos a escolha não é medida: NaN, nunca 0 (a régua por nível acusa a métrica não finita).
+    return { metricas: { ...metricas, curvas: Number.NaN, escolhas: Number.NaN }, falhas: [["solucao", "pontos precisam ser pares [x, y]"]] };
   }
+  metricas.escolhas = contarEscolhas(pontos);
   if (pontos.length < PONTOS_MIN || pontos.length > PONTOS_MAX) {
     falhas.push(["solucao", `${pontos.length} pontos: o jogo pede de ${PONTOS_MIN} a ${PONTOS_MAX}`]);
   }
@@ -1978,6 +2000,11 @@ export function avaliarConfiguracao(tipoMecanica, configuracao) {
  */
 export function compararProgressao(tipoMecanica, antes, agora) {
   const { principal, secundarias, naoCaem = [] } = METRICAS[tipoMecanica];
+  // 14n: métrica ausente ou não finita escaparia das comparações (NaN < x é falso); reprova sem comparar.
+  const invalidas = [...new Set([principal, ...secundarias, ...naoCaem])].filter(
+    (nome) => !Number.isFinite(antes?.[nome]) || !Number.isFinite(agora?.[nome]),
+  );
+  if (invalidas.length) return invalidas.map((nome) => `${nome} ${antes?.[nome]} → ${agora?.[nome]}: métrica ausente ou não finita`);
   const motivos = [];
   const trajeto = `${principal} ${antes[principal]} → ${agora[principal]}`;
   if (agora[principal] < antes[principal]) {

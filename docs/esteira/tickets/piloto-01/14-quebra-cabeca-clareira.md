@@ -83,3 +83,7 @@ A implementação em `3d6d817` foi reprovada, não aceita. Evidências técnicas
 ## Complemento GOV-JOG-19-04..08 (19/12)
 
 14b registrou 27 achados de desafio do Quebra-cabeça (IDs na política da régua), não apenas figuras/cortes básicos. Corrigir todos, recalibrando a métrica de discriminação se a nova geometria de corte demonstrar que o proxy família/corte não representa encaixes plausíveis; prova negativa de contagem sem discriminação e contraste de candidatos reais, manter duas partes inicialmente. Não reduzir piso só para PASS, nem aumentar número de partes/alterar conceito sem parecer material. 14 continua independente de 14n; reaceite humano permanece obrigatório.
+
+## Complemento 14n (régua, base cc813d3)
+
+O 14n acrescentou à régua o platô depois da F5: no máximo 4 fases seguidas sem avanço da métrica ou de secundária da mesma habilidade, 5 com a métrica no teto de referência do motor (GOV-JOG-19-04; calibração do Conselho 14n, provisória até revisão profissional). Achados novos deste ticket registrados por id em `apps/api/scripts/regua-niveis-migrados.json`: 2 (quebra-cabeca-clareira). Corrigir junto com os demais, sem baixar critério: estagnação no teto se resolve com outra dimensão da mesma habilidade, não com contagem. O registro não torna o 14 dependente do 14n.
