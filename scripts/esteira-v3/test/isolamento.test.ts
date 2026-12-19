@@ -8,14 +8,15 @@ import { createRequire } from "node:module";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 
-test("package.json do F1 não declara checkpoint-sqlite nem langsmith direto", () => {
+test("package.json pina SQLite 1.1.1/12.11.1 e não declara langsmith direto", () => {
   const pkg = require(join(raiz, "package.json")) as {
     dependencies: Record<string, string>;
     devDependencies: Record<string, string>;
     engines: { node: string };
   };
   const todas = { ...pkg.dependencies, ...pkg.devDependencies };
-  assert.equal(todas["@langchain/langgraph-checkpoint-sqlite"], undefined);
+  assert.equal(todas["@langchain/langgraph-checkpoint-sqlite"], "1.1.1");
+  assert.equal(todas["better-sqlite3"], "12.11.1");
   assert.equal(todas.langsmith, undefined);
   assert.equal(pkg.dependencies["@langchain/langgraph"], "1.8.1");
   assert.equal(pkg.dependencies["@langchain/core"], "1.5.6");

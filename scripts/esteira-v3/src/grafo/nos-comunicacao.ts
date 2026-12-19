@@ -1,11 +1,16 @@
-import { aceitarResposta, envelopeSemComando, referenciasPermitidas } from "../contrato/politica.ts";
+import { randomUUID } from "node:crypto";
+import { aceitarResposta, chaveResposta, envelopeSemComando, referenciasPermitidas } from "../contrato/politica.ts";
 import { RegistroReplayMock } from "../contrato/politica.ts";
+import type { EnvelopeSolicitacao } from "../contrato/esquemas.ts";
 import {
   autoridadePreservada,
+  ctConfereCanonico,
   envelopeConfereRota,
   evidenciasComHash,
   requisitoPresente,
+  saldoCanonico,
   saldoCompativel,
+  type CtMontadoCanonico,
   type RotaEnvelope,
 } from "../comunicacao/autoridade.ts";
 import {
@@ -18,6 +23,23 @@ import type { EstadoBloco } from "../ponte/tipos.ts";
 import { ponteirosDe } from "./estado.ts";
 import type { EstadoComunicacaoTipo } from "./estado-comunicacao.ts";
 
+export type HitlPendente = {
+  execucaoId: string;
+  threadId: string;
+  revisao: string;
+  ctId: string | null;
+  nonce: string;
+  pergunta: string;
+  opcoes: string[];
+  consumido: boolean;
+  decisao: unknown;
+};
+
+export type PassoDuravel = {
+  status: "RESERVADO" | "CONFIRMADO";
+  payload: unknown;
+};
+
 export type DependenciasComunicacao = {
   replay: RegistroReplayMock;
   orcamento: EstadoBloco;
@@ -26,6 +48,17 @@ export type DependenciasComunicacao = {
   configCongelada: boolean;
   sessoesPorPapel: { DEV: number; CONSELHO: number; DIAGNOSTICO: number };
   ctMontado: unknown;
+  envelopeOriginal: EnvelopeSolicitacao | null;
+  executores: ReturnType<typeof criarExecutoresMock> | null;
+  seqEmitida: number;
+  hitlHabilitado: boolean;
+  hitlPendente: HitlPendente | null;
+  execucaoId: string | null;
+  persistir: (() => void) | null;
+  lerPasso: ((chave: string) => PassoDuravel | null) | null;
+  reservarPasso: ((chave: string) => { ok: true } | { ok: false; motivo: string }) | null;
+  confirmarPasso: ((chave: string, payload: unknown) => void) | null;
+  falhaInjetada: "depois-reserva" | "depois-efeito" | null;
 };
 
 const MS_MOCK = 1_000;
@@ -44,6 +77,123 @@ export async function criarDependenciasComunicacao(): Promise<DependenciasComuni
     configCongelada: true,
     sessoesPorPapel: { DEV: 0, CONSELHO: 0, DIAGNOSTICO: 0 },
     ctMontado: null,
+    envelopeOriginal: null,
+    executores: null,
+    seqEmitida: 0,
+    hitlHabilitado: false,
+    hitlPendente: null,
+    execucaoId: null,
+    persistir: null,
+    lerPasso: null,
+    reservarPasso: null,
+    confirmarPasso: null,
+    falhaInjetada: null,
+  };
+}
+
+function persistirDeps(deps: DependenciasComunicacao): void {
+  deps.persistir?.();
+}
+
+function chavePasso(papel: string, env: EnvelopeSolicitacao): string {
+  return `${papel}::${env.solicitacaoId}::${env.sequencia}`;
+}
+
+function encaminharPresidente(
+  estado: EstadoComunicacaoTipo,
+  deps: DependenciasComunicacao,
+  motivo: string,
+  extra: Partial<EstadoComunicacaoTipo> = {},
+): Partial<EstadoComunicacaoTipo> {
+  if (!deps.hitlHabilitado) {
+    return parar(estado, motivo, "PRESIDENTE", extra);
+  }
+  const env = estado.envelope ?? deps.envelopeOriginal;
+  const cenario = deps.cenario;
+  const pergunta =
+    cenario?.gatilho.tipo === "DUVIDA"
+      ? cenario.gatilho.duvida.texto
+      : (env?.objetivo ?? "decisao humana ficticia");
+  const opcoes =
+    cenario?.gatilho.tipo === "DUVIDA"
+      ? cenario.gatilho.duvida.opcoes
+      : ["aprovar", "recusar"];
+  const nonce = randomUUID();
+  deps.hitlPendente = {
+    execucaoId: deps.execucaoId ?? "",
+    threadId: deps.execucaoId ?? "",
+    revisao: env?.fingerprint ?? "",
+    ctId: env?.ct?.id ?? null,
+    nonce,
+    pergunta,
+    opcoes,
+    consumido: false,
+    decisao: null,
+  };
+  persistirDeps(deps);
+  return {
+    fase: "AGUARDANDO_HUMANO",
+    proxima: "HITL",
+    motivoParada: motivo,
+    destinoParada: "PRESIDENTE",
+    fim: false,
+    conclusaoReal: false,
+    decisoes: [
+      ...estado.decisoes,
+      { origem: "CONTROLADOR", acao: "HITL", motivo },
+    ],
+    ...extra,
+  };
+}
+
+function slugId(prefixo: string, n: number): string {
+  return `${prefixo}${n}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 128);
+}
+
+function saldoReal(deps: DependenciasComunicacao, ticket: string): number {
+  return saldoCanonico(deps.orcamento, ticket);
+}
+
+function reemitirEnvelope(
+  deps: DependenciasComunicacao,
+  atual: EnvelopeSolicitacao,
+  papel: EnvelopeSolicitacao["destino"],
+): EnvelopeSolicitacao {
+  deps.seqEmitida += 1;
+  const n = deps.seqEmitida;
+  const proximo: EnvelopeSolicitacao = {
+    ...atual,
+    sessaoId: slugId("ses-", n),
+    solicitacaoId: slugId("sol-", n),
+    sequencia: atual.sequencia + 1,
+    destino: papel,
+    origem: papel === "CONSELHO" ? "DEV" : atual.origem,
+    saldo: saldoReal(deps, atual.ticket),
+  };
+  const emitido = deps.replay.emitir(proximo.solicitacaoId);
+  if (!emitido.ok) {
+    throw new Error("REPLAY_ID_DUPLICADO");
+  }
+  const aceito = deps.replay.aceitarEntrada(proximo.solicitacaoId);
+  if (!aceito.ok) {
+    throw new Error(aceito.motivo);
+  }
+  return proximo;
+}
+
+function comoMontado(bruto: unknown): CtMontadoCanonico | null {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+  const o = bruto as Record<string, unknown>;
+  const req = o.requisito;
+  if (typeof o.pergunta !== "string" || !Array.isArray(o.opcoes) || !req || typeof req !== "object") {
+    return null;
+  }
+  const r = req as Record<string, unknown>;
+  if (typeof r.id !== "string" || typeof r.caminho !== "string") return null;
+  return {
+    pergunta: o.pergunta,
+    opcoes: o.opcoes.map(String),
+    requisito: { id: r.id, caminho: r.caminho },
   };
 }
 
@@ -94,6 +244,9 @@ export async function noPreflightComunicacao(
   const cenario = v.valor;
   deps.cenario = cenario;
   deps.ctMontado = null;
+  deps.envelopeOriginal = cenario.envelope;
+  deps.executores = criarExecutoresMock(cenario.roteiro);
+  deps.seqEmitida = 0;
 
   const cfg = await garantirConfig(deps, cenario.limites);
   if (!cfg.ok) return parar(estado, cfg.motivo);
@@ -105,9 +258,7 @@ export async function noPreflightComunicacao(
   const req = requisitoPresente(cenario.envelope);
   if (!req.ok) return parar(estado, req.motivo);
 
-  const ponte = await obterPonte();
-  const teto = Number(deps.orcamento.config.correcoes ?? ponte.roteamento.LIMITES.correcoes);
-  const saldo = saldoCompativel(cenario.envelope, teto);
+  const saldo = saldoCompativel(cenario.envelope, saldoReal(deps, cenario.envelope.ticket));
   if (!saldo.ok) return parar(estado, saldo.motivo);
 
   const emitido = deps.replay.emitir(cenario.envelope.solicitacaoId);
@@ -116,7 +267,7 @@ export async function noPreflightComunicacao(
   if (!aceito.ok) return parar(estado, aceito.motivo);
 
   return {
-    envelope: cenario.envelope,
+    envelope: { ...cenario.envelope, saldo: saldoReal(deps, cenario.envelope.ticket) },
     ponteiros: ponteirosDe(cenario.envelope),
     fase: "CLASSIFICAR",
     proxima: "CLASSIFICAR",
@@ -162,11 +313,17 @@ export async function noClassificar(
         const classeOk =
           cenario.envelope.classe === "L3" || cenario.envelope.classe === "ACEITE";
         if (!classeOk) return parar(estado, "CLASSE_DIVERGENTE", "PRESIDENTE", { rota });
+        return encaminharPresidente(
+          estado,
+          deps,
+          String(classif.motivo ?? "DUVIDA_INVALIDA"),
+          { rota },
+        );
       }
       return parar(
         estado,
         String(classif.motivo ?? "DUVIDA_INVALIDA"),
-        destinoHumano ? "PRESIDENTE" : (classif.destino ?? null),
+        classif.destino ?? null,
         { rota },
       );
     }
@@ -193,10 +350,6 @@ export async function noClassificar(
         exigeCt: true,
       });
       if (!papel.ok) return parar(estado, papel.motivo, null, { rota });
-      const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
-      if (ct.acao === "PARAR") {
-        return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
-      }
       const montado = ponte.roteamento.montarCtCurto({
         ticket: cenario.envelope.ticket,
         pergunta: gatilho.duvida.texto,
@@ -209,6 +362,14 @@ export async function noClassificar(
       }) as { acao?: string; motivo?: string };
       if (montado.acao === "PARAR") {
         return parar(estado, montado.motivo ?? "CT_INVALIDO", null, { rota });
+      }
+      const canon = comoMontado(montado);
+      if (!canon) return parar(estado, "CT_INVALIDO", null, { rota });
+      const ctOk = ctConfereCanonico(cenario.envelope.ct, canon);
+      if (!ctOk.ok) return parar(estado, ctOk.motivo, null, { rota });
+      const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
+      if (ct.acao === "PARAR") {
+        return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
       }
       deps.ctMontado = montado;
       return {
@@ -259,6 +420,9 @@ export async function noClassificar(
     ) {
       return parar(estado, "CLASSE_DIVERGENTE", "PRESIDENTE", { rota });
     }
+    if (destino === "PRESIDENTE") {
+      return encaminharPresidente(estado, deps, roteado.motivo ?? "ROTEAMENTO_PARAR", { rota });
+    }
     return parar(estado, roteado.motivo ?? "ROTEAMENTO_PARAR", destino, { rota });
   }
   const conferir = (rotaEnv: RotaEnvelope) => envelopeConfereRota(cenario.envelope, rotaEnv);
@@ -301,10 +465,13 @@ export async function noClassificar(
       exigeCt: true,
     });
     if (!papel.ok) return parar(estado, papel.motivo, null, { rota });
+    const conferido = await conferirCtEvento(cenario, ponte);
+    if (!conferido.ok) return parar(estado, conferido.motivo, null, { rota });
     const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
     if (ct.acao === "PARAR") {
       return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
     }
+    deps.ctMontado = conferido.montado;
     return {
       fase: "CONSELHO",
       proxima: "CONSELHO",
@@ -338,10 +505,13 @@ export async function noClassificar(
       exigeCt: true,
     });
     if (!papel.ok) return parar(estado, papel.motivo, null, { rota });
+    const conferido = await conferirCtEvento(cenario, ponte);
+    if (!conferido.ok) return parar(estado, conferido.motivo, null, { rota });
     const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
     if (ct.acao === "PARAR") {
       return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
     }
+    deps.ctMontado = conferido.montado;
     return {
       fase: "CONSELHO",
       proxima: "CONSELHO",
@@ -350,6 +520,30 @@ export async function noClassificar(
     };
   }
   return parar(estado, "EVENTO_DESCONHECIDO", null, { rota });
+}
+
+async function conferirCtEvento(
+  cenario: CenarioComunicacao,
+  ponte: Awaited<ReturnType<typeof obterPonte>>,
+): Promise<{ ok: true; montado: unknown } | { ok: false; motivo: string }> {
+  const ref = cenario.envelope.referencias.find((r) => r.requisitoId);
+  if (!ref?.requisitoId) return { ok: false, motivo: "REQUISITO_AUSENTE" };
+  const montado = ponte.roteamento.montarCtCurto({
+    ticket: cenario.envelope.ticket,
+    pergunta: cenario.envelope.objetivo,
+    opcoes: ["seguir regra vigente", "pedir esclarecimento"],
+    requisito: { id: ref.requisitoId, caminho: ref.caminho, linhas: [1, 20] },
+    dono: "diretor-produto",
+    areasAfetadas: [],
+    criaPadrao: false,
+    pareceresValidos: [],
+  }) as { acao?: string; motivo?: string };
+  if (montado.acao === "PARAR") return { ok: false, motivo: montado.motivo ?? "CT_INVALIDO" };
+  const canon = comoMontado(montado);
+  if (!canon) return { ok: false, motivo: "CT_INVALIDO" };
+  const ctOk = ctConfereCanonico(cenario.envelope.ct, canon);
+  if (!ctOk.ok) return ctOk;
+  return { ok: true, montado };
 }
 
 async function invocarPapel(
@@ -361,6 +555,31 @@ async function invocarPapel(
   const cenario = deps.cenario;
   const env = estado.envelope;
   if (!cenario || !env) return parar(estado, "ESTADO_AUSENTE");
+  const chave = chavePasso(papel, env);
+  const passo = deps.lerPasso?.(chave) ?? null;
+  if (passo?.status === "CONFIRMADO") {
+    if (passo.payload === null) return parar(estado, "ESTADO_CORRUPTO");
+    return {
+      resultadoDev: passo.payload,
+      executor: "falso",
+      decisoes: [...estado.decisoes, { origem: papel, acao: "EXECUTOR_FALSO" }],
+      proxima: "POS_" + papel,
+      fase: papel,
+    };
+  }
+  if (passo?.status === "RESERVADO") {
+    return parar(estado, "EFEITO_INDETERMINADO", "OPERADOR");
+  }
+
+  if (deps.reservarPasso) {
+    const reserva = deps.reservarPasso(chave);
+    if (!reserva.ok) return parar(estado, reserva.motivo, "OPERADOR");
+    persistirDeps(deps);
+    if (deps.falhaInjetada === "depois-reserva") {
+      process.exit(9);
+    }
+  }
+
   const ponte = await obterPonte();
   const inicio = ponte.antiLoop.iniciarSessao(deps.orcamento, {
     ticket: env.ticket,
@@ -370,10 +589,13 @@ async function invocarPapel(
     return parar(estado, inicio.motivo ?? "LIMITE", inicio.destino ?? "OPERADOR");
   }
   deps.sessoesPorPapel[papelOrcamento] += 1;
+  persistirDeps(deps);
 
-  const exec = criarExecutoresMock(cenario.roteiro);
+  const exec = deps.executores ?? criarExecutoresMock(cenario.roteiro);
+  deps.executores = exec;
   deps.invocacoesMock += 1;
-  const bruto = exec.invocar(papel);
+  const original = deps.envelopeOriginal ?? env;
+  const bruto = exec.invocar(papel, env, original);
   if (bruto && typeof bruto === "object" && "__ausente" in (bruto as object)) {
     return parar(estado, "ROTEIRO_AUSENTE");
   }
@@ -383,7 +605,8 @@ async function invocarPapel(
 
   const aceita = aceitarResposta(env, bruto);
   if (!aceita.ok) return parar(estado, aceita.motivo);
-
+  const consumo = deps.replay.aceitarResposta(chaveResposta(aceita.valor));
+  if (!consumo.ok) return parar(estado, consumo.motivo);
   const falhas = cenario.falhas ?? [];
   const registro = ponte.antiLoop.registrarSessao(deps.orcamento, {
     ticket: env.ticket,
@@ -392,6 +615,11 @@ async function invocarPapel(
     evidencia: { falhas },
     semEvidencia: papelOrcamento !== "DEV",
   });
+  persistirDeps(deps);
+  deps.confirmarPasso?.(chave, aceita.valor);
+  if (deps.falhaInjetada === "depois-efeito") {
+    process.exit(9);
+  }
   if (registro.acao === "PARAR") {
     return parar(estado, registro.motivo ?? "ORCAMENTO", registro.destino ?? "OPERADOR", {
       resultadoDev: aceita.valor,
@@ -458,7 +686,7 @@ export async function noPosPapel(
     const ev = ponte.roteamento.rotearEvento({
       tipo: resultado === "ACEITE_PENDENTE" ? "ACEITE" : "L3",
     });
-    return parar(estado, ev.motivo ?? "DECISAO_HUMANA", "PRESIDENTE");
+    return encaminharPresidente(estado, deps, ev.motivo ?? "DECISAO_HUMANA");
   }
   if (resultado === "IMPEDIMENTO_SEGURANCA") {
     const ev = ponte.roteamento.rotearEvento({ tipo: "SEGURANCA" });
@@ -488,16 +716,25 @@ export async function noPosPapel(
   }
   if (resultado === "IMPEDIMENTO_TECNICO") {
     const ev = ponte.roteamento.rotearEvento({ tipo: "GATE", status: "FAIL" });
-    return parar(estado, "IMPEDIMENTO_TECNICO", null, {
+    if (ev.acao !== "DESENVOLVIMENTO") {
+      return parar(estado, ev.motivo ?? "IMPEDIMENTO_TECNICO");
+    }
+    if (!estado.envelope) return parar(estado, "ESTADO_AUSENTE");
+    return {
+      envelope: reemitirEnvelope(deps, estado.envelope, "DEV"),
+      fase: "DEV",
+      proxima: "DEV",
       decisoes: [
         ...estado.decisoes,
         { origem: "POS", acao: String(ev.acao) },
       ],
-    });
+    };
   }
   if (resultado === "PROPOSTA_L1_L2") {
     if (estado.proxima === "POS_CONSELHO" || estado.fase === "CONSELHO") {
+      if (!estado.envelope) return parar(estado, "ESTADO_AUSENTE");
       return {
+        envelope: reemitirEnvelope(deps, estado.envelope, "DEV"),
         fase: "DEV",
         proxima: "DEV",
         decisoes: [...estado.decisoes, { origem: "CONSELHO", acao: "PROPOSTA_L1_L2" }],
@@ -568,7 +805,9 @@ export async function noVerificacaoComunicacao(
         ],
       });
     }
+    if (!estado.envelope) return parar(estado, "ESTADO_AUSENTE");
     return {
+      envelope: reemitirEnvelope(deps, estado.envelope, "DEV"),
       fase: "DEV",
       proxima: "DEV",
       resultadoVerificacao: "FAIL_MOCK",

@@ -14,6 +14,12 @@ export {
   criarGrafoComunicacao,
   executarComunicacao,
 } from "./grafo/comunicacao.ts";
+export {
+  iniciarExecucaoPersistente,
+  retomarExecucaoPersistente,
+  recuperarExecucaoOrfa,
+  limparExecucaoElegivel,
+} from "./grafo/persistente.ts";
 export { validarCenario } from "./comunicacao/cenario.ts";
 export { autoridadePreservada } from "./comunicacao/autoridade.ts";
 export { PortaIdempotenteMock } from "./efeitos/porta-idempotente.ts";

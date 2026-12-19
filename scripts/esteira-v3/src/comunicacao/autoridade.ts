@@ -53,12 +53,52 @@ export function requisitoPresente(
   return { ok: true };
 }
 
+export function saldoCanonico(
+  orcamento: {
+    config: Record<string, unknown>;
+    porTicket: Record<string, { pendentes: unknown[] }>;
+    causas: Record<string, number>;
+  },
+  ticket: string,
+): number {
+  const teto = Number(orcamento.config.correcoes ?? 0);
+  const pendentes = orcamento.porTicket[ticket]?.pendentes ?? [];
+  if (pendentes.length === 0) return teto;
+  const usadas = Math.max(
+    0,
+    ...pendentes.map((c) => orcamento.causas[String(c)] ?? 0),
+  );
+  return Math.max(0, teto - usadas);
+}
+
+/** Saldo apresentado nunca autoriza; se vier, confere com o saldo canônico real. */
 export function saldoCompativel(
   env: EnvelopeSolicitacao,
-  tetoCorrecoes: number,
+  saldoReal: number,
 ): { ok: true } | { ok: false; motivo: string } {
   if (env.saldo === undefined) return { ok: true };
-  if (env.saldo > tetoCorrecoes) return { ok: false, motivo: "SALDO_DIVERGENTE" };
+  if (env.saldo !== saldoReal) return { ok: false, motivo: "SALDO_DIVERGENTE" };
+  return { ok: true };
+}
+
+export type CtMontadoCanonico = {
+  pergunta: string;
+  opcoes: string[];
+  requisito: { id: string; caminho: string };
+};
+
+/** CT do envelope deve coincidir com o conteúdo emitido pelo controlador. */
+export function ctConfereCanonico(
+  ct: EnvelopeSolicitacao["ct"],
+  montado: CtMontadoCanonico,
+): { ok: true } | { ok: false; motivo: string } {
+  if (!ct) return { ok: false, motivo: "CT_AUSENTE" };
+  if (ct.problema !== montado.pergunta) return { ok: false, motivo: "CT_DIVERGENTE" };
+  if (!montado.opcoes.includes(ct.proposta)) return { ok: false, motivo: "CT_DIVERGENTE" };
+  const ref = ct.referencias.find(
+    (r) => r.requisitoId === montado.requisito.id && r.caminho === montado.requisito.caminho,
+  );
+  if (!ref) return { ok: false, motivo: "CT_DIVERGENTE" };
   return { ok: true };
 }
 

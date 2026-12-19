@@ -58,10 +58,26 @@ export function correlacaoValida(
   return { ok: true };
 }
 
+export type SnapshotReplay = {
+  emitidos: string[];
+  historico: string[];
+};
+
 /** Replay mock: IDs emitidos pelo controlador; unicidade no histórico em memória. */
 export class RegistroReplayMock {
   readonly emitidos = new Set<string>();
   readonly historico: string[] = [];
+
+  snapshot(): SnapshotReplay {
+    return { emitidos: [...this.emitidos], historico: [...this.historico] };
+  }
+
+  static restaurar(s: SnapshotReplay): RegistroReplayMock {
+    const r = new RegistroReplayMock();
+    for (const id of s.emitidos) r.emitidos.add(id);
+    r.historico.push(...s.historico);
+    return r;
+  }
 
   emitir(id: string): { ok: true } | { ok: false; motivo: string } {
     if (this.emitidos.has(id)) {
@@ -83,6 +99,22 @@ export class RegistroReplayMock {
     this.historico.push(`usado:${id}`);
     return { ok: true };
   }
+
+  aceitarResposta(chave: string): { ok: true } | { ok: false; motivo: string } {
+    if (this.historico.includes(`resp:${chave}`)) {
+      return { ok: false, motivo: "REPLAY_RESPOSTA" };
+    }
+    this.historico.push(`resp:${chave}`);
+    return { ok: true };
+  }
+}
+
+export function chaveResposta(resp: {
+  solicitacaoId: string;
+  sessaoId: string;
+  sequencia: number;
+}): string {
+  return `${resp.solicitacaoId}|${resp.sessaoId}|${resp.sequencia}`;
 }
 
 export function revisaoCompativel(

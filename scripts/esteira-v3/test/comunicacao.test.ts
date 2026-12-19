@@ -7,6 +7,7 @@ import {
   validarCenario,
 } from "../src/index.ts";
 import {
+  ctEventoF2,
   ctF2,
   duvidaF2,
   envelopeF2,
@@ -426,28 +427,17 @@ test("contabiliza sessão antes de invocar: teto impede o mock", async () => {
 
 test("LIMITE_CAUSA: esgotar correções da mesma causa para", async () => {
   const g = await criarGrafoComunicacao();
-  const falhas = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({
-      checagem: "testes",
-      status: "FAIL" as const,
-      motivo: i === 0 ? "causa-estavel" : `residual-${i}`,
-    }));
-  for (let i = 0; i < 4; i++) {
-    const env = envelopeF2({ solicitacaoId: `sol-f2-causa-${i}` });
-    const r = await executarComunicacao(
-      {
-        versao: 1,
-        envelope: env,
-        ticketTexto: ticketComFaixa(),
-        gatilho: { tipo: "EVENTO", evento: { tipo: "GATE", status: "FAIL" } },
-        roteiro: { DEV: respostaMock(env, "IMPEDIMENTO_TECNICO") },
-        falhas: falhas(4 - i),
-      },
-      { grafo: g },
-    );
-    assert.equal(r.motivoParada, "IMPEDIMENTO_TECNICO");
-  }
-  const envFim = envelopeF2({ solicitacaoId: "sol-f2-causa-limite" });
+  g.deps.orcamento.tickets = ["01-esqueleto"];
+  g.deps.orcamento.porTicket["01-esqueleto"] = {
+    sessoes: 3,
+    ct: 0,
+    anterior: ["x"],
+    melhor: 1,
+    pendentes: ["causa-limite"],
+    verificador: null,
+  };
+  g.deps.orcamento.causas["causa-limite"] = 3;
+  const envFim = envelopeF2({ solicitacaoId: "sol-f2-causa-limite", saldo: 0 });
   const fim = await executarComunicacao(
     {
       versao: 1,
@@ -455,19 +445,20 @@ test("LIMITE_CAUSA: esgotar correções da mesma causa para", async () => {
       ticketTexto: ticketComFaixa(),
       gatilho: { tipo: "EVENTO", evento: { tipo: "GATE", status: "FAIL" } },
       roteiro: { DEV: respostaMock(envFim, "IMPEDIMENTO_TECNICO") },
-      falhas: falhas(1),
+      falhas: [{ checagem: "testes", status: "FAIL", motivo: "causa-estavel" }],
     },
     { grafo: g },
   );
   assert.equal(fim.fase, "PARADA");
   assert.equal(fim.motivoParada, "LIMITE_CAUSA");
+  assert.equal(g.deps.invocacoesMock, 0);
 });
 
 test("sem progresso para; esgotar causa para", async () => {
   const falha = { checagem: "testes", status: "FAIL", motivo: "mesmo sintoma" };
   const g = await criarGrafoComunicacao();
   const env1 = envelopeF2({ solicitacaoId: "sol-f2-prog-1" });
-  await executarComunicacao(
+  const primeiro = await executarComunicacao(
     {
       versao: 1,
       envelope: env1,
@@ -478,7 +469,8 @@ test("sem progresso para; esgotar causa para", async () => {
     },
     { grafo: g },
   );
-  const env2 = envelopeF2({ solicitacaoId: "sol-f2-prog-2" });
+  assert.equal(primeiro.motivoParada, "SEM_PROGRESSO");
+  const env2 = envelopeF2({ solicitacaoId: "sol-f2-prog-2", saldo: undefined });
   const r = await executarComunicacao(
     {
       versao: 1,
@@ -630,7 +622,7 @@ test("CT_PROPOSTA que não altera critério abre CT curto", async () => {
     solicitacaoId: "sol-f2-ct-ok",
     destino: "CONSELHO",
     classe: "GOVERNANCA",
-    ct: ctF2(),
+    ct: ctEventoF2(),
   });
   const ticket = `# 03\n\n## Critérios\n\n- 03-C1 — acerta 3 estrelas\n`;
   const r = await executarComunicacao({
@@ -738,7 +730,7 @@ test("papel ou classe divergente da rota param", async () => {
   assert.equal(rOrigem.motivoParada, "ORIGEM_DIVERGENTE");
 });
 
-test("saldo acima do teto canônico é rejeitado", async () => {
+test("saldo apresentado divergente do canônico real é rejeitado", async () => {
   const envelope = envelopeF2({ solicitacaoId: "sol-f2-saldo", saldo: 99 });
   const r = await executarComunicacao({
     ...cenarioBase(),
@@ -746,6 +738,77 @@ test("saldo acima do teto canônico é rejeitado", async () => {
   });
   assert.equal(r.fase, "PARADA");
   assert.equal(r.motivoParada, "SALDO_DIVERGENTE");
+
+  const envelope2 = envelopeF2({ solicitacaoId: "sol-f2-saldo-2", saldo: 2 });
+  const r2 = await executarComunicacao({
+    ...cenarioBase(),
+    envelope: envelope2,
+  });
+  assert.equal(r2.fase, "PARADA");
+  assert.equal(r2.motivoParada, "SALDO_DIVERGENTE");
+});
+
+test("CT divergente do conteúdo canônico não chega ao Conselho", async () => {
+  const envelope = envelopeF2({
+    solicitacaoId: "sol-f2-ct-div",
+    destino: "CONSELHO",
+    classe: "GOVERNANCA",
+    ct: { ...ctF2(), problema: "texto adulterado" },
+  });
+  const r = await executarComunicacao({
+    versao: 1,
+    envelope,
+    ticketTexto: ticketComFaixa(),
+    gatilho: {
+      tipo: "DUVIDA",
+      duvida: duvidaF2("dificuldade do nivel", "L2"),
+    },
+    roteiro: {
+      CONSELHO: respostaMock(envelope, "PROPOSTA_L1_L2"),
+    },
+  });
+  assert.equal(r.fase, "PARADA");
+  assert.equal(r.motivoParada, "CT_DIVERGENTE");
+  assert.equal(r.orcamento.sessoes, 0);
+  assert.equal(r.decisoes.some((d) => d.origem === "CONSELHO"), false);
+});
+
+test("IMPEDIMENTO_TECNICO volta ao desenvolvimento até o limite", async () => {
+  const envelope = envelopeF2({ solicitacaoId: "sol-f2-imp-tec" });
+  const r = await executarComunicacao({
+    versao: 1,
+    envelope,
+    ticketTexto: ticketComFaixa(),
+    gatilho: { tipo: "EVENTO", evento: { tipo: "GATE", status: "FAIL" } },
+    roteiro: { DEV: respostaMock(envelope, "IMPEDIMENTO_TECNICO") },
+    falhas: [{ checagem: "testes", status: "FAIL", motivo: "ainda falha" }],
+  });
+  assert.equal(r.fase, "PARADA");
+  assert.equal(r.motivoParada, "SEM_PROGRESSO");
+  assert.ok(r.decisoes.filter((d) => d.origem === "DEV").length >= 2);
+  assert.ok(r.decisoes.some((d) => d.origem === "POS" && d.acao === "DESENVOLVIMENTO"));
+});
+
+test("replay da resposta do agente é rejeitado mesmo com nova sessão FAIL→DEV", async () => {
+  const envelope = envelopeF2({ solicitacaoId: "sol-f2-replay-resp" });
+  const primeira = respostaMock(envelope, "CANDIDATO_TECNICO");
+  const r = await executarComunicacao({
+    versao: 1,
+    envelope,
+    ticketTexto: ticketComFaixa(),
+    gatilho: { tipo: "EVENTO", evento: { tipo: "GATE", status: "PASS" } },
+    roteiro: {
+      DEV: [primeira, { ...primeira, solicitacaoId: "sol-antiga-replay" }],
+    },
+    verificador: {
+      status: "FAIL",
+      independente: true,
+      falhas: [{ checagem: "testes", status: "FAIL", motivo: "assert ficticio" }],
+    },
+    falhas: [{ checagem: "testes", status: "FAIL", motivo: "assert ficticio" }],
+  });
+  assert.equal(r.fase, "PARADA");
+  assert.equal(r.motivoParada, "SOLICITACAO_DIVERGENTE");
 });
 
 test("GATE BLOCKED sem confirmação do controlador para fechado", async () => {
@@ -773,7 +836,7 @@ test("evento GOVERNANCA L2 vai ao Conselho", async () => {
     solicitacaoId: "sol-f2-gov-l2",
     destino: "CONSELHO",
     classe: "GOVERNANCA",
-    ct: ctF2(),
+    ct: ctEventoF2(),
   });
   const r = await executarComunicacao({
     versao: 1,

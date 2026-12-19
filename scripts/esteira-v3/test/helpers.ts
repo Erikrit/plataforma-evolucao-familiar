@@ -96,7 +96,7 @@ export function duvidaF2(
 export function ctF2() {
   return {
     id: "CT-20261218-001",
-    problema: "duvida L2 ficticia fora da faixa",
+    problema: "Qual opção seguir neste ponto?",
     proposta: "manter regra vigente",
     justificativa: "fixture F2 sem efeito real",
     status: "ABERTO" as const,
@@ -105,10 +105,25 @@ export function ctF2() {
     referencias: [
       {
         caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md",
-        requisitoId: "EST3-02",
+        requisitoId: "01-C1",
       },
     ],
     encaminhamento: "Conselho responde L1/L2",
+  };
+}
+
+export function ctEventoF2() {
+  return {
+    ...ctF2(),
+    id: "CT-20261218-002",
+    problema: "comunicacao ficticia F2",
+    proposta: "seguir regra vigente",
+    referencias: [
+      {
+        caminho: "docs/esteira/evolucao-est-v3/CONTRATO.md",
+        requisitoId: "EST3-02",
+      },
+    ],
   };
 }
 

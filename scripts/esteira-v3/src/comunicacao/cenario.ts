@@ -111,6 +111,12 @@ export function validarCenario(
   if (!r.success) {
     return { ok: false, motivo: "CONTRATO_INVALIDO:" + r.error.issues[0]?.code };
   }
+  for (const papel of ["DEV", "CONSELHO", "DIAGNOSTICO"] as const) {
+    const item = r.data.roteiro[papel];
+    if (Array.isArray(item) && item.length > 16) {
+      return { ok: false, motivo: "CONTRATO_INVALIDO:too_big" };
+    }
+  }
   return { ok: true, valor: r.data };
 }
 

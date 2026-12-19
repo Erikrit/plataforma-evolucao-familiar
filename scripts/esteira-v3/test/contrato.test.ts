@@ -79,6 +79,8 @@ test("política D: comando injetado, caminho absoluto/traversal, correlação e 
   assert.equal(replay.emitir("sol-1").ok, false);
   assert.equal(replay.aceitarEntrada("sol-1").ok, true);
   assert.equal(replay.aceitarEntrada("sol-1").ok, false);
+  assert.equal(replay.aceitarResposta("sol-1|sess-1|1").ok, true);
+  assert.equal(replay.aceitarResposta("sol-1|sess-1|1").ok, false);
 });
 
 test("política D: caminhos Windows relativos a drive/raiz e âncora permitida", () => {
