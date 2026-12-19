@@ -147,3 +147,7 @@ QP4 favorável à conclusão técnica histórica de 14b e ao fatiamento 14l/14m,
 - **GOV-JOG-19-08 — Revisão humana:** calibração fina com profissional qualificado (psicopedagogia/desenvolvimento infantil) continua pendente; registrar responsável e evidência representativa no 19, distinguindo aceite de software em teste restrito de adequação pedagógica definitiva. Não bloquear desenvolvimento por essa pendência; não declarar aprovação profissional/eficácia ou liberar uso público/dados reais sem cumprir as condições de revisão e segurança. Presidente decide apenas conflito material, alteração de conceito ou aceites já previstos. Sem nova sabatina.
 
 QP4 não substitui QG; 14b permanece COMPLETED técnico no SHA histórico. 55 IDs com dono conferidos; demais FAIL anteriores de repetição mantidos. Os ajustes novos em 14n/14h/14l/14m e os critérios de 14j/19 não herdam PASS. Nenhum teste com criança/aparelho executado nesta reauditoria.
+
+## Complemento GOV-JOG-19-13 — Memória (19/12)
+
+A régua de Memória passa a admitir, **quando implementado no 14c**, a secundária `sombras` (pares válidos objeto↔silhueta da mesma identidade) em METRICAS e REGUA_DESAFIO, mantendo `pares` principal da fase, `semelhanca` principal do desafio, pisos/marcos/teto e limite de 10 pares. A dimensão é discriminação/recuperação da memória, não mero flag. Regras de validação, negativos e acessibilidade detalhadas no 14c; não reabrir 14b nem declarar novo PASS.

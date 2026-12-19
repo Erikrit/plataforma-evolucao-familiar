@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite do Presidente no celular (14 + 14o); 15 bloqueado até lá. 14c–14i, 14k, 14l independentes elegíveis; 14j/19 bloqueados.",
-  "atualizadoEm": "2026-12-19T19:38:51.195Z",
+  "proximaAcao": "PILOTO-01: GOV-JOG-19-13 resolve conflito local do 14c (opção 1, sombras); continuar 14c. 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado; demais elegíveis independentes.",
+  "atualizadoEm": "2026-12-19T22:44:47.291Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite do Presidente no celular (14 + 14o); 15 bloqueado até lá. 14c–14i, 14k, 14l independentes elegíveis; 14j/19 bloqueados.",
+    "proximaAcao": "PILOTO-01: GOV-JOG-19-13 resolve conflito local do 14c (opção 1, sombras); continuar 14c. 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado; demais elegíveis independentes.",
     "ticketsEncerrados": [
       {
         "ticket": "14-quebra-cabeca-clareira",
@@ -206,9 +206,10 @@
       "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS.",
       "2026-12-19: GOV-JOG-19-04..08, QP4 favorável com ajustes: 14l/14m aprovados; 14n integridade da régua/Pontos/platô; Cristais 14h medidor/simulação; Cobrinha mantém 6 e referência se viável; revisão profissional pendente registrada no 19. 55 achados históricos, nenhum novo PASS/aceite/deploy.",
       "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
-      "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy."
+      "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy.",
+      "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS."
     ],
-    "atualizadoEm": "2026-12-19T19:38:51.195Z",
+    "atualizadoEm": "2026-12-19T22:44:47.291Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",

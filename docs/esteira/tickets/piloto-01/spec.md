@@ -74,3 +74,7 @@ GOV-JOG-19-04..08, parecer no 14b: 14l/14m aprovados por FAIL demonstrado; 14n c
 ## Deliberação L2 pós-reexecução do 14 — 19/12/2026
 
 GOV-JOG-19-09..12 (parecer no 14): check-feira alinhado à pendência exata do 14m (mensagem/teste a corrigir), IoU 0,80 provisório, protótipo histórico fora da trilha; 14o focal de acessibilidade e robustez da união, independente do aceite do 14. 14 permanece PENDING_HUMAN até 14o e reaceite real; 15 e 14j/19 aguardam. Lotes independentes continuam elegíveis. Sem autorização de deploy ou alteração de conceito.
+
+## Deliberação L2 14c — 19/12/2026
+
+GOV-JOG-19-13, parecer no [14c](14c-memoria-niveis.md): opção 1 aprovada, secundária sombras em Memória de figuras, sem aumentar 10 pares, mudar conceito, reativar Pares de sombras ou reduzir pisos/portões. Continuar 14c, sem ticket novo. 14 permanece PENDING_HUMAN para reaceite do Quebra-cabeça (14+14o).

@@ -33,3 +33,7 @@ Aplicar régua revisada após 14n, inclusive prova de desafio após F5, Pontos c
 ## Complemento GOV-JOG-19-09..12
 
 Conferir Quebra-cabeça pós-14o/reaceite (pareamento real, dificuldade sem dicas, candidatos por alvo, contraste, toque e ambos os tamanhos de paisagem) e amostras aptas à revisão profissional do limiar provisório. Regressão completa Canais em build atual, inclusive paisagem 667 com relato de 38 px; não presumir que build antigo explica falha. Feira: zero achado e mensagem coerente após 14m.
+
+## Complemento GOV-JOG-19-13 — Memória
+
+Conferir 14c: pares normais e figura↔silhueta inequívocos (sem vazamento de nome ou formas indistinguíveis), progressão real f1/3/5/8/15 nos quatro níveis e ausência de equivalência por troca de face/ordem, limite 10 pares, toque e legenda acessível, estados/rotação/dicas. Não inferir avaliação infantil ou aprovação profissional.
