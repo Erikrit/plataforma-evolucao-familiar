@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: GOV-JOG-19-13 resolve conflito local do 14c (opção 1, sombras); continuar 14c. 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado; demais elegíveis independentes.",
-  "atualizadoEm": "2026-12-19T22:44:47.291Z",
+  "proximaAcao": "PILOTO-01: próximo 14p (remover jogos arquivados do catálogo/carga/régua, GOV-JOG-19-14); 14c BLOCKED por 14p; 14q depois do 14p. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
+  "atualizadoEm": "2026-12-19T23:17:56.571Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: GOV-JOG-19-13 resolve conflito local do 14c (opção 1, sombras); continuar 14c. 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado; demais elegíveis independentes.",
+    "proximaAcao": "PILOTO-01: próximo 14p (remover jogos arquivados do catálogo/carga/régua, GOV-JOG-19-14); 14c BLOCKED por 14p; 14q depois do 14p. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14o-quebra-cabeca-acessibilidade",
+        "estado": "COMPLETED",
+        "commit": "07fad90",
+        "base": "225059c014dd809cd24d068cb1ca669e038241cd",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+        "aceiteHumano": "Técnico; reaceite do 14 com 14o no celular pendente.",
+        "mensagemCommit": "fix(jogos): Quebra-cabeça com alvos de 44 px na paisagem e contorno legível na lua",
+        "encerradoEm": "2026-12-19"
+      },
       {
         "ticket": "14-quebra-cabeca-clareira",
         "estado": "PENDING_HUMAN",
@@ -207,9 +219,10 @@
       "2026-12-19: GOV-JOG-19-04..08, QP4 favorável com ajustes: 14l/14m aprovados; 14n integridade da régua/Pontos/platô; Cristais 14h medidor/simulação; Cobrinha mantém 6 e referência se viável; revisão profissional pendente registrada no 19. 55 achados históricos, nenhum novo PASS/aceite/deploy.",
       "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
       "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy.",
-      "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS."
+      "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
+      "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
     ],
-    "atualizadoEm": "2026-12-19T22:44:47.291Z",
+    "atualizadoEm": "2026-12-19T23:17:56.571Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -298,30 +311,12 @@
     },
     "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
     "ticketAtivo": {
-      "ticket": "14o-quebra-cabeca-acessibilidade",
-      "estado": "COMPLETED",
-      "base": "225059c014dd809cd24d068cb1ca669e038241cd",
-      "arquivos": [
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/motor.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.module.css",
-        "apps/web/scripts/quebra-cabeca-motor.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "docs/esteira/tickets/piloto-01/14o-quebra-cabeca-acessibilidade.md",
-        "docs/esteira/estado/atual.json",
-        "docs/esteira/FILA.md"
-      ],
+      "ticket": "14c-memoria-niveis",
+      "estado": "BLOCKED",
+      "base": "bf701e12a6395933b06d0ba551173de1da59ed00",
+      "arquivos": [],
       "qg2": "PENDENTE_ENTREGA",
-      "qg1": "PASS",
-      "qg1Fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
-      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T19-46-14-340Z.json",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
-      "mensagemCommit": "fix(jogos): Quebra-cabeça com alvos de 44 px na paisagem e contorno legível na lua\n\nNa paisagem baixa as vagas da bandeja mediam 39–41 px: as duas linhas passam a ocupar a bandeja inteira e o quadro usa a altura livre, chegando a 44,5/46,8 px sem mudar o desenho das peças. O contorno e o anel de foco ganham faixa escura (3:1 sobre a lua), e a IoU usa a união integral com translação simétrica, sem mudar classificação nem catálogo.",
-      "pendencias": [
-        "Reaceite individual do 14 no celular (com 14o) e J2D-VIS-ACE-01..03; 15 só depois.",
-        "E2E completo de Canais no 14j, antes do 19."
-      ]
+      "bloqueio": "Aguarda 14p (GOV-JOG-19-14): remoção dos 14 jogos arquivados antes das regras de sombra."
     }
   },
   "demandasConcluidas": [

@@ -1,8 +1,8 @@
 # 14c — Memória: níveis próprios
 
-**Status:** PENDING
+**Status:** BLOCKED — 19/12/2026: aguarda 14p (GOV-JOG-19-14); sem código no ticket ainda.
 
-**Bloqueado por:** 14b
+**Bloqueado por:** 14b, 14p
 
 **Condição de liberação:** 14b concluído (régua de desafio por mecânica vigente). Fatiado do 14a sob a autorização do próprio ticket ("fatiar em subtickets 14b, 14c etc."), sem demanda concorrente.
 
@@ -40,3 +40,11 @@ O 14n acrescentou à régua o platô depois da F5: no máximo 4 fases seguidas s
 - QG-1, críticos, revisão e verificador obrigatórios; QG-2 pelo gatilho. Amostras reais e negativas no 14j; revisão profissional pendente no 19, sem alegar adequação pedagógica definitiva. Se geração real provar inviabilidade apesar de dimensões legítimas, retornar ao Conselho com evidência e não aumentar limite/alterar mecânica por conveniência.
 
 **Desbloqueio:** a decisão resolve o conflito relatado pelo operador local do 14c; continuar no mesmo ticket, sem nova demanda ou sabatina. A develop examinada ainda registra 14c PENDING; não atribuir execução concluída ou alterar checkpoint local. Aceite do 14 Quebra-cabeça permanece PENDING_HUMAN, sem interferência.
+
+## Bloqueio — GOV-JOG-19-14 (19/12/2026)
+
+Ao assumir o 14c (base bf701e1), a régua raiz avaliava os arquivados e o `pares-sombras` (rótulo "Sombra" igual em todas as cartas, silhuetas fora da curadoria) reprovaria as regras novas de sombra. O Presidente decidiu remover os 14 jogos arquivados (14p catálogo/carga/régua, 14q código órfão); o 14c retoma depois do 14p, sem depender do 14q.
+
+Levantamento já feito, para a retomada (sem código versionado):
+- Silhueta medida na forma renderizada: máscara alfa dos SVGs Twemoji 17.0.3 a 64 px, IoU crua e com recorte centrado, vale a maior; limiar proposto 0,70. Folha de silhuetas revisada à vista: ficam fora vaca (parece porco), cometa (parece folha) e lápis; pares só visuais (lua~banana, sol~girassol, chuva~nuvem, vela~fogo, pássaro~papagaio) entram como próximos.
+- Proposta: tabela curada `apps/api/prisma/silhuetas-memoria.mjs` (41 figuras elegíveis com descrição acessível e próximas), métrica `sombras` com validação estrita, chave canônica pelos símbolos efetivos; curvas testemunha Médio 5/2/0→10/7/8, Difícil 6/4/0→10/7/9, Expert 7/5/0→10/7/9 (um avanço por fase no Expert), a confirmar com o motor real.
