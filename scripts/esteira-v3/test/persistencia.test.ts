@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
@@ -271,8 +271,9 @@ test("F3: lock vivo impede segundo escritor; órfão não some sozinho", async (
     JSON.stringify({
       execucaoId: id,
       pid: process.pid,
-      host: "teste",
+      host: hostname(),
       inicio: new Date().toISOString(),
+      token: "token-teste-vivo",
     }),
   );
   const ocupado = await retomarExecucaoPersistente(id, { raizRuntime: raiz });
@@ -282,8 +283,9 @@ test("F3: lock vivo impede segundo escritor; órfão não some sozinho", async (
     JSON.stringify({
       execucaoId: id,
       pid: 999_999,
-      host: "teste",
+      host: hostname(),
       inicio: new Date().toISOString(),
+      token: "token-teste-orfao",
     }),
   );
   const orfao = await retomarExecucaoPersistente(id, { raizRuntime: raiz });
@@ -428,13 +430,42 @@ test("F3: dois processos no mesmo bloco — um escritor; checkpoint ausente falh
   assert.equal(semThread.motivoParada, "THREAD_DESCONHECIDO");
 });
 
-test("F3: decisão HITL já consumida reconcilia e roteiro acima de 16 é recusado", async () => {
+test("F3: crash real após consumo HITL reconcilia; decisão parcial no estado é recusada", async () => {
   const raiz = tmpRaiz();
-  const id = "exec-f3-replay-hitl";
-  const inicio = await iniciarExecucaoPersistente(id, cenarioL3("sol-f3-replay-hitl"), {
+  const id = "exec-f3-crash-consumo";
+  const inicio = await iniciarExecucaoPersistente(id, cenarioL3("sol-f3-crash-consumo"), {
     raizRuntime: raiz,
   });
-  const db = new Database(join(raiz, id, "controlador.sqlite"));
+  assert.equal(inicio.aguardandoHumano, true);
+  const decisaoPath = join(raiz, "decisao.json");
+  writeFileSync(
+    decisaoPath,
+    JSON.stringify({
+      execucaoId: id,
+      threadId: id,
+      revisao: inicio.hitl?.revisao,
+      nonce: inicio.hitl?.nonce,
+      ctId: inicio.hitl?.ctId ?? null,
+      acao: "APROVAR",
+      opcao: Array.isArray(inicio.hitl?.opcoes) ? String(inicio.hitl?.opcoes[0]) : "aprovar",
+    }),
+  );
+  const crash = worker("retomar", id, raiz, [decisaoPath, "hitl-consumo-antes-checkpoint"]);
+  assert.equal(crash.status, 9);
+  const rec = await recuperarExecucaoOrfa(id, { raizRuntime: raiz });
+  assert.equal(rec.ok, true);
+  const replay = await retomarExecucaoPersistente(id, {
+    raizRuntime: raiz,
+    decisaoHumana: JSON.parse(readFileSync(decisaoPath, "utf8")),
+  });
+  assert.equal(replay.motivoParada, "REPLAY_DECISAO");
+  const reconciliado = await retomarExecucaoPersistente(id, { raizRuntime: raiz });
+  assert.equal(reconciliado.fase, "FIM");
+  assert.equal(reconciliado.orcamento.sessoes, inicio.orcamento.sessoes);
+
+  const idParcial = "exec-f3-hitl-parcial";
+  await iniciarExecucaoPersistente(idParcial, cenarioL3("sol-f3-hitl-parcial"), { raizRuntime: raiz });
+  const db = new Database(join(raiz, idParcial, "controlador.sqlite"));
   const row = db.prepare("SELECT json FROM estado WHERE id = 1").get() as { json: string };
   const estado = JSON.parse(row.json) as {
     hitlPendente: { consumido: boolean; decisao: unknown };
@@ -442,41 +473,11 @@ test("F3: decisão HITL já consumida reconcilia e roteiro acima de 16 é recusa
   estado.hitlPendente.consumido = true;
   estado.hitlPendente.decisao = { acao: "APROVAR" };
   db.prepare("UPDATE estado SET json = ? WHERE id = 1").run(JSON.stringify(estado));
+  db.prepare("UPDATE hitl SET json = ? WHERE id = 1").run(JSON.stringify(estado.hitlPendente));
   db.close();
-  const reconciliado = await retomarExecucaoPersistente(id, { raizRuntime: raiz });
-  assert.equal(reconciliado.fase, "FIM");
-  assert.equal(reconciliado.orcamento.sessoes, inicio.orcamento.sessoes);
-
-  const idReplay = "exec-f3-replay-decisao";
-  const inicio2 = await iniciarExecucaoPersistente(idReplay, cenarioL3("sol-f3-replay-dec"), {
-    raizRuntime: raiz,
-  });
-  const db2 = new Database(join(raiz, idReplay, "controlador.sqlite"));
-  const row2 = db2.prepare("SELECT json FROM estado WHERE id = 1").get() as { json: string };
-  const estado2 = JSON.parse(row2.json) as {
-    hitlPendente: { consumido: boolean; decisao: unknown };
-  };
-  estado2.hitlPendente.consumido = true;
-  estado2.hitlPendente.decisao = { acao: "APROVAR" };
-  db2.prepare("UPDATE estado SET json = ? WHERE id = 1").run(JSON.stringify(estado2));
-  db2.close();
-  const replay = await retomarExecucaoPersistente(idReplay, {
-    raizRuntime: raiz,
-    decisaoHumana: {
-      execucaoId: idReplay,
-      threadId: idReplay,
-      revisao: inicio2.hitl?.revisao,
-      nonce: inicio2.hitl?.nonce,
-      ctId: inicio2.hitl?.ctId ?? null,
-      acao: "APROVAR",
-      opcao: Array.isArray(inicio2.hitl?.opcoes) ? String(inicio2.hitl?.opcoes[0]) : "aprovar",
-    },
-  });
-  assert.equal(replay.motivoParada, "REPLAY_DECISAO");
-  assert.equal(replay.aguardandoHumano, true);
-  const depoisReplay = await retomarExecucaoPersistente(idReplay, { raizRuntime: raiz });
-  assert.equal(depoisReplay.fase, "FIM");
-  assert.equal(depoisReplay.orcamento.sessoes, inicio2.orcamento.sessoes);
+  const parcial = await retomarExecucaoPersistente(idParcial, { raizRuntime: raiz });
+  assert.equal(parcial.motivoParada, "ESTADO_CORRUPTO");
+  assert.notEqual(parcial.fase, "FIM");
 
   const longo = cenarioL1("sol-f3-roteiro-longo");
   const recusa = await iniciarExecucaoPersistente("exec-f3-roteiro", {

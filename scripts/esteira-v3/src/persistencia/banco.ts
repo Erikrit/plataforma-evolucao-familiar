@@ -30,7 +30,64 @@ export type MetaExecucao = {
   status: StatusExecucao;
   terminoEm: number | null;
   referenciaAceite: boolean;
+  referenciaIncidente: boolean;
 };
+
+const STATUS_OK = new Set<StatusExecucao>([
+  "ATIVA",
+  "AGUARDANDO_HUMANO",
+  "TERMINADA",
+  "INDETERMINADA",
+]);
+
+export function validarMeta(
+  bruto: unknown,
+): { ok: true; valor: MetaExecucao } | { ok: false; motivo: string } {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  const o = bruto as Record<string, unknown>;
+  if (typeof o.versaoEstado !== "number" || !Number.isInteger(o.versaoEstado)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (typeof o.execucaoId !== "string" || typeof o.threadId !== "string" || typeof o.ticket !== "string") {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (typeof o.status !== "string" || !STATUS_OK.has(o.status as StatusExecucao)) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (o.terminoEm !== null && (typeof o.terminoEm !== "number" || !Number.isFinite(o.terminoEm))) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (typeof o.referenciaAceite !== "boolean") return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  if (typeof o.referenciaIncidente !== "boolean") return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  const esperadas = [
+    "versaoEstado",
+    "execucaoId",
+    "threadId",
+    "ticket",
+    "status",
+    "terminoEm",
+    "referenciaAceite",
+    "referenciaIncidente",
+  ];
+  if (Object.keys(o).some((k) => !esperadas.includes(k))) {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  return {
+    ok: true,
+    valor: {
+      versaoEstado: o.versaoEstado,
+      execucaoId: o.execucaoId,
+      threadId: o.threadId,
+      ticket: o.ticket,
+      status: o.status as StatusExecucao,
+      terminoEm: o.terminoEm as number | null,
+      referenciaAceite: o.referenciaAceite,
+      referenciaIncidente: o.referenciaIncidente,
+    },
+  };
+}
 
 export type PassoDb = {
   status: "RESERVADO" | "CONFIRMADO";
@@ -109,10 +166,18 @@ export class BancoControlador {
       | undefined;
     if (!row) return null;
     try {
-      return JSON.parse(row.valor) as MetaExecucao;
+      const v = validarMeta(JSON.parse(row.valor) as unknown);
+      return v.ok ? v.valor : null;
     } catch {
       return null;
     }
+  }
+
+  temMeta(): boolean {
+    const row = this.db.prepare("SELECT valor FROM meta WHERE chave = ?").get("json") as
+      | { valor: string }
+      | undefined;
+    return Boolean(row);
   }
 
   metaCorrupta(): boolean {
@@ -121,8 +186,8 @@ export class BancoControlador {
       | undefined;
     if (!row) return false;
     try {
-      JSON.parse(row.valor);
-      return false;
+      const v = validarMeta(JSON.parse(row.valor) as unknown);
+      return !v.ok;
     } catch {
       return true;
     }
@@ -197,6 +262,37 @@ export class BancoControlador {
         "UPDATE passos SET status = 'CONFIRMADO', payload = ?, em = ? WHERE chave = ?",
       )
       .run(JSON.stringify(payload), em, chave);
+  }
+
+  cancelarPassoReservado(chave: string): boolean {
+    const r = this.db
+      .prepare("DELETE FROM passos WHERE chave = ? AND status = 'RESERVADO'")
+      .run(chave);
+    return r.changes === 1;
+  }
+
+  temPassoReservado(): boolean {
+    const row = this.db
+      .prepare("SELECT chave FROM passos WHERE status = 'RESERVADO' LIMIT 1")
+      .get() as { chave: string } | undefined;
+    return Boolean(row);
+  }
+
+  lerJournal(): Array<{ seq: number; em: number; evento: unknown }> | { corrupto: true } {
+    const rows = this.db.prepare("SELECT seq, em, evento FROM journal ORDER BY seq").all() as Array<{
+      seq: number;
+      em: number;
+      evento: string;
+    }>;
+    const saida: Array<{ seq: number; em: number; evento: unknown }> = [];
+    for (const row of rows) {
+      try {
+        saida.push({ seq: row.seq, em: row.em, evento: JSON.parse(row.evento) as unknown });
+      } catch {
+        return { corrupto: true };
+      }
+    }
+    return saida;
   }
 
   gravarHitl(json: unknown): void {

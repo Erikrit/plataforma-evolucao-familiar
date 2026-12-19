@@ -1,5 +1,5 @@
-import { existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, realpathSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import {
   Command,
   END,
@@ -23,6 +23,7 @@ import {
   noPreflightComunicacao,
   noVerificacaoComunicacao,
   type DependenciasComunicacao,
+  type FalhaInjetada,
 } from "./nos-comunicacao.ts";
 import {
   EstadoComunicacao,
@@ -31,24 +32,38 @@ import {
 import { LIMITE_ARMAZENAMENTO_BYTES, RETENCAO_MS, VERSAO_ESTADO } from "../persistencia/constantes.ts";
 import {
   arquivosRuntime,
+  caminhoDentroDaRaiz,
   dirExecucao,
+  dirGuardas,
   garantirDir,
   raizRuntimePadrao,
+  sidecarsSqlite,
+  validarDirExecucao,
   validarExecucaoId,
+  validarRaizRuntime,
 } from "../persistencia/caminhos.ts";
-import { BancoControlador, type StatusExecucao } from "../persistencia/banco.ts";
+import { BancoControlador, type MetaExecucao, type StatusExecucao } from "../persistencia/banco.ts";
 import {
+  configsCongeladasIguais,
   restaurarDependencias,
   serializarDependencias,
   validarEstadoDuravel,
 } from "../persistencia/estado-duravel.ts";
-import { payloadHitlPublico, validarDecisaoHumana } from "../persistencia/hitl.ts";
+import { obterPonte } from "../ponte/index.ts";
 import {
+  copiasHitlIguais,
+  payloadHitlPublico,
+  validarDecisaoArmazenada,
+  validarDecisaoHumana,
+} from "../persistencia/hitl.ts";
+import {
+  adquirirGuarda,
   adquirirLock,
+  liberarGuarda,
   liberarLock,
   recuperarLockOrfao,
 } from "../persistencia/lock.ts";
-import { tamanhoDir } from "../persistencia/tamanho.ts";
+import { conferirLimiteArmazenamento } from "../persistencia/tamanho.ts";
 
 export type ResultadoPersistente = {
   ok: boolean;
@@ -72,7 +87,7 @@ export type ResultadoPersistente = {
 type OpcoesRuntime = {
   raizRuntime?: string;
   agora?: () => number;
-  falhaInjetada?: "depois-reserva" | "depois-efeito" | null;
+  falhaInjetada?: FalhaInjetada;
 };
 
 function snapshotOrcamento(deps: DependenciasComunicacao) {
@@ -130,8 +145,16 @@ async function noHitl(
     };
   }
   if (pendente.consumido) {
-    const d = pendente.decisao as { acao?: string } | null;
-    if (d?.acao === "RECUSAR") {
+    const armazenada = validarDecisaoArmazenada(pendente, pendente.decisao);
+    if (!armazenada.ok) {
+      return {
+        fase: "PARADA",
+        motivoParada: "ESTADO_CORRUPTO",
+        proxima: "PARADA",
+        fim: true,
+      };
+    }
+    if (armazenada.valor.acao === "RECUSAR") {
       return {
         fase: "PARADA",
         motivoParada: "RECUSA_HUMANA",
@@ -163,6 +186,9 @@ async function noHitl(
   pendente.decisao = validado.valor;
   deps.hitlPendente = pendente;
   deps.persistir?.();
+  if (deps.falhaInjetada === "hitl-consumo-antes-checkpoint") {
+    process.exit(9);
+  }
   if (validado.valor.acao === "RECUSAR") {
     return {
       fase: "PARADA",
@@ -299,19 +325,29 @@ function ligarPersistencia(
   deps: DependenciasComunicacao,
   banco: BancoControlador,
   agora: () => number,
+  dir: string,
 ): void {
   deps.persistir = () => {
     banco.gravarEstadoEHitl(serializarDependencias(deps), deps.hitlPendente);
+    const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+    if (!tam.ok) {
+      throw new Error(tam.motivo);
+    }
   };
   deps.lerPasso = (chave) => banco.lerPasso(chave);
   deps.reservarPasso = (chave) => banco.reservarPasso(chave, agora());
   deps.confirmarPasso = (chave, payload) => banco.confirmarPasso(chave, payload, agora());
+  deps.cancelarPasso = (chave) => {
+    banco.cancelarPassoReservado(chave);
+  };
 }
 
 function statusDeSaida(
   s: EstadoComunicacaoTipo,
   interrompido: boolean,
+  banco: BancoControlador,
 ): StatusExecucao {
+  if (banco.temPassoReservado()) return "INDETERMINADA";
   if (interrompido || s.fase === "AGUARDANDO_HUMANO" || s.proxima === "HITL") {
     return "AGUARDANDO_HUMANO";
   }
@@ -357,9 +393,37 @@ function bancoTombstone(raiz: string): BancoControlador {
   }
 }
 
+function conferirSidecars(raiz: string, dir: string): { ok: true } | { ok: false; motivo: string } {
+  const arqs = arquivosRuntime(dir);
+  for (const caminho of [
+    ...sidecarsSqlite(arqs.controlador),
+    ...sidecarsSqlite(arqs.checkpoints),
+    arqs.lock,
+    join(dir, "lock.op"),
+  ]) {
+    if (!existsSync(caminho)) continue;
+    try {
+      const st = lstatSync(caminho);
+      if (st.isSymbolicLink()) return { ok: false, motivo: "CAMINHO_LINK" };
+      const real = realpathSync(caminho);
+      if (resolve(real).toLowerCase() !== resolve(caminho).toLowerCase()) {
+        return { ok: false, motivo: "CAMINHO_LINK" };
+      }
+      if (!caminhoDentroDaRaiz(raiz, caminho) || !caminhoDentroDaRaiz(raiz, real)) {
+        return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
+      }
+    } catch {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    }
+  }
+  return { ok: true };
+}
+
 function abrirRuntime(raiz: string, execucaoId: string) {
   const dir = dirExecucao(raiz, execucaoId);
   garantirDir(dir);
+  const sid = conferirSidecars(raiz, dir);
+  if (!sid.ok) throw new Error(sid.motivo);
   const arqs = arquivosRuntime(dir);
   const banco = new BancoControlador(arqs.controlador);
   const saver = SqliteSaver.fromConnString(arqs.checkpoints);
@@ -370,6 +434,30 @@ function abrirRuntime(raiz: string, execucaoId: string) {
 function fecharRuntime(banco: BancoControlador, saver: SqliteSaver): void {
   banco.fechar();
   saver.db.close();
+}
+
+function resolverRaiz(
+  opcoes: OpcoesRuntime,
+): { ok: true; raiz: string } | { ok: false; motivo: string } {
+  return validarRaizRuntime(opcoes.raizRuntime ?? raizRuntimePadrao());
+}
+
+function metaBase(
+  execucaoId: string,
+  ticket: string,
+  status: StatusExecucao,
+  terminoEm: number | null,
+): MetaExecucao {
+  return {
+    versaoEstado: VERSAO_ESTADO,
+    execucaoId,
+    threadId: execucaoId,
+    ticket,
+    status,
+    terminoEm,
+    referenciaAceite: false,
+    referenciaIncidente: false,
+  };
 }
 
 export async function iniciarExecucaoPersistente(
@@ -383,113 +471,182 @@ export async function iniciarExecucaoPersistente(
   const v = validarCenario(cenario);
   if (!v.ok) return resultadoParada(execucaoId, v.motivo);
 
-  const raiz = opcoes.raizRuntime ?? raizRuntimePadrao();
+  const raizOk = resolverRaiz(opcoes);
+  if (!raizOk.ok) return resultadoParada(execucaoId, raizOk.motivo);
+  const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
-  garantirDir(raiz);
-  let tombs: BancoControlador;
+  garantirDir(dirGuardas(raiz));
+  const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
+  if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
+
   try {
-    tombs = bancoTombstone(raiz);
-  } catch {
-    return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-  }
-  if (tombs.temTombstone(execucaoId)) {
+    let tombs: BancoControlador;
+    try {
+      tombs = bancoTombstone(raiz);
+    } catch {
+      return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+    }
+    if (tombs.temTombstone(execucaoId)) {
+      tombs.fechar();
+      return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
+    }
     tombs.fechar();
-    return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
-  }
-  tombs.fechar();
 
-  const dir = dirExecucao(raiz, execucaoId);
-  garantirDir(dir);
-  const lock = adquirirLock(dir, execucaoId);
-  if (!lock.ok) return resultadoParada(execucaoId, lock.motivo);
-  if (tamanhoDir(dir) > LIMITE_ARMAZENAMENTO_BYTES) {
-    liberarLock(dir, execucaoId);
-    return resultadoParada(execucaoId, "LIMITE_ARMAZENAMENTO");
-  }
-  if (existsSync(join(dir, "controlador.sqlite"))) {
-    liberarLock(dir, execucaoId);
-    return resultadoParada(execucaoId, "EXECUCAO_JA_EXISTE");
-  }
+    const dirCheck = validarDirExecucao(raiz, execucaoId);
+    if (!dirCheck.ok) return resultadoParada(execucaoId, dirCheck.motivo);
+    const dir = dirCheck.dir;
+    garantirDir(dir);
+    const lock = adquirirLock(dir, execucaoId);
+    if (!lock.ok) return resultadoParada(execucaoId, lock.motivo);
+    try {
+      tombs = bancoTombstone(raiz);
+      const expirada = tombs.temTombstone(execucaoId);
+      tombs.fechar();
+      if (expirada) {
+        liberarLock(dir, execucaoId, lock.token);
+        return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
+      }
+      const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+      if (!tam.ok) {
+        liberarLock(dir, execucaoId, lock.token);
+        return resultadoParada(execucaoId, tam.motivo);
+      }
+      if (existsSync(join(dir, "controlador.sqlite"))) {
+        liberarLock(dir, execucaoId, lock.token);
+        return resultadoParada(execucaoId, "EXECUCAO_JA_EXISTE");
+      }
 
-  let banco: BancoControlador;
-  let saver: SqliteSaver;
-  try {
-    ({ banco, saver } = abrirRuntime(raiz, execucaoId));
-  } catch {
-    liberarLock(dir, execucaoId);
-    return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-  }
-  try {
-    const deps = await criarDependenciasComunicacao();
-    deps.hitlHabilitado = true;
-    deps.execucaoId = execucaoId;
-    deps.falhaInjetada = opcoes.falhaInjetada ?? null;
-    ligarPersistencia(deps, banco, agora);
-    banco.gravarMeta({
-      versaoEstado: VERSAO_ESTADO,
-      execucaoId,
-      threadId: execucaoId,
-      ticket: v.valor.envelope.ticket,
-      status: "ATIVA",
-      terminoEm: null,
-      referenciaAceite: false,
-    });
-    banco.registrarJournal(agora(), { acao: "INICIAR", ticket: v.valor.envelope.ticket });
-    deps.persistir?.();
+      let banco: BancoControlador;
+      let saver: SqliteSaver;
+      try {
+        ({ banco, saver } = abrirRuntime(raiz, execucaoId));
+      } catch {
+        liberarLock(dir, execucaoId, lock.token);
+        return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      }
+      try {
+        const deps = await criarDependenciasComunicacao();
+        deps.hitlHabilitado = true;
+        deps.execucaoId = execucaoId;
+        deps.falhaInjetada = opcoes.falhaInjetada ?? null;
+        ligarPersistencia(deps, banco, agora, dir);
+        banco.gravarMeta(metaBase(execucaoId, v.valor.envelope.ticket, "ATIVA", null));
+        banco.registrarJournal(agora(), { acao: "INICIAR", ticket: v.valor.envelope.ticket });
+        deps.persistir?.();
 
-    const app = montarGrafoPersistente(deps, cenario).compile({ checkpointer: saver });
-    const entrada: Partial<EstadoComunicacaoTipo> = {
-      envelope: null,
-      ponteiros: null,
-      fase: "PREFLIGHT",
-      motivoParada: null,
-      destinoParada: null,
-      decisoes: [],
-      executor: null,
-      resultadoDev: null,
-      resultadoVerificacao: null,
-      conclusaoReal: false,
-      rota: null,
-      registroMock: null,
-      proxima: "PREFLIGHT",
-      fim: false,
-    };
-    const saidaBruta = await app.invoke(entrada, {
-      configurable: { thread_id: execucaoId },
-    });
-    const interrompido = isInterrupted(saidaBruta);
-    const saida = (interrompido ? saidaBruta : saidaBruta) as EstadoComunicacaoTipo;
-    const status = statusDeSaida(saida, interrompido);
-    banco.gravarMeta({
-      versaoEstado: VERSAO_ESTADO,
-      execucaoId,
-      threadId: execucaoId,
-      ticket: v.valor.envelope.ticket,
-      status,
-      terminoEm: status === "TERMINADA" || status === "INDETERMINADA" ? agora() : null,
-      referenciaAceite: false,
-    });
-    banco.registrarJournal(agora(), {
-      acao: interrompido ? "HITL" : "FIM_PASSO",
-      fase: status,
-    });
-    deps.persistir?.();
-    if (tamanhoDir(dir) > LIMITE_ARMAZENAMENTO_BYTES) {
-      return resultadoParada(execucaoId, "LIMITE_ARMAZENAMENTO", {
-        orcamento: snapshotOrcamento(deps),
-        invocacoesMock: deps.invocacoesMock,
-      });
+        const app = montarGrafoPersistente(deps, cenario).compile({ checkpointer: saver });
+        const entrada: Partial<EstadoComunicacaoTipo> = {
+          envelope: null,
+          ponteiros: null,
+          fase: "PREFLIGHT",
+          motivoParada: null,
+          destinoParada: null,
+          decisoes: [],
+          executor: null,
+          resultadoDev: null,
+          resultadoVerificacao: null,
+          conclusaoReal: false,
+          rota: null,
+          registroMock: null,
+          proxima: "PREFLIGHT",
+          fim: false,
+        };
+        const saidaBruta = await app.invoke(entrada, {
+          configurable: { thread_id: execucaoId },
+        });
+        const interrompido = isInterrupted(saidaBruta);
+        const saida = (interrompido ? saidaBruta : saidaBruta) as EstadoComunicacaoTipo;
+        const status = statusDeSaida(saida, interrompido, banco);
+        banco.gravarMeta(
+          metaBase(
+            execucaoId,
+            v.valor.envelope.ticket,
+            status,
+            status === "TERMINADA" || status === "INDETERMINADA" ? agora() : null,
+          ),
+        );
+        banco.registrarJournal(agora(), {
+          acao: interrompido ? "HITL" : "FIM_PASSO",
+          fase: status,
+        });
+        deps.persistir?.();
+        if (interrompido && deps.falhaInjetada === "hitl-emissao-depois-checkpoint") {
+          process.exit(9);
+        }
+        const tamFim = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+        if (!tamFim.ok) {
+          return resultadoParada(execucaoId, tamFim.motivo, {
+            orcamento: snapshotOrcamento(deps),
+            invocacoesMock: deps.invocacoesMock,
+          });
+        }
+        return resultadoDe(execucaoId, saida, deps, interrompido);
+      } catch (e) {
+        if (isGraphInterrupt(e)) {
+          return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
+        }
+        const msg = e instanceof Error ? e.message : "";
+        if (msg === "LIMITE_ARMAZENAMENTO" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK") {
+          return resultadoParada(execucaoId, msg);
+        }
+        return resultadoParada(execucaoId, "FALHA_RUNTIME");
+      } finally {
+        fecharRuntime(banco, saver);
+        liberarLock(dir, execucaoId, lock.token);
+      }
+    } catch {
+      try {
+        liberarLock(dir, execucaoId, lock.token);
+      } catch {
+        /* lock já liberado */
+      }
+      return resultadoParada(execucaoId, "FALHA_RUNTIME");
     }
-    return resultadoDe(execucaoId, saida, deps, interrompido);
-  } catch (e) {
-    if (isGraphInterrupt(e)) {
-      return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
-    }
-    return resultadoParada(execucaoId, "FALHA_RUNTIME");
   } finally {
-    fecharRuntime(banco, saver);
-    liberarLock(dir, execucaoId);
+    liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
   }
+}
+
+function journalIntegro(banco: BancoControlador): boolean {
+  const j = banco.lerJournal();
+  if ("corrupto" in j) return false;
+  return j.every((e) => e.evento && typeof e.evento === "object");
+}
+
+function journalCoerente(
+  banco: BancoControlador,
+  meta: MetaExecucao,
+  estado: { envelopeOriginal: { ticket?: string } | null },
+): boolean {
+  if (!journalIntegro(banco)) return false;
+  const j = banco.lerJournal();
+  if ("corrupto" in j) return false;
+  const iniciou = j.some((e) => {
+    const ev = e.evento as { acao?: unknown };
+    return ev.acao === "INICIAR";
+  });
+  if (!iniciou) return false;
+  if (estado.envelopeOriginal?.ticket && estado.envelopeOriginal.ticket !== meta.ticket) {
+    return false;
+  }
+  return true;
+}
+
+function snapshotInterrompido(snap: { tasks?: Array<{ interrupts?: unknown[] }> }): boolean {
+  return (
+    Array.isArray(snap.tasks) &&
+    snap.tasks.some((t) => Array.isArray(t.interrupts) && t.interrupts.length > 0)
+  );
+}
+
+async function configAindaCongelada(estado: {
+  cenario: { limites?: Record<string, number> | undefined } | null;
+  orcamento: { config: unknown };
+}): Promise<boolean> {
+  const ponte = await obterPonte();
+  const esperado = ponte.antiLoop.congelarConfig(estado.cenario?.limites ?? {});
+  if (!esperado) return false;
+  return configsCongeladasIguais(esperado, estado.orcamento.config);
 }
 
 export async function retomarExecucaoPersistente(
@@ -499,130 +656,158 @@ export async function retomarExecucaoPersistente(
   sanearAmbienteTelemetria();
   const idOk = validarExecucaoId(execucaoId);
   if (!idOk.ok) return resultadoParada(execucaoId, idOk.motivo);
-  const raiz = opcoes.raizRuntime ?? raizRuntimePadrao();
+  const raizOk = resolverRaiz(opcoes);
+  if (!raizOk.ok) return resultadoParada(execucaoId, raizOk.motivo);
+  const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
-  let tombs: BancoControlador;
-  try {
-    tombs = bancoTombstone(raiz);
-  } catch {
-    return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-  }
-  if (tombs.temTombstone(execucaoId)) {
-    tombs.fechar();
-    return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
-  }
-  tombs.fechar();
+  garantirDir(dirGuardas(raiz));
+  const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
+  if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
 
-  const dir = dirExecucao(raiz, execucaoId);
-  if (!existsSync(join(dir, "controlador.sqlite"))) {
-    return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
-  }
-  let lock: ReturnType<typeof adquirirLock>;
   try {
-    lock = adquirirLock(dir, execucaoId);
-  } catch {
-    return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
-  }
-  if (!lock.ok) return resultadoParada(execucaoId, lock.motivo);
-  if (tamanhoDir(dir) > LIMITE_ARMAZENAMENTO_BYTES) {
-    liberarLock(dir, execucaoId);
-    return resultadoParada(execucaoId, "LIMITE_ARMAZENAMENTO");
-  }
-
-  let banco: BancoControlador;
-  let saver: SqliteSaver;
-  try {
-    ({ banco, saver } = abrirRuntime(raiz, execucaoId));
-  } catch {
-    liberarLock(dir, execucaoId);
-    return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-  }
-  try {
+    let tombs: BancoControlador;
     try {
-      if (!banco.integridadeOk()) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      tombs = bancoTombstone(raiz);
     } catch {
       return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
     }
-    if (banco.metaCorrupta()) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-    const meta = banco.lerMeta();
-    if (!meta) return resultadoParada(execucaoId, "ESTADO_AUSENTE");
-    if (meta.versaoEstado !== VERSAO_ESTADO) {
-      return resultadoParada(execucaoId, "VERSAO_DESCONHECIDA");
+    if (tombs.temTombstone(execucaoId)) {
+      tombs.fechar();
+      return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
     }
-    if (meta.threadId !== execucaoId) return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
-    if (meta.status === "INDETERMINADA") {
-      return resultadoParada(execucaoId, "EFEITO_INDETERMINADO", { destinoParada: "OPERADOR" });
+    tombs.fechar();
+
+    const dirCheck = validarDirExecucao(raiz, execucaoId);
+    if (!dirCheck.ok) return resultadoParada(execucaoId, dirCheck.motivo);
+    const dir = dirCheck.dir;
+    if (!existsSync(join(dir, "controlador.sqlite"))) {
+      return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
     }
-    if (meta.status === "TERMINADA") {
-      return resultadoParada(execucaoId, "EXECUCAO_TERMINADA");
+    let lock: ReturnType<typeof adquirirLock>;
+    try {
+      lock = adquirirLock(dir, execucaoId);
+    } catch {
+      return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
+    }
+    if (!lock.ok) return resultadoParada(execucaoId, lock.motivo);
+    const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+    if (!tam.ok) {
+      liberarLock(dir, execucaoId, lock.token);
+      return resultadoParada(execucaoId, tam.motivo);
     }
 
-    const lido = banco.lerEstado();
-    if (!lido) return resultadoParada(execucaoId, "ESTADO_AUSENTE");
-    if ("corrupto" in lido) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-    if (lido.versao !== VERSAO_ESTADO) return resultadoParada(execucaoId, "VERSAO_DESCONHECIDA");
-    const estadoOk = validarEstadoDuravel(lido.json);
-    if (!estadoOk.ok) return resultadoParada(execucaoId, estadoOk.motivo);
-
-    const deps = await criarDependenciasComunicacao();
-    deps.hitlHabilitado = true;
-    deps.execucaoId = execucaoId;
-    deps.falhaInjetada = opcoes.falhaInjetada ?? null;
-    ligarPersistencia(deps, banco, agora);
-    restaurarDependencias(deps, estadoOk.valor);
-    const hitlDb = banco.lerHitl();
-    if (hitlDb && typeof hitlDb === "object" && "corrupto" in hitlDb) {
+    let banco: BancoControlador;
+    let saver: SqliteSaver;
+    try {
+      ({ banco, saver } = abrirRuntime(raiz, execucaoId));
+    } catch {
+      liberarLock(dir, execucaoId, lock.token);
       return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
     }
-    if (deps.hitlPendente && hitlDb && typeof hitlDb === "object") {
-      const n = (hitlDb as { nonce?: unknown }).nonce;
-      if (n !== deps.hitlPendente.nonce) {
+    try {
+      try {
+        if (!banco.integridadeOk()) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      } catch {
         return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
       }
-    }
+      if (banco.metaCorrupta()) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      const meta = banco.lerMeta();
+      if (!meta) return resultadoParada(execucaoId, banco.temMeta() ? "ESTADO_CORRUPTO" : "ESTADO_AUSENTE");
+      if (meta.versaoEstado !== VERSAO_ESTADO) {
+        return resultadoParada(execucaoId, "VERSAO_DESCONHECIDA");
+      }
+      if (meta.execucaoId !== execucaoId || meta.threadId !== execucaoId) {
+        return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
+      }
+      if (!journalIntegro(banco)) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      if (meta.status === "INDETERMINADA" || banco.temPassoReservado()) {
+        banco.gravarMeta({
+          ...meta,
+          status: "INDETERMINADA",
+          terminoEm: meta.terminoEm ?? agora(),
+        });
+        return resultadoParada(execucaoId, "EFEITO_INDETERMINADO", { destinoParada: "OPERADOR" });
+      }
+      const lido = banco.lerEstado();
+      if (!lido) return resultadoParada(execucaoId, "ESTADO_AUSENTE");
+      if ("corrupto" in lido) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      if (lido.versao !== VERSAO_ESTADO) return resultadoParada(execucaoId, "VERSAO_DESCONHECIDA");
+      const estadoOk = validarEstadoDuravel(lido.json);
+      if (!estadoOk.ok) return resultadoParada(execucaoId, estadoOk.motivo);
+      if (!journalCoerente(banco, meta, estadoOk.valor)) {
+        return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      }
+      if (!(await configAindaCongelada(estadoOk.valor))) {
+        return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      }
 
-    const app = montarGrafoPersistente(deps, deps.cenario).compile({ checkpointer: saver });
-    let snap;
-    try {
-      snap = await app.getState({ configurable: { thread_id: execucaoId } });
-    } catch {
-      return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
-    }
-    if (!snap?.config?.configurable?.checkpoint_id) {
-      return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
-    }
+      const deps = await criarDependenciasComunicacao();
+      deps.hitlHabilitado = true;
+      deps.execucaoId = execucaoId;
+      deps.falhaInjetada = opcoes.falhaInjetada ?? null;
+      ligarPersistencia(deps, banco, agora, dir);
+      restaurarDependencias(deps, estadoOk.valor);
+      const hitlDb = banco.lerHitl();
+      if (hitlDb && typeof hitlDb === "object" && "corrupto" in hitlDb) {
+        return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      }
+      if (deps.hitlPendente) {
+        if (!hitlDb || !copiasHitlIguais(deps.hitlPendente, hitlDb)) {
+          return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        }
+        if (deps.hitlPendente.execucaoId !== execucaoId || deps.hitlPendente.threadId !== execucaoId) {
+          return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        }
+        if (deps.hitlPendente.consumido) {
+          const arm = validarDecisaoArmazenada(deps.hitlPendente, deps.hitlPendente.decisao);
+          if (!arm.ok) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        }
+      } else if (hitlDb) {
+        return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+      }
+      if (meta.status === "AGUARDANDO_HUMANO" && (!deps.hitlPendente || deps.hitlPendente.consumido)) {
+        if (!deps.hitlPendente?.consumido) {
+          return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        }
+      }
 
-    const consumidoPendente = Boolean(deps.hitlPendente?.consumido);
-    const aguardando =
-      !consumidoPendente &&
-      (meta.status === "AGUARDANDO_HUMANO" ||
-        Boolean(deps.hitlPendente && !deps.hitlPendente.consumido));
-    if (consumidoPendente && opcoes.decisaoHumana !== undefined) {
-      banco.registrarJournal(agora(), { acao: "HITL_REPLAY", motivo: "REPLAY_DECISAO" });
-      const r = resultadoDe(
-        execucaoId,
-        (snap.values ?? {}) as EstadoComunicacaoTipo,
-        deps,
-        true,
-      );
-      r.ok = false;
-      r.fase = "AGUARDANDO_HUMANO";
-      r.aguardandoHumano = true;
-      r.motivoParada = "REPLAY_DECISAO";
-      return r;
-    }
-    if (aguardando && opcoes.decisaoHumana === undefined) {
-      return resultadoDe(
-        execucaoId,
-        (snap.values ?? {}) as EstadoComunicacaoTipo,
-        deps,
-        true,
-      );
-    }
-    if (aguardando && deps.hitlPendente && opcoes.decisaoHumana !== undefined) {
-      const previa = validarDecisaoHumana(deps.hitlPendente, opcoes.decisaoHumana);
-      if (!previa.ok) {
-        banco.registrarJournal(agora(), { acao: "HITL_REJEITADO", motivo: previa.motivo });
+      const app = montarGrafoPersistente(deps, deps.cenario).compile({ checkpointer: saver });
+      let snap;
+      try {
+        snap = await app.getState({ configurable: { thread_id: execucaoId } });
+      } catch {
+        return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
+      }
+      if (!snap?.config?.configurable?.checkpoint_id) {
+        return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
+      }
+      const valoresSnap = (snap.values ?? {}) as EstadoComunicacaoTipo;
+      const checkpointFim =
+        !snapshotInterrompido(snap) &&
+        Array.isArray(snap.next) &&
+        snap.next.length === 0 &&
+        Boolean(valoresSnap.fim);
+      if (meta.status === "TERMINADA") {
+        if (!checkpointFim) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        return resultadoParada(execucaoId, "EXECUCAO_TERMINADA");
+      }
+      if (checkpointFim) {
+        const statusFim = statusDeSaida(valoresSnap, false, banco);
+        banco.gravarMeta({
+          ...meta,
+          status: statusFim,
+          terminoEm: statusFim === "TERMINADA" || statusFim === "INDETERMINADA" ? agora() : meta.terminoEm,
+        });
+        return resultadoDe(execucaoId, valoresSnap, deps, false);
+      }
+
+      const consumidoPendente = Boolean(deps.hitlPendente?.consumido);
+      const aguardando =
+        !consumidoPendente &&
+        (meta.status === "AGUARDANDO_HUMANO" ||
+          Boolean(deps.hitlPendente && !deps.hitlPendente.consumido));
+      if (consumidoPendente && opcoes.decisaoHumana !== undefined) {
+        banco.registrarJournal(agora(), { acao: "HITL_REPLAY", motivo: "REPLAY_DECISAO" });
         const r = resultadoDe(
           execucaoId,
           (snap.values ?? {}) as EstadoComunicacaoTipo,
@@ -630,56 +815,125 @@ export async function retomarExecucaoPersistente(
           true,
         );
         r.ok = false;
-        r.motivoParada = previa.motivo;
+        r.fase = "AGUARDANDO_HUMANO";
+        r.aguardandoHumano = true;
+        r.motivoParada = "REPLAY_DECISAO";
         return r;
       }
-    }
-    if (!aguardando && !consumidoPendente && opcoes.decisaoHumana !== undefined) {
-      return resultadoParada(execucaoId, "DECISAO_INESPERADA", {
-        orcamento: snapshotOrcamento(deps),
-        invocacoesMock: deps.invocacoesMock,
-      });
-    }
+      if (!aguardando && !consumidoPendente && opcoes.decisaoHumana !== undefined) {
+        return resultadoParada(execucaoId, "DECISAO_INESPERADA", {
+          orcamento: snapshotOrcamento(deps),
+          invocacoesMock: deps.invocacoesMock,
+        });
+      }
 
-    const cfg = { configurable: { thread_id: execucaoId } };
-    const saidaBruta = consumidoPendente
-      ? await app.invoke(null, cfg)
-      : aguardando
-        ? await app.invoke(new Command({ resume: opcoes.decisaoHumana }), cfg)
-        : await app.invoke(null, cfg);
-    const interrompido = isInterrupted(saidaBruta);
-    const saida = saidaBruta as EstadoComunicacaoTipo;
-    if (interrompido && deps.hitlPendente && !deps.hitlPendente.consumido) {
-      banco.gravarMeta({ ...meta, status: "AGUARDANDO_HUMANO", terminoEm: null });
-      deps.persistir?.();
-      const erro =
-        Array.isArray((saidaBruta as Record<string, unknown>)[INTERRUPT])
-          ? ((saidaBruta as { [INTERRUPT]: Array<{ value?: { ultimoErro?: string } }> })[
-              INTERRUPT
-            ][0]?.value?.ultimoErro ?? null)
+      const cfg = { configurable: { thread_id: execucaoId } };
+      if (aguardando && deps.hitlPendente && !snapshotInterrompido(snap)) {
+        let saidaPrep;
+        try {
+          saidaPrep = await app.invoke(null, cfg);
+        } catch (e) {
+          if (isGraphInterrupt(e)) {
+            return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
+          }
+          throw e;
+        }
+        if (!isInterrupted(saidaPrep)) {
+          return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
+        }
+        banco.gravarMeta({ ...meta, status: "AGUARDANDO_HUMANO", terminoEm: null });
+        banco.registrarJournal(agora(), { acao: "HITL", fase: "AGUARDANDO_HUMANO" });
+        deps.persistir?.();
+        snap = await app.getState({ configurable: { thread_id: execucaoId } });
+      }
+      if (aguardando && opcoes.decisaoHumana === undefined) {
+        return resultadoDe(
+          execucaoId,
+          (snap.values ?? {}) as EstadoComunicacaoTipo,
+          deps,
+          true,
+        );
+      }
+      if (aguardando && deps.hitlPendente && opcoes.decisaoHumana !== undefined) {
+        const previa = validarDecisaoHumana(deps.hitlPendente, opcoes.decisaoHumana);
+        if (!previa.ok) {
+          banco.registrarJournal(agora(), { acao: "HITL_REJEITADO", motivo: previa.motivo });
+          const r = resultadoDe(
+            execucaoId,
+            (snap.values ?? {}) as EstadoComunicacaoTipo,
+            deps,
+            true,
+          );
+          r.ok = false;
+          r.motivoParada = previa.motivo;
+          return r;
+        }
+      }
+
+      let saidaBruta;
+      try {
+        saidaBruta = consumidoPendente
+          ? await app.invoke(null, cfg)
+          : aguardando
+            ? await app.invoke(new Command({ resume: opcoes.decisaoHumana }), cfg)
+            : await app.invoke(null, cfg);
+      } catch (e) {
+        if (aguardando && deps.hitlPendente && !deps.hitlPendente.consumido) {
+          return resultadoDe(
+            execucaoId,
+            { fase: "AGUARDANDO_HUMANO", proxima: "HITL" } as EstadoComunicacaoTipo,
+            deps,
+            true,
+          );
+        }
+        throw e;
+      }
+      const interrompido = isInterrupted(saidaBruta);
+      const saida = saidaBruta as EstadoComunicacaoTipo;
+      if (interrompido && deps.hitlPendente && !deps.hitlPendente.consumido) {
+        banco.gravarMeta({ ...meta, status: "AGUARDANDO_HUMANO", terminoEm: null });
+        deps.persistir?.();
+        const interrupcoes = (saidaBruta as unknown as Record<string, unknown>)[INTERRUPT];
+        const erro = Array.isArray(interrupcoes)
+          ? ((interrupcoes[0] as { value?: { ultimoErro?: string } } | undefined)?.value
+              ?.ultimoErro ?? null)
           : null;
-      const r = resultadoDe(execucaoId, saida, deps, true);
-      if (erro) r.motivoParada = erro;
-      r.ok = false;
-      return r;
+        const r = resultadoDe(execucaoId, saida, deps, true);
+        if (erro) r.motivoParada = erro;
+        r.ok = false;
+        return r;
+      }
+      const status = statusDeSaida(saida, interrompido, banco);
+      banco.gravarMeta({
+        ...meta,
+        status,
+        terminoEm: status === "TERMINADA" || status === "INDETERMINADA" ? agora() : null,
+      });
+      banco.registrarJournal(agora(), { acao: "RETOMAR", fase: status });
+      deps.persistir?.();
+      const tamFim = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+      if (!tamFim.ok) {
+        return resultadoParada(execucaoId, tamFim.motivo, {
+          orcamento: snapshotOrcamento(deps),
+          invocacoesMock: deps.invocacoesMock,
+        });
+      }
+      return resultadoDe(execucaoId, saida, deps, interrompido);
+    } catch (e) {
+      if (isGraphInterrupt(e)) {
+        return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
+      }
+      const msg = e instanceof Error ? e.message : "";
+      if (msg === "LIMITE_ARMAZENAMENTO" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK") {
+        return resultadoParada(execucaoId, msg);
+      }
+      return resultadoParada(execucaoId, "FALHA_RUNTIME");
+    } finally {
+      fecharRuntime(banco, saver);
+      liberarLock(dir, execucaoId, lock.token);
     }
-    const status = statusDeSaida(saida, interrompido);
-    banco.gravarMeta({
-      ...meta,
-      status,
-      terminoEm: status === "TERMINADA" || status === "INDETERMINADA" ? agora() : null,
-    });
-    banco.registrarJournal(agora(), { acao: "RETOMAR", fase: status });
-    deps.persistir?.();
-    return resultadoDe(execucaoId, saida, deps, interrompido);
-  } catch (e) {
-    if (isGraphInterrupt(e)) {
-      return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
-    }
-    return resultadoParada(execucaoId, "FALHA_RUNTIME");
   } finally {
-    fecharRuntime(banco, saver);
-    liberarLock(dir, execucaoId);
+    liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
   }
 }
 
@@ -689,9 +943,19 @@ export async function recuperarExecucaoOrfa(
 ): Promise<{ ok: true } | { ok: false; motivo: string }> {
   const idOk = validarExecucaoId(execucaoId);
   if (!idOk.ok) return idOk;
-  const raiz = opcoes.raizRuntime ?? raizRuntimePadrao();
-  const dir = dirExecucao(raiz, execucaoId);
-  return recuperarLockOrfao(dir, execucaoId);
+  const raizOk = resolverRaiz(opcoes);
+  if (!raizOk.ok) return raizOk;
+  const raiz = raizOk.raiz;
+  garantirDir(dirGuardas(raiz));
+  const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
+  if (!guarda.ok) return guarda;
+  try {
+    const dirCheck = validarDirExecucao(raiz, execucaoId);
+    if (!dirCheck.ok) return dirCheck;
+    return recuperarLockOrfao(dirCheck.dir, execucaoId);
+  } finally {
+    liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
+  }
 }
 
 export async function limparExecucaoElegivel(
@@ -700,52 +964,90 @@ export async function limparExecucaoElegivel(
 ): Promise<{ ok: true } | { ok: false; motivo: string }> {
   const idOk = validarExecucaoId(execucaoId);
   if (!idOk.ok) return idOk;
-  const raiz = opcoes.raizRuntime ?? raizRuntimePadrao();
+  const raizOk = resolverRaiz(opcoes);
+  if (!raizOk.ok) return raizOk;
+  const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
-  const dir = dirExecucao(raiz, execucaoId);
-  if (!existsSync(join(dir, "controlador.sqlite"))) {
-    return { ok: false, motivo: "THREAD_DESCONHECIDO" };
-  }
-  let lock: ReturnType<typeof adquirirLock>;
+  garantirDir(dirGuardas(raiz));
+  const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
+  if (!guarda.ok) return guarda;
   try {
-    lock = adquirirLock(dir, execucaoId);
-  } catch {
-    return { ok: false, motivo: "THREAD_DESCONHECIDO" };
-  }
-  if (!lock.ok) return { ok: false, motivo: lock.motivo };
-  let banco: BancoControlador | null = null;
-  try {
-    banco = new BancoControlador(arquivosRuntime(dir).controlador);
-    if (banco.metaCorrupta()) return { ok: false, motivo: "ESTADO_CORRUPTO" };
-    const meta = banco.lerMeta();
-    if (!meta) return { ok: false, motivo: "ESTADO_AUSENTE" };
-    if (meta.status === "ATIVA") return { ok: false, motivo: "EXECUCAO_ATIVA" };
-    if (meta.status === "AGUARDANDO_HUMANO") return { ok: false, motivo: "AGUARDANDO_HUMANO" };
-    if (meta.status === "INDETERMINADA") return { ok: false, motivo: "RECONCILIACAO_INCERTA" };
-    if (meta.referenciaAceite) return { ok: false, motivo: "EVIDENCIA_REFERENCIADA" };
-    if (meta.terminoEm === null || agora() - meta.terminoEm < RETENCAO_MS) {
-      return { ok: false, motivo: "RETENCAO_VIGENTE" };
+    const dirCheck = validarDirExecucao(raiz, execucaoId);
+    if (!dirCheck.ok) return dirCheck;
+    const dir = dirCheck.dir;
+    if (!existsSync(join(dir, "controlador.sqlite"))) {
+      return { ok: false, motivo: "THREAD_DESCONHECIDO" };
     }
-    banco.auditar(agora(), `limpeza execucao=${execucaoId} status=${meta.status}`);
-    banco.fechar();
-    banco = null;
-    const tombs = bancoTombstone(raiz);
-    tombs.gravarTombstone(execucaoId, agora(), "RETENCAO");
-    tombs.auditar(agora(), `tombstone execucao=${execucaoId}`);
-    tombs.fechar();
-    const saver = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
-    await saver.deleteThread(execucaoId);
-    saver.db.close();
-    rmSync(dir, { recursive: true, force: true });
-    return { ok: true };
-  } catch {
-    return { ok: false, motivo: "ESTADO_CORRUPTO" };
-  } finally {
+    const sid = conferirSidecars(raiz, dir);
+    if (!sid.ok) return sid;
+    const varredura = conferirLimiteArmazenamento(dir, Number.MAX_SAFE_INTEGER);
+    if (!varredura.ok) return { ok: false, motivo: varredura.motivo };
+    let lock: ReturnType<typeof adquirirLock>;
     try {
-      banco?.fechar();
+      lock = adquirirLock(dir, execucaoId);
     } catch {
-      /* já fechado após limpeza */
+      return { ok: false, motivo: "THREAD_DESCONHECIDO" };
     }
-    if (existsSync(dir)) liberarLock(dir, execucaoId);
+    if (!lock.ok) return { ok: false, motivo: lock.motivo };
+    let banco: BancoControlador | null = null;
+    try {
+      banco = new BancoControlador(arquivosRuntime(dir).controlador);
+      if (banco.metaCorrupta()) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      const meta = banco.lerMeta();
+      if (!meta) return { ok: false, motivo: banco.temMeta() ? "ESTADO_CORRUPTO" : "ESTADO_AUSENTE" };
+      if (meta.execucaoId !== execucaoId || meta.threadId !== execucaoId) {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
+      if (meta.versaoEstado !== VERSAO_ESTADO) return { ok: false, motivo: "VERSAO_DESCONHECIDA" };
+      if (banco.temPassoReservado() || meta.status === "INDETERMINADA") {
+        return { ok: false, motivo: "RECONCILIACAO_INCERTA" };
+      }
+      if (meta.status === "ATIVA") return { ok: false, motivo: "EXECUCAO_ATIVA" };
+      if (meta.status === "AGUARDANDO_HUMANO") return { ok: false, motivo: "AGUARDANDO_HUMANO" };
+      if (meta.status !== "TERMINADA") return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      if (meta.referenciaAceite || meta.referenciaIncidente) {
+        return { ok: false, motivo: "EVIDENCIA_REFERENCIADA" };
+      }
+      if (meta.terminoEm === null || !Number.isFinite(meta.terminoEm) || agora() - meta.terminoEm < RETENCAO_MS) {
+        return { ok: false, motivo: "RETENCAO_VIGENTE" };
+      }
+      if (!journalIntegro(banco)) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      const lido = banco.lerEstado();
+      if (!lido || "corrupto" in lido) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      const estadoOk = validarEstadoDuravel(lido.json);
+      if (!estadoOk.ok) return { ok: false, motivo: estadoOk.motivo };
+      if (!journalCoerente(banco, meta, estadoOk.valor)) {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
+      banco.auditar(agora(), `limpeza execucao=${execucaoId} status=${meta.status}`);
+      banco.fechar();
+      banco = null;
+      const tombs = bancoTombstone(raiz);
+      tombs.gravarTombstone(execucaoId, agora(), "RETENCAO");
+      tombs.auditar(agora(), `tombstone execucao=${execucaoId}`);
+      tombs.fechar();
+      if (opcoes.falhaInjetada === "limpeza-apos-tombstone") {
+        process.exit(9);
+      }
+      const saver = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
+      await saver.deleteThread(execucaoId);
+      saver.db.close();
+      if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) {
+        return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
+      }
+      rmSync(dir, { recursive: true, force: true });
+      return { ok: true };
+    } catch {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    } finally {
+      try {
+        banco?.fechar();
+      } catch {
+        /* já fechado após limpeza */
+      }
+      if (existsSync(dir)) liberarLock(dir, execucaoId, lock.token);
+    }
+  } finally {
+    liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
   }
 }

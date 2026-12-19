@@ -35,10 +35,37 @@ export type HitlPendente = {
   decisao: unknown;
 };
 
+export type TransicaoPasso = {
+  parar: boolean;
+  motivo: string | null;
+  destino: string | null;
+  fase: string;
+  proxima: string;
+  fim: boolean;
+};
+
+export type ConfirmacaoPasso = {
+  payload: unknown;
+  transicao: TransicaoPasso;
+};
+
 export type PassoDuravel = {
   status: "RESERVADO" | "CONFIRMADO";
   payload: unknown;
 };
+
+export type FalhaInjetada =
+  | "depois-reserva"
+  | "depois-efeito"
+  | "depois-efeito-2"
+  | "depois-ct"
+  | "depois-pos"
+  | "depois-verificacao"
+  | "hitl-emissao-antes-checkpoint"
+  | "hitl-emissao-depois-checkpoint"
+  | "hitl-consumo-antes-checkpoint"
+  | "limpeza-apos-tombstone"
+  | null;
 
 export type DependenciasComunicacao = {
   replay: RegistroReplayMock;
@@ -58,7 +85,10 @@ export type DependenciasComunicacao = {
   lerPasso: ((chave: string) => PassoDuravel | null) | null;
   reservarPasso: ((chave: string) => { ok: true } | { ok: false; motivo: string }) | null;
   confirmarPasso: ((chave: string, payload: unknown) => void) | null;
-  falhaInjetada: "depois-reserva" | "depois-efeito" | null;
+  cancelarPasso: ((chave: string) => void) | null;
+  ctsRegistrados: string[];
+  confirmacoesPasso: number;
+  falhaInjetada: FalhaInjetada;
 };
 
 const MS_MOCK = 1_000;
@@ -87,16 +117,123 @@ export async function criarDependenciasComunicacao(): Promise<DependenciasComuni
     lerPasso: null,
     reservarPasso: null,
     confirmarPasso: null,
+    cancelarPasso: null,
+    ctsRegistrados: [],
+    confirmacoesPasso: 0,
     falhaInjetada: null,
   };
+}
+
+function talvezCrash(deps: DependenciasComunicacao, ponto: FalhaInjetada): void {
+  if (deps.falhaInjetada === ponto) process.exit(9);
+}
+
+function lerConfirmacao(payload: unknown): ConfirmacaoPasso | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const o = payload as Record<string, unknown>;
+  if (!o.transicao || typeof o.transicao !== "object" || Array.isArray(o.transicao)) return null;
+  const t = o.transicao as Record<string, unknown>;
+  if (
+    typeof t.parar !== "boolean" ||
+    !(t.motivo === null || typeof t.motivo === "string") ||
+    !(t.destino === null || typeof t.destino === "string") ||
+    typeof t.fase !== "string" ||
+    typeof t.proxima !== "string" ||
+    typeof t.fim !== "boolean"
+  ) {
+    return null;
+  }
+  return {
+    payload: o.payload,
+    transicao: {
+      parar: t.parar,
+      motivo: t.motivo as string | null,
+      destino: t.destino as string | null,
+      fase: t.fase,
+      proxima: t.proxima,
+      fim: t.fim,
+    },
+  };
+}
+
+function cancelarReserva(deps: DependenciasComunicacao, chave: string): void {
+  deps.cancelarPasso?.(chave);
+  persistirDeps(deps);
+}
+
+function confirmarTransicao(
+  deps: DependenciasComunicacao,
+  chave: string,
+  payload: unknown,
+  transicao: TransicaoPasso,
+): void {
+  deps.confirmarPasso?.(chave, { payload, transicao } satisfies ConfirmacaoPasso);
+  deps.confirmacoesPasso += 1;
+  persistirDeps(deps);
+  if (deps.falhaInjetada === "depois-efeito") process.exit(9);
+  if (deps.falhaInjetada === "depois-efeito-2" && deps.confirmacoesPasso >= 2) process.exit(9);
 }
 
 function persistirDeps(deps: DependenciasComunicacao): void {
   deps.persistir?.();
 }
 
+async function registrarCtIdempotente(
+  deps: DependenciasComunicacao,
+  ticket: string,
+  chave: string,
+): Promise<{ acao: string; motivo?: string; destino?: string }> {
+  if (deps.ctsRegistrados.includes(chave)) return { acao: "SEGUIR" };
+  const ponte = await obterPonte();
+  const ct = ponte.antiLoop.registrarCt(deps.orcamento, ticket);
+  if (ct.acao === "PARAR") return ct;
+  deps.ctsRegistrados.push(chave);
+  persistirDeps(deps);
+  talvezCrash(deps, "depois-ct");
+  return ct;
+}
+
 function chavePasso(papel: string, env: EnvelopeSolicitacao): string {
   return `${papel}::${env.solicitacaoId}::${env.sequencia}`;
+}
+
+function lerSaidaControle(payload: unknown): Partial<EstadoComunicacaoTipo> | null {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const o = payload as Record<string, unknown>;
+  if (o.controle !== true || !o.saida || typeof o.saida !== "object" || Array.isArray(o.saida)) {
+    return null;
+  }
+  return o.saida as Partial<EstadoComunicacaoTipo>;
+}
+
+async function comPassoControle(
+  deps: DependenciasComunicacao,
+  chave: string,
+  ponto: FalhaInjetada,
+  estado: EstadoComunicacaoTipo,
+  fn: () => Promise<Partial<EstadoComunicacaoTipo>>,
+): Promise<Partial<EstadoComunicacaoTipo>> {
+  const passo = deps.lerPasso?.(chave) ?? null;
+  if (passo?.status === "CONFIRMADO") {
+    const saida = lerSaidaControle(passo.payload);
+    if (!saida) return parar(estado, "ESTADO_CORRUPTO");
+    return saida;
+  }
+  if (passo?.status === "RESERVADO") {
+    return parar(estado, "EFEITO_INDETERMINADO", "OPERADOR");
+  }
+  if (deps.reservarPasso) {
+    const reserva = deps.reservarPasso(chave);
+    if (!reserva.ok) return parar(estado, reserva.motivo, "OPERADOR");
+    persistirDeps(deps);
+  }
+  const saida = await fn();
+  if (deps.confirmarPasso) {
+    deps.confirmarPasso(chave, { controle: true, saida });
+    persistirDeps(deps);
+    if (ponto) talvezCrash(deps, ponto);
+  }
+  return saida;
 }
 
 function encaminharPresidente(
@@ -107,6 +244,17 @@ function encaminharPresidente(
 ): Partial<EstadoComunicacaoTipo> {
   if (!deps.hitlHabilitado) {
     return parar(estado, motivo, "PRESIDENTE", extra);
+  }
+  if (deps.hitlPendente && !deps.hitlPendente.consumido) {
+    return {
+      fase: "AGUARDANDO_HUMANO",
+      proxima: "HITL",
+      motivoParada: estado.motivoParada ?? motivo,
+      destinoParada: "PRESIDENTE",
+      fim: false,
+      conclusaoReal: false,
+      ...extra,
+    };
   }
   const env = estado.envelope ?? deps.envelopeOriginal;
   const cenario = deps.cenario;
@@ -131,6 +279,7 @@ function encaminharPresidente(
     decisao: null,
   };
   persistirDeps(deps);
+  talvezCrash(deps, "hitl-emissao-antes-checkpoint");
   return {
     fase: "AGUARDANDO_HUMANO",
     proxima: "HITL",
@@ -242,6 +391,20 @@ export async function noPreflightComunicacao(
   const v = validarCenario(bruto);
   if (!v.ok) return parar(estado, v.motivo);
   const cenario = v.valor;
+  return comPassoControle(
+    deps,
+    chavePasso("PREFLIGHT", cenario.envelope),
+    null,
+    estado,
+    () => executarPreflight(estado, deps, cenario),
+  );
+}
+
+async function executarPreflight(
+  estado: EstadoComunicacaoTipo,
+  deps: DependenciasComunicacao,
+  cenario: NonNullable<DependenciasComunicacao["cenario"]>,
+): Promise<Partial<EstadoComunicacaoTipo>> {
   deps.cenario = cenario;
   deps.ctMontado = null;
   deps.envelopeOriginal = cenario.envelope;
@@ -367,7 +530,11 @@ export async function noClassificar(
       if (!canon) return parar(estado, "CT_INVALIDO", null, { rota });
       const ctOk = ctConfereCanonico(cenario.envelope.ct, canon);
       if (!ctOk.ok) return parar(estado, ctOk.motivo, null, { rota });
-      const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
+      const ct = await registrarCtIdempotente(
+        deps,
+        cenario.envelope.ticket,
+        `${cenario.envelope.ticket}::${cenario.envelope.solicitacaoId}::${cenario.envelope.sequencia}`,
+      );
       if (ct.acao === "PARAR") {
         return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
       }
@@ -467,7 +634,11 @@ export async function noClassificar(
     if (!papel.ok) return parar(estado, papel.motivo, null, { rota });
     const conferido = await conferirCtEvento(cenario, ponte);
     if (!conferido.ok) return parar(estado, conferido.motivo, null, { rota });
-    const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
+    const ct = await registrarCtIdempotente(
+      deps,
+      cenario.envelope.ticket,
+      `${cenario.envelope.ticket}::${cenario.envelope.solicitacaoId}::${cenario.envelope.sequencia}`,
+    );
     if (ct.acao === "PARAR") {
       return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
     }
@@ -507,7 +678,11 @@ export async function noClassificar(
     if (!papel.ok) return parar(estado, papel.motivo, null, { rota });
     const conferido = await conferirCtEvento(cenario, ponte);
     if (!conferido.ok) return parar(estado, conferido.motivo, null, { rota });
-    const ct = ponte.antiLoop.registrarCt(deps.orcamento, cenario.envelope.ticket);
+    const ct = await registrarCtIdempotente(
+      deps,
+      cenario.envelope.ticket,
+      `${cenario.envelope.ticket}::${cenario.envelope.solicitacaoId}::${cenario.envelope.sequencia}`,
+    );
     if (ct.acao === "PARAR") {
       return parar(estado, ct.motivo ?? "LIMITE_CT", ct.destino ?? "OPERADOR", { rota });
     }
@@ -558,13 +733,25 @@ async function invocarPapel(
   const chave = chavePasso(papel, env);
   const passo = deps.lerPasso?.(chave) ?? null;
   if (passo?.status === "CONFIRMADO") {
-    if (passo.payload === null) return parar(estado, "ESTADO_CORRUPTO");
+    const conf = lerConfirmacao(passo.payload);
+    if (!conf) return parar(estado, "ESTADO_CORRUPTO");
+    if (conf.transicao.parar) {
+      return parar(
+        estado,
+        conf.transicao.motivo ?? "ORCAMENTO",
+        conf.transicao.destino,
+        {
+          resultadoDev: conf.payload,
+          decisoes: [...estado.decisoes, { origem: papel, acao: "EXECUTOR_FALSO" }],
+        },
+      );
+    }
     return {
-      resultadoDev: passo.payload,
+      resultadoDev: conf.payload,
       executor: "falso",
       decisoes: [...estado.decisoes, { origem: papel, acao: "EXECUTOR_FALSO" }],
-      proxima: "POS_" + papel,
-      fase: papel,
+      proxima: conf.transicao.proxima,
+      fase: conf.transicao.fase,
     };
   }
   if (passo?.status === "RESERVADO") {
@@ -586,6 +773,7 @@ async function invocarPapel(
     papel: papelOrcamento,
   });
   if (inicio.acao === "PARAR") {
+    cancelarReserva(deps, chave);
     return parar(estado, inicio.motivo ?? "LIMITE", inicio.destino ?? "OPERADOR");
   }
   deps.sessoesPorPapel[papelOrcamento] += 1;
@@ -596,17 +784,35 @@ async function invocarPapel(
   deps.invocacoesMock += 1;
   const original = deps.envelopeOriginal ?? env;
   const bruto = exec.invocar(papel, env, original);
+  const transicaoParar = (motivo: string, destino: string | null = null): TransicaoPasso => ({
+    parar: true,
+    motivo,
+    destino,
+    fase: "PARADA",
+    proxima: "PARADA",
+    fim: true,
+  });
   if (bruto && typeof bruto === "object" && "__ausente" in (bruto as object)) {
+    confirmarTransicao(deps, chave, bruto, transicaoParar("ROTEIRO_AUSENTE"));
     return parar(estado, "ROTEIRO_AUSENTE");
   }
 
   const aut = autoridadePreservada(bruto);
-  if (!aut.ok) return parar(estado, aut.motivo);
+  if (!aut.ok) {
+    confirmarTransicao(deps, chave, bruto, transicaoParar(aut.motivo));
+    return parar(estado, aut.motivo);
+  }
 
   const aceita = aceitarResposta(env, bruto);
-  if (!aceita.ok) return parar(estado, aceita.motivo);
+  if (!aceita.ok) {
+    confirmarTransicao(deps, chave, bruto, transicaoParar(aceita.motivo));
+    return parar(estado, aceita.motivo);
+  }
   const consumo = deps.replay.aceitarResposta(chaveResposta(aceita.valor));
-  if (!consumo.ok) return parar(estado, consumo.motivo);
+  if (!consumo.ok) {
+    confirmarTransicao(deps, chave, aceita.valor, transicaoParar(consumo.motivo));
+    return parar(estado, consumo.motivo);
+  }
   const falhas = cenario.falhas ?? [];
   const registro = ponte.antiLoop.registrarSessao(deps.orcamento, {
     ticket: env.ticket,
@@ -616,11 +822,13 @@ async function invocarPapel(
     semEvidencia: papelOrcamento !== "DEV",
   });
   persistirDeps(deps);
-  deps.confirmarPasso?.(chave, aceita.valor);
-  if (deps.falhaInjetada === "depois-efeito") {
-    process.exit(9);
-  }
   if (registro.acao === "PARAR") {
+    confirmarTransicao(
+      deps,
+      chave,
+      aceita.valor,
+      transicaoParar(registro.motivo ?? "ORCAMENTO", registro.destino ?? "OPERADOR"),
+    );
     return parar(estado, registro.motivo ?? "ORCAMENTO", registro.destino ?? "OPERADOR", {
       resultadoDev: aceita.valor,
       decisoes: [
@@ -629,6 +837,14 @@ async function invocarPapel(
       ],
     });
   }
+  confirmarTransicao(deps, chave, aceita.valor, {
+    parar: false,
+    motivo: null,
+    destino: null,
+    fase: papel,
+    proxima: "POS_" + papel,
+    fim: false,
+  });
 
   return {
     resultadoDev: aceita.valor,
@@ -672,6 +888,17 @@ export async function noPosPapel(
   deps: DependenciasComunicacao,
 ): Promise<Partial<EstadoComunicacaoTipo>> {
   if (estado.fim) return {};
+  const env = estado.envelope;
+  if (!env) return parar(estado, "ESTADO_AUSENTE");
+  return comPassoControle(deps, chavePasso("POS", env), "depois-pos", estado, () =>
+    executarPosPapel(estado, deps),
+  );
+}
+
+async function executarPosPapel(
+  estado: EstadoComunicacaoTipo,
+  deps: DependenciasComunicacao,
+): Promise<Partial<EstadoComunicacaoTipo>> {
   const resultado = resultadoDe(estado);
   if (!resultado) return parar(estado, "RESULTADO_INVALIDO");
   const ponte = await obterPonte();
@@ -769,6 +996,17 @@ export async function noPosPapel(
 }
 
 export async function noVerificacaoComunicacao(
+  estado: EstadoComunicacaoTipo,
+  deps: DependenciasComunicacao,
+): Promise<Partial<EstadoComunicacaoTipo>> {
+  const env = estado.envelope;
+  if (!env) return parar(estado, "ESTADO_AUSENTE");
+  return comPassoControle(deps, chavePasso("VERIFICACAO", env), "depois-verificacao", estado, () =>
+    executarVerificacao(estado, deps),
+  );
+}
+
+async function executarVerificacao(
   estado: EstadoComunicacaoTipo,
   deps: DependenciasComunicacao,
 ): Promise<Partial<EstadoComunicacaoTipo>> {

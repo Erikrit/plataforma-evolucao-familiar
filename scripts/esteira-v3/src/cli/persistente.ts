@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { recusarExecutorReal } from "../efeitos/executor-falso.ts";
+import { LIMITES_PROVISORIOS } from "../contrato/limites.ts";
 import {
   iniciarExecucaoPersistente,
   limparExecucaoElegivel,
@@ -9,9 +10,12 @@ import {
   retomarExecucaoPersistente,
 } from "../grafo/persistente.ts";
 
+const LIMITE_FIXTURE = 256 * 1024;
+const LIMITE_DECISAO = LIMITES_PROVISORIOS.envelopeUtf8Bytes;
+
 function uso(): never {
   console.error(
-    "Uso: npm run persistente -- --iniciar|--retomar|--limpar|--recuperar-lock --execucao <id> [--fixture <arquivo.json>] [--decisao <arquivo.json>] [--raiz <dir>]",
+    "Uso: npm run persistente -- --iniciar|--retomar|--limpar|--recuperar-lock --execucao <id> [--fixture <arquivo.json>] [--decisao <arquivo.json>]",
   );
   process.exit(2);
 }
@@ -22,23 +26,37 @@ function arg(args: string[], nome: string): string | undefined {
   return args[ix + 1];
 }
 
+function lerJsonLimitado(caminho: string, limite: number): unknown {
+  const st = lstatSync(caminho);
+  if (st.isSymbolicLink() || !st.isFile() || st.size > limite) {
+    throw new Error("ENTRADA_ACIMA_DO_LIMITE");
+  }
+  const bruto = readFileSync(caminho);
+  if (bruto.byteLength > limite) {
+    throw new Error("ENTRADA_ACIMA_DO_LIMITE");
+  }
+  return JSON.parse(bruto.toString("utf8"));
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.includes("--executor-real") || args.includes("--claude") || args.includes("--cursor")) {
     recusarExecutorReal(args.find((a) => a.startsWith("--")) ?? "desconhecido");
   }
+  if (args.includes("--raiz")) {
+    console.log(JSON.stringify({ ok: false, motivo: "RAIZ_NAO_PERMITIDA" }));
+    process.exit(1);
+  }
   const execucaoId = arg(args, "--execucao");
   if (!execucaoId) uso();
-  const raizRuntime = arg(args, "--raiz");
-  const opcoes = raizRuntime ? { raizRuntime: resolve(raizRuntime) } : {};
 
   if (args.includes("--recuperar-lock")) {
-    const r = await recuperarExecucaoOrfa(execucaoId, opcoes);
+    const r = await recuperarExecucaoOrfa(execucaoId);
     console.log(JSON.stringify(r));
     process.exit(r.ok ? 0 : 1);
   }
   if (args.includes("--limpar")) {
-    const r = await limparExecucaoElegivel(execucaoId, opcoes);
+    const r = await limparExecucaoElegivel(execucaoId);
     console.log(JSON.stringify(r));
     process.exit(r.ok ? 0 : 1);
   }
@@ -46,10 +64,9 @@ async function main(): Promise<void> {
     let decisaoHumana: unknown;
     const decPath = arg(args, "--decisao");
     if (decPath) {
-      decisaoHumana = JSON.parse(readFileSync(resolve(decPath), "utf8"));
+      decisaoHumana = lerJsonLimitado(resolve(decPath), LIMITE_DECISAO);
     }
     const r = await retomarExecucaoPersistente(execucaoId, {
-      ...opcoes,
       ...(decisaoHumana !== undefined ? { decisaoHumana } : {}),
     });
     console.log(JSON.stringify(r, null, 2));
@@ -58,8 +75,8 @@ async function main(): Promise<void> {
   if (args.includes("--iniciar")) {
     const fixturePath = arg(args, "--fixture");
     if (!fixturePath) uso();
-    const cenario = JSON.parse(readFileSync(resolve(fixturePath), "utf8"));
-    const r = await iniciarExecucaoPersistente(execucaoId, cenario, opcoes);
+    const cenario = lerJsonLimitado(resolve(fixturePath), LIMITE_FIXTURE);
+    const r = await iniciarExecucaoPersistente(execucaoId, cenario);
     console.log(JSON.stringify(r, null, 2));
     process.exit(r.aguardandoHumano || r.ok ? 0 : 1);
   }
