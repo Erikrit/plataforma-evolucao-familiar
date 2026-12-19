@@ -30,8 +30,53 @@ export type ModuloRoteamento = {
   formatarPerguntaPresidente: (args: unknown) => unknown;
 };
 
+export type EstadoBloco = {
+  config: Record<string, unknown>;
+  sessoes: number;
+  ms: number;
+  tickets: string[];
+  porTicket: Record<
+    string,
+    {
+      sessoes: number;
+      ct: number;
+      anterior: unknown;
+      melhor: unknown;
+      pendentes: unknown[];
+      verificador: unknown;
+    }
+  >;
+  causas: Record<string, number>;
+  aceitesAbertos: string[];
+  parada: unknown;
+};
+
+export type ResultadoAntiLoop = {
+  acao: string;
+  motivo?: string;
+  destino?: string;
+  teto?: string;
+};
+
 export type ModuloAntiLoop = {
-  congelarConfig: (limites?: unknown) => unknown;
+  congelarConfig: (limites?: unknown) => Record<string, unknown> | null;
+  novoBloco: (config: unknown) => EstadoBloco;
+  iniciarSessao: (
+    estado: EstadoBloco,
+    args: { ticket: string; papel: string },
+  ) => ResultadoAntiLoop;
+  registrarSessao: (
+    estado: EstadoBloco,
+    args: {
+      ticket: string;
+      papel: string;
+      ms: number;
+      evidencia?: { falhas?: unknown };
+      semEvidencia?: boolean;
+    },
+  ) => ResultadoAntiLoop;
+  registrarCt: (estado: EstadoBloco, ticket: string) => ResultadoAntiLoop;
+  aplicarEvento: (estado: EstadoBloco, evento: unknown) => ResultadoAntiLoop;
   assinaturaFalhas: (falhas: unknown) => string | null;
   detectarEnfraquecimento: (diff: unknown) => unknown;
   simularBloco: (eventos: unknown[], opts?: unknown) => Record<string, unknown>;

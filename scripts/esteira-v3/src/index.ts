@@ -10,6 +10,12 @@ export * from "./contrato/politica.ts";
 export { obterPonte, limparCachePonte } from "./ponte/index.ts";
 export { criarGrafoDryRun, executarDryRun, retomarDryRun } from "./grafo/grafo.ts";
 export { validarEstadoRetomada } from "./grafo/estado.ts";
+export {
+  criarGrafoComunicacao,
+  executarComunicacao,
+} from "./grafo/comunicacao.ts";
+export { validarCenario } from "./comunicacao/cenario.ts";
+export { autoridadePreservada } from "./comunicacao/autoridade.ts";
 export { PortaIdempotenteMock } from "./efeitos/porta-idempotente.ts";
 export { criarExecutorFalso, recusarExecutorReal } from "./efeitos/executor-falso.ts";
 export { sanearAmbienteTelemetria } from "./ambiente/sanear.ts";
