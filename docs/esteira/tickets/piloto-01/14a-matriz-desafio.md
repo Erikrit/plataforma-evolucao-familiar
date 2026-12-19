@@ -85,3 +85,7 @@ Nenhum teste com criança ou aparelho físico foi feito. As amostras no navegado
 ## Deliberação posterior (19/12/2026)
 
 Parecer GOV-JOG-19-01..03 registrado no [14a](14a-recalibracao-jogos.md#parecer-da-governança--19122026-l2-base-3dd36f9), sem alterar os resultados históricos da matriz. Trilha: PASS técnico para variantes com pedras; desafio inicial F1–5 NÃO DEMONSTRADO; 14k corrige F3–5 após 14b, F1–2 acolhimento. Cobrinha: permanece NÃO DEMONSTRADO, 14b/14j; abrir correção apenas por evidência. 14j depende também de 14 e 14k. 15–18 devem usar a régua de 14b; 19 inclui todos os subtickets, inclusive futuros achados comprovados.
+
+## Atualização 14b e Governança (19/12, base 970474e)
+
+Diagnóstico 14b preservado: 55 IDs de desafio com dono (27 Quebra-cabeça, 3 ordenação, 6 Sudoku, 1 Cristais/lacuna, 3 Orquestra, 3 Trilha Fácil, 4 Cobrinha, 8 Trilha M/D/E/Histórias Expert/Feira Fácil). Cobrinha e títulos de 14m têm FAIL de desafio, não mais mera lacuna. Canais/Pontos sem achado nessa execução não equivalem a homologação; Pontos exige completar medidor espacial e negativos (14n). Memória, Labirinto/Entrega e Letra Inicial continuam com falhas anteriores de repetição. Parecer GOV-JOG-19-04..08 no 14b: 14l/14m aprovados, 14n correção de medidor/integridade, 14h simulador. 14j e 19 dependem de 14l/14m/14n; 15 depende de 14n. Sem novo PASS ou teste real nesta revisão.

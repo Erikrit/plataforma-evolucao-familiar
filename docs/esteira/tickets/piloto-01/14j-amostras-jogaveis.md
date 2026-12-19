@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n
 
-**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l e 14m concluídos. Aprovação L2 GOV-JOG-19-01..03.
+**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m e 14n concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
@@ -25,3 +25,7 @@ Decisões vigentes: PIL-P03-09..11 (níveis independentes, desafio real por nív
 - Retestar o Quebra-cabeça reaceito com a régua 14b (sem duplicar aceite se não houver regressão), Trilha F1/2 acolhimento e F3/5 desvio escolhido em ambas variantes e Cobrinha pelo grafo/decisões reais. Sem inferir PASS pela quantidade de cobras.
 - A falha de Canais deve ser reproduzida e diagnosticada; não presumir preexistência ou instabilidade. Todo FAIL comprovado deve gerar correção com dono, evidência/teste, dependência direta de 19 e matriz atualizada. Só fechar verificação com achados rastreados; não declarar PASS geral com correções pendentes. E2E verde obrigatório.
 - 15–18 que ainda não estiverem ativos neste lote têm aferição equivalente nos próprios tickets, com matriz final no 19.
+
+## Complemento GOV-JOG-19-04..08
+
+Aplicar régua revisada após 14n, inclusive prova de desafio após F5, Pontos com busca/forma e Cobrinha com dependências reais; Cristais com medidor/simulação do 14h. Demonstrar em partidas que os pisos/platôs não correspondem a interação trivial, conferir F1/3/5/8/15 em amostras representativas; considerar F1–2 aberta só conforme RAP-04 e distinção zero de distrator vs ausência de decisão em Memória/Letra Inicial. Validar E2E Canais e retestar todos os ativos. Pendência profissional não se resolve por teste de navegador; registrar amostras aptas à revisão qualificada no 19.

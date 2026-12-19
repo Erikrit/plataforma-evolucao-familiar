@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 01, 02, 03, 04, 05, 06
+**Bloqueado por:** 14, 14b, 14n, 01, 02, 03, 04, 05, 06
 
-**Condição de liberação:** 14 concluído com o aceite humano aplicável registrado; 14b concluído (régua de desafio real); 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
+**Condição de liberação:** 14 concluído com o aceite humano aplicável registrado; 14b e 14n concluídos (régua de desafio real e integridade); 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 

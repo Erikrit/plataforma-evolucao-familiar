@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14b COMPLETED técnico (régua de desafio vigente). Próximos: 14 (independente) e lotes 14c–14i, 14k, 14l, 14m; 14j depois deles; 19 por último.",
-  "atualizadoEm": "2026-12-19T12:36:34.598Z",
+  "proximaAcao": "PILOTO-01: 14b COMPLETED técnico; GOV-JOG-19-04..08 aprovou 14l/14m e 14n. Próximos elegíveis: 14, 14n (recomendado antes de demais catálogos), 14c–14i, 14k, 14l; 14m após 14k; 14j/19 após dependências.",
+  "atualizadoEm": "2026-12-19T13:08:13.605Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 35 tickets planejados após 14k; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 38 tickets planejados após 14n; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14b COMPLETED técnico (régua de desafio vigente). Próximos: 14 (independente) e lotes 14c–14i, 14k, 14l, 14m; 14j depois deles; 19 por último.",
+    "proximaAcao": "PILOTO-01: 14b COMPLETED técnico; GOV-JOG-19-04..08 aprovou 14l/14m e 14n. Próximos elegíveis: 14, 14n (recomendado antes de demais catálogos), 14c–14i, 14k, 14l; 14m após 14k; 14j/19 após dependências.",
     "ticketsEncerrados": [
       {
         "ticket": "14a-recalibracao-jogos",
@@ -167,9 +167,10 @@
       "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram).",
       "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy.",
       "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j.",
-      "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS."
+      "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS.",
+      "2026-12-19: GOV-JOG-19-04..08, QP4 favorável com ajustes: 14l/14m aprovados; 14n integridade da régua/Pontos/platô; Cristais 14h medidor/simulação; Cobrinha mantém 6 e referência se viável; revisão profissional pendente registrada no 19. 55 achados históricos, nenhum novo PASS/aceite/deploy."
     ],
-    "atualizadoEm": "2026-12-19T12:36:34.598Z",
+    "atualizadoEm": "2026-12-19T13:08:13.605Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -283,7 +284,8 @@
       "mensagemCommit": "feat(jogos): régua de desafio por mecânica com piso e marcos por nível\n\nCada motor passa a ser medido pela decisão real (desvios, profundidade, deduções, span…), com piso e marcos 1/3/5/8/15 por nível e sem comparar a mesma fase entre níveis. Os 55 achados de desafio ficam com ticket dono (14l Cobrinha e 14m Trilha/Histórias/Feira novos).",
       "pendencias": [
         "55 achados de desafio com dono antes do 19: 14, 14e, 14f, 14h, 14i, 14k, 14l, 14m (regua-niveis-migrados.json, por id).",
-        "Calibração fina dos pisos/marcos com profissional humano (pareceres de 19/12)."
+        "Calibração fina dos pisos/marcos com profissional humano (pareceres de 19/12).",
+        "Governança reavaliada em GOV-JOG-19-04..08; 14n/14h/14l/14m/14j/19 têm critérios complementares; revisão profissional registrada no 19, sem homologação pedagógica."
       ],
       "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T12-41-07-730Z.json"
     }

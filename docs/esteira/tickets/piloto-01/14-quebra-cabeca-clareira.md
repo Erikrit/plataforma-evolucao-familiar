@@ -79,3 +79,7 @@ Juntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fa
 ## Reprovação em 18/12/2026
 
 A implementação em `3d6d817` foi reprovada, não aceita. Evidências técnicas e estado anterior preservados no Git; a régua de então não certificou desafio suficiente. As pendências de aparelho, tema, ergonomia, tempo e matriz continuam neste ticket. Executar após 14a; nenhuma nova aprovação de conceito se a correção mantiver a mecânica.
+
+## Complemento GOV-JOG-19-04..08 (19/12)
+
+14b registrou 27 achados de desafio do Quebra-cabeça (IDs na política da régua), não apenas figuras/cortes básicos. Corrigir todos, recalibrando a métrica de discriminação se a nova geometria de corte demonstrar que o proxy família/corte não representa encaixes plausíveis; prova negativa de contagem sem discriminação e contraste de candidatos reais, manter duas partes inicialmente. Não reduzir piso só para PASS, nem aumentar número de partes/alterar conceito sem parecer material. 14 continua independente de 14n; reaceite humano permanece obrigatório.

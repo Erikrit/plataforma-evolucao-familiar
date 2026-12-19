@@ -25,3 +25,7 @@ Reproduzir: `npm run regua:niveis -w @pef/api -- --jogo cobrinha-no-saida`.
 - [ ] Fácil sem queda de profundidade, preservando a referência "Nó de saída" ou registrando decisão humana para movê-la.
 - [ ] Preservar grade 8×8, até seis cobras, ergonomia aprovada, ao menos duas livres no Expert e solução não única (`ordens` ≥ 2); sem cadeia única.
 - [ ] Retirar a pendência `cobrinha-no-saida` de `regua-niveis-migrados.json`; régua estrita com zero achados; teste de solução; QG-1, revisão e verificador. Amostra jogável no 14j.
+
+## Complemento GOV-JOG-19-07 — viabilidade
+
+Aprovação L2. Com seis cobras, profundidade 5 e pelo menos duas livres, o grafo abstrato tem no máximo 5 precedências essenciais: procurar curva Expert com 4→5 essenciais até F5, profundidade 5 e ordens válidas variadas (preferir ≥3 quando viável); provar no tabuleiro real, não exigir aumento para 6 essenciais ou profundidade 6. Médio/Difícil podem crescer por precedências reais, sem degenerar em cadeia única. Preservar Nó de saída F13 (COB-03, referência aprovada): primeiro recalibrar adjacências F11/12/14/15, sem rebaixar piso, sem trocar quantidade/ergonomia. Se comprovadamente inviável, mostrar evidência e encaminhar a mudança material da referência/limite; não inventar crescimento ou pedir novo aceite sem necessidade.

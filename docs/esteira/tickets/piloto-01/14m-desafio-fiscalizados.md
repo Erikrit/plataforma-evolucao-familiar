@@ -26,3 +26,7 @@ Reproduzir: `npm run regua:niveis -w @pef/api -- --jogo <id>`.
 - [ ] Histórias Expert com piso e marcos do 14b (candidatos: posições com mais de uma peça e intrusas plausíveis), distinto do Difícil desde a f1.
 - [ ] Feira Fácil sem queda de composição na trilha, mantendo o desenho do ticket 05 (nível sobe composição, fase sobe quantidade).
 - [ ] Retirar as pendências correspondentes de `regua-niveis-migrados.json`; régua estrita com zero achados nesses títulos; QG-1, revisão e verificador; amostras no 14j e aceite humano onde a fase alterada tinha aceite.
+
+## Complemento GOV-JOG-19-07
+
+Aprovado L2 por 8 achados (3 Trilha, 4 Histórias, 1 Feira). Não alterar conceito, cronômetro, estrelas/identidade ou referências aceitas por conveniência. Trilha: evidência de desvio/relevância real, não contar pedra decorativa ou distância; Histórias: candidatos plausíveis sem perder coerência narrativa; Feira: composição sem queda e contagem efetiva, não mais cliques. Se correção exceder escopo seguro de uma sessão, fatiar apenas achados concretos e ligar 14j/19. Preservar aceites anteriores como históricos; exigir reaceite apenas de mudanças materiais aplicáveis.
