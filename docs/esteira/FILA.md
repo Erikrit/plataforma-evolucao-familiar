@@ -23,6 +23,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 | `docs/esteira/tickets/piloto-01/14i-orquestra-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14k-trilha-inicio.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14l-cobrinha-desafio.md` | PENDING | 14b |
+| `docs/esteira/tickets/piloto-01/14o-quebra-cabeca-acessibilidade.md` | PENDING | 14a, 14n |
 
 ## Em andamento
 

@@ -70,3 +70,7 @@ Governança aprovou 14b–14j e 14k, conforme [parecer GOV-JOG-19-01..03](14a-re
 ## Deliberação L2 pós-14b — 19/12/2026
 
 GOV-JOG-19-04..08, parecer no 14b: 14l/14m aprovados por FAIL demonstrado; 14n corrige integridade da régua e desafio espacial dos Pontos; 14h inclui medidor/simulador; 14l preserva limites/referência; 14j e 19 dependem de todos; 15 também de 14n. Platô breve fundamentado, sem estagnação prolongada, piso zero de distrator não significa ausência de decisão. Validação profissional qualificada permanece pendência antes de alegar adequação pedagógica definitiva/uso público ou dados reais; desenvolvimento e testes restritos não bloqueados. Não reabrir 14b ou exigir nova aprovação do Presidente sem conflito material.
+
+## Deliberação L2 pós-reexecução do 14 — 19/12/2026
+
+GOV-JOG-19-09..12 (parecer no 14): check-feira alinhado à pendência exata do 14m (mensagem/teste a corrigir), IoU 0,80 provisório, protótipo histórico fora da trilha; 14o focal de acessibilidade e robustez da união, independente do aceite do 14. 14 permanece PENDING_HUMAN até 14o e reaceite real; 15 e 14j/19 aguardam. Lotes independentes continuam elegíveis. Sem autorização de deploy ou alteração de conceito.

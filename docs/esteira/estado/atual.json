@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN (reexecução técnica concluída: discriminação geométrica, cortes assimétricos, régua estrita sem pendência); aguarda reaceite do Presidente. Próximos elegíveis: 14c–14i, 14k, 14l; 14m após 14k; 15 após aceite do 14; 14j/19 após dependências.",
-  "atualizadoEm": "2026-12-19T15:53:36.522Z",
+  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN; GOV-JOG-19-09..12 resolveu as três decisões técnicas. Próximo recomendado 14o (ajustes focais pré-reaceite); depois reaceite 14. 14c–14i, 14k, 14l independentes elegíveis; 15/14j/19 continuam bloqueados.",
+  "atualizadoEm": "2026-12-19T19:03:42.026Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 38 tickets planejados após 14n; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 39 tickets planejados após 14o; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN (reexecução técnica concluída: discriminação geométrica, cortes assimétricos, régua estrita sem pendência); aguarda reaceite do Presidente. Próximos elegíveis: 14c–14i, 14k, 14l; 14m após 14k; 15 após aceite do 14; 14j/19 após dependências.",
+    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN; GOV-JOG-19-09..12 resolveu as três decisões técnicas. Próximo recomendado 14o (ajustes focais pré-reaceite); depois reaceite 14. 14c–14i, 14k, 14l independentes elegíveis; 15/14j/19 continuam bloqueados.",
     "ticketsEncerrados": [
       {
         "ticket": "14n-integridade-regua-pontos",
@@ -193,9 +193,10 @@
       "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j.",
       "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS.",
       "2026-12-19: GOV-JOG-19-04..08, QP4 favorável com ajustes: 14l/14m aprovados; 14n integridade da régua/Pontos/platô; Cristais 14h medidor/simulação; Cobrinha mantém 6 e referência se viável; revisão profissional pendente registrada no 19. 55 achados históricos, nenhum novo PASS/aceite/deploy.",
-      "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova."
+      "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
+      "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy."
     ],
-    "atualizadoEm": "2026-12-19T13:52:52.007Z",
+    "atualizadoEm": "2026-12-19T19:03:42.026Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -345,9 +346,9 @@
       "mensagemCommit": "feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos\n\nEncaixe errado plausível passa a ser a peça que cobre ≥ 80% da parte de outra silhueta (contorno e corte), no lugar das famílias declaradas; cortes fora do meio, com encaixe virado nos dois eixos, sempre em duas partes; nova matriz com pisos 2/4/6/8 zera os 29 achados de desafio sem baixar marcos. O protótipo mede 0 e fica como referência fora da trilha; o check-feira usa a mesma política de pendências da régua. Reaceite no celular pendente.",
       "pendencias": [
         "Reaceite individual do Presidente no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03; 15 só depois.",
-        "Decidir: limiar 0,80 da discriminação geométrica (provisório), protótipo fora da trilha, ajuste do check-feira (pendência registrada da Feira não reprova o check-e5).",
-        "e2e-partida-2d completo falha em Canais (paisagem 667, alvos de 38 px) com build antigo; revalidar no QG-2 de entrega.",
-        "Paisagem baixa: peças 39–41 px, alternativa por teclado sem aprovação."
+        "GOV-JOG-19-09..11: três decisões técnicas resolvidas, sem aceite de jogo.",
+        "14o: alvos 39–41px em paisagem/contraste lua/união IoU; comprovar e corrigir antes do reaceite 14.",
+        "E2E completo Canais (paisagem 667, alvos 38px) pendente em 14j, antes do 19."
       ]
     }
   },

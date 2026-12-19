@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n, 14o
 
-**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m e 14n concluídos. Aprovação L2 GOV-JOG-19-01..03.
+**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m, 14n e 14o concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
@@ -29,3 +29,7 @@ Decisões vigentes: PIL-P03-09..11 (níveis independentes, desafio real por nív
 ## Complemento GOV-JOG-19-04..08
 
 Aplicar régua revisada após 14n, inclusive prova de desafio após F5, Pontos com busca/forma e Cobrinha com dependências reais; Cristais com medidor/simulação do 14h. Demonstrar em partidas que os pisos/platôs não correspondem a interação trivial, conferir F1/3/5/8/15 em amostras representativas; considerar F1–2 aberta só conforme RAP-04 e distinção zero de distrator vs ausência de decisão em Memória/Letra Inicial. Validar E2E Canais e retestar todos os ativos. Pendência profissional não se resolve por teste de navegador; registrar amostras aptas à revisão qualificada no 19.
+
+## Complemento GOV-JOG-19-09..12
+
+Conferir Quebra-cabeça pós-14o/reaceite (pareamento real, dificuldade sem dicas, candidatos por alvo, contraste, toque e ambos os tamanhos de paisagem) e amostras aptas à revisão profissional do limiar provisório. Regressão completa Canais em build atual, inclusive paisagem 667 com relato de 38 px; não presumir que build antigo explica falha. Feira: zero achado e mensagem coerente após 14m.

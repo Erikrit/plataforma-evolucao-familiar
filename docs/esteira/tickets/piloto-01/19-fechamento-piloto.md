@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14, 15, 16, 17, 18
 
 **Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
@@ -59,3 +59,7 @@ As pendências específicas de 14 ficam no próprio ticket e exigem reaceite ind
 - [ ] Registrar encaminhamento da calibração profissional: responsável de Produto organiza revisão por profissional qualificado de psicopedagogia/desenvolvimento infantil, com matriz/amostras representativas por mecânica/perfil e limites; registrar evidência real ou pendência explícita sem inventar aprovação. Homologação funcional restrita pode prosseguir com pendência declarada; nenhuma alegação de adequação pedagógica definitiva, uso público/dados reais sem a revisão profissional aplicável e condições de segurança já previstas. Não tratar aceite presidencial de software como avaliação profissional.
 
 Manter QG-2/QG-3 integrais, segurança e demais critérios existentes. 14n e quaisquer novos tickets de defeito comprovado são dependências de 19.
+
+## Complemento GOV-JOG-19-09..12
+
+14o e 14 reaceito são obrigatórios, com prova visual/tátil atualizada; limiar IoU 0,80 analítico sujeito a revisão profissional, sem alegação pedagógica definitiva. Feira com zero achados após 14m e nenhuma exceção aberta, Canais E2E completo no 14j. Preservar QG-2/QG-3 integrais e aceite final.
