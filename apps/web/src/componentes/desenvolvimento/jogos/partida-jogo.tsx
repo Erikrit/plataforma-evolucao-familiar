@@ -337,12 +337,12 @@ export function PartidaJogo({
   const [mapaAberto, setMapaAberto] = useState(() => busca.get("mapa") === "1");
   const [nivelMapa, setNivelMapa] = useState<NivelJogo>(nivel);
   const [niveisLiberados, setNiveisLiberados] = useState<NivelJogo[]>(
-    () => jogo.niveisLiberados ?? ["facil"],
+    () => jogo.niveisLiberados ?? jogo.niveisComConteudo ?? ["facil"],
   );
   const [fasesMapa, setFasesMapa] = useState(() => fasesParaNivel(jogo, nivel));
   useEffect(() => {
     setNivelMapa(nivel);
-    setNiveisLiberados(jogo.niveisLiberados ?? ["facil"]);
+    setNiveisLiberados(jogo.niveisLiberados ?? jogo.niveisComConteudo ?? ["facil"]);
     setFasesMapa(fasesParaNivel(jogo, nivel));
   }, [jogo, nivel]);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);

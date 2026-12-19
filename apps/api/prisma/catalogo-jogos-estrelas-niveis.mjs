@@ -11,8 +11,11 @@
  *   (nenhuma é decorativa) e deixa escolher por qual lado contornar;
  * - a pedra que rola corta um trecho em pé do percurso, longe da largada, das estrelas e das pedras.
  *
- * A dificuldade cresce fase a fase e entre níveis na mesma fase: mais pedras, pedras maiores (desvio
- * maior) e percurso mais longo; o alcance da pedra que rola segue o do Fácil (14 a 26).
+ * A dificuldade cresce fase a fase e entre níveis na mesma fase: mais desvios obrigatórios, mais pedras,
+ * pedras maiores (desvio maior) e percurso mais longo; o alcance da pedra que rola segue o do Fácil (14 a 26).
+ * Ticket 14a: cada cenário cumpre o piso de desvios obrigatórios (DESVIOS) — em qualquer ordem de coleta,
+ * esse número de trechos retos bate de frente numa pedra; a raposa não contorna sozinha, então tocar
+ * direto em cada estrela não resolve.
  * A busca leva dezenas de segundos; por isso o catálogo lê a saída congelada em
  * `catalogo-jogos-estrelas-niveis-dados.mjs`, regravada por `npm run estrelas:gerar -w @pef/api`.
  * Mudar o gerador sem regravar os dados reprova `regua-niveis.test.mjs` (dados iguais ao gerador).
@@ -78,6 +81,51 @@ const PEDRAS_FIXAS = {
   expert: [4, 5, 5],
 };
 const NIVEIS = Object.keys(PEDRAS_FIXAS);
+
+/**
+ * Piso de desvios obrigatórios por nível nas trilhas de fases 1–5, 6–10 e 11–15 (ticket 14a, PIL-P03-10).
+ * Fácil 1–5 é a clareira sem pedras da RAP-04 (o 0 não é usado); no Fácil o desvio fica em um e o
+ * crescimento vem de pedras, contorno e pedra que rola. Médio começa com um e o Expert com três; o teto
+ * prático é o número de pedras da faixa (Expert 11–15 com quatro não fecha no gerador).
+ */
+const DESVIOS = {
+  facil: [0, 1, 1],
+  medio: [1, 2, 2],
+  dificil: [2, 2, 3],
+  expert: [3, 3, 3],
+};
+
+/**
+ * Mesma regra da régua (lib-regua-jogos.mjs, desviosEstrelas): trecho até o raio de coleta, 80% do bloqueio.
+ * atalho: cópia (prisma não importa scripts); a régua estrita e estrelas-desvio-catalogo.test.mjs acusam divergência.
+ */
+const FRENTE_PEDRA = 0.8;
+const RAIO_COLETA = 0.075;
+const RAIO_RAPOSA = 0.04;
+function trechoBloqueado(a, b, pedras) {
+  const total = metrica(a, b);
+  const fim = total > RAIO_COLETA
+    ? [b[0] - ((b[0] - a[0]) * RAIO_COLETA) / total, b[1] - ((b[1] - a[1]) * RAIO_COLETA) / total]
+    : a;
+  return pedras.some(([x, y, r]) => aoSegmento([x, y], a, fim) < FRENTE_PEDRA * (r + RAIO_RAPOSA));
+}
+
+/** Desvios obrigatórios: na ordem de coleta mais favorável, quantos trechos retos batem numa pedra. */
+function desviosMinimos(raposa, estrelas, pedras) {
+  const pontos = [raposa, ...estrelas];
+  const bloqueado = pontos.map((a, i) => pontos.map((b, j) => (i !== j && trechoBloqueado(a, b, pedras) ? 1 : 0)));
+  let melhor = Infinity;
+  for (const ordem of ORDENS) {
+    let total = 0;
+    let atual = 0;
+    for (const k of ordem) {
+      total += bloqueado[atual][k + 1];
+      atual = k + 1;
+    }
+    melhor = Math.min(melhor, total);
+  }
+  return melhor;
+}
 
 /** Sorteador determinístico (mulberry32). */
 function sorteador(semente) {
@@ -200,9 +248,10 @@ function posicionarMovel(caminho, pedras, { alcance, velocidade }) {
 
 /**
  * Primeiro cenário da sequência da semente que cumpre o perfil: `fixas` pedras de raio `raio`,
- * menor percurso de coleta a até `FOLGA.alvo` de `alvo` e, se houver, a pedra que rola `movel`.
+ * menor percurso de coleta a até `FOLGA.alvo` de `alvo`, ao menos `desvios` desvios obrigatórios e, se
+ * houver, a pedra que rola `movel`.
  */
-function gerarCenario({ semente, fixas, raio, alvo, movel }) {
+function gerarCenario({ semente, fixas, raio, alvo, movel, desvios }) {
   const sortear = sorteador(semente);
   const ponto = () => [duas(0.08 + 0.84 * sortear()), duas(0.1 + 0.8 * sortear())];
   for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa += 1) {
@@ -225,6 +274,7 @@ function gerarCenario({ semente, fixas, raio, alvo, movel }) {
     const comDesvios = todos.map((a, i) => todos.map((b, j) => retas[i][j] + pedras.reduce((s, p) => s + desvio(a, b, p), 0)));
     const desviada = duasMelhoresOrdens(comDesvios);
     if (desviada.ordem.join() !== ordem.join() || desviada.segunda - desviada.total < FOLGA.ordemComPedras) continue;
+    if (desviosMinimos(raposa, estrelas, pedras) < desvios) continue;
     const pedraMovel = movel ? posicionarMovel(caminho, pedras, movel) : null;
     if (movel && !pedraMovel) continue;
     return { raposa, estrelas, pedras, ...(pedraMovel ? { pedraMovel } : {}) };
@@ -250,15 +300,29 @@ function perfil(nivel, numero, variante) {
   return {
     semente: 1000 * (n + 1) + 10 * numero + variante,
     fixas: fixasDe(nivel, numero),
+    desvios: DESVIOS[nivel][trilha],
     raio: 0.048 + 0.005 * posicao + 0.006 * n,
     alvo: 1.6 + 0.12 * posicao + 0.05 * trilha + 0.1 * n,
     movel: trilha === 2 ? { alcance: ALCANCE_MOVEL[posicao], velocidade: VELOCIDADE_MOVEL[posicao] } : null,
   };
 }
 
+/** Até RESERVAS sementes de reserva (determinísticas), além da original, quando a semente da fase não cumpre o perfil. */
+const RESERVAS = 8;
+
+function gerarComReserva(perfilDaFase) {
+  for (let reserva = 0; ; reserva += 1) {
+    try {
+      return gerarCenario({ ...perfilDaFase, semente: perfilDaFase.semente + 100_000 * reserva });
+    } catch (erro) {
+      if (reserva >= RESERVAS) throw erro;
+    }
+  }
+}
+
 /** Configuração `{ cenarios }` da fase no nível, com duas variantes. */
 export function configuracaoGerada(nivel, numero) {
-  return { cenarios: [1, 2].map((variante) => gerarCenario(perfil(nivel, numero, variante))) };
+  return { cenarios: [1, 2].map((variante) => gerarComReserva(perfil(nivel, numero, variante))) };
 }
 
 /**

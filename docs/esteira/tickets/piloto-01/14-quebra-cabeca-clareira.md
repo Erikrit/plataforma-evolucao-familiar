@@ -5,7 +5,7 @@
 
 **Bloqueado por:** 13, 01, 02, 03, 04, 05, 06, 14a
 
-**Condição de liberação:** 13 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). 14a concluído e nova régua aplicada; reexecutar a correção, QG-1 e aceite humano individual antes de liberar 15.
+**Condição de liberação:** 13 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). 14a concluído e nova régua aplicada; reexecutar a correção, QG-1 e aceite humano individual antes de liberar 15. Critérios de reexecução e diagnóstico em [14a-matriz-desafio.md](14a-matriz-desafio.md#critérios-de-reexecução-do-14-quebra-cabeça).
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 

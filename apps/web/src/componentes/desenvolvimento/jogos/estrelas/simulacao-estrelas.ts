@@ -63,6 +63,14 @@ export const VELOCIDADE = 0.35;
 /** Movimento reduzido: a pedra móvel muda de posição a cada passo, sem deslizar. */
 export const PASSO_PEDRA_REDUZIDO = 1.5;
 
+/**
+ * Raspão: o passo desliza pela borda só se entra na pedra a mais de 60° da direção do centro
+ * (cosseno 0,5). Equivale a o trajeto passar a mais de ~87% do raio de bloqueio; mais perto, para.
+ * A régua (lib-regua-jogos.mjs, `desvios`) conta trecho bloqueado abaixo de 80% do raio, mais rígido que
+ * este limite; estrelas-desvio-catalogo.test.mjs confere a coerência no catálogo.
+ */
+export const COSSENO_RASPAO = 0.5;
+
 const SUBPASSO = 1 / 120;
 const TRAVADA_MAXIMA = 0.25;
 const FOLGA = 1e-9;
@@ -173,10 +181,14 @@ function entraNaPedra(de: Ponto, para: Ponto, pedra: Pedra) {
   return sobrepoe(para, pedra) && distancia(para, centro) < distancia(de, centro) - 1e-12;
 }
 
-/** Um passo, deslizando pela borda das pedras: sem a parte que entraria nela. */
+/**
+ * Um passo. Contra a pedra, só o raspão desliza pela borda (sem a parte que entraria nela); de frente,
+ * a raposa para: contornar é escolha da criança, com outro toque (PILOTO-01, ticket 14a).
+ */
 function mover(de: Ponto, passo: Ponto, pedras: readonly Pedra[]): Ponto {
   let mx = passo[0] * ASPECTO;
   let my = passo[1];
+  const comprimento = Math.hypot(mx, my);
   for (const pedra of pedras) {
     if (!entraNaPedra(de, limitar([de[0] + mx / ASPECTO, de[1] + my]), pedra)) continue;
     const nx = (de[0] - pedra[0]) * ASPECTO;
@@ -184,6 +196,7 @@ function mover(de: Ponto, passo: Ponto, pedras: readonly Pedra[]): Ponto {
     const tamanho = Math.hypot(nx, ny);
     if (tamanho < FOLGA) return de;
     const produto = (mx * nx + my * ny) / tamanho;
+    if (-produto > COSSENO_RASPAO * comprimento) return de;
     if (produto < 0) {
       mx -= (produto * nx) / tamanho;
       my -= (produto * ny) / tamanho;

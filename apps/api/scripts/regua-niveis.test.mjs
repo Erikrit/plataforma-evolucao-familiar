@@ -316,7 +316,8 @@ test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com meno
  */
 const percursoEstrelas = (cenario) => {
   const [avaliacao] = avaliarConfiguracao("estrelas", { cenarios: [cenario] }).avaliacoes;
-  return avaliacao.falhas.length ? Infinity : avaliacao.metricas.percurso;
+  // A falha "desvio" (14a) julga o cenário inteiro, não o caminho: só falha de alcance vira Infinity.
+  return avaliacao.falhas.some(([regra]) => regra !== "desvio") ? Infinity : avaliacao.metricas.percurso;
 };
 const trechoComoPedras = ({ centro, y, alcance, raio }) => {
   // Centros a no máximo um raio de distância (x vale 4/3 da altura): a barreira não tem fresta.

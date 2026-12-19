@@ -14,7 +14,8 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/14a-recalibracao-jogos.md` | READY | 01, 02, 03, 04, 05, 06, 13 |
+| `docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md` | PENDING | 13, 01, 02, 03, 04, 05, 06, 14a |
+| `docs/esteira/tickets/piloto-01/14b-regua-desafio-por-mecanica.md` | PENDING | 14a |
 
 ## Não reabrir
 

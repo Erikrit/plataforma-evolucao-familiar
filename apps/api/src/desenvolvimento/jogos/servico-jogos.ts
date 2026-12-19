@@ -19,7 +19,7 @@ import {
   nivelParaContinuar,
   niveisComConteudoNasFases,
   niveisLiberados,
-  proximoNivelLiberavel,
+  proximoNivelAposTrilha,
   type NivelJogo,
 } from "./regras-niveis";
 import { acrescimoPercentual, avaliarTentativa, limiteDaTentativaMs } from "./regras-tempo";
@@ -88,17 +88,8 @@ export class ServicoJogos {
       jogos: catalogo.map((jogo) => {
         const progressoDoJogo = progresso.filter((item) => item.jogoId === jogo.id);
         const comConteudo = niveisComConteudoNasFases(jogo.fases);
-        const concluidasPorNivel = this.concluidasPorNivel(progressoDoJogo);
-        const liberados = niveisLiberados({
-          totalFases: jogo.fases.length,
-          concluidasPorNivel,
-          comConteudo,
-        });
-        const nivelAtual = nivelParaContinuar({
-          liberados,
-          totalFases: jogo.fases.length,
-          concluidasPorNivel,
-        });
+        const liberados = niveisLiberados(comConteudo);
+        const nivelAtual = nivelParaContinuar({ comConteudo, aberturas: progressoDoJogo });
         const fasesDoNivel = this.fasesDoNivel(jogo, progressoDoJogo, nivelAtual);
         return {
           id: jogo.id,
@@ -135,7 +126,7 @@ export class ServicoJogos {
       select: { configuracao: true },
     });
     const comConteudo = niveisComConteudoNasFases(fasesDoJogo);
-    await this.exigirNivelLiberado(escopo, jogoId, nivel, fasesDoJogo.length, comConteudo);
+    this.exigirNivelComConteudo(nivel, comConteudo);
     const configBruta = configDoNivel(fase.configuracao, nivel);
     if (configBruta == null) throw new NotFoundException("Este nível ainda não tem esta fase.");
     await this.exigirFaseLiberada(escopo, jogoId, numero, nivel);
@@ -319,25 +310,13 @@ export class ServicoJogos {
         select: { fase: true },
       });
       const comConteudo = niveisComConteudoNasFases(fases);
-      const concluidasPorNivel = {
-        [nivel]: progressoNivel.map((item) => item.fase),
-      } as Partial<Record<NivelJogo, number[]>>;
-      // Completar mapa de conclusões dos outros níveis para liberação correta.
-      const demais = await tx.progressoFaseJogo.findMany({
-        where: { ...escopo, jogoId, concluidaEm: { not: null }, NOT: { nivel } },
-        select: { fase: true, nivel: true },
-      });
-      for (const item of demais) {
-        if (!ehNivelJogo(item.nivel)) continue;
-        const lista = concluidasPorNivel[item.nivel] ?? (concluidasPorNivel[item.nivel] = []);
-        lista.push(item.fase);
-      }
-      const liberados = niveisLiberados({
+      const liberados = niveisLiberados(comConteudo);
+      const proximoNivel = proximoNivelAposTrilha({
+        nivel,
         totalFases: fases.length,
-        concluidasPorNivel,
+        concluidasNoNivel: progressoNivel.map((item) => item.fase),
         comConteudo,
       });
-      const proximoNivel = proximoNivelLiberavel(nivel, liberados, comConteudo);
 
       return {
         ...this.confirmacao(salvo, chave, versao),
@@ -385,43 +364,10 @@ export class ServicoJogos {
     });
   }
 
-  private concluidasPorNivel(
-    progressoDoJogo: readonly { fase: number; nivel: string; concluidaEm: Date | null }[],
-  ): Partial<Record<NivelJogo, number[]>> {
-    const mapa: Partial<Record<NivelJogo, number[]>> = {};
-    for (const item of progressoDoJogo) {
-      if (!item.concluidaEm || !ehNivelJogo(item.nivel)) continue;
-      const lista = mapa[item.nivel] ?? (mapa[item.nivel] = []);
-      lista.push(item.fase);
-    }
-    return mapa;
-  }
-
-  private async exigirNivelLiberado(
-    escopo: { familiaId: string; pessoaId: string },
-    jogoId: string,
-    nivel: NivelJogo,
-    totalFases: number,
-    comConteudo: readonly NivelJogo[],
-  ) {
-    if (!comConteudo.includes(nivel)) {
+  /** PIL-P03-09: nível com trilha completa abre sem depender de outro nível; o resto é diagnosticado. */
+  private exigirNivelComConteudo(nivel: NivelJogo, comConteudo: readonly NivelJogo[]) {
+    if (!niveisLiberados(comConteudo).includes(nivel)) {
       throw new NotFoundException("Este nível ainda não está disponível neste jogo.");
-    }
-    const progresso = await this.prisma.progressoFaseJogo.findMany({
-      where: { ...escopo, jogoId, concluidaEm: { not: null } },
-      select: { fase: true, nivel: true, concluidaEm: true },
-    });
-    const liberados = niveisLiberados({
-      totalFases,
-      concluidasPorNivel: this.concluidasPorNivel(progresso),
-      comConteudo,
-    });
-    if (!liberados.includes(nivel)) {
-      throw new ConflictException({
-        statusCode: 409,
-        message: "Conclua o nível anterior para liberar este.",
-        codigo: "NIVEL_BLOQUEADO",
-      });
     }
   }
 

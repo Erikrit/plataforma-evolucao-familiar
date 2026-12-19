@@ -27,46 +27,7 @@ const ROTULOS_NIVEL: Record<NivelMapa, string> = {
   expert: "Expert",
 };
 
-/** REJ-02 A: Fácil primeiro; concluir todas as fases do nível libera o próximo com conteúdo. */
-export function niveisLiberados(opcoes: {
-  totalFases: number;
-  concluidasPorNivel: Partial<Record<NivelMapa, readonly number[]>>;
-  comConteudo: readonly NivelMapa[];
-}): NivelMapa[] {
-  const liberados: NivelMapa[] = [];
-  for (const nivel of NIVEIS_MAPA) {
-    if (!opcoes.comConteudo.includes(nivel)) break;
-    if (liberados.length === 0) {
-      liberados.push(nivel);
-      continue;
-    }
-    const anterior = liberados[liberados.length - 1]!;
-    const feitas = new Set(opcoes.concluidasPorNivel[anterior] ?? []);
-    const completo =
-      opcoes.totalFases > 0
-      && [...Array(opcoes.totalFases)].every((_, i) => feitas.has(i + 1));
-    if (!completo) break;
-    liberados.push(nivel);
-  }
-  return liberados;
-}
-
-/** Nível com pendência entre os liberados; se todos completos, o mais alto liberado. */
-export function nivelParaContinuar(opcoes: {
-  liberados: readonly NivelMapa[];
-  totalFases: number;
-  concluidasPorNivel: Partial<Record<NivelMapa, readonly number[]>>;
-}): NivelMapa {
-  const liberados = opcoes.liberados.length > 0 ? opcoes.liberados : (["facil"] as const);
-  for (const nivel of liberados) {
-    const feitas = new Set(opcoes.concluidasPorNivel[nivel] ?? []);
-    const completo =
-      opcoes.totalFases > 0
-      && [...Array(opcoes.totalFases)].every((_, i) => feitas.has(i + 1));
-    if (!completo) return nivel;
-  }
-  return liberados[liberados.length - 1]!;
-}
+/** PIL-P03-09: níveis liberados, retomada e próximo nível vêm do servidor (regras-niveis.ts). */
 
 /** Coordenadas do protótipo aprovado (Mapa-da-Trilha-das-Estrelas-v3), em % × px. */
 const CAMINHO_PROTOTIPO: readonly { x: number; y: number }[] = [
@@ -103,7 +64,7 @@ export function mensagemBloqueio(numeroFase: number): string {
 }
 
 /**
- * Após concluir: Ver trilha sempre; Próxima fase ou Jogar no próximo nível (REJ-02).
+ * Após concluir: Ver trilha sempre; Próxima fase, ou o convite ao próximo nível ao fechar a trilha (PIL-P03-09).
  */
 export function acoesAposConcluirFase(opcoes: {
   temProxima: boolean;

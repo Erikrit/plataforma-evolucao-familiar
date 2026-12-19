@@ -127,7 +127,7 @@ export function ComemoracaoJogo({
   /** V2-PALCO 08: abre o mapa interno; repetir fase é pelo mapa. */
   aoVerTrilha?: () => void;
   hrefProxima: string | null;
-  /** REJ-02: última fase do nível libera o próximo. */
+  /** PIL-P03-09: convite ao próximo nível só ao concluir a trilha; os níveis já são livres. */
   hrefJogarNoProximoNivel?: { href: string; rotulo: string; nivel: NivelMapa } | null;
   hrefOutroJogo: string;
   hrefReverFase: string;

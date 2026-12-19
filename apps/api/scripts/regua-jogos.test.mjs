@@ -994,9 +994,10 @@ test("estrelas: métricas de pedras, percurso, contorno e alcance da pedra móve
     comCenarios(cenario([0.1, 0.3], linhaDeEstrelas.map(([x]) => [x, 0.3]), [[0.45, 0.3, 0.03]], movel), cenario([0.1, 0.6], linhaDeEstrelas.map(([x]) => [x, 0.6]), [[0.45, 0.6, 0.03]], movel)),
   ])]);
   const [f1, f2, f3] = relatorio.jogos[0].fases.map((f) => f.metricas);
-  assert.deepEqual([f1.pedras, f1.contorno, f1.alcance], [0, 0, 0]);
+  assert.deepEqual([f1.pedras, f1.contorno, f1.alcance, f1.desvios], [0, 0, 0, 0]);
   assert.equal(f1.percurso, 67, "da raposa até a última estrela, em centésimos da altura");
   assert.equal(f2.pedras, 1);
+  assert.equal(f2.desvios, 1, "em qualquer ordem de coleta, um trecho reto bate de frente na pedra");
   assert.ok(f2.contorno > 0, "a pedra no caminho obriga a contornar");
   assert.deepEqual([f3.pedras, f3.alcance], [2, 15]);
   assert.deepEqual(falhasDe(relatorio, "solucao"), []);
@@ -1011,9 +1012,19 @@ test("estrelas: menos pedras ou empate sem percurso, contorno ou alcance maior r
     comCenarios(aberto, outroAberto),
   ])]);
   assert.deepEqual(falhasDe(relatorio, "progressao").map((f) => [f.fase, f.detalhe]), [
-    [2, "pedras 1 → 0: a dificuldade cai"],
-    [3, "pedras 0 → 0: a métrica do motor não cresce"],
+    [2, "desvios 1 → 0: a dificuldade cai"],
+    [3, "desvios 0 → 0: a métrica do motor não cresce"],
   ]);
+});
+
+test("estrelas (14a): pedra fora de toda rota reta reprova — há ordem de coleta sem desvio", () => {
+  const naLinha = linhaDeEstrelas.map(([x]) => [x, 0.3]);
+  const longe = cenario([0.1, 0.3], naLinha, [[0.45, 0.75, 0.06]]);
+  const deRaspao = cenario([0.1, 0.3], naLinha, [[0.45, 0.3 + 0.9 * (0.06 + 0.04), 0.06]]);
+  const deFrente = cenario([0.1, 0.3], naLinha, [[0.45, 0.31, 0.06]]);
+  const relatorio = avaliarCatalogo([jogo("estrelas", [comCenarios(longe, deRaspao, deFrente)])]);
+  const falhas = relatorio.falhas.filter((f) => f.regra === "desvio").map((f) => f.variante);
+  assert.deepEqual(falhas, [1, 2], "pedra longe e pedra de raspão não obrigam desvio");
 });
 
 test("estrelas: variante que é só o espelho horizontal da outra reprova (Variedade)", () => {

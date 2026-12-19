@@ -481,16 +481,22 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.ok(frente.posicao[0] < 0.6, "parou do lado de cá");
   assert.equal(frente.destino, null);
   assert.match(frente.aviso, /pedra/i);
-  // Toque um pouco fora da linha da pedra: a raposa segue pela borda e chega do outro lado.
-  let borda = rodar(sim.tocarEstrelas(frente, fase, [0.85, 0.6]), 6);
-  assert.ok(distancia(borda.posicao, [0.85, 0.6]) < 1e-6, "contorna pela borda da pedra");
+  // Toque um pouco fora da linha da pedra: a raposa não contorna sozinha (14a); a criança escolhe o lado
+  // com um toque ao lado da pedra e depois chega do outro lado.
+  const fora = rodar(sim.tocarEstrelas(frente, fase, [0.85, 0.6]), 6);
+  assert.ok(fora.posicao[0] < 0.6 && fora.destino === null, "não contorna a pedra sozinha");
+  let borda = rodar(sim.tocarEstrelas(fora, fase, [0.6, 0.75]), 6);
+  borda = rodar(sim.tocarEstrelas(borda, fase, [0.85, 0.6]), 6);
+  assert.ok(distancia(borda.posicao, [0.85, 0.6]) < 1e-6, "contorna pela borda com a escolha da criança");
   // Toque dentro da pedra: mantém a posição segura e permite novo destino.
   const naPedra = sim.tocarEstrelas(borda, fase, centro);
   assert.deepEqual([naPedra.posicao, naPedra.destino], [borda.posicao, null]);
   assert.match(naPedra.aviso, /pedra/i);
 
   // Setas ou WASD dão a direção e substituem o destino; a área jogável limita o passo.
-  let tecla = sim.direcionarEstrelas(sim.tocarEstrelas(borda, fase, [0.85, 0.9]), [-1, 0]);
+  // Linha livre da pedra: a seta segurada leva até a borda da área.
+  const livre = rodar(sim.tocarEstrelas(borda, fase, [0.85, 0.75]), 6);
+  let tecla = sim.direcionarEstrelas(sim.tocarEstrelas(livre, fase, [0.85, 0.9]), [-1, 0]);
   assert.equal(tecla.destino, null, "a tecla substitui o destino");
   tecla = rodar(tecla, 10);
   assert.ok(Math.abs(tecla.posicao[0] - RAIO_RAPOSA / ASPECTO) < 1e-6, "para na borda da área");

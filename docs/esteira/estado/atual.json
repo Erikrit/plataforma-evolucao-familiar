@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: /implementar 14a-recalibracao-jogos; 14 REPROVADO, PENDING por 14a; reaceite de 14 antes de 15.",
-  "atualizadoEm": "2026-12-18T23:54:05Z",
+  "proximaAcao": "PILOTO-01: 14a COMPLETED técnico (níveis independentes, Trilha corrigida, matriz e lotes 14b–14j). Próximo: /implementar 14 (Quebra-cabeça, critérios em 14a-matriz-desafio.md) ou 14b; 19 depende de 14b–14j.",
+  "atualizadoEm": "2026-12-19T01:56:46.888Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: /implementar 14a-recalibracao-jogos; 14 REPROVADO, PENDING por 14a; reaceite de 14 antes de 15.",
+    "proximaAcao": "PILOTO-01: 14a COMPLETED técnico (níveis independentes, Trilha corrigida, matriz e lotes 14b–14j). Próximo: /implementar 14 (Quebra-cabeça, critérios em 14a-matriz-desafio.md) ou 14b; 19 depende de 14b–14j.",
     "ticketsEncerrados": [
       {
         "ticket": "13-canais-jardim",
@@ -165,9 +165,172 @@
       "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
       "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
       "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram).",
-      "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy."
+      "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy.",
+      "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j."
     ],
-    "atualizadoEm": "2026-12-18T23:54:05Z"
+    "atualizadoEm": "2026-12-18T23:54:05Z",
+    "verificacao": {
+      "qg1": {
+        "status": "PASS",
+        "integral": false,
+        "entrega": false,
+        "em": "2026-12-19T02:02:29.964Z",
+        "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
+        "head": "8feb24106bdc119aac10b1ad936b941536d517fd",
+        "fingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "PASS",
+            "comando": "npm run test:afetados",
+            "exit": 0
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T02-02-29-964Z.json"
+      },
+      "avulsas": {
+        "smoke-e5-jogos": {
+          "status": "PASS",
+          "em": "2026-12-19T01:07:29.633Z",
+          "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
+          "head": "8feb24106bdc119aac10b1ad936b941536d517fd",
+          "fingerprint": "sha256:3f56d8849596cf21f3196f093b7e5e210ff656fc277f0feb9c76b70c1c043da9",
+          "checagens": [
+            {
+              "nome": "smoke-e5-jogos",
+              "status": "PASS",
+              "comando": "npm run smoke:e5 -w @pef/api",
+              "exit": 0,
+              "servidores": [
+                "api-local: iniciada"
+              ]
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-19T01-07-29-633Z.json"
+        },
+        "e2e-partida-2d": {
+          "status": "FAIL",
+          "em": "2026-12-19T01:14:21.294Z",
+          "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
+          "head": "8feb24106bdc119aac10b1ad936b941536d517fd",
+          "fingerprint": "sha256:3f56d8849596cf21f3196f093b7e5e210ff656fc277f0feb9c76b70c1c043da9",
+          "checagens": [
+            {
+              "nome": "e2e-partida-2d",
+              "status": "FAIL",
+              "comando": "npm run e2e:partida-2d -w @pef/web",
+              "exit": 1,
+              "recarga": "recarga falhou em: npm run -s prisma:migrate:deploy -w @pef/api",
+              "servidores": [
+                "api-local: iniciada",
+                "web-local: iniciada"
+              ]
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T01-14-21-294Z.json"
+        }
+      }
+    },
+    "fingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
+    "ticketAtivo": {
+      "ticket": "14a-recalibracao-jogos",
+      "estado": "COMPLETED",
+      "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
+      "arquivos": [
+        "apps/api/package.json",
+        "apps/api/prisma/catalogo-jogos-estrelas-niveis-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-estrelas-niveis.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/regras-niveis.test.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/api/scripts/smoke-e5.mjs",
+        "apps/api/src/desenvolvimento/jogos/regras-niveis.ts",
+        "apps/api/src/desenvolvimento/jogos/servico-jogos.ts",
+        "apps/web/package.json",
+        "apps/web/scripts/mapa-fases.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/comemoracao-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/simulacao-estrelas.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/lib/mapa-fases.ts",
+        "docs/esteira/FILA.md",
+        "docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md",
+        "docs/esteira/tickets/piloto-01/19-fechamento-piloto.md",
+        "apps/api/scripts/estrelas-desvio-catalogo.test.mjs",
+        "apps/web/scripts/estrelas-desvio.test.mjs",
+        "docs/esteira/tickets/piloto-01/14a-matriz-desafio.md",
+        "docs/esteira/tickets/piloto-01/14b-regua-desafio-por-mecanica.md",
+        "docs/esteira/tickets/piloto-01/14c-memoria-niveis.md",
+        "docs/esteira/tickets/piloto-01/14d-labirintos-niveis.md",
+        "docs/esteira/tickets/piloto-01/14e-ordenacao-niveis.md",
+        "docs/esteira/tickets/piloto-01/14f-sudoku-niveis.md",
+        "docs/esteira/tickets/piloto-01/14g-letra-inicial-niveis.md",
+        "docs/esteira/tickets/piloto-01/14h-cristais-niveis.md",
+        "docs/esteira/tickets/piloto-01/14i-orquestra-niveis.md",
+        "docs/esteira/tickets/piloto-01/14j-amostras-jogaveis.md"
+      ],
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
+      "qg2": "PENDENTE_ENTREGA",
+      "mensagemCommit": "feat(jogos): níveis livres desde o início e Trilha das Estrelas com desvio real\n\nOs quatro níveis abrem sem exigir o anterior (PIL-P03-09); na Trilha, a raposa não contorna pedra sozinha e cada nível tem piso de desvios. Matriz de desafio dos 16 ativos e lotes 14b–14j para os achados.",
+      "pendenciasHumanas": [
+        "Governança: aprovar o fatiamento 14b–14j",
+        "Trilha Fácil 1–5 sem pedras pela RAP-04 (decisão real só de ordem/percurso)",
+        "Cobrinha NÃO DEMONSTRADO encaminhada a 14b/14j sem ticket de correção próprio"
+      ]
+    }
   },
   "demandasConcluidas": [
     {

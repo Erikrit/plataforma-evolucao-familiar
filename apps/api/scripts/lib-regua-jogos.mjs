@@ -364,7 +364,9 @@ const METRICAS = {
   barquinho: { principal: "comprimento", secundarias: [], naoCaem: ["estreitamento", "pedras", "curvas", "correnteza"] },
   // V2-JOGOS-2D, ticket 02 (RAP-04): mais pedras (a móvel conta uma); no empate, percurso de coleta mais
   // longo, mais contorno ou pedra móvel com alcance maior. O alcance não volta a cair.
-  estrelas: { principal: "pedras", secundarias: ["percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
+  // PILOTO-01, ticket 14a (PIL-P03-10): o que cresce são os desvios obrigatórios — trechos retos que batem de
+  // frente numa pedra em qualquer ordem de coleta; pedras, percurso, contorno e alcance desempatam.
+  estrelas: { principal: "desvios", secundarias: ["pedras", "percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
   // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
   cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
   // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
@@ -906,6 +908,49 @@ function caminhosEstrelas(grade, origem, alvos = null) {
   return { dist, anterior };
 }
 
+/**
+ * Trecho reto bloqueado de frente: passa perto do centro da pedra a menos de FRENTE_PEDRA do raio de
+ * bloqueio (pedra + raposa). A simulação da web (COSSENO_RASPAO = 0,5) para abaixo de ~0,87; 0,8 dá folga.
+ * O trecho termina ao alcançar a estrela (raio de coleta), como na tela.
+ */
+const FRENTE_PEDRA = 0.8;
+function trechoBloqueado(a, b, pedras) {
+  const total = distanciaEstrelas(a, b);
+  const fim = total > MEDIDAS_ESTRELAS.raioColeta
+    ? [b[0] - ((b[0] - a[0]) * MEDIDAS_ESTRELAS.raioColeta) / total, b[1] - ((b[1] - a[1]) * MEDIDAS_ESTRELAS.raioColeta) / total]
+    : a;
+  return pedras.some(([x, y, r]) => distanciaAoSegmentoEstrelas([x, y], a, fim) < FRENTE_PEDRA * (r + MEDIDAS_ESTRELAS.raioRaposa));
+}
+
+function distanciaAoSegmentoEstrelas(p, a, b) {
+  const [ax, ay] = metrico(a);
+  const [bx, by] = metrico(b);
+  const [px, py] = metrico(p);
+  const comprimento2 = (bx - ax) ** 2 + (by - ay) ** 2;
+  const t = comprimento2 === 0 ? 0 : Math.min(1, Math.max(0, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / comprimento2));
+  return Math.hypot(px - (ax + t * (bx - ax)), py - (ay + t * (by - ay)));
+}
+
+/**
+ * Desvios obrigatórios: na ordem de coleta mais favorável, quantos trechos retos (largada → estrela →
+ * estrela) batem de frente numa pedra fixa. 0 com pedras = toque direto em cada estrela resolve.
+ * Devolve também a ordem que realiza o mínimo, para o teste da simulação conferir os trechos.
+ */
+export function desviosEstrelas({ raposa, estrelas, pedras = [] }) {
+  const pontos = [raposa, ...estrelas];
+  const bloqueado = pontos.map((a) => pontos.map((b) => (a === b ? 0 : trechoBloqueado(a, b, pedras) ? 1 : 0)));
+  let melhor = { desvios: Infinity, ordem: [] };
+  const seguir = (atual, usados, total, ordem) => {
+    if (total >= melhor.desvios) return;
+    if (ordem.length === estrelas.length) { melhor = { desvios: total, ordem }; return; }
+    for (let k = 1; k <= estrelas.length; k += 1) {
+      if (!(usados & (1 << k))) seguir(k, usados | (1 << k), total + bloqueado[atual][k], [...ordem, k - 1]);
+    }
+  };
+  seguir(0, 1, 0, []);
+  return melhor;
+}
+
 /** Menor percurso que sai da largada (índice 0) e passa por todas as estrelas (5 estrelas: 120 ordens). */
 function menorColeta(distancias, n) {
   let melhor = Infinity;
@@ -999,7 +1044,7 @@ function avaliarEstrelas(variante) {
   const cenario = { estrelas: [], pedras: [], ...variante };
   const { raposa, estrelas, pedras, pedraMovel } = cenario;
   const { totalEstrelas, raioColeta } = MEDIDAS_ESTRELAS;
-  const metricas = { pedras: pedras.length + (pedraMovel ? 1 : 0), percurso: 0, contorno: 0, alcance: pedraMovel ? Math.round(pedraMovel.alcance * 100) : 0 };
+  const metricas = { desvios: 0, pedras: pedras.length + (pedraMovel ? 1 : 0), percurso: 0, contorno: 0, alcance: pedraMovel ? Math.round(pedraMovel.alcance * 100) : 0 };
   const forma = conferirFormaEstrelas(cenario);
   if (forma.length) return { metricas, falhas: forma.map((detalhe) => ["solucao", detalhe]) };
   const espacos = conferirEspacosEstrelas(cenario);
@@ -1025,7 +1070,12 @@ function avaliarEstrelas(variante) {
   const reto = menorColeta(casasLivres.map((a) => casasLivres.map((b) => octil(a, b))), totalEstrelas);
   metricas.percurso = Math.round(percurso * 100);
   metricas.contorno = Math.max(0, Math.round((percurso - reto) * 100));
-  return { metricas, falhas: [] };
+  metricas.desvios = desviosEstrelas(cenario).desvios;
+  // PIL-P03-04 e 14a: pedra fixa que nenhum trecho reto encontra de frente é decorativa.
+  const falhas = pedras.length > 0 && metricas.desvios === 0
+    ? [["desvio", "as pedras fixas não mudam a rota: há ordem de coleta com todos os trechos retos livres"]]
+    : [];
+  return { metricas, falhas };
 }
 
 /** Cenário em texto, com estrelas e pedras em ordem: a ordem da lista não muda a fase. */
