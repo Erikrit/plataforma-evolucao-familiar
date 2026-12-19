@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14a COMPLETED técnico (níveis independentes, Trilha corrigida, matriz e lotes 14b–14j). Próximo: /implementar 14 (Quebra-cabeça, critérios em 14a-matriz-desafio.md) ou 14b; 19 depende de 14b–14j.",
-  "atualizadoEm": "2026-12-19T01:56:46.888Z",
+  "proximaAcao": "PILOTO-01: 14a COMPLETED técnico; Governança L2 aprovou 14b–14j e 14k. Próximo /implementar 14-quebra-cabeca-clareira ou 14b-regua-desafio-por-mecanica. 14 independente; 15 depende 14 e 14b; 19 depende todos os lotes.",
+  "atualizadoEm": "2026-12-19T11:10:11.530Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 25 tickets iniciais após 14a; lotes derivados conforme auditoria; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 35 tickets planejados após 14k; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14a COMPLETED técnico (níveis independentes, Trilha corrigida, matriz e lotes 14b–14j). Próximo: /implementar 14 (Quebra-cabeça, critérios em 14a-matriz-desafio.md) ou 14b; 19 depende de 14b–14j.",
+    "proximaAcao": "PILOTO-01: 14a COMPLETED técnico; Governança L2 aprovou 14b–14j e 14k. Próximo /implementar 14-quebra-cabeca-clareira ou 14b-regua-desafio-por-mecanica. 14 independente; 15 depende 14 e 14b; 19 depende todos os lotes.",
     "ticketsEncerrados": [
       {
         "ticket": "13-canais-jardim",
@@ -166,9 +166,10 @@
       "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
       "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram).",
       "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy.",
-      "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j."
+      "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j.",
+      "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS."
     ],
-    "atualizadoEm": "2026-12-18T23:54:05Z",
+    "atualizadoEm": "2026-12-19T11:10:11.530Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -325,10 +326,8 @@
       "verificadorFingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
       "qg2": "PENDENTE_ENTREGA",
       "mensagemCommit": "feat(jogos): níveis livres desde o início e Trilha das Estrelas com desvio real\n\nOs quatro níveis abrem sem exigir o anterior (PIL-P03-09); na Trilha, a raposa não contorna pedra sozinha e cada nível tem piso de desvios. Matriz de desafio dos 16 ativos e lotes 14b–14j para os achados.",
-      "pendenciasHumanas": [
-        "Governança: aprovar o fatiamento 14b–14j",
-        "Trilha Fácil 1–5 sem pedras pela RAP-04 (decisão real só de ordem/percurso)",
-        "Cobrinha NÃO DEMONSTRADO encaminhada a 14b/14j sem ticket de correção próprio"
+      "pendencias": [
+        "GOV-JOG-19-01..03: resolvidas as três questões de planejamento; evidências técnicas pendentes nos lotes 14b–14k e 19; ver parecer no ticket 14a."
       ]
     }
   },

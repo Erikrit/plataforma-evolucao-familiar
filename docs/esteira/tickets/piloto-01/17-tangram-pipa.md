@@ -33,3 +33,7 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 ## Execução no Claude Code
 
 Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push controlados para develop após portões; PR, merge e deploy humanos.
+
+## Complemento de aceite (GOV-JOG-19-01)
+
+Aplicar a régua 14b desde a integração, demonstrar piso e marcos por nível, solução e casos negativos representativos, amostras jogáveis nos quatro níveis (início/meio/fim e pontos de mudança, viewport móvel/desktop); atualizar matriz de todos os ativos finais para 19 e registrar aceite humano individual. Não repetir a auditoria geral nem declarar teste de dispositivo/infantil inexistente.

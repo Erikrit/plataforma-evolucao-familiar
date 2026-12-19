@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k
 
-**Condição de liberação:** 14b e 14c–14i concluídos. Fatiado do 14a sob a autorização do próprio ticket.
+**Condição de liberação:** 14 reaceito, 14b–14i e 14k concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
@@ -19,3 +19,9 @@ Decisões vigentes: PIL-P03-09..11 (níveis independentes, desafio real por nív
 - [ ] Prova de desafio dos NÃO DEMONSTRADO da matriz (Cobrinha, Histórias, Ligue os Pontos, Feira) e regressão de Canais; cada jogo sai PASS ou com achado em ticket de correção antes do 19.
 - [ ] `e2e-partida-2d` verde de ponta a ponta. No 14a (19/12, build novo) ele parou no Canais com asserções de layout que variam entre execuções ("cenário não preenche o palco" em paisagem-844 e "reservatório, Soltar água e resultado fora da tela" em 1280), depois de Cobrinha, Orquestra, Feira e Canais reduzido=false passarem; diagnosticar (instabilidade ou regressão do 13) e corrigir, com a etapa jogável da Trilha incluída no e2e.
 - [ ] Matriz do 14a atualizada com a classificação final; nenhuma lacuna ou PASS geral falso.
+
+## Complemento QP4 — 19/12
+
+- Retestar o Quebra-cabeça reaceito com a régua 14b (sem duplicar aceite se não houver regressão), Trilha F1/2 acolhimento e F3/5 desvio escolhido em ambas variantes e Cobrinha pelo grafo/decisões reais. Sem inferir PASS pela quantidade de cobras.
+- A falha de Canais deve ser reproduzida e diagnosticada; não presumir preexistência ou instabilidade. Todo FAIL comprovado deve gerar correção com dono, evidência/teste, dependência direta de 19 e matriz atualizada. Só fechar verificação com achados rastreados; não declarar PASS geral com correções pendentes. E2E verde obrigatório.
+- 15–18 que ainda não estiverem ativos neste lote têm aferição equivalente nos próprios tickets, com matriz final no 19.

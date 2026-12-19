@@ -64,7 +64,8 @@ Em 2026-12-05, o responsável pelo Produto estendeu o perfil **2D Animado** do L
 
 | Fases | Composição | Dificuldade a verificar |
 |---|---|---|
-| 1–5 | Cinco estrelas e área aberta. Variar posição de largada e ordem espacial da coleta. A fase 1 usa a Exploração de referência. | Comprimento do percurso viável de coleta aumenta ao longo da trilha. |
+| 1–2 | Cinco estrelas e área aberta, familiarização com o controle. Variar largada e distribuição; F1 usa a Exploração de referência. | F1 ensina o controle; F2 varia percurso sem exigir precisão/tempo punitivos. |
+| 3–5 | Cinco estrelas; introduzir pelo menos uma pedra fixa relevante desde F3, com desvio escolhido, passagem ampla e rota segura, crescendo até F5. | Desvio efetivo e decisões de percurso, não apenas distância ou número de pedras. Nenhuma variante resolve integralmente só tocando nas estrelas. GOV-JOG-19-02 (14k). |
 | 6–10 | Cinco estrelas e 1, 2, 3, 3 e 3 pedras fixas. A fase 8 não usa mais as Rotas de referência: uma das pedras era decorativa, o que a PIL-P03-04 proíbe (M03 §18). Decisão do Presidente de 15/12/2026, PILOTO-01 ticket 03. | Aumentar necessidade de contorno e distância da rota segura com a mesma escala de mapa. |
 | 11–15 | Cinco estrelas, pedras fixas e uma móvel. A fase 13 não usa mais o Desafio de referência, pelo mesmo motivo e pela mesma decisão da fase 8. | Variar alcance e posição de passagem da pedra. Aumentar contornos e manter espaço de espera seguro. |
 

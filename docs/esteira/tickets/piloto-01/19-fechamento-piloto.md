@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14, 15, 16, 17, 18
 
 **Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
@@ -48,3 +48,7 @@ Um ticket por sessão. /implementar este fechamento; executar QG-2 `--entrega --
 - [ ] Produto (19, ticket 13): faixa 5–12 × menção 4–8, metadados/tempo/títulos; limitação de casas com 42 px em 640×320 (alternativa por teclado).
 
 As pendências específicas de 14 ficam no próprio ticket e exigem reaceite individual.
+
+## Complemento GOV-JOG-19-01..03
+
+19 depende também de 14k e de cada ticket de correção adicional que 14b/14j comprovar (registrar dependências diretamente). Validar a matriz final de TODOS os ativos, inclusive 15–18 com provas próprias da nova régua e amostras; e2e-partida-2d verde. Não confundir aprovação de fatiamento/PASS técnico histórico com aceite de produto.

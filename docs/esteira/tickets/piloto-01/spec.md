@@ -62,3 +62,7 @@ Por ticket QG-1 (críticos) e `qg2: PENDENTE_ENTREGA`; QG-2 próprio somente pel
 ## Replanejamento de 18/12/2026 — PIL-P03-09..11
 
 Presidente reprovou 14 e aprovou níveis independentes, revisão de todos os jogos e simplicidade com dados fictícios. Conselho determinou [14a](14a-recalibracao-jogos.md) como próximo elegível, seguido de correção e reaceite individual de 14, 15–18 e 19. Lotes de defeitos comprovados obrigatórios antes de 19; registrar dependências. Sem migração/backfill especial de dados de teste, reset, deploy, mudança de schema por conveniência ou relaxamento de segurança. A aprovação histórica de 01–13 permanece; regressões focais apenas. A nova régua substitui o requisito de comparar estritamente cada posição entre níveis, mas mantém identidade e calibração inicial de cada dificuldade. Todos os ativos devem passar antes do fechamento. O contrato canônico é M03 §18.
+
+## Deliberação L2 de 19/12/2026
+
+Governança aprovou 14b–14j e 14k, conforme [parecer GOV-JOG-19-01..03](14a-recalibracao-jogos.md). 14 não depende de 14b; 14b precede os lotes por motor e 15–18; 14k revisa RAP-04 no Fácil F1–5; 14j depende de 14, 14b–14i e 14k. Cobrinha mantém seis cobras e será julgada pelo desafio real, com correção própria somente por FAIL demonstrado. 19 depende de todos, incluindo achados adicionais, e prova o catálogo final completo. A decisão é de padrão/planejamento, sem nova aprovação presidencial nem mudança dos aceites humanos previstos.

@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 01, 02, 03, 04, 05, 06
+**Bloqueado por:** 14, 14b, 01, 02, 03, 04, 05, 06
 
-**Condição de liberação:** 14 concluído com o aceite humano aplicável registrado; 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
+**Condição de liberação:** 14 concluído com o aceite humano aplicável registrado; 14b concluído (régua de desafio real); 01–06 concluídos (régua e controles comuns). O predecessor permanece PENDING_HUMAN até o aceite, não confundir conclusão técnica com liberação desta sequência.
 
 **Risco:** medio (alto se tocar persistência/autorização/carga; aplicar críticos existentes).
 
@@ -33,3 +33,7 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 ## Execução no Claude Code
 
 Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, verificador). Commit/push controlados para develop após portões; PR, merge e deploy humanos.
+
+## Complemento de aceite (GOV-JOG-19-01)
+
+Aplicar a régua 14b desde a integração, demonstrar piso e marcos por nível, solução e casos negativos representativos, amostras jogáveis nos quatro níveis (início/meio/fim e pontos de mudança, viewport móvel/desktop); atualizar matriz de todos os ativos finais para 19 e registrar aceite humano individual. Não repetir a auditoria geral nem declarar teste de dispositivo/infantil inexistente.

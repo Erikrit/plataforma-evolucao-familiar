@@ -81,3 +81,7 @@ Marcos = valor da métrica principal na variante mais fácil das fases 1/3/5/8/1
 ## Limitações
 
 Nenhum teste com criança ou aparelho físico foi feito. As amostras no navegador dos jogos ficam no 14j. A métrica `desvios` mede trechos retos bloqueados de frente (80% do raio de bloqueio, mais rígido que os ~87% da simulação) e não mede a pedra que rola.
+
+## Deliberação posterior (19/12/2026)
+
+Parecer GOV-JOG-19-01..03 registrado no [14a](14a-recalibracao-jogos.md#parecer-da-governança--19122026-l2-base-3dd36f9), sem alterar os resultados históricos da matriz. Trilha: PASS técnico para variantes com pedras; desafio inicial F1–5 NÃO DEMONSTRADO; 14k corrige F3–5 após 14b, F1–2 acolhimento. Cobrinha: permanece NÃO DEMONSTRADO, 14b/14j; abrir correção apenas por evidência. 14j depende também de 14 e 14k. 15–18 devem usar a régua de 14b; 19 inclui todos os subtickets, inclusive futuros achados comprovados.

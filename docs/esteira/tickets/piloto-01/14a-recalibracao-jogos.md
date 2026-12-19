@@ -64,3 +64,13 @@ Os quatro níveis abrem sem exigir o anterior (PIL-P03-09); na Trilha, a raposa 
 ```
 
 Critérios ainda abertos: "Definir com Especialista…" (métricas por mecânica e amostras no navegador → 14b e 14j) e "Demais ativos" (correções → 14c–14i), fatiados conforme a própria linha.
+
+## Parecer da Governança — 19/12/2026 (L2; base 3dd36f9)
+
+Direção de Produto consolida os pareceres de Especialista em Jogos, UX/Pedagogia/Desenvolvimento Infantil e Auditor/Guardião. QP4 favorável ao fatiamento com as condições abaixo; não equivale a PASS dos jogos, nem a aceite do Presidente.
+
+1. **Fatiamento 14b–14j aprovado (GOV-JOG-19-01).** 14 mantém reexecução e aceite individual, independente de 14b. 14b define régua antes dos lotes por motor e das novas integrações (15–18). 14j depende também de 14 e 14k e prova todos os ativos então existentes. 19 depende de todos os lotes, inclusive correções adicionais comprovadas. Não duplicar planejamento nem reabrir 14a.
+2. **Trilha Fácil (GOV-JOG-19-02).** Atualizar RAP-04 de modo focal: fases 1–2 abertas para familiarização; introduzir pedra fixa realmente relevante até a fase 3, com crescimento perceptível nas fases 3–5, passagem ampla e rota solucionável. Fundamento: a fase aberta permite concluir só por cinco toques em qualquer ordem, e distância isolada não comprova decisão. Preservar F1 referência, cenário, cinco estrelas, controles e física corrigida. Sem aumento artificial via cronômetro ou precisão motora; não alterar o restante do catálogo por conveniência. Criar 14k após 14b para correção e prova, antes de 14j/19.
+3. **Cobrinha (GOV-JOG-19-03).** Manter grade 8×8, limite de 6 cobras e ergonomia já aprovados. Quantidade constante não prova ausência de progressão. 14b mede precedências essenciais (não arestas redundantes), profundidade real, opções legalmente livres nos estados alcançáveis e variedade de soluções; não premiar segmentos cosméticos ou sequência única. Preservar as condições vigentes da curva e do Expert (ao menos duas livres, solução não única). 14j verifica marcos jogáveis; abrir correção específica somente se FAIL demonstrado. Vincular todo achado de correção à matriz e ao 19, sem nova decisão presidencial salvo conflito material com pilares/conceito aprovado.
+
+**Ressalvas QP4:** registrar resultados reais por variante; o PASS técnico do 14a não é homologação. O E2E do Canais falhou e deve ser reproduzido/corrigido (não pressupor flake ou regressão preexistente); e2e ponta a ponta verde no 14j. O 19 exige PASS de todos os ativos finais, incluindo as quatro novas integrações. Nenhum teste em dispositivo físico ou com criança foi executado nesta revisão documental. Sem mudança de schema, migração de dados fictícios, reset/deploy, redução de segurança ou portões.
