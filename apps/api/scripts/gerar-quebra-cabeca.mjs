@@ -2,13 +2,15 @@
 /**
  * Quebra-cabeça da Clareira — gerador das fases dos quatro níveis (PILOTO-01, ticket 14; PIL-P04-02).
  *
- * Determinístico: a mesma semente dá sempre a mesma fase. A matriz diz, por nível e fase, quantas
- * figuras entram (peças = 2 × figuras, métrica principal da régua), quantos pares de figuras parecidas
- * (mesma família de contorno) e quantas figuras cortadas na horizontal. O gerador sorteia figuras que
- * dão exatamente esses números, silhuetas separadas dentro da área e a ordem da bandeja; o motor do
- * tabuleiro (`quebra-cabeca/motor.ts`) confere a forma e mede.
+ * Determinístico: a mesma semente dá sempre a mesma fase. A matriz diz, por nível e fase, quantas figuras
+ * entram, quantos encaixes errados plausíveis a fase oferece (`discriminacao`, métrica principal da régua) e
+ * quantos pares de figuras são confundíveis (`parecidas`). Os dois números vêm da geometria que o tabuleiro
+ * desenha (`quebra-cabeca/motor.ts`, `medir`): contorno e corte juntos. Todo corte é assimétrico — fora do meio,
+ * vertical ou horizontal, com o encaixe da costura para um lado ou outro —, sempre em duas partes.
  *
- * O catálogo lê a saída congelada em `prisma/catalogo-jogos-quebra-cabeca-dados.mjs`.
+ * Busca local a partir de figuras e cortes sorteados: troca uma figura ou o corte de uma figura enquanto a
+ * distância até a matriz não piora, até acertar os números exatos. Silhuetas separadas dentro da área e a ordem
+ * da bandeja vêm do mesmo sorteio. O catálogo lê a saída congelada em `prisma/catalogo-jogos-quebra-cabeca-dados.mjs`.
  * `--conferir` não grava: sai com 1 se os dados divergem.
  *
  *   npm run quebra-cabeca:gerar -w @pef/api [-- --conferir]
@@ -24,22 +26,23 @@ const destino = fileURLToPath(new URL("../prisma/catalogo-jogos-quebra-cabeca-da
 export const NIVEIS = ["facil", "medio", "dificil", "expert"];
 
 /**
- * Matriz de progressão: [figuras, parecidas, horizontais] por fase. Figuras crescem devagar (2 → 6);
- * no empate, sobe a semelhança entre contornos ou o número de cortes horizontais. Cada fase cresce sobre
- * a anterior do mesmo nível e sobre a mesma fase do nível de baixo (régua estrita).
- * Fácil f8 é o protótipo aprovado (4 figuras, morango e pera parecidos, cortes verticais).
+ * Matriz de progressão: [figuras, discriminacao, parecidas] por fase. A cada fase sobe a discriminação ou, no
+ * empate, os pares confundíveis; só no empate dos dois entra uma figura a mais (peças não sobem o desafio na
+ * régua). O piso e os marcos 1/3/5/8/15 sobem de nível a nível (Fácil 2 → Médio 4 → Difícil 6 → Expert 8 na
+ * fase 1), acima dos mínimos de REGUA_DESAFIO. Duas partes por figura em todo o jogo.
  */
 export const MATRIZ = {
-  facil: [[2, 0, 0], [2, 1, 0], [2, 1, 1], [3, 0, 0], [3, 1, 0], [3, 1, 1], [3, 1, 2], [4, 1, 0], [4, 1, 1], [4, 2, 1], [4, 2, 2], [5, 1, 1], [5, 2, 1], [5, 2, 2], [5, 3, 2]],
-  medio: [[3, 0, 0], [3, 1, 0], [3, 1, 1], [3, 1, 2], [4, 1, 0], [4, 1, 1], [4, 2, 1], [4, 2, 2], [4, 3, 2], [5, 1, 2], [5, 2, 2], [5, 2, 3], [5, 3, 3], [5, 4, 3], [5, 4, 4]],
-  dificil: [[3, 1, 1], [3, 1, 2], [3, 3, 2], [4, 1, 1], [4, 2, 1], [4, 2, 2], [4, 3, 2], [4, 3, 3], [5, 2, 2], [5, 2, 3], [5, 3, 3], [5, 3, 4], [5, 4, 4], [5, 6, 4], [5, 6, 5]],
-  expert: [[3, 1, 2], [3, 3, 2], [3, 3, 3], [4, 2, 1], [4, 2, 2], [4, 3, 2], [4, 3, 3], [4, 6, 3], [5, 2, 3], [5, 3, 3], [5, 3, 4], [5, 4, 4], [5, 6, 4], [5, 6, 5], [6, 4, 4]],
+  facil: [[2, 2, 1], [3, 2, 1], [3, 4, 1], [3, 4, 2], [4, 4, 2], [4, 6, 2], [4, 6, 3], [4, 8, 3], [5, 8, 3], [5, 8, 4], [5, 10, 4], [5, 10, 5], [5, 12, 5], [6, 12, 5], [6, 12, 6]],
+  medio: [[3, 4, 2], [3, 6, 2], [4, 6, 3], [4, 8, 3], [4, 8, 4], [5, 10, 4], [5, 10, 5], [5, 12, 5], [5, 12, 6], [6, 14, 6], [6, 14, 7], [6, 16, 7], [6, 16, 8], [6, 18, 8], [6, 20, 9]],
+  dificil: [[4, 6, 3], [4, 8, 3], [4, 8, 4], [5, 10, 4], [5, 10, 5], [5, 12, 5], [5, 12, 6], [5, 14, 6], [6, 14, 7], [6, 16, 7], [6, 16, 8], [6, 18, 8], [6, 18, 9], [6, 20, 9], [6, 22, 10]],
+  expert: [[4, 8, 4], [4, 10, 4], [5, 10, 5], [5, 12, 5], [5, 12, 6], [5, 14, 6], [6, 14, 7], [6, 16, 7], [6, 16, 8], [6, 18, 8], [6, 18, 9], [6, 20, 9], [6, 22, 10], [6, 24, 10], [6, 24, 11]],
 };
 
-/** Fase da referência aprovada (variante 1). */
-export const REFERENCIA = { nivel: "facil", fase: 8 };
+/** Cortes que o gerador usa: fora do meio (8 ou 12 unidades para um lado), nos dois eixos, encaixe para os dois lados. */
+export const CORTES = ["v", "h"].flatMap((corte) => [-12, -8, 8, 12].flatMap((desvio) => [1, -1].map((encaixe) => ({ corte, desvio, encaixe }))));
 
 const VARIANTES = 2;
+const FIGURAS = Object.keys(M.FIGURAS);
 
 /** PRNG pequeno e estável (mulberry32). */
 function sementeDe(texto) {
@@ -58,6 +61,7 @@ function prng(semente) {
   };
 }
 const inteiro = (rnd, min, max) => min + Math.floor(rnd() * (max - min + 1));
+const sortear = (rnd, lista) => lista[Math.floor(rnd() * lista.length)];
 function embaralhar(rnd, lista) {
   const l = [...lista];
   for (let i = l.length - 1; i > 0; i -= 1) {
@@ -67,37 +71,32 @@ function embaralhar(rnd, lista) {
   return l;
 }
 
-const POR_FAMILIA = Object.entries(M.FIGURAS).reduce((acc, [id, { familia }]) => {
-  (acc[familia] ??= []).push(id);
-  return acc;
-}, {});
-const FAMILIAS = Object.keys(POR_FAMILIA);
-const pares = (k) => (k * (k - 1)) / 2;
-
-/** Partições de `n` figuras em famílias (tamanhos ≤ família) que somam `p` pares parecidos. */
-function particoes(n, p) {
-  const tamanhos = FAMILIAS.map((f) => POR_FAMILIA[f].length);
-  const saida = [];
-  const busca = (i, resto, soma, atual) => {
-    if (i === FAMILIAS.length) {
-      if (resto === 0 && soma === p) saida.push([...atual]);
-      return;
-    }
-    for (let k = 0; k <= Math.min(resto, tamanhos[i]); k += 1) {
-      atual.push(k);
-      busca(i + 1, resto - k, soma + pares(k), atual);
-      atual.pop();
-    }
-  };
-  busca(0, n, 0, []);
-  return saida;
+/** Distância até o alvo: discriminação pesa mais que pares; zero é acerto exato. */
+function distancia(figuras, [, disc, par]) {
+  const m = M.medir({ figuras, ordem: [] });
+  return 2 * Math.abs(m.discriminacao - disc) + Math.abs(m.parecidas - par);
 }
 
-function sortearFiguras(rnd, n, p) {
-  const opcoes = particoes(n, p);
-  if (!opcoes.length) throw new Error(`sem figuras para ${n} figuras e ${p} pares parecidos`);
-  const escolha = opcoes[Math.floor(rnd() * opcoes.length)];
-  return embaralhar(rnd, escolha.flatMap((k, i) => embaralhar(rnd, POR_FAMILIA[FAMILIAS[i]]).slice(0, k)));
+/** Figuras e cortes com a discriminação e os pares exatos; `null` se a busca não chega em `passos`. */
+function buscarFiguras(rnd, alvo, passos = 4000) {
+  const n = alvo[0];
+  let atual = embaralhar(rnd, FIGURAS).slice(0, n).map((figura) => ({ figura, ...sortear(rnd, CORTES) }));
+  let d = distancia(atual, alvo);
+  for (let passo = 0; passo < passos && d > 0; passo += 1) {
+    const i = Math.floor(rnd() * n);
+    const proxima = [...atual];
+    if (rnd() < 0.4) {
+      const livres = FIGURAS.filter((f) => !atual.some((a) => a.figura === f));
+      proxima[i] = { ...atual[i], figura: sortear(rnd, livres) };
+    } else {
+      // Metade das vezes copia o corte de outra figura: é o que cria encaixes plausíveis.
+      const corte = rnd() < 0.5 ? atual[Math.floor(rnd() * n)] : sortear(rnd, CORTES);
+      proxima[i] = { ...atual[i], corte: corte.corte, desvio: corte.desvio, encaixe: corte.encaixe };
+    }
+    const dp = distancia(proxima, alvo);
+    if (dp <= d) [atual, d] = [proxima, dp];
+  }
+  return d === 0 ? atual : null;
 }
 
 function sortearAlvos(rnd, n) {
@@ -114,56 +113,48 @@ function sortearAlvos(rnd, n) {
   throw new Error(`sem lugar para ${n} silhuetas`);
 }
 
-function gerarFase(rnd, [n, p, h]) {
-  const figuras = sortearFiguras(rnd, n, p);
+function gerarFase(rnd, alvo) {
+  const escolhidas = buscarFiguras(rnd, alvo);
+  if (!escolhidas) return null;
+  const n = alvo[0];
   const alvos = sortearAlvos(rnd, n);
-  const horizontais = new Set(embaralhar(rnd, figuras.map((_, i) => i)).slice(0, h));
   let ordem = embaralhar(rnd, Array.from({ length: 2 * n }, (_, i) => i));
-  // As duas metades da mesma figura não começam lado a lado na bandeja.
+  // As duas partes da mesma figura não começam lado a lado na bandeja.
   for (let t = 0; t < 50 && ordem.some((a, i) => i > 0 && M.figuraDaPeca(a) === M.figuraDaPeca(ordem[i - 1])); t += 1) {
     ordem = embaralhar(rnd, ordem);
   }
   return {
-    figuras: figuras.map((figura, i) => ({ figura, alvo: alvos[i], corte: horizontais.has(i) ? "h" : "v" })),
+    figuras: escolhidas.map(({ figura, corte, desvio, encaixe }, i) => ({ figura, alvo: alvos[i], corte, desvio, encaixe })),
     ordem,
   };
 }
 
 const conjunto = (fase) => fase.figuras.map((f) => f.figura).sort().join(",");
 
-/** Gera 4 níveis × 15 fases × 2 variantes; `null` marca a referência aprovada, que o catálogo injeta. */
-export function gerarFasesQuebraCabeca({ referencia } = {}) {
+/** Gera 4 níveis × 15 fases × 2 variantes, cada variante com figuras diferentes da outra. */
+export function gerarFasesQuebraCabeca() {
   const saida = {};
-  const vistas = new Set(referencia ? [JSON.stringify(referencia)] : []);
-  const anteriores = {};
-  NIVEIS.forEach((nivel, indiceNivel) => {
+  const vistas = new Set();
+  NIVEIS.forEach((nivel) => {
     saida[nivel] = [];
-    anteriores[nivel] = [];
+    let antes;
     MATRIZ[nivel].forEach((alvo, i) => {
-      const ehRef = nivel === REFERENCIA.nivel && i + 1 === REFERENCIA.fase;
-      const variantes = ehRef ? [null] : [];
-      const conjuntos = new Set(ehRef && referencia ? [conjunto(referencia)] : []);
+      const variantes = [];
+      const conjuntos = new Set();
       for (let s = 0; variantes.length < VARIANTES; s += 1) {
-        if (s > 500) throw new Error(`${nivel} f${i + 1}: variantes insuficientes`);
+        if (s > 300) throw new Error(`${nivel} f${i + 1}: variantes insuficientes para ${alvo.join("/")}`);
         const fase = gerarFase(prng(sementeDe(`${nivel}:${i + 1}:${s}`)), alvo);
+        if (!fase) continue;
         const chave = JSON.stringify(fase);
-        // Variantes da mesma fase com figuras diferentes, quando a família permite.
-        if (vistas.has(chave) || (conjuntos.has(conjunto(fase)) && s < 200)) continue;
-        if (M.problemasDeForma(fase).length) continue;
-        const med = M.medir(fase);
-        if (med.pecas !== alvo[0] * 2 || med.parecidas !== alvo[1] || med.horizontais !== alvo[2]) continue;
+        if (vistas.has(chave) || conjuntos.has(conjunto(fase)) || M.problemasDeForma(fase).length) continue;
         vistas.add(chave);
         conjuntos.add(conjunto(fase));
         variantes.push(fase);
       }
-      const metricas = { pecas: alvo[0] * 2, parecidas: alvo[1], horizontais: alvo[2] };
-      const antes = anteriores[nivel][i - 1];
-      const abaixo = indiceNivel > 0 ? anteriores[NIVEIS[indiceNivel - 1]][i] : undefined;
-      for (const [onde, ref] of [["fase anterior", antes], ["nível de baixo", abaixo]]) {
-        const motivos = ref ? compararProgressao("quebra-cabeca", ref, metricas) : [];
-        if (motivos.length) throw new Error(`matriz ${nivel} f${i + 1} não cresce sobre a ${onde}: ${motivos.join("; ")}`);
-      }
-      anteriores[nivel][i] = metricas;
+      const metricas = { pecas: alvo[0] * 2, discriminacao: alvo[1], parecidas: alvo[2] };
+      const motivos = antes ? compararProgressao("quebra-cabeca", antes, metricas) : [];
+      if (motivos.length) throw new Error(`matriz ${nivel} f${i + 1} não cresce sobre a fase anterior: ${motivos.join("; ")}`);
+      antes = metricas;
       saida[nivel].push(variantes);
     });
   });
@@ -173,15 +164,14 @@ export function gerarFasesQuebraCabeca({ referencia } = {}) {
 /** Módulo com uma fase por linha, para o diff mostrar a fase que mudou. */
 export function serializarDados(porNivel) {
   const niveis = Object.entries(porNivel).map(([nivel, fases]) => {
-    const linhas = fases.map((variantes, i) =>
-      `    [ // fase ${i + 1}\n${variantes.map((v) => `      ${v === null ? "null, // protótipo aprovado, no catálogo" : `${JSON.stringify(v)},`}`).join("\n")}\n    ],`);
+    const linhas = fases.map((variantes, i) => `    [ // fase ${i + 1}\n${variantes.map((v) => `      ${JSON.stringify(v)},`).join("\n")}\n    ],`);
     return `  ${nivel}: [\n${linhas.join("\n")}\n  ],`;
   });
   return [
     "/**",
     " * GERADO por `npm run quebra-cabeca:gerar -w @pef/api` (scripts/gerar-quebra-cabeca.mjs).",
     " * Não editar à mão: check-quebra-cabeca.mjs confere que estes dados são a saída do gerador.",
-    " * Por nível, 15 fases × 2 variantes `{ figuras: [{ figura, alvo, corte }], ordem }`.",
+    " * Por nível, 15 fases × 2 variantes `{ figuras: [{ figura, alvo, corte, desvio, encaixe }], ordem }`.",
     " */",
     "export const FASES_QUEBRA_CABECA_NIVEIS = {",
     ...niveis,
@@ -191,8 +181,7 @@ export function serializarDados(porNivel) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { PROTOTIPO_QUEBRA_CABECA } = await import("../prisma/catalogo-jogos-quebra-cabeca-referencia.mjs");
-  const texto = serializarDados(gerarFasesQuebraCabeca({ referencia: PROTOTIPO_QUEBRA_CABECA }));
+  const texto = serializarDados(gerarFasesQuebraCabeca());
   if (process.argv.includes("--conferir")) {
     const atual = readFileSync(destino, "utf8").replace(/\r\n/g, "\n");
     if (atual !== texto) {

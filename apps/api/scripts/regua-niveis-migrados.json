@@ -17,7 +17,8 @@
     "2026-12-18 (PILOTO-01, ticket 13): canais-jardim entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com cenários próprios por nível gerados pela matriz da revisão v1 aceita (giro → bifurcação → comportas → reservatório → três canteiros → escolha entre caminhos), sem deslocamento de fase.",
     "2026-12-18 (PILOTO-01, ticket 14): quebra-cabeca-clareira entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com fases próprias por nível geradas pela matriz figuras → figuras parecidas → cortes horizontais (scripts/gerar-quebra-cabeca.mjs), protótipo aprovado no Fácil f8, sem deslocamento de fase.",
     "2026-12-19 (PILOTO-01, ticket 14b): régua de desafio por mecânica (REGUA_DESAFIO) e fim do portão progressao-nivel. Os achados de desafio existentes ficam em `pendencias`, cada um com ticket dono antes do 19; diagnóstico, nunca PASS geral. Só critérios de desafio (piso, marco, desafio, cresce-cedo) podem ser registrados assim.",
-    "2026-12-19 (PILOTO-01, ticket 14n): integridade por variante (métrica ausente ou não finita vira achado de integridade, sem pendência possível); platô depois da fase 5 limitado a 4 fases sem avanço da métrica ou de secundária, 5 no teto de referência do motor (GOV-JOG-19-04); dimensão escolhas em Ligue os Pontos (GOV-JOG-19-05). Calibração do Conselho 14n (Jogos, Pedagogia, Desenvolvimento Infantil), provisória até a revisão profissional. Os 55 achados históricos ficam; os novos entram aqui com o ticket dono de cada jogo."
+    "2026-12-19 (PILOTO-01, ticket 14n): integridade por variante (métrica ausente ou não finita vira achado de integridade, sem pendência possível); platô depois da fase 5 limitado a 4 fases sem avanço da métrica ou de secundária, 5 no teto de referência do motor (GOV-JOG-19-04); dimensão escolhas em Ligue os Pontos (GOV-JOG-19-05). Calibração do Conselho 14n (Jogos, Pedagogia, Desenvolvimento Infantil), provisória até a revisão profissional. Os 55 achados históricos ficam; os novos entram aqui com o ticket dono de cada jogo.",
+    "2026-12-19 (PILOTO-01, ticket 14, reexecução): quebra-cabeca-clareira sem pendência de desafio. A discriminação passa a ser medida pela geometria do tabuleiro (peça que cobre ≥ 80% da parte de outra silhueta, contorno e corte juntos), não pela família declarada; cortes assimétricos (desvio 8/12, encaixe virado, dois eixos), duas partes por figura; o protótipo mede 0 e sai da trilha como referência. Os 29 ids do 14 retirados."
   ],
   "notaPendencias": "Achados de desafio (14b) com ticket dono, pelos ids exatos (npm run regua:niveis -w @pef/api -- --jogo <id>). Achado novo no mesmo jogo reprova; retirar o id quando o ticket dono corrigir.",
   "pendencias": [
@@ -124,41 +125,6 @@
       "jogo": "feira-quintal",
       "ids": [
         "feira-quintal|facil|f6|v0|desafio"
-      ]
-    },
-    {
-      "ticket": "14-quebra-cabeca-clareira",
-      "jogo": "quebra-cabeca-clareira",
-      "ids": [
-        "quebra-cabeca-clareira|facil|f1|v0|piso",
-        "quebra-cabeca-clareira|facil|f3|v0|marco",
-        "quebra-cabeca-clareira|facil|f3|v0|desafio",
-        "quebra-cabeca-clareira|facil|f6|v0|desafio",
-        "quebra-cabeca-clareira|facil|f9|v0|desafio",
-        "quebra-cabeca-clareira|facil|f11|v0|desafio",
-        "quebra-cabeca-clareira|medio|f1|v0|piso",
-        "quebra-cabeca-clareira|medio|f4|v0|desafio",
-        "quebra-cabeca-clareira|medio|f6|v0|desafio",
-        "quebra-cabeca-clareira|medio|f8|v0|marco",
-        "quebra-cabeca-clareira|medio|f8|v0|desafio",
-        "quebra-cabeca-clareira|medio|f10|v0|desafio",
-        "quebra-cabeca-clareira|medio|f12|v0|desafio",
-        "quebra-cabeca-clareira|dificil|f1|v0|piso",
-        "quebra-cabeca-clareira|dificil|f2|v0|desafio",
-        "quebra-cabeca-clareira|dificil|f3|v0|marco",
-        "quebra-cabeca-clareira|dificil|f4|v0|desafio",
-        "quebra-cabeca-clareira|dificil|f5|v0|marco",
-        "quebra-cabeca-clareira|dificil|f6|v0|desafio",
-        "quebra-cabeca-clareira|dificil|f8|v0|marco",
-        "quebra-cabeca-clareira|dificil|f10|v0|desafio",
-        "quebra-cabeca-clareira|expert|f1|v0|piso",
-        "quebra-cabeca-clareira|expert|f4|v0|desafio",
-        "quebra-cabeca-clareira|expert|f5|v0|marco",
-        "quebra-cabeca-clareira|expert|f5|v0|desafio",
-        "quebra-cabeca-clareira|expert|f9|v0|desafio",
-        "quebra-cabeca-clareira|expert|f15|v0|desafio",
-        "quebra-cabeca-clareira|dificil|f12|v0|desafio|plato",
-        "quebra-cabeca-clareira|expert|f13|v0|desafio|plato"
       ]
     },
     {

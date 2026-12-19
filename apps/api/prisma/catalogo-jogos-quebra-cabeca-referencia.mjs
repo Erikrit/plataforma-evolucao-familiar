@@ -1,7 +1,8 @@
 /**
  * Quebra-cabeça da Clareira — fase do protótipo aprovado em 08/12/2026
  * (referencias-aprovadas/Quebra-Cabeca-da-Clareira-8-Pecas.html), idêntica: coelho, pássaro, morango e
- * pera, cortes verticais, silhuetas e ordem da bandeja originais. Entra como variante 1 do Fácil f8.
+ * pera, cortes verticais, silhuetas e ordem da bandeja originais. Referência da mecânica e da arte; fora da
+ * trilha desde a reexecução do ticket 14 (mede 0 encaixe errado plausível: o desafio trivial reprovado em 18/12).
  * Peça = 2 × figura + lado (0 = metade esquerda, 1 = direita).
  */
 export const PROTOTIPO_QUEBRA_CABECA = {

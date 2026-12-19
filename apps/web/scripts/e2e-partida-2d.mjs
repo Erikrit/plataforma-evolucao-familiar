@@ -44,6 +44,7 @@ import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orqu
 import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
 import { CATALOGO_JOGO_CANAIS_V2 } from "../../api/prisma/catalogo-jogos-canais-v2.mjs";
 import { CATALOGO_JOGO_QUEBRA_CABECA_V2 } from "../../api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs";
+import { PROTOTIPO_QUEBRA_CABECA } from "../../api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
@@ -1546,14 +1547,14 @@ async function arrastar(pagina, de, para) {
 
 /**
  * PILOTO-01, ticket 14 (PIL-P04-03): Quebra-cabeça da Clareira no fluxo comum, com o protótipo aprovado
- * (Fácil f8). Toque na peça e na silhueta (errada e certa), arraste até o encaixe e para fora, dica em dois
+ * (referência da mecânica, fora da trilha desde a reexecução). Toque na peça e na silhueta (errada e certa), arraste até o encaixe e para fora, dica em dois
  * níveis com peça e silhueta destacadas, Como jogar e Recomeçar na pausa, teclado (Enter), rotação sem
- * perder o progresso, saída sem conclusão e uma única conclusão; tamanhos com a fase de 12 peças (Expert
- * f15); com e sem movimento reduzido.
+ * perder o progresso, saída sem conclusão e uma única conclusão; tamanhos e arraste com corte assimétrico na
+ * fase de 12 peças (Expert f15); com e sem movimento reduzido.
  */
 async function jogarQuebraCabeca(navegador, reduzido) {
   const [jogo] = CATALOGO_JOGO_QUEBRA_CABECA_V2;
-  const fase = jogo.fases[7].configuracao.cenarios[0];
+  const fase = PROTOTIPO_QUEBRA_CABECA;
   const maior = jogo.fases[14].configuracao.niveis.expert.cenarios[0];
   const opcoes = { reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true, viewport: { width: 320, height: 640 } };
   const url = urlPartida(jogo);
@@ -1567,6 +1568,14 @@ async function jogarQuebraCabeca(navegador, reduzido) {
       await pagina.locator("[data-peca]").first().waitFor();
       assert.equal(await pagina.locator("[data-peca]").count(), 12);
       await verificarCenaQuebraCabeca(pagina, reduzido, "12-pecas");
+      // Arraste com corte fora do meio: a âncora da parte segue o desvio (-17/+19 + desvio/2, dedo 12 abaixo).
+      const pecaArrastada = maior.ordem[0];
+      const f = maior.figuras[Math.floor(pecaArrastada / 2)];
+      const ancora = (pecaArrastada % 2 === 0 ? -17 : 19) + (f.desvio ?? 0) / 2;
+      const [dx, dy] = f.corte === "v" ? [ancora, 0] : [0, ancora];
+      await arrastar(pagina, await centroDaPeca(pagina, pecaArrastada), await pontoNaTela(pagina, [f.alvo[0] + dx, f.alvo[1] + dy + 12]));
+      await pagina.getByText("1 de 12 peças").waitFor();
+      assert.equal(await pagina.locator(`[data-encaixada="${pecaArrastada}"]`).count(), 1, "peça com corte assimétrico encaixada pelo arraste");
       semErrosInesperados(erros, "quebra-cabeça 12 peças");
     } finally {
       await fecharContexto(contexto);

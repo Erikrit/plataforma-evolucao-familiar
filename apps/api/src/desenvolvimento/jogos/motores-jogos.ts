@@ -1391,12 +1391,16 @@ const motorCanais: MotorJogo<CenarioCanais[]> = {
 
 /**
  * Quebra-cabeça da Clareira (PILOTO-01, ticket 14): figuras com silhueta no SVG 500 × 520 e corte
- * vertical ou horizontal; `ordem` lista cada peça (2 × figura + lado) uma vez, na ordem da bandeja.
+ * vertical ou horizontal, opcionalmente deslocado do meio (`desvio`, inteiro até 14) e com o encaixe virado
+ * (`encaixe` 1 ou -1); `ordem` lista cada peça (2 × figura + lado) uma vez, na ordem da bandeja.
  * Figuras conhecidas, área e separação das silhuetas ficam no check-quebra-cabeca e na régua, com o
  * mesmo motor do tabuleiro (quebra-cabeca/motor.ts).
  */
-type FiguraQuebraCabeca = { figura: string; alvo: [number, number]; corte: "v" | "h" };
+type FiguraQuebraCabeca = { figura: string; alvo: [number, number]; corte: "v" | "h"; desvio?: number; encaixe?: 1 | -1 };
 export type CenarioQuebraCabeca = Readonly<{ figuras: readonly FiguraQuebraCabeca[]; ordem: readonly number[] }>;
+
+/** Mesmo limite de `DESVIO_MAX` do motor web (quebra-cabeca/motor.ts); o check-quebra-cabeca confere que coincidem. */
+export const DESVIO_MAX_QUEBRA_CABECA = 14;
 
 function invalidoQuebraCabeca(): never {
   throw new BadRequestException("Cenário de Quebra-cabeça da Clareira inválido.");
@@ -1414,7 +1418,15 @@ function lerCenarioQuebraCabeca(bruto: unknown): CenarioQuebraCabeca {
     if (!Array.isArray(f.alvo) || f.alvo.length !== 2 || !inteiroEntre(f.alvo[0], 0, 500) || !inteiroEntre(f.alvo[1], 0, 520)) {
       invalidoQuebraCabeca();
     }
-    return { figura: f.figura, alvo: [f.alvo[0], f.alvo[1]], corte: f.corte };
+    if (f.desvio !== undefined && !inteiroEntre(f.desvio, -DESVIO_MAX_QUEBRA_CABECA, DESVIO_MAX_QUEBRA_CABECA)) invalidoQuebraCabeca();
+    if (f.encaixe !== undefined && f.encaixe !== 1 && f.encaixe !== -1) invalidoQuebraCabeca();
+    return {
+      figura: f.figura,
+      alvo: [f.alvo[0], f.alvo[1]],
+      corte: f.corte,
+      ...(f.desvio !== undefined ? { desvio: f.desvio as number } : {}),
+      ...(f.encaixe !== undefined ? { encaixe: f.encaixe as 1 | -1 } : {}),
+    };
   });
   const total = figuras.length * 2;
   const ordem = c.ordem;

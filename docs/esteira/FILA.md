@@ -14,7 +14,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md` | PENDING | 13, 01, 02, 03, 04, 05, 06, 14a |
 | `docs/esteira/tickets/piloto-01/14c-memoria-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14d-labirintos-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14e-ordenacao-niveis.md` | PENDING | 14b |
@@ -24,6 +23,12 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 | `docs/esteira/tickets/piloto-01/14i-orquestra-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14k-trilha-inicio.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14l-cobrinha-desafio.md` | PENDING | 14b |
+
+## Em andamento
+
+Não reimplementar; seguir pelo estado.
+
+- `docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md` — PENDING_HUMAN
 
 ## Não reabrir
 

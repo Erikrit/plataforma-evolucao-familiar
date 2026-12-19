@@ -378,9 +378,9 @@ const METRICAS = {
   // PILOTO-01, ticket 13 (PIL-P04-02): peças que a água encontra na solução mais fácil; no empate, peças a
   // mudar desde o início, comportas no caminho, montagens que o reservatório elimina e canteiros.
   canais: { principal: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas", "canteiros"] },
-  // PILOTO-01, ticket 14 (PIL-P04-02): peças a encaixar; no empate, pares de figuras de contorno parecido
-  // (mesma família) ou mais figuras cortadas na horizontal.
-  "quebra-cabeca": { principal: "pecas", secundarias: ["parecidas", "horizontais"], extras: ["discriminacao"] },
+  // PILOTO-01, ticket 14 (PIL-P04-02; reexecução após 14b): encaixes errados plausíveis medidos pela geometria
+  // (contorno e corte); no empate, pares de figuras confundíveis. Peças a mais só desempatam por último.
+  "quebra-cabeca": { principal: "discriminacao", secundarias: ["parecidas", "pecas"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -1232,26 +1232,19 @@ const motorQuebraCabeca = () => fonteWeb("componentes/desenvolvimento/jogos/queb
 function avaliarQuebraCabeca(fase) {
   const M = motorQuebraCabeca();
   const forma = M.problemasDeForma(fase);
-  if (forma.length) return { metricas: { pecas: 0, parecidas: 0, horizontais: 0, discriminacao: 0 }, falhas: forma.map((p) => ["solucao", p]) };
-  return { metricas: { ...M.medir(fase), discriminacao: discriminacaoQuebraCabeca(fase, M.FIGURAS) }, falhas: [] };
-}
-
-/**
- * Ticket 14b (insumo do 14): encaixes errados plausíveis. Cada peça conta as outras figuras da fase com contorno da
- * mesma família e o mesmo corte, onde a metade dela também parece caber. Figuras de família ou corte diferentes não
- * confundem, por mais peças que haja. Se o 14 trouxer cortes novos, comparar o corte inteiro (tipo e posição).
- */
-function discriminacaoQuebraCabeca({ figuras }, catalogo) {
-  const parecidas = (a, b) => catalogo[a.figura]?.familia === catalogo[b.figura]?.familia && a.corte === b.corte;
-  return figuras.reduce((total, a, i) => total + 2 * figuras.filter((b, j) => j !== i && parecidas(a, b)).length, 0);
+  if (forma.length) return { metricas: { pecas: 0, parecidas: 0, discriminacao: 0 }, falhas: forma.map((p) => ["solucao", p]) };
+  // Ticket 14: encaixes errados plausíveis pela geometria do tabuleiro (contorno e corte), não pela família declarada.
+  return { metricas: M.medir(fase), falhas: [] };
 }
 
 /** Mesma fase espelhada (esquerda ↔ direita): não conta como variante nova. */
 function espelharQuebraCabeca(fase) {
   const { LARGURA } = motorQuebraCabeca();
   const trocar = (peca) => (fase.figuras[Math.floor(peca / 2)].corte === "v" ? peca ^ 1 : peca);
+  // No corte vertical, o espelho também inverte o desvio e o encaixe da costura.
+  const virar = (f) => (f.corte === "v" && f.desvio !== undefined ? { desvio: -f.desvio, encaixe: -(f.encaixe ?? 1) } : {});
   return {
-    figuras: fase.figuras.map((f) => ({ ...f, alvo: [LARGURA - f.alvo[0], f.alvo[1]] })),
+    figuras: fase.figuras.map((f) => ({ ...f, alvo: [LARGURA - f.alvo[0], f.alvo[1]], ...virar(f) })),
     ordem: [...fase.ordem].reverse().map(trocar),
   };
 }

@@ -1,6 +1,6 @@
 # 14 — Integrar Quebra-cabeça da Clareira
 
-**Status:** PENDING — REPROVADO pelo Presidente em 18/12/2026 (desafio inicial trivial, cortes básicos e evolução insuficiente); reexecução após 14a. PASS técnico anterior histórico, sem aceite humano.
+**Status:** PENDING_HUMAN — 19/12/2026, reexecução sobre bb78db1; técnico concluído (QG-1 PASS 9/9 sha256:0292554f75e4…, verificador PASS, fingerprint conferido). Pendente: reaceite individual do Presidente no celular, J2D-VIS-ACE-01..03 e decisões em Para o Produto (limiar 0,80, protótipo fora da trilha, check-feira). Execução de 18/12 (3d6d817) reprovada, histórico.
 **QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 13, 01, 02, 03, 04, 05, 06, 14a
@@ -28,8 +28,8 @@ Aplicar [J2D-VIS-01 e critérios de área e evidência](../../../modulos/03-dese
 - [ ] Reprovação de 18/12: implementar os achados do 14a, aumentar desafio de pareamento/cortes e progressão precoce por nível independente; preservar conceito, testar áreas de toque e comprovar jogabilidade real antes do reaceite.
 
 - [ ] PIL-P04-01/03 — Conceito e interação preservados, arte/áudio próprios ou licenciados, HUD, mapa e auxílio sob demanda; diferenças materiais vão ao Produto.
-- [ ] PIL-P04-02 — Quatro níveis × 15 fases por nível e variantes conforme REJ; matriz de progressão por complexidade própria desta mecânica, resolubilidade demonstrada (solucionador/validador quando aplicável, casos de referência e ensaios jogáveis), tempo calibrado e sem saturação de níveis.
-- [ ] PIL-P04-03 — Resposta ao toque, teclado/alternativa acessível, pausa/retomada/reinício, reduzir movimento, desempenho em dispositivo e orçamento de ativos; sem dependência nova por conveniência.
+- [x] PIL-P04-02 — Quatro níveis × 15 fases por nível e variantes conforme REJ; matriz de progressão por complexidade própria desta mecânica, resolubilidade demonstrada (solucionador/validador quando aplicável, casos de referência e ensaios jogáveis), tempo calibrado e sem saturação de níveis.
+- [x] PIL-P04-03 — Resposta ao toque, teclado/alternativa acessível, pausa/retomada/reinício, reduzir movimento, desempenho em dispositivo e orçamento de ativos; sem dependência nova por conveniência.
 - [ ] PIL-P04-04 — Identificador estável, carga repetível e confirmação idempotente, progresso e melhor resultado segregados por pessoa/jogo/fase/nível; preservação de histórico; integração em ambiente fictício, sem dados reais.
 - [ ] PIL-P04-04 — Demonstrar jogabilidade representativa (início/meio/fim de cada nível e transição) no celular, registrar evidência e aceite humano individual conforme contrato vigente, antes de liberar a etapa seguinte. A aprovação do protótipo não equivale ao aceite integrado.
 
@@ -39,41 +39,50 @@ Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, veri
 
 ## Decisões de implementação
 
-- [motor] Mecânica do protótipo em `quebra-cabeca/motor.ts`, fonte única para tabuleiro, régua, gerador e check (via fonteWeb): figura cortada em duas metades com a mesma costura; arraste com tolerância 43 e âncora da metade -17/+19 do protótipo; toque na peça e depois na silhueta; peça errada volta à bandeja e segue escolhida. A API valida só a forma do cenário (2–6 figuras, corte, ordem completa).
-- [toque] Silhueta inteira é um alvo (100 × 100) e a metade é definida pela peça escolhida, como o arraste do protótipo já fazia (tolerância medida pela figura). Peça encaixada não recebe toque. Soltar sobre outra silhueta mostra "Esse contorno é diferente" (o protótipo só devolvia a peça), igual ao fluxo por toque.
-- [progressão] Matriz própria (gerar-quebra-cabeca.mjs): figuras 2 → 6 (peças, métrica principal); no empate, pares de figuras de contorno parecido (mesma família: frutas, aves, orelhudos, casco) ou figuras cortadas na horizontal. 4 níveis × 15 fases × 2 variantes, cada fase cresce sobre a anterior e sobre o nível de baixo (régua estrita); variantes com figuras diferentes, exceto quando só as quatro frutas atendem (4 figuras, 6 pares).
-- [referências] Fácil f8 v1 = protótipo aprovado idêntico (figuras, silhuetas, ordem da bandeja); demais geradas com semente fixa, dados congelados.
-- [tempo] Provisório (DIF-10): 30 s + 5 s × peças da fase com mais peças entre os níveis + número da fase (61–105 s).
-- [catálogo] Ativo, ordem 32, 5–12 anos, raciocínio; capa SVG própria (webp 8 kB), ícone, tema CRISTAIS reaproveitado. Oito figuras novas no traço do protótipo (raposa, gato, coruja, pato, maçã, laranja, tartaruga, caracol); cogumelo evitado por existir no cenário.
-- [cenário] J2D-VIS-01: palco inteiro com `arte/trilha/clareira.webp` (arte local já servida, mesma identidade da Trilha); quadro do jogo com céu ao entardecer, morros discretos, vaga-lumes (ociosos, estáticos com movimento reduzido) e bandeja de madeira com moldura dourada. Nenhuma figura decorativa na área de ação.
-- [escala] Ampliação proporcional escolhida: o quadro cresce com a tela até 720 px, limitado pela altura que deixa contagem e aviso visíveis (protótipo fixo em 640 px). viewBox 500×520 mantido. A bandeja foi generalizada para 4–12 peças (uma linha até 4; duas linhas em y 392/472, escala 0,74; 12 peças 0,63) — no protótipo, 8 peças em y 423/486 a 0,86 se sobrepunham entre as linhas.
+Reexecução de 19/12 (base bb78db1). Decisões da execução reprovada (3d6d817) ficam no Git; as que continuam valendo estão repetidas aqui.
+
+- [motor] Mecânica do protótipo em `quebra-cabeca/motor.ts`, fonte única para tabuleiro, régua, gerador e check (via fonteWeb). Os contornos das figuras passaram para o motor (`CONTORNOS`); `figuras.tsx` guarda só cor e detalhes. Arraste com tolerância 43; toque na peça e depois na silhueta; peça errada volta à bandeja e continua escolhida.
+- [corte] Corte assimétrico, sempre em duas partes: a costura do protótipo (reta com encaixe) ganha `desvio` (fora do meio, inteiro até 14; o gerador usa ±8 e ±12) e `encaixe` (saliência para um lado ou para o outro), no eixo vertical ou horizontal. A âncora da parte segue o desvio (-17/+19 do protótipo + desvio/2). Campos opcionais: o protótipo continua válido. A API valida os dois campos (`DESVIO_MAX_QUEBRA_CABECA`, igual ao do motor web).
+- [discriminação] A métrica foi recalibrada para a geometria (Complemento GOV-JOG-19-04..08): encaixe errado plausível é a peça que cobre ≥ 80% (interseção ÷ união) da mesma parte de outra silhueta, com as duas centradas, contorno e corte juntos, numa grade de 2 unidades. `discriminacao` = peças × silhuetas erradas plausíveis; `parecidas` = pares de figuras com pelo menos um desses encaixes. O proxy família/corte foi refutado pela própria geometria: coelho × raposa (mesma "família") ficam em ~50%, enquanto maçã × coruja (famílias diferentes) chegam a ~86%; corte deslocado ou encaixe virado derrubam pares parecidos (gato × raposa: 85% → 0 plausível). As famílias saíram do motor. Limiar 0,80 marcado como atalho, provisório até a revisão profissional.
+- [progressão] Na régua fase a fase, a métrica principal passa a ser `discriminacao`; o empate é desfeito por `parecidas` e, por último, por `pecas`. Marcos e piso de REGUA_DESAFIO não mudaram. Matriz própria [figuras, discriminação, pares] (gerar-quebra-cabeca.mjs). Pisos na F1: Fácil 2, Médio 4, Difícil 6, Expert 8. Marcos 1/3/5/8/15: Fácil 2/4/4/8/12, Médio 4/6/8/12/20, Difícil 6/8/10/14/22, Expert 8/10/12/16/24. Em toda fase sobe a discriminação ou os pares; o platô depois da F5 não passa de uma fase. Figuras: 2→6 (Fácil), 3→6 (Médio), 4→6 (Difícil e Expert).
+- [candidatas] Item 3 do 14a ("candidatas por alvo e distratores") lido como discriminação total: cada encaixe plausível é uma peça candidata a mais numa silhueta errada. Não foi criada métrica separada por alvo.
+- [gerador] Busca local determinística (troca figura ou copia/sorteia corte enquanto a distância até a matriz não piora) até acertar os números exatos. 4 × 15 × 2 variantes com figuras diferentes entre as variantes; dados congelados.
+- [referências] O protótipo aprovado mede 0 encaixe errado plausível (cortes no meio; morango × pera ~73/62%). Por isso não cabe em nenhuma fase sem reprovar o piso. Saiu da trilha (antes: Fácil f8) e ficou como referência da mecânica e da arte, com prova negativa no check, no teste do motor e no e2e.
+- [tempo] Fórmula provisória mantida (DIF-10): 30 s + 5 s × peças da fase com mais peças entre os níveis + número da fase. Ficou em 71–105 s porque a F1 do Expert já tem 8 peças.
+- [títulos] F3 "Contornos parecidos", F5 "Cortes fora do meio", F6 "Encaixe virado"; os demais títulos não mudaram.
+- [dica] 1º pedido: "Compare o contorno e o corte da peça com as silhuetas." O corte também passou a diferenciar as peças.
+- [check-feira] Fora do jogo: o `check-feira` (check-e5) reprovava o achado `feira-quintal|facil|f6|v0|desafio`, já registrado no 14b com o 14m como dono, porque era mais estrito que o portão da régua. Ele passa a usar o mesmo predicado da régua (`pendenciaDoAchado`, exportado de lib-regua-niveis): achado de desafio com pendência registrada fica com o dono, e qualquer outro reprova. A Feira não foi alterada nem aprovada. O QG-1 do 14n não rodou o check-e5, por isso a falha só apareceu aqui. Decisão a confirmar pelo humano (ver Para o Produto).
+- [toque] Sem mudança na bandeja (generalizada para 4–12 peças) nem nos alvos (silhueta inteira como alvo). Retrato: menor peça 45 px em 320 px. Paisagem baixa continua em 39–41 px.
+- [cenário/escala] Sem mudança desde a execução anterior (J2D-VIS-01): palco com `arte/trilha/clareira.webp`, quadro crescendo até 720 px.
 
 ## Evidências
 
-- QG-1 final: PASS 9/9 — sha256:f926cdc336c33c782865e7a8be72bc972c0a9a396c00c411baf6417a9fe0e7d0 (após FILA regenerada; verificador PASS no delta só de docs). Código verificado em sha256:eba11f04cd899d9b5c3a13825cbea40a85a696c1b75d4a673af29597f7679f22; checagem e2e-partida-2d PASS 31/31 no build de produção, mesmo fingerprint; verificador PASS, fingerprint conferido.
-- QG-1 (antes da revisão): PASS 9/9 (lint, typecheck, testes-afetados, authz, check-e4, check-e5, regua-jogos, regua-niveis, smoke-lan-sug) — sha256:f816deee…
-- check-quebra-cabeca: 4 × 15 × 2 pela matriz, régua estrita sem achado, protótipo idêntico no Fácil f8, solução direta e pela dica, motor da API aceita e recusa forma inválida; gerador `--conferir` OK; quebra-cabeca-motor.test 7/7; testes web 215/215.
-- regua-niveis --estrito: portão PASS, quebra-cabeca-clareira [estrito] PASS.
-- Carga oficial local 3×: mesmos totais (30 jogos, 450 fases); `quebra-cabeca-clareira` ativo com 15 fases.
-- e2e `jogarQuebraCabeca` (animado e reduzido, build de produção): toque (errado/certo), arraste para fora e até o encaixe, dica em 2 níveis (peça e silhueta destacadas), Como jogar/Recomeçar na pausa, teclado (Enter/Espaço), rotação sem perder o encaixe, saída sem conclusão e uma conclusão.
-- Tamanhos (fase de 12 peças e protótipo): quadro 306/376/714/643 px em 320/390/768/1280; menor peça 45/56/106/95 px, menor silhueta 61/75/143/129 px; contagem e aviso na tela, sem rolagem; paisagem 667×375 e 844×390 com contagem ao lado do quadro.
-- Orçamento: cenário reaproveitado (318 kB já servidos pela Trilha), capa 8 kB, tabuleiro sob demanda sem imagem própria; sem dependência nova.
-- Revisão: Padrões 0 violações (6 julgamentos; nome do índice do nível e ordem de import corrigidos). Especificação: âncora da metade realinhada ao protótipo (-17/+19); diferenças e lacunas registradas abaixo.
+- QG-1 final: PASS 9/9 (lint, typecheck, testes-afetados, authz, check-e4, check-e5, regua-jogos, regua-niveis, smoke-lan-sug) — sha256:0292554f75e442055c7a02a4cd37e003c69205935ee856ca3a181cc44ee67a80; evidência docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T15-50-25-359Z.json. Gatilho qg2NoTicket falso: QG-2 PENDENTE_ENTREGA.
+- Revisão: Padrões 0 violações; 4 julgamentos corrigidos (comentário de família, predicado único de pendência `pendenciaDoAchado`, limite de desvio compartilhado com a API e conferido no check, erro em comando SVG não suportado). Especificação: sem requisito ausente técnico; check-feira, limiar e protótipo levados ao Produto.
+- Verificador: PASS sobre o código (sha256:0292554f…) e PASS no delta só de docs (ticket, FILA, estado). QG-1 final sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b (evidência qg1-2026-12-19T15-59-18-485Z.json), conferido com --verificar-fingerprint exit 0.
+- Calibração (rascunho local, não versionado): tabela de sobreposição das 12 figuras nos 16 cortes. Pares plausíveis concentrados em contornos arredondados e de orelhas pontudas; cortes horizontais geram mais pares.
+- quebra-cabeca-motor.test 11/11: semelhança 1 na própria parte; contraste de candidatos reais (gato × raposa, maçã × laranja e coruja × maçã plausíveis; coelho × raposa, pássaro × coruja e morango × pera não); corte deslocado, encaixe virado e outro eixo separam; prova negativa (6 figuras sem contorno parecido = 12 peças com discriminação 0); protótipo com discriminação 0; costura do protótipo intacta no centro.
+- regua-niveis.test 47/47: Quebra-cabeça com PASS estrito e sem pendência; discriminação geométrica, não por família, com prova negativa.
+- regua:niveis --jogo quebra-cabeca-clareira: PASS [estrito]. Os 29 ids do 14 (27 do 14b + 2 de platô do 14n) foram retirados de regua-niveis-migrados.json, sem achado novo.
+- check-quebra-cabeca: 4 × 15 × 2 pela matriz exata, cortes assimétricos válidos, cada encaixe plausível recusado pelo motor ("diferente"), solução direta e pela dica, API aceita o desvio máximo e recusa desvio/encaixe inválidos, dados = gerador.
+- check-e5 PASS (com o ajuste do check-feira); tempos-jogos 16/16.
+- e2e `--quebra-cabeca` no build de produção novo, animado e reduzido: toque (errado/certo), arraste para fora e até o encaixe, dica em 2 níveis, pausa, teclado, rotação, saída sem conclusão e uma conclusão. Na fase de 12 peças com cortes assimétricos, o arraste encaixa na âncora deslocada. Tamanhos iguais aos da execução anterior (menor peça 45/56/106/95 px em 320/390/768/1280; paisagem 39/41 px). A 1ª execução falhou uma vez em "palco inteiro 390" com o servidor ainda frio; as duas seguintes passaram.
+- O e2e completo (checagem e2e-partida-2d) falhou antes do Quebra-cabeça, em Canais (paisagem 667: alvos de 38 px), com build antigo; Canais não foi tocado. Fica para o QG-2 de entrega.
 
 ## Para o Produto
 
-- Limitação: em paisagem baixa (667×375, 844×390) as peças da bandeja medem 39–41 px (silhuetas 52–55 px); alternativa por teclado. Aceitar ou pedir ajuste da bandeja.
-- Diferenças do protótipo: bandeja generalizada (posições e escala), silhueta inteira como alvo de toque, aviso "contorno diferente" também no arraste, dica em dois níveis (PIL-P04-03).
-- Faixa 5–12 anos, matriz (figuras/parecidas/cortes), fórmula de tempo, títulos das fases, figuras novas, capa/ícone/tema.
-- Jogo ativo no catálogo antes do aceite integrado no celular (como em Canais).
-- Aceite humano pendente: jogabilidade no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03.
-
+- Recalibração da discriminação pela geometria (limiar 0,80, provisório) e fim das "famílias" de contorno. Aceitar ou pedir outro limiar.
+- O protótipo aprovado saiu da trilha (antes: Fácil f8), porque mede 0 encaixe plausível. Continua como referência. Diferença material.
+- Matriz nova (pisos 2/4/6/8 e até 6 figuras em todos os níveis), cortes fora do meio, encaixe virado, títulos F3/F5/F6, texto da dica e tempos 71–105 s.
+- Ajuste do check-feira (decisão [check-feira]): confirmar ou pedir que vá para ticket próprio.
+- Paisagem baixa: peças de 39–41 px, com teclado como alternativa (pendência anterior). Na captura de 390 px, uma silhueta pode ficar sobre a lua do cenário (contraste menor).
+- Aceite humano pendente: jogabilidade no celular (início, meio e fim de cada nível e a transição), J2D-VIS-ACE-01..03 e o reaceite individual do Presidente. Nenhum aceite anterior foi inferido.
 ## mensagemCommit
 
 ```
-feat(jogos): integra Quebra-cabeça da Clareira conforme o protótipo aprovado
+feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos
 
-Juntar as duas peças de cada figura por arraste ou toque, em 4 níveis × 15 fases × 2 variantes pela matriz figuras/parecidas/cortes, validados pela régua estrita; o aceite no celular segue pendente.
+Encaixe errado plausível passa a ser a peça que cobre ≥ 80% da parte de outra silhueta (contorno e corte), no lugar das famílias declaradas; cortes fora do meio, com encaixe virado nos dois eixos, sempre em duas partes; nova matriz com pisos 2/4/6/8 zera os 29 achados de desafio sem baixar marcos. O protótipo mede 0 e fica como referência fora da trilha; o check-feira usa a mesma política de pendências da régua. Reaceite no celular pendente.
 ```
 
 ## Reprovação em 18/12/2026

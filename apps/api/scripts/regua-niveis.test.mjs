@@ -315,13 +315,12 @@ test("Canais do Jardim passa a régua estrita nos 4 níveis × 15 fases × 2 var
 });
 
 // PILOTO-01, ticket 14 (PIL-P04-02): título novo do P04 entra fiscalizado de forma estrita.
-test("Quebra-cabeça da Clareira passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, salvo o desafio registrado para o 14", () => {
-  const { migrados } = lerJson("./regua-niveis-migrados.json");
+test("Quebra-cabeça da Clareira passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência de desafio", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
   assert.ok(migrados.includes("quebra-cabeca-clareira"));
+  assert.ok(!pendencias.some((p) => p.jogo === "quebra-cabeca-clareira"), "reexecução do 14: nenhum achado de desafio registrado");
   const jogo = real.jogos.find((j) => j.id === "quebra-cabeca-clareira");
-  assert.deepEqual(semDono("quebra-cabeca-clareira"), []);
-  // 14b: a discriminação de formas cai a 0 em várias fases (FAIL humano do 14); nunca PASS enquanto pendente.
-  assert.equal(jogo.status, "FAIL");
+  assert.equal(jogo.status, "PASS");
   for (const nivel of NIVEIS) {
     assert.equal(jogo.niveis[nivel].length, 15, nivel);
     for (const fase of jogo.niveis[nivel]) assert.equal(fase.variantes.length, 2, `${nivel} fase ${fase.fase}`);
@@ -552,12 +551,20 @@ test("Cobrinha: no catálogo, bloqueios sobem no Expert sem profundidade nem pre
   assert.deepEqual(semDono("cobrinha-no-saida"), []);
 });
 
-test("Quebra-cabeça: discriminação conta só encaixes errados plausíveis (mesma família e mesmo corte)", () => {
-  const medir = (figuras) => avaliarConfiguracao("quebra-cabeca", { cenarios: [{ figuras, ordem: [0, 1, 2, 3] }] }).avaliacoes[0].metricas;
-  const fig = (figura, alvo, corte = "v") => ({ figura, alvo, corte });
-  assert.equal(medir([fig("gato", [150, 120]), fig("coelho", [350, 220])]).discriminacao, 4);
-  assert.equal(medir([fig("gato", [150, 120]), fig("coelho", [350, 220], "h")]).discriminacao, 0);
-  assert.equal(medir([fig("gato", [150, 120]), fig("pato", [350, 220])]).discriminacao, 0);
+test("Quebra-cabeça: discriminação conta só encaixes errados plausíveis pela geometria (contorno e corte), não pela família", () => {
+  const medir = (figuras) => avaliarConfiguracao("quebra-cabeca", { cenarios: [{ figuras, ordem: figuras.flatMap((_, i) => [2 * i, 2 * i + 1]) }] }).avaliacoes[0].metricas;
+  const fig = (figura, alvo, corte = "v", encaixe = 1, desvio = -8) => ({ figura, alvo, corte, desvio, encaixe });
+  // Contorno parecido e o mesmo corte: as duas partes de cada lado são plausíveis.
+  assert.equal(medir([fig("gato", [150, 120]), fig("raposa", [350, 220])]).discriminacao, 4);
+  // Mesma família declarada antes (orelhudos), contorno diferente: nada plausível.
+  assert.equal(medir([fig("gato", [150, 120]), fig("coelho", [350, 220])]).discriminacao, 0);
+  // Mesmas figuras com outro eixo, encaixe virado ou corte do outro lado do meio: o contorno parecido não basta.
+  for (const raposa of [fig("raposa", [350, 220], "h"), fig("raposa", [350, 220], "v", -1), fig("raposa", [350, 220], "v", 1, 8)]) {
+    assert.equal(medir([fig("gato", [150, 120]), raposa]).discriminacao, 0, JSON.stringify(raposa));
+  }
+  // Prova negativa: seis figuras sem contorno parecido, doze peças, nenhuma decisão de discriminação.
+  const distintas = ["coelho", "passaro", "pera", "pato", "raposa", "caracol"].map((f, i) => fig(f, [70 + 120 * (i % 3), i < 3 ? 70 : 230]));
+  assert.deepEqual(medir(distintas), { pecas: 12, parecidas: 0, discriminacao: 0 });
 });
 
 test("Sudoku, Orquestra, Feira e Ordenação: casas vazias, toques repetidos, itens e cenas sozinhos não sobem o desafio", () => {

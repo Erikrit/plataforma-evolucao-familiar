@@ -15,20 +15,18 @@ import {
   TOLERANCIA,
   bandeja,
   centroDaMetade,
+  costura as costuraDoCorte,
   criarPartida,
   figuraDaPeca,
   ladoDaPeca,
   nomeDaMetade,
   objetivoDaFase,
-  type Corte,
+  recorte,
   type FaseQuebraCabeca,
-  type IdFigura,
+  type FiguraDaFase,
 } from "./motor";
 import estilos from "./tabuleiro.module.css";
 
-/** Costura do protótipo: reta com um encaixe; recorta as duas metades (girada 90° no corte horizontal). */
-const COSTURA = "M0 -65L0 -15C0 -10 13 -14 13 -3C13 8 0 5 0 11L0 65";
-const METADES = [`${COSTURA}L-65 65L-65 -65Z`, `${COSTURA}L65 65L65 -65Z`];
 /** O dedo não cobre a peça: ela fica um pouco acima do ponto de toque (protótipo). */
 const ACIMA_DO_DEDO = 12;
 /** Movimento mínimo para virar arraste; abaixo disso é toque (protótipo). */
@@ -37,20 +35,19 @@ const VAGALUMES = [[38, 72], [92, 300], [262, 36], [410, 210], [468, 96], [180, 
 
 type Arraste = { peca: number; ponteiro: number; x0: number; y0: number; moveu: boolean };
 
-/** Metade de uma figura: corpo colorido com detalhes ou contorno tracejado da silhueta. */
-function Metade({ figura, corte, lado, contorno, costura }: { figura: IdFigura; corte: Corte; lado: number; contorno?: boolean; costura: boolean }) {
-  const arte = ARTE_FIGURAS[figura];
+/** Metade de uma figura (recorte próprio dela, `#qc-r<índice>-<lado>`): corpo colorido com detalhes ou contorno tracejado da silhueta. */
+function Metade({ f, indice, lado, contorno, costura }: { f: FiguraDaFase; indice: number; lado: number; contorno?: boolean; costura: boolean }) {
+  const arte = ARTE_FIGURAS[f.figura];
   return (
     <>
-      <g clipPath={`url(#qc-${corte}${lado})`}>
-        <use href={`#qc-f-${figura}`} className={contorno ? estilos.contorno : estilos.corpo} fill={contorno ? undefined : arte.cor} />
+      <g clipPath={`url(#qc-r${indice}-${lado})`}>
+        <use href={`#qc-f-${f.figura}`} className={contorno ? estilos.contorno : estilos.corpo} fill={contorno ? undefined : arte.cor} />
         {contorno ? null : <g pointerEvents="none">{arte.detalhe}</g>}
       </g>
       {costura ? (
-        <g clipPath={`url(#qc-forma-${figura})`} pointerEvents="none">
+        <g clipPath={`url(#qc-forma-${f.figura})`} pointerEvents="none">
           <path
-            d={COSTURA}
-            transform={corte === "h" ? "rotate(90)" : undefined}
+            d={costuraDoCorte(f)}
             fill="none"
             stroke={contorno ? "#fcdda2" : "#584c3c"}
             strokeWidth={1.5}
@@ -181,8 +178,8 @@ export function TabuleiroQuebraCabeca({
     if (!p) return;
     const [x, y] = [p.x, p.y - ACIMA_DO_DEDO];
     const propria = figuraDaPeca(a.peca);
-    const { alvo, corte } = fase.figuras[propria];
-    const [dx, dy] = centroDaMetade(corte, ladoDaPeca(a.peca));
+    const { alvo } = fase.figuras[propria];
+    const [dx, dy] = centroDaMetade(fase.figuras[propria], ladoDaPeca(a.peca));
     if (Math.hypot(alvo[0] + dx - x, alvo[1] + dy - y) < TOLERANCIA) {
       encaixar(a.peca, propria);
       return;
@@ -227,7 +224,7 @@ export function TabuleiroQuebraCabeca({
   /** Posição da peça: no encaixe, arrastada (metade sob o dedo) ou na vaga da bandeja. */
   function pose(peca: number) {
     const f = fase.figuras[figuraDaPeca(peca)];
-    const [cx, cy] = centroDaMetade(f.corte, ladoDaPeca(peca));
+    const [cx, cy] = centroDaMetade(f, ladoDaPeca(peca));
     if (partida.colocada(peca)) return { x: f.alvo[0], y: f.alvo[1], escala: 1 };
     if (arrasto?.peca === peca) return { x: arrasto.x - cx, y: arrasto.y - cy, escala: 1 };
     const [vx, vy] = b.vagas[fase.ordem.indexOf(peca)];
@@ -242,7 +239,7 @@ export function TabuleiroQuebraCabeca({
     const colocada = partida.colocada(peca);
     const arrastada = arrasto?.peca === peca;
     const estilo = { transform: `translate(${x}px, ${y}px) scale(${escala})` };
-    const corpo = <Metade figura={f.figura} corte={f.corte} lado={lado} costura={!partida.completa(indiceFigura)} />;
+    const corpo = <Metade f={f} indice={indiceFigura} lado={lado} costura={!partida.completa(indiceFigura)} />;
     if (colocada) {
       return (
         <g key={peca} className={`${estilos.peca} ${estilos.encaixada}`} style={estilo} aria-hidden="true" data-encaixada={peca}>
@@ -250,7 +247,7 @@ export function TabuleiroQuebraCabeca({
         </g>
       );
     }
-    const [cx, cy] = centroDaMetade(f.corte, lado);
+    const [cx, cy] = centroDaMetade(f, lado);
     const [lw, lh] = [b.largura / b.escala, b.altura / b.escala];
     const classes = [estilos.peca, estilos.pegavel, arrastada ? estilos.arrastada : "", selecionada === peca ? estilos.escolhida : "", destaque?.peca === peca ? estilos.destaque : ""];
     return (
@@ -307,10 +304,8 @@ export function TabuleiroQuebraCabeca({
               <filter id="qc-sombra" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="#162a20" floodOpacity=".55" /></filter>
               {usadas.map((id) => <path key={id} id={`qc-f-${id}`} d={ARTE_FIGURAS[id].d} />)}
               {usadas.map((id) => <clipPath key={id} id={`qc-forma-${id}`}><use href={`#qc-f-${id}`} /></clipPath>)}
-              {(["v", "h"] as const).flatMap((corte) => METADES.map((d, lado) => (
-                <clipPath key={`${corte}${lado}`} id={`qc-${corte}${lado}`}>
-                  <path d={d} transform={corte === "h" ? "rotate(90)" : undefined} />
-                </clipPath>
+              {fase.figuras.flatMap((f, i) => [0, 1].map((lado) => (
+                <clipPath key={`${i}-${lado}`} id={`qc-r${i}-${lado}`}><path d={recorte(f, lado)} /></clipPath>
               )))}
             </defs>
 
@@ -348,7 +343,7 @@ export function TabuleiroQuebraCabeca({
                   >
                     <rect x={-50} y={-50} width={100} height={100} fill="transparent" />
                     <rect x={-52} y={-52} width={104} height={104} rx={16} className={estilos.anel} />
-                    {[0, 1].map((lado) => <Metade key={lado} figura={f.figura} corte={f.corte} lado={lado} contorno costura />)}
+                    {[0, 1].map((lado) => <Metade key={lado} f={f} indice={i} lado={lado} contorno costura />)}
                   </g>
                 );
               })}

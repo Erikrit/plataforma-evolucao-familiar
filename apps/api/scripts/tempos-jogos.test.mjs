@@ -67,7 +67,7 @@ test("Canais do Jardim: 30 s + 4 s por gota do maior reservatório da fase nos q
 
 // PILOTO-01 14: um tempo por fase, pelo nível mais exigente (30 s + 5 s por peça + fase).
 test("Quebra-cabeça da Clareira: 30 s + 5 s por peça da fase com mais peças nos quatro níveis + fase", () => {
-  assert.deepEqual(tabela("quebra-cabeca-clareira"), [61,62,63,74,75,76,77,78,89,90,91,92,93,94,105]);
+  assert.deepEqual(tabela("quebra-cabeca-clareira"), [71,72,83,84,85,86,97,98,99,100,101,102,103,104,105]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {

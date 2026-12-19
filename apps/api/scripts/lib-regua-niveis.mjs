@@ -87,7 +87,7 @@ export const REGUA_DESAFIO = {
   canais: { metrica: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas"], marcos: { facil: [5, 8, 9, 10, 14], medio: [8, 9, 10, 12, 15], dificil: [9, 10, 11, 13, 16], expert: [10, 11, 12, 14, 17] } },
   // Desvios obrigatórios; pedras e contorno desempatam. Fácil f1–2 acolhimento (GOV-JOG-19-02); f3 em diante ≥ 1.
   estrelas: { metrica: "desvios", secundarias: ["pedras", "contorno"], marcos: { facil: [0, 1, 1, 1, 1], medio: [1, 1, 1, 2, 2], dificil: [2, 2, 2, 2, 3], expert: [3, 3, 3, 3, 3] } },
-  // Encaixes errados plausíveis (mesma família de contorno e mesmo corte); insumo para o 14.
+  // Encaixes errados plausíveis: peça que cobre ≥ 80% da parte de outra silhueta (contorno e corte, ticket 14); pares confundíveis desempatam.
   "quebra-cabeca": { metrica: "discriminacao", secundarias: ["parecidas"], marcos: { facil: [2, 2, 2, 4, 4], medio: [4, 4, 4, 6, 8], dificil: [6, 6, 6, 8, 8], expert: [8, 8, 8, 8, 8] } },
   // Profundidade real da cadeia de saídas; precedências essenciais desempatam. Bloqueios transitivos e segmentos não contam.
   // GOV-JOG-19-03: solução não única em todo nível e ao menos duas livres no Expert.
@@ -358,6 +358,10 @@ export function gerarBaseline(relatorio, { geradoEm }) {
  * solução, variedade, repetição e progressão de fase não têm essa saída. Ids da linha de base de critério que
  * deixou de existir (`progressao-nivel`, 14b) vão para `retirados`, não para `resolvidos`.
  */
+/** Pendência que cobre o achado: só critério de desafio (14b), pelo id exato. Integridade e demais critérios não têm dono. */
+export const pendenciaDoAchado = (achado, pendencias) =>
+  CRITERIOS_DESAFIO.includes(achado.criterio) ? pendencias.find((p) => p.ids.includes(achado.id)) : undefined;
+
 export function aplicarPoliticaNiveis(relatorio, { baseline, migrados, pendencias = [] }) {
   const naBase = new Set(baseline.jogos.map((j) => j.id));
   const idsBase = new Set(baseline.achados);
@@ -365,8 +369,7 @@ export function aplicarPoliticaNiveis(relatorio, { baseline, migrados, pendencia
   const estrito = (jogo) => migrados.includes(jogo) || !naBase.has(jogo);
   const atuais = new Set(relatorio.achados.map((a) => a.id));
   const migradosDesconhecidos = migrados.filter((id) => !avaliados.has(id));
-  const cobre = (p, a) => CRITERIOS_DESAFIO.includes(a.criterio) && p.ids.includes(a.id);
-  const donos = new Map(relatorio.achados.map((a) => [a.id, pendencias.find((p) => cobre(p, a))]));
+  const donos = new Map(relatorio.achados.map((a) => [a.id, pendenciaDoAchado(a, pendencias)]));
   const registrados = relatorio.achados.filter((a) => donos.get(a.id)).map((a) => ({ ...a, ticket: donos.get(a.id).ticket }));
   const semDono = relatorio.achados.filter((a) => !donos.get(a.id));
   const estritos = semDono.filter((a) => estrito(a.jogo));

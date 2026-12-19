@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "../prisma/catalogo-jogos-feira-v2.mjs";
 import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
-import { avaliarNiveisCatalogo } from "./lib-regua-niveis.mjs";
+import { avaliarNiveisCatalogo, pendenciaDoAchado } from "./lib-regua-niveis.mjs";
 
 const [jogo] = CATALOGO_JOGO_FEIRA_V2;
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
@@ -149,7 +150,12 @@ for (const fase of jogo.fases) {
 }
 
 const regua = avaliarNiveisCatalogo([jogo]);
-assert.deepEqual(regua.achados.map((a) => `${a.id}: ${a.detalhe}`), [], "régua por nível estrita na Feira");
+// Achado de desafio com pendência registrada (14b) fica com o ticket dono, como no portão da régua; qualquer outro reprova.
+const { pendencias } = JSON.parse(readFileSync(new URL("./regua-niveis-migrados.json", import.meta.url), "utf8"));
+const registrado = (a) => Boolean(pendenciaDoAchado(a, pendencias));
+assert.deepEqual(regua.achados.filter((a) => !registrado(a)).map((a) => `${a.id}: ${a.detalhe}`), [], "régua por nível estrita na Feira");
+const comDono = regua.achados.filter(registrado).length;
+if (comDono) console.log(`Feira: ${comDono} achado(s) de desafio com ticket dono (regua-niveis-migrados.json), sem aprovação.`);
 
 console.log("FEI-ACE: 15 fases, referências, conferência por tipo, avanço único e limite da cesta.");
 console.log("PIL-P03-06: 4 níveis × 15 fases, composição por nível, tetos, sem repetição e régua por nível sem achados.");

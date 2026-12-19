@@ -4,19 +4,18 @@
  * com o mesmo contorno, por arraste ou toque.
  *
  * Quatro níveis × 15 fases × 2 variantes próprias, sem deslocamento de fase. A matriz de progressão
- * (figuras, figuras parecidas e cortes horizontais) está em `scripts/gerar-quebra-cabeca.mjs`; as fases
- * vêm congeladas de `catalogo-jogos-quebra-cabeca-dados.mjs`. O Fácil f8 começa pelo protótipo.
+ * (figuras, encaixes errados plausíveis e pares confundíveis, medidos pela geometria de contorno e corte) está em
+ * `scripts/gerar-quebra-cabeca.mjs`; as fases vêm congeladas de `catalogo-jogos-quebra-cabeca-dados.mjs`.
+ * Reexecução de 18/12: o protótipo (cortes no meio, nenhum encaixe errado plausível) segue como referência da
+ * mecânica e da arte, fora da trilha (`catalogo-jogos-quebra-cabeca-referencia.mjs`).
  * Régua: npm run regua:niveis -w @pef/api -- --jogo quebra-cabeca-clareira
  */
 import { FASES_QUEBRA_CABECA_NIVEIS } from "./catalogo-jogos-quebra-cabeca-dados.mjs";
-import { PROTOTIPO_QUEBRA_CABECA } from "./catalogo-jogos-quebra-cabeca-referencia.mjs";
-
-const cenariosDe = (nivel, i) =>
-  FASES_QUEBRA_CABECA_NIVEIS[nivel][i].map((fase) => fase ?? PROTOTIPO_QUEBRA_CABECA);
+const cenariosDe = (nivel, i) => FASES_QUEBRA_CABECA_NIVEIS[nivel][i];
 
 const TITULOS = [
-  "Primeiros encaixes", "Bichos e frutas", "Metades de cima", "Mais figuras", "Contornos parecidos",
-  "Cortes deitados", "Olhar com calma", "Clareira inteira", "Bandeja cheia", "Frutas da clareira",
+  "Primeiros encaixes", "Bichos e frutas", "Contornos parecidos", "Mais figuras", "Cortes fora do meio",
+  "Encaixe virado", "Olhar com calma", "Clareira inteira", "Bandeja cheia", "Frutas da clareira",
   "Bichos da clareira", "Muitas silhuetas", "Primos de contorno", "Peças trocadas", "Grande clareira",
 ];
 

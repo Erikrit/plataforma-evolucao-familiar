@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14n COMPLETED técnico (régua com integridade, platô e escolhas dos Pontos). Próximos elegíveis: 14, 14c–14i, 14k, 14l; 14m após 14k; 14j/19 após dependências.",
-  "atualizadoEm": "2026-12-19T13:52:52.007Z",
+  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN (reexecução técnica concluída: discriminação geométrica, cortes assimétricos, régua estrita sem pendência); aguarda reaceite do Presidente. Próximos elegíveis: 14c–14i, 14k, 14l; 14m após 14k; 15 após aceite do 14; 14j/19 após dependências.",
+  "atualizadoEm": "2026-12-19T15:53:36.522Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14n COMPLETED técnico (régua com integridade, platô e escolhas dos Pontos). Próximos elegíveis: 14, 14c–14i, 14k, 14l; 14m após 14k; 14j/19 após dependências.",
+    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN (reexecução técnica concluída: discriminação geométrica, cortes assimétricos, régua estrita sem pendência); aguarda reaceite do Presidente. Próximos elegíveis: 14c–14i, 14k, 14l; 14m após 14k; 15 após aceite do 14; 14j/19 após dependências.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14n-integridade-regua-pontos",
+        "estado": "COMPLETED",
+        "commit": "bb78db1",
+        "base": "cc813d3a7f9083736202e8d26df8bd3b12fe3052",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
+        "aceiteHumano": "Técnico; calibração provisória até revisão profissional (GOV-JOG-19-08).",
+        "mensagemCommit": "feat(jogos): régua confere cada métrica e mede o desafio espacial de Ligue os Pontos",
+        "encerradoEm": "2026-12-19"
+      },
       {
         "ticket": "14b-regua-desafio-por-mecanica",
         "estado": "COMPLETED",
@@ -189,10 +201,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-19T13:56:46.461Z",
-        "base": "cc813d3a7f9083736202e8d26df8bd3b12fe3052",
-        "head": "cc813d3a7f9083736202e8d26df8bd3b12fe3052",
-        "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
+        "em": "2026-12-19T15:59:18.485Z",
+        "base": "bb78db17456be8085be6ab7790752ffa6882007c",
+        "head": "bb78db17456be8085be6ab7790752ffa6882007c",
+        "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
         "checagens": [
           {
             "nome": "lint",
@@ -213,6 +225,27 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
+            "nome": "check-e4",
+            "status": "PASS",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
             "nome": "regua-jogos",
             "status": "PASS",
             "comando": "npm run test:regua -w @pef/api",
@@ -223,9 +256,15 @@
             "status": "PASS",
             "comando": "npm run test:regua-niveis -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T13-56-46-461Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T15-59-18-485Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -249,10 +288,10 @@
         },
         "e2e-partida-2d": {
           "status": "FAIL",
-          "em": "2026-12-19T01:14:21.294Z",
-          "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
-          "head": "8feb24106bdc119aac10b1ad936b941536d517fd",
-          "fingerprint": "sha256:3f56d8849596cf21f3196f093b7e5e210ff656fc277f0feb9c76b70c1c043da9",
+          "em": "2026-12-19T15:37:33.177Z",
+          "base": "bb78db17456be8085be6ab7790752ffa6882007c",
+          "head": "bb78db17456be8085be6ab7790752ffa6882007c",
+          "fingerprint": "sha256:c1b7fcf28f29954d4a47157068569c1c8c441507442734fe839df4995fdf496f",
           "checagens": [
             {
               "nome": "e2e-partida-2d",
@@ -266,45 +305,49 @@
               ]
             }
           ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T01-14-21-294Z.json"
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T15-37-33-177Z.json"
         }
       }
     },
-    "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
+    "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
     "ticketAtivo": {
-      "ticket": "14n-integridade-regua-pontos",
-      "estado": "COMPLETED",
-      "base": "cc813d3a7f9083736202e8d26df8bd3b12fe3052",
+      "ticket": "14-quebra-cabeca-clareira",
+      "estado": "PENDING_HUMAN",
+      "base": "bb78db17456be8085be6ab7790752ffa6882007c",
       "arquivos": [
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/motor.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/figuras.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.tsx",
+        "apps/web/scripts/quebra-cabeca-motor.test.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/scripts/gerar-quebra-cabeca.mjs",
+        "apps/api/scripts/check-quebra-cabeca.mjs",
         "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/lib-regua-niveis.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis.mjs",
         "apps/api/scripts/regua-niveis.test.mjs",
-        "docs/esteira/FILA.md",
-        "docs/esteira/estado/atual.json",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-dados.mjs",
         "docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md",
-        "docs/esteira/tickets/piloto-01/14c-memoria-niveis.md",
-        "docs/esteira/tickets/piloto-01/14d-labirintos-niveis.md",
-        "docs/esteira/tickets/piloto-01/14e-ordenacao-niveis.md",
-        "docs/esteira/tickets/piloto-01/14f-sudoku-niveis.md",
-        "docs/esteira/tickets/piloto-01/14g-letra-inicial-niveis.md",
-        "docs/esteira/tickets/piloto-01/14i-orquestra-niveis.md",
-        "docs/esteira/tickets/piloto-01/14l-cobrinha-desafio.md",
-        "docs/esteira/tickets/piloto-01/14m-desafio-fiscalizados.md",
-        "docs/esteira/tickets/piloto-01/14n-integridade-regua-pontos.md"
+        "docs/esteira/estado/atual.json",
+        "apps/api/scripts/check-feira.mjs",
+        "apps/api/scripts/lib-regua-niveis.mjs",
+        "apps/api/scripts/tempos-jogos.test.mjs",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs",
+        "apps/api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "docs/esteira/FILA.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "qg1Fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
-      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T13-56-46-461Z.json",
+      "qg1Fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T15-59-18-485Z.json",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
-      "mensagemCommit": "feat(jogos): régua confere cada métrica e mede o desafio espacial de Ligue os Pontos\n\nMétrica ausente ou não finita em qualquer variante vira achado de integridade sem dispensa; depois da fase 5 só vale consolidação breve (4 fases, 5 no teto do motor); Ligue os Pontos ganha a dimensão escolhas, que não sobe com mais pontos num caminho previsível. Calibração do Conselho, provisória até revisão profissional; 33 achados novos com ticket dono.",
+      "verificadorFingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+      "mensagemCommit": "feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos\n\nEncaixe errado plausível passa a ser a peça que cobre ≥ 80% da parte de outra silhueta (contorno e corte), no lugar das famílias declaradas; cortes fora do meio, com encaixe virado nos dois eixos, sempre em duas partes; nova matriz com pisos 2/4/6/8 zera os 29 achados de desafio sem baixar marcos. O protótipo mede 0 e fica como referência fora da trilha; o check-feira usa a mesma política de pendências da régua. Reaceite no celular pendente.",
       "pendencias": [
-        "88 achados de desafio com dono antes do 19 (55 históricos + 33 do 14n: 31 platô nos tickets de cada jogo, 2 Pontos Expert f2/f3 no 14m).",
-        "Calibração 14n (fator 1,5, marcos de escolhas, platô 4/5) provisória até revisão profissional (GOV-JOG-19-08, no 19); divergência de Jogos (platô no teto só aviso) para ciência do Presidente."
+        "Reaceite individual do Presidente no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03; 15 só depois.",
+        "Decidir: limiar 0,80 da discriminação geométrica (provisório), protótipo fora da trilha, ajuste do check-feira (pendência registrada da Feira não reprova o check-e5).",
+        "e2e-partida-2d completo falha em Canais (paisagem 667, alvos de 38 px) com build antigo; revalidar no QG-2 de entrega.",
+        "Paisagem baixa: peças 39–41 px, alternativa por teclado sem aprovação."
       ]
     }
   },
