@@ -1462,8 +1462,8 @@ async function jogarCanais(navegador, reduzido) {
  * J2D-VIS-01 (ticket 14): em cada tamanho, a clareira da Trilha cobre o palco; peças da bandeja e
  * silhuetas com 44 px ou mais; contagem e aviso na tela sem rolagem; em paisagem baixa, ao lado do quadro.
  * Ampliação proporcional: o quadro passa do protótipo (640 px no máximo) só até onde a contagem cabe.
- * Paisagem baixa: quadro pela altura da tela; as vagas da bandeja medem o que couber (limite registrado
- * no ticket), com teclado como alternativa. Termina de volta em 320 × 640.
+ * Paisagem baixa (14o): quadro pela altura da tela e áreas de toque das vagas com 44 px ou mais também em
+ * 667 × 375 e 844 × 390, sem sobreposição entre peças. Termina de volta em 320 × 640.
  */
 async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
   const TAMANHOS = [
@@ -1487,7 +1487,9 @@ async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
         return c.top >= 0 && c.left >= 0 && c.bottom <= window.innerHeight + 0.5 && c.right <= window.innerWidth + 0.5;
       };
       const contagem = [...raiz.querySelectorAll("strong")].find((el) => /de \d+ peças/.test(el.textContent ?? ""));
-      const lado = (sel) => [...document.querySelectorAll(sel)].map((g) => g.querySelector("rect").getBoundingClientRect()).map((c) => Math.min(c.width, c.height));
+      const caixas = (sel) => [...document.querySelectorAll(sel)].map((g) => g.querySelector("rect").getBoundingClientRect());
+      const lado = (sel) => caixas(sel).map((c) => Math.min(c.width, c.height));
+      const areas = caixas("[data-peca]").map((c) => ({ x: c.x, y: c.y, width: c.width, height: c.height }));
       return {
         largura: caixa.width,
         direitaQuadro: caixa.right,
@@ -1495,6 +1497,7 @@ async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
         palcoInteiro: raiz.getBoundingClientRect().height >= window.innerHeight - 1,
         rolagem: raiz.scrollHeight - raiz.clientHeight,
         pecas: lado("[data-peca]"),
+        areas,
         silhuetas: lado("[data-silhueta]"),
         controles: [contagem, raiz.querySelector('[role="status"]')].map(dentro),
         esquerdaContagem: contagem.getBoundingClientRect().left,
@@ -1504,13 +1507,12 @@ async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
     assert.match(m.fundo, /trilha\/clareira|clareira/, `${r} palco sem o cenário da clareira`);
     assert.ok(m.palcoInteiro, `${r} cenário não preenche o palco`);
     assert.ok(m.largura >= t.larguraMin, `${r} quadro com ${Math.round(m.largura)} px (mínimo ${t.larguraMin})`);
-    if (!t.lateral) {
-      assert.ok([...m.pecas, ...m.silhuetas].every((a) => a >= 44), `${r} alvo menor que 44 px (${[...m.pecas, ...m.silhuetas].map(Math.round)})`);
-    }
+    assert.ok([...m.pecas, ...m.silhuetas].every((a) => a >= 44), `${r} alvo menor que 44 px (${[...m.pecas, ...m.silhuetas].map((a) => a.toFixed(1))})`);
+    m.areas.forEach((a, i) => m.areas.slice(i + 1).forEach((b) => assert.ok(!cruzam(a, b), `${r} áreas de toque de peças sobrepostas`)));
     assert.ok(m.rolagem <= 1, `${r} palco rola ${m.rolagem} px`);
     assert.deepEqual(m.controles, [true, true], `${r} contagem e aviso fora da tela`);
     if (t.lateral) assert.ok(m.esquerdaContagem >= m.direitaQuadro, `${r} contagem não está ao lado do quadro`);
-    medidas[t.nome] = { quadro: Math.round(m.largura), menorPeca: Math.round(Math.min(...m.pecas)), menorSilhueta: Math.round(Math.min(...m.silhuetas)) };
+    medidas[t.nome] = { quadro: Math.round(m.largura), menorPeca: +Math.min(...m.pecas).toFixed(1), menorSilhueta: Math.round(Math.min(...m.silhuetas)) };
   }
   await pagina.setViewportSize({ width: 320, height: 640 });
   console.log(`  quebra-cabeça ${rotulo} (${reduzido ? "reduzido" : "animado"}): ${JSON.stringify(medidas)}`);

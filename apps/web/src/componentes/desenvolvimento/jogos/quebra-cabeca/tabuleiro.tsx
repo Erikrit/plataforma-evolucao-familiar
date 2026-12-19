@@ -41,6 +41,7 @@ function Metade({ f, indice, lado, contorno, costura }: { f: FiguraDaFase; indic
   return (
     <>
       <g clipPath={`url(#qc-r${indice}-${lado})`}>
+        {contorno ? <use href={`#qc-f-${f.figura}`} className={estilos.halo} /> : null}
         <use href={`#qc-f-${f.figura}`} className={contorno ? estilos.contorno : estilos.corpo} fill={contorno ? undefined : arte.cor} />
         {contorno ? null : <g pointerEvents="none">{arte.detalhe}</g>}
       </g>
@@ -270,7 +271,7 @@ export function TabuleiroQuebraCabeca({
       >
         {/* Área de toque do tamanho da vaga da bandeja, centrada na metade. */}
         <rect x={cx - lw / 2} y={cy - lh / 2} width={lw} height={lh} fill="transparent" />
-        <rect x={cx - lw / 2 + 4} y={cy - lh / 2 + 4} width={lw - 8} height={lh - 8} rx={14} className={estilos.anel} />
+        <rect x={cx - lw / 2 + 4} y={cy - lh / 2 + 4} width={lw - 8} height={lh - 8} rx={14} className={estilos.anel} filter="url(#qc-anel)" />
         {corpo}
       </g>
     );
@@ -302,6 +303,13 @@ export function TabuleiroQuebraCabeca({
               <linearGradient id="qc-chao" x2="0" y2="1"><stop stopColor="#4f7a4c" /><stop offset="1" stopColor="#2f5238" /></linearGradient>
               <linearGradient id="qc-madeira" x2="0" y2="1"><stop stopColor="#6e4a2c" /><stop offset="1" stopColor="#4a2f1b" /></linearGradient>
               <filter id="qc-sombra" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="#162a20" floodOpacity=".55" /></filter>
+              {/* Borda escura do anel de foco e de dica (14o): legível também sobre a lua e o céu claro. */}
+              <filter id="qc-anel" x="-10%" y="-10%" width="120%" height="120%">
+                <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="borda" />
+                <feFlood floodColor="#1d2b22" />
+                <feComposite in2="borda" operator="in" />
+                <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
               {usadas.map((id) => <path key={id} id={`qc-f-${id}`} d={ARTE_FIGURAS[id].d} />)}
               {usadas.map((id) => <clipPath key={id} id={`qc-forma-${id}`}><use href={`#qc-f-${id}`} /></clipPath>)}
               {fase.figuras.flatMap((f, i) => [0, 1].map((lado) => (
@@ -342,7 +350,7 @@ export function TabuleiroQuebraCabeca({
                     onKeyDown={(e) => teclas(e, () => tocarSilhueta(i))}
                   >
                     <rect x={-50} y={-50} width={100} height={100} fill="transparent" />
-                    <rect x={-52} y={-52} width={104} height={104} rx={16} className={estilos.anel} />
+                    <rect x={-52} y={-52} width={104} height={104} rx={16} className={estilos.anel} filter="url(#qc-anel)" />
                     {[0, 1].map((lado) => <Metade key={lado} f={f} indice={i} lado={lado} contorno costura />)}
                   </g>
                 );

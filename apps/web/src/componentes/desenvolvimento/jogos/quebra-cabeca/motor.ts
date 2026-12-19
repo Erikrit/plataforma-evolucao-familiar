@@ -180,30 +180,40 @@ function mascara(f: FiguraDaFase, lado: number): Mascara {
 }
 
 /**
+ * Interseção ÷ união de duas máscaras quadradas de `lado` × `lado` células, com a célula (i, j) de `a` sobre a
+ * (i + dx, j + dy) de `b`. A união é |A| + |B| − interseção: conta as duas máscaras inteiras, também a parte de B
+ * que a translação leva para fora da grade de A (correção do 14o: antes a união só via o alcance de A).
+ */
+export function iouMascaras(a: Uint8Array, b: Uint8Array, dx: number, dy: number, lado = LADO_GRADE) {
+  let [na, nb, inter] = [0, 0, 0];
+  for (let j = 0; j < lado; j += 1) {
+    const jb = j + dy;
+    for (let i = 0; i < lado; i += 1) {
+      const va = a[j * lado + i];
+      na += va;
+      nb += b[j * lado + i];
+      const ib = i + dx;
+      if (va && ib >= 0 && jb >= 0 && ib < lado && jb < lado) inter += b[jb * lado + ib];
+    }
+  }
+  const uniao = na + nb - inter;
+  return uniao ? inter / uniao : 0;
+}
+
+/** Arredonda para o inteiro mais próximo, com o meio para longe de zero: -d dá o oposto de d (Math.round não). */
+const arredondarSimetrico = (d: number) => Math.sign(d) * Math.round(Math.abs(d));
+
+/**
  * Quanto a parte `lado` da figura `a` cobre a mesma parte da figura `b` (interseção ÷ união, de 0 a 1), com a peça
- * centrada sobre a parte da silhueta, como a criança a encostaria. Contorno e corte entram juntos.
+ * centrada sobre a parte da silhueta, como a criança a encostaria. Contorno e corte entram juntos. Simétrica: trocar
+ * `a` e `b` inverte a translação exatamente, também quando os centros ficam a meio passo da grade.
  */
 export function semelhanca(a: FiguraDaFase, b: FiguraDaFase, lado: number) {
   const [pa, pb] = [mascara(a, lado), mascara(b, lado)];
   const chave = `${pa.chave}~${pb.chave}`;
   const pronta = semelhancas.get(chave);
   if (pronta !== undefined) return pronta;
-  const [ma, mb] = [pa.celulas, pb.celulas];
-  const dx = Math.round(pb.cx - pa.cx);
-  const dy = Math.round(pb.cy - pa.cy);
-  let inter = 0;
-  let uniao = 0;
-  for (let j = 0; j < LADO_GRADE; j += 1) {
-    const jb = j + dy;
-    for (let i = 0; i < LADO_GRADE; i += 1) {
-      const ib = i + dx;
-      const va = ma[j * LADO_GRADE + i];
-      const vb = ib >= 0 && jb >= 0 && ib < LADO_GRADE && jb < LADO_GRADE ? mb[jb * LADO_GRADE + ib] : 0;
-      inter += va & vb;
-      uniao += va | vb;
-    }
-  }
-  const valor = uniao ? inter / uniao : 0;
+  const valor = iouMascaras(pa.celulas, pb.celulas, arredondarSimetrico(pb.cx - pa.cx), arredondarSimetrico(pb.cy - pa.cy));
   semelhancas.set(chave, valor);
   return valor;
 }
@@ -230,16 +240,21 @@ export type Bandeja = Readonly<{
   altura: number;
 }>;
 
-/** Bandeja: uma linha até 4 peças; duas linhas acima disso. A escala cabe na vaga sem encostar. */
+/**
+ * Bandeja: uma linha até 4 peças; duas linhas acima disso, que ocupam a bandeja inteira (342 a 518). A escala cabe
+ * na vaga sem encostar e é a mesma de antes do 14o (0,74 em duas linhas). A área de toque é a vaga menos 2 unidades:
+ * vizinhas não se sobrepõem e, em duas linhas, medem 81 × 86 unidades — 44 px quando o quadro tem 272 px (paisagem
+ * baixa de 667 × 375).
+ */
 export function bandeja(total: number): Bandeja {
   const linhas = total <= 4 ? 1 : 2;
   const colunas = Math.ceil(total / linhas);
   const largura = LARGURA / colunas;
-  const ys = linhas === 1 ? [432] : [392, 472];
-  const altura = linhas === 1 ? 150 : 80;
-  const escala = Math.min(0.86, (largura - 20) / 100, (altura - 6) / 100);
+  const ys = linhas === 1 ? [432] : [386, 474];
+  const altura = linhas === 1 ? 150 : 88;
+  const escala = Math.min(0.86, (largura - 20) / 100, (altura - 14) / 100);
   const vagas = Array.from({ length: total }, (_, k) => [largura * ((k % colunas) + 0.5), ys[Math.floor(k / colunas)]] as const);
-  return { vagas, escala, largura: largura - 6, altura: altura - 6 };
+  return { vagas, escala, largura: largura - 2, altura: altura - 2 };
 }
 
 const inteiroEntre = (v: unknown, min: number, max: number): v is number =>

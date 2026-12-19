@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN; GOV-JOG-19-09..12 resolveu as três decisões técnicas. Próximo recomendado 14o (ajustes focais pré-reaceite); depois reaceite 14. 14c–14i, 14k, 14l independentes elegíveis; 15/14j/19 continuam bloqueados.",
-  "atualizadoEm": "2026-12-19T19:03:42.026Z",
+  "proximaAcao": "PILOTO-01: 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite do Presidente no celular (14 + 14o); 15 bloqueado até lá. 14c–14i, 14k, 14l independentes elegíveis; 14j/19 bloqueados.",
+  "atualizadoEm": "2026-12-19T19:38:51.195Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14 PENDING_HUMAN; GOV-JOG-19-09..12 resolveu as três decisões técnicas. Próximo recomendado 14o (ajustes focais pré-reaceite); depois reaceite 14. 14c–14i, 14k, 14l independentes elegíveis; 15/14j/19 continuam bloqueados.",
+    "proximaAcao": "PILOTO-01: 14o COMPLETED técnico; 14 PENDING_HUMAN aguarda reaceite do Presidente no celular (14 + 14o); 15 bloqueado até lá. 14c–14i, 14k, 14l independentes elegíveis; 14j/19 bloqueados.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14-quebra-cabeca-clareira",
+        "estado": "PENDING_HUMAN",
+        "commit": "8ff39e0",
+        "base": "bb78db17456be8085be6ab7790752ffa6882007c",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+        "aceiteHumano": "Pendente: reaceite individual no celular e J2D-VIS-ACE-01..03, após 14o (GOV-JOG-19-12).",
+        "mensagemCommit": "feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos",
+        "encerradoEm": "2026-12-19"
+      },
       {
         "ticket": "14n-integridade-regua-pontos",
         "estado": "COMPLETED",
@@ -196,16 +208,16 @@
       "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
       "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy."
     ],
-    "atualizadoEm": "2026-12-19T19:03:42.026Z",
+    "atualizadoEm": "2026-12-19T19:38:51.195Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-19T15:59:18.485Z",
-        "base": "bb78db17456be8085be6ab7790752ffa6882007c",
-        "head": "bb78db17456be8085be6ab7790752ffa6882007c",
-        "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+        "em": "2026-12-19T19:46:14.340Z",
+        "base": "225059c014dd809cd24d068cb1ca669e038241cd",
+        "head": "225059c014dd809cd24d068cb1ca669e038241cd",
+        "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
         "checagens": [
           {
             "nome": "lint",
@@ -226,15 +238,6 @@
             "exit": 0
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -245,27 +248,9 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
-          },
-          {
-            "nome": "regua-jogos",
-            "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T15-59-18-485Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T19-46-14-340Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -310,45 +295,31 @@
         }
       }
     },
-    "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+    "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
     "ticketAtivo": {
-      "ticket": "14-quebra-cabeca-clareira",
-      "estado": "PENDING_HUMAN",
-      "base": "bb78db17456be8085be6ab7790752ffa6882007c",
+      "ticket": "14o-quebra-cabeca-acessibilidade",
+      "estado": "COMPLETED",
+      "base": "225059c014dd809cd24d068cb1ca669e038241cd",
       "arquivos": [
         "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/motor.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/figuras.tsx",
         "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/quebra-cabeca/tabuleiro.module.css",
         "apps/web/scripts/quebra-cabeca-motor.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/scripts/gerar-quebra-cabeca.mjs",
-        "apps/api/scripts/check-quebra-cabeca.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-dados.mjs",
-        "docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md",
-        "docs/esteira/estado/atual.json",
-        "apps/api/scripts/check-feira.mjs",
-        "apps/api/scripts/lib-regua-niveis.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs",
-        "apps/api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs",
         "apps/web/scripts/e2e-partida-2d.mjs",
+        "docs/esteira/tickets/piloto-01/14o-quebra-cabeca-acessibilidade.md",
+        "docs/esteira/estado/atual.json",
         "docs/esteira/FILA.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "qg1Fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
-      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T15-59-18-485Z.json",
+      "qg1Fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T19-46-14-340Z.json",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
-      "mensagemCommit": "feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos\n\nEncaixe errado plausível passa a ser a peça que cobre ≥ 80% da parte de outra silhueta (contorno e corte), no lugar das famílias declaradas; cortes fora do meio, com encaixe virado nos dois eixos, sempre em duas partes; nova matriz com pisos 2/4/6/8 zera os 29 achados de desafio sem baixar marcos. O protótipo mede 0 e fica como referência fora da trilha; o check-feira usa a mesma política de pendências da régua. Reaceite no celular pendente.",
+      "verificadorFingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+      "mensagemCommit": "fix(jogos): Quebra-cabeça com alvos de 44 px na paisagem e contorno legível na lua\n\nNa paisagem baixa as vagas da bandeja mediam 39–41 px: as duas linhas passam a ocupar a bandeja inteira e o quadro usa a altura livre, chegando a 44,5/46,8 px sem mudar o desenho das peças. O contorno e o anel de foco ganham faixa escura (3:1 sobre a lua), e a IoU usa a união integral com translação simétrica, sem mudar classificação nem catálogo.",
       "pendencias": [
-        "Reaceite individual do Presidente no celular (início/meio/fim de cada nível e transição) e J2D-VIS-ACE-01..03; 15 só depois.",
-        "GOV-JOG-19-09..11: três decisões técnicas resolvidas, sem aceite de jogo.",
-        "14o: alvos 39–41px em paisagem/contraste lua/união IoU; comprovar e corrigir antes do reaceite 14.",
-        "E2E completo Canais (paisagem 667, alvos 38px) pendente em 14j, antes do 19."
+        "Reaceite individual do 14 no celular (com 14o) e J2D-VIS-ACE-01..03; 15 só depois.",
+        "E2E completo de Canais no 14j, antes do 19."
       ]
     }
   },

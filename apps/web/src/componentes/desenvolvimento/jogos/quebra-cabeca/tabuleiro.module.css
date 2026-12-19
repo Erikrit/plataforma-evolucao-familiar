@@ -79,6 +79,14 @@
   stroke-linejoin: round;
 }
 
+/* Faixa escura sob o tracejado claro (14o): o contorno tem 3:1 ou mais também sobre a lua e o céu claro. */
+.halo {
+  fill: none;
+  stroke: #1d2b22;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
 .corpo {
   stroke: #4a3b38;
   stroke-width: 2;
@@ -196,8 +204,12 @@
     gap: .4rem .8rem;
   }
 
+  /*
+   * Quadro pela altura livre: SVG = (altura − moldura de 6 px − 4 px de folga) × 500/520, mais a moldura.
+   * 14o: antes sobravam 16 px e as vagas da bandeja ficavam com 39–41 px; assim medem 44 px ou mais em 667 × 375.
+   */
   .cena {
-    width: calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 1rem) * 500 / 520);
+    width: calc((100dvh - var(--hud-topo, 3.5rem) - var(--hud-base, 3.5rem) - 10px) * 500 / 520 + 6px);
     max-width: 62vw;
   }
 }
