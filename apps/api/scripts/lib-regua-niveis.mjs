@@ -3,7 +3,9 @@
  *
  * A régua de `lib-regua-jogos.mjs` mede só a raiz (Fácil). Aqui cada jogo é avaliado na configuração
  * real de cada nível (`configDoNivel`), nas 15 fases e em todas as variantes:
- * - fase a fase no mesmo nível e na mesma fase entre níveis, pela variante mais fácil;
+ * - fase a fase no mesmo nível, pela variante mais fácil;
+ * - desafio por mecânica (ticket 14b, PIL-P03-10): piso da fase 1 e marcos 1/3/5/8/15 de cada nível, desafio
+ *   que não cai na trilha e cresce cedo; os níveis se distinguem pelo piso, sem comparar a mesma fase entre níveis;
  * - repetição da solução de uma variante em outra fase ou nível (o deslocamento com teto, por exemplo);
  * - conteúdo ausente, falhas do verificador do motor e variedade dentro da fase.
  * Mecânica sem verificador fica como LACUNA: nunca aprovada por ausência de verificação.
@@ -18,15 +20,64 @@ import { avaliarConfiguracao, compararPiora, compararProgressao, temVerificador 
 const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 
 export const FASES_POR_NIVEL = 15;
-export const CRITERIOS = ["conteudo", "solucao", "verificacao", "variedade", "progressaoFase", "progressaoNivel", "repeticao"];
+export const CRITERIOS = ["conteudo", "solucao", "verificacao", "variedade", "progressaoFase", "repeticao", "piso", "marco", "desafio", "cresceCedo"];
 const CRITERIO_DO_ACHADO = {
   conteudo: "conteudo",
   solucao: "solucao",
   verificacao: "verificacao",
   variedade: "variedade",
   "progressao-fase": "progressaoFase",
-  "progressao-nivel": "progressaoNivel",
   repeticao: "repeticao",
+  piso: "piso",
+  marco: "marco",
+  desafio: "desafio",
+  "cresce-cedo": "cresceCedo",
+};
+/** Critérios do desafio por mecânica (14b): os únicos que uma pendência registrada pode deixar fora da reprovação. */
+export const CRITERIOS_DESAFIO = ["piso", "marco", "desafio", "cresce-cedo"];
+/** Fases dos marcos; a primeira é o piso do nível. */
+export const FASES_MARCO = [1, 3, 5, 8, 15];
+
+/**
+ * Régua de desafio por mecânica (ticket 14b; pareceres de Especialista em Jogos, Pedagogia e Desenvolvimento
+ * Infantil, 19/12/2026, registrados no ticket). `metrica` é o que conta como decisão, discriminação ou
+ * planejamento no motor; quantidade, tempo, aparência e exigência motora ficam de fora. `secundarias` são
+ * cognitivas da mesma habilidade e só desempatam o "cresce cedo". `marcos` dá, por nível, o mínimo nas fases
+ * 1/3/5/8/15 da variante mais fácil; os pisos (fase 1) crescem de nível a nível. Depois da fase 5 o platô é
+ * consolidação aceita; até a fase 5 todo nível cresce, mesmo o que começa alto (verificador, 19/12/2026). `condicoes` são mínimos em toda fase (opcionalmente só
+ * em alguns níveis), na variante mais fácil. Motor ativo fora desta tabela não é medido e vira achado.
+ */
+export const REGUA_DESAFIO = {
+  // Pares do mesmo grupo visual (candidato confundível); pares sozinhos são carga. Acolhimento 0 no Fácil f1–2.
+  memoria: { metrica: "semelhanca", secundarias: [], marcos: { facil: [0, 1, 2, 3, 6], medio: [2, 3, 4, 5, 6], dificil: [4, 4, 5, 6, 7], expert: [5, 5, 6, 7, 7] } },
+  // Bifurcações no caminho mais curto; passos não contam. Caminhos falsos desempatam.
+  labirinto: { metrica: "decisoes", secundarias: ["becos"], marcos: { facil: [1, 2, 3, 5, 9], medio: [4, 6, 8, 10, 12], dificil: [7, 9, 11, 12, 13], expert: [9, 11, 12, 13, 14] } },
+  // Posições com mais de uma peça possível mais intrusas plausíveis; ordem sem nome e sem pista desempata.
+  ordenacao: { metrica: "candidatos", secundarias: ["semNomes", "semPista"], marcos: { facil: [1, 2, 3, 4, 5], medio: [2, 3, 4, 5, 8], dificil: [3, 3, 4, 6, 9], expert: [4, 5, 6, 7, 10] } },
+  // Rodadas de dedução encadeada; casas vazias não contam.
+  sudoku: { metrica: "deducoes", secundarias: [], marcos: { facil: [1, 1, 2, 2, 4], medio: [2, 2, 3, 4, 5], dificil: [3, 3, 4, 5, 6], expert: [4, 4, 5, 6, 6] } },
+  // Distratores fonológicos ou visuais plausíveis. Acolhimento 0 no Fácil f1–2.
+  escolha: { metrica: "parecidas", secundarias: ["semelhanca"], marcos: { facil: [0, 1, 2, 3, 5], medio: [2, 3, 5, 6, 6], dificil: [4, 5, 6, 6, 6], expert: [6, 6, 6, 6, 6] } },
+  // Unidades a memorizar na maior sequência; toques não contam.
+  orquestra: { metrica: "span", secundarias: ["ecos"], marcos: { facil: [3, 4, 4, 5, 6], medio: [4, 5, 5, 6, 7], dificil: [5, 5, 6, 6, 7], expert: [6, 6, 6, 7, 7] } },
+  // Busca do próximo número entre os pontos; contar de 2 em 2 desempata. Curvas medem a aparência da figura.
+  tracado: { metrica: "pontos", secundarias: ["passo"], marcos: { facil: [5, 6, 8, 12, 20], medio: [6, 8, 10, 16, 24], dificil: [8, 10, 14, 20, 28], expert: [10, 12, 16, 22, 30] } },
+  // Tipos a escolher e conferir por pedido (o nível sobe); a maior quantidade a contar desempata (a fase sobe).
+  feira: { metrica: "composicao", secundarias: ["pico"], marcos: { facil: [3, 4, 5, 5, 7], medio: [6, 6, 6, 7, 8], dificil: [7, 7, 7, 8, 9], expert: [8, 8, 8, 9, 9] } },
+  // Peças que a água encontra na solução; mudanças, comportas e armadilhas desempatam.
+  canais: { metrica: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas"], marcos: { facil: [5, 8, 9, 10, 14], medio: [8, 9, 10, 12, 15], dificil: [9, 10, 11, 13, 16], expert: [10, 11, 12, 14, 17] } },
+  // Desvios obrigatórios; pedras e contorno desempatam. Fácil f1–2 acolhimento (GOV-JOG-19-02); f3 em diante ≥ 1.
+  estrelas: { metrica: "desvios", secundarias: ["pedras", "contorno"], marcos: { facil: [0, 1, 1, 1, 1], medio: [1, 1, 1, 2, 2], dificil: [2, 2, 2, 2, 3], expert: [3, 3, 3, 3, 3] } },
+  // Encaixes errados plausíveis (mesma família de contorno e mesmo corte); insumo para o 14.
+  "quebra-cabeca": { metrica: "discriminacao", secundarias: ["parecidas"], marcos: { facil: [2, 2, 2, 4, 4], medio: [4, 4, 4, 6, 8], dificil: [6, 6, 6, 8, 8], expert: [8, 8, 8, 8, 8] } },
+  // Profundidade real da cadeia de saídas; precedências essenciais desempatam. Bloqueios transitivos e segmentos não contam.
+  // GOV-JOG-19-03: solução não única em todo nível e ao menos duas livres no Expert.
+  cobrinha: {
+    metrica: "profundidade",
+    secundarias: ["essenciais"],
+    marcos: { facil: [1, 1, 2, 2, 3], medio: [3, 3, 3, 3, 3], dificil: [4, 4, 4, 4, 4], expert: [5, 5, 5, 5, 5] },
+    condicoes: [{ metrica: "ordens", minimo: 2, motivo: "solução única" }, { metrica: "livres", minimo: 2, niveis: ["expert"], motivo: "menos de duas livres no Expert" }],
+  },
 };
 /** Regra do verificador do motor → critério; as demais (nome-figura, resposta-unica…) são verificação. */
 const CRITERIO_DA_REGRA = { solucao: "solucao", variedade: "variedade" };
@@ -41,15 +92,58 @@ export function hashCatalogo(catalogo) {
   return `sha256:${createHash("sha256").update(JSON.stringify(conteudo)).digest("hex")}`;
 }
 
+/**
+ * Desafio de um nível (14b): piso na fase 1, marcos, não cai de uma fase para a seguinte e cresce até a fase 5
+ * (a métrica ou, empatada, uma secundária), também no nível que já começa alto. Marca os critérios que não se aplicam.
+ */
+function avaliarDesafio(definicao, nivel, lista, registrar) {
+  if (!definicao) return;
+  const { metrica, secundarias, marcos, condicoes = [] } = definicao;
+  const valor = (item) => item?.metricas?.[metrica];
+  lista.forEach((item, i) => {
+    const indiceMarco = FASES_MARCO.indexOf(item.fase);
+    if (indiceMarco < 0) item.criterios.marco = "NAO_APLICAVEL";
+    if (item.fase !== 1) item.criterios.piso = "NAO_APLICAVEL";
+    if (item.fase !== 5) item.criterios.cresceCedo = "NAO_APLICAVEL";
+    if (i === 0) item.criterios.desafio = "NAO_APLICAVEL";
+    for (const c of condicoes.filter((c) => !c.niveis || c.niveis.includes(nivel))) {
+      const medido = item.metricas?.[c.metrica];
+      if (medido != null && medido < c.minimo) {
+        registrar(nivel, item.fase, undefined, "desafio", `${c.motivo}: ${c.metrica} ${medido}; mínimo ${c.minimo}`, c.metrica);
+      }
+    }
+    if (valor(item) == null) return;
+    const minimo = marcos[nivel][indiceMarco];
+    if (indiceMarco >= 0 && valor(item) < minimo) {
+      const criterio = indiceMarco === 0 ? "piso" : "marco";
+      registrar(nivel, item.fase, undefined, criterio, `${metrica} ${valor(item)} na fase ${item.fase}; ${criterio} do ${nivel}: ${minimo}`);
+    }
+    const anterior = lista[i - 1];
+    if (valor(anterior) != null && valor(item) < valor(anterior)) {
+      registrar(nivel, item.fase, undefined, "desafio", `fase ${anterior.fase} → ${item.fase}: ${metrica} ${valor(anterior)} → ${valor(item)}, o desafio cai`);
+    }
+  });
+  const [inicio, quinta] = [lista.find((f) => f.fase === 1), lista.find((f) => f.fase === 5)];
+  if (valor(inicio) == null || valor(quinta) == null) return;
+  const cresce = valor(quinta) > valor(inicio)
+    || (valor(quinta) === valor(inicio) && secundarias.some((s) => quinta.metricas[s] > inicio.metricas[s]));
+  if (!cresce) {
+    registrar(nivel, 5, undefined, "cresce-cedo", `${metrica} ${valor(inicio)} → ${valor(quinta)} da fase 1 à 5 sem secundária que cresça: o desafio não cresce cedo`);
+  }
+}
+
 /** `regra` só existe no achado quando difere do critério. */
 const idAchado = ({ jogo, nivel, fase, variante, criterio, regra }) =>
   [jogo, nivel, `f${fase}`, `v${variante ?? 0}`, criterio, ...(regra ? [regra] : [])].join("|");
+/** Critério de um id de `idAchado` (quinto campo). */
+const criterioDoId = (id) => id.split("|")[4];
 
 /**
- * Diagnóstico de progressão por nível. `catalogo` deve conter só os títulos a avaliar (os ativos).
+ * Diagnóstico de progressão por nível. `catalogo` deve conter só os títulos a avaliar (os ativos); `regua` troca a
+ * régua de desafio (testes com mecânica sintética).
  * `aprovado` só é verdadeiro sem achado e sem lacuna.
  */
-export function avaliarNiveisCatalogo(catalogo) {
+export function avaliarNiveisCatalogo(catalogo, { regua = REGUA_DESAFIO } = {}) {
   const achados = [];
   const jogos = [];
 
@@ -106,17 +200,12 @@ export function avaliarNiveisCatalogo(catalogo) {
             registrar(nivel, numero, undefined, "progressao-fase", `fase ${numero - 1} → ${numero}: ${motivo}`),
           );
         }
-        const nivelAnterior = NIVEIS_JOGO[indiceNivel - 1];
-        const antesNoNivel = nivelAnterior ? niveis[nivelAnterior][indiceFase]?.metricas : undefined;
-        if (!nivelAnterior) criterios.progressaoNivel = "NAO_APLICAVEL";
-        else if (!antesNoNivel) criterios.progressaoNivel = "LACUNA";
-        else {
-          compararProgressao(jogo.tipoMecanica, antesNoNivel, metricas).forEach((motivo) =>
-            registrar(nivel, numero, undefined, "progressao-nivel", `${nivelAnterior} → ${nivel}: ${motivo}`),
-          );
-        }
         lista.push(item);
       });
+      avaliarDesafio(regua[jogo.tipoMecanica], nivel, lista, registrar);
+    }
+    if (!regua[jogo.tipoMecanica]) {
+      registrar("*", 0, undefined, "desafio", `mecânica “${jogo.tipoMecanica}” sem métrica de desafio aprovada: desafio não medido`);
     }
 
     for (const achado of achados.filter((a) => a.jogo === jogo.id && a.fase > 0)) {
@@ -197,16 +286,24 @@ export function gerarBaseline(relatorio, { geradoEm }) {
  * e reprova; os da linha de base seguem como `pendentes` (diagnóstico, nunca PASS geral). Também reprova,
  * como achado novo `piora`, a configuração de nível/fase que ficou mais fácil que na linha de base
  * (`compararPiora`), mesmo que os ids dos achados sejam os mesmos.
+ * Achado de desafio (`CRITERIOS_DESAFIO`, 14b) cujo id consta de uma pendência registrada sai da reprovação e fica
+ * em `registrados` com o ticket dono: diagnóstico, nunca PASS geral; achado novo no mesmo jogo reprova. Conteúdo,
+ * solução, variedade, repetição e progressão de fase não têm essa saída. Ids da linha de base de critério que
+ * deixou de existir (`progressao-nivel`, 14b) vão para `retirados`, não para `resolvidos`.
  */
-export function aplicarPoliticaNiveis(relatorio, { baseline, migrados }) {
+export function aplicarPoliticaNiveis(relatorio, { baseline, migrados, pendencias = [] }) {
   const naBase = new Set(baseline.jogos.map((j) => j.id));
   const idsBase = new Set(baseline.achados);
   const avaliados = new Set(relatorio.jogos.map((j) => j.id));
   const estrito = (jogo) => migrados.includes(jogo) || !naBase.has(jogo);
   const atuais = new Set(relatorio.achados.map((a) => a.id));
   const migradosDesconhecidos = migrados.filter((id) => !avaliados.has(id));
-  const estritos = relatorio.achados.filter((a) => estrito(a.jogo));
-  const novos = relatorio.achados.filter((a) => !estrito(a.jogo) && !idsBase.has(a.id));
+  const cobre = (p, a) => CRITERIOS_DESAFIO.includes(a.criterio) && p.ids.includes(a.id);
+  const donos = new Map(relatorio.achados.map((a) => [a.id, pendencias.find((p) => cobre(p, a))]));
+  const registrados = relatorio.achados.filter((a) => donos.get(a.id)).map((a) => ({ ...a, ticket: donos.get(a.id).ticket }));
+  const semDono = relatorio.achados.filter((a) => !donos.get(a.id));
+  const estritos = semDono.filter((a) => estrito(a.jogo));
+  const novos = semDono.filter((a) => !estrito(a.jogo) && !idsBase.has(a.id));
   for (const jogo of relatorio.jogos.filter((j) => !estrito(j.id) && j.status !== "LACUNA")) {
     const daBase = baseline.jogos.find((j) => j.id === jogo.id);
     for (const [nivel, fases] of Object.entries(jogo.niveis)) {
@@ -222,8 +319,14 @@ export function aplicarPoliticaNiveis(relatorio, { baseline, migrados }) {
       });
     }
   }
-  const pendentes = relatorio.achados.filter((a) => !estrito(a.jogo) && idsBase.has(a.id));
-  const resolvidos = [...idsBase].filter((id) => !atuais.has(id) && avaliados.has(id.split("|")[0]));
+  const pendentes = semDono.filter((a) => !estrito(a.jogo) && idsBase.has(a.id));
+  const vigente = (id) => Object.hasOwn(CRITERIO_DO_ACHADO, criterioDoId(id)) || criterioDoId(id) === "lacuna";
+  const fora = [...idsBase].filter((id) => !atuais.has(id) && avaliados.has(id.split("|")[0]));
+  const resolvidos = fora.filter(vigente);
+  const retirados = fora.filter((id) => !vigente(id));
+  // Id registrado que não aparece mais (corrigido ou fora do critério de desafio) deixa o registro obsoleto à vista.
+  const pendenciasSemAchado = pendencias.flatMap((p) =>
+    p.ids.filter((id) => !registrados.some((a) => a.id === id)).map((id) => ({ ticket: p.ticket, id })));
   return {
     aprovado: estritos.length === 0 && novos.length === 0 && migradosDesconhecidos.length === 0,
     diagnosticoAprovado: relatorio.aprovado,
@@ -233,6 +336,9 @@ export function aplicarPoliticaNiveis(relatorio, { baseline, migrados }) {
     estritos,
     novos,
     pendentes,
+    registrados,
+    pendenciasSemAchado,
     resolvidos,
+    retirados,
   };
 }

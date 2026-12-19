@@ -344,6 +344,8 @@ const MEDIDA_MIN_FIGURA = 60;
  * Métrica principal (tem de crescer), secundárias (o empate passa se uma delas cresce)
  * e métricas que não podem cair. No labirinto, passos sozinhos não mediam dificuldade
  * (homologação H10, 2026-11-26): o que cresce são as decisões no caminho.
+ * PILOTO-01, ticket 14b: os `extras` candidatos, deducoes, span, composicao, discriminacao, essenciais, ordens e livres
+ * são medidas de desafio cognitivo usadas pela régua por nível (`REGUA_DESAFIO` em lib-regua-niveis.mjs).
  */
 const METRICAS = {
   labirinto: { principal: "decisoes", secundarias: [], naoCaem: ["passos"], extras: ["juncoes", "becos"] },
@@ -354,9 +356,9 @@ const METRICAS = {
   sequencia: { principal: "periodo", secundarias: ["comprimento", "lacunaNoMeio"] },
   // Ticket 13: Pequenos com nome, Médios sem nome, Grandes com intrusas; a pista sai nos empates.
   // PILOTO-01, ticket 02 (PIL-P03-02): intrusa plausível (do mesmo cenário, fora da história) desempata.
-  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista", "plausiveis"] },
+  ordenacao: { principal: "cenas", secundarias: ["semNomes", "intrusas", "semPista", "plausiveis"], extras: ["candidatos"] },
   // Ticket 12: Sudoku cresce em casas vazias; Robô com setas, em curvas (comandos a planejar).
-  sudoku: { principal: "vazias", secundarias: ["tamanho"] },
+  sudoku: { principal: "vazias", secundarias: ["tamanho"], extras: ["deducoes"] },
   robo: { principal: "curvas", secundarias: [], naoCaem: ["passos"], extras: ["decisoes"] },
   // DEV-CAT-M1-CONTEUDO, ticket 05: caminho mais longo; cores e trocas não aliviam; decisões desempatam.
   cores: { principal: "passos", secundarias: ["decisoes"], naoCaem: ["cores", "trocas"] },
@@ -368,17 +370,17 @@ const METRICAS = {
   // frente numa pedra em qualquer ordem de coleta; pedras, percurso, contorno e alcance desempatam.
   estrelas: { principal: "desvios", secundarias: ["pedras", "percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
   // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
-  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"] },
+  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"], extras: ["essenciais", "ordens", "livres"] },
   // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
-  orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"] },
+  orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"], extras: ["span"] },
   // V2-JOGOS-2D, ticket 06 (FEI-03): soma dos itens; no empate, mistos, pico e triplos.
-  feira: { principal: "itens", secundarias: ["mistos", "pico", "triplos"] },
+  feira: { principal: "itens", secundarias: ["mistos", "pico", "triplos"], extras: ["composicao"] },
   // PILOTO-01, ticket 13 (PIL-P04-02): peças que a água encontra na solução mais fácil; no empate, peças a
   // mudar desde o início, comportas no caminho, montagens que o reservatório elimina e canteiros.
   canais: { principal: "decisoes", secundarias: ["mudancas", "comportas", "armadilhas", "canteiros"] },
   // PILOTO-01, ticket 14 (PIL-P04-02): peças a encaixar; no empate, pares de figuras de contorno parecido
   // (mesma família) ou mais figuras cortadas na horizontal.
-  "quebra-cabeca": { principal: "pecas", secundarias: ["parecidas", "horizontais"] },
+  "quebra-cabeca": { principal: "pecas", secundarias: ["parecidas", "horizontais"], extras: ["discriminacao"] },
   cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
   // DEV-CAT-M1-CONTEUDO, ticket 06: quantidades maiores; sobra (figuras do tipo além do pedido), variedade e
   // aproximação (distratores / vencedor perto do segundo) desempatam. Homologação de 2026-11-27: sobra e
@@ -562,6 +564,45 @@ function contarSolucoes(grade, n, limite = 2) {
   };
   resolver(0);
   return total;
+}
+
+/**
+ * Rodadas de dedução encadeada (ticket 14b): a cada rodada preenchem-se juntas as casas que já se resolvem
+ * (só um símbolo cabe na casa; sem nenhuma assim, o símbolo que só cabe num lugar da linha ou coluna). Casas
+ * que só se resolvem depois de outras pedem mais rodadas; casas vazias todas resolvidas de cara dão 1.
+ * atalho: grade que trava nessas duas regras conta só uma rodada a mais; evoluir se um sudoku exigir técnica maior.
+ */
+function contarDeducoes(inicial, n) {
+  const [bl, bc] = CAIXAS[n];
+  const g = inicial.map((linha) => [...linha]);
+  const indices = [...Array(n).keys()];
+  const simbolosPossiveis = (l, c) => {
+    const usados = new Set([...g[l], ...g.map((linha) => linha[c])]);
+    const l0 = l - (l % bl);
+    const c0 = c - (c % bc);
+    for (let i = l0; i < l0 + bl; i += 1) for (let j = c0; j < c0 + bc; j += 1) usados.add(g[i][j]);
+    return indices.map((i) => i + 1).filter((v) => !usados.has(v));
+  };
+  let rodadas = 0;
+  while (g.some((linha) => linha.includes(0))) {
+    const vazias = indices.flatMap((l) => indices.filter((c) => !g[l][c]).map((c) => [l, c]));
+    let jogadas = vazias.map(([l, c]) => [l, c, simbolosPossiveis(l, c)]).filter(([, , v]) => v.length === 1).map(([l, c, [v]]) => [l, c, v]);
+    if (!jogadas.length) {
+      const soCabeAquiNaLinhaOuColuna = (l, c, v) => {
+        const daLinha = vazias.filter(([linha]) => linha === l);
+        const daColuna = vazias.filter(([, coluna]) => coluna === c);
+        return [daLinha, daColuna].some((casas) => casas.filter(([a, b]) => simbolosPossiveis(a, b).includes(v)).length === 1);
+      };
+      for (const [l, c] of vazias) {
+        const v = simbolosPossiveis(l, c).find((simbolo) => soCabeAquiNaLinhaOuColuna(l, c, simbolo));
+        if (v) jogadas.push([l, c, v]);
+      }
+    }
+    rodadas += 1;
+    if (!jogadas.length) break;
+    jogadas.forEach(([l, c, v]) => (g[l][c] = v));
+  }
+  return rodadas;
 }
 
 const lerGrade = (linhas) => linhas.map((linha) => [...linha].map((x) => (x === "." ? 0 : Number(x))));
@@ -1169,8 +1210,18 @@ const motorQuebraCabeca = () => fonteWeb("componentes/desenvolvimento/jogos/queb
 function avaliarQuebraCabeca(fase) {
   const M = motorQuebraCabeca();
   const forma = M.problemasDeForma(fase);
-  if (forma.length) return { metricas: { pecas: 0, parecidas: 0, horizontais: 0 }, falhas: forma.map((p) => ["solucao", p]) };
-  return { metricas: { ...M.medir(fase) }, falhas: [] };
+  if (forma.length) return { metricas: { pecas: 0, parecidas: 0, horizontais: 0, discriminacao: 0 }, falhas: forma.map((p) => ["solucao", p]) };
+  return { metricas: { ...M.medir(fase), discriminacao: discriminacaoQuebraCabeca(fase, M.FIGURAS) }, falhas: [] };
+}
+
+/**
+ * Ticket 14b (insumo do 14): encaixes errados plausíveis. Cada peça conta as outras figuras da fase com contorno da
+ * mesma família e o mesmo corte, onde a metade dela também parece caber. Figuras de família ou corte diferentes não
+ * confundem, por mais peças que haja. Se o 14 trouxer cortes novos, comparar o corte inteiro (tipo e posição).
+ */
+function discriminacaoQuebraCabeca({ figuras }, catalogo) {
+  const parecidas = (a, b) => catalogo[a.figura]?.familia === catalogo[b.figura]?.familia && a.corte === b.corte;
+  return figuras.reduce((total, a, i) => total + 2 * figuras.filter((b, j) => j !== i && parecidas(a, b)).length, 0);
 }
 
 /** Mesma fase espelhada (esquerda ↔ direita): não conta como variante nova. */
@@ -1198,6 +1249,44 @@ function avaliarCristais({ celulas, config }) {
   metricas.trocas = contarTrocasCristais(celulas);
   if (metricas.trocas < 1) falhas.push(["solucao", "sem troca válida na abertura"]);
   return { metricas, falhas };
+}
+
+/**
+ * Ticket 14b (GOV-JOG-19-03): grafo de quem bloqueia quem, com a regra do tabuleiro (cobra sai pela cabeça, em
+ * linha reta, e para em qualquer corpo à frente). `essenciais` conta só as precedências da redução transitiva:
+ * cobra atrás de outra já bloqueada pela mesma cadeia não soma. `ordens` conta as ordens de saída válidas.
+ * atalho: regra do raio replicada de tabuleiro-cobrinha.ts (grade 8×8); evoluir exportando as dependências de
+ * `analisarCobras` quando o tabuleiro ou a regra de parada mudarem.
+ */
+function grafoCobrinha(cobras) {
+  const ocupacao = new Map(cobras.flatMap((corpo, i) => corpo.map((casa) => [casa, i])));
+  const bloqueiam = cobras.map(([cabeca, pescoco]) => {
+    const [dx, dy] = [(cabeca % 8) - (pescoco % 8), (cabeca >> 3) - (pescoco >> 3)];
+    const frente = new Set();
+    for (let x = (cabeca % 8) + dx, y = (cabeca >> 3) + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) {
+      if (ocupacao.has(y * 8 + x)) frente.add(ocupacao.get(y * 8 + x));
+    }
+    return frente;
+  });
+  const alcance = bloqueiam.map((frente) => new Set(frente));
+  for (let k = 0; k < cobras.length; k += 1) {
+    alcance.forEach((alcanca) => alcanca.has(k) && alcance[k].forEach((j) => alcanca.add(j)));
+  }
+  const essenciais = bloqueiam.reduce(
+    (total, frente) => total + [...frente].filter((j) => ![...frente].some((k) => k !== j && alcance[k].has(j))).length,
+    0,
+  );
+  const todas = (1 << cobras.length) - 1;
+  const memo = new Map();
+  const ordens = (saiu) => {
+    if (saiu === todas) return 1;
+    if (!memo.has(saiu)) {
+      const livres = cobras.map((_, i) => i).filter((i) => !(saiu >> i & 1) && [...bloqueiam[i]].every((j) => saiu >> j & 1));
+      memo.set(saiu, livres.reduce((t, i) => t + ordens(saiu | (1 << i)), 0));
+    }
+    return memo.get(saiu);
+  };
+  return { essenciais, ordens: ordens(0) };
 }
 
 const MOTORES = {
@@ -1296,7 +1385,7 @@ const MOTORES = {
       const ok = m.lados >= 2 && (m.quantidade !== 4 || m.livres >= 2)
         && (m.quantidade !== 5 || m.profundidade >= 3)
         && (m.quantidade !== 6 || (m.maxBloqueios >= 2 && m.lados === 4));
-      return { metricas: m, falhas: ok ? [] : [["solucao", "dependências fora da matriz COB"]] };
+      return { metricas: { ...m, ...grafoCobrinha(resultado.cobras) }, falhas: ok ? [] : [["solucao", "dependências fora da matriz COB"]] };
     },
     chave: cenario => JSON.stringify(cenario),
   },
@@ -1305,7 +1394,7 @@ const MOTORES = {
     avaliar(sequencias) {
       const falhas = [];
       if (!Array.isArray(sequencias) || sequencias.length !== 3) {
-        return { metricas: { toques: 0, musicos: 0, ecos: 0, consecutivos: 0 }, falhas: [["solucao", "faltam três sequências"]] };
+        return { metricas: { span: 0, toques: 0, musicos: 0, ecos: 0, consecutivos: 0 }, falhas: [["solucao", "faltam três sequências"]] };
       }
       if (new Set(sequencias).size !== 3) falhas.push(["solucao", "sequências repetidas"]);
       let consecutivos = 0;
@@ -1326,8 +1415,11 @@ const MOTORES = {
         }
       }
       const texto = sequencias.join("");
+      // 14b: unidades a memorizar na maior sequência (nota repetida em seguida não é unidade nova).
+      const unidades = (seq) => [...seq].filter((nota, i) => i === 0 || nota !== seq[i - 1]).length;
       return {
         metricas: {
+          span: Math.max(...sequencias.map((seq) => (typeof seq === "string" ? unidades(seq) : 0))),
           toques: texto.length,
           musicos: new Set(texto).size,
           ecos,
@@ -1343,7 +1435,7 @@ const MOTORES = {
     avaliar(pedidos) {
       const falhas = [];
       if (!Array.isArray(pedidos) || pedidos.length !== 3) {
-        return { metricas: { itens: 0, mistos: 0, pico: 0, triplos: 0 }, falhas: [["solucao", "faltam três pedidos"]] };
+        return { metricas: { itens: 0, mistos: 0, pico: 0, triplos: 0, composicao: 0 }, falhas: [["solucao", "faltam três pedidos"]] };
       }
       if (new Set(pedidos.map((p) => (Array.isArray(p) ? p.join(",") : ""))).size !== 3) {
         falhas.push(["solucao", "pedidos repetidos"]);
@@ -1352,6 +1444,7 @@ const MOTORES = {
       let mistos = 0;
       let pico = 0;
       let triplos = 0;
+      let composicao = 0;
       for (const pedido of pedidos) {
         if (!Array.isArray(pedido) || pedido.length !== 3) {
           falhas.push(["solucao", "pedido inválido"]);
@@ -1362,10 +1455,11 @@ const MOTORES = {
         itens += soma;
         pico = Math.max(pico, soma);
         const tipos = pedido.filter((n) => n > 0).length;
+        composicao += tipos;
         if (tipos >= 2) mistos += 1;
         if (tipos === 3) triplos += 1;
       }
-      return { metricas: { itens, mistos, pico, triplos }, falhas };
+      return { metricas: { itens, mistos, pico, triplos, composicao }, falhas };
     },
     chave: (pedidos) => pedidos.map((p) => p.join(",")).join("/"),
   },
@@ -1630,7 +1724,8 @@ const MOTORES = {
         const erro = conferirFigura(simbolo);
         if (erro) falhas.push(["nome-figura", erro]);
       }
-      return { metricas: { vazias: inicial.flat().filter((v) => !v).length, tamanho: n }, falhas };
+      const deducoes = CAIXAS[n] ? contarDeducoes(inicial, n) : 0;
+      return { metricas: { vazias: inicial.flat().filter((v) => !v).length, tamanho: n, deducoes }, falhas };
     },
     chave: ({ grade }) => `${(grade.inicial ?? []).join("/")}=${(grade.solucao ?? []).join("/")}`,
   },
@@ -1781,6 +1876,8 @@ const MOTORES = {
           intrusas: intrusas.length,
           semPista: conjunto.dica ? 0 : 1,
           plausiveis: intrusas.filter((intrusa) => intrusa.plausivel === true).length,
+          // 14b: posições com mais de uma peça possível (todas menos a última) e intrusas que competem por elas.
+          candidatos: Math.max(0, cenas.length - 1) + intrusas.filter((intrusa) => intrusa.plausivel === true).length,
         },
         falhas,
       };

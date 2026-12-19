@@ -4,6 +4,7 @@
  *   npm run regua:niveis -w @pef/api                      # diagnóstico + portão incremental; sai 0
  *   npm run regua:niveis -w @pef/api -- --estrito         # sai 1 se o portão incremental reprovar
  *   npm run regua:niveis -w @pef/api -- --jogo <id>       # linhas por nível/fase do jogo
+ *   npm run regua:niveis -w @pef/api -- --marcos          # métrica de desafio nas fases 1/3/5/8/15 × mínimo (14b)
  *   npm run regua:niveis -w @pef/api -- --json            # relatório e portão estruturados
  *   npm run regua:niveis -w @pef/api -- --gerar-baseline  # regrava a linha de base (decisão registrada)
  *
@@ -11,7 +12,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { CATALOGO_JOGOS_E5, ativos } from "../prisma/catalogos-oficiais.mjs";
-import { aplicarPoliticaNiveis, avaliarNiveisCatalogo, gerarBaseline } from "./lib-regua-niveis.mjs";
+import { aplicarPoliticaNiveis, avaliarNiveisCatalogo, FASES_MARCO, gerarBaseline, REGUA_DESAFIO } from "./lib-regua-niveis.mjs";
 
 const CAMINHO_BASELINE = new URL("./regua-niveis-baseline.json", import.meta.url);
 const CAMINHO_MIGRADOS = new URL("./regua-niveis-migrados.json", import.meta.url);
@@ -28,12 +29,27 @@ if (args.has("--gerar-baseline")) {
 }
 
 const baseline = JSON.parse(readFileSync(CAMINHO_BASELINE, "utf8"));
-const { migrados } = JSON.parse(readFileSync(CAMINHO_MIGRADOS, "utf8"));
-const politica = aplicarPoliticaNiveis(relatorio, { baseline, migrados });
+const { migrados, pendencias } = JSON.parse(readFileSync(CAMINHO_MIGRADOS, "utf8"));
+const politica = aplicarPoliticaNiveis(relatorio, { baseline, migrados, pendencias });
 
 if (args.has("--json")) {
   console.log(JSON.stringify({ relatorio, politica }, null, 2));
 } else {
+  if (args.has("--marcos")) {
+    console.log("\nmarcos de desafio (14b): medido/mínimo nas fases 1/3/5/8/15 da variante mais fácil");
+    for (const jogo of relatorio.jogos) {
+      const definicao = REGUA_DESAFIO[jogo.motor];
+      if (!definicao) {
+        console.log(`  ${jogo.id} (${jogo.motor}): sem métrica de desafio`);
+        continue;
+      }
+      const porNivel = Object.entries(jogo.niveis).map(([nivel, fases]) => {
+        const medidos = FASES_MARCO.map((f, i) => `${fases[f - 1]?.metricas?.[definicao.metrica] ?? "-"}/${definicao.marcos[nivel][i]}`);
+        return `${nivel} ${medidos.join(" ")}`;
+      });
+      console.log(`  ${jogo.id} · ${definicao.metrica}: ${porNivel.join(" · ")}`);
+    }
+  }
   if (args.has("--jogo")) {
     const jogoPedido = argv[argv.indexOf("--jogo") + 1];
     if (!jogoPedido || jogoPedido.startsWith("--")) throw new Error("informe o id: --jogo <id>");
@@ -62,8 +78,12 @@ if (args.has("--json")) {
   );
   console.log(
     `linha de base ${baseline.geradoEm} ${baseline.hashCatalogo}${politica.catalogoMudou ? " (catálogo mudou desde então)" : ""}: ` +
-      `${politica.pendentes.length} pendentes, ${politica.resolvidos.length} resolvidos`,
+      `${politica.pendentes.length} pendentes, ${politica.resolvidos.length} resolvidos, ${politica.retirados.length} de critério retirado`,
   );
+  const porTicket = {};
+  politica.registrados.forEach((a) => (porTicket[a.ticket] = (porTicket[a.ticket] ?? 0) + 1));
+  console.log(`desafio (14b): ${politica.registrados.length} achados com ticket dono ${JSON.stringify(porTicket)}`);
+  for (const p of politica.pendenciasSemAchado) console.log(`  pendência sem achado (revisar o registro): ${p.id} → ${p.ticket}`);
   for (const a of [...politica.novos, ...politica.estritos]) console.log(`  REPROVA ${a.id}: ${a.detalhe}`);
   for (const id of politica.migradosDesconhecidos) console.log(`  REPROVA migrado desconhecido: ${id}`);
   console.log(

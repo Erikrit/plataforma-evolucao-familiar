@@ -15,6 +15,131 @@
     "2026-12-16 (PILOTO-01, ticket 04): cobrinha-no-saida migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam tabuleiros próprios de 6 cobras pela curva do Conselho aprovada pelo Presidente em 15/12/2026 (profundidade 3/4/5, bloqueios que não caem e sobem de nível a nível, segmentos 26–48); Fácil f4 v1 e f9 v1 trocadas por decisão do Presidente; a referência Nó de saída segue no Fácil f13.",
     "2026-12-17 (PILOTO-01, ticket 05): feira-quintal migrado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam pedidos próprios em que o nível sobe a composição (tipos por pedido) e a fase sobe a quantidade, conforme os pareceres de especialista-jogos, pedagogia, desenvolvimento-infantil e ux-ui; Fácil aceito intacto; tempo pelo nível mais exigente da fase por decisão do Presidente.",
     "2026-12-18 (PILOTO-01, ticket 13): canais-jardim entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com cenários próprios por nível gerados pela matriz da revisão v1 aceita (giro → bifurcação → comportas → reservatório → três canteiros → escolha entre caminhos), sem deslocamento de fase.",
-    "2026-12-18 (PILOTO-01, ticket 14): quebra-cabeca-clareira entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com fases próprias por nível geradas pela matriz figuras → figuras parecidas → cortes horizontais (scripts/gerar-quebra-cabeca.mjs), protótipo aprovado no Fácil f8, sem deslocamento de fase."
+    "2026-12-18 (PILOTO-01, ticket 14): quebra-cabeca-clareira entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; título novo, com fases próprias por nível geradas pela matriz figuras → figuras parecidas → cortes horizontais (scripts/gerar-quebra-cabeca.mjs), protótipo aprovado no Fácil f8, sem deslocamento de fase.",
+    "2026-12-19 (PILOTO-01, ticket 14b): régua de desafio por mecânica (REGUA_DESAFIO) e fim do portão progressao-nivel. Os achados de desafio existentes ficam em `pendencias`, cada um com ticket dono antes do 19; diagnóstico, nunca PASS geral. Só critérios de desafio (piso, marco, desafio, cresce-cedo) podem ser registrados assim."
+  ],
+  "notaPendencias": "Achados de desafio (14b) com ticket dono, pelos ids exatos (npm run regua:niveis -w @pef/api -- --jogo <id>). Achado novo no mesmo jogo reprova; retirar o id quando o ticket dono corrigir.",
+  "pendencias": [
+    {
+      "ticket": "14m-desafio-fiscalizados",
+      "jogo": "historias-cenas",
+      "ids": [
+        "historias-cenas|expert|f1|v0|piso",
+        "historias-cenas|expert|f3|v0|marco",
+        "historias-cenas|expert|f5|v0|marco",
+        "historias-cenas|expert|f8|v0|marco"
+      ]
+    },
+    {
+      "ticket": "14f-sudoku-niveis",
+      "jogo": "sudoku-figuras",
+      "ids": [
+        "sudoku-figuras|facil|f6|v0|desafio",
+        "sudoku-figuras|facil|f11|v0|desafio",
+        "sudoku-figuras|medio|f1|v0|piso",
+        "sudoku-figuras|medio|f6|v0|desafio",
+        "sudoku-figuras|dificil|f3|v0|desafio",
+        "sudoku-figuras|expert|f1|v0|piso"
+      ]
+    },
+    {
+      "ticket": "14e-ordenacao-niveis",
+      "jogo": "forme-palavra",
+      "ids": [
+        "forme-palavra|dificil|f15|v0|marco",
+        "forme-palavra|expert|f15|v0|marco"
+      ]
+    },
+    {
+      "ticket": "14e-ordenacao-niveis",
+      "jogo": "menor-maior",
+      "ids": [
+        "menor-maior|expert|f15|v0|marco"
+      ]
+    },
+    {
+      "ticket": "14k-trilha-inicio",
+      "jogo": "trilha-estrelas",
+      "ids": [
+        "trilha-estrelas|facil|f3|v0|marco",
+        "trilha-estrelas|facil|f5|v0|marco",
+        "trilha-estrelas|facil|f5|v0|cresce-cedo"
+      ]
+    },
+    {
+      "ticket": "14m-desafio-fiscalizados",
+      "jogo": "trilha-estrelas",
+      "ids": [
+        "trilha-estrelas|medio|f5|v0|cresce-cedo",
+        "trilha-estrelas|dificil|f5|v0|cresce-cedo",
+        "trilha-estrelas|expert|f5|v0|cresce-cedo"
+      ]
+    },
+    {
+      "ticket": "14h-cristais-niveis",
+      "jogo": "jardim-cristais",
+      "ids": [
+        "jardim-cristais|*|f0|v0|desafio"
+      ]
+    },
+    {
+      "ticket": "14l-cobrinha-desafio",
+      "jogo": "cobrinha-no-saida",
+      "ids": [
+        "cobrinha-no-saida|facil|f13|v0|desafio",
+        "cobrinha-no-saida|facil|f15|v0|desafio",
+        "cobrinha-no-saida|medio|f5|v0|cresce-cedo",
+        "cobrinha-no-saida|expert|f5|v0|cresce-cedo"
+      ]
+    },
+    {
+      "ticket": "14i-orquestra-niveis",
+      "jogo": "orquestra-bosque",
+      "ids": [
+        "orquestra-bosque|facil|f9|v0|desafio",
+        "orquestra-bosque|facil|f14|v0|desafio",
+        "orquestra-bosque|expert|f1|v0|piso"
+      ]
+    },
+    {
+      "ticket": "14m-desafio-fiscalizados",
+      "jogo": "feira-quintal",
+      "ids": [
+        "feira-quintal|facil|f6|v0|desafio"
+      ]
+    },
+    {
+      "ticket": "14-quebra-cabeca-clareira",
+      "jogo": "quebra-cabeca-clareira",
+      "ids": [
+        "quebra-cabeca-clareira|facil|f1|v0|piso",
+        "quebra-cabeca-clareira|facil|f3|v0|marco",
+        "quebra-cabeca-clareira|facil|f3|v0|desafio",
+        "quebra-cabeca-clareira|facil|f6|v0|desafio",
+        "quebra-cabeca-clareira|facil|f9|v0|desafio",
+        "quebra-cabeca-clareira|facil|f11|v0|desafio",
+        "quebra-cabeca-clareira|medio|f1|v0|piso",
+        "quebra-cabeca-clareira|medio|f4|v0|desafio",
+        "quebra-cabeca-clareira|medio|f6|v0|desafio",
+        "quebra-cabeca-clareira|medio|f8|v0|marco",
+        "quebra-cabeca-clareira|medio|f8|v0|desafio",
+        "quebra-cabeca-clareira|medio|f10|v0|desafio",
+        "quebra-cabeca-clareira|medio|f12|v0|desafio",
+        "quebra-cabeca-clareira|dificil|f1|v0|piso",
+        "quebra-cabeca-clareira|dificil|f2|v0|desafio",
+        "quebra-cabeca-clareira|dificil|f3|v0|marco",
+        "quebra-cabeca-clareira|dificil|f4|v0|desafio",
+        "quebra-cabeca-clareira|dificil|f5|v0|marco",
+        "quebra-cabeca-clareira|dificil|f6|v0|desafio",
+        "quebra-cabeca-clareira|dificil|f8|v0|marco",
+        "quebra-cabeca-clareira|dificil|f10|v0|desafio",
+        "quebra-cabeca-clareira|expert|f1|v0|piso",
+        "quebra-cabeca-clareira|expert|f4|v0|desafio",
+        "quebra-cabeca-clareira|expert|f5|v0|marco",
+        "quebra-cabeca-clareira|expert|f5|v0|desafio",
+        "quebra-cabeca-clareira|expert|f9|v0|desafio",
+        "quebra-cabeca-clareira|expert|f15|v0|desafio"
+      ]
+    }
   ]
 }

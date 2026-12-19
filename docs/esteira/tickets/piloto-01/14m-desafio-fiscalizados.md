@@ -1,0 +1,28 @@
+# 14m — Desafio dos títulos fiscalizados: Trilha M/D/E, Histórias Expert e Feira Fácil
+
+**Status:** PENDING
+
+**Bloqueado por:** 14b, 14k
+
+**Condição de liberação:** 14b concluído; 14k concluído (mesmo catálogo da Trilha). Correção aberta por FAIL demonstrado na régua 14b (ticket 14b: "Trilha e Canais seguem PASS na régua nova, ou o achado vira correção antes do 19"; GOV-JOG-19-01: correções comprovadas antes do 19).
+
+**Risco:** medio (catálogos de títulos já aceitos; sem schema, autorização ou dados reais). Mudança em fase aceita pelo Presidente pede o aceite aplicável.
+
+**Costura:** catálogo de cada título → régua estrita 14b → teste de solução/simulação existente → amostra no 14j.
+
+## Achados (régua 14b, base bfaecd5)
+
+Reproduzir: `npm run regua:niveis -w @pef/api -- --jogo <id>`.
+
+| Jogo | Achado | Ids |
+|---|---|---|
+| trilha-estrelas | Médio, Difícil e Expert: desvios 1 → 1, 2 → 2 e 3 → 3 da f1 à f5, pedras e contorno sem crescer (o percurso cresce, mas distância não é desafio) | `trilha-estrelas\|medio\|f5\|v0\|cresce-cedo`, `…\|dificil\|f5…`, `…\|expert\|f5…` |
+| historias-cenas | Expert começa igual ao Difícil (candidatos 3) e fica abaixo dos marcos 4/5/6/7 nas f1/3/5/8 | `historias-cenas\|expert\|f1\|v0\|piso`, `…\|f3\|v0\|marco`, `…\|f5\|v0\|marco`, `…\|f8\|v0\|marco` |
+| feira-quintal | Fácil: composição cai de 5 para 4 da f5 para a f6 | `feira-quintal\|facil\|f6\|v0\|desafio` |
+
+## Critérios
+
+- [ ] Trilha Médio, Difícil e Expert crescem cedo (f1 → f5) em desvios obrigatórios ou em pedras/contorno relevantes, sem precisão motora ou cronômetro; f6–15 e Expert sem regressão; provas de desvio e simulação do 14a/14k verdes.
+- [ ] Histórias Expert com piso e marcos do 14b (candidatos: posições com mais de uma peça e intrusas plausíveis), distinto do Difícil desde a f1.
+- [ ] Feira Fácil sem queda de composição na trilha, mantendo o desenho do ticket 05 (nível sobe composição, fase sobe quantidade).
+- [ ] Retirar as pendências correspondentes de `regua-niveis-migrados.json`; régua estrita com zero achados nesses títulos; QG-1, revisão e verificador; amostras no 14j e aceite humano onde a fase alterada tinha aceite.

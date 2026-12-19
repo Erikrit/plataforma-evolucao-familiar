@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m
 
-**Condição de liberação:** 14 reaceito, 14b–14i e 14k concluídos. Aprovação L2 GOV-JOG-19-01..03.
+**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l e 14m concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
