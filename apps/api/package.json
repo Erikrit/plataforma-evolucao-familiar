@@ -62,6 +62,7 @@
     "sudoku:gerar": "node scripts/gerar-sudoku-niveis.mjs",
     "letra:gerar": "node scripts/gerar-letra-niveis.mjs",
     "cristais:gerar": "node scripts/gerar-cristais-niveis.mjs",
+    "orquestra:gerar": "node scripts/gerar-orquestra-niveis.mjs",
     "silhuetas:medir": "node scripts/medir-silhuetas.mjs",
     "test:regua-niveis": "node --test scripts/regua-niveis.test.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",

@@ -1109,6 +1109,12 @@ function desenhoCristais(linhas) {
   }).join(",")).join("/");
 }
 
+/** Orquestra (14b): unidades a memorizar; nota repetida em seguida não é unidade nova. */
+const unidadesOrquestra = (seq) => [...seq].filter((nota, i) => i === 0 || nota !== seq[i - 1]);
+/** Orquestra: ecos, pares de unidades da mesma nota, sempre com outra no meio. Segurar a nota não soma (14i). */
+export const ecosOrquestra = (seq) =>
+  unidadesOrquestra(seq).reduce((total, nota, i, notas) => total + notas.slice(i + 1).filter((outra) => outra === nota).length, 0);
+
 /**
  * Ticket 14b (GOV-JOG-19-03): grafo de quem bloqueia quem, com a regra do tabuleiro (cobra sai pela cabeça, em
  * linha reta, e para em qualquer corpo à frente). `essenciais` conta só as precedências da redução transitiva:
@@ -1197,18 +1203,12 @@ const MOTORES = {
         for (let i = 1; i < seq.length; i += 1) {
           if (seq[i] === seq[i - 1]) consecutivos += 1;
         }
-        for (let i = 0; i < seq.length; i += 1) {
-          for (let j = i + 2; j < seq.length; j += 1) {
-            if (seq[i] === seq[j]) ecos += 1;
-          }
-        }
+        ecos += ecosOrquestra(seq);
       }
       const texto = sequencias.join("");
-      // 14b: unidades a memorizar na maior sequência (nota repetida em seguida não é unidade nova).
-      const unidades = (seq) => [...seq].filter((nota, i) => i === 0 || nota !== seq[i - 1]).length;
       return {
         metricas: {
-          span: Math.max(...sequencias.map((seq) => (typeof seq === "string" ? unidades(seq) : 0))),
+          span: Math.max(...sequencias.map((seq) => (typeof seq === "string" ? unidadesOrquestra(seq).length : 0))),
           toques: texto.length,
           musicos: new Set(texto).size,
           ecos,
@@ -1217,7 +1217,8 @@ const MOTORES = {
         falhas,
       };
     },
-    chave: (sequencias) => sequencias.join("/"),
+    // 14i: as mesmas três sequências em outra ordem são o mesmo conteúdo a memorizar.
+    chave: (sequencias) => sequencias.toSorted().join("/"),
   },
   feira: {
     variantes: (config) => config.cenarios ?? [],

@@ -19,6 +19,7 @@ import { gerarConjuntosLetra, LEXICO, semAcento, serializarDados as serializarDa
 import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { gerarNumerosNiveis, serializarDados as serializarDadosNumeros } from "./gerar-numeros-niveis.mjs";
+import { ehMelodia, gerarMelodiasOrquestra, serializarDados as serializarDadosOrquestra } from "./gerar-orquestra-niveis.mjs";
 import { gerarGradesSudoku, serializarDados as serializarDadosSudoku } from "./gerar-sudoku-niveis.mjs";
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { avaliarConfiguracao, deduzirSudoku } from "./lib-regua-jogos.mjs";
@@ -981,6 +982,113 @@ test("Jardim dos Cristais: quem só olha a combinação imediata gasta mais joga
   }
 });
 
+// PILOTO-01, ticket 14i (PIL-P03-09..11): Orquestra do Bosque com melodias próprias por nível.
+const orquestraDe = (fase, nivel) => configDoNivel(fase.configuracao, nivel).cenarios;
+const cadaOrquestra = (conferir, niveis = NIVEIS) => {
+  for (const nivel of niveis) realDe("orquestra-bosque").fases.forEach((fase, i) =>
+    orquestraDe(fase, nivel).forEach((sequencias, v) => conferir(sequencias, { nivel, i, v, fase, onde: `${nivel} fase ${fase.numero} variante ${v + 1}` })));
+};
+const toquesDe = (sequencias) => sequencias.join("").length;
+
+test("Orquestra do Bosque passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("orquestra-bosque"));
+  assert.ok(!pendencias.some((p) => p.jogo === "orquestra-bosque"), "os ids do 14i saíram");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "orquestra-bosque").map((a) => a.id), []);
+  const { niveis, status } = real.jogos.find((j) => j.id === "orquestra-bosque");
+  assert.equal(status, "PASS");
+  const curva = (nome) => Object.fromEntries(NIVEIS.map((n) => [n, niveis[n].map((f) => f.metricas[nome])]));
+  assert.deepEqual(curva("span"), {
+    facil: [3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6],
+    medio: [4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 7, 7],
+    dificil: [5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7],
+    expert: [6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7],
+  });
+  const { facil: _facil, ...ecosDeCima } = curva("ecos");
+  assert.deepEqual(ecosDeCima, {
+    medio: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6],
+    dificil: [1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8],
+    expert: [1, 1, 2, 2, 2, 3, 3, 4, 5, 6, 7, 8, 8, 9, 10],
+  });
+  for (const nivel of NIVEIS) assert.ok(niveis[nivel].every((f) => f.variantes.length === 2), `${nivel}: duas variantes`);
+});
+
+test("Orquestra do Bosque: o Fácil mantém os comprimentos que já tinha e as referências da especificação (ORQ-03)", () => {
+  const { fases } = realDe("orquestra-bosque");
+  assert.deepEqual(fases.map((f) => orquestraDe(f, "facil")[0].map((s) => s.length).join("/")), [
+    "2/2/3", "2/3/3", "2/3/4", "3/3/4", "3/4/4", "3/4/4", "3/4/5", "3/4/5", "3/4/5", "4/4/5", "4/5/5", "4/5/6", "4/5/6", "5/6/6", "5/6/7",
+  ]);
+  assert.deepEqual([3, 8, 13].map((n) => orquestraDe(fases[n - 1], "facil")[0].join("/")), ["SO/CSR/OCSR", "COR/SCOR/OSRCO", "ROCS/CRSRO/SCOSRC"]);
+});
+
+test("Orquestra do Bosque: nenhuma rodada dos níveis próprios se repete no jogo nem está contida em outra da mesma fase", () => {
+  const vistas = new Map();
+  cadaOrquestra((sequencias, { onde }) => sequencias.forEach((s) => vistas.set(s, onde)), ["facil"]);
+  cadaOrquestra((sequencias, { onde }) => {
+    for (const s of sequencias) {
+      assert.ok(!vistas.has(s), `${onde}: ${s} já está em ${vistas.get(s)}`);
+      vistas.set(s, onde);
+      assert.ok(!sequencias.some((outra) => outra !== s && outra.includes(s)), `${onde}: ${s} é pedaço de outra rodada`);
+    }
+  }, NIVEIS.slice(1));
+});
+
+test("Orquestra do Bosque: do Médio em diante são melodias dos seis músicos, sem escala corrida nem vaivém (HOM-08E-05)", () => {
+  cadaOrquestra((sequencias, { onde }) => {
+    assert.equal(new Set(sequencias.join("")).size, 6, onde);
+    for (const s of sequencias) assert.ok(ehMelodia(s), `${onde}: ${s}`);
+  }, NIVEIS.slice(1));
+  assert.ok(ehMelodia("SCOR"));
+  for (const [s, motivo] of [["SOCRT", "escala corrida"], ["SOSO", "vaivém"], ["SEOT", "saltos grandes"], ["TEETE", "motivo de duas notas"]]) assert.equal(ehMelodia(s), false, motivo);
+});
+
+test("Orquestra do Bosque: sem pressão de tempo nova — nunca mais toques que na antiga cópia deslocada e ao menos 3 s por toque", () => {
+  // Toques da antiga cópia deslocada (antes do 14i), por nível e fase.
+  const antes = {
+    medio: [11, 12, 12, 12, 13, 14, 15, 15, 17, 18, 18, 18, 18, 18, 18],
+    dificil: [12, 13, 14, 15, 15, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18],
+    expert: [14, 15, 15, 17, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18],
+  };
+  const APRESENTAR_S = 0.93; // sinal mais longo (movimento reduzido, 700 ms) e a pausa de 230 ms
+  const jogo = realDe("orquestra-bosque");
+  cadaOrquestra((sequencias, { nivel, i, fase, onde }) => {
+    const toques = toquesDe(sequencias);
+    assert.ok(toques <= antes[nivel][i], onde);
+    assert.ok(tempoBaseDaFase(jogo, fase) / toques - APRESENTAR_S >= 3, onde);
+  }, NIVEIS.slice(1));
+});
+
+test("Orquestra do Bosque: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-orquestra-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosOrquestra(gerarMelodiasOrquestra()));
+});
+
+test("Orquestra do Bosque: o objetivo da fase não conta toques, porque vale nos 4 níveis", () => {
+  for (const { objetivo } of realDe("orquestra-bosque").fases) assert.doesNotMatch(objetivo, /\d/);
+});
+
+test("Orquestra do Bosque: o motor real monta e a partida do jogo conclui todas as variantes dos 4 níveis", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  const { criarPartida, elencoDaPartida } = fonteWeb("componentes/desenvolvimento/jogos/orquestra/partida");
+  let variantes = 0;
+  cadaOrquestra((esperadas, { nivel, v, fase, onde }) => {
+    const { tipo, sequencias } = montarConteudoMotor("orquestra", configDoNivel(fase.configuracao, nivel), () => v);
+    assert.equal(tipo, "orquestra");
+    assert.deepEqual(sequencias, esperadas, onde);
+    const elenco = elencoDaPartida(sequencias);
+    assert.equal(elenco.length, nivel === "facil" ? 4 : 6, onde);
+    const partida = criarPartida(sequencias);
+    for (const [rodada, sequencia] of sequencias.entries()) {
+      partida.finalizarApresentacao(partida.iniciarApresentacao());
+      assert.equal(partida.rodada(), rodada, onde);
+      for (const codigo of sequencia) assert.ok(elenco.includes(codigo) && partida.tocar(codigo).certo, onde);
+    }
+    assert.equal(partida.estado(), "concluida", onde);
+    variantes += 1;
+  });
+  assert.equal(variantes, 4 * 15 * 2);
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -1497,6 +1605,44 @@ test("Jardim dos Cristais negativo: cores renomeadas, espelho, início trivial e
   assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
 });
 
+/** Orquestra real com o nível `nivel` trocado fase a fase por `trocar(indiceFase, cenariosAtuais)`. */
+const orquestraCom = (nivel, trocar) => {
+  const jogo = realDe("orquestra-bosque");
+  return {
+    ...jogo,
+    id: "orquestra-negativo",
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: { cenarios: trocar(i, orquestraDe(fase, nivel)) } } },
+    })),
+  };
+};
+
+test("Orquestra do Bosque negativo: crescer só em toques (a mesma nota repetida em seguida) reprova cresce cedo, platô e marco", () => {
+  const base = orquestraDe(realDe("orquestra-bosque").fases[0], "medio");
+  const relatorio = avaliarNiveisCatalogo([orquestraCom("medio", (i) => base.map((sequencias) => sequencias.map((s) => s + s.at(-1).repeat(i))))]);
+  const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+  assert.equal(relatorio.jogos[0].niveis.medio[14].metricas.toques, toquesDe(base[0]) + 3 * 14);
+  assert.deepEqual(doMedio("progressao-fase"), [], "os toques crescem");
+  assert.deepEqual(doMedio("piso"), []);
+  assert.equal(doMedio("cresce-cedo").length, 1);
+  assert.ok(doMedio("desafio").some((a) => a.regra === "plato"));
+  assert.ok(doMedio("marco").some((a) => a.fase === 15));
+});
+
+test("Orquestra do Bosque negativo: variante equivalente, início trivial e a antiga cópia deslocada reprovam", () => {
+  const doFacil = realDe("orquestra-bosque").fases.map((fase) => orquestraDe(fase, "facil"));
+  const equivalente = avaliarNiveisCatalogo([orquestraCom("expert", (i, [a, b]) => (i === 7 ? [a, a.toReversed()] : [a, b]))]);
+  assert.ok(achadosDe(equivalente, "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2), "trocar a ordem das rodadas não é variante nova");
+
+  const trivial = avaliarNiveisCatalogo([orquestraCom("expert", (i, atuais) => (i === 0 ? doFacil[0] : atuais))]);
+  assert.match(achadosDe(trivial, "piso").find((a) => a.nivel === "expert")?.detalhe ?? "", /span 3 na fase 1; piso do expert: 6/);
+
+  const deslocada = avaliarNiveisCatalogo([orquestraCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+  assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
+  assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
+});
+
 test("Cobrinha: bloqueio transitivo e segmento a mais não aumentam o desafio; precedência essencial e profundidade sim", () => {
   const medir = (cenario) => avaliarConfiguracao("cobrinha", { cenarios: [cenario] }).avaliacoes[0].metricas;
   // A (linha 0, para a direita) é parada por B e por C; B, por C. A → C é transitivo.
@@ -1551,6 +1697,8 @@ test("Sudoku, Orquestra, Feira e Ordenação: casas vazias, toques repetidos, it
   assert.equal(orquestra(["SO", "OS", "SOC"]).span, 3);
   assert.equal(orquestra(["SSOO", "OOSS", "SSOOCC"]).span, 3);
   assert.equal(orquestra(["SOCR", "OS", "SO"]).span, 4);
+  assert.equal(orquestra(["SOOO", "OSSSS", "SOCCC"]).ecos, 0, "nota segurada não é eco");
+  assert.equal(orquestra(["SOS", "SSOSS", "SOC"]).ecos, 2, "nota que volta depois de outra");
 
   const feiraMede = (pedidos) => avaliarConfiguracao("feira", { cenarios: [pedidos] }).avaliacoes[0].metricas.composicao;
   assert.equal(feiraMede([[2, 0, 0], [0, 2, 0], [0, 0, 2]]), 3);
