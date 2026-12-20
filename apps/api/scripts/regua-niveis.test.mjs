@@ -12,6 +12,7 @@ import { CATALOGO_JOGO_ESTRELAS_V2 } from "../prisma/catalogo-jogos-estrelas-v2.
 import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { serializarDados } from "./gerar-estrelas-niveis.mjs";
+import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
 import { avaliarConfiguracao } from "./lib-regua-jogos.mjs";
 import {
@@ -327,6 +328,65 @@ test("Quebra-cabeça da Clareira passa a régua estrita nos 4 níveis × 15 fase
   }
 });
 
+// PILOTO-01, ticket 14c (PIL-P03-09..11; GOV-JOG-19-13, opção 1): Memória com níveis próprios e sombras.
+test("Memória passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência de desafio, com o Fácil intacto", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("memoria"));
+  assert.ok(!pendencias.some((p) => p.jogo === "memoria"), "os 2 ids de platô do 14c saíram");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "memoria").map((a) => a.id), []);
+  const jogo = real.jogos.find((j) => j.id === "memoria");
+  assert.equal(jogo.status, "PASS");
+  for (const nivel of NIVEIS) {
+    assert.equal(jogo.niveis[nivel].length, 15, nivel);
+    for (const fase of jogo.niveis[nivel]) {
+      assert.equal(fase.variantes.length, 2, `${nivel} fase ${fase.fase}`);
+      assert.ok(fase.metricas.pares <= 10, `${nivel} fase ${fase.fase}: no máximo 10 pares (20 cartas)`);
+    }
+  }
+  // Fácil aceito: sem sombra, mesma curva de pares e semelhança.
+  assert.deepEqual(jogo.niveis.facil.map((f) => [f.metricas.pares, f.metricas.semelhanca, f.metricas.sombras]),
+    [[2, 0, 0], [3, 0, 0], [3, 1, 0], [4, 1, 0], [4, 2, 0], [5, 2, 0], [5, 3, 0], [6, 3, 0], [6, 4, 0], [7, 4, 0], [7, 5, 0], [8, 5, 0], [8, 6, 0], [9, 6, 0], [10, 7, 0]]);
+  // Níveis de cima: piso pela semelhança, sombras crescem sem oscilar e nunca cobrem todos os pares.
+  for (const nivel of ["medio", "dificil", "expert"]) {
+    const fases = jogo.niveis[nivel];
+    assert.equal(fases[0].metricas.semelhanca, REGUA_DESAFIO.memoria.marcos[nivel][0], `${nivel}: piso da fase 1`);
+    fases.slice(1).forEach((f, i) => assert.ok(f.metricas.sombras >= fases[i].metricas.sombras, `${nivel} fase ${f.fase}: sombras não caem`));
+    assert.ok(fases.every((f) => f.metricas.sombras < f.metricas.pares), `${nivel}: sempre há par de figuras iguais`);
+    assert.ok(fases[14].metricas.sombras >= 8, `${nivel}: a fase 15 chega a 8 ou mais sombras`);
+  }
+});
+
+test("Memória: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-memoria-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosMemoria(gerarConjuntosMemoria()));
+});
+
+test("Memória: o motor real monta e resolve todas as variantes dos 4 níveis (uma sombra por par de sombra)", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  const memoria = jogosAtivos.find((j) => j.id === "memoria");
+  let variantes = 0;
+  for (const nivel of NIVEIS) {
+    for (const fase of memoria.fases) {
+      const config = configDoNivel(fase.configuracao, nivel);
+      config.conjuntos.forEach((conjunto, indice) => {
+        let sorteios = 0;
+        const { tipo, cartas } = montarConteudoMotor("memoria", config, (limite) => (sorteios++ === 0 ? indice : limite - 1));
+        assert.equal(tipo, "memoria");
+        assert.equal(cartas.length, conjunto.length * 2, `${nivel} fase ${fase.numero} variante ${indice + 1}`);
+        // Resolver pelo id: cada par fecha com exatamente duas cartas; par de sombra tem uma face objeto e uma sombra.
+        for (const par of conjunto) {
+          const doPar = cartas.filter((c) => c.id === par.id);
+          assert.equal(doPar.length, 2, `${nivel} f${fase.numero} ${par.id}`);
+          if (par.faces) assert.deepEqual(doPar.map((c) => c.face).sort(), ["objeto", "sombra"]);
+          else assert.ok(doPar.every((c) => c.face === undefined && c.nome === par.nome));
+        }
+        variantes += 1;
+      });
+    }
+  }
+  assert.equal(variantes, 4 * 15 * 2);
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -523,6 +583,55 @@ test("negativo: início trivial (Médio que começa com o Fácil) reprova o piso
   const piso = achadosDe(relatorio, "piso").find((a) => a.nivel === "medio" && a.fase === 1);
   assert.match(piso?.detalhe ?? "", /decisoes 5 na fase 1; piso do medio: 8/);
   assert.ok(achadosDe(relatorio, "repeticao").some((a) => a.nivel === "medio" && a.fase === 1), "repetição segue fiscalizada");
+});
+
+/** Memória real com o nível `nivel` trocado fase a fase por `conjuntosDe(indiceFase, configAtual)`. */
+const memoriaCom = (nivel, conjuntosDe) => {
+  const memoria = realDe("memoria");
+  return {
+    ...memoria,
+    id: `memoria-${nivel}-negativo`,
+    fases: memoria.fases.map((fase, i) => {
+      const conjuntos = conjuntosDe(i, configDoNivel(fase.configuracao, nivel));
+      return conjuntos ? { ...fase, configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: { conjuntos } } } } : fase;
+    }),
+  };
+};
+
+test("Memória negativo: crescer só em pares (um par por grupo, nenhuma sombra) reprova piso, cresce cedo e platô", () => {
+  const grupos = Object.values(FIGURAS_POR_GRUPO);
+  const conjunto = (i, v) => grupos.slice(0, Math.min(5 + i, 10)).map((g) => {
+    const [simbolo, id, nome] = g[(2 * i + v) % g.length];
+    return { id, nome, simbolo };
+  });
+  const relatorio = avaliarNiveisCatalogo([memoriaCom("medio", (i) => [conjunto(i, 0), conjunto(i, 1)])]);
+  const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+  assert.match(doMedio("piso")[0]?.detalhe ?? "", /semelhanca 0 na fase 1; piso do medio: 2/);
+  assert.equal(doMedio("cresce-cedo").length, 1);
+  assert.ok(doMedio("desafio").some((a) => a.regra === "plato"), "pares a mais não tiram do platô");
+});
+
+test("Memória negativo: sem as sombras (mesmas figuras, pares idênticos), o empate de pares não progride", () => {
+  const semSombra = (conjunto) => conjunto.map((par) => (par.faces ? { id: par.id, nome: par.faces[0].nome, simbolo: par.faces[0].simbolo } : par));
+  const relatorio = avaliarNiveisCatalogo([memoriaCom("medio", (_, config) => config.conjuntos.map(semSombra))]);
+  const progressao = achadosDe(relatorio, "progressao-fase").filter((a) => a.nivel === "medio").map((a) => a.fase);
+  assert.deepEqual(progressao, [2, 4, 8, 11, 14], "fases em que a sombra era o único avanço");
+  assert.deepEqual(achadosDe(relatorio, "repeticao"), [], "a chave é a das figuras: sem sombra não vira solução nova nem repetida");
+});
+
+test("Memória negativo: variante equivalente (mesmas figuras com outra face e outros ids) e início trivial reprovam", () => {
+  const equivalente = avaliarNiveisCatalogo([memoriaCom("expert", (i, config) => {
+    if (i !== 7) return null;
+    const [v0] = config.conjuntos;
+    const renomeada = v0.map((par) => (par.faces ? { id: `${par.id}-b`, nome: par.faces[0].nome, simbolo: par.faces[0].simbolo } : { ...par, id: `${par.id}-b` }));
+    return [v0, renomeada];
+  })]);
+  assert.ok(achadosDe(equivalente, "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2));
+  assert.ok(achadosDe(equivalente, "repeticao").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2));
+  const trivial = avaliarNiveisCatalogo([memoriaCom("dificil", (i, config) => (i === 0 ? configDoNivel(realDe("memoria").fases[0].configuracao, "facil").conjuntos : null))]);
+  const piso = achadosDe(trivial, "piso").find((a) => a.nivel === "dificil" && a.fase === 1);
+  assert.match(piso?.detalhe ?? "", /semelhanca 0 na fase 1; piso do dificil: 4/);
+  assert.ok(achadosDe(trivial, "repeticao").some((a) => a.nivel === "dificil" && a.fase === 1), "repete o Fácil");
 });
 
 test("Cobrinha: bloqueio transitivo e segmento a mais não aumentam o desafio; precedência essencial e profundidade sim", () => {

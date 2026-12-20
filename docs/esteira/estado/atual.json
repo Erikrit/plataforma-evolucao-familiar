@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14p COMPLETED (aguarda publicação); 14c desbloqueado pelo 14p (atualizar o ticket 14c ao assumi-lo); 14q depois. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T00:21:09.227Z",
+  "proximaAcao": "PILOTO-01: 14c COMPLETED técnico (aguarda publicação; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega/homologar). Depois 14q. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T01:51:15.730Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14p COMPLETED (aguarda publicação); 14c desbloqueado pelo 14p (atualizar o ticket 14c ao assumi-lo); 14q depois. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14c COMPLETED técnico (aguarda publicação; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega/homologar). Depois 14q. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14p-remover-jogos-arquivados",
+        "estado": "COMPLETED",
+        "commit": "b2024f0",
+        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+        "qg1": "PASS",
+        "qg2": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+        "mensagemCommit": "feat(jogos): remove do catálogo os 14 jogos arquivados e responde 404 a jogo inativo",
+        "encerradoEm": "2026-12-19"
+      },
       {
         "ticket": "14o-quebra-cabeca-acessibilidade",
         "estado": "COMPLETED",
@@ -228,10 +240,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T00:12:08.189Z",
-        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
-        "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
-        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+        "em": "2026-12-20T01:58:12.344Z",
+        "base": "b2024f06993a9ee2f51b58ba004c1863fcba51b5",
+        "head": "b2024f06993a9ee2f51b58ba004c1863fcba51b5",
+        "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
         "checagens": [
           {
             "nome": "lint",
@@ -291,7 +303,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T00-12-08-189Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T01-58-12-344Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -411,49 +423,39 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+    "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
     "ticketAtivo": {
-      "ticket": "14p-remover-jogos-arquivados",
+      "ticket": "14c-memoria-niveis",
       "estado": "COMPLETED",
-      "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+      "base": "b2024f06993a9ee2f51b58ba004c1863fcba51b5",
       "arquivos": [
         "apps/api/package.json",
-        "apps/api/prisma/carga-oficial.mjs",
-        "apps/api/prisma/catalogo-jogos-barquinho-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-classificar-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-contagem-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-cores-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-diferencas-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-expansao-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-marco1-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-memoria-escolha-e5.mjs",
         "apps/api/prisma/catalogo-jogos-piloto-e5.mjs",
-        "apps/api/prisma/catalogos-oficiais.mjs",
-        "apps/api/scripts/carga-oficial.test.mjs",
-        "apps/api/scripts/check-cat-03.mjs",
-        "apps/api/scripts/check-cat-04.mjs",
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/qg-cat-trilhas.mjs",
+        "apps/api/prisma/catalogo-jogos-memoria-niveis-dados.mjs",
+        "apps/api/prisma/silhuetas-memoria.mjs",
+        "apps/api/scripts/gerar-memoria-niveis.mjs",
+        "apps/api/scripts/medir-silhuetas.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/lib-regua-niveis.mjs",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "apps/api/scripts/regua-niveis.test.mjs",
         "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/scripts/servico-jogos.test.mjs",
-        "apps/api/scripts/smoke-e5.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/servico-jogos.ts",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "package.json"
+        "apps/web/package.json",
+        "apps/web/scripts/memoria-sombras.test.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-memoria.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
+        "docs/esteira/FILA.md"
       ],
-      "qg2": "PASS",
       "qg1": "PASS",
-      "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
-      "mensagemCommit": "feat(jogos): remove do catálogo os 14 jogos arquivados e responde 404 a jogo inativo\n\nGOV-JOG-19-14: catálogo, carga, régua e checks só com os 16 ativos; a carga desativa os removidos sem apagar,\ne abrir, expirar e concluir fase de jogo inativo respondem 404 antes do motor, sem gravar progresso.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
+      "qg2": "PENDENTE_ENTREGA",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T00-12-08-189Z.json",
-        "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json",
-        "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-20T00-06-23-934Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T01-58-12-344Z.json"
       ],
-      "resumo": "16 ativos, hash por nível igual (sha256:2845f990…); carga só updateMany ativo:false (qg:cat-trilhas: base com 14 ativos → 14 inativos sem apagar); exigirFase 404 \"Jogo não encontrado.\" em abrir/expirar/concluir; check:catalogo-visual falha pré-existente fora do diff."
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
+      "mensagemCommit": "feat(jogos): Memória com níveis próprios e sombras como dimensão de desafio\n\nMédio, Difícil e Expert ganham conjuntos próprios (até 10 pares) em que semelhança e pares figura↔sombra da curadoria\nde silhuetas crescem fase a fase; o Fácil aceito fica intacto e a Memória passa à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "resumo": "memoria estrita PASS com 0 achados (120 configs; curvas M 5/2/0→10/7/8, D 6/4/0→10/7/9, E 7/5/0→10/7/9); 2 ids de platô retirados; silhuetas:medir PASS (43×217, limiar 0,70); textos neutros nas 15 fases (inclui Fácil) e instruções com sombra aguardam ratificação humana; verificar-tela/acessibilidade da l.39 pendentes para entrega e /homologar."
     }
   },
   "demandasConcluidas": [

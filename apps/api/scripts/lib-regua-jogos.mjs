@@ -7,6 +7,7 @@
  * qualquer falha reprova o catálogo.
  */
 import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
+import { silhuetaDe, simboloEfetivo } from "../prisma/silhuetas-memoria.mjs";
 import { trilhaDaFase } from "../prisma/trilhas-jogos.mjs";
 
 /**
@@ -349,7 +350,8 @@ const MEDIDA_MIN_FIGURA = 60;
  */
 const METRICAS = {
   labirinto: { principal: "decisoes", secundarias: [], naoCaem: ["passos"], extras: ["juncoes", "becos"] },
-  memoria: { principal: "pares", secundarias: ["semelhanca"] },
+  // PILOTO-01, ticket 14c (GOV-JOG-19-13): pares figura↔sombra válidos são outra dimensão da mesma habilidade.
+  memoria: { principal: "pares", secundarias: ["semelhanca", "sombras"] },
   // Homologação de 2026-11-27: "parecidas" mede o quanto as distrações confundem (letra/pista)
   // e desempata a progressão; "proporcao" é a fração das distrações que são parecidas.
   escolha: { principal: "opcoes", secundarias: ["semelhanca", "parecidas"], extras: ["proporcao"] },
@@ -402,6 +404,64 @@ const normalizar = (texto) =>
   texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").trim();
 const palavras = (texto) => normalizar(texto).split(/\s+/).filter(Boolean);
 const igualVisivel = (a, b) => a.simbolo === b.simbolo && normalizar(a.nome) === normalizar(b.nome);
+const citaNomeInteiro = (texto, nome) => ` ${palavras(texto).join(" ")} `.includes(` ${palavras(nome).join(" ")} `);
+
+/** Face objeto de um par da Memória: a que nomeia a figura (o item simples é a própria face). */
+export const objetoDaMemoria = (item) => {
+  const faces = Array.isArray(item.faces) ? item.faces : [item];
+  return faces.find((face) => (face.face ?? "objeto") === "objeto") ?? faces[0];
+};
+
+/** Solução de um conjunto da Memória: as figuras pelo símbolo efetivo, sem face, ordem nem id (14c). */
+export const chaveMemoria = (conjunto) => conjunto.map((item) => simboloEfetivo(objetoDaMemoria(item).simbolo)).sort().join(",");
+
+/**
+ * Pares figura↔sombra válidos da Memória (14c, GOV-JOG-19-13): exatamente uma face objeto e uma sombra do mesmo
+ * símbolo efetivo, figura da curadoria de silhuetas (forma renderizada, `prisma/silhuetas-memoria.mjs`), com a
+ * descrição curada como nome acessível, sem figura de contorno próximo no conjunto, sem citar o nome de outra figura e
+ * sem repetir a descrição de outra sombra. Par normal mede 0; sombra inválida não conta e reprova.
+ */
+function medirSombras(conjunto, objetos) {
+  const falhas = [];
+  const presentes = objetos.map((o) => simboloEfetivo(o.simbolo));
+  const descricoes = new Set();
+  let validas = 0;
+  for (const item of conjunto) {
+    const faces = Array.isArray(item.faces) ? item.faces : null;
+    if (!faces) {
+      if (item.face === "sombra") falhas.push(["sombra", `“${item.nome}” com as duas cartas em sombra`]);
+      continue;
+    }
+    const tipos = faces.map((face) => face.face ?? "objeto");
+    if (!tipos.includes("sombra")) continue;
+    const motivos = [];
+    const objeto = faces.find((face) => (face.face ?? "objeto") === "objeto");
+    const sombra = faces.find((face) => face.face === "sombra");
+    if (faces.length !== 2 || !objeto || tipos.filter((t) => t === "sombra").length !== 1) {
+      motivos.push(`par “${item.id}” sem exatamente uma face objeto e uma sombra`);
+    } else {
+      const efetivo = simboloEfetivo(objeto.simbolo);
+      const curadoria = silhuetaDe(objeto.simbolo);
+      if (simboloEfetivo(sombra.simbolo) !== efetivo) {
+        motivos.push(`sombra ${sombra.simbolo} no par de ${objeto.simbolo}`);
+      } else if (!curadoria) {
+        motivos.push(`${objeto.simbolo} fora da curadoria de silhuetas`);
+      } else {
+        if (sombra.nome !== curadoria.descricao) motivos.push(`descrição da sombra de ${objeto.simbolo} fora da curadoria`);
+        const parecidas = presentes.filter((s) => curadoria.proximas.includes(s));
+        if (parecidas.length) motivos.push(`sombra de ${objeto.simbolo} confundível com ${parecidas.join(" ")}`);
+        const citadas = objetos.filter((o) => citaNomeInteiro(sombra.nome, o.nome));
+        if (citadas.length) motivos.push(`a sombra de ${objeto.simbolo} cita ${listaNomes(citadas.map((o) => o.nome))}`);
+      }
+      const descricao = normalizar(sombra.nome);
+      if (descricoes.has(descricao)) motivos.push(`duas sombras com a descrição “${sombra.nome}”`);
+      descricoes.add(descricao);
+    }
+    if (motivos.length) falhas.push(["sombra", motivos.join("; ")]);
+    else validas += 1;
+  }
+  return { validas, falhas };
+}
 const listaNomes = (nomes) => nomes.map((nome) => `“${nome}”`).join(", ");
 
 /**
@@ -1759,8 +1819,9 @@ const MOTORES = {
       for (const item of conjunto) {
         const faces = Array.isArray(item.faces) ? item.faces : [item];
         // A face objeto nomeia a figura; a outra (sombra) não pode repetir esse nome.
-        const objeto = faces.find((face) => (face.face ?? "objeto") === "objeto") ?? faces[0];
-        if (objetos.some((outro) => igualVisivel(outro, objeto))) {
+        const objeto = objetoDaMemoria(item);
+        // 14c: a carta mostra a figura; o mesmo símbolo efetivo em dois pares é ambíguo, mesmo com nomes diferentes.
+        if (objetos.some((outro) => simboloEfetivo(outro.simbolo) === simboloEfetivo(objeto.simbolo))) {
           falhas.push(["resposta-unica", `dois pares com a mesma figura “${objeto.nome}”`]);
         }
         objetos.push(objeto);
@@ -1773,11 +1834,15 @@ const MOTORES = {
         }
       }
       if (vazamentos.length) falhas.push(["rotulo", `a sombra mostra o nome do objeto (${listaNomes(vazamentos)})`]);
+      const sombras = medirSombras(conjunto, objetos);
+      falhas.push(...sombras.falhas);
       // Semelhança: pares menos grupos distintos (mais pares do mesmo grupo, mais difícil).
       const grupos = new Set(objetos.map((o, i) => grupoDe(o.simbolo) ?? `sem-grupo-${i}`));
-      return { metricas: { pares: contagem.size, semelhanca: contagem.size - grupos.size }, falhas };
+      return { metricas: { pares: contagem.size, semelhanca: contagem.size - grupos.size, sombras: sombras.validas }, falhas };
     },
-    chave: (conjunto) => conjunto.map((item) => item.id).sort().join(","),
+    // 14c (GOV-JOG-19-13): a solução é o conjunto de figuras, pelo símbolo efetivo; trocar a face, a ordem ou o id
+    // das mesmas figuras não faz solução nova.
+    chave: (conjunto) => chaveMemoria(conjunto),
   },
   escolha: {
     variantes: (config) => config.conjuntos ?? [],

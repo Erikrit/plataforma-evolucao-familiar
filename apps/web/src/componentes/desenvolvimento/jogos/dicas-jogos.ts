@@ -79,7 +79,7 @@ export function dicaMemoria({
   nivel,
   sortear = (limite: number) => Math.floor(Math.random() * limite),
 }: Readonly<{
-  cartas: readonly Readonly<{ id: string }>[];
+  cartas: readonly Readonly<{ id: string; face?: "objeto" | "sombra" }>[];
   viradas: readonly number[];
   encontradas: readonly number[];
   nivel: number;
@@ -101,7 +101,10 @@ export function dicaMemoria({
   }
   if (viradas.length !== 1) {
     return {
-      texto: `Comece pela carta ${primeira + 1} e lembre onde viu uma figura igual.`,
+      // 14c: com sombras na mesa, o par pode ser a figura ou a sombra dela; a dica não diz qual.
+      texto: cartas.some((carta) => carta.face === "sombra")
+        ? `Comece pela carta ${primeira + 1} e lembre onde viu o par dela: a mesma figura ou a sombra.`
+        : `Comece pela carta ${primeira + 1} e lembre onde viu uma figura igual.`,
       indicar: [primeira],
     };
   }

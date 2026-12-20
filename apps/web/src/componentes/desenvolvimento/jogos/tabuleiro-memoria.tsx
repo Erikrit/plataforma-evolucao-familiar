@@ -87,9 +87,16 @@ export function TabuleiroMemoria({
     </Text>
   );
   const diferentes = viradas.length === 2;
+  // 14c (GOV-JOG-19-13): com sombras na mesa, o par é a mesma figura ou a figura e a sombra dela.
+  const comSombras = cartas.some((carta) => carta.face === "sombra");
+  const aberta = viradas.length === 1 ? cartas[viradas[0]] : undefined;
   // PIL-P03-07: sem instrução fixa no início; o procedimento fica em Como jogar.
-  const mensagem = diferentes ? "Essas figuras são diferentes. Escolha outra carta para continuar."
-    : viradas.length ? "Encontre a figura igual." : encontradas.length ? "Par encontrado!" : "";
+  const mensagem = diferentes
+    ? comSombras ? "Essas cartas não formam par. Escolha outra carta para continuar."
+      : "Essas figuras são diferentes. Escolha outra carta para continuar."
+    : aberta ? aberta.face === "sombra" ? "Encontre a figura que tem esta sombra."
+      : comSombras ? "Encontre o par: a mesma figura ou a sombra dela." : "Encontre a figura igual."
+    : encontradas.length ? "Par encontrado!" : "";
 
   return (
     <Stack gap="md" className={mesaDeFiguras ? mesa.mesa : undefined}
@@ -110,7 +117,8 @@ export function TabuleiroMemoria({
               <span className={estilos.figura} data-face={figura.face ?? "objeto"} aria-hidden="true">
                 <Figura simbolo={figura.simbolo} />
               </span>
-              <span className={estilos.nomeFigura}>{figura.nome}</span>
+              {/* 14c: a sombra não mostra nome; o leitor de tela ouve a descrição curada do contorno (aria-label). */}
+              {figura.face !== "sombra" && <span className={estilos.nomeFigura}>{figura.nome}</span>}
               {mesaDeFiguras && encontrada && <span className={mesa.marcaPar} aria-hidden="true">✓</span>}
             </>
           ) : (

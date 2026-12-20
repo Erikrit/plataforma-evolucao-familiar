@@ -1,6 +1,8 @@
 # 14c — Memória: níveis próprios
 
-**Status:** BLOCKED — 19/12/2026: aguarda 14p (GOV-JOG-19-14); sem código no ticket ainda.
+**Status:** COMPLETED — 19/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); base b2024f06993a9ee2f51b58ba004c1863fcba51b5.
+
+**QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 14b, 14p
 
@@ -18,11 +20,11 @@ Decisões vigentes: PIL-P03-09..11 (níveis independentes, desafio real por nív
 
 ## Critérios de aceite
 
-- [ ] Memória: Médio, Difícil e Expert com configurações próprias nas 15 fases, sem repetir solução do Fácil nem de outra fase/nível (fim do deslocamento com teto); identidade do jogo preservada, sem pressão de tempo nova.
-- [ ] Fase 1 de cada nível com o piso do 14b para o motor memoria; crescimento perceptível nas primeiras fases e sem regressão da métrica principal até a 15.
-- [ ] Título(s) passam a ser fiscalizados de forma estrita (`regua-niveis-migrados.json`) com zero achados; teste de solução do motor em todas as variantes.
-- [ ] Caso negativo por motor: configuração que cresce só em contagem, variante equivalente ou início trivial reprova no teste.
-- [ ] QG-1, revisão e verificador; QG-2 só pelo gatilho; nenhum PASS geral até o 19.
+- [x] Memória: Médio, Difícil e Expert com configurações próprias nas 15 fases, sem repetir solução do Fácil nem de outra fase/nível (fim do deslocamento com teto); identidade do jogo preservada, sem pressão de tempo nova.
+- [x] Fase 1 de cada nível com o piso do 14b para o motor memoria; crescimento perceptível nas primeiras fases e sem regressão da métrica principal até a 15.
+- [x] Título(s) passam a ser fiscalizados de forma estrita (`regua-niveis-migrados.json`) com zero achados; teste de solução do motor em todas as variantes.
+- [x] Caso negativo por motor: configuração que cresce só em contagem, variante equivalente ou início trivial reprova no teste.
+- [x] QG-1, revisão e verificador; QG-2 só pelo gatilho; nenhum PASS geral até o 19.
 
 ## Complemento 14n (régua, base cc813d3)
 
@@ -48,3 +50,26 @@ Ao assumir o 14c (base bf701e1), a régua raiz avaliava os arquivados e o `pares
 Levantamento já feito, para a retomada (sem código versionado):
 - Silhueta medida na forma renderizada: máscara alfa dos SVGs Twemoji 17.0.3 a 64 px, IoU crua e com recorte centrado, vale a maior; limiar proposto 0,70. Folha de silhuetas revisada à vista: ficam fora vaca (parece porco), cometa (parece folha) e lápis; pares só visuais (lua~banana, sol~girassol, chuva~nuvem, vela~fogo, pássaro~papagaio) entram como próximos.
 - Proposta: tabela curada `apps/api/prisma/silhuetas-memoria.mjs` (41 figuras elegíveis com descrição acessível e próximas), métrica `sombras` com validação estrita, chave canônica pelos símbolos efetivos; curvas testemunha Médio 5/2/0→10/7/8, Difícil 6/4/0→10/7/9, Expert 7/5/0→10/7/9 (um avanço por fase no Expert), a confirmar com o motor real.
+
+## Decisões de implementação
+
+- [curva] Matriz [pares, semelhança, sombras] em `apps/api/scripts/gerar-memoria-niveis.mjs`: Médio 5/2/0 → 10/7/8, Difícil 6/4/0 → 10/7/9, Expert 7/5/0 → 10/7/9 (as testemunhas do Conselho, confirmadas pelo motor real e pela régua); a cada fase sobe pares, semelhança ou sombras, sem oscilar; no máximo 9 de 10 pares em sombra. Saída congelada em `catalogo-jogos-memoria-niveis-dados.mjs`, conferida em teste.
+- [silhuetas] Curadoria em `apps/api/prisma/silhuetas-memoria.mjs` (43 figuras, limiar 0,70; vaca, cometa e lápis fora; pares só visuais marcados como manuais); conferência da forma renderizada por `npm run silhuetas:medir -w @pef/api`, que usa o `sharp` já instalado com o Next (atalho, fora dos testes; sem dependência nova). Cinco descrições reescritas para não usar palavra de outra figura (raio, folha, flor, vela, casco).
+- [métrica] `sombras` conta pares com exatamente uma face objeto e uma sombra do mesmo símbolo efetivo, figura da curadoria, descrição curada como nome acessível, sem figura próxima no conjunto, sem citar o nome de outra figura e sem descrição repetida; sombra inválida reprova e não conta. Dois pares com o mesmo símbolo efetivo são ambíguos mesmo com nomes diferentes. Chave da solução = símbolos efetivos.
+- [textos] Títulos das 15 fases deixam de contar pares (eram compartilhados entre níveis e mentiam nos níveis de cima) e os objetivos viram "Encontre todos os pares." (mantido "Algumas figuras se parecem." onde havia); `instrucoes` e `descricao` citam a sombra. Mensagens da mesa e dica de 1º nível só mudam quando há sombra; o Fácil fica com os textos aceitos. Carta de sombra sem texto visível; leitor de tela ouve a descrição.
+- [fora do escopo] Tempo-base (20 s + 12 s por par do Fácil) e `versao` 2 mantidos, como nas migrações anteriores e pela decisão de não alterar tempo.
+
+## Conclusão
+
+- Fingerprint QG-1: `sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67` (`docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T01-58-12-344Z.json`, refeito após regenerar a FILA); verificador PASS (delta da FILA conferido à parte).
+- Régua: `memoria` estrita, 0 achados nos 4 níveis × 15 fases × 2 variantes; portão incremental PASS; `silhuetas:medir` PASS; dados congelados conferem com o gerador.
+- Pendências: verificação de tela e acessibilidade das sombras (teclado, leitor de tela, toque, contraste, 320/390, paisagem baixa, movimento reduzido) no QG-2 de entrega e no `/homologar`; ratificação humana dos títulos/objetivos neutros (mudam também o texto do Fácil) e das instruções; calibração provisória até a revisão profissional (19).
+
+**mensagemCommit:**
+
+```
+feat(jogos): Memória com níveis próprios e sombras como dimensão de desafio
+
+Médio, Difícil e Expert ganham conjuntos próprios (até 10 pares) em que semelhança e pares figura↔sombra da curadoria
+de silhuetas crescem fase a fase; o Fácil aceito fica intacto e a Memória passa à régua estrita.
+```

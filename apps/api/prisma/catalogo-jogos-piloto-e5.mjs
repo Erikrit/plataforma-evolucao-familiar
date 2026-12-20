@@ -5,13 +5,37 @@
  * Conteúdo gerado e congelado; revisão humana na homologação.
  */
 /* PILOTO-01, ticket 14p (GOV-JOG-19-14): Complete a sequência, arquivada desde o ticket 12, saiu do catálogo. */
-export const CATALOGO_JOGOS_PILOTO_E5 = [
+import { CONJUNTOS_MEMORIA_NIVEIS } from "./catalogo-jogos-memoria-niveis-dados.mjs";
+
+/**
+ * PILOTO-01, ticket 14c (PIL-P03-09..11; GOV-JOG-19-13, opção 1): Médio, Difícil e Expert da Memória com conjuntos
+ * próprios, sem deslocamento de fase; a sombra (figura ↔ silhueta do mesmo objeto) é a dimensão de desafio além dos
+ * pares parecidos. Matriz e gerador em `scripts/gerar-memoria-niveis.mjs`; saída congelada em
+ * `catalogo-jogos-memoria-niveis-dados.mjs`. O Fácil aceito fica na raiz, intacto.
+ * Régua: npm run regua:niveis -w @pef/api -- --jogo memoria
+ */
+function comNiveisDaMemoria(jogos) {
+  return jogos.map((jogo) => (jogo.id !== "memoria" ? jogo : {
+    ...jogo,
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: {
+        ...fase.configuracao,
+        niveis: Object.fromEntries(
+          Object.entries(CONJUNTOS_MEMORIA_NIVEIS).map(([nivel, fases]) => [nivel, { conjuntos: fases[i] }]),
+        ),
+      },
+    })),
+  }));
+}
+
+export const CATALOGO_JOGOS_PILOTO_E5 = comNiveisDaMemoria([
   {
     id: "memoria",
     nome: "Memória de figuras",
-    descricao: "Vire as cartas e encontre as figuras que formam pares.",
+    descricao: "Vire as cartas e encontre os pares de figuras.",
     categoria: "memoria_atencao",
-    instrucoes: "Vire duas cartas de cada vez. Se as figuras forem diferentes, escolha outra carta para começar um novo par.",
+    instrucoes: "Vire duas cartas de cada vez. O par é a mesma figura duas vezes ou, em algumas fases, a figura e a sombra dela. Se as cartas não formarem par, escolha outra carta para começar um novo par.",
     tipoMecanica: "memoria",
     versao: 2,
     faixaEtariaMin: 5,
@@ -21,8 +45,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "2 pares",
-        objetivo: "Encontre os 2 pares de figuras.",
+        titulo: "Primeiros pares",
+        objetivo: "Encontre todos os pares.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -56,8 +80,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "3 pares",
-        objetivo: "Encontre os 3 pares de figuras.",
+        titulo: "Mesa maior",
+        objetivo: "Encontre todos os pares.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -101,8 +125,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "3 pares",
-        objetivo: "Encontre os 3 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Figuras parecidas",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -146,8 +170,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "4 pares",
-        objetivo: "Encontre os 4 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Olhar com calma",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -201,8 +225,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "4 pares",
-        objetivo: "Encontre os 4 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Grupos na mesa",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -256,8 +280,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 pares",
-        objetivo: "Encontre os 5 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mais pares",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -321,8 +345,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "5 pares",
-        objetivo: "Encontre os 5 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Primos de figura",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -386,8 +410,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 pares",
-        objetivo: "Encontre os 6 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mesa cheia",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -461,8 +485,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "6 pares",
-        objetivo: "Encontre os 6 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Lembrar o lugar",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -536,8 +560,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 pares",
-        objetivo: "Encontre os 7 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Muitas cartas",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -621,8 +645,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "7 pares",
-        objetivo: "Encontre os 7 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Figuras da mesma família",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -706,8 +730,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "8 pares",
-        objetivo: "Encontre os 8 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Memória atenta",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -801,8 +825,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "8 pares",
-        objetivo: "Encontre os 8 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Quase iguais",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -896,8 +920,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "9 pares",
-        objetivo: "Encontre os 9 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mesa grande",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1001,8 +1025,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "10 pares",
-        objetivo: "Encontre os 10 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Grande memória",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1764,4 +1788,4 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       }
     ]
   }
-];
+]);

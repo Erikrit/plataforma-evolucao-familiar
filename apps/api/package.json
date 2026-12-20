@@ -56,6 +56,8 @@
     "estrelas:gerar": "node scripts/gerar-estrelas-niveis.mjs",
     "canais:gerar": "node scripts/gerar-canais.mjs",
     "quebra-cabeca:gerar": "node scripts/gerar-quebra-cabeca.mjs",
+    "memoria:gerar": "node scripts/gerar-memoria-niveis.mjs",
+    "silhuetas:medir": "node scripts/medir-silhuetas.mjs",
     "test:regua-niveis": "node --test scripts/regua-niveis.test.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",
     "test:regras-tempo": "node --test scripts/regras-tempo.test.mjs scripts/tempos-jogos.test.mjs",

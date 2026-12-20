@@ -62,7 +62,8 @@ export const PLATO_MAX_FASES_TETO = 5;
  */
 export const REGUA_DESAFIO = {
   // Pares do mesmo grupo visual (candidato confundível); pares sozinhos são carga. Acolhimento 0 no Fácil f1–2.
-  memoria: { metrica: "semelhanca", secundarias: [], marcos: { facil: [0, 1, 2, 3, 6], medio: [2, 3, 4, 5, 6], dificil: [4, 4, 5, 6, 7], expert: [5, 5, 6, 7, 7] }, teto: 7 },
+  // 14c (GOV-JOG-19-13): pares figura↔sombra válidos (recordar a figura pela silhueta) desempatam e avançam o platô.
+  memoria: { metrica: "semelhanca", secundarias: ["sombras"], marcos: { facil: [0, 1, 2, 3, 6], medio: [2, 3, 4, 5, 6], dificil: [4, 4, 5, 6, 7], expert: [5, 5, 6, 7, 7] }, teto: 7 },
   // Bifurcações no caminho mais curto; passos não contam. Caminhos falsos desempatam.
   labirinto: { metrica: "decisoes", secundarias: ["becos"], marcos: { facil: [1, 2, 3, 5, 9], medio: [4, 6, 8, 10, 12], dificil: [7, 9, 11, 12, 13], expert: [9, 11, 12, 13, 14] } },
   // Posições com mais de uma peça possível mais intrusas plausíveis; ordem sem nome e sem pista desempata.

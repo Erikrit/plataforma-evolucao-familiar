@@ -5,7 +5,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ativos, CATALOGO_JOGOS_E5, estaAtivo } from "../prisma/catalogos-oficiais.mjs";
-import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
+import { SILHUETAS, silhuetaDe, simboloEfetivo } from "../prisma/silhuetas-memoria.mjs";
+import { avaliarCatalogo, avaliarConfiguracao, VOCABULARIO_FIGURAS } from "./lib-regua-jogos.mjs";
 
 const fig = (id, nome, simbolo) => ({ id, nome, simbolo });
 
@@ -137,6 +138,74 @@ test("face de sombra com o nome do objeto entrega o par", () => {
   ]);
   assert.deepEqual(falhasDe(relatorio, "rotulo").map((f) => [f.variante, f.detalhe]), [[1, "a sombra mostra o nome do objeto (“Sombra: Gato”)"]]);
   assert.deepEqual(falhasDe(relatorio, "nome-figura"), []);
+});
+
+// ---- PILOTO-01, ticket 14c (GOV-JOG-19-13, opção 1: sombras) ----
+
+/** Par figura↔sombra com a descrição curada (ou outra, para os negativos). */
+const parSombra = (id, nome, simbolo, descricao = silhuetaDe(simbolo)?.descricao ?? "Sombra") => ({
+  id,
+  faces: [{ nome, simbolo, face: "objeto" }, { nome: descricao, simbolo, face: "sombra" }],
+});
+const medirMemoria = (conjunto) => avaliarConfiguracao("memoria", { conjuntos: [conjunto] }).avaliacoes[0];
+const regrasDe = (avaliacao) => avaliacao.falhas.map(([regra, detalhe]) => `${regra}: ${detalhe}`);
+
+test("14c: sombras conta só pares figura↔silhueta válidos; pares idênticos medem 0", () => {
+  const normais = [fig("gato", "Gato", "🐈"), fig("sol", "Sol", "☀️"), fig("trem", "Trem", "🚂")];
+  assert.deepEqual(medirMemoria(normais).metricas, { pares: 3, semelhanca: 0, sombras: 0 });
+  const comSombra = medirMemoria([parSombra("gato", "Gato", "🐈"), parSombra("sol", "Sol", "☀️"), fig("trem", "Trem", "🚂")]);
+  assert.deepEqual(comSombra.falhas, []);
+  assert.deepEqual(comSombra.metricas, { pares: 3, semelhanca: 0, sombras: 2 });
+});
+
+test("14c: sombra inválida não conta e reprova (flag isolado, sombra dupla, símbolo divergente, fora da curadoria)", () => {
+  const casos = [
+    [{ id: "gato", nome: "Gato", simbolo: "🐈", face: "sombra" }, "com as duas cartas em sombra"],
+    [{ id: "gato", faces: [{ nome: "A", simbolo: "🐈", face: "sombra" }, { nome: "B", simbolo: "🐈", face: "sombra" }] }, "sem exatamente uma face objeto e uma sombra"],
+    [{ id: "gato", faces: [{ nome: "Gato", simbolo: "🐈", face: "objeto" }, { nome: silhuetaDe("🐇").descricao, simbolo: "🐇", face: "sombra" }] }, "sombra 🐇 no par de 🐈"],
+    [parSombra("vaca", "Vaca", "🐄", "Sombra com chifres"), "🐄 fora da curadoria de silhuetas"],
+    [parSombra("gato", "Gato", "🐈", "Sombra de bicho"), "descrição da sombra de 🐈 fora da curadoria"],
+  ];
+  for (const [par, motivo] of casos) {
+    const avaliacao = medirMemoria([par, fig("trem", "Trem", "🚂")]);
+    assert.equal(avaliacao.metricas.sombras, 0, motivo);
+    assert.ok(regrasDe(avaliacao).some((r) => r.startsWith("sombra:") && r.includes(motivo)), `${motivo}: ${regrasDe(avaliacao)}`);
+  }
+});
+
+test("14c: forma renderizada — sombra com figura de contorno próximo no conjunto reprova, inclusive par só visual", () => {
+  // 🚀 ~ 🥕 medido (IoU ≥ 0,70); 🍌 ~ 🌙 curadoria manual. Ids e nomes distintos não salvam a silhueta igual.
+  for (const [sombra, outra] of [[parSombra("foguete", "Foguete", "🚀"), fig("cenoura", "Cenoura", "🥕")], [parSombra("banana", "Banana", "🍌"), fig("lua", "Lua", "🌙")]]) {
+    const avaliacao = medirMemoria([sombra, outra, fig("gato", "Gato", "🐈")]);
+    assert.equal(avaliacao.metricas.sombras, 0);
+    assert.ok(regrasDe(avaliacao).some((r) => r.includes("confundível com")), regrasDe(avaliacao).join(" | "));
+  }
+});
+
+test("14c: símbolos equivalentes (☀ e ☀️) em dois pares são a mesma figura, mesmo com nomes e ids diferentes", () => {
+  const avaliacao = medirMemoria([fig("sol", "Sol", "☀️"), fig("sol-2", "Sol da manhã", "☀"), fig("gato", "Gato", "🐈")]);
+  assert.ok(regrasDe(avaliacao).some((r) => r.startsWith("resposta-unica:")), regrasDe(avaliacao).join(" | "));
+});
+
+test("14c: trocar a face, a ordem ou o id das mesmas figuras não é variante nova", () => {
+  const base = [fig("gato", "Gato", "🐈"), fig("sol", "Sol", "☀️"), fig("trem", "Trem", "🚂")];
+  const mesmas = [fig("trem-2", "Trem", "🚂"), parSombra("gato", "Gato", "🐈"), fig("sol", "Sol", "☀")];
+  const relatorio = avaliarCatalogo([jogo("memoria", [{ conjuntos: [base, mesmas] }])]);
+  assert.deepEqual(falhasDe(relatorio, "variedade").map((f) => f.detalhe), ["variante 2 repete a solução da variante 1"]);
+});
+
+test("14c: curadoria de silhuetas — figuras do vocabulário, descrições únicas que não dizem o nome do objeto", () => {
+  const descricoes = Object.values(SILHUETAS).map((s) => s.descricao);
+  assert.equal(new Set(descricoes).size, descricoes.length);
+  for (const { simbolo, descricao, proximas } of Object.values(SILHUETAS)) {
+    assert.ok(VOCABULARIO_FIGURAS[simbolo], `${simbolo} no vocabulário revisado`);
+    const termos = VOCABULARIO_FIGURAS[simbolo];
+    const palavras = descricao.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    assert.ok(!palavras.some((p) => termos.some((t) => p.startsWith(t))), `${simbolo}: “${descricao}” diz o nome`);
+    assert.ok(!proximas.includes(simboloEfetivo(simbolo)));
+  }
+  // Fora da curadoria por contorno ambíguo na folha revisada (vaca, cometa, lápis).
+  for (const fora of ["🐄", "☄️", "✏️"]) assert.equal(silhuetaDe(fora), null);
 });
 
 test("nome e figura divergentes ou sem referência reprovam", () => {
