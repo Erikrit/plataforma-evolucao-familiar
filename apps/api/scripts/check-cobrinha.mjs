@@ -193,4 +193,25 @@ for (const casa of [19, 43]) {
 assert.equal(concluidas, 6, "cada cobra sai uma única vez");
 assert.deepEqual(simultanea.restantes(), []);
 assert.equal(simultanea.tentar(43), null, "partida concluída não aceita toque");
-console.log("COB-ACE: 15 fases, Médio=6, referência, bloqueio, saídas simultâneas, espera, pausa e reinício.");
+
+// PILOTO-01 14l: teste de solução na regra da partida. Tocando só na cauda, cada rodada libera ao menos uma cobra
+// até esvaziar a grade, nos 120 tabuleiros; toque em cobra bloqueada não tira ninguém.
+let jogados = 0;
+for (const fase of jogo.fases) {
+  for (const nivel of NIVEIS_JOGO) {
+    for (const [i, cobras] of configDoNivel(fase.configuracao, nivel).cenarios.entries()) {
+      const jogada = criarPartida(cobras);
+      while (jogada.restantes().length) {
+        const antes = jogada.restantes();
+        for (const cobra of antes) {
+          const saida = jogada.tentar(cobras[cobra].at(-1));
+          if (saida.bloqueador === null) assert.equal(jogada.finalizar(saida), true);
+        }
+        assert.ok(jogada.restantes().length < antes.length, `${nivel} fase ${fase.numero} v${i + 1}: sem saída possível`);
+      }
+      jogados += 1;
+    }
+  }
+}
+assert.equal(jogados, 120);
+console.log("COB-ACE: 15 fases, Médio=6, referência, bloqueio, saídas simultâneas, espera, pausa, reinício e solução dos 120 tabuleiros.");

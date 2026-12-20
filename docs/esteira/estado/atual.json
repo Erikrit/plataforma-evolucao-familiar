@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
-  "atualizadoEm": "2026-12-20T18:16:27.813Z",
+  "proximaAcao": "PILOTO-01: 14l COMPLETED técnico. Próximo elegível pela fila: 14m. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); medida de esperas no Expert e profundidade 3 nas f11, f12 e f14 do Fácil da Cobrinha (14l); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
+  "atualizadoEm": "2026-12-20T19:24:02.954Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,18 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
+    "proximaAcao": "PILOTO-01: 14l COMPLETED técnico. Próximo elegível pela fila: 14m. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); medida de esperas no Expert e profundidade 3 nas f11, f12 e f14 do Fácil da Cobrinha (14l); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14k-trilha-inicio",
+        "estado": "COMPLETED",
+        "commit": "00416d4",
+        "base": "1c61fb34217834c4a1775325a18f6cdc3055785d",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "qg2": "PENDENTE_ENTREGA",
+        "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f"
+      },
       {
         "ticket": "14i-orquestra-niveis",
         "estado": "COMPLETED",
@@ -324,16 +334,16 @@
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
       "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas."
     ],
-    "atualizadoEm": "2026-12-20T18:16:27.813Z",
+    "atualizadoEm": "2026-12-20T19:24:02.954Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T16:26:01.379Z",
-        "base": "1c61fb34217834c4a1775325a18f6cdc3055785d",
-        "head": "1c61fb34217834c4a1775325a18f6cdc3055785d",
-        "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f",
+        "em": "2026-12-20T20:29:28.906Z",
+        "base": "cb36654b329e3445c95eff5f42b5841cdc592082",
+        "head": "cb36654b329e3445c95eff5f42b5841cdc592082",
+        "fingerprint": "sha256:4a29d92c0c7bb93bb6f96fde16dacfb6b828b0fdf1e685fd462386ae03d39347",
         "checagens": [
           {
             "nome": "lint",
@@ -357,10 +367,7 @@
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
+            "exit": 0
           },
           {
             "nome": "check-e4",
@@ -393,7 +400,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T16-26-01-379Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T20-29-28-906Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -513,30 +520,29 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f",
+    "fingerprint": "sha256:4a29d92c0c7bb93bb6f96fde16dacfb6b828b0fdf1e685fd462386ae03d39347",
     "ticketAtivo": {
-      "ticket": "14k-trilha-inicio",
+      "ticket": "14l-cobrinha-desafio",
       "estado": "COMPLETED",
-      "base": "1c61fb34217834c4a1775325a18f6cdc3055785d",
+      "base": "cb36654b329e3445c95eff5f42b5841cdc592082",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-estrelas-niveis-dados.mjs",
-        "apps/api/prisma/catalogo-jogos-estrelas-niveis.mjs",
-        "apps/api/prisma/catalogo-jogos-estrelas-v2.mjs",
-        "apps/api/scripts/estrelas-desvio-catalogo.test.mjs",
+        "apps/api/prisma/catalogo-jogos-cobrinha-v2.mjs",
+        "apps/api/scripts/check-cobrinha.mjs",
+        "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/lib-regua-niveis.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/api/scripts/tempos-jogos.test.mjs",
         "docs/esteira/FILA.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f",
+      "fingerprint": "sha256:4a29d92c0c7bb93bb6f96fde16dacfb6b828b0fdf1e685fd462386ae03d39347",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T16-26-01-379Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T20-29-28-906Z.json"
       ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f",
-      "mensagemCommit": "feat(jogos): Trilha das Estrelas com desvio real desde a fase 3 do Fácil\n\nAs fases 3 a 5 do Fácil se resolviam com cinco toques nas estrelas. Agora têm uma pedra no caminho e a ordem de coleta pesa\ncada vez mais, sem exigir precisão: um toque a mais, por qualquer lado, contorna a pedra. Fases 1, 2 e 6 a 15 não mudam.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "verificadorFingerprint": "sha256:4a29d92c0c7bb93bb6f96fde16dacfb6b828b0fdf1e685fd462386ae03d39347",
+      "mensagemCommit": "feat(jogos): Cobrinha cresce pelas dependências reais entre as cobras\n\nO desafio de Médio e Expert ficava parado e o do Fácil caía na fase 13. 78 tabuleiros novos fazem cada nível exigir mais\nordem entre as cobras, sempre com mais de uma solução; o Nó de saída não muda. No Expert, que já começa na profundidade\nmáxima, a régua passa a medir também quem precisa sair antes de quem.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
     }
   },
   "demandasConcluidas": [

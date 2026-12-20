@@ -52,7 +52,8 @@ export const PLATO_MAX_FASES_TETO = 5;
  * Régua de desafio por mecânica (ticket 14b; pareceres de Especialista em Jogos, Pedagogia e Desenvolvimento
  * Infantil, 19/12/2026, registrados no ticket). `metrica` é o que conta como decisão, discriminação ou
  * planejamento no motor; quantidade, tempo, aparência e exigência motora ficam de fora. `secundarias` são
- * cognitivas da mesma habilidade e só desempatam o "cresce cedo". `marcos` dá, por nível, o mínimo nas fases
+ * cognitivas da mesma habilidade e só desempatam o "cresce cedo" e o platô; `secundariasNoTeto` (14l) só contam no
+ * platô, com a métrica no `teto`. `marcos` dá, por nível, o mínimo nas fases
  * 1/3/5/8/15 da variante mais fácil; os pisos (fase 1) crescem de nível a nível. Até a fase 5 todo nível cresce,
  * mesmo o que começa alto (verificador, 19/12/2026); depois dela, só consolidação breve (`PLATO_MAX_FASES`, 14n,
  * GOV-JOG-19-04). `condicoes` são mínimos em toda fase (opcionalmente só em alguns níveis); `dimensoes` são métricas
@@ -92,9 +93,13 @@ export const REGUA_DESAFIO = {
   "quebra-cabeca": { metrica: "discriminacao", secundarias: ["parecidas"], marcos: { facil: [2, 2, 2, 4, 4], medio: [4, 4, 4, 6, 8], dificil: [6, 6, 6, 8, 8], expert: [8, 8, 8, 8, 8] } },
   // Profundidade real da cadeia de saídas; precedências essenciais desempatam. Bloqueios transitivos e segmentos não contam.
   // GOV-JOG-19-03: solução não única em todo nível e ao menos duas livres no Expert.
+  // 14l: com seis cobras, profundidade 5 e duas livres só cabem 4 ou 5 essenciais; no teto, e só nele, o platô
+  // avança pelas esperas (quem precisa sair antes de quem), outra dimensão da mesma habilidade. Provisório até a
+  // revisão profissional.
   cobrinha: {
     metrica: "profundidade",
     secundarias: ["essenciais"],
+    secundariasNoTeto: ["esperas"],
     marcos: { facil: [1, 1, 2, 2, 3], medio: [3, 3, 3, 3, 3], dificil: [4, 4, 4, 4, 4], expert: [5, 5, 5, 5, 5] },
     teto: 5,
     condicoes: [{ metrica: "ordens", minimo: 2, motivo: "solução única" }, { metrica: "livres", minimo: 2, niveis: ["expert"], motivo: "menos de duas livres no Expert" }],
@@ -129,10 +134,10 @@ export function hashCatalogo(catalogo) {
  */
 function avaliarDesafio(definicao, nivel, lista, registrar) {
   if (!definicao) return;
-  const { metrica, secundarias, marcos, condicoes = [], dimensoes = [] } = definicao;
+  const { metrica, secundarias, secundariasNoTeto = [], marcos, condicoes = [], dimensoes = [] } = definicao;
   const aplicaveis = condicoes.filter((c) => !c.niveis || c.niveis.includes(nivel));
   // 14n (GOV-JOG-19-06): toda métrica usada pela régua é conferida variante a variante antes do mínimo agregado.
-  const usadas = [...new Set([metrica, ...secundarias, ...dimensoes.map((d) => d.metrica), ...aplicaveis.map((c) => c.metrica)])];
+  const usadas = [...new Set([metrica, ...secundarias, ...secundariasNoTeto, ...dimensoes.map((d) => d.metrica), ...aplicaveis.map((c) => c.metrica)])];
   const invalidos = new Set();
   for (const item of lista) {
     item.variantes.forEach((v, k) => {
@@ -192,7 +197,7 @@ function avaliarDesafio(definicao, nivel, lista, registrar) {
  * avanço vem de outra dimensão da mesma habilidade (secundária), nunca de baixar o critério. Contagem,
  * passos e outros esforços fora da régua não contam. Fase não medida interrompe a conta (já tem achado próprio).
  */
-function avaliarPlato({ metrica, secundarias, teto = Infinity }, nivel, lista, medido, registrar) {
+function avaliarPlato({ metrica, secundarias, secundariasNoTeto = [], teto = Infinity }, nivel, lista, medido, registrar) {
   let ref = lista.find((f) => f.fase === 5);
   for (const item of lista.filter((f) => f.fase > 5)) {
     const [agora, antes] = [medido(item), medido(ref)];
@@ -200,11 +205,13 @@ function avaliarPlato({ metrica, secundarias, teto = Infinity }, nivel, lista, m
       ref = agora ? item : null;
       continue;
     }
-    if ([metrica, ...secundarias].some((nome) => agora[nome] > antes[nome])) {
+    const noTeto = antes[metrica] >= teto;
+    const avancam = [metrica, ...secundarias, ...(noTeto ? secundariasNoTeto : [])];
+    if (avancam.some((nome) => agora[nome] > antes[nome])) {
       ref = item;
-    } else if (item.fase - ref.fase > (antes[metrica] >= teto ? PLATO_MAX_FASES_TETO : PLATO_MAX_FASES)) {
-      const limite = antes[metrica] >= teto ? `${PLATO_MAX_FASES_TETO} fases no teto ${teto}` : `${PLATO_MAX_FASES} fases`;
-      registrar(nivel, item.fase, undefined, "desafio", `fases ${ref.fase} → ${item.fase} sem avanço de ${[metrica, ...secundarias].join(", ")}: platô além de ${limite}, estagnação`, "plato");
+    } else if (item.fase - ref.fase > (noTeto ? PLATO_MAX_FASES_TETO : PLATO_MAX_FASES)) {
+      const limite = noTeto ? `${PLATO_MAX_FASES_TETO} fases no teto ${teto}` : `${PLATO_MAX_FASES} fases`;
+      registrar(nivel, item.fase, undefined, "desafio", `fases ${ref.fase} → ${item.fase} sem avanço de ${avancam.join(", ")}: platô além de ${limite}, estagnação`, "plato");
       ref = item;
     }
   }

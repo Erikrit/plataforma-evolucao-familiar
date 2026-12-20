@@ -1657,16 +1657,95 @@ test("Cobrinha: bloqueio transitivo e segmento a mais não aumentam o desafio; p
   assert.equal(cadeia.ordens, 4, "D livre em qualquer ponto da cadeia A ← B ← C");
 });
 
-test("Cobrinha: no catálogo, bloqueios sobem no Expert sem profundidade nem precedência essencial; achado com ticket dono", () => {
+test("Cobrinha: esperas conta quem precisa sair antes, direta ou em cadeia; flecha redundante e segmento a mais não somam (14l)", () => {
+  const medir = (cenario) => avaliarConfiguracao("cobrinha", { cenarios: [cenario] }).avaliacoes[0].metricas;
+  const cadeia = medir([[1, 0], [11, 3], [27, 28], [55, 47]]);
+  const transitivo = medir([[1, 0], [3, 2], [5, 4], [55, 47]]);
+  const comprida = medir([[1, 0], [3, 2], [5, 4], [55, 47, 39, 31]]);
+  assert.equal(cadeia.esperas, 3, "A espera B e C; B espera C");
+  assert.equal(transitivo.esperas, cadeia.esperas, "a flecha direta de A para C não muda quem espera quem");
+  assert.equal(comprida.esperas, cadeia.esperas);
+  assert.equal(medir([[0, 1], [7, 6], [56, 57], [63, 62]]).esperas, 0, "todas livres");
+});
+
+// PILOTO-01, ticket 14l (GOV-JOG-19-03/07): o desafio da Cobrinha cresce pelas dependências reais.
+test("Cobrinha passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência de desafio", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("cobrinha-no-saida"));
+  assert.ok(!pendencias.some((p) => p.jogo === "cobrinha-no-saida"), "os 7 ids do 14l saíram");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "cobrinha-no-saida").map((a) => a.id), []);
   const jogo = real.jogos.find((j) => j.id === "cobrinha-no-saida");
-  const [inicio, fim] = [jogo.niveis.expert[0].metricas, jogo.niveis.expert[14].metricas];
-  assert.ok(fim.bloqueios > inicio.bloqueios);
-  assert.deepEqual([fim.profundidade, fim.essenciais], [inicio.profundidade, inicio.essenciais]);
-  for (const fase of jogo.niveis.expert) assert.ok(fase.variantes.every((v) => v.metricas.ordens >= 2), `Expert f${fase.fase}: solução não única`);
-  const achados = desafioDe(real, "cobrinha-no-saida");
-  assert.ok(achados.some((a) => a.nivel === "medio" && a.criterio === "cresce-cedo"));
-  assert.ok(achados.some((a) => a.nivel === "expert" && a.criterio === "cresce-cedo"), "Expert parado desde a f1 não é platô aceito");
-  assert.deepEqual(semDono("cobrinha-no-saida"), []);
+  assert.equal(jogo.status, "PASS");
+  for (const nivel of NIVEIS) for (const fase of jogo.niveis[nivel]) assert.equal(fase.variantes.length, 2, `${nivel} f${fase.fase}`);
+});
+
+test("Cobrinha: nas duas variantes, Médio e Difícil crescem em precedências essenciais e o Expert em precedências e esperas, sem cadeia quase única (14l)", () => {
+  const { niveis } = real.jogos.find((j) => j.id === "cobrinha-no-saida");
+  const serie = (nivel, nome, variante) => niveis[nivel].map((f) => f.variantes[variante].metricas[nome]);
+  const essenciais = [5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8];
+  for (const v of [0, 1]) {
+    for (const [nivel, profundidade, ordens] of [["medio", 3, 8], ["dificil", 4, 4], ["expert", 5, 3]]) {
+      assert.deepEqual(serie(nivel, "profundidade", v), Array(15).fill(profundidade), nivel);
+      assert.ok(serie(nivel, "quantidade", v).every((n) => n === 6), `${nivel}: seis cobras`);
+      assert.ok(Math.min(...serie(nivel, "ordens", v)) >= ordens, `${nivel}: ao menos ${ordens} ordens de saída`);
+    }
+    for (const nivel of ["medio", "dificil"]) assert.deepEqual(serie(nivel, "essenciais", v), essenciais, nivel);
+    // Com seis cobras, profundidade 5 e duas livres, só cabem 4 ou 5 precedências essenciais (GOV-JOG-19-07).
+    assert.deepEqual(serie("expert", "essenciais", v), [4, 4, ...Array(13).fill(5)]);
+    assert.deepEqual(serie("expert", "esperas", v), [10, 10, 11, 11, 11, 11, 11, 12, 12, 12, 13, 13, 13, 13, 13]);
+    assert.ok(serie("expert", "livres", v).every((n) => n === 2));
+    assert.ok(serie("facil", "ordens", v).every((n) => n >= 2), "Fácil: solução não única");
+  }
+});
+
+test("Cobrinha: no Fácil, quem chega à fase 13 (Nó de saída) e à 15 não encontra profundidade menor, em qualquer variante (14l)", () => {
+  const { facil } = real.jogos.find((j) => j.id === "cobrinha-no-saida").niveis;
+  for (let i = 11; i < 15; i += 1) {
+    const antes = Math.max(...facil[i - 1].variantes.map((v) => v.metricas.profundidade));
+    const agora = Math.min(...facil[i].variantes.map((v) => v.metricas.profundidade));
+    assert.ok(agora >= antes, `f${i} → f${i + 1}: ${antes} → ${agora}`);
+  }
+});
+
+test("Cobrinha: nenhum tabuleiro repete outro girado ou espelhado (14l)", () => {
+  const giros = [(x, y) => [x, y], (x, y) => [7 - x, y], (x, y) => [x, 7 - y], (x, y) => [7 - x, 7 - y], (x, y) => [y, x], (x, y) => [7 - y, x], (x, y) => [y, 7 - x], (x, y) => [7 - y, 7 - x]];
+  const desenho = (cobras) => giros
+    .map((giro) => cobras.map((corpo) => corpo.map((casa) => giro(casa % 8, casa >> 3)).map(([x, y]) => y * 8 + x).join(",")).sort().join("|"))
+    .sort()[0];
+  const vistos = new Map();
+  for (const fase of realDe("cobrinha-no-saida").fases) {
+    for (const nivel of NIVEIS) {
+      configDoNivel(fase.configuracao, nivel).cenarios.forEach((cobras, i) => {
+        const [chave, onde] = [desenho(cobras), `${nivel} f${fase.numero} v${i + 1}`];
+        assert.equal(vistos.get(chave), undefined, onde);
+        vistos.set(chave, onde);
+      });
+    }
+  }
+  assert.equal(vistos.size, 120);
+});
+
+test("Cobrinha: esperas só avançam o platô com a profundidade no teto; abaixo dele valem as precedências essenciais (14l)", () => {
+  // Sem as essenciais, o Médio só teria as esperas (9 → 11 → 12) para avançar, com profundidade 3.
+  const regua = { cobrinha: { ...REGUA_DESAFIO.cobrinha, secundarias: [] } };
+  const platos = avaliarNiveisCatalogo([realDe("cobrinha-no-saida")], { regua }).achados.filter((a) => a.regra === "plato");
+  assert.ok(platos.some((a) => a.nivel === "medio"), "esperas não contam fora do teto");
+  assert.ok(!platos.some((a) => a.nivel === "expert"), "no teto, contam");
+});
+
+test("Cobrinha: Expert parado na mesma estrutura reprova, mesmo com mais bloqueios e segmentos (14l)", () => {
+  const atual = realDe("cobrinha-no-saida");
+  // As fases 11 a 15 têm a mesma estrutura: repeti-las no lugar das primeiras só muda segmentos.
+  const parado = {
+    ...atual,
+    fases: atual.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, expert: atual.fases[10 + (i % 5)].configuracao.niveis.expert } },
+    })),
+  };
+  const achados = avaliarNiveisCatalogo([parado]).achados.filter((a) => a.nivel === "expert");
+  assert.ok(achados.some((a) => a.criterio === "cresce-cedo"));
+  assert.ok(achados.some((a) => a.regra === "plato"));
 });
 
 test("Quebra-cabeça: discriminação conta só encaixes errados plausíveis pela geometria (contorno e corte), não pela família", () => {

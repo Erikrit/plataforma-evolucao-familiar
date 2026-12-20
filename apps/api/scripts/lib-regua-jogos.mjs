@@ -292,7 +292,7 @@ const METRICAS = {
   // PILOTO-01, ticket 14a (PIL-P03-10): o que cresce são os desvios obrigatórios — trechos retos que batem de
   // frente numa pedra em qualquer ordem de coleta; pedras, percurso, contorno e alcance desempatam.
   estrelas: { principal: "desvios", secundarias: ["pedras", "percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
-  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"], extras: ["essenciais", "ordens", "livres"] },
+  cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"], extras: ["essenciais", "esperas", "ordens", "livres"] },
   // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
   orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"], extras: ["span"] },
   // V2-JOGOS-2D, ticket 06 (FEI-03): soma dos itens; no empate, mistos, pico e triplos.
@@ -1119,6 +1119,8 @@ export const ecosOrquestra = (seq) =>
  * Ticket 14b (GOV-JOG-19-03): grafo de quem bloqueia quem, com a regra do tabuleiro (cobra sai pela cabeça, em
  * linha reta, e para em qualquer corpo à frente). `essenciais` conta só as precedências da redução transitiva:
  * cobra atrás de outra já bloqueada pela mesma cadeia não soma. `ordens` conta as ordens de saída válidas.
+ * `esperas` (14l) conta os pares em que uma cobra só sai depois da outra, direta ou em cadeia: quanto mais, menos
+ * escolhas certas em cada momento. Flecha redundante não muda esse número.
  * atalho: regra do raio replicada de tabuleiro-cobrinha.ts (grade 8×8); evoluir exportando as dependências de
  * `analisarCobras` quando o tabuleiro ou a regra de parada mudarem.
  */
@@ -1140,6 +1142,7 @@ function grafoCobrinha(cobras) {
     (total, frente) => total + [...frente].filter((j) => ![...frente].some((k) => k !== j && alcance[k].has(j))).length,
     0,
   );
+  const esperas = alcance.reduce((total, alcanca) => total + alcanca.size, 0);
   const todas = (1 << cobras.length) - 1;
   const memo = new Map();
   const ordens = (saiu) => {
@@ -1150,7 +1153,7 @@ function grafoCobrinha(cobras) {
     }
     return memo.get(saiu);
   };
-  return { essenciais, ordens: ordens(0) };
+  return { essenciais, esperas, ordens: ordens(0) };
 }
 
 const MOTORES = {
