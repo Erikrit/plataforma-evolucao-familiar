@@ -13,6 +13,7 @@ import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 import { serializarDados } from "./gerar-estrelas-niveis.mjs";
+import { gerarConjuntosLetra, LEXICO, semAcento, serializarDados as serializarDadosLetra } from "./gerar-letra-niveis.mjs";
 import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { gerarNumerosNiveis, serializarDados as serializarDadosNumeros } from "./gerar-numeros-niveis.mjs";
@@ -763,6 +764,128 @@ test("Sudoku: o motor real monta e as regras da grade, sem ver a solução, reso
   assert.equal(variantes, 4 * 15 * 2);
 });
 
+// PILOTO-01, ticket 14g (PIL-P03-09..11): Letra inicial com níveis próprios.
+const letrasDe = (fase, nivel) => configDoNivel(fase.configuracao, nivel).conjuntos;
+const cadaLetra = (conferir, niveis = NIVEIS) => {
+  for (const nivel of niveis) for (const fase of realDe("letra-inicial").fases) {
+    letrasDe(fase, nivel).forEach((conjunto, v) => conferir(conjunto, { nivel, fase, v, onde: `${nivel} fase ${fase.numero} variante ${v + 1} (${conjunto.inicio})` }));
+  }
+};
+
+test("Letra inicial passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("letra-inicial"));
+  assert.ok(!pendencias.some((p) => p.jogo === "letra-inicial"), "os ids do 14g saíram");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "letra-inicial").map((a) => a.id), []);
+  const { niveis, status } = real.jogos.find((j) => j.id === "letra-inicial");
+  assert.equal(status, "PASS");
+  const curva = (nome) => Object.fromEntries(NIVEIS.slice(1).map((n) => [n, niveis[n].map((f) => f.metricas[nome])]));
+  assert.deepEqual(curva("parecidas"), {
+    medio: [2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 7, 7, 7, 7, 7],
+    dificil: [4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7],
+    expert: [6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7],
+  });
+  assert.deepEqual(curva("semelhanca"), {
+    medio: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6],
+    dificil: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8],
+    expert: [0, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  });
+  for (const nivel of NIVEIS) assert.ok(niveis[nivel].every((f) => f.variantes.length === 2), `${nivel}: duas variantes`);
+});
+
+test("Letra inicial: o nível sobe o que é preciso ouvir — letra vizinha, sílaba de duas letras, sílaba de três", () => {
+  const letras = { medio: (n) => (n < 9 ? 1 : 2), dificil: () => 2, expert: () => 3 };
+  const silabas = new Map(LEXICO.map((p) => [p.nome, p.silaba]));
+  cadaLetra(({ inicio, opcoes, resposta }, { nivel, fase, onde }) => {
+    assert.equal(inicio.length, letras[nivel](fase.numero), onde);
+    const certa = opcoes.find((o) => o.id === resposta);
+    // O cartaz mostra uma sílaba inteira da palavra, escrita como na palavra, e nunca a palavra toda.
+    if (inicio.length > 1) assert.equal(silabas.get(certa.nome), inicio, onde);
+    assert.ok(certa.nome.toUpperCase().startsWith(inicio) && certa.nome.length > inicio.length, onde);
+    if (nivel !== "expert") return;
+    const quaseIguais = opcoes.filter((o) => o !== certa && semAcento(o.nome).startsWith(inicio.slice(0, 2)));
+    assert.ok(quaseIguais.length >= 2, `${onde}: só a terceira letra separa ao menos duas figuras`);
+  }, NIVEIS.slice(1));
+});
+
+test("Letra inicial: nenhum pedido se repete no jogo, nenhuma resposta se repete no nível e toda dica tem exemplo fora da mesa", () => {
+  const pedidos = new Map();
+  const respostas = new Set();
+  cadaLetra(({ inicio, enunciado, dica, ocultarNomes, opcoes, resposta }, { nivel, onde }) => {
+    const pedido = `${inicio}:${resposta}`;
+    assert.equal(pedidos.get(pedido), undefined, `${onde} repete o pedido`);
+    pedidos.set(pedido, onde);
+    if (nivel === "facil") return;
+    assert.ok(!respostas.has(`${nivel}:${resposta}`), `${onde} repete a resposta no nível`);
+    respostas.add(`${nivel}:${resposta}`);
+    assert.equal(enunciado, `Qual figura começa com ${inicio}?`, onde);
+    assert.equal(ocultarNomes, true, onde);
+    const [exemplo] = [...dica.matchAll(/“([^”]+)”/g)].map((m) => semAcento(m[1])).slice(-1);
+    assert.ok(exemplo.startsWith(inicio) && exemplo.length > inicio.length, `${onde}: exemplo ${exemplo}`);
+    assert.ok(!LEXICO.some((p) => [p.nome, ...p.outros].some((n) => semAcento(n) === exemplo)), `${onde}: o exemplo é figura do jogo`);
+  });
+  assert.equal(pedidos.size, 120);
+});
+
+test("Letra inicial: figura de outro nome possível não vira segunda resposta, e som igual com letra diferente fica fora", () => {
+  const palavras = new Map(LEXICO.map((p) => [p.nome, p]));
+  assert.equal(palavras.size, LEXICO.length);
+  assert.equal(new Set(LEXICO.map((p) => p.simbolo)).size, LEXICO.length, "uma figura, um nome");
+  for (const { nome, silaba } of LEXICO) {
+    assert.ok(semAcento(nome).startsWith(silaba), nome);
+    assert.doesNotMatch(semAcento(nome), /^(C[EIH]|G[EI]|Q|K|H|X|J|Z)/, `${nome}: C e G brandos, CH e letras de mesmo som`);
+  }
+  // A mesma figura tem o mesmo nome em todo o jogo, também no Fácil aceito.
+  const nomes = new Map();
+  cadaLetra(({ inicio, opcoes, resposta }, { nivel, onde }) => {
+    for (const { id, nome, simbolo } of opcoes) {
+      assert.equal(nomes.get(simbolo) ?? nome, nome, `${onde}: ${simbolo} com dois nomes`);
+      nomes.set(simbolo, nome);
+      if (nivel === "facil" || id === resposta) continue;
+      assert.ok(!palavras.get(nome).outros.some((outro) => semAcento(outro).startsWith(inicio)), `${onde}: ${nome} também serve`);
+    }
+  });
+});
+
+test("Letra inicial: sem pressão de tempo nova — nunca mais figuras que na antiga cópia deslocada", () => {
+  const { fases } = realDe("letra-inicial");
+  const doFacil = fases.map((f) => Math.max(...letrasDe(f, "facil").map((c) => c.opcoes.length)));
+  const deslocamentos = { medio: 5, dificil: 8, expert: 10 };
+  cadaLetra(({ opcoes }, { nivel, fase, onde }) => {
+    assert.ok(opcoes.length <= doFacil[Math.min(fase.numero - 1 + deslocamentos[nivel], 14)], onde);
+  }, NIVEIS.slice(1));
+});
+
+test("Letra inicial: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-letra-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosLetra(gerarConjuntosLetra()));
+});
+
+test("Letra inicial: título e objetivo da fase não contam figuras nem prometem só letra ou só sílaba, porque valem nos 4 níveis", () => {
+  const { fases } = realDe("letra-inicial");
+  assert.equal(new Set(fases.map((f) => f.titulo)).size, 15);
+  for (const { titulo, objetivo } of fases) {
+    assert.doesNotMatch(`${titulo} ${objetivo}`, /\d/);
+    assert.match(objetivo, /letra ou a sílaba/);
+  }
+});
+
+test("Letra inicial: o motor real monta e só uma figura começa com o que o cartaz pede, em todas as variantes dos 4 níveis", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  let variantes = 0;
+  cadaLetra((conjunto, { nivel, fase, v, onde }) => {
+    let sorteios = 0;
+    const conteudo = montarConteudoMotor("escolha", configDoNivel(fase.configuracao, nivel), (limite) => (sorteios++ === 0 ? v : limite - 1));
+    // Resolve só com o que a criança vê e fala: o começo do cartaz e o nome de cada figura.
+    const servem = conteudo.opcoes.filter((o) => semAcento(o.nome).startsWith(conteudo.inicio));
+    assert.deepEqual(servem.map((o) => o.id), [conteudo.resposta], onde);
+    assert.equal(conteudo.resposta, conjunto.resposta, onde);
+    assert.equal(conteudo.opcoes.length, conjunto.opcoes.length, onde);
+    variantes += 1;
+  });
+  assert.equal(variantes, 4 * 15 * 2);
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -1154,6 +1277,50 @@ test("Sudoku negativo: variante equivalente, início trivial, duas soluções e 
   assert.ok(ambigua.achados.some((a) => a.nivel === "medio" && a.fase === 1 && a.regra === "resposta-unica"));
 
   const deslocada = avaliarNiveisCatalogo([sudokuCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+  assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
+  assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
+});
+
+/** Letra inicial real com o nível `nivel` trocado fase a fase por `trocar(indiceFase, conjuntosAtuais)`. */
+const letraCom = (nivel, trocar) => {
+  const jogo = realDe("letra-inicial");
+  return {
+    ...jogo,
+    id: "letra-negativo",
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: { conjuntos: trocar(i, letrasDe(fase, nivel)) } } },
+    })),
+  };
+};
+
+test("Letra inicial negativo: crescer só em figuras que não confundem reprova cresce cedo, platô e marco", () => {
+  const base = letrasDe(realDe("letra-inicial").fases[0], "medio");
+  const relatorio = avaliarNiveisCatalogo([letraCom("medio", (i) => base.map((conjunto) => ({
+    ...conjunto,
+    // Figura fora dos grupos, de letra sem parentesco com o pedido.
+    opcoes: [...conjunto.opcoes, ...Array.from({ length: i }, (_, k) => ({ id: `x${k}`, nome: "Osso", simbolo: "🦴" }))],
+  })))]);
+  const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+  assert.deepEqual(doMedio("piso"), []);
+  assert.equal(relatorio.jogos[0].niveis.medio[14].metricas.opcoes, 18);
+  assert.equal(doMedio("cresce-cedo").length, 1);
+  assert.ok(doMedio("desafio").some((a) => a.regra === "plato"));
+  assert.ok(doMedio("marco").some((a) => a.fase === 15));
+});
+
+test("Letra inicial negativo: variante equivalente, início trivial, duas respostas e a antiga cópia deslocada reprovam", () => {
+  const doFacil = realDe("letra-inicial").fases.map((fase) => letrasDe(fase, "facil"));
+  const equivalente = avaliarNiveisCatalogo([letraCom("expert", (i, [a, b]) => (i === 7 ? [a, { ...a, opcoes: a.opcoes.toReversed() }] : [a, b]))]);
+  assert.ok(achadosDe(equivalente, "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2), "trocar a ordem não é variante nova");
+
+  const trivial = avaliarNiveisCatalogo([letraCom("dificil", (i, conjuntos) => (i === 0 ? doFacil[0] : conjuntos))]);
+  assert.match(achadosDe(trivial, "piso").find((a) => a.nivel === "dificil")?.detalhe ?? "", /parecidas 0 na fase 1; piso do dificil: 4/);
+
+  const ambigua = avaliarNiveisCatalogo([letraCom("expert", (i, [a, b]) => (i === 0 ? [{ ...a, inicio: a.inicio[0] }, b] : [a, b]))]);
+  assert.ok(ambigua.achados.some((a) => a.nivel === "expert" && a.fase === 1 && a.regra === "resposta-unica"));
+
+  const deslocada = avaliarNiveisCatalogo([letraCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
   assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
   assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
 });

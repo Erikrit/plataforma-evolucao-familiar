@@ -1,3 +1,6 @@
+import { CONJUNTOS_LETRA_NIVEIS } from "./catalogo-jogos-letra-niveis-dados.mjs";
+import { comNiveisProprios } from "./niveis-catalogo.mjs";
+
 /**
  * Marco 1, conteúdo — Letra inicial (DEV-CAT-M1-CONTEUDO, ticket 04). Adivinha pela pista,
  * arquivada no V2-PALCO 05A, saiu do catálogo no PILOTO-01, ticket 14p (GOV-JOG-19-14).
@@ -8,6 +11,7 @@
  * resposta (sons vizinhos e mesma letra; figuras do mesmo tipo), medidas pela régua.
  * 15 fases em três trilhas, duas variantes por fase, aprovadas pela régua
  * (npm run regua:jogos -w @pef/api -- --estrito). Revisão humana na homologação.
+ * PILOTO-01, ticket 14g (PIL-P03-09..11): Médio, Difícil e Expert têm conjuntos próprios, sem deslocamento de fase.
  */
 export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
   {
@@ -26,8 +30,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 1,
         trilha: "pequenos",
         dificuldade: "simples",
-        titulo: "Letra inicial · 2 figuras",
-        objetivo: "Escolha, entre 2 figuras, a que começa com a letra pedida.",
+        titulo: "Primeiros sons",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -75,8 +79,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 2,
         trilha: "pequenos",
         dificuldade: "simples",
-        titulo: "Letra inicial · 3 figuras",
-        objetivo: "Escolha, entre 3 figuras, a que começa com a letra pedida.",
+        titulo: "Escutar o começo",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -134,8 +138,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 3,
         trilha: "pequenos",
         dificuldade: "media",
-        titulo: "Letra inicial · 3 figuras",
-        objetivo: "Escolha, entre 3 figuras, a que começa com a letra pedida.",
+        titulo: "Som e figura",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -193,8 +197,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 4,
         trilha: "pequenos",
         dificuldade: "media",
-        titulo: "Letra inicial · 4 figuras",
-        objetivo: "Escolha, entre 4 figuras, a que começa com a letra pedida.",
+        titulo: "A letra do cartaz",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -262,8 +266,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 5,
         trilha: "pequenos",
         dificuldade: "avancada",
-        titulo: "Letra inicial · 4 figuras",
-        objetivo: "Escolha, entre 4 figuras, a que começa com a letra pedida.",
+        titulo: "Falar devagar",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -331,8 +335,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 6,
         trilha: "medios",
         dificuldade: "simples",
-        titulo: "Sons parecidos · 5 figuras",
-        objetivo: "Escolha, entre 5 figuras, a que começa com a letra pedida. Cuidado com os sons parecidos.",
+        titulo: "Ouvido atento",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -410,8 +414,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 7,
         trilha: "medios",
         dificuldade: "simples",
-        titulo: "Sons parecidos · 5 figuras",
-        objetivo: "Escolha, entre 5 figuras, a que começa com a letra pedida. Cuidado com os sons parecidos.",
+        titulo: "Sons que enganam",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -489,8 +493,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 8,
         trilha: "medios",
         dificuldade: "media",
-        titulo: "Sons parecidos · 6 figuras",
-        objetivo: "Escolha, entre 6 figuras, a que começa com a letra pedida. Cuidado com os sons parecidos.",
+        titulo: "Começo da palavra",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -578,8 +582,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 9,
         trilha: "medios",
         dificuldade: "media",
-        titulo: "Sons parecidos · 6 figuras",
-        objetivo: "Escolha, entre 6 figuras, a que começa com a letra pedida. Cuidado com os sons parecidos.",
+        titulo: "Caça ao som",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -667,8 +671,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 10,
         trilha: "medios",
         dificuldade: "avancada",
-        titulo: "Sons parecidos · 6 figuras",
-        objetivo: "Escolha, entre 6 figuras, a que começa com a letra pedida. Cuidado com os sons parecidos.",
+        titulo: "Cartaz da gráfica",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -756,8 +760,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 11,
         trilha: "grandes",
         dificuldade: "simples",
-        titulo: "Sílaba inicial · 7 figuras",
-        objetivo: "Escolha, entre 7 figuras que começam com a mesma letra, a que começa com a sílaba pedida.",
+        titulo: "Pedaço por pedaço",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -855,8 +859,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 12,
         trilha: "grandes",
         dificuldade: "simples",
-        titulo: "Sílaba inicial · 7 figuras",
-        objetivo: "Escolha, entre 7 figuras que começam com a mesma letra, a que começa com a sílaba pedida.",
+        titulo: "O mesmo começo",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -954,8 +958,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 13,
         trilha: "grandes",
         dificuldade: "media",
-        titulo: "Sílaba inicial · 8 figuras",
-        objetivo: "Escolha, entre 8 figuras que começam com a mesma letra, a que começa com a sílaba pedida.",
+        titulo: "Escutar até o fim",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -1063,8 +1067,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 14,
         trilha: "grandes",
         dificuldade: "media",
-        titulo: "Sílaba inicial · 8 figuras",
-        objetivo: "Escolha, entre 8 figuras que começam com a mesma letra, a que começa com a sílaba pedida.",
+        titulo: "Figuras e palavras",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -1172,8 +1176,8 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
         numero: 15,
         trilha: "grandes",
         dificuldade: "avancada",
-        titulo: "Sílaba inicial · 8 figuras",
-        objetivo: "Escolha, entre 8 figuras que começam com a mesma letra, a que começa com a sílaba pedida.",
+        titulo: "Mestre dos sons",
+        objetivo: "Escolha a figura que começa com a letra ou a sílaba do cartaz.",
         configuracao: {
           conjuntos: [
             {
@@ -1279,4 +1283,4 @@ export const CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 = [
       }
     ]
   }
-];
+].map((jogo) => comNiveisProprios(jogo, "conjuntos", CONJUNTOS_LETRA_NIVEIS));

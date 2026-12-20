@@ -13,7 +13,8 @@
     "entrega-jardim",
     "forme-palavra",
     "menor-maior",
-    "sudoku-figuras"
+    "sudoku-figuras",
+    "letra-inicial"
   ],
   "decisoes": [
     "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto).",
@@ -28,7 +29,8 @@
     "2026-12-19 (PILOTO-01, ticket 14c): memoria entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam conjuntos próprios (scripts/gerar-memoria-niveis.mjs) com sombras como dimensão de desafio (GOV-JOG-19-13, opção 1): pares figura↔silhueta da curadoria pela forma renderizada (prisma/silhuetas-memoria.mjs), até 10 pares, sem deslocamento de fase. Os níveis de cima começam com menos pares que a cópia deslocada (Médio 5, Difícil 6, Expert 7, como a testemunha do Conselho); o desafio é medido por semelhança e sombras. Fácil intacto. Os 2 ids de platô do 14c retirados.",
     "2026-12-20 (PILOTO-01, ticket 14d): labirinto e entrega-jardim entram fiscalizados com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam mapas próprios (scripts/gerar-labirintos-niveis.mjs), sem deslocamento de fase: as decisões do menor percurso sobem uma por fase (Médio 4 a 18, Difícil 7 a 21, Expert 9 a 23) e ao menos metade delas tem caminho falso de 2 salas ou mais. Os níveis de cima começam com menos decisões que a cópia deslocada (dente de serra, como nos tickets 02 a 05), sempre acima do nível de baixo na mesma fase. Mapas até 15 × 23, nunca com mais casas que a cópia deslocada (tempo-base inalterado); Entrega mantém por fase as entregas que o objetivo anuncia. Fácil intacto. Os 8 ids de platô do 14d retirados.",
     "2026-12-20 (PILOTO-01, ticket 14e): forme-palavra e menor-maior entram fiscalizados com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam conteúdo próprio (prisma/catalogo-jogos-ordenacao-niveis.mjs), sem deslocamento de fase: 90 palavras novas e 90 sequências novas de números (scripts/gerar-numeros-niveis.mjs). Os candidatos sobem por peças a ordenar e por sobras que confundem (letra de som ou grafia trocada; número logo fora do limite do pedido), até 10. Os níveis de cima começam com menos peças que a cópia deslocada (dente de serra, como nos tickets 02 a 05). Os pisos crescem de nível a nível, sem comparação ponto a ponto (14b): nas fases finais o Médio empata com o Fácil ou fica um candidato abaixo. Tempo-base e Fácil intactos, salvo títulos, objetivos e instruções, compartilhados pelos 4 níveis. Os 11 ids de marco e platô do 14e retirados.",
-    "2026-12-20 (PILOTO-01, ticket 14f): sudoku-figuras entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam 90 grades 6×6 próprias (scripts/gerar-sudoku-niveis.mjs), sem deslocamento de fase. Os três abrem de 11 a 25 casas, uma a mais por fase, e se separam pela cadeia de dedução (Médio 2 a 6, Difícil 3 a 6, Expert 4 a 7) e pelas rodadas em que é preciso procurar o único lugar da figura (Médio nenhuma, Difícil até 2, Expert até 3); nenhuma grade exige chute. Os níveis de cima começam com menos casas vazias que a cópia deslocada (dente de serra, como nos tickets 02 a 05) e nunca com mais (tempo-base inalterado). Fácil: só a f6 v2 e a f11 v1 mudaram, uma casa dada trocada por outra, mesma solução e mesma contagem, porque ali a dedução caía (2 → 1 e 4 → 3). Título e objetivo da fase, compartilhados pelos 4 níveis, deixam de contar casas e tamanho. Os 9 ids do 14f retirados."
+    "2026-12-20 (PILOTO-01, ticket 14f): sudoku-figuras entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam 90 grades 6×6 próprias (scripts/gerar-sudoku-niveis.mjs), sem deslocamento de fase. Os três abrem de 11 a 25 casas, uma a mais por fase, e se separam pela cadeia de dedução (Médio 2 a 6, Difícil 3 a 6, Expert 4 a 7) e pelas rodadas em que é preciso procurar o único lugar da figura (Médio nenhuma, Difícil até 2, Expert até 3); nenhuma grade exige chute. Os níveis de cima começam com menos casas vazias que a cópia deslocada (dente de serra, como nos tickets 02 a 05) e nunca com mais (tempo-base inalterado). Fácil: só a f6 v2 e a f11 v1 mudaram, uma casa dada trocada por outra, mesma solução e mesma contagem, porque ali a dedução caía (2 → 1 e 4 → 3). Título e objetivo da fase, compartilhados pelos 4 níveis, deixam de contar casas e tamanho. Os 9 ids do 14f retirados.",
+    "2026-12-20 (PILOTO-01, ticket 14g): letra-inicial entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam conjuntos próprios (scripts/gerar-letra-niveis.mjs), sem deslocamento de fase. O nível sobe o que é preciso ouvir: Médio a letra de som vizinho e depois a sílaba de duas letras, Difícil a sílaba de duas letras, Expert a sílaba de três letras. Começos parecidos de 2 a 7 no Médio, 4 a 7 no Difícil e 6 a 7 no Expert; com 8 figuras, sobe a semelhança de grupo com a resposta (até 6, 8 e 12). O Expert passa em 1 o teto de referência 6. Os níveis de cima começam com menos figuras ou com as mesmas da cópia deslocada (dente de serra, como nos tickets 02 a 05) e nunca com mais (tempo-base inalterado). Fácil intacto, salvo título e objetivo, compartilhados pelos 4 níveis. O vocabulário e os grupos de figuras da régua ganharam as figuras novas; pisos, marcos e métricas não mudaram. Os 2 ids de platô do 14g retirados."
   ],
   "notaPendencias": "Achados de desafio (14b) com ticket dono, pelos ids exatos (npm run regua:niveis -w @pef/api -- --jogo <id>). Achado novo no mesmo jogo reprova; retirar o id quando o ticket dono corrigir.",
   "pendencias": [
@@ -105,14 +107,6 @@
       "ids": [
         "ligue-pontos|expert|f2|v0|piso|escolhas",
         "ligue-pontos|expert|f3|v0|marco|escolhas"
-      ]
-    },
-    {
-      "ticket": "14g-letra-inicial-niveis",
-      "jogo": "letra-inicial",
-      "ids": [
-        "letra-inicial|dificil|f13|v0|desafio|plato",
-        "letra-inicial|expert|f11|v0|desafio|plato"
       ]
     }
   ]

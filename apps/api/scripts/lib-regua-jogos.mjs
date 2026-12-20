@@ -109,6 +109,12 @@ export const VOCABULARIO_FIGURAS = {
   "🌊": ["mar", "rio", "lago", "onda"], "🦺": ["colete"], "🌅": ["sol"], "🪨": ["pedra"], "🌿": ["planta", "feijao"],
   "🪓": ["machado", "cort"], "🛖": ["cabana"], "🩴": ["chinelo"], "🐫": ["camelo"], "🌲": ["pinheiro", "arvore"], "🤖": ["robo"], "🎵": ["musica"],
   "🔵": ["circulo"], "🟢": ["circulo"], "🟥": ["quadrado"], "🔺": ["triangulo"], "🔻": ["triangulo"],
+  // PILOTO-01, ticket 14g: figuras de Letra inicial em Médio, Difícil e Expert (revisão humana na homologação).
+  "🐅": ["tigre"], "🐉": ["dragao"], "🐍": ["cobra"], "🐜": ["formiga"], "🐻": ["urso"], "🦊": ["raposa"], "🦍": ["gorila"],
+  "🦗": ["grilo"], "🦦": ["lontra"], "🦩": ["flamingo"], "🦫": ["castor"], "🐏": ["carneiro"], "🐼": ["panda"], "🕊️": ["pomba"], "🦘": ["canguru"],
+  "🌉": ["ponte"], "🌋": ["vulcao"], "🌶️": ["pimenta"], "🎩": ["cartola"], "🎳": ["boliche"], "🎹": ["piano"], "🏆": ["trofeu"],
+  "👃": ["nariz"], "👅": ["lingua"], "👗": ["vestido"], "💎": ["diamante"], "📷": ["camera"], "🔒": ["cadeado"], "🚢": ["navio"],
+  "🥁": ["tambor"], "🧂": ["sal"], "⌨️": ["teclado"],
 };
 
 /**
@@ -182,29 +188,30 @@ for (const [simbolo, termos] of Object.entries(TERMOS_CENAS)) {
  * Usado para desempatar a progressão por semelhança (decisão de 2026-11-26).
  */
 const GRUPOS_FIGURAS = {
-  animais: "🐈🐶🐟🐝🐇🐦🦋🦅🪰🐢🐸🐄🐖🐑🐴🐘🦒🐒🦁🐧🦆🐌🐞🦀🐙🐳🐔🐭🐣",
-  plantas: "🌳🌸🍃🌵🌻🍄🌱🪴🌷",
+  animais: "🐈🐶🐟🐝🐇🐦🦋🦅🪰🐢🐸🐄🐖🐑🐴🐘🦒🐒🦁🐧🦆🐌🐞🦀🐙🐳🐔🐭🐣🐅🐉🐍🐜🐻🦊🦍🦗🦦🦩🦫🐏🦘🐼🕊️🐬🦈🦜🦥🐐🐛🪱🦉🐫",
+  plantas: "🌳🌸🍃🌵🌻🍄🌱🪴🌷🌴🌲🌾",
   frutas: "🍎🍐🍌🍊🍓🍇🍒🍉🍍🍑🥝🥥🍋🥭",
-  comidas: "🥕🌽🥦🍅🥔🍞🧀🥚🍪🎂🥪🥣",
+  comidas: "🥕🌽🥦🍅🥔🍞🧀🥚🍪🎂🥪🥣🍿🍕🥧🍨🍭🥛🧈🍯🥗🌶️🧂🫘",
   ceu: "☀️🌙⭐☁️☄️🌈❄️⚡🌧️",
-  transportes: "⛵🚂🚲🚗🚌🛵✈️🚁🚜🚀🛴",
-  casa: "🔑📘☕🏠🪑🛏️🕯️⏰🧼🧺🚿🪥",
+  transportes: "⛵🚂🚲🚗🚌🛵✈️🚁🚜🚀🛴🚚🚢",
+  casa: "🔑📘☕🏠🪑🛏️🕯️⏰🧼🧺🚿🪥🪣🥄🥤🫙🔦🛋️🪜🍳📦🥫🍽️🍾🔒🚪",
   brinquedos: "⚽🏀🪁🧸🎈🎲",
-  roupas: "👟👕🧦🧢🎒",
+  roupas: "👟👕🧦🧢🎒🧥🎩👗🦺👑",
+  ferramentas: "🔨🪓🪚🔩",
   escola: "✏️🖍️📏✂️📄🏫",
   lugares: "🏰⛪⛺",
   formas: "🔵🟢🟥🔺🔻🟦🟡🔶",
 };
 const SUPERGRUPOS = {
   animais: "seres vivos", plantas: "seres vivos", frutas: "alimentos", comidas: "alimentos",
-  ceu: "natureza", casa: "objetos", brinquedos: "objetos", roupas: "objetos", escola: "objetos",
+  ceu: "natureza", casa: "objetos", brinquedos: "objetos", roupas: "objetos", escola: "objetos", ferramentas: "objetos",
   transportes: "transportes", lugares: "lugares", formas: "formas",
 };
 const grupoDe = (simbolo) =>
   Object.entries(GRUPOS_FIGURAS).find(([, simbolos]) => [...new Intl.Segmenter().segment(simbolos)].some((p) => p.segment === simbolo))?.[0] ?? null;
 
 /** Letras de som vizinho, que a criança confunde ao falar o nome (Letra inicial). L/R ficam de fora: o R inicial não soa como L. */
-const SONS_VIZINHOS = { b: "p", p: "b", f: "v", v: "f", t: "d", d: "t", m: "n", n: "m", c: "g", g: "c", s: "z", z: "s" };
+export const SONS_VIZINHOS = { b: "p", p: "b", f: "v", v: "f", t: "d", d: "t", m: "n", n: "m", c: "g", g: "c", s: "z", z: "s" };
 
 /** Regra de um conjunto de escolha (ticket 04): letra ou sílaba inicial, pista, ou nenhuma. */
 function regraDaEscolha(conjunto) {
@@ -235,7 +242,7 @@ function distracoesParecidas(conjunto, correta, distratores) {
 }
 
 /** 2 por distrator do mesmo grupo da resposta, 1 se só do mesmo supergrupo. */
-function semelhancaComResposta(resposta, distratores) {
+export function semelhancaComResposta(resposta, distratores) {
   const g = grupoDe(resposta.simbolo);
   if (!g) return 0;
   return distratores.reduce((total, d) => {

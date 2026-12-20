@@ -304,10 +304,11 @@ async function provarLetraInicial(navegador) {
   }
 }
 
-async function provarMesaDeLetra(navegador, numero, quantidade) {
+async function provarMesaDeLetra(navegador, numero, quantidade, nivel) {
   const contexto = await contextoLogado(navegador);
   try {
-    const conteudo = { tipo: "escolha", ...LETRA.fases[numero - 1].configuracao.conjuntos[0] };
+    const { niveis, ...facil } = LETRA.fases[numero - 1].configuracao;
+    const conteudo = { tipo: "escolha", ...(nivel ? niveis[nivel] : facil).conjuntos[0] };
     await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${LETRA.id}/fases/${numero}/iniciar`, (rota) =>
       rota.fulfill({ status: 201, json: { versao: LETRA.versao, conteudo, tempo: tempo(25 + 5 * quantidade) } }),
     );
@@ -341,10 +342,10 @@ async function provarMesaDeLetra(navegador, numero, quantidade) {
       assert.equal(await botoes.nth(errada).getAttribute("data-errada"), "true", "escolha errada sem marca");
       if (process.env.PEF_CAPTURAS_DIR) {
         mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
-        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `letra-${quantidade}-${width}x${height}.png`) });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `letra-${nivel ?? "facil"}-${quantidade}-${width}x${height}.png`) });
       }
     }
-    console.log(`PASS Letra inicial: ${quantidade} figuras em seis telas, cenário, cartaz, alvos, teclado e marca da escolha errada`);
+    console.log(`PASS Letra inicial: ${quantidade} figuras (${nivel ?? "facil"}) em seis telas, cenário, cartaz, alvos, teclado e marca da escolha errada`);
   } finally {
     await contexto.close();
   }
@@ -778,6 +779,8 @@ try {
   await provarMesaDeLetra(navegador, 4, 4);
   await provarMesaDeLetra(navegador, 8, 6);
   await provarMesaDeLetra(navegador, 13, 8);
+  // Ticket 14g: a sílaba de três letras no cartaz, com a mesa cheia.
+  await provarMesaDeLetra(navegador, 15, 8, "expert");
   await provarEntregaNoJardim(navegador);
   await provarCampoDoLabirinto(navegador, LABIRINTO, 1, "jardim-lunar");
   await provarCampoDoLabirinto(navegador, LABIRINTO, 15, "jardim-lunar");

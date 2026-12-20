@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14f COMPLETED técnico. Próximo elegível pela fila: 14g. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T10:57:01.472Z",
+  "proximaAcao": "PILOTO-01: 14g COMPLETED técnico. Próximo elegível pela fila: 14h. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T12:06:49.626Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14f COMPLETED técnico. Próximo elegível pela fila: 14g. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14g COMPLETED técnico. Próximo elegível pela fila: 14h. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14f-sudoku-niveis",
+        "estado": "COMPLETED",
+        "commit": "31f54e9",
+        "base": "37462b230dd439141148f71a6a45277a8a8950c8",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
+        "aceiteHumano": "Técnico; ratificar título e objetivo; calibrar o tempo dos níveis de cima.",
+        "mensagemCommit": "feat(jogos): Sudoku de figuras com níveis próprios",
+        "encerradoEm": "2026-12-20"
+      },
       {
         "ticket": "14e-ordenacao-niveis",
         "estado": "COMPLETED",
@@ -281,16 +293,16 @@
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
     ],
-    "atualizadoEm": "2026-12-20T10:57:01.472Z",
+    "atualizadoEm": "2026-12-20T12:06:49.626Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T10:54:27.536Z",
-        "base": "37462b230dd439141148f71a6a45277a8a8950c8",
-        "head": "37462b230dd439141148f71a6a45277a8a8950c8",
-        "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
+        "em": "2026-12-20T12:14:51.727Z",
+        "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
+        "head": "31f54e9c59633b436dadc30c9678a493f17e7883",
+        "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
         "checagens": [
           {
             "nome": "lint",
@@ -314,7 +326,10 @@
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
           },
           {
             "nome": "check-e4",
@@ -344,13 +359,10 @@
             "nome": "smoke-lan-sug",
             "status": "PASS",
             "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T10-54-27-536Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T12-14-51-727Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -470,32 +482,37 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
+    "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
     "ticketAtivo": {
-      "ticket": "14f-sudoku-niveis",
+      "ticket": "14g-letra-inicial-niveis",
       "estado": "COMPLETED",
-      "base": "37462b230dd439141148f71a6a45277a8a8950c8",
+      "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
       "arquivos": [
         "apps/api/package.json",
-        "apps/api/prisma/catalogo-jogos-marco1-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-sudoku-niveis-dados.mjs",
-        "apps/api/prisma/niveis-catalogo.mjs",
-        "apps/api/scripts/gerar-sudoku-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-letra-niveis-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-memoria-escolha-e5.mjs",
+        "apps/api/scripts/gerar-letra-niveis.mjs",
         "apps/api/scripts/lib-regua-jogos.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/web/public/figuras/twemoji/1f40f.svg",
+        "apps/web/public/figuras/twemoji/1f43c.svg",
+        "apps/web/public/figuras/twemoji/1f54a.svg",
+        "apps/web/public/figuras/twemoji/1f998.svg",
+        "apps/web/public/figuras/twemoji/ORIGEM.md",
+        "apps/web/scripts/e2e-tempo-jogos.mjs",
+        "apps/web/src/lib/figuras-twemoji.ts",
         "docs/esteira/FILA.md"
       ],
-      "qg1": "PASS",
-      "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
-      "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T10-54-27-536Z.json"
-      ],
       "qg2": "PENDENTE_ENTREGA",
+      "qg1": "PASS",
+      "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
+      "evidencias": [
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T12-14-51-727Z.json"
+      ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
-      "mensagemCommit": "feat(jogos): Sudoku de figuras com níveis próprios\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: 90 grades novas, em que sobe a cadeia de dedução e nenhuma exige\nchute. No Fácil, duas grades trocam uma casa dada para o desafio não cair, e o título passa à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "resumo": "Sudoku estrito, 0 achados; 90 grades 6×6 novas; dedução Médio 2–6, Difícil 3–6, Expert 4–7, sem chute; 9 pendências retiradas. Humano: ratificar título/objetivo e calibrar tempo. Telas no QG-2 de entrega."
+      "mensagemCommit": "feat(jogos): Letra inicial com níveis próprios\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: 90 pedidos novos, em que sobe o que é preciso ouvir, da letra de\nsom vizinho à sílaba de três letras. O conteúdo do Fácil fica intacto e o título passa à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "verificadorFingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
     }
   },
   "demandasConcluidas": [

@@ -60,6 +60,7 @@
     "labirintos:gerar": "node scripts/gerar-labirintos-niveis.mjs",
     "numeros:gerar": "node scripts/gerar-numeros-niveis.mjs",
     "sudoku:gerar": "node scripts/gerar-sudoku-niveis.mjs",
+    "letra:gerar": "node scripts/gerar-letra-niveis.mjs",
     "silhuetas:medir": "node scripts/medir-silhuetas.mjs",
     "test:regua-niveis": "node --test scripts/regua-niveis.test.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",
