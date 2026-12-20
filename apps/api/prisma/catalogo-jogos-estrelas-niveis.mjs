@@ -1,8 +1,8 @@
 /**
  * Trilha das Estrelas — cenários com pedras dos quatro níveis (PILOTO-01, ticket 03; M03 §18,
  * PIL-P03-01/04). Substitui o deslocamento de fase com teto: cada nível tem 15 fases × 2 cenários
- * próprios, sem repetir percurso de outra fase ou nível. As fases 1–5 do Fácil (clareira sem pedras)
- * continuam escritas no catálogo; daqui saem as fases 6–15 do Fácil e todas as de Médio, Difícil e Expert.
+ * próprios, sem repetir percurso de outra fase ou nível. As fases 1 e 2 do Fácil (clareira sem pedras)
+ * continuam escritas no catálogo; daqui saem as fases 3–15 do Fácil e todas as de Médio, Difícil e Expert.
  *
  * Como cada cenário nasce (determinístico: a mesma semente dá sempre o mesmo cenário):
  * - raposa e cinco estrelas espalhadas, com o menor percurso de coleta no comprimento-alvo da fase e
@@ -16,6 +16,7 @@
  * Ticket 14a: cada cenário cumpre o piso de desvios obrigatórios (DESVIOS) — em qualquer ordem de coleta,
  * esse número de trechos retos bate de frente numa pedra; a raposa não contorna sozinha, então tocar
  * direto em cada estrela não resolve.
+ * Ticket 14k: as fases 3–5 do Fácil têm uma pedra só e crescem pela ordem de coleta (INICIO_FACIL).
  * A busca leva dezenas de segundos; por isso o catálogo lê a saída congelada em
  * `catalogo-jogos-estrelas-niveis-dados.mjs`, regravada por `npm run estrelas:gerar -w @pef/api`.
  * Mudar o gerador sem regravar os dados reprova `regua-niveis.test.mjs` (dados iguais ao gerador).
@@ -71,8 +72,8 @@ const VELOCIDADE_MOVEL = [1.15, 1.18, 1.2, 1.22, 1.24];
 const RAIO_MOVEL = 0.045;
 
 /**
- * Pedras fixas por nível nas trilhas de fases 1–5, 6–10 e 11–15. Fácil 1–5 fica escrito no catálogo
- * (o 0 não é usado) e Fácil 6 e 7 seguem os títulos (uma e duas pedras).
+ * Pedras fixas por nível nas trilhas de fases 1–5, 6–10 e 11–15. No Fácil, as fases 1 e 2 ficam escritas no
+ * catálogo, as 3–5 seguem INICIO_FACIL (o 0 não é usado) e as 6 e 7 seguem os títulos (uma e duas pedras).
  */
 const PEDRAS_FIXAS = {
   facil: [0, 3, 3],
@@ -84,8 +85,8 @@ const NIVEIS = Object.keys(PEDRAS_FIXAS);
 
 /**
  * Piso de desvios obrigatórios por nível nas trilhas de fases 1–5, 6–10 e 11–15 (ticket 14a, PIL-P03-10).
- * Fácil 1–5 é a clareira sem pedras da RAP-04 (o 0 não é usado); no Fácil o desvio fica em um e o
- * crescimento vem de pedras, contorno e pedra que rola. Médio começa com um e o Expert com três; o teto
+ * No Fácil, as fases 1 e 2 são a clareira sem pedras da RAP-04 e as 3–5 seguem INICIO_FACIL (o 0 não é usado); o
+ * desvio fica em um e o crescimento vem da ordem de coleta (3–5), de pedras, contorno e pedra que rola. Médio começa com um e o Expert com três; o teto
  * prático é o número de pedras da faixa (Expert 11–15 com quatro não fecha no gerador).
  */
 const DESVIOS = {
@@ -94,6 +95,25 @@ const DESVIOS = {
   dificil: [2, 2, 3],
   expert: [3, 3, 3],
 };
+
+/**
+ * Início do Fácil com desvio (ticket 14k; RAP-04, GOV-JOG-19-02): uma pedra, um desvio na melhor ordem. O que
+ * cresce é o peso da ordem de coleta — `ordens`: em quantas das 120 basta um desvio; `media`: desvios por ordem.
+ * - Fase 3: a pedra fica entre a largada e todas as estrelas; um desvio na saída e qualquer ordem serve.
+ * - Fase 4: a pedra separa uma estrela das outras; buscá-la primeiro ou por último custa um desvio, no meio custa dois.
+ * - Fase 5: a pedra separa dois grupos de estrelas; convém terminar um lado antes de atravessar.
+ * `variantes`: semente e comprimento-alvo de cada uma, escolhidos entre os cenários do perfil para as duas não
+ * parecerem espelho uma da outra, para o contorno ficar abaixo do da fase 6 e para só tocar nas estrelas não
+ * concluir, nem trocando de estrela parada na pedra ou no meio do trajeto
+ * (estrelas-desvio-catalogo.test.mjs confere na simulação do jogo).
+ */
+const INICIO_FACIL = {
+  3: { raio: 0.048, ordens: 120, media: 1, variantes: [{ semente: 18870977, alvo: 1.98 }, { semente: 18332485, alvo: 1.95 }] },
+  4: { raio: 0.053, ordens: 48, media: 1.6, variantes: [{ semente: 7348832, alvo: 2.06 }, { semente: 5155269, alvo: 2.06 }] },
+  5: { raio: 0.058, ordens: 24, media: 2.4, variantes: [{ semente: 3524121299, alvo: 2.13 }, { semente: 3254004209, alvo: 2.04 }] },
+};
+/** Passagem ampla no início do Fácil: da pedra a cada borda cabem duas raposas lado a lado. */
+const PASSAGEM_INICIO = 0.16;
 
 /**
  * Mesma regra da régua (lib-regua-jogos.mjs, desviosEstrelas): trecho até o raio de coleta, 80% do bloqueio.
@@ -110,21 +130,32 @@ function trechoBloqueado(a, b, pedras) {
   return pedras.some(([x, y, r]) => aoSegmento([x, y], a, fim) < FRENTE_PEDRA * (r + RAIO_RAPOSA));
 }
 
-/** Desvios obrigatórios: na ordem de coleta mais favorável, quantos trechos retos batem numa pedra. */
-function desviosMinimos(raposa, estrelas, pedras) {
+/** Em cada uma das 120 ordens de coleta, quantos trechos retos batem numa pedra. */
+function desviosPorOrdem(raposa, estrelas, pedras) {
   const pontos = [raposa, ...estrelas];
   const bloqueado = pontos.map((a, i) => pontos.map((b, j) => (i !== j && trechoBloqueado(a, b, pedras) ? 1 : 0)));
-  let melhor = Infinity;
-  for (const ordem of ORDENS) {
+  return ORDENS.map((ordem) => {
     let total = 0;
     let atual = 0;
     for (const k of ordem) {
       total += bloqueado[atual][k + 1];
       atual = k + 1;
     }
-    melhor = Math.min(melhor, total);
-  }
-  return melhor;
+    return total;
+  });
+}
+
+/** Desvios obrigatórios: os da ordem de coleta mais favorável. */
+const desviosMinimos = (raposa, estrelas, pedras) => Math.min(...desviosPorOrdem(raposa, estrelas, pedras));
+
+/** Início do Fácil: a pedra deixa passagem ampla e a ordem de coleta pesa exatamente o que a fase pede. */
+function cumpreInicio(raposa, estrelas, pedras, { ordens, media }) {
+  const folgada = pedras.every(([x, y, r]) =>
+    Math.min(x * ASPECTO, (1 - x) * ASPECTO, y, 1 - y) >= r + PASSAGEM_INICIO);
+  if (!folgada) return false;
+  const totais = desviosPorOrdem(raposa, estrelas, pedras);
+  const soma = totais.reduce((a, b) => a + b, 0);
+  return totais.filter((t) => t === 1).length === ordens && soma === Math.round(media * totais.length);
 }
 
 /** Sorteador determinístico (mulberry32). */
@@ -249,9 +280,9 @@ function posicionarMovel(caminho, pedras, { alcance, velocidade }) {
 /**
  * Primeiro cenário da sequência da semente que cumpre o perfil: `fixas` pedras de raio `raio`,
  * menor percurso de coleta a até `FOLGA.alvo` de `alvo`, ao menos `desvios` desvios obrigatórios e, se
- * houver, a pedra que rola `movel`.
+ * houver, a pedra que rola `movel` e o peso da ordem do `inicio` do Fácil.
  */
-function gerarCenario({ semente, fixas, raio, alvo, movel, desvios }) {
+function gerarCenario({ semente, fixas, raio, alvo, movel, desvios, inicio }) {
   const sortear = sorteador(semente);
   const ponto = () => [duas(0.08 + 0.84 * sortear()), duas(0.1 + 0.8 * sortear())];
   for (let tentativa = 0; tentativa < MAX_TENTATIVAS; tentativa += 1) {
@@ -275,6 +306,7 @@ function gerarCenario({ semente, fixas, raio, alvo, movel, desvios }) {
     const desviada = duasMelhoresOrdens(comDesvios);
     if (desviada.ordem.join() !== ordem.join() || desviada.segunda - desviada.total < FOLGA.ordemComPedras) continue;
     if (desviosMinimos(raposa, estrelas, pedras) < desvios) continue;
+    if (inicio && !cumpreInicio(raposa, estrelas, pedras, inicio)) continue;
     const pedraMovel = movel ? posicionarMovel(caminho, pedras, movel) : null;
     if (movel && !pedraMovel) continue;
     return { raposa, estrelas, pedras, ...(pedraMovel ? { pedraMovel } : {}) };
@@ -294,6 +326,8 @@ function fixasDe(nivel, numero) {
  * soma comprimento e raio; cada trilha soma um pouco de comprimento.
  */
 function perfil(nivel, numero, variante) {
+  const inicio = nivel === "facil" ? INICIO_FACIL[numero] : undefined;
+  if (inicio) return { ...inicio.variantes[variante - 1], fixas: 1, desvios: 1, raio: inicio.raio, movel: null, inicio };
   const n = NIVEIS.indexOf(nivel);
   const trilha = Math.floor((numero - 1) / 5);
   const posicao = (numero - 1) % 5;
@@ -327,11 +361,11 @@ export function configuracaoGerada(nivel, numero) {
 
 /**
  * Todos os cenários gerados, no formato dos dados congelados: `{ nivel: [fase 1, …, fase 15] }`, cada
- * fase com as duas variantes. Fácil 1–5 fica escrito no catálogo e sai como `null`.
+ * fase com as duas variantes. Fácil 1 e 2 ficam escritas no catálogo e saem como `null`.
  */
 export function gerarCenariosPorNivel() {
   return Object.fromEntries(NIVEIS.map((nivel) => [
     nivel,
-    Array.from({ length: 15 }, (_, i) => (nivel === "facil" && i < 5 ? null : configuracaoGerada(nivel, i + 1).cenarios)),
+    Array.from({ length: 15 }, (_, i) => (nivel === "facil" && i < 2 ? null : configuracaoGerada(nivel, i + 1).cenarios)),
   ]));
 }

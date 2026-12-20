@@ -1712,12 +1712,13 @@ test("Sudoku, Orquestra, Feira e Ordenação: casas vazias, toques repetidos, it
   assert.equal(ordem([cena("a"), cena("b"), cena("c")], [{ ...cena("x"), plausivel: true }]), 3);
 });
 
-test("Trilha e Canais na régua nova: Canais sem achado; Trilha com o Fácil 3–5 sem desvio (14k) e M/D/E sem crescer cedo (14m)", () => {
+test("Trilha e Canais na régua nova: Canais sem achado; Trilha com o Fácil sem achado (14k) e M/D/E sem crescer cedo (14m)", () => {
   assert.deepEqual(desafioDe(real, "canais-jardim"), []);
   // Ligue os Pontos passava só pela contagem; com a dimensão escolhas (14n) o Expert f2–f3 tem achado com dono.
   const trilha = desafioDe(real, "trilha-estrelas");
-  for (const fase of [3, 5]) assert.ok(trilha.some((a) => a.nivel === "facil" && a.fase === fase && a.criterio === "marco"), `Fácil f${fase}`);
-  assert.ok(!trilha.some((a) => a.nivel === "facil" && a.fase < 3), "Fácil f1–2: acolhimento (GOV-JOG-19-02)");
+  assert.deepEqual(trilha.filter((a) => a.nivel === "facil"), [], "Fácil: f1–2 de acolhimento e desvio desde a f3 (GOV-JOG-19-02)");
+  const desviosFacil = real.jogos.find((j) => j.id === "trilha-estrelas").niveis.facil.map((f) => f.metricas.desvios);
+  assert.deepEqual(desviosFacil.slice(0, 5), [0, 0, 1, 1, 1]);
   assert.ok(trilha.some((a) => a.nivel === "expert" && a.fase === 5 && a.criterio === "cresce-cedo"), "Expert parado da f1 à f5");
   assert.deepEqual(semDono("trilha-estrelas"), []);
 });

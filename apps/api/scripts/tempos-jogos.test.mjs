@@ -40,7 +40,7 @@ test("Ligue os pontos: 20 s + 4 s por ponto, 5 s por ponto quando conta de 2 em 
 });
 
 test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () => {
-  assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 49, 52, 55, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
+  assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 54, 57, 60, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
 });
 
 test("Jardim dos Cristais: 30 s + 4 s por cristal da meta", () => {
