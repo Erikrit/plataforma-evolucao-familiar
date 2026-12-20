@@ -56,6 +56,26 @@ export function enriquecerFasesComNiveis(fases, deslocamentos = DESLOCAMENTOS_NI
   });
 }
 
+/**
+ * Níveis próprios de um título, sem deslocamento de fase (PIL-P03-09): `porNivel` traz, por nível, as variantes das
+ * 15 fases, gravadas no `campo` do motor ("mapas", "conjuntos"...). A raiz (Fácil) fica intacta.
+ * @param {{ fases: readonly { configuracao: object }[] }} jogo
+ * @param {string} campo
+ * @param {Readonly<Record<string, readonly unknown[]>>} porNivel
+ */
+export function comNiveisProprios(jogo, campo, porNivel) {
+  return {
+    ...jogo,
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: {
+        ...fase.configuracao,
+        niveis: Object.fromEntries(Object.entries(porNivel).map(([nivel, fases]) => [nivel, { [campo]: fases[i] }])),
+      },
+    })),
+  };
+}
+
 /** Aplica a calibração só em títulos ativos; arquivados ficam intactos. */
 export function enriquecerCatalogoComNiveis(jogos, estaAtivo = (item) => item.ativo !== false) {
   return jogos.map((jogo) => {

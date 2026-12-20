@@ -11,7 +11,9 @@ import { gerarCenariosPorNivel } from "../prisma/catalogo-jogos-estrelas-niveis.
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../prisma/catalogo-jogos-estrelas-v2.mjs";
 import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
+import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 import { serializarDados } from "./gerar-estrelas-niveis.mjs";
+import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
 import { avaliarConfiguracao } from "./lib-regua-jogos.mjs";
@@ -387,6 +389,104 @@ test("Memória: o motor real monta e resolve todas as variantes dos 4 níveis (u
   assert.equal(variantes, 4 * 15 * 2);
 });
 
+// PILOTO-01, ticket 14d (PIL-P03-09..11): Caminhos e labirintos e Entrega no jardim com níveis próprios.
+const LABIRINTOS = ["labirinto", "entrega-jardim"];
+/** Entregas por fase nos quatro níveis: as que o objetivo da fase anuncia ("Passe pelos 2 pontos..."). */
+const ENTREGAS_POR_FASE = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4];
+
+test("Labirinto e Entrega passam a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência, com o Fácil intacto", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  for (const id of LABIRINTOS) {
+    assert.ok(migrados.includes(id), id);
+    assert.ok(!pendencias.some((p) => p.jogo === id), `${id}: os 4 ids de platô do 14d saíram`);
+    assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);
+    const { niveis, status } = real.jogos.find((j) => j.id === id);
+    assert.equal(status, "PASS", id);
+    // Uma decisão a mais por fase, do começo ao fim: sem cópia deslocada e sem teto.
+    const decisoes = Object.fromEntries(NIVEIS.map((n) => [n, niveis[n].map((f) => f.metricas.decisoes)]));
+    const de = (inicio) => Array.from({ length: 15 }, (_, i) => inicio + i);
+    assert.deepEqual(decisoes, { facil: de(1), medio: de(4), dificil: de(7), expert: de(9) }, id);
+    for (const nivel of NIVEIS) {
+      assert.ok(niveis[nivel].every((f) => f.variantes.length === 2), `${id} ${nivel}: duas variantes`);
+    }
+  }
+});
+
+test("Labirinto e Entrega: mapas cabem em 320 px, não passam das casas da cópia deslocada e mantêm as entregas do objetivo", () => {
+  const casas = (mapa) => mapa.join("").replaceAll("#", "").length;
+  for (const id of LABIRINTOS) {
+    const { fases } = realDe(id);
+    const doFacil = fases.map((f) => Math.max(...configDoNivel(f.configuracao, "facil").mapas.map(casas)));
+    // Tempo-base é um por fase: mapa maior que o da antiga cópia deslocada criaria pressão de tempo nova.
+    for (const [nivel, deslocamento] of Object.entries({ medio: 5, dificil: 8, expert: 10 })) {
+      fases.forEach((fase, i) => {
+        for (const mapa of configDoNivel(fase.configuracao, nivel).mapas) {
+          const onde = `${id} ${nivel} fase ${fase.numero}`;
+          assert.ok(mapa[0].length <= 15 && mapa.length <= 23, onde);
+          assert.ok(casas(mapa) <= doFacil[Math.min(i + deslocamento, 14)], `${onde}: casas`);
+          assert.equal([...mapa.join("")].filter((c) => c === "P").length, id === "labirinto" ? 0 : ENTREGAS_POR_FASE[i], onde);
+        }
+      });
+    }
+  }
+});
+
+test("Labirinto e Entrega: sem pressão de tempo nova — cada passo tem a folga da cópia deslocada ou ao menos 2 segundos", () => {
+  // Maior percurso da fase: é a variante em que o tempo-base (um por fase) fica mais curto.
+  const passos = (config) => Math.max(...avaliarConfiguracao("labirinto", config).avaliacoes.map((a) => a.metricas.passos));
+  for (const id of LABIRINTOS) {
+    const jogo = realDe(id);
+    const doFacil = jogo.fases.map((f) => passos(configDoNivel(f.configuracao, "facil")));
+    for (const [nivel, deslocamento] of Object.entries({ medio: 5, dificil: 8, expert: 10 })) {
+      jogo.fases.forEach((fase, i) => {
+        const agora = passos(configDoNivel(fase.configuracao, nivel));
+        const folga = tempoBaseDaFase(jogo, fase) / agora;
+        assert.ok(agora <= doFacil[Math.min(i + deslocamento, 14)] || folga >= 2, `${id} ${nivel} fase ${fase.numero}: ${agora} passos, ${folga.toFixed(1)} s por passo`);
+      });
+    }
+  }
+});
+
+test("Labirinto: ao menos metade das decisões tem caminho falso de 4 casas ou mais, que não se descarta de relance", () => {
+  const { fases } = realDe("labirinto");
+  for (const nivel of NIVEIS.slice(1)) for (const fase of fases) for (const mapa of configDoNivel(fase.configuracao, nivel).mapas) {
+    const abertas = (l, c) => [[l - 1, c], [l + 1, c], [l, c - 1], [l, c + 1]].filter(([a, b]) => (mapa[a]?.[b] ?? "#") !== "#");
+    const linhaInicio = mapa.findIndex((linha) => linha.includes("I"));
+    // Percorre o labirinto (sem voltas) a partir do início: `falsos` são as casas até o fundo de cada saída que não leva à chegada.
+    const andar = ([l, c], de) => {
+      const saidas = abertas(l, c).filter((v) => String(v) !== String(de)).map((v) => andar(v, [l, c]));
+      const certa = saidas.find((s) => s.chega);
+      const falsos = saidas.filter((s) => s !== certa).map((s) => s.fundo);
+      const chega = mapa[l][c] === "F" || Boolean(certa);
+      return { chega, fundo: 1 + Math.max(0, ...saidas.map((s) => s.fundo)), decisoes: [...(certa && falsos.length ? [Math.max(...falsos)] : []), ...(certa?.decisoes ?? [])] };
+    };
+    const { decisoes } = andar([linhaInicio, mapa[linhaInicio].indexOf("I")], null);
+    assert.ok(decisoes.filter((fundo) => fundo >= 4).length * 2 >= decisoes.length, `${nivel} fase ${fase.numero}: ${decisoes}`);
+    assert.ok(decisoes.length >= 4, `${nivel} fase ${fase.numero}`);
+  }
+});
+
+test("Labirinto e Entrega: nenhum desenho de paredes se repete entre fases, níveis e títulos, nem espelhado", () => {
+  const vistos = new Map();
+  const repetidos = [];
+  for (const id of LABIRINTOS) for (const nivel of NIVEIS) for (const fase of realDe(id).fases) {
+    configDoNivel(fase.configuracao, nivel).mapas.forEach((mapa, v) => {
+      const chave = chaveParedes(mapa);
+      const onde = `${id} ${nivel} f${fase.numero} v${v + 1}`;
+      if (vistos.has(chave) && nivel !== "facil") repetidos.push(`${onde} = ${vistos.get(chave)}`);
+      vistos.set(chave, onde);
+    });
+  }
+  assert.deepEqual(repetidos, []);
+  // A chave reconhece o mesmo desenho espelhado e com outros marcos.
+  assert.equal(chaveParedes(["#####", "#I.F#", "#.###", "#####"]), chaveParedes(["#####", "###P#", "#F.I#", "#####"]));
+});
+
+test("Labirinto e Entrega: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-labirintos-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosLabirintos(gerarMapasLabirintos()));
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -632,6 +732,55 @@ test("Memória negativo: variante equivalente (mesmas figuras com outra face e o
   const piso = achadosDe(trivial, "piso").find((a) => a.nivel === "dificil" && a.fase === 1);
   assert.match(piso?.detalhe ?? "", /semelhanca 0 na fase 1; piso do dificil: 4/);
   assert.ok(achadosDe(trivial, "repeticao").some((a) => a.nivel === "dificil" && a.fase === 1), "repete o Fácil");
+});
+
+/** Título real do motor labirinto com o nível `nivel` trocado fase a fase por `mapasDe(indiceFase, mapasAtuais)`. */
+const labirintoCom = (id, nivel, mapasDe) => {
+  const jogo = realDe(id);
+  return {
+    ...jogo,
+    id: `${id}-negativo`,
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: { mapas: mapasDe(i, configDoNivel(fase.configuracao, nivel).mapas) } } },
+    })),
+  };
+};
+
+test("Labirinto e Entrega negativo: trilha que só cresce em passos, com as mesmas decisões, reprova progressão e platô", () => {
+  // Corredor de 4 bifurcações (becos de uma casa) que só se alonga: mais passos, nenhuma decisão nova.
+  const pente = (extra, v) => {
+    const larg = 13 + extra;
+    const bifurcacoes = [2, 4, 6, 8 + v];
+    return ["#".repeat(larg), `#I${".".repeat(larg - 4)}F#`, [...Array(larg).keys()].map((c) => (bifurcacoes.includes(c) ? "." : "#")).join(""), "#".repeat(larg)];
+  };
+  for (const id of LABIRINTOS) {
+    const relatorio = avaliarNiveisCatalogo([labirintoCom(id, "medio", (i) => [pente(2 * i, 0), pente(2 * i, 1)])]);
+    const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+    const { metricas } = relatorio.jogos[0].niveis.medio[14];
+    assert.deepEqual([metricas.decisoes, metricas.passos], [4, 38], id);
+    assert.deepEqual(doMedio("piso"), [], "começa no piso do Médio");
+    assert.equal(doMedio("progressao-fase").length, 14, "passos a mais não são progressão");
+    assert.equal(doMedio("cresce-cedo").length, 1);
+    assert.ok(doMedio("desafio").some((a) => a.regra === "plato"), "passos a mais não tiram do platô");
+  }
+});
+
+test("Labirinto e Entrega negativo: variante equivalente, início trivial e a antiga cópia deslocada reprovam", () => {
+  for (const id of LABIRINTOS) {
+    const espelhar = (mapa) => mapa.map((linha) => [...linha].reverse().join(""));
+    const equivalente = avaliarNiveisCatalogo([labirintoCom(id, "expert", (i, mapas) => (i === 7 ? [mapas[0], espelhar(mapas[0])] : mapas))]);
+    assert.ok(achadosDe(equivalente, "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2), id);
+
+    const doFacil = realDe(id).fases.map((fase) => configDoNivel(fase.configuracao, "facil").mapas);
+    const trivial = avaliarNiveisCatalogo([labirintoCom(id, "dificil", (i, mapas) => (i === 0 ? doFacil[0] : mapas))]);
+    const piso = achadosDe(trivial, "piso").find((a) => a.nivel === "dificil" && a.fase === 1);
+    assert.match(piso?.detalhe ?? "", /decisoes 1 na fase 1; piso do dificil: 7/, id);
+
+    const deslocada = avaliarNiveisCatalogo([labirintoCom(id, "expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+    assert.equal(achadosDe(deslocada, "repeticao").length, 30, `${id}: as 15 fases × 2 variantes repetem o Fácil`);
+    assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"), id);
+  }
 });
 
 test("Cobrinha: bloqueio transitivo e segmento a mais não aumentam o desafio; precedência essencial e profundidade sim", () => {

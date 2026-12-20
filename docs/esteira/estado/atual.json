@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14q COMPLETED técnico. Próximo elegível pela fila: 14d. Pendente humano: ratificar textos da Memória (14c); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T03:02:02.982Z",
+  "proximaAcao": "PILOTO-01: 14d COMPLETED técnico. Próximo elegível pela fila: 14e. Pendente humano: ratificar textos da Memória (14c) e dois textos do Labirinto (14d); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T03:39:29.661Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,19 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14q COMPLETED técnico. Próximo elegível pela fila: 14d. Pendente humano: ratificar textos da Memória (14c); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14d COMPLETED técnico. Próximo elegível pela fila: 14e. Pendente humano: ratificar textos da Memória (14c) e dois textos do Labirinto (14d); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14q-remover-codigo-jogos-arquivados",
+        "estado": "COMPLETED",
+        "commit": "5d745a3",
+        "base": "f8cf03f3c89539fe19b74e900d27a182578b40ae",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
+        "mensagemCommit": "refactor(jogos): remove motores e telas órfãos dos 14 jogos arquivados",
+        "encerradoEm": "2026-12-20"
+      },
       {
         "ticket": "14c-memoria-niveis",
         "estado": "COMPLETED",
@@ -246,16 +257,16 @@
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
     ],
-    "atualizadoEm": "2026-12-20T03:02:02.982Z",
+    "atualizadoEm": "2026-12-20T03:39:29.661Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T03:08:05.763Z",
-        "base": "f8cf03f3c89539fe19b74e900d27a182578b40ae",
-        "head": "f8cf03f3c89539fe19b74e900d27a182578b40ae",
-        "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
+        "em": "2026-12-20T03:39:03.524Z",
+        "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
+        "head": "5d745a3c04ce291b171d57f5a629dbef435db01a",
+        "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
         "checagens": [
           {
             "nome": "lint",
@@ -279,10 +290,7 @@
             "nome": "authz",
             "status": "PASS",
             "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
+            "exit": 0
           },
           {
             "nome": "check-e4",
@@ -307,9 +315,15 @@
             "status": "PASS",
             "comando": "npm run test:regua-niveis -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-08-05-763Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-39-03-524Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -429,54 +443,33 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
+    "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
     "ticketAtivo": {
-      "ticket": "14q-remover-codigo-jogos-arquivados",
+      "ticket": "14d-labirintos-niveis",
       "estado": "COMPLETED",
-      "base": "f8cf03f3c89539fe19b74e900d27a182578b40ae",
+      "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
       "arquivos": [
-        "apps/api/scripts/check-e5.mjs",
-        "apps/api/scripts/lib-regua-jogos.mjs",
-        "apps/api/scripts/regua-jogos.test.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/web/scripts/check-peso-2d.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/scripts/temas-palco.test.mjs",
-        "apps/web/src/app/laboratorio/barquinho/page.tsx",
-        "apps/web/src/componentes/desenvolvimento/icone-jogo-catalogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/barquinho.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/cena-barquinho.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/controlador-barquinho.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/fase-prototipo-barquinho.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/renderizador-pixi.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/barquinho/tabuleiro-barquinho.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/caminho-cores.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/direcoes-grade.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/jogos.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-classificar.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-contagem.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-cores.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-diferencas.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-robo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/tabuleiro-sequencia.tsx",
-        "apps/web/src/componentes/laboratorio/laboratorio-barquinho.tsx",
-        "apps/web/src/lib/api.ts",
-        "apps/web/src/lib/catalogo-visual-jogos.ts",
+        "apps/api/package.json",
+        "apps/api/prisma/catalogo-jogos-expansao-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-labirintos-niveis-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-piloto-e5.mjs",
+        "apps/api/prisma/niveis-catalogo.mjs",
+        "apps/api/scripts/gerar-labirintos-niveis.mjs",
+        "apps/api/scripts/regua-niveis-migrados.json",
+        "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/web/scripts/ajuda-controles-p03.test.mjs",
         "docs/esteira/FILA.md"
       ],
       "qg1": "PASS",
-      "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
+      "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-08-05-763Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-39-03-524Z.json"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
-      "mensagemCommit": "refactor(jogos): remove motores e telas órfãos dos 14 jogos arquivados\n\nGOV-JOG-19-14: saem os 7 motores sem título ativo, seus tabuleiros, o laboratório do Barquinho e a régua deles;\npedir um desses tipos falha com 400 e os 16 jogos ativos mantêm a mesma medição na régua.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "resumo": "7 motores, tabuleiros, laboratório do Barquinho, mapas, CSS e régua órfãos removidos; 400 controlado provado no check-e5; régua dos 16 ativos idêntica; build PASS, web 231/231. Smokes/e2e/verificar-tela no QG-2 de entrega."
+      "verificadorFingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+      "mensagemCommit": "feat(jogos): Labirinto e Entrega no Jardim com mapas próprios por nível\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: as decisões do percurso sobem uma por fase, com caminhos\nfalsos de verdade e sem apertar o tempo. Os mapas do Fácil ficam intactos e os dois títulos passam à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "resumo": "Labirinto e Entrega estritos, 0 achados nos 4 níveis × 15 fases × 2 mapas; decisões M 4–18, D 7–21, E 9–23; 240 partidas concluídas com as regras reais da web; 8 platôs retirados. Humano: ratificar 2 textos do Labirinto. Telas no QG-2 de entrega."
     }
   },
   "demandasConcluidas": [

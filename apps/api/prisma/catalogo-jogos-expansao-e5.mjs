@@ -6,6 +6,13 @@
  */
 /* PILOTO-01, ticket 14p (GOV-JOG-19-14): Pares de sombras, Ache o intruso e Palavra e figura,
  * arquivados desde o ticket 12, saíram do catálogo. */
+import { MAPAS_LABIRINTOS_NIVEIS } from "./catalogo-jogos-labirintos-niveis-dados.mjs";
+import { comNiveisProprios } from "./niveis-catalogo.mjs";
+
+/**
+ * PILOTO-01, ticket 14d (PIL-P03-09..11): Médio, Difícil e Expert com mapas próprios, sem deslocamento de fase, e as
+ * mesmas entregas por fase que o objetivo anuncia. Matriz e gerador em `scripts/gerar-labirintos-niveis.mjs`.
+ */
 export const CATALOGO_JOGOS_EXPANSAO_E5 = [
   {
     id: "entrega-jardim",
@@ -656,4 +663,4 @@ export const CATALOGO_JOGOS_EXPANSAO_E5 = [
       }
     ]
   }
-];
+].map((jogo) => comNiveisProprios(jogo, "mapas", MAPAS_LABIRINTOS_NIVEIS[jogo.id]));

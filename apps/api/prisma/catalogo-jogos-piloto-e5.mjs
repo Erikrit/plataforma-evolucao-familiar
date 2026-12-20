@@ -5,31 +5,26 @@
  * Conteúdo gerado e congelado; revisão humana na homologação.
  */
 /* PILOTO-01, ticket 14p (GOV-JOG-19-14): Complete a sequência, arquivada desde o ticket 12, saiu do catálogo. */
+import { MAPAS_LABIRINTOS_NIVEIS } from "./catalogo-jogos-labirintos-niveis-dados.mjs";
 import { CONJUNTOS_MEMORIA_NIVEIS } from "./catalogo-jogos-memoria-niveis-dados.mjs";
+import { comNiveisProprios } from "./niveis-catalogo.mjs";
 
 /**
  * PILOTO-01, ticket 14c (PIL-P03-09..11; GOV-JOG-19-13, opção 1): Médio, Difícil e Expert da Memória com conjuntos
  * próprios, sem deslocamento de fase; a sombra (figura ↔ silhueta do mesmo objeto) é a dimensão de desafio além dos
  * pares parecidos. Matriz e gerador em `scripts/gerar-memoria-niveis.mjs`; saída congelada em
  * `catalogo-jogos-memoria-niveis-dados.mjs`. O Fácil aceito fica na raiz, intacto.
- * Régua: npm run regua:niveis -w @pef/api -- --jogo memoria
+ *
+ * Ticket 14d (PIL-P03-09..11): Caminhos e labirintos também com mapas próprios, em que as decisões do percurso sobem
+ * uma por fase; matriz e gerador em `scripts/gerar-labirintos-niveis.mjs`.
+ * Régua: npm run regua:niveis -w @pef/api -- --jogo <id>
  */
-function comNiveisDaMemoria(jogos) {
-  return jogos.map((jogo) => (jogo.id !== "memoria" ? jogo : {
-    ...jogo,
-    fases: jogo.fases.map((fase, i) => ({
-      ...fase,
-      configuracao: {
-        ...fase.configuracao,
-        niveis: Object.fromEntries(
-          Object.entries(CONJUNTOS_MEMORIA_NIVEIS).map(([nivel, fases]) => [nivel, { conjuntos: fases[i] }]),
-        ),
-      },
-    })),
-  }));
-}
+const NIVEIS_PROPRIOS = {
+  memoria: ["conjuntos", CONJUNTOS_MEMORIA_NIVEIS],
+  labirinto: ["mapas", MAPAS_LABIRINTOS_NIVEIS.labirinto],
+};
 
-export const CATALOGO_JOGOS_PILOTO_E5 = comNiveisDaMemoria([
+export const CATALOGO_JOGOS_PILOTO_E5 = [
   {
     id: "memoria",
     nome: "Memória de figuras",
@@ -1155,7 +1150,7 @@ export const CATALOGO_JOGOS_PILOTO_E5 = comNiveisDaMemoria([
         numero: 1,
         trilha: "pequenos",
         titulo: "Primeiro caminho",
-        objetivo: "Leve a peça até a chegada seguindo o corredor.",
+        objetivo: "Leve a peça até a chegada.",
         dificuldade: "simples",
         configuracao: {
           mapas: [
@@ -1179,7 +1174,7 @@ export const CATALOGO_JOGOS_PILOTO_E5 = comNiveisDaMemoria([
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "Uma bifurcação",
+        titulo: "Para que lado?",
         objetivo: "Escolha o caminho que leva à chegada.",
         dificuldade: "simples",
         configuracao: {
@@ -1788,4 +1783,4 @@ export const CATALOGO_JOGOS_PILOTO_E5 = comNiveisDaMemoria([
       }
     ]
   }
-]);
+].map((jogo) => comNiveisProprios(jogo, ...NIVEIS_PROPRIOS[jogo.id]));

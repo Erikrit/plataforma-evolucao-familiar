@@ -8,7 +8,9 @@
     "feira-quintal",
     "canais-jardim",
     "quebra-cabeca-clareira",
-    "memoria"
+    "memoria",
+    "labirinto",
+    "entrega-jardim"
   ],
   "decisoes": [
     "2026-12-13 (PILOTO-01, ticket 02): historias-cenas e ligue-pontos migrados com todas as variantes aprovadas; a piora frente à cópia antiga dos níveis de cima é intencional (dente de serra aceito pelo responsável pelo Produto).",
@@ -20,7 +22,8 @@
     "2026-12-19 (PILOTO-01, ticket 14b): régua de desafio por mecânica (REGUA_DESAFIO) e fim do portão progressao-nivel. Os achados de desafio existentes ficam em `pendencias`, cada um com ticket dono antes do 19; diagnóstico, nunca PASS geral. Só critérios de desafio (piso, marco, desafio, cresce-cedo) podem ser registrados assim.",
     "2026-12-19 (PILOTO-01, ticket 14n): integridade por variante (métrica ausente ou não finita vira achado de integridade, sem pendência possível); platô depois da fase 5 limitado a 4 fases sem avanço da métrica ou de secundária, 5 no teto de referência do motor (GOV-JOG-19-04); dimensão escolhas em Ligue os Pontos (GOV-JOG-19-05). Calibração do Conselho 14n (Jogos, Pedagogia, Desenvolvimento Infantil), provisória até a revisão profissional. Os 55 achados históricos ficam; os novos entram aqui com o ticket dono de cada jogo.",
     "2026-12-19 (PILOTO-01, ticket 14, reexecução): quebra-cabeca-clareira sem pendência de desafio. A discriminação passa a ser medida pela geometria do tabuleiro (peça que cobre ≥ 80% da parte de outra silhueta, contorno e corte juntos), não pela família declarada; cortes assimétricos (desvio 8/12, encaixe virado, dois eixos), duas partes por figura; o protótipo mede 0 e sai da trilha como referência. Os 29 ids do 14 retirados.",
-    "2026-12-19 (PILOTO-01, ticket 14c): memoria entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam conjuntos próprios (scripts/gerar-memoria-niveis.mjs) com sombras como dimensão de desafio (GOV-JOG-19-13, opção 1): pares figura↔silhueta da curadoria pela forma renderizada (prisma/silhuetas-memoria.mjs), até 10 pares, sem deslocamento de fase. Os níveis de cima começam com menos pares que a cópia deslocada (Médio 5, Difícil 6, Expert 7, como a testemunha do Conselho); o desafio é medido por semelhança e sombras. Fácil intacto. Os 2 ids de platô do 14c retirados."
+    "2026-12-19 (PILOTO-01, ticket 14c): memoria entra fiscalizado com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam conjuntos próprios (scripts/gerar-memoria-niveis.mjs) com sombras como dimensão de desafio (GOV-JOG-19-13, opção 1): pares figura↔silhueta da curadoria pela forma renderizada (prisma/silhuetas-memoria.mjs), até 10 pares, sem deslocamento de fase. Os níveis de cima começam com menos pares que a cópia deslocada (Médio 5, Difícil 6, Expert 7, como a testemunha do Conselho); o desafio é medido por semelhança e sombras. Fácil intacto. Os 2 ids de platô do 14c retirados.",
+    "2026-12-20 (PILOTO-01, ticket 14d): labirinto e entrega-jardim entram fiscalizados com todas as variantes aprovadas nos 4 níveis × 15 fases; Médio, Difícil e Expert ganharam mapas próprios (scripts/gerar-labirintos-niveis.mjs), sem deslocamento de fase: as decisões do menor percurso sobem uma por fase (Médio 4 a 18, Difícil 7 a 21, Expert 9 a 23) e ao menos metade delas tem caminho falso de 2 salas ou mais. Os níveis de cima começam com menos decisões que a cópia deslocada (dente de serra, como nos tickets 02 a 05), sempre acima do nível de baixo na mesma fase. Mapas até 15 × 23, nunca com mais casas que a cópia deslocada (tempo-base inalterado); Entrega mantém por fase as entregas que o objetivo anuncia. Fácil intacto. Os 8 ids de platô do 14d retirados."
   ],
   "notaPendencias": "Achados de desafio (14b) com ticket dono, pelos ids exatos (npm run regua:niveis -w @pef/api -- --jogo <id>). Achado novo no mesmo jogo reprova; retirar o id quando o ticket dono corrigir.",
   "pendencias": [
@@ -135,26 +138,6 @@
       "ids": [
         "ligue-pontos|expert|f2|v0|piso|escolhas",
         "ligue-pontos|expert|f3|v0|marco|escolhas"
-      ]
-    },
-    {
-      "ticket": "14d-labirintos-niveis",
-      "jogo": "labirinto",
-      "ids": [
-        "labirinto|medio|f15|v0|desafio|plato",
-        "labirinto|dificil|f12|v0|desafio|plato",
-        "labirinto|expert|f10|v0|desafio|plato",
-        "labirinto|expert|f15|v0|desafio|plato"
-      ]
-    },
-    {
-      "ticket": "14d-labirintos-niveis",
-      "jogo": "entrega-jardim",
-      "ids": [
-        "entrega-jardim|medio|f15|v0|desafio|plato",
-        "entrega-jardim|dificil|f12|v0|desafio|plato",
-        "entrega-jardim|expert|f10|v0|desafio|plato",
-        "entrega-jardim|expert|f15|v0|desafio|plato"
       ]
     },
     {

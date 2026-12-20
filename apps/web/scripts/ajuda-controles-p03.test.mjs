@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
+import { CATALOGO_JOGOS_E5 } from "../../api/prisma/catalogos-oficiais.mjs";
 
 const pasta = new URL("../src/componentes/desenvolvimento/jogos/", import.meta.url);
 const ler = (arquivo) => readFileSync(new URL(arquivo, pasta), "utf8");
@@ -90,6 +91,34 @@ test("PIL-P03-07: dica acompanha o estado atual (entrega pendente, depois a cheg
   assert.match(dica.texto, /direita/);
   assert.equal(dicaLabirinto(entrega, estado, 2).direcao, "direita");
   assert.match(dicaLabirinto(labirinto, estadoInicialLabirinto(labirinto), 1).texto, /portão/);
+});
+
+// PILOTO-01, ticket 14d: os mapas próprios de cada nível se resolvem com as regras reais da partida.
+test("Labirinto e Entrega: seguir a dica conclui os 2 mapas das 15 fases nos 4 níveis, sem bater na sebe", () => {
+  let partidas = 0;
+  for (const id of ["labirinto", "entrega-jardim"]) {
+    for (const { numero, configuracao } of CATALOGO_JOGOS_E5.find((jogo) => jogo.id === id).fases) {
+      for (const [nivel, { mapas }] of Object.entries({ facil: configuracao, ...configuracao.niveis })) {
+        for (const mapa of mapas) {
+          const onde = `${id} ${nivel} fase ${numero}`;
+          const achar = (marco) => mapa.flatMap((linha, l) => [...linha].flatMap((celula, c) => (celula === marco ? [{ linha: l, coluna: c }] : [])));
+          const conteudo = { tipo: "labirinto", mapa, inicio: achar("I")[0], chegada: achar("F")[0], pontos: achar("P") };
+          let estado = estadoInicialLabirinto(conteudo);
+          let entregas = 0;
+          for (let passos = 0; !estado.concluiu; passos += 1) {
+            assert.ok(passos < 500, `${onde}: a dica não leva à chegada`);
+            const passo = passoLabirinto(conteudo, estado, dicaLabirinto(conteudo, estado, 2).direcao);
+            assert.notEqual(passo.evento, "parede", onde);
+            if (passo.evento === "entregou") entregas += 1;
+            estado = passo.estado;
+          }
+          assert.equal(entregas, conteudo.pontos.length, onde);
+          partidas += 1;
+        }
+      }
+    }
+  }
+  assert.equal(partidas, 2 * 15 * 4 * 2);
 });
 
 const partida = ler("partida-jogo.tsx");
