@@ -64,3 +64,7 @@ cada vez mais, sem exigir precisão: um toque a mais, por qualquer lado, contorn
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Deliberação posterior (GOV-JOG-20-01, 20/12)
+
+Os 25 casos relatados foram autorizados para correção no [14m](14m-desafio-fiscalizados.md), com varredura integral e barreira móvel/passagem efetiva conforme direção do Presidente. O texto do objetivo será reconciliado no 14m conforme cenário (comum neutro; menção à abertura só quando houver barreira); não se ratifica isoladamente a redação antiga. F1–2 Fácil abertas e F3–5 desvio estático permanecem, com regressões. 14k continua COMPLETED técnico histórico; nenhum novo aceite ou PASS.

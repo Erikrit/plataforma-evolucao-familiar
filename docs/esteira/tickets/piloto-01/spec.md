@@ -78,3 +78,7 @@ GOV-JOG-19-09..12 (parecer no 14): check-feira alinhado à pendência exata do 1
 ## Deliberação L2 14c — 19/12/2026
 
 GOV-JOG-19-13, parecer no [14c](14c-memoria-niveis.md): opção 1 aprovada, secundária sombras em Memória de figuras, sem aumentar 10 pares, mudar conceito, reativar Pares de sombras ou reduzir pisos/portões. Continuar 14c, sem ticket novo. 14 permanece PENDING_HUMAN para reaceite do Quebra-cabeça (14+14o).
+
+## Deliberação GOV-JOG-20-01 (20/12)
+
+Presidente autorizou barreira móvel com passagem somente aberta na Trilha e texto de objetivo alinhado. 14m incorpora 25 variantes apontadas no 14k e varredura integral; 14k continua COMPLETED técnico. Critérios RAP-05/M03/14m e regressões 14j/19; demais pendências preservadas. Sem novo ticket por conveniência, sem nova demanda ou relaxamento dos portões.

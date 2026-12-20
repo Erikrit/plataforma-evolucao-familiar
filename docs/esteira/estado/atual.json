@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); objetivo das fases 3–5 da Trilha nos 4 níveis e decisão sobre as 25 variantes vencidas só tocando nas estrelas (14k, candidato ao 14m); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T16:29:05.770Z",
+  "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
+  "atualizadoEm": "2026-12-20T18:16:27.813Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); objetivo das fases 3–5 da Trilha nos 4 níveis e decisão sobre as 25 variantes vencidas só tocando nas estrelas (14k, candidato ao 14m); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14k COMPLETED técnico. Próximo elegível pela fila: 14l. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); objetivo, seis rodadas do Fácil, som das melodias e comprimentos das f9/f10 do Fácil frente a ORQ-03 na Orquestra (14i); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado. GOV-JOG-20-01: direção Trilha/25 variantes autorizada no 14m, objetivo conforme cenário; execução e regressões pendentes.",
     "ticketsEncerrados": [
       {
         "ticket": "14i-orquestra-niveis",
@@ -321,9 +321,10 @@
       "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
       "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy.",
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
-      "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
+      "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
+      "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas."
     ],
-    "atualizadoEm": "2026-12-20T16:29:05.770Z",
+    "atualizadoEm": "2026-12-20T18:16:27.813Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",

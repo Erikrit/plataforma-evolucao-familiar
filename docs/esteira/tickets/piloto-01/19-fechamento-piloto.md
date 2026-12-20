@@ -63,3 +63,7 @@ Manter QG-2/QG-3 integrais, segurança e demais critérios existentes. 14n e qua
 ## Complemento GOV-JOG-19-09..12
 
 14o e 14 reaceito são obrigatórios, com prova visual/tátil atualizada; limiar IoU 0,80 analítico sujeito a revisão profissional, sem alegação pedagógica definitiva. Feira com zero achados após 14m e nenhuma exceção aberta, Canais E2E completo no 14j. Preservar QG-2/QG-3 integrais e aceite final.
+
+## Complemento GOV-JOG-20-01
+
+14m deve resolver os 25 casos do 14k e demais falhas confirmadas na varredura da Trilha, com barreiras móveis efetivas onde previstas, texto coerente e prova de solução/desafio espacial e temporal em 14j. Nenhuma passagem fechada atravessável ou aprovação por mero parâmetro. Manter integração, QG2/QG3 e aceite final.

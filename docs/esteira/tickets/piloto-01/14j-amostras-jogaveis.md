@@ -37,3 +37,7 @@ Conferir Quebra-cabeça pós-14o/reaceite (pareamento real, dificuldade sem dica
 ## Complemento GOV-JOG-19-13 — Memória
 
 Conferir 14c: pares normais e figura↔silhueta inequívocos (sem vazamento de nome ou formas indistinguíveis), progressão real f1/3/5/8/15 nos quatro níveis e ausência de equivalência por troca de face/ordem, limite 10 pares, toque e legenda acessível, estados/rotação/dicas. Não inferir avaliação infantil ou aprovação profissional.
+
+## Complemento GOV-JOG-20-01 — Trilha
+
+Após 14m, retestar 25 casos e a cobertura dos quatro níveis; passagem fechada não permite atravessar/coletar, aberta é transitável após ação intencional, zona de espera segura, janela legível sem reação fina, normal/reduzido, tecla/toque, troca de destino em movimento, pausa/retomada, retrato/paisagem. Confirmar objetivo e dica coerentes e amostras de curva/solução. Busca amostrada ≠ prova formal; não dar PASS por timeout ou somente contagem. Manter E2E integral e evidência sem inventar testes humanos.
