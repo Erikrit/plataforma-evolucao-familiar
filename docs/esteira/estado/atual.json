@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: próximo 14p (remover jogos arquivados do catálogo/carga/régua, GOV-JOG-19-14); 14c BLOCKED por 14p; 14q depois do 14p. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
-  "atualizadoEm": "2026-12-19T23:17:56.571Z",
+  "proximaAcao": "PILOTO-01: 14p COMPLETED (aguarda publicação); 14c desbloqueado pelo 14p (atualizar o ticket 14c ao assumi-lo); 14q depois. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T00:21:09.227Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: próximo 14p (remover jogos arquivados do catálogo/carga/régua, GOV-JOG-19-14); 14c BLOCKED por 14p; 14q depois do 14p. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14p COMPLETED (aguarda publicação); 14c desbloqueado pelo 14p (atualizar o ticket 14c ao assumi-lo); 14q depois. 14 PENDING_HUMAN aguarda reaceite 14+14o, 15 bloqueado.",
     "ticketsEncerrados": [
       {
         "ticket": "14o-quebra-cabeca-acessibilidade",
@@ -228,10 +228,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-19T19:46:14.340Z",
-        "base": "225059c014dd809cd24d068cb1ca669e038241cd",
-        "head": "225059c014dd809cd24d068cb1ca669e038241cd",
-        "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+        "em": "2026-12-20T00:12:08.189Z",
+        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+        "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
+        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
         "checagens": [
           {
             "nome": "lint",
@@ -252,6 +252,15 @@
             "exit": 0
           },
           {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -262,17 +271,35 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-jogos",
+            "status": "PASS",
+            "comando": "npm run test:regua -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-19T19-46-14-340Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T00-12-08-189Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
           "status": "PASS",
-          "em": "2026-12-19T01:07:29.633Z",
-          "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
-          "head": "8feb24106bdc119aac10b1ad936b941536d517fd",
-          "fingerprint": "sha256:3f56d8849596cf21f3196f093b7e5e210ff656fc277f0feb9c76b70c1c043da9",
+          "em": "2026-12-20T00:06:23.934Z",
+          "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+          "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
+          "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
           "checagens": [
             {
               "nome": "smoke-e5-jogos",
@@ -284,7 +311,7 @@
               ]
             }
           ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-19T01-07-29-633Z.json"
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-20T00-06-23-934Z.json"
         },
         "e2e-partida-2d": {
           "status": "FAIL",
@@ -307,16 +334,126 @@
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T15-37-33-177Z.json"
         }
+      },
+      "qg2": {
+        "status": "PASS",
+        "integral": false,
+        "entrega": false,
+        "em": "2026-12-20T00:18:11.109Z",
+        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+        "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
+        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+        "checagens": [
+          {
+            "nome": "build",
+            "status": "PASS",
+            "comando": "npm run build",
+            "exit": 0
+          },
+          {
+            "nome": "testes",
+            "status": "PASS",
+            "comando": "npm run test",
+            "exit": 0
+          },
+          {
+            "nome": "authz",
+            "status": "PASS",
+            "comando": "npm run smoke:authz -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "carga-trilhas",
+            "status": "PASS",
+            "comando": "npm run qg:cat-trilhas -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-lan-sug",
+            "status": "PASS",
+            "comando": "npm run smoke:lan-sug -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-historico-resumo",
+            "status": "PASS",
+            "comando": "npm run smoke:est-03-docs -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e4-atividades",
+            "status": "PASS",
+            "comando": "npm run smoke:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "smoke-e5-jogos",
+            "status": "PASS",
+            "comando": "npm run smoke:e5 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "verificar-tela",
+            "status": "PASS",
+            "comando": "npm run -s esteira:tela",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+    "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
     "ticketAtivo": {
-      "ticket": "14c-memoria-niveis",
-      "estado": "BLOCKED",
-      "base": "bf701e12a6395933b06d0ba551173de1da59ed00",
-      "arquivos": [],
-      "qg2": "PENDENTE_ENTREGA",
-      "bloqueio": "Aguarda 14p (GOV-JOG-19-14): remoção dos 14 jogos arquivados antes das regras de sombra."
+      "ticket": "14p-remover-jogos-arquivados",
+      "estado": "COMPLETED",
+      "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
+      "arquivos": [
+        "apps/api/package.json",
+        "apps/api/prisma/carga-oficial.mjs",
+        "apps/api/prisma/catalogo-jogos-barquinho-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-classificar-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-contagem-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-cores-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-diferencas-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-expansao-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-marco1-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-memoria-escolha-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-piloto-e5.mjs",
+        "apps/api/prisma/catalogos-oficiais.mjs",
+        "apps/api/scripts/carga-oficial.test.mjs",
+        "apps/api/scripts/check-cat-03.mjs",
+        "apps/api/scripts/check-cat-04.mjs",
+        "apps/api/scripts/check-e5.mjs",
+        "apps/api/scripts/qg-cat-trilhas.mjs",
+        "apps/api/scripts/regua-jogos.test.mjs",
+        "apps/api/scripts/servico-jogos.test.mjs",
+        "apps/api/scripts/smoke-e5.mjs",
+        "apps/api/scripts/tempos-jogos.test.mjs",
+        "apps/api/src/desenvolvimento/jogos/servico-jogos.ts",
+        "apps/web/scripts/e2e-partida-2d.mjs",
+        "package.json"
+      ],
+      "qg2": "PASS",
+      "qg1": "PASS",
+      "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
+      "mensagemCommit": "feat(jogos): remove do catálogo os 14 jogos arquivados e responde 404 a jogo inativo\n\nGOV-JOG-19-14: catálogo, carga, régua e checks só com os 16 ativos; a carga desativa os removidos sem apagar,\ne abrir, expirar e concluir fase de jogo inativo respondem 404 antes do motor, sem gravar progresso.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "evidencias": [
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T00-12-08-189Z.json",
+        "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json",
+        "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-20T00-06-23-934Z.json"
+      ],
+      "resumo": "16 ativos, hash por nível igual (sha256:2845f990…); carga só updateMany ativo:false (qg:cat-trilhas: base com 14 ativos → 14 inativos sem apagar); exigirFase 404 \"Jogo não encontrado.\" em abrir/expirar/concluir; check:catalogo-visual falha pré-existente fora do diff."
     }
   },
   "demandasConcluidas": [

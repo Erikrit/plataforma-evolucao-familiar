@@ -3,7 +3,7 @@
  * (V2-PALCO, ticket 01; PAL-ACE-01 e PAL-ACE-02).
  * 1. Carga sob demanda: se o pedaço do tabuleiro não chega, a partida mostra uma mensagem curta,
  *    oferece "Tentar novamente" e mantém a saída. Liberada a rede, a nova tentativa abre o jogo.
- *    Vale para o Barquinho e para a Trilha das Estrelas.
+ *    Vale para a Trilha das Estrelas e o Jardim de Cristais (o Barquinho saiu do catálogo no 14p).
  * 2. Trilha das Estrelas no fluxo comum: toque, pausa, dica em dois níveis, teclado, uma única
  *    conclusão e a comemoração depois da confirmação; com e sem movimento reduzido; saída no meio.
  * 3. Palco: em seis telas (retrato, tablet, computador e paisagem baixa) a partida ocupa a altura
@@ -34,7 +34,6 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import {
   CATALOGO_JOGO_COBRINHA_V2,
@@ -55,7 +54,6 @@ const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const FAMILIA = "oliveira";
 const PESSOA = "pessoa_laurinha_seed";
-const [BARQUINHO] = CATALOGO_JOGO_BARQUINHO_E5;
 const [ESTRELAS] = CATALOGO_JOGO_ESTRELAS_V2;
 const [CRISTAIS] = CATALOGO_JOGO_CRISTAIS_V2;
 // Ligue os pontos já está ativo no catálogo oficial: só o início e a conclusão são respondidos aqui.
@@ -1704,14 +1702,6 @@ try {
   } else {
   await jogarCobrinha(navegador, false);
   await jogarCobrinha(navegador, true);
-  const [fase1Barquinho] = BARQUINHO.fases;
-  await provarFalhaDeCarga(navegador, {
-    jogo: BARQUINHO,
-    conteudo: { tipo: "barquinho", correnteza: fase1Barquinho.configuracao.correnteza, rio: fase1Barquinho.configuracao.rios[0] },
-    marcaTabuleiro: "Leve o barquinho até a margem",
-    // No JS minificado o acento vem escapado: o pedaço é reconhecido pelo trecho sem acento.
-    marcaPedaco: "Leve o barquinho",
-  });
   await provarFalhaDeCarga(navegador, {
     jogo: ESTRELAS,
     conteudo: { tipo: "estrelas", ...ESTRELAS.fases[0].configuracao.cenarios[0] },
@@ -1748,8 +1738,8 @@ try {
   await provarTrilhaViva(navegador, { movimentoReduzido: false });
   await provarTrilhaViva(navegador, { movimentoReduzido: true });
   await medirAbertura(navegador);
-  // +3: falha de carga cristais + duas jogadas (completo / reduzido).
-  const total = 5 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
+  // +3: falha de carga cristais + duas jogadas (completo / reduzido). 14p: sem a falha de carga do Barquinho.
+  const total = 4 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
   }
 } finally {

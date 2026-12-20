@@ -100,8 +100,10 @@ test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos c
   }
 });
 
-test("os demais jogos ficam sem tempo até o lote deles", () => {
-  const outros = CATALOGO_JOGOS_E5.filter((jogo) => !COM_TEMPO.includes(jogo.id));
-  assert.ok(outros.length > 0);
-  for (const jogo of outros) for (const fase of jogo.fases) assert.equal(tempoBaseDaFase(jogo, fase), null, jogo.id);
+// PILOTO-01, ticket 14p (GOV-JOG-19-14): os jogos sem tempo eram arquivados e saíram do catálogo; todo jogo
+// do catálogo tem tempo-base em todas as fases.
+test("todo jogo do catálogo tem tempo-base em todas as fases", () => {
+  for (const jogo of CATALOGO_JOGOS_E5) {
+    for (const fase of jogo.fases) assert.ok(Number.isInteger(tempoBaseDaFase(jogo, fase)), `${jogo.id} fase ${fase.numero}`);
+  }
 });

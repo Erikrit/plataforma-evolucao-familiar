@@ -120,7 +120,7 @@ export class ServicoJogos {
   ) {
     const nivel = lerNivel(nivelEntrada);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
-    const { jogo, fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: true });
+    const { jogo, fase } = await this.exigirFase(jogoId, numero);
     const fasesDoJogo = await this.prisma.faseJogoDigital.findMany({
       where: { jogoId },
       select: { configuracao: true },
@@ -193,7 +193,7 @@ export class ServicoJogos {
   ) {
     const nivel = lerNivel(entrada?.nivel);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
-    const { fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: false });
+    const { fase } = await this.exigirFase(jogoId, numero);
     const chave = entrada?.chave;
     if (typeof chave !== "string" || !CHAVE_OPERACAO.test(chave)) {
       throw new BadRequestException("Tentativa inválida.");
@@ -229,7 +229,7 @@ export class ServicoJogos {
   ) {
     const nivel = lerNivel(entrada?.nivel);
     const escopo = await this.exigirDesenvolvimento(pessoaId, usuario);
-    const { jogo, fase } = await this.exigirFase(jogoId, numero, { exigirAtivo: false });
+    const { jogo, fase } = await this.exigirFase(jogoId, numero);
     const { versao, chave, tempoAtivoMs, usouDica } = entrada ?? {};
     if (typeof versao !== "number" || !Number.isInteger(versao) || versao < 1
       || typeof chave !== "string" || !CHAVE_OPERACAO.test(chave)) {
@@ -404,22 +404,20 @@ export class ServicoJogos {
     };
   }
 
-  private async exigirFase(
-    jogoId: string,
-    numero: number,
-    opcoes: { exigirAtivo: boolean },
-  ) {
+  /**
+   * GOV-JOG-19-14 (ticket 14p): jogo inativo responde 404 em abrir, expirar e concluir, antes do
+   * motor e de qualquer gravação de progresso.
+   */
+  private async exigirFase(jogoId: string, numero: number) {
     const jogo = await this.prisma.jogoDigital.findFirst({
-      where: {
-        id: jogoId,
-        ...(opcoes.exigirAtivo ? { ativo: true } : {}),
-      },
+      where: { id: jogoId, ativo: true },
       include: {
         fases: { where: { numero }, take: 1 },
       },
     });
-    const fase = jogo?.fases[0];
-    if (!jogo || !fase) throw new NotFoundException("Fase não encontrada.");
+    if (!jogo) throw new NotFoundException("Jogo não encontrado.");
+    const fase = jogo.fases[0];
+    if (!fase) throw new NotFoundException("Fase não encontrada.");
     obterMotor(jogo.tipoMecanica);
     return { jogo, fase };
   }

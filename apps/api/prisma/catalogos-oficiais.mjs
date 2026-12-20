@@ -8,11 +8,6 @@ import { CATALOGO_JOGOS_EXPANSAO_E5 } from "./catalogo-jogos-expansao-e5.mjs";
 import { CATALOGO_JOGOS_HISTORIAS_E5 } from "./catalogo-jogos-historias-e5.mjs";
 import { CATALOGO_JOGOS_MARCO1_E5 } from "./catalogo-jogos-marco1-e5.mjs";
 import { CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5 } from "./catalogo-jogos-memoria-escolha-e5.mjs";
-import { CATALOGO_JOGO_BARQUINHO_E5 } from "./catalogo-jogos-barquinho-e5.mjs";
-import { CATALOGO_JOGOS_CORES_E5 } from "./catalogo-jogos-cores-e5.mjs";
-import { CATALOGO_JOGOS_CONTAGEM_E5 } from "./catalogo-jogos-contagem-e5.mjs";
-import { CATALOGO_JOGOS_CLASSIFICAR_E5 } from "./catalogo-jogos-classificar-e5.mjs";
-import { CATALOGO_JOGOS_DIFERENCAS_E5 } from "./catalogo-jogos-diferencas-e5.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "./catalogo-jogos-tracado-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "./catalogo-jogos-estrelas-v2.mjs";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "./catalogo-jogos-cristais-v2.mjs";
@@ -26,18 +21,17 @@ import { enriquecerCatalogoComNiveis } from "./niveis-catalogo.mjs";
 
 export { CATALOGO_BIBLIOTECA_E4 };
 
-/** Bruto editorial; a carga e os checks usam `CATALOGO_JOGOS_E5` com níveis. */
+/**
+ * Bruto editorial; a carga e os checks usam `CATALOGO_JOGOS_E5` com níveis.
+ * GOV-JOG-19-14 (PILOTO-01, ticket 14p): só jogos ativos; os 14 arquivados saíram do catálogo e a
+ * carga os deixa inativos no banco (`desativarJogosAusentesDoCatalogo`).
+ */
 const CATALOGO_JOGOS_E5_BRUTO = [
   ...CATALOGO_JOGOS_PILOTO_E5,
   ...CATALOGO_JOGOS_EXPANSAO_E5,
   ...CATALOGO_JOGOS_HISTORIAS_E5,
   ...CATALOGO_JOGOS_MARCO1_E5,
   ...CATALOGO_JOGOS_MEMORIA_ESCOLHA_E5,
-  ...CATALOGO_JOGO_BARQUINHO_E5,
-  ...CATALOGO_JOGOS_CORES_E5,
-  ...CATALOGO_JOGOS_CONTAGEM_E5,
-  ...CATALOGO_JOGOS_CLASSIFICAR_E5,
-  ...CATALOGO_JOGOS_DIFERENCAS_E5,
   ...CATALOGO_JOGOS_TRACADO_E5,
   // V2-JOGOS-2D: lote 2D ativado no ticket 07.
   ...CATALOGO_JOGO_ESTRELAS_V2,

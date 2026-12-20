@@ -585,21 +585,16 @@ test("barquinho: a dificuldade não pode cair de uma fase para a outra (pedras, 
 
 // Mãe e filhote e Metades saíram do ticket 04 por decisão do responsável (2026-11-27);
 // serão substituídos depois do Marco 1.
-test("DEV-CAT-P01 e P03: Letra inicial e Adivinha pela pista com 15 fases aprovadas", () => {
-  const ids = ["letra-inicial", "adivinha-pista"];
-  const novos = ids.map((id) => CATALOGO_JOGOS_E5.find((j) => j.id === id));
-  assert.ok(novos.every(Boolean), "os dois jogos estão na carga");
-  assert.deepEqual(avaliarCatalogo(novos).falhas, []);
-  assert.ok(novos.every((j) => j.fases.length === 15));
-  const [letra, pista] = novos;
-  // V2-PALCO 05A (CAT-01 A): Adivinha pela pista fica arquivada com as fases preservadas.
+// PILOTO-01, ticket 14p (GOV-JOG-19-14): Adivinha pela pista, arquivada no 05A, saiu do catálogo.
+test("DEV-CAT-P01: Letra inicial com 15 fases aprovadas", () => {
+  const letra = CATALOGO_JOGOS_E5.find((j) => j.id === "letra-inicial");
+  assert.ok(letra, "Letra inicial está na carga");
+  assert.deepEqual(avaliarCatalogo([letra]).falhas, []);
+  assert.equal(letra.fases.length, 15);
   assert.equal(estaAtivo(letra), true);
-  assert.equal(estaAtivo(pista), false);
-  for (const id of ["mae-filhote", "metades"]) assert.equal(CATALOGO_JOGOS_E5.some((j) => j.id === id), false, `${id} fora da carga`);
+  for (const id of ["mae-filhote", "metades", "adivinha-pista"]) assert.equal(CATALOGO_JOGOS_E5.some((j) => j.id === id), false, `${id} fora da carga`);
   // Escolha sem rótulo que entregue: nomes ocultos, regra declarada e dica de 1º nível curada.
-  for (const [j, campo] of [[letra, "inicio"], [pista, "pista"]]) {
-    assert.ok(j.fases.every((f) => f.configuracao.conjuntos.every((c) => c.ocultarNomes === true && c[campo] && c.dica)));
-  }
+  assert.ok(letra.fases.every((f) => f.configuracao.conjuntos.every((c) => c.ocultarNomes === true && c.inicio && c.dica)));
 });
 
 // ---- DEV-CAT-M1-CONTEUDO, ticket 06: motor contagem (Conte e toque / Qual tem mais?) ----
@@ -1036,7 +1031,8 @@ test("estrelas: variante que é só o espelho horizontal da outra reprova (Varie
 
 // Tickets 09, 12 e 13, mais tickets 04–09 de DEV-CAT-M1-CONTEUDO; V2-PALCO 05A (CAT-01 A) arquiva oito títulos
 // e o 05B arquiva Robô com setas; V2-JOGOS-2D 07 ativa o lote 2D (5 jogos); PILOTO-01 13 integra Canais do
-// Jardim e o 14, Quebra-cabeça da Clareira: 16 ativos × 15 fases.
+// Jardim e o 14, Quebra-cabeça da Clareira: 16 ativos × 15 fases. PILOTO-01 14p (GOV-JOG-19-14): os 14
+// arquivados saíram do catálogo; a carga os desativa no banco.
 test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07, PILOTO-01 13 e 14: catálogo com 16 jogos ativos de 15 fases aprovado pela régua", () => {
   const relatorio = avaliarCatalogo(CATALOGO_JOGOS_E5);
   assert.deepEqual(relatorio.falhas, []);
@@ -1048,13 +1044,9 @@ test("DEV-CAT-P01 e P03, CAT-01 A, PALCO 05B, JOGOS-2D 07, PILOTO-01 13 e 14: ca
   ]);
   assert.ok(jogosAtivos.every((jogo) => jogo.fases.length === 15));
   assert.equal(jogosAtivos.reduce((total, jogo) => total + jogo.fases.length, 0), 240);
-  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id).sort(), [
-    "ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio", "caminho-cores", "conte-toque",
-    "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais", "robo-setas", "separar-lixo",
-    "sequencia",
-  ]);
-  // PALCO 05B: Robô com setas segue na carga com as 15 fases, arquivado.
-  assert.equal(CATALOGO_JOGOS_E5.find((j) => j.id === "robo-setas").fases.length, 15);
+  // 14p: o catálogo composto é só dos ativos.
+  assert.deepEqual(CATALOGO_JOGOS_E5.filter((j) => !estaAtivo(j)).map((j) => j.id), []);
+  assert.equal(CATALOGO_JOGOS_E5.length, jogosAtivos.length);
   assert.ok(CATALOGO_JOGOS_E5.every((jogo) => jogo.fases.every((f) => f.trilha === (f.numero <= 5 ? "pequenos" : f.numero <= 10 ? "medios" : "grandes"))));
   // Ticket 13: Histórias com nome até a fase 5, só figuras a partir da 6 e intrusas a partir da 11.
   const historias = CATALOGO_JOGOS_E5.find((j) => j.id === "historias-cenas");

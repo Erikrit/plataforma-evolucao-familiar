@@ -1,5 +1,7 @@
 /**
- * CAT-03 — curadoria das 20 fases novas e validação pelos motores.
+ * CAT-03 — curadoria das fases e validação pelos motores. Desde o PILOTO-01, ticket 14p
+ * (GOV-JOG-19-14), só Entrega no jardim segue no arquivo: Pares de sombras, Ache o intruso e
+ * Palavra e figura saíram do catálogo.
  */
 import assert from "node:assert/strict";
 import { fonteApi } from "./lib-fonte-api.mjs";
@@ -8,15 +10,11 @@ import { CATALOGO_JOGOS_EXPANSAO_E5 } from "../prisma/catalogo-jogos-expansao-e5
 const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
 const { CATEGORIAS_BIBLIOTECA } = fonteApi("desenvolvimento/constantes-desenvolvimento");
 
-assert.equal(CATALOGO_JOGOS_EXPANSAO_E5.length, 4);
-assert.deepEqual(
-  CATALOGO_JOGOS_EXPANSAO_E5.map((jogo) => jogo.id),
-  ["pares-sombras", "ache-intruso", "palavra-figura", "entrega-jardim"],
-);
+assert.deepEqual(CATALOGO_JOGOS_EXPANSAO_E5.map((jogo) => jogo.id), ["entrega-jardim"]);
 
 const totalFases = CATALOGO_JOGOS_EXPANSAO_E5.reduce((acc, jogo) => acc + jogo.fases.length, 0);
 // Ticket 09: 15 fases por jogo, em três trilhas; a dificuldade é medida pela régua (test:regua).
-assert.equal(totalFases, 60);
+assert.equal(totalFases, 15);
 
 function rodada(tipo, config, indice) {
   let sorteios = 0;
@@ -68,37 +66,6 @@ for (const jogo of CATALOGO_JOGOS_EXPANSAO_E5) {
     const config = obterMotor(jogo.tipoMecanica).validarConfiguracao(fase.configuracao);
     assert.ok(config);
 
-    if (jogo.tipoMecanica === "memoria") {
-      assert.ok(fase.configuracao.conjuntos.length >= 2);
-      const esperados = fase.configuracao.conjuntos[0].length;
-      for (const [indice, conjunto] of fase.configuracao.conjuntos.entries()) {
-        assert.equal(conjunto.length, esperados);
-        const conteudo = rodada("memoria", fase.configuracao, indice);
-        assert.equal(conteudo.tipo, "memoria");
-        assert.equal(conteudo.cartas.length, esperados * 2);
-        assert.ok(conteudo.cartas.every((carta) => carta.face === "objeto" || carta.face === "sombra"));
-        assert.equal(
-          conteudo.cartas.filter((carta) => carta.face === "sombra").length,
-          esperados,
-        );
-      }
-    }
-
-    if (jogo.tipoMecanica === "escolha") {
-      assert.ok(fase.configuracao.conjuntos.length >= 2);
-      const ids = new Set();
-      for (const [indice, conjunto] of fase.configuracao.conjuntos.entries()) {
-        assert.equal(conjunto.opcoes.filter((opcao) => opcao.id === conjunto.resposta).length, 1);
-        const conteudo = rodada("escolha", fase.configuracao, indice);
-        assert.equal(conteudo.tipo, "escolha");
-        assert.equal(conteudo.resposta, conjunto.resposta);
-        assert.equal(conteudo.opcoes.length, conjunto.opcoes.length);
-        assert.ok(conteudo.enunciado);
-        ids.add(conjunto.resposta + "|" + conjunto.opcoes.map((o) => o.id).sort().join(","));
-      }
-      assert.equal(ids.size, fase.configuracao.conjuntos.length);
-    }
-
     if (jogo.tipoMecanica === "labirinto") {
       const esperados = [...fase.configuracao.mapas[0].join("")].filter((c) => c === "P").length;
       assert.ok(esperados >= 1 && fase.configuracao.mapas.length >= 2);
@@ -112,4 +79,4 @@ for (const jogo of CATALOGO_JOGOS_EXPANSAO_E5) {
   }
 }
 
-console.log("check-cat-03: quatro jogos, 60 fases, variantes e motores validados");
+console.log("check-cat-03: Entrega no jardim, 15 fases, variantes e motor validados");
