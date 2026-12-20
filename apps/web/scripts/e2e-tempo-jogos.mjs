@@ -492,8 +492,9 @@ const HISTORIAS = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "historias-cenas"
 const FORME = CATALOGO_JOGOS_E5.find((jogo) => jogo.id === "forme-palavra");
 
 /** Conteúdo do motor de Ordenação a partir da variante 0 do catálogo (ordem correta, peças embaralhadas). */
-function conteudoOrdenacao(jogo, numero) {
-  const conjunto = jogo.fases[numero - 1].configuracao.conjuntos[0];
+function conteudoOrdenacao(jogo, numero, nivel) {
+  const { configuracao } = jogo.fases[numero - 1];
+  const conjunto = (nivel ? configuracao.niveis[nivel] : configuracao).conjuntos[0];
   const ordemCorreta = conjunto.cenas.map((cena) => cena.id);
   const extras = conjunto.intrusas ?? [];
   // Embaralha de forma estável: última peça primeiro, para o teste não depender de Math.random.
@@ -559,10 +560,11 @@ async function provarFormeAPalavra(navegador) {
   }
 }
 
-async function provarMesaDeOrdenacao(navegador, jogo, numero, cenario, tempoBase) {
+/** `nivel` troca só o conteúdo servido (a API é simulada); omitido, o Fácil. */
+async function provarMesaDeOrdenacao(navegador, jogo, numero, cenario, tempoBase, nivel) {
   const contexto = await contextoLogado(navegador);
   try {
-    const conteudo = conteudoOrdenacao(jogo, numero);
+    const conteudo = conteudoOrdenacao(jogo, numero, nivel);
     await contexto.route(`${API}/pessoas/${PESSOA}/jogos/${jogo.id}/fases/${numero}/iniciar`, (rota) =>
       rota.fulfill({ status: 201, json: { versao: jogo.versao, conteudo, tempo: tempo(tempoBase) } }),
     );
@@ -602,12 +604,23 @@ async function provarMesaDeOrdenacao(navegador, jogo, numero, cenario, tempoBase
           c.x + c.width <= width + 0.5 && c.y + c.height <= height + 0.5 && c.livre,
         `alvo inacessível em ${width}×${height}: ${JSON.stringify(c)}`);
       }
+      // PILOTO-01, ticket 14e: o pedido traz o limite dos números; a placa do título não pode cobrir o texto.
+      const coberto = await mesa.evaluate((el, nome) => {
+        const texto = document.createRange();
+        texto.selectNodeContents([...el.querySelectorAll("p")].find((p) => /menor|Forme a palavra/.test(p.textContent)));
+        const placas = [...document.querySelectorAll("*")].filter((e) => !el.contains(e) && !e.contains(el) && e.textContent.trim().startsWith(nome));
+        return [...texto.getClientRects()].some((t) => placas.some((placa) => {
+          const b = placa.getBoundingClientRect();
+          return b.width > 0 && t.left < b.right && t.right > b.left && t.top + 2 < b.bottom && t.bottom > b.top;
+        }));
+      }, jogo.nome);
+      if (nivel) assert.equal(coberto, false, `pedido coberto pela placa do título em ${width}×${height}`);
       if (process.env.PEF_CAPTURAS_DIR) {
         mkdirSync(process.env.PEF_CAPTURAS_DIR, { recursive: true });
-        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `${jogo.id}-${numero}-${width}x${height}.png`) });
+        await pagina.screenshot({ path: join(process.env.PEF_CAPTURAS_DIR, `${jogo.id}-${nivel ? `${nivel}-` : ""}${numero}-${width}x${height}.png`) });
       }
     }
-    console.log(`PASS ${jogo.nome}: fase ${numero} em seis telas, cenário ${cenario}, encaixes e teclado`);
+    console.log(`PASS ${jogo.nome}: ${nivel ?? "facil"} fase ${numero} em seis telas, cenário ${cenario}, encaixes e teclado`);
   } finally {
     await contexto.close();
   }
@@ -777,10 +790,15 @@ try {
   await provarMesaDeOrdenacao(navegador, FORME, 15, "oficina", 110);
   await provarMesaDeOrdenacao(navegador, MENOR, 1, "pista", 50);
   await provarMesaDeOrdenacao(navegador, MENOR, 15, "pista", 120);
+  // PILOTO-01, ticket 14e: as mesas mais cheias do Expert, com sobras e o pedido mais longo.
+  await provarMesaDeOrdenacao(navegador, FORME, 14, "oficina", 100, "expert");
+  await provarMesaDeOrdenacao(navegador, FORME, 15, "oficina", 110, "expert");
+  await provarMesaDeOrdenacao(navegador, MENOR, 13, "pista", 110, "expert");
+  await provarMesaDeOrdenacao(navegador, MENOR, 15, "pista", 120, "expert");
   await provarSudoku(navegador);
   await provarMesaDeSudoku(navegador, 1, 52);
   await provarMesaDeSudoku(navegador, 15, 220);
-  console.log("e2e-tempo-jogos: 25 cenários OK");
+  console.log("e2e-tempo-jogos: 29 cenários OK");
 } finally {
   await navegador.close();
 }

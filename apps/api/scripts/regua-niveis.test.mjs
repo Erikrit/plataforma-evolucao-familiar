@@ -15,6 +15,7 @@ import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 import { serializarDados } from "./gerar-estrelas-niveis.mjs";
 import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
+import { gerarNumerosNiveis, serializarDados as serializarDadosNumeros } from "./gerar-numeros-niveis.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
 import { avaliarConfiguracao } from "./lib-regua-jogos.mjs";
 import {
@@ -487,6 +488,153 @@ test("Labirinto e Entrega: dados congelados do catálogo são a saída do gerado
   assert.equal(atual, serializarDadosLabirintos(gerarMapasLabirintos()));
 });
 
+// PILOTO-01, ticket 14e (PIL-P03-09..11): Forme a palavra e Do menor ao maior com níveis próprios.
+const ORDENACAO = ["forme-palavra", "menor-maior"];
+const conjuntosDe = (fase, nivel) => configDoNivel(fase.configuracao, nivel).conjuntos;
+
+test("Forme a palavra e Do menor ao maior passam a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência, com o Fácil intacto", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  const esperado = {
+    "forme-palavra": {
+      facil: [2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8],
+      medio: [3, 3, 4, 4, 5, 5, 6, 6, 6, 6, 7, 7, 8, 8, 8],
+      dificil: [4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9],
+      expert: [5, 5, 6, 6, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10],
+    },
+    "menor-maior": {
+      facil: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9],
+      medio: [3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 8],
+      dificil: [4, 4, 5, 5, 6, 6, 6, 7, 7, 8, 8, 8, 9, 9, 9],
+      expert: [6, 6, 7, 7, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10],
+    },
+  };
+  for (const id of ORDENACAO) {
+    assert.ok(migrados.includes(id), id);
+    assert.ok(!pendencias.some((p) => p.jogo === id), `${id}: os ids de marco e platô do 14e saíram`);
+    assert.deepEqual(real.achados.filter((a) => a.jogo === id).map((a) => a.id), [], id);
+    const { niveis, status } = real.jogos.find((j) => j.id === id);
+    assert.equal(status, "PASS", id);
+    assert.deepEqual(Object.fromEntries(NIVEIS.map((n) => [n, niveis[n].map((f) => f.metricas.candidatos)])), esperado[id], id);
+    for (const nivel of NIVEIS) assert.ok(niveis[nivel].every((f) => f.variantes.length === 2), `${id} ${nivel}: duas variantes`);
+  }
+});
+
+test("Forme a palavra e Do menor ao maior: sem pressão de tempo nova — nunca mais peças a colocar que na cópia deslocada", () => {
+  for (const id of ORDENACAO) {
+    const { fases } = realDe(id);
+    const doFacil = fases.map((f) => conjuntosDe(f, "facil")[0].cenas.length);
+    for (const [nivel, deslocamento] of Object.entries({ medio: 5, dificil: 8, expert: 10 })) {
+      fases.forEach((fase, i) => {
+        for (const { cenas, intrusas = [] } of conjuntosDe(fase, nivel)) {
+          assert.ok(cenas.length <= doFacil[Math.min(i + deslocamento, 14)], `${id} ${nivel} fase ${fase.numero}`);
+          assert.ok(cenas.length + intrusas.length <= 12, `${id} ${nivel} fase ${fase.numero}: peças na mesa`);
+        }
+      });
+    }
+  }
+});
+
+test("Forme a palavra: 90 palavras novas, sem letra repetida, e toda letra que sobra se confunde com uma da palavra", () => {
+  // Trocas de som ou de grafia em português, escritas aqui à parte do catálogo.
+  const trocas = "BP BD TD FV BV MN CG CQ CS GJ GQ SZ SÇ SX ZX CÇ LR LU HX EI OU AÃ AÁ AÂ EÉ EÊ IÍ OÓ OÔ UÚ".split(" ");
+  const confunde = (a, b) => trocas.includes(a + b) || trocas.includes(b + a);
+  const { fases } = realDe("forme-palavra");
+  const palavras = new Map();
+  for (const nivel of NIVEIS) for (const fase of fases) for (const { enunciado, cenas, intrusas = [], dica } of conjuntosDe(fase, nivel)) {
+    const palavra = cenas.map((c) => c.nome).join("");
+    const onde = `${nivel} fase ${fase.numero} ${palavra}`;
+    assert.equal(palavras.get(palavra), undefined, `${onde} repete`);
+    palavras.set(palavra, onde);
+    assert.equal(new Set(palavra).size, palavra.length, onde);
+    if (nivel === "facil") continue;
+    assert.match(enunciado, /^Forme a palavra da figura \p{Extended_Pictographic}\uFE0F?$/u, onde);
+    if (dica) assert.equal(dica, `A palavra começa com ${palavra[0]}.`, onde);
+    for (const { nome, plausivel } of intrusas) {
+      assert.ok(plausivel && !palavra.includes(nome) && [...palavra].some((l) => confunde(l, nome)), `${onde}: sobra ${nome}`);
+    }
+  }
+  assert.equal(palavras.size, 120);
+});
+
+test("Do menor ao maior: o limite do pedido decide o que sobra, e a menor peça da mesa é sempre a que fica de fora", () => {
+  const { fases } = realDe("menor-maior");
+  for (const nivel of NIVEIS.slice(1)) for (const fase of fases) for (const { enunciado, cenas, intrusas = [] } of conjuntosDe(fase, nivel)) {
+    const onde = `${nivel} fase ${fase.numero}`;
+    const valores = cenas.map((c) => Number(c.nome));
+    const fora = intrusas.map((c) => Number(c.nome));
+    const limites = [...enunciado.matchAll(/\d+/g)].map((m) => Number(m[0]));
+    if (intrusas.length === 0) {
+      assert.equal(enunciado, "Coloque do menor para o maior.", onde);
+      continue;
+    }
+    assert.match(enunciado, intrusas.length === 1 ? /^Do menor ao maior, só maiores que \d+\.$/ : /^Do menor ao maior, só entre \d+ e \d+\.$/, onde);
+    const [menor, maior = Infinity] = limites;
+    const cabe = (v) => v > menor && v < maior;
+    assert.ok(valores.every(cabe) && !fora.some(cabe), onde);
+    // Sem isso, ordenar tudo e parar quando os espaços acabam resolveria sem ler o limite.
+    assert.ok(Math.min(...fora) < Math.min(...valores), `${onde}: ordenar sem ler o limite não resolve`);
+    assert.ok(fora.every((v) => limites.some((l) => v !== l && Math.abs(v - l) < 10)), `${onde}: sobra perto do limite`);
+    assert.ok(intrusas.every((c) => c.plausivel), onde);
+  }
+});
+
+test("Do menor ao maior: além da quantidade, sobe o número de vizinhos que só se decidem nos dois últimos algarismos", () => {
+  const { fases } = realDe("menor-maior");
+  const vizinhos = ({ cenas }) => cenas.filter(({ nome }, i) => {
+    const antes = cenas[i - 1]?.nome;
+    const iguais = Math.max(1, nome.length - 2);
+    return antes?.length === nome.length && antes.slice(0, iguais) === nome.slice(0, iguais);
+  }).length;
+  const esperado = {
+    medio: [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5],
+    dificil: [2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6],
+    expert: [3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7],
+  };
+  for (const [nivel, porFase] of Object.entries(esperado)) for (const v of [0, 1]) {
+    assert.deepEqual(fases.map((f) => vizinhos(conjuntosDe(f, nivel)[v])), porFase, `${nivel} variante ${v + 1}`);
+  }
+});
+
+test("Do menor ao maior: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-numeros-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosNumeros(gerarNumerosNiveis()));
+});
+
+test("Forme a palavra e Do menor ao maior: título e objetivo da fase não contam peças, porque valem nos 4 níveis", () => {
+  for (const id of ORDENACAO) {
+    const { fases } = realDe(id);
+    assert.equal(new Set(fases.map((f) => f.titulo)).size, 15, id);
+    for (const { titulo, objetivo } of fases) assert.doesNotMatch(`${titulo} ${objetivo}`, /\d|\bsobras?\b|\bsobram?\b/, id);
+  }
+});
+
+test("Forme a palavra e Do menor ao maior: o motor real monta e a ordem certa resolve todas as variantes dos 4 níveis", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  let variantes = 0;
+  for (const id of ORDENACAO) for (const fase of realDe(id).fases) for (const nivel of NIVEIS) {
+    const config = configDoNivel(fase.configuracao, nivel);
+    config.conjuntos.forEach((conjunto, v) => {
+      let sorteios = 0;
+      const conteudo = montarConteudoMotor("ordenacao", config, (limite) => (sorteios++ === 0 ? v : limite - 1));
+      const onde = `${id} ${nivel} fase ${fase.numero} variante ${v + 1}`;
+      const peca = new Map(conteudo.cenas.map((c) => [c.id, c.nome]));
+      assert.equal(peca.size, conjunto.cenas.length + (conjunto.intrusas?.length ?? 0), onde);
+      const resposta = conteudo.ordemCorreta.map((i) => peca.get(i));
+      if (id === "menor-maior") {
+        // Resolve só com o que a criança vê: lê o limite do pedido, separa e ordena.
+        const [menor = -1, maior = Infinity] = [...conteudo.enunciado.matchAll(/\d+/g)].map((m) => Number(m[0]));
+        assert.deepEqual(resposta.map(Number), [...peca.values()].map(Number).filter((n) => n > menor && n < maior).sort((a, b) => a - b), onde);
+      } else {
+        assert.equal(resposta.join(""), conjunto.cenas.map((c) => c.nome).join(""), onde);
+      }
+      assert.equal(conteudo.intrusas ?? 0, conjunto.intrusas?.length ?? 0, onde);
+      assert.ok(!JSON.stringify(conteudo).includes("plausivel"), `${onde}: a partida não recebe a marca da sobra`);
+      variantes += 1;
+    });
+  }
+  assert.equal(variantes, 2 * 4 * 15 * 2);
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -778,6 +926,53 @@ test("Labirinto e Entrega negativo: variante equivalente, início trivial e a an
     assert.match(piso?.detalhe ?? "", /decisoes 1 na fase 1; piso do dificil: 7/, id);
 
     const deslocada = avaliarNiveisCatalogo([labirintoCom(id, "expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+    assert.equal(achadosDe(deslocada, "repeticao").length, 30, `${id}: as 15 fases × 2 variantes repetem o Fácil`);
+    assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"), id);
+  }
+});
+
+/** Título real do motor ordenacao com o nível `nivel` trocado fase a fase por `trocar(indiceFase, conjuntosAtuais)`. */
+const ordenacaoCom = (id, nivel, trocar) => {
+  const jogo = realDe(id);
+  return {
+    ...jogo,
+    id: `${id}-negativo`,
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: { conjuntos: trocar(i, conjuntosDe(fase, nivel)) } } },
+    })),
+  };
+};
+
+test("Forme a palavra e Do menor ao maior negativo: crescer só em peças que sobram sem confundir reprova cresce cedo e platô", () => {
+  for (const id of ORDENACAO) {
+    // Mesmo começo do Médio; a cada fase só há mais uma sobra que nada tem a ver com a resposta.
+    const alheia = (k) => (id === "forme-palavra" ? "KWYJQXZHGNTDFV"[k] : String(7000001 + k));
+    const base = conjuntosDe(realDe(id).fases[0], "medio");
+    const relatorio = avaliarNiveisCatalogo([ordenacaoCom(id, "medio", (i) => base.map(({ dica: _dica, ...conjunto }) => ({
+      ...conjunto,
+      intrusas: Array.from({ length: i }, (_, k) => ({ id: `x${k}`, nome: alheia(k), simbolo: alheia(k) })),
+    })))]);
+    const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+    assert.deepEqual(doMedio("piso"), [], id);
+    assert.equal(relatorio.jogos[0].niveis.medio[14].metricas.intrusas, 14, id);
+    assert.equal(doMedio("cresce-cedo").length, 1, id);
+    assert.ok(doMedio("desafio").some((a) => a.regra === "plato"), `${id}: sobras a mais não tiram do platô`);
+    assert.ok(doMedio("marco").some((a) => a.fase === 15), id);
+  }
+});
+
+test("Forme a palavra e Do menor ao maior negativo: variante equivalente, início trivial e a antiga cópia deslocada reprovam", () => {
+  for (const id of ORDENACAO) {
+    const equivalente = avaliarNiveisCatalogo([ordenacaoCom(id, "expert", (i, conjuntos) => (i === 7 ? [conjuntos[0], { ...conjuntos[0], intrusas: [] }] : conjuntos))]);
+    assert.ok(achadosDe(equivalente, "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2), `${id}: mudar só as sobras não é variante nova`);
+
+    const doFacil = realDe(id).fases.map((fase) => conjuntosDe(fase, "facil"));
+    const trivial = avaliarNiveisCatalogo([ordenacaoCom(id, "dificil", (i, conjuntos) => (i === 0 ? doFacil[0] : conjuntos))]);
+    const piso = achadosDe(trivial, "piso").find((a) => a.nivel === "dificil" && a.fase === 1);
+    assert.match(piso?.detalhe ?? "", /candidatos 2 na fase 1; piso do dificil: 3/, id);
+
+    const deslocada = avaliarNiveisCatalogo([ordenacaoCom(id, "expert", (i) => doFacil[Math.min(i + 10, 14)])]);
     assert.equal(achadosDe(deslocada, "repeticao").length, 30, `${id}: as 15 fases × 2 variantes repetem o Fácil`);
     assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"), id);
   }

@@ -14,7 +14,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/14e-ordenacao-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14f-sudoku-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14g-letra-inicial-niveis.md` | PENDING | 14b |
 | `docs/esteira/tickets/piloto-01/14h-cristais-niveis.md` | PENDING | 14b |

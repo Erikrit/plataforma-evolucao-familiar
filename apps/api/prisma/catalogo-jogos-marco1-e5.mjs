@@ -3,6 +3,13 @@
  * 15 fases em três trilhas, duas variantes por fase, aprovadas pela régua; conteúdo gerado e congelado.
  * Robô com setas, arquivado no V2-PALCO 05B, saiu do catálogo no PILOTO-01, ticket 14p (GOV-JOG-19-14).
  */
+import { CONJUNTOS_ORDENACAO_NIVEIS } from "./catalogo-jogos-ordenacao-niveis.mjs";
+import { comNiveisProprios } from "./niveis-catalogo.mjs";
+
+/**
+ * PILOTO-01, ticket 14e (PIL-P03-09..11): Forme a palavra e Do menor ao maior têm Médio, Difícil e Expert próprios, sem
+ * deslocamento de fase. O Sudoku ainda usa a cópia deslocada (ticket 14f).
+ */
 export const CATALOGO_JOGOS_MARCO1_E5 = [
   {
     id: "sudoku-figuras",
@@ -1133,7 +1140,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
     nome: "Forme a palavra",
     descricao: "Ordene as letras para escrever o nome da figura.",
     categoria: "linguagem",
-    instrucoes: "Olhe a figura e toque nas letras na ordem certa. Nas fases maiores, algumas letras sobram. Use Desfazer se precisar.",
+    instrucoes: "Olhe a figura e toque nas letras na ordem certa. Em algumas fases, sobram letras. Use Desfazer se precisar.",
     tipoMecanica: "ordenacao",
     versao: 1,
     faixaEtariaMin: 5,
@@ -1143,8 +1150,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "3 letras",
-        objetivo: "Forme a palavra com 3 letras.",
+        titulo: "Primeiras palavras",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1194,8 +1201,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "4 letras",
-        objetivo: "Forme a palavra com 4 letras.",
+        titulo: "Letra por letra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1257,8 +1264,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "4 letras",
-        objetivo: "Forme a palavra com 4 letras.",
+        titulo: "Olhar e escrever",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1318,8 +1325,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "5 letras",
-        objetivo: "Forme a palavra com 5 letras.",
+        titulo: "Som e letra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1391,8 +1398,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "5 letras",
-        objetivo: "Forme a palavra com 5 letras.",
+        titulo: "Palavra inteira",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1462,8 +1469,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 letras e 1 sobra",
-        objetivo: "Forme a palavra com 5 letras; uma letra sobra.",
+        titulo: "Letras parecidas",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1549,8 +1556,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "6 letras e 1 sobra",
-        objetivo: "Forme a palavra com 6 letras; uma letra sobra.",
+        titulo: "Ouvir a palavra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1646,8 +1653,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 letras e 1 sobra",
-        objetivo: "Forme a palavra com 6 letras; uma letra sobra.",
+        titulo: "Escolher a letra certa",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1741,8 +1748,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "6 letras e 2 sobras",
-        objetivo: "Forme a palavra com 6 letras; 2 letras sobram.",
+        titulo: "Escrita atenta",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1848,8 +1855,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 letras e 2 sobras",
-        objetivo: "Forme a palavra com 7 letras; 2 letras sobram.",
+        titulo: "Palavras mais longas",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1965,8 +1972,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "7 letras e 2 sobras",
-        objetivo: "Forme a palavra com 7 letras; 2 letras sobram.",
+        titulo: "Sons parecidos",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2080,8 +2087,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "7 letras e 3 sobras",
-        objetivo: "Forme a palavra com 7 letras; 3 letras sobram.",
+        titulo: "Oficina cheia",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2207,8 +2214,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "8 letras e 3 sobras",
-        objetivo: "Forme a palavra com 8 letras; 3 letras sobram.",
+        titulo: "Letra no lugar",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2344,8 +2351,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "8 letras e 3 sobras",
-        objetivo: "Forme a palavra com 8 letras; 3 letras sobram.",
+        titulo: "Escrever sem pressa",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2479,8 +2486,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "9 letras e 3 sobras",
-        objetivo: "Forme a palavra com 9 letras; 3 letras sobram.",
+        titulo: "Grande palavra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -2630,7 +2637,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
     nome: "Do menor ao maior",
     descricao: "Coloque os números em ordem, do menor para o maior.",
     categoria: "numeros",
-    instrucoes: "Toque nos números do menor para o maior. Use Desfazer se precisar.",
+    instrucoes: "Toque nos números do menor para o maior. Se o pedido tiver um limite, deixe de fora os números que não cabem nele. Use Desfazer se precisar.",
     tipoMecanica: "ordenacao",
     versao: 1,
     faixaEtariaMin: 5,
@@ -2640,8 +2647,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "3 números",
-        objetivo: "Ordene 3 números do menor para o maior.",
+        titulo: "Primeiros números",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2693,8 +2700,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "3 números",
-        objetivo: "Ordene 3 números do menor para o maior.",
+        titulo: "Quem vem antes",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2744,8 +2751,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "4 números",
-        objetivo: "Ordene 4 números do menor para o maior.",
+        titulo: "Números na pista",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2807,8 +2814,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "4 números",
-        objetivo: "Ordene 4 números do menor para o maior.",
+        titulo: "Comparar com calma",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2868,8 +2875,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "5 números",
-        objetivo: "Ordene 5 números do menor para o maior.",
+        titulo: "Números próximos",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -2941,8 +2948,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 números",
-        objetivo: "Ordene 5 números do menor para o maior.",
+        titulo: "Algarismo por algarismo",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3012,8 +3019,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "6 números",
-        objetivo: "Ordene 6 números do menor para o maior.",
+        titulo: "Fila que cresce",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3095,8 +3102,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 números",
-        objetivo: "Ordene 6 números do menor para o maior.",
+        titulo: "Quase iguais",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3176,8 +3183,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "7 números",
-        objetivo: "Ordene 7 números do menor para o maior.",
+        titulo: "Da esquerda para a direita",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3269,8 +3276,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 números",
-        objetivo: "Ordene 7 números do menor para o maior.",
+        titulo: "Números maiores",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -3360,8 +3367,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "8 números",
-        objetivo: "Ordene 8 números do menor para o maior.",
+        titulo: "Olhar cada casa",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3463,8 +3470,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "8 números",
-        objetivo: "Ordene 8 números do menor para o maior.",
+        titulo: "Placas parecidas",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3564,8 +3571,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "9 números",
-        objetivo: "Ordene 9 números do menor para o maior.",
+        titulo: "Ordem atenta",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3677,8 +3684,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "9 números",
-        objetivo: "Ordene 9 números do menor para o maior.",
+        titulo: "Pista comprida",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3788,8 +3795,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "10 números",
-        objetivo: "Ordene 10 números do menor para o maior.",
+        titulo: "Grande ordem",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -3910,4 +3917,4 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       }
     ]
   }
-];
+].map((jogo) => (CONJUNTOS_ORDENACAO_NIVEIS[jogo.id] ? comNiveisProprios(jogo, "conjuntos", CONJUNTOS_ORDENACAO_NIVEIS[jogo.id]) : jogo));

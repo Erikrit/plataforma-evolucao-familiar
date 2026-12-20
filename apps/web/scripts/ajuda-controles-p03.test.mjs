@@ -121,6 +121,44 @@ test("Labirinto e Entrega: seguir a dica conclui os 2 mapas das 15 fases nos 4 n
   assert.equal(partidas, 2 * 15 * 4 * 2);
 });
 
+// PILOTO-01, ticket 14e: Forme a palavra e Do menor ao maior com conteúdo próprio por nível.
+const { dicaOrdenacao } = await import(comoModulo(ler("dicas-jogos.ts")));
+const { caminhoFigura } = await import(comoModulo(ler("../../../lib/figuras-twemoji.ts")));
+const conjuntosOrdenacao = ["forme-palavra", "menor-maior"].flatMap((id) =>
+  CATALOGO_JOGOS_E5.find((jogo) => jogo.id === id).fases.flatMap(({ numero, configuracao }) =>
+    Object.entries({ facil: configuracao, ...configuracao.niveis }).flatMap(([nivel, { conjuntos }]) =>
+      conjuntos.map((conjunto) => ({ id, onde: `${id} ${nivel} fase ${numero}`, conjunto })))));
+
+test("Forme a palavra: a figura de toda palavra dos 4 níveis é ilustração servida pela plataforma (E5-F03)", () => {
+  const palavras = conjuntosOrdenacao.filter(({ id }) => id === "forme-palavra");
+  assert.equal(palavras.length, 120);
+  for (const { onde, conjunto } of palavras) {
+    const figura = conjunto.enunciado.split(" ").at(-1);
+    const caminho = caminhoFigura(figura);
+    assert.ok(caminho, `${onde}: ${figura} sem ilustração local`);
+    assert.match(readFileSync(new URL(`../public${caminho}`, import.meta.url), "utf8"), /^<svg/, onde);
+  }
+});
+
+test("Forme a palavra e Do menor ao maior: seguir a dica conclui toda variante dos 4 níveis, sem usar a peça que sobra", () => {
+  for (const { onde, conjunto } of conjuntosOrdenacao) {
+    const conteudo = { cenas: [...(conjunto.intrusas ?? []), ...conjunto.cenas], ordemCorreta: conjunto.cenas.map((c) => c.id), dica: conjunto.dica, intrusas: conjunto.intrusas?.length };
+    const colocadas = [];
+    while (colocadas.length < conteudo.ordemCorreta.length) {
+      const nome = dicaOrdenacao(conteudo, colocadas, 2).match(/(?:é|com) (\S+)\.$/)?.[1];
+      colocadas.push(conteudo.cenas.find((c) => c.nome === nome)?.id);
+      assert.equal(colocadas.at(-1), conteudo.ordemCorreta[colocadas.length - 1], onde);
+    }
+  }
+});
+
+test("Do menor ao maior: com número que sobra e sem pista, o 1º nível da dica manda ler o limite, não começar pelo menor", () => {
+  const pecas = [287, 294, 767].map((v) => ({ id: `n${v}`, nome: String(v), simbolo: String(v) }));
+  const ordemCorreta = ["n294", "n767"];
+  assert.equal(dicaOrdenacao({ cenas: pecas, ordemCorreta, intrusas: 1 }, [], 1), "Leia o limite do pedido e separe o que fica de fora. Depois, comece pelo menor dos outros.");
+  assert.equal(dicaOrdenacao({ cenas: pecas.slice(1), ordemCorreta }, [], 1), "Comece pelo menor número e vá aumentando.");
+});
+
 const partida = ler("partida-jogo.tsx");
 test("PIL-P03-07: Como jogar da pausa não pede dica nem marca uso de dica", () => {
   const pausa = partida.slice(partida.indexOf("Pausa dos jogos DOM"));

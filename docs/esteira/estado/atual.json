@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14d COMPLETED técnico. Próximo elegível pela fila: 14e. Pendente humano: ratificar textos da Memória (14c) e dois textos do Labirinto (14d); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T03:39:29.661Z",
+  "proximaAcao": "PILOTO-01: 14e COMPLETED técnico. Próximo elegível pela fila: 14f. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T04:37:20.012Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14d COMPLETED técnico. Próximo elegível pela fila: 14e. Pendente humano: ratificar textos da Memória (14c) e dois textos do Labirinto (14d); 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14e COMPLETED técnico. Próximo elegível pela fila: 14f. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14d-labirintos-niveis",
+        "estado": "COMPLETED",
+        "commit": "3597e92",
+        "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+        "aceiteHumano": "Técnico; ratificar dois textos do Labirinto; tela e aparelho no QG-2 de entrega.",
+        "mensagemCommit": "feat(jogos): Labirinto e Entrega no Jardim com mapas próprios por nível",
+        "encerradoEm": "2026-12-20"
+      },
       {
         "ticket": "14q-remover-codigo-jogos-arquivados",
         "estado": "COMPLETED",
@@ -257,16 +269,16 @@
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
     ],
-    "atualizadoEm": "2026-12-20T03:39:29.661Z",
+    "atualizadoEm": "2026-12-20T04:37:20.012Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T03:39:03.524Z",
-        "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
-        "head": "5d745a3c04ce291b171d57f5a629dbef435db01a",
-        "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+        "em": "2026-12-20T04:34:23.092Z",
+        "base": "3597e922bfd1345a9023fd5b63f545bedb5b237b",
+        "head": "3597e922bfd1345a9023fd5b63f545bedb5b237b",
+        "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
         "checagens": [
           {
             "nome": "lint",
@@ -323,7 +335,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-39-03-524Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T04-34-23-092Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -443,33 +455,82 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+    "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
     "ticketAtivo": {
-      "ticket": "14d-labirintos-niveis",
+      "ticket": "14e-ordenacao-niveis",
       "estado": "COMPLETED",
-      "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
+      "base": "3597e922bfd1345a9023fd5b63f545bedb5b237b",
       "arquivos": [
         "apps/api/package.json",
-        "apps/api/prisma/catalogo-jogos-expansao-e5.mjs",
-        "apps/api/prisma/catalogo-jogos-labirintos-niveis-dados.mjs",
-        "apps/api/prisma/catalogo-jogos-piloto-e5.mjs",
-        "apps/api/prisma/niveis-catalogo.mjs",
-        "apps/api/scripts/gerar-labirintos-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-marco1-e5.mjs",
+        "apps/api/prisma/catalogo-jogos-numeros-niveis-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-ordenacao-niveis.mjs",
+        "apps/api/scripts/gerar-numeros-niveis.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
+        "apps/web/public/figuras/twemoji/1f309.svg",
+        "apps/web/public/figuras/twemoji/1f30b.svg",
+        "apps/web/public/figuras/twemoji/1f3a9.svg",
+        "apps/web/public/figuras/twemoji/1f3b3.svg",
+        "apps/web/public/figuras/twemoji/1f3b9.svg",
+        "apps/web/public/figuras/twemoji/1f3c6.svg",
+        "apps/web/public/figuras/twemoji/1f3df.svg",
+        "apps/web/public/figuras/twemoji/1f3e2.svg",
+        "apps/web/public/figuras/twemoji/1f3e5.svg",
+        "apps/web/public/figuras/twemoji/1f3ed.svg",
+        "apps/web/public/figuras/twemoji/1f405.svg",
+        "apps/web/public/figuras/twemoji/1f409.svg",
+        "apps/web/public/figuras/twemoji/1f439.svg",
+        "apps/web/public/figuras/twemoji/1f43b.svg",
+        "apps/web/public/figuras/twemoji/1f442.svg",
+        "apps/web/public/figuras/twemoji/1f443.svg",
+        "apps/web/public/figuras/twemoji/1f445.svg",
+        "apps/web/public/figuras/twemoji/1f453.svg",
+        "apps/web/public/figuras/twemoji/1f457.svg",
+        "apps/web/public/figuras/twemoji/1f478.svg",
+        "apps/web/public/figuras/twemoji/1f4f7.svg",
+        "apps/web/public/figuras/twemoji/1f53a.svg",
+        "apps/web/public/figuras/twemoji/1f6a2.svg",
+        "apps/web/public/figuras/twemoji/1f6e1.svg",
+        "apps/web/public/figuras/twemoji/1f6fc.svg",
+        "apps/web/public/figuras/twemoji/1f93f.svg",
+        "apps/web/public/figuras/twemoji/1f941.svg",
+        "apps/web/public/figuras/twemoji/1f98d.svg",
+        "apps/web/public/figuras/twemoji/1f997.svg",
+        "apps/web/public/figuras/twemoji/1f9a2.svg",
+        "apps/web/public/figuras/twemoji/1f9a6.svg",
+        "apps/web/public/figuras/twemoji/1f9ab.svg",
+        "apps/web/public/figuras/twemoji/1f9c2.svg",
+        "apps/web/public/figuras/twemoji/1f9c5.svg",
+        "apps/web/public/figuras/twemoji/1f9db.svg",
+        "apps/web/public/figuras/twemoji/1fa73.svg",
+        "apps/web/public/figuras/twemoji/1fa86.svg",
+        "apps/web/public/figuras/twemoji/1fa90.svg",
+        "apps/web/public/figuras/twemoji/1fab0.svg",
+        "apps/web/public/figuras/twemoji/1fadb.svg",
+        "apps/web/public/figuras/twemoji/2328.svg",
+        "apps/web/public/figuras/twemoji/265f.svg",
+        "apps/web/public/figuras/twemoji/2693.svg",
+        "apps/web/public/figuras/twemoji/26ea.svg",
+        "apps/web/public/figuras/twemoji/ORIGEM.md",
         "apps/web/scripts/ajuda-controles-p03.test.mjs",
-        "docs/esteira/FILA.md"
+        "apps/web/scripts/e2e-tempo-jogos.mjs",
+        "apps/web/src/componentes/desenvolvimento/jogos/dicas-jogos.ts",
+        "apps/web/src/lib/figuras-twemoji.ts",
+        "docs/esteira/FILA.md",
+        "docs/esteira/estado/atual.json",
+        "docs/esteira/tickets/piloto-01/14e-ordenacao-niveis.md"
       ],
       "qg1": "PASS",
-      "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+      "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T03-39-03-524Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T04-34-23-092Z.json"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
-      "mensagemCommit": "feat(jogos): Labirinto e Entrega no Jardim com mapas próprios por nível\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: as decisões do percurso sobem uma por fase, com caminhos\nfalsos de verdade e sem apertar o tempo. Os mapas do Fácil ficam intactos e os dois títulos passam à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "resumo": "Labirinto e Entrega estritos, 0 achados nos 4 níveis × 15 fases × 2 mapas; decisões M 4–18, D 7–21, E 9–23; 240 partidas concluídas com as regras reais da web; 8 platôs retirados. Humano: ratificar 2 textos do Labirinto. Telas no QG-2 de entrega."
+      "verificadorFingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
+      "mensagemCommit": "feat(jogos): Forme a palavra e Do menor ao maior com níveis próprios\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: palavras e números novos, com letras que se confundem e números\nlogo fora do limite pedido. O conteúdo do Fácil fica intacto e os dois títulos passam à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "resumo": "Forme a palavra e Do menor ao maior estritos, 0 achados; 90 palavras e 90 sequências novas; candidatos até 10; 11 pendências retiradas. Humano: ratificar textos e limite com sobras. Telas no QG-2 de entrega."
     }
   },
   "demandasConcluidas": [

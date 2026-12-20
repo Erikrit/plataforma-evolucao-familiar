@@ -81,7 +81,7 @@ export function dicaMemoria({
  * (ou usa a pista curada); o 2º diz a próxima peça certa.
  */
 export function dicaOrdenacao(
-  conteudo: Readonly<{ cenas: readonly Figura[]; ordemCorreta: readonly string[]; dica?: string }>,
+  conteudo: Readonly<{ cenas: readonly Figura[]; ordemCorreta: readonly string[]; dica?: string; intrusas?: number }>,
   colocadas: readonly string[],
   nivel: number,
 ): string {
@@ -89,6 +89,8 @@ export function dicaOrdenacao(
   const numeros = pecas && conteudo.cenas.every((cena) => /^\d+$/.test(cena.nome));
   if (nivel <= 1) {
     if (conteudo.dica) return conteudo.dica;
+    // PILOTO-01, ticket 14e: o menor número da mesa pode ser o que sobra.
+    if (numeros && conteudo.intrusas) return "Leia o limite do pedido e separe o que fica de fora. Depois, comece pelo menor dos outros.";
     if (numeros) return "Comece pelo menor número e vá aumentando.";
     if (pecas) return "Diga devagar o nome da figura e procure a primeira letra.";
     return "Pense no que precisa acontecer primeiro para a próxima cena ser possível.";
