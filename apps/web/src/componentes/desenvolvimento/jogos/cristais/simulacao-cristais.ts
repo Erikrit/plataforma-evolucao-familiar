@@ -134,7 +134,9 @@ export function celulasEmCombinacao(grade: Grade): Celula[] {
 }
 
 export function temCombinacao(grade: Grade) {
-  return celulasEmCombinacao(grade).length > 0;
+  return grade.some((linha, l) => linha.some((tipo, c) =>
+    (c >= 2 && linha[c - 1] === tipo && linha[c - 2] === tipo)
+    || (l >= 2 && grade[l - 1][c] === tipo && grade[l - 2][c] === tipo)));
 }
 
 function trocarNoLugar(grade: number[][], a: Celula, b: Celula) {
@@ -143,15 +145,19 @@ function trocarNoLugar(grade: number[][], a: Celula, b: Celula) {
   grade[b[0]][b[1]] = temporario;
 }
 
-/** A troca produz combinação imediata (antes da cascata). */
-export function trocaGeraCombinacao(grade: Grade, a: Celula, b: Celula) {
+/** Cópia da grade com as duas células trocadas. */
+export function trocarCelulas(grade: Grade, a: Celula, b: Celula): Grade {
   const copia = clonar(grade);
   trocarNoLugar(copia, a, b);
-  return temCombinacao(copia);
+  return copia;
 }
 
-/** Primeira troca ortogonal válida no estado atual (dica 2 / reembaralhamento). */
-export function encontrarTrocaValida(grade: Grade): readonly [Celula, Celula] | null {
+/** A troca produz combinação imediata (antes da cascata). */
+export function trocaGeraCombinacao(grade: Grade, a: Celula, b: Celula) {
+  return temCombinacao(trocarCelulas(grade, a, b));
+}
+
+function* percorrerTrocasValidas(grade: Grade): Generator<readonly [Celula, Celula]> {
   const tamanho = grade.length;
   for (let linha = 0; linha < tamanho; linha += 1) {
     for (let coluna = 0; coluna < tamanho; coluna += 1) {
@@ -161,11 +167,20 @@ export function encontrarTrocaValida(grade: Grade): readonly [Celula, Celula] | 
         [linha + 1, coluna],
       ] as Celula[]) {
         if (!dentro(tamanho, destino)) continue;
-        if (trocaGeraCombinacao(grade, origem, destino)) return [origem, destino];
+        if (trocaGeraCombinacao(grade, origem, destino)) yield [origem, destino];
       }
     }
   }
-  return null;
+}
+
+/** Primeira troca ortogonal válida no estado atual (dica 2 / reembaralhamento). */
+export function encontrarTrocaValida(grade: Grade): readonly [Celula, Celula] | null {
+  return percorrerTrocasValidas(grade).next().value ?? null;
+}
+
+/** Todas as trocas ortogonais válidas, na ordem de varredura (régua e medidor). */
+export function trocasValidas(grade: Grade): (readonly [Celula, Celula])[] {
+  return [...percorrerTrocasValidas(grade)];
 }
 
 export function temTrocaValida(grade: Grade) {
@@ -471,8 +486,7 @@ export function selecionarCristal(estado: EstadoCristais, fase: FaseCristais, al
     return { ...comFoco, selecionada: null, aviso: AVISO_TROCA_INVALIDA };
   }
 
-  const grade = clonar(comFoco.celulas);
-  trocarNoLugar(grade, comFoco.selecionada, alvo);
+  const grade = trocarCelulas(comFoco.celulas, comFoco.selecionada, alvo);
   const primeira = celulasEmCombinacao(grade);
   // Estado intermediário “resolvendo”: a UI anima; estabilizar conclui a jogada.
   return {

@@ -12,13 +12,15 @@ import { CATALOGO_JOGO_ESTRELAS_V2 } from "../prisma/catalogo-jogos-estrelas-v2.
 import { ativos, CATALOGO_JOGOS_E5 } from "../prisma/catalogos-oficiais.mjs";
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
+import { CRISTAIS_NIVEIS } from "../prisma/catalogo-jogos-cristais-niveis-dados.mjs";
+import { MATRIZ as MATRIZ_CRISTAIS, serializarDados as serializarDadosCristais } from "./gerar-cristais-niveis.mjs";
 import { serializarDados } from "./gerar-estrelas-niveis.mjs";
 import { gerarConjuntosLetra, LEXICO, semAcento, serializarDados as serializarDadosLetra } from "./gerar-letra-niveis.mjs";
 import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { gerarNumerosNiveis, serializarDados as serializarDadosNumeros } from "./gerar-numeros-niveis.mjs";
 import { gerarGradesSudoku, serializarDados as serializarDadosSudoku } from "./gerar-sudoku-niveis.mjs";
-import { fonteApi } from "./lib-fonte-api.mjs";
+import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { avaliarConfiguracao, deduzirSudoku } from "./lib-regua-jogos.mjs";
 import {
   aplicarPoliticaNiveis,
@@ -886,6 +888,99 @@ test("Letra inicial: o motor real monta e só uma figura começa com o que o car
   assert.equal(variantes, 4 * 15 * 2);
 });
 
+// PILOTO-01, ticket 14h (PIL-P03-09..11, GOV-JOG-19-07): Jardim dos Cristais com níveis próprios e medidor de decisões.
+const simCristais = fonteWeb("componentes/desenvolvimento/jogos/cristais/simulacao-cristais");
+const { compararTrocas, medirCristais, rendimentosVisiveis } = fonteWeb("componentes/desenvolvimento/jogos/cristais/medidor-cristais");
+const cristaisDe = (fase, nivel) => configDoNivel(fase.configuracao, nivel);
+const cadaCristais = (conferir, niveis = NIVEIS) => {
+  for (const nivel of niveis) realDe("jardim-cristais").fases.forEach((fase, i) => {
+    const { cenarios: lista, ...config } = cristaisDe(fase, nivel);
+    lista.forEach((cenario, v) => conferir({ ...config, ...cenario }, { nivel, i, v, fase, onde: `${nivel} fase ${fase.numero} variante ${v + 1}` }));
+  });
+};
+
+test("Jardim dos Cristais passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("jardim-cristais"));
+  assert.ok(!pendencias.some((p) => p.jogo === "jardim-cristais"), "a lacuna do 14h saiu");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "jardim-cristais").map((a) => a.id), []);
+  const { niveis, status } = real.jogos.find((j) => j.id === "jardim-cristais");
+  assert.equal(status, "PASS");
+  assert.deepEqual(Object.fromEntries(NIVEIS.map((n) => [n, niveis[n].map((f) => f.metricas.antecipacoes)])), {
+    facil: [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2],
+    medio: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3],
+    dificil: [2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4],
+    expert: [3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+  });
+});
+
+test("Jardim dos Cristais: o Fácil mantém grade, tipos e metas da especificação (CRI-03)", () => {
+  const { fases } = realDe("jardim-cristais");
+  assert.deepEqual(fases.map((f) => cristaisDe(f, "facil").meta), [6, 9, 10, 11, 12, 12, 14, 15, 16, 18, 18, 20, 21, 23, 24]);
+  fases.forEach((fase, i) => {
+    const { tamanho, tipos } = cristaisDe(fase, "facil");
+    assert.deepEqual([tamanho, tipos], [[5, 4], [6, 5], [6, 6]][Math.floor(i / 5)], `fase ${fase.numero}`);
+  });
+});
+
+test("Jardim dos Cristais: cada tabuleiro congelado tem as medidas da matriz do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-cristais-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosCristais(CRISTAIS_NIVEIS));
+  cadaCristais((fase, { nivel, i, onde }) => {
+    const medida = medirCristais(fase);
+    const [meta, tipos, antecipacoes, decisoes, iscas] = MATRIZ_CRISTAIS[nivel][i];
+    assert.deepEqual([fase.meta, fase.tipos, medida.antecipacoes, medida.decisoes], [meta, tipos, antecipacoes, decisoes], onde);
+    if (iscas) assert.ok([iscas, iscas + 1].includes(medida.iscas), onde);
+  }, NIVEIS.slice(1));
+});
+
+test("Jardim dos Cristais: sem pressão de tempo nova — meta nunca acima da cópia deslocada e ao menos 10 s por jogada", () => {
+  const jogo = realDe("jardim-cristais");
+  const doFacil = jogo.fases.map((f) => cristaisDe(f, "facil").meta);
+  cadaCristais((fase, { nivel, i, fase: daTrilha, onde }) => {
+    const deslocamento = { medio: 5, dificil: 8, expert: 10 }[nivel];
+    assert.ok(fase.meta <= doFacil[Math.min(i + deslocamento, 14)], onde);
+    assert.ok(tempoBaseDaFase(jogo, daTrilha) / medirCristais(fase).jogadas >= 10, onde);
+  }, NIVEIS.slice(1));
+});
+
+test("Jardim dos Cristais: título e objetivo da fase não contam cristais nem cores, porque valem nos 4 níveis", () => {
+  for (const { titulo, objetivo } of realDe("jardim-cristais").fases) assert.doesNotMatch(`${titulo} ${objetivo}`, /\d|cinco/i);
+});
+
+test("Jardim dos Cristais: o motor real monta e a melhor troca à vista, jogada na simulação, conclui todas as variantes", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  let variantes = 0;
+  cadaCristais((esperada, { nivel, v, fase: daTrilha, onde }) => {
+    const { tipo, ...fase } = montarConteudoMotor("cristais", cristaisDe(daTrilha, nivel), () => v);
+    assert.equal(tipo, "cristais");
+    assert.deepEqual(fase, esperada, onde);
+    let estado = simCristais.criarPartidaCristais(fase);
+    for (let jogada = 0; jogada < 30 && estado.situacao !== "concluida"; jogada += 1) {
+      estado = simCristais.jogarTroca(estado, fase, ...compararTrocas(estado.celulas, fase.meta - estado.coletados).melhores[0]);
+    }
+    assert.equal(estado.situacao, "concluida", onde);
+    assert.ok(simCristais.percursoAteMeta(fase), `${onde}: seguir sempre a dica também chega`);
+    variantes += 1;
+  });
+  assert.equal(variantes, 4 * 15 * 2);
+});
+
+test("Jardim dos Cristais: quem só olha a combinação imediata gasta mais jogadas que quem prevê a queda, em todo nível", () => {
+  for (const nivel of NIVEIS) {
+    let [semPrever, prevendo] = [0, 0];
+    cadaCristais((fase) => {
+      prevendo += medirCristais(fase).jogadas;
+      let estado = simCristais.criarPartidaCristais(fase);
+      for (; estado.situacao !== "concluida"; semPrever += 1) {
+        const { par } = rendimentosVisiveis(estado.celulas).reduce((a, b) => (b.imediato > a.imediato ? b : a));
+        estado = simCristais.jogarTroca(estado, fase, ...par);
+      }
+    }, [nivel]);
+    assert.ok(semPrever > prevendo, `${nivel}: ${semPrever} sem prever, ${prevendo} prevendo`);
+  }
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -997,12 +1092,7 @@ test("régua de desafio: todo motor ativo tem métrica medida, pisos que crescem
   const { pendencias } = lerJson("./regua-niveis-migrados.json");
   for (const jogo of real.jogos) {
     const definicao = REGUA_DESAFIO[jogo.motor];
-    if (!definicao) {
-      // Cristais: sem métrica de planejamento sem simulador (pareceres de 19/12); lacuna com dono, nunca PASS.
-      assert.ok(real.achados.some((a) => a.jogo === jogo.id && a.criterio === "desafio" && a.fase === 0), jogo.id);
-      assert.ok(pendencias.some((p) => p.ids.includes(`${jogo.id}|*|f0|v0|desafio`)), `${jogo.id} com ticket dono`);
-      continue;
-    }
+    assert.ok(definicao, `${jogo.id}: motor ${jogo.motor} sem métrica de desafio`);
     for (const nome of [definicao.metrica, ...definicao.secundarias]) {
       assert.equal(typeof jogo.niveis.facil[0].metricas[nome], "number", `${jogo.motor}: ${nome} medido`);
     }
@@ -1321,6 +1411,88 @@ test("Letra inicial negativo: variante equivalente, início trivial, duas respos
   assert.ok(ambigua.achados.some((a) => a.nivel === "expert" && a.fase === 1 && a.regra === "resposta-unica"));
 
   const deslocada = avaliarNiveisCatalogo([letraCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+  assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
+  assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
+});
+
+/** Cristais real com o nível `nivel` trocado fase a fase por `trocar(indiceFase, configAtual)`. */
+const cristaisCom = (nivel, trocar) => {
+  const jogo = realDe("jardim-cristais");
+  return {
+    ...jogo,
+    id: "cristais-negativo",
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: trocar(i, cristaisDe(fase, nivel)) } },
+    })),
+  };
+};
+/** Antiga fase 15 do Fácil, variante 1 (antes do 14h): só duas trocas na abertura, e todas rendem o mesmo. */
+const SEM_ESCOLHA = {
+  tamanho: 6, tipos: 6, semente: 1290888371,
+  celulas: [[2, 4, 4, 5, 1, 0], [3, 0, 3, 4, 2, 5], [0, 5, 2, 3, 0, 1], [0, 1, 4, 5, 2, 3], [2, 5, 0, 1, 4, 1], [4, 1, 2, 1, 0, 5]],
+};
+
+test("Jardim dos Cristais negativo: meta maior e mais jogadas, sem troca melhor que outra, não somam desafio", () => {
+  const medidas = [6, 12, 24].map((meta) => medirCristais({ ...SEM_ESCOLHA, meta }));
+  assert.deepEqual(medidas.map((m) => [m.antecipacoes, m.decisoes, m.iscas]), [[0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  assert.ok(medidas[2].jogadas > medidas[0].jogadas);
+  // Na fase 15 do Expert, com a meta cheia e mais jogadas que os tabuleiros do catálogo, ainda assim reprova.
+  const fim = cristaisDe(realDe("jardim-cristais").fases[14], "expert");
+  assert.ok(fim.cenarios.every((c) => medirCristais({ ...fim, ...c }).jogadas < medidas[2].jogadas));
+  const { tamanho, tipos, ...cenario } = SEM_ESCOLHA;
+  const relatorio = avaliarNiveisCatalogo([cristaisCom("expert", (i, config) => (i === 14 ? { tamanho, tipos, meta: 24, cenarios: [cenario, config.cenarios[1]] } : config))]);
+  const daFase = relatorio.achados.filter((a) => a.nivel === "expert" && a.fase === 15).map((a) => a.detalhe);
+  assert.ok(daFase.some((d) => /antecipacoes 0 na fase 15; marco do expert: 4/.test(d)), daFase.join(" | "));
+  assert.ok(daFase.some((d) => /todas as trocas rendem o mesmo: decisoes 0/.test(d)));
+});
+
+test("Jardim dos Cristais negativo: trilha que só infla a meta, com as mesmas antecipações, reprova cresce cedo, platô e marco", () => {
+  const base = cristaisDe(realDe("jardim-cristais").fases[0], "medio");
+  const medidas = [10, 11].map((meta) => base.cenarios.map((c) => {
+    const { jogadas: _jogadas, ...desafio } = medirCristais({ ...base, ...c, meta });
+    return desafio;
+  }));
+  assert.deepEqual(medidas[1], medidas[0], "a meta maior pode pedir mais uma jogada, mas não muda o desafio");
+  const relatorio = avaliarNiveisCatalogo([cristaisCom("medio", (i) => ({ ...base, meta: i ? 11 : 10 }))]);
+  const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+  assert.deepEqual(doMedio("piso"), []);
+  assert.ok(doMedio("marco").some((a) => a.fase === 15));
+  assert.ok(doMedio("desafio").some((a) => a.regra === "plato"));
+  assert.equal(doMedio("cresce-cedo").length, 1);
+});
+
+test("Jardim dos Cristais negativo: meta que uma jogada só fecha (cascata imediata) reprova em qualquer fase", () => {
+  const relatorio = avaliarNiveisCatalogo([cristaisCom("expert", (i, config) => (i === 9 ? { ...config, meta: 3 } : config))]);
+  assert.ok(achadosDe(relatorio, "desafio").some((a) => a.nivel === "expert" && a.fase === 10 && /uma jogada só fecha a meta: jogadas 1/.test(a.detalhe)));
+});
+
+test("Jardim dos Cristais negativo: grade sem troca, com combinação pronta ou sem percurso demonstrável reprova solução e integridade", () => {
+  const semTroca = Array.from({ length: 6 }, (_, l) => Array.from({ length: 6 }, (_, c) => (l * 2 + c) % 5));
+  assert.equal(simCristais.trocasValidas(semTroca).length, 0);
+  const casos = {
+    "sem troca válida na abertura": (config) => ({ ...config, cenarios: [{ ...config.cenarios[0], celulas: semTroca }, config.cenarios[1]] }),
+    "combinação já na abertura": (config) => ({ ...config, cenarios: [{ ...config.cenarios[0], celulas: semTroca.with(0, [1, 1, 1, 2, 3, 4]) }, config.cenarios[1]] }),
+    "sem percurso até a meta nos limites do medidor": (config) => ({ ...config, meta: 5000 }),
+  };
+  for (const [detalhe, estragar] of Object.entries(casos)) {
+    const relatorio = avaliarNiveisCatalogo([cristaisCom("medio", (i, config) => (i === 2 ? estragar(config) : config))]);
+    const daFase = relatorio.achados.filter((a) => a.nivel === "medio" && a.fase === 3 && a.variante === 1);
+    assert.ok(daFase.some((a) => a.criterio === "solucao" && a.detalhe === detalhe), detalhe);
+    assert.ok(daFase.some((a) => a.criterio === "integridade" && a.regra === "antecipacoes"), `${detalhe}: não vira 0`);
+  }
+});
+
+test("Jardim dos Cristais negativo: cores renomeadas, espelho, início trivial e a antiga cópia deslocada reprovam", () => {
+  const doFacil = realDe("jardim-cristais").fases.map((fase) => cristaisDe(fase, "facil"));
+  const comSegunda = (celulasDe) => avaliarNiveisCatalogo([cristaisCom("expert", (i, config) => (i === 7
+    ? { ...config, cenarios: [config.cenarios[0], { ...config.cenarios[1], celulas: celulasDe(config.cenarios[0].celulas) }] } : config))]);
+  for (const celulasDe of [(g) => g.map((l) => l.map((t) => (t + 1) % 6)), (g) => g.map((l) => l.toReversed())]) {
+    assert.ok(achadosDe(comSegunda(celulasDe), "variedade").some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2));
+  }
+  const trivial = avaliarNiveisCatalogo([cristaisCom("dificil", (i, config) => (i === 0 ? doFacil[0] : config))]);
+  assert.match(achadosDe(trivial, "piso").find((a) => a.nivel === "dificil")?.detalhe ?? "", /antecipacoes 0 na fase 1; piso do dificil: 2/);
+  const deslocada = avaliarNiveisCatalogo([cristaisCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
   assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
   assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
 });

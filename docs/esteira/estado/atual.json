@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14g COMPLETED técnico. Próximo elegível pela fila: 14h. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T12:06:49.626Z",
+  "proximaAcao": "PILOTO-01: 14h COMPLETED técnico. Próximo elegível pela fila: 14i. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+  "atualizadoEm": "2026-12-20T14:00:00.557Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,18 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14g COMPLETED técnico. Próximo elegível pela fila: 14h. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14h COMPLETED técnico. Próximo elegível pela fila: 14i. Pendente humano: ratificar textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior, com o limite e as sobras (14e); título/objetivo e tempo do Sudoku (14f); títulos/objetivo, palavras e figuras de Letra inicial (14g); objetivo, título da f7, 20 variantes do Fácil e calibração de Cristais (14h); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14g-letra-inicial-niveis",
+        "estado": "COMPLETED",
+        "commit": "7d56e07",
+        "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "qg2": "PENDENTE_ENTREGA",
+        "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
+      },
       {
         "ticket": "14f-sudoku-niveis",
         "estado": "COMPLETED",
@@ -293,16 +303,16 @@
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p."
     ],
-    "atualizadoEm": "2026-12-20T12:06:49.626Z",
+    "atualizadoEm": "2026-12-20T14:00:00.557Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T12:14:51.727Z",
-        "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
-        "head": "31f54e9c59633b436dadc30c9678a493f17e7883",
-        "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
+        "em": "2026-12-20T14:17:17.980Z",
+        "base": "7d56e07c832f82d230c1b32e3b43ba0de921bb8d",
+        "head": "7d56e07c832f82d230c1b32e3b43ba0de921bb8d",
+        "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781",
         "checagens": [
           {
             "nome": "lint",
@@ -362,7 +372,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T12-14-51-727Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T14-17-17-980Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -482,37 +492,33 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
+    "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781",
     "ticketAtivo": {
-      "ticket": "14g-letra-inicial-niveis",
+      "ticket": "14h-cristais-niveis",
       "estado": "COMPLETED",
-      "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
+      "base": "7d56e07c832f82d230c1b32e3b43ba0de921bb8d",
       "arquivos": [
         "apps/api/package.json",
-        "apps/api/prisma/catalogo-jogos-letra-niveis-dados.mjs",
-        "apps/api/prisma/catalogo-jogos-memoria-escolha-e5.mjs",
-        "apps/api/scripts/gerar-letra-niveis.mjs",
+        "apps/api/prisma/catalogo-jogos-cristais-niveis-dados.mjs",
+        "apps/api/prisma/catalogo-jogos-cristais-v2.mjs",
+        "apps/api/scripts/gerar-cristais-niveis.mjs",
         "apps/api/scripts/lib-regua-jogos.mjs",
+        "apps/api/scripts/lib-regua-niveis.mjs",
         "apps/api/scripts/regua-niveis-migrados.json",
         "apps/api/scripts/regua-niveis.test.mjs",
-        "apps/web/public/figuras/twemoji/1f40f.svg",
-        "apps/web/public/figuras/twemoji/1f43c.svg",
-        "apps/web/public/figuras/twemoji/1f54a.svg",
-        "apps/web/public/figuras/twemoji/1f998.svg",
-        "apps/web/public/figuras/twemoji/ORIGEM.md",
-        "apps/web/scripts/e2e-tempo-jogos.mjs",
-        "apps/web/src/lib/figuras-twemoji.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cristais/medidor-cristais.ts",
+        "apps/web/src/componentes/desenvolvimento/jogos/cristais/simulacao-cristais.ts",
         "docs/esteira/FILA.md"
       ],
       "qg2": "PENDENTE_ENTREGA",
       "qg1": "PASS",
-      "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7",
+      "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T12-14-51-727Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T14-17-17-980Z.json"
       ],
       "verificador": "PASS",
-      "mensagemCommit": "feat(jogos): Letra inicial com níveis próprios\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: 90 pedidos novos, em que sobe o que é preciso ouvir, da letra de\nsom vizinho à sílaba de três letras. O conteúdo do Fácil fica intacto e o título passa à régua estrita.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "verificadorFingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
+      "mensagemCommit": "feat(jogos): Jardim dos Cristais com níveis próprios\n\nMédio, Difícil e Expert deixam de repetir fases do Fácil: 90 tabuleiros novos, em que sobe o número de jogadas em que é\npreciso prever a queda das peças. A régua passa a medir esse desafio na simulação do jogo e o título entra na régua estrita;\nno Fácil, 20 variantes abaixo da curva mudaram, com as mesmas metas.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "verificadorFingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781"
     }
   },
   "demandasConcluidas": [

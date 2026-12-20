@@ -99,6 +99,16 @@ export const REGUA_DESAFIO = {
     teto: 5,
     condicoes: [{ metrica: "ordens", minimo: 2, motivo: "solução única" }, { metrica: "livres", minimo: 2, niveis: ["expert"], motivo: "menos de duas livres no Expert" }],
   },
+  // Jogadas em que a combinação imediata engana e é preciso prever a queda, na simulação do jogo; decisões e iscas
+  // desempatam. Meta e número de trocas não contam. 14h (GOV-JOG-19-07). Teto: a meta de 24 não comporta a quinta.
+  // Fácil f1–4: zero antecipação, mas sempre ao menos uma decisão (condição).
+  cristais: {
+    metrica: "antecipacoes",
+    secundarias: ["decisoes", "iscas"],
+    marcos: { facil: [0, 0, 1, 1, 2], medio: [1, 1, 2, 2, 3], dificil: [2, 2, 3, 3, 4], expert: [3, 3, 3, 3, 4] },
+    teto: 4,
+    condicoes: [{ metrica: "decisoes", minimo: 1, motivo: "todas as trocas rendem o mesmo" }, { metrica: "jogadas", minimo: 2, motivo: "uma jogada só fecha a meta" }],
+  },
 };
 /** Regra do verificador do motor → critério; as demais (nome-figura, resposta-unica…) são verificação. */
 const CRITERIO_DA_REGRA = { solucao: "solucao", variedade: "variedade" };

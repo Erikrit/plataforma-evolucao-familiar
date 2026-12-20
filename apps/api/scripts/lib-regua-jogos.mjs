@@ -292,7 +292,6 @@ const METRICAS = {
   // PILOTO-01, ticket 14a (PIL-P03-10): o que cresce são os desvios obrigatórios — trechos retos que batem de
   // frente numa pedra em qualquer ordem de coleta; pedras, percurso, contorno e alcance desempatam.
   estrelas: { principal: "desvios", secundarias: ["pedras", "percurso", "contorno", "alcance"], naoCaem: ["alcance"] },
-  // V2-JOGOS-2D, ticket 03 (CRI): meta cresce; tipos, tamanho e trocas iniciais desempatam e não caem.
   cobrinha: { principal: "quantidade", secundarias: ["bloqueios", "profundidade", "segmentos"], extras: ["essenciais", "ordens", "livres"] },
   // V2-JOGOS-2D, ticket 05 (ORQ-03): soma dos toques; no empate, músicos, ecos e consecutivos.
   orquestra: { principal: "toques", secundarias: ["musicos", "ecos", "consecutivos"], extras: ["span"] },
@@ -304,7 +303,14 @@ const METRICAS = {
   // PILOTO-01, ticket 14 (PIL-P04-02; reexecução após 14b): encaixes errados plausíveis medidos pela geometria
   // (contorno e corte); no empate, pares de figuras confundíveis. Peças a mais só desempatam por último.
   "quebra-cabeca": { principal: "discriminacao", secundarias: ["parecidas", "pecas"] },
-  cristais: { principal: "meta", secundarias: ["tipos", "tamanho", "trocas"], naoCaem: ["tipos", "tamanho"] },
+  // PILOTO-01, ticket 14h (GOV-JOG-19-07): jogadas em que é preciso prever a queda para achar a melhor troca, medidas
+  // na simulação do jogo; no empate, decisões, iscas e, por último, a carga (meta, tipos e tamanho), que não cai.
+  cristais: {
+    principal: "antecipacoes",
+    secundarias: ["decisoes", "iscas", "meta", "tipos", "tamanho"],
+    naoCaem: ["meta", "tipos", "tamanho"],
+    extras: ["jogadas", "trocas"],
+  },
   // DEV-CAT-M1-CONTEUDO, ticket 09: mais pontos; a contagem de 2 em 2 desempata e não volta a 1 em 1.
   // PILOTO-01, ticket 02 (PIL-P03-03): curvas (mudanças de direção) medem a forma e desempatam.
   // PILOTO-01, ticket 14n (GOV-JOG-19-05): escolhas (passos com outro ponto quase tão perto quanto o próximo número)
@@ -1015,53 +1021,6 @@ function chaveEstrelas({ raposa, estrelas = [], pedras = [], pedraMovel }, espel
   return [ponto(raposa), estrelas.map(ponto).sort().join(";"), pedras.map(ponto).sort().join(";"), movel].join("|");
 }
 
-/** CRI: combinação inicial e contagem de trocas válidas (espelho leve da simulação web). */
-function combinacaoCristais(celulas) {
-  const n = celulas.length;
-  const marcas = new Set();
-  for (let l = 0; l < n; l += 1) {
-    for (let c = 0; c < n; ) {
-      let f = c + 1;
-      while (f < n && celulas[l][f] === celulas[l][c]) f += 1;
-      if (f - c >= 3) for (let k = c; k < f; k += 1) marcas.add(`${l},${k}`);
-      c = f;
-    }
-  }
-  for (let c = 0; c < n; c += 1) {
-    for (let l = 0; l < n; ) {
-      let f = l + 1;
-      while (f < n && celulas[f][c] === celulas[l][c]) f += 1;
-      if (f - l >= 3) for (let k = l; k < f; k += 1) marcas.add(`${k},${c}`);
-      l = f;
-    }
-  }
-  return marcas.size;
-}
-
-function trocaCristaisGera(celulas, a, b) {
-  const g = celulas.map((linha) => [...linha]);
-  const t = g[a[0]][a[1]];
-  g[a[0]][a[1]] = g[b[0]][b[1]];
-  g[b[0]][b[1]] = t;
-  return combinacaoCristais(g) > 0;
-}
-
-function contarTrocasCristais(celulas) {
-  const n = celulas.length;
-  let total = 0;
-  for (let l = 0; l < n; l += 1) {
-    for (let c = 0; c < n; c += 1) {
-      for (const [dl, dc] of [[0, 1], [1, 0]]) {
-        const l2 = l + dl;
-        const c2 = c + dc;
-        if (l2 >= n || c2 >= n) continue;
-        if (trocaCristaisGera(celulas, [l, c], [l2, c2])) total += 1;
-      }
-    }
-  }
-  return total;
-}
-
 /** Canais do Jardim: o motor do tabuleiro (fonte única) resolve e mede; ver `canais/motor.ts`. */
 const motorCanais = () => fonteWeb("componentes/desenvolvimento/jogos/canais/motor");
 
@@ -1115,21 +1074,39 @@ function espelharQuebraCabeca(fase) {
   };
 }
 
-function avaliarCristais({ celulas, config }) {
+/** Jardim dos Cristais: simulação do jogo e medidor (fonte única); ver `cristais/medidor-cristais.ts`. */
+const simulacaoCristais = () => fonteWeb("componentes/desenvolvimento/jogos/cristais/simulacao-cristais");
+const medidorCristais = () => fonteWeb("componentes/desenvolvimento/jogos/cristais/medidor-cristais");
+
+function avaliarCristais({ celulas, semente, config }) {
   const falhas = [];
   const { tamanho, tipos, meta } = config;
   const metricas = { meta: meta ?? 0, tipos: tipos ?? 0, tamanho: tamanho ?? 0, trocas: 0 };
+  // Fase que não se joga não é medida: NaN, nunca 0 (a régua por nível acusa a métrica não finita).
+  const semMedida = { ...metricas, antecipacoes: Number.NaN, decisoes: Number.NaN, iscas: Number.NaN, jogadas: Number.NaN };
   if (!Array.isArray(celulas) || celulas.length !== tamanho || celulas.some((l) => l.length !== tamanho)) {
-    falhas.push(["solucao", `grade fora de ${tamanho}×${tamanho}`]);
-    return { metricas, falhas };
+    return { metricas: semMedida, falhas: [["solucao", `grade fora de ${tamanho}×${tamanho}`]] };
   }
   if (celulas.some((linha) => linha.some((v) => v < 0 || v >= tipos))) {
     falhas.push(["solucao", "célula com tipo fora da faixa"]);
   }
-  if (combinacaoCristais(celulas) > 0) falhas.push(["solucao", "combinação já na abertura"]);
-  metricas.trocas = contarTrocasCristais(celulas);
-  if (metricas.trocas < 1) falhas.push(["solucao", "sem troca válida na abertura"]);
-  return { metricas, falhas };
+  const { temCombinacao, trocasValidas } = simulacaoCristais();
+  if (temCombinacao(celulas)) falhas.push(["solucao", "combinação já na abertura"]);
+  semMedida.trocas = trocasValidas(celulas).length;
+  if (semMedida.trocas < 1) falhas.push(["solucao", "sem troca válida na abertura"]);
+  if (falhas.length) return { metricas: semMedida, falhas };
+  const medida = medidorCristais().medirCristais({ tamanho, tipos, meta, celulas, semente });
+  if (!medida) return { metricas: semMedida, falhas: [["solucao", "sem percurso até a meta nos limites do medidor"]] };
+  return { metricas: { ...semMedida, ...medida }, falhas };
+}
+
+/** Desenho do tabuleiro sem os nomes dos tipos: trocar uma cor por outra não é fase nova. */
+function desenhoCristais(linhas) {
+  const nomes = new Map();
+  return linhas.map((linha) => linha.map((tipo) => {
+    if (!nomes.has(tipo)) nomes.set(tipo, nomes.size);
+    return nomes.get(tipo);
+  }).join(",")).join("/");
 }
 
 /**
@@ -1290,11 +1267,8 @@ const MOTORES = {
   cristais: {
     variantes: (config) => (config.cenarios ?? []).map((cenario) => ({ ...cenario, config })),
     avaliar: avaliarCristais,
-    chave: ({ celulas }) => celulas.map((linha) => linha.join(",")).join("/"),
-    espelhos: ({ celulas }) => [
-      celulas.map((linha) => [...linha].reverse().join(",")).join("/"),
-      [...celulas].reverse().map((linha) => linha.join(",")).join("/"),
-    ],
+    chave: ({ celulas }) => desenhoCristais(celulas),
+    espelhos: ({ celulas }) => [desenhoCristais(celulas.map((linha) => linha.toReversed())), desenhoCristais(celulas.toReversed())],
   },
   // Ticket 09 de DEV-CAT-M1-CONTEUDO: Ligue os pontos.
   tracado: {
