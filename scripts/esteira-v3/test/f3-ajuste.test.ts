@@ -420,9 +420,10 @@ test("F3-AJUSTE: retenção recusa metadado inválido, link, quota e erro de med
   assert.equal(existsSync(join(fora, "sentinela.txt")), true);
 
   const idQuota = "exec-f3a-quota";
-  await iniciarExecucaoPersistente(idQuota, cenarioL3("sol-f3a-quota"), { raizRuntime: raiz });
-  writeFileSync(join(raiz, idQuota, "enchimento.bin"), Buffer.alloc(LIMITE_ARMAZENAMENTO_BYTES + 1));
-  const quota = await retomarExecucaoPersistente(idQuota, { raizRuntime: raiz });
+  const raizQuota = tmpRaiz();
+  await iniciarExecucaoPersistente(idQuota, cenarioL3("sol-f3a-quota"), { raizRuntime: raizQuota });
+  writeFileSync(join(raizQuota, idQuota, "enchimento.bin"), Buffer.alloc(LIMITE_ARMAZENAMENTO_BYTES + 1));
+  const quota = await retomarExecucaoPersistente(idQuota, { raizRuntime: raizQuota });
   assert.equal(quota.motivoParada, "LIMITE_ARMAZENAMENTO");
 
   const arquivo = join(raiz, "nao-e-dir.txt");

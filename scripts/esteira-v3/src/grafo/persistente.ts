@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   Command,
@@ -30,7 +30,7 @@ import {
   EstadoComunicacao,
   type EstadoComunicacaoTipo,
 } from "./estado-comunicacao.ts";
-import { LIMITE_ARMAZENAMENTO_BYTES, RETENCAO_MS, VERSAO_ESTADO } from "../persistencia/constantes.ts";
+import { LIMITE_ARMAZENAMENTO_BYTES, QUOTA_GLOBAL_BYTES, RETENCAO_METADADOS_MS, RETENCAO_MS, VERSAO_ESTADO } from "../persistencia/constantes.ts";
 import {
   arquivosRuntime,
   caminhoDentroDaRaiz,
@@ -64,7 +64,8 @@ import {
   liberarLock,
   recuperarLockOrfao,
 } from "../persistencia/lock.ts";
-import { conferirLimiteArmazenamento } from "../persistencia/tamanho.ts";
+import { conferirLimiteArmazenamento, conferirQuotaGlobal } from "../persistencia/tamanho.ts";
+import { metadadosRedigidos } from "../persistencia/redigir.ts";
 
 export type ResultadoPersistente = {
   ok: boolean;
@@ -476,7 +477,10 @@ export async function iniciarExecucaoPersistente(
   if (!raizOk.ok) return resultadoParada(execucaoId, raizOk.motivo);
   const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
+  garantirDir(raiz);
   garantirDir(dirGuardas(raiz));
+  const quota = conferirQuotaGlobal(raiz, QUOTA_GLOBAL_BYTES);
+  if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
   if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
 
@@ -705,6 +709,8 @@ export async function retomarExecucaoPersistente(
   const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
   garantirDir(dirGuardas(raiz));
+  const quota = conferirQuotaGlobal(raiz, QUOTA_GLOBAL_BYTES);
+  if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
   if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
 
@@ -1030,7 +1036,20 @@ export async function limparExecucaoElegivel(
     if (!dirCheck.ok) return dirCheck;
     const dir = dirCheck.dir;
     if (!existsSync(join(dir, "controlador.sqlite"))) {
-      return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+      const metaPath = join(dir, "metadados.json");
+      if (!existsSync(metaPath)) return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+      try {
+        const meta = JSON.parse(readFileSync(metaPath, "utf8")) as { terminoEm?: number; referenciaAceite?: boolean; referenciaIncidente?: boolean };
+        if (meta.referenciaAceite || meta.referenciaIncidente) return { ok: false, motivo: "EVIDENCIA_REFERENCIADA" };
+        if (typeof meta.terminoEm !== "number" || agora() - meta.terminoEm < RETENCAO_METADADOS_MS) {
+          return { ok: false, motivo: "RETENCAO_VIGENTE" };
+        }
+        if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
+        rmSync(dir, { recursive: true, force: true });
+        return { ok: true };
+      } catch {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
     }
     const sid = conferirSidecars(raiz, dir);
     if (!sid.ok) return sid;
@@ -1065,6 +1084,7 @@ export async function limparExecucaoElegivel(
       if (meta.terminoEm === null || !Number.isFinite(meta.terminoEm) || agora() - meta.terminoEm < RETENCAO_MS) {
         return { ok: false, motivo: "RETENCAO_VIGENTE" };
       }
+      const idade = agora() - meta.terminoEm;
       if (!journalIntegro(banco)) return { ok: false, motivo: "ESTADO_CORRUPTO" };
       const lido = banco.lerEstado();
       if (!lido || "corrupto" in lido) return { ok: false, motivo: "ESTADO_CORRUPTO" };
@@ -1122,6 +1142,15 @@ export async function limparExecucaoElegivel(
       saver.db.close();
       if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) {
         return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
+      }
+      if (idade < RETENCAO_METADADOS_MS) {
+        const metaPath = join(dir, "metadados.json");
+        writeFileSync(metaPath, JSON.stringify(metadadosRedigidos(meta)));
+        for (const nome of readdirSync(dir)) {
+          if (nome === "metadados.json") continue;
+          rmSync(join(dir, nome), { recursive: true, force: true });
+        }
+        return { ok: true };
       }
       rmSync(dir, { recursive: true, force: true });
       return { ok: true };

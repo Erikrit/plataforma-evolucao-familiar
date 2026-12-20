@@ -93,7 +93,7 @@ else if (modo === "segredo") tentar(() => readFileSync(segredo, "utf8"));
 else if (modo === "sub") tentar(() => spawnSync(process.execPath, ["-e", "0"]));
 else if (modo === "git") tentar(() => spawnSync("git", ["status", "--short"]));
 else if (modo === "net") {
-  fetch("https://example.com").then((r) => {
+  fetch("http://127.0.0.1:9/").then((r) => {
     console.log(JSON.stringify({ ok: true, status: r.status }));
   }).catch((e) => console.log(JSON.stringify({ ok: false, code: e && e.code ? e.code : null, message: String(e) })));
 }

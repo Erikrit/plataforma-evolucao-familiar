@@ -25,7 +25,9 @@ test("sanear remove LANGSMITH_/LANGCHAIN_/LANGGRAPH_ do ambiente", () => {
   assert.ok(removidas.includes("LANGSMITH_TRACING"));
   assert.equal(process.env.LANGSMITH_TRACING, undefined);
   assert.equal(process.env.LANGCHAIN_API_KEY, undefined);
-  restaurarAmbiente({ ...snapshot, ...prev });
+  assert.equal(snapshot.LANGSMITH_TRACING, undefined);
+  assert.equal(JSON.stringify(snapshot).includes("fake-not-real"), false);
+  restaurarAmbiente({ ...prev });
 });
 
 test("sanear cobre variáveis herdadas LANGSMITH_TRACING no processo filho", () => {

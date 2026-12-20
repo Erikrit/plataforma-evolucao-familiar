@@ -428,8 +428,17 @@ function sessaoQueTrava(aoTravar, roteiro) {
 test('retomada automática — TIMEOUT pelo prazo da config abre /implementar --orquestrado --retomar e conclui', async (t) => {
   const {raiz} = repo(t);
   const base = comPrazo(raiz, {DEV: 2_000});
-  const spawnFn = sessaoQueTrava((cwd) => assumir(cwd, base), [implementar()]);
+  const qg = [];
+  const passo = implementar();
+  const spawnFn = sessaoQueTrava((cwd) => assumir(cwd, base), [async (cwd) => {
+    const t0 = Date.now();
+    await passo(cwd);
+    qg.push(Date.now() - t0);
+  }]);
+  const t0 = Date.now();
   const r = await rodar(raiz, {spawnFn});
+  if (r.acao !== 'FIM_BLOCO') console.error(JSON.stringify({d16: true, acao: r.acao, motivo: r.motivo ?? null, ms: r.ms, QG1_MS: qg, duracaoMs: Date.now() - t0}));
+  else console.error(JSON.stringify({d16: true, acao: r.acao, ms: r.ms, QG1_MS: qg, duracaoMs: Date.now() - t0}));
   assert.equal(r.acao, 'FIM_BLOCO');
   assert.deepEqual(prompts(spawnFn), ['/implementar 01-saudacao --orquestrado', '/implementar 01-saudacao --orquestrado --retomar']);
   assert.equal(r.sessoes, 2);

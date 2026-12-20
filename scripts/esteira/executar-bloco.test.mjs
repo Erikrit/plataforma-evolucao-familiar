@@ -18,7 +18,7 @@ const sessao = (ticket, falhas, extra = {}) => ({tipo: 'SESSAO', ticket, papel: 
 const c = falha('build', 'tsc TS2322 em src/a.ts:10');
 const d = (n) => falha('testes', 'caso ' + n);
 const justificativa = 'conferido o checkout: sessão não chegou a alterar arquivos';
-const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const vivo = (pid) => { try { process.kill(pid, 0); } catch (e) { return e.code === 'EPERM'; } if (process.platform === 'win32') return true; try { const st = readFileSync(`/proc/${pid}/stat`, 'utf8'); const estado = st.slice(st.lastIndexOf(')') + 2).split(' ')[0]; return !estado.includes('Z'); } catch { return true; } };
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const matar = (pid) => { try { process.kill(pid, 'SIGKILL'); } catch { /* já morto */ } };
 
@@ -54,7 +54,7 @@ function executorFalso(roteiro, relogio = {t: 0}) {
       return new Promise((r) => ctx.sinal.addEventListener('abort', () => r({status: 'FAIL', evidencia: {falhas: [d('x')]}}), {once: true}));
     }
     if (passo.tipo === 'FILHO') {
-      const filho = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore'});
+      const filho = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore', detached: process.platform !== 'win32'});
       ctx.registrarFilho(filho.pid);
       fn.filhos.push(filho);
       return new Promise(() => {}); // ignora o cancelamento

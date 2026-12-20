@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, realpathSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,7 @@ import { SLUG_EXECUCAO } from "./constantes.ts";
 const aqui = dirname(fileURLToPath(import.meta.url));
 
 export function raizRuntimePadrao(): string {
+  if (process.env.EST_V3_ISOLADO === "1") return "/work";
   return resolve(aqui, "..", "..", "..", "..", ".esteira-local", "est-v3");
 }
 
@@ -53,6 +54,9 @@ function dentroDe(base: string, alvo: string): boolean {
 }
 
 function raizPermitida(abs: string): boolean {
+  if (process.env.EST_V3_ISOLADO === "1" && (mesmoCaminho(abs, "/work") || dentroDe("/work", abs))) {
+    return true;
+  }
   const padrao = resolve(raizRuntimePadrao());
   if (mesmoCaminho(abs, padrao)) return true;
   try {
@@ -150,6 +154,11 @@ export function validarDirExecucao(
 
 export function garantirDir(dir: string): void {
   mkdirSync(dir, { recursive: true });
+  try {
+    chmodSync(dir, 0o700);
+  } catch {
+    /* Windows pode ignorar o modo POSIX; o diretório continua dedicado e fora do Git. */
+  }
 }
 
 export function arquivosRuntime(dir: string): {

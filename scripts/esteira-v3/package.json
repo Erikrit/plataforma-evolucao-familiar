@@ -10,8 +10,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "node --import tsx --test test/**/*.test.ts",
-    "dry-run": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/dry-run.ts",
-    "persistente": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/persistente.ts",
+    "dry-run": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/launcher-hermetico.ts dry-run --",
+    "persistente": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/launcher-hermetico.ts persistente --",
+    "dry-run-interno": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/dry-run.ts",
+    "persistente-interno": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/persistente.ts",
     "export-schema": "node --import tsx src/cli/exportar-schema.ts"
   },
   "dependencies": {

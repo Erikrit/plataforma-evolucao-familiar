@@ -6,7 +6,7 @@
 // de qualquer retomada. A única repetição automática é a retomada única depois de TIMEOUT
 // (retomadaPermitida), com as condições conferidas pelo controlador.
 import {execFileSync} from 'node:child_process';
-import {arvoreReal} from './arvore-processos.mjs';
+import {arvoreReal, processoExecutavel} from './arvore-processos.mjs';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
 import {hostname} from 'node:os';
@@ -96,7 +96,7 @@ export const temporariosDoJournal = (dir) => readdirSync(dir).filter((f) => f.st
 
 // ---------------------------------------------------------------- invocação
 
-const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const vivo = (pid) => processoExecutavel(pid);
 
 /**
  * Invoca o executor com prazo e cancelamento cooperativo. Em timeout, Ctrl+C ou falha: fotografa a
