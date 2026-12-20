@@ -522,38 +522,43 @@ function contarSolucoes(grade, n, limite = 2) {
  * (só um símbolo cabe na casa; sem nenhuma assim, o símbolo que só cabe num lugar da linha ou coluna). Casas
  * que só se resolvem depois de outras pedem mais rodadas; casas vazias todas resolvidas de cara dão 1.
  * atalho: grade que trava nessas duas regras conta só uma rodada a mais; evoluir se um sudoku exigir técnica maior.
+ * 14f: `unicoLugar` conta as rodadas em que nenhuma casa se resolve sozinha e é preciso procurar onde o símbolo cabe;
+ * `travou` diz que as duas regras não bastam. Os dois servem ao gerador e aos testes; a régua só mede `rodadas`.
  */
-function contarDeducoes(inicial, n) {
+export function deduzirSudoku(inicial, n) {
   const [bl, bc] = CAIXAS[n];
   const g = inicial.map((linha) => [...linha]);
   const indices = [...Array(n).keys()];
-  const simbolosPossiveis = (l, c) => {
-    const usados = new Set([...g[l], ...g.map((linha) => linha[c])]);
+  const simbolos = indices.map((i) => i + 1);
+  const noBloco = (l, c, v) => {
     const l0 = l - (l % bl);
     const c0 = c - (c % bc);
-    for (let i = l0; i < l0 + bl; i += 1) for (let j = c0; j < c0 + bc; j += 1) usados.add(g[i][j]);
-    return indices.map((i) => i + 1).filter((v) => !usados.has(v));
+    for (let i = l0; i < l0 + bl; i += 1) for (let j = c0; j < c0 + bc; j += 1) if (g[i][j] === v) return true;
+    return false;
   };
+  const simbolosPossiveis = (l, c) => simbolos.filter((v) => !g[l].includes(v) && !g.some((linha) => linha[c] === v) && !noBloco(l, c, v));
   let rodadas = 0;
+  let unicoLugar = 0;
   while (g.some((linha) => linha.includes(0))) {
-    const vazias = indices.flatMap((l) => indices.filter((c) => !g[l][c]).map((c) => [l, c]));
-    let jogadas = vazias.map(([l, c]) => [l, c, simbolosPossiveis(l, c)]).filter(([, , v]) => v.length === 1).map(([l, c, [v]]) => [l, c, v]);
-    if (!jogadas.length) {
-      const soCabeAquiNaLinhaOuColuna = (l, c, v) => {
+    // Os símbolos possíveis são lidos uma vez por rodada: a grade só muda no fim dela.
+    const vazias = indices.flatMap((l) => indices.filter((c) => !g[l][c]).map((c) => [l, c, simbolosPossiveis(l, c)]));
+    let jogadas = vazias.filter(([, , possiveis]) => possiveis.length === 1).map(([l, c, [v]]) => [l, c, v]);
+    const porUnicoLugar = !jogadas.length;
+    if (porUnicoLugar) {
+      const soCabeAqui = (casas, v) => casas.filter(([, , possiveis]) => possiveis.includes(v)).length === 1;
+      jogadas = vazias.flatMap(([l, c, possiveis]) => {
         const daLinha = vazias.filter(([linha]) => linha === l);
         const daColuna = vazias.filter(([, coluna]) => coluna === c);
-        return [daLinha, daColuna].some((casas) => casas.filter(([a, b]) => simbolosPossiveis(a, b).includes(v)).length === 1);
-      };
-      for (const [l, c] of vazias) {
-        const v = simbolosPossiveis(l, c).find((simbolo) => soCabeAquiNaLinhaOuColuna(l, c, simbolo));
-        if (v) jogadas.push([l, c, v]);
-      }
+        const v = possiveis.find((simbolo) => soCabeAqui(daLinha, simbolo) || soCabeAqui(daColuna, simbolo));
+        return v ? [[l, c, v]] : [];
+      });
     }
     rodadas += 1;
-    if (!jogadas.length) break;
+    if (!jogadas.length) return { rodadas, unicoLugar, travou: true };
+    if (porUnicoLugar) unicoLugar += 1;
     jogadas.forEach(([l, c, v]) => (g[l][c] = v));
   }
-  return rodadas;
+  return { rodadas, unicoLugar, travou: false };
 }
 
 const lerGrade = (linhas) => linhas.map((linha) => [...linha].map((x) => (x === "." ? 0 : Number(x))));
@@ -1308,7 +1313,7 @@ const MOTORES = {
         const erro = conferirFigura(simbolo);
         if (erro) falhas.push(["nome-figura", erro]);
       }
-      const deducoes = CAIXAS[n] ? contarDeducoes(inicial, n) : 0;
+      const deducoes = CAIXAS[n] ? deduzirSudoku(inicial, n).rodadas : 0;
       return { metricas: { vazias: inicial.flat().filter((v) => !v).length, tamanho: n, deducoes }, falhas };
     },
     chave: ({ grade }) => `${(grade.inicial ?? []).join("/")}=${(grade.solucao ?? []).join("/")}`,

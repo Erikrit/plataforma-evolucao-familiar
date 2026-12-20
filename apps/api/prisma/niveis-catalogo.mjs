@@ -64,13 +64,22 @@ export function enriquecerFasesComNiveis(fases, deslocamentos = DESLOCAMENTOS_NI
  * @param {Readonly<Record<string, readonly unknown[]>>} porNivel
  */
 export function comNiveisProprios(jogo, campo, porNivel) {
+  return comConfiguracoesProprias(jogo, (nivel, i) => ({ [campo]: porNivel[nivel][i] }));
+}
+
+/**
+ * Como `comNiveisProprios`, para motor cuja configuração tem mais de um campo por nível (Sudoku: tamanho, figuras e grades).
+ * @param {{ fases: readonly { configuracao: object }[] }} jogo
+ * @param {(nivel: "medio" | "dificil" | "expert", indiceFase: number) => object} configuracaoDe
+ */
+export function comConfiguracoesProprias(jogo, configuracaoDe) {
   return {
     ...jogo,
     fases: jogo.fases.map((fase, i) => ({
       ...fase,
       configuracao: {
         ...fase.configuracao,
-        niveis: Object.fromEntries(Object.entries(porNivel).map(([nivel, fases]) => [nivel, { [campo]: fases[i] }])),
+        niveis: Object.fromEntries(NIVEIS_COM_DESLOCAMENTO.map((nivel) => [nivel, configuracaoDe(nivel, i)])),
       },
     })),
   };

@@ -16,8 +16,9 @@ import { serializarDados } from "./gerar-estrelas-niveis.mjs";
 import { chaveParedes, gerarMapasLabirintos, serializarDados as serializarDadosLabirintos } from "./gerar-labirintos-niveis.mjs";
 import { FIGURAS_POR_GRUPO, gerarConjuntosMemoria, serializarDados as serializarDadosMemoria } from "./gerar-memoria-niveis.mjs";
 import { gerarNumerosNiveis, serializarDados as serializarDadosNumeros } from "./gerar-numeros-niveis.mjs";
+import { gerarGradesSudoku, serializarDados as serializarDadosSudoku } from "./gerar-sudoku-niveis.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
-import { avaliarConfiguracao } from "./lib-regua-jogos.mjs";
+import { avaliarConfiguracao, deduzirSudoku } from "./lib-regua-jogos.mjs";
 import {
   aplicarPoliticaNiveis,
   avaliarNiveisCatalogo,
@@ -635,6 +636,133 @@ test("Forme a palavra e Do menor ao maior: o motor real monta e a ordem certa re
   assert.equal(variantes, 2 * 4 * 15 * 2);
 });
 
+// PILOTO-01, ticket 14f (PIL-P03-09..11): Sudoku de figuras com níveis próprios.
+const sudokuDe = (fase, nivel) => configDoNivel(fase.configuracao, nivel);
+const lerCasas = (linhas) => linhas.map((linha) => [...linha].map((x) => (x === "." ? 0 : Number(x))));
+const vaziasDe = ({ inicial }) => inicial.join("").replaceAll(/[^.]/g, "").length;
+
+test("Sudoku passa a régua estrita nos 4 níveis × 15 fases × 2 variantes, sem pendência", () => {
+  const { migrados, pendencias } = lerJson("./regua-niveis-migrados.json");
+  assert.ok(migrados.includes("sudoku-figuras"));
+  assert.ok(!pendencias.some((p) => p.jogo === "sudoku-figuras"), "os ids do 14f saíram");
+  assert.deepEqual(real.achados.filter((a) => a.jogo === "sudoku-figuras").map((a) => a.id), []);
+  const { niveis, status } = real.jogos.find((j) => j.id === "sudoku-figuras");
+  assert.equal(status, "PASS");
+  assert.deepEqual(Object.fromEntries(NIVEIS.map((n) => [n, niveis[n].map((f) => f.metricas.deducoes)])), {
+    facil: [1, 1, 2, 2, 2, 2, 2, 2, 3, 4, 4, 4, 6, 6, 6],
+    medio: [2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6],
+    dificil: [3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6],
+    expert: [4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7],
+  });
+  for (const nivel of NIVEIS) assert.ok(niveis[nivel].every((f) => f.variantes.length === 2), `${nivel}: duas variantes`);
+});
+
+test("Sudoku: sem pressão de tempo nova — nunca mais casas a completar que na cópia deslocada", () => {
+  const { fases } = realDe("sudoku-figuras");
+  const doFacil = fases.map((f) => Math.max(...sudokuDe(f, "facil").grades.map(vaziasDe)));
+  for (const [nivel, deslocamento] of Object.entries({ medio: 5, dificil: 8, expert: 10 })) {
+    fases.forEach((fase, i) => {
+      for (const grade of sudokuDe(fase, nivel).grades) {
+        assert.ok(vaziasDe(grade) <= doFacil[Math.min(i + deslocamento, 14)], `${nivel} fase ${fase.numero}`);
+      }
+    });
+  }
+});
+
+test("Sudoku: nos níveis próprios ninguém precisa chutar, e procurar o único lugar da figura entra no Difícil e cresce no Expert", () => {
+  const { fases } = realDe("sudoku-figuras");
+  const esperado = {
+    medio: Array(15).fill(0),
+    dificil: [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2],
+    expert: [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3],
+  };
+  for (const [nivel, porFase] of Object.entries(esperado)) for (const v of [0, 1]) {
+    const deducoes = fases.map((f) => deduzirSudoku(lerCasas(sudokuDe(f, nivel).grades[v].inicial), 6));
+    assert.ok(deducoes.every((d) => !d.travou), `${nivel} variante ${v + 1}`);
+    assert.deepEqual(deducoes.map((d) => d.unicoLugar), porFase, `${nivel} variante ${v + 1}`);
+  }
+});
+
+test("Sudoku: nenhuma grade 6×6 é outra disfarçada por troca de figuras, linhas, colunas ou blocos", () => {
+  const permutar = (itens) => (itens.length < 2 ? [itens] : itens.flatMap((x, i) => permutar(itens.toSpliced(i, 1)).map((resto) => [x, ...resto])));
+  const ordens = (blocos) => permutar(blocos).flatMap((ordem) => ordem.reduce((feitas, bloco) => feitas.flatMap((f) => permutar(bloco).map((p) => [...f, ...p])), [[]]));
+  const linhas = ordens([[0, 1], [2, 3], [4, 5]]);
+  const colunas = ordens([[0, 1, 2], [3, 4, 5]]);
+  // Menor leitura entre as equivalentes: figuras renomeadas pela ordem em que aparecem, casa vazia em minúscula.
+  const canonica = ({ inicial, solucao }) => {
+    let menor = null;
+    for (const ls of linhas) for (const cs of colunas) {
+      const nomes = new Map();
+      let leitura = "";
+      for (const l of ls) for (const c of cs) {
+        const v = solucao[l][c];
+        if (!nomes.has(v)) nomes.set(v, nomes.size);
+        leitura += (inicial[l][c] === "." ? "abcdef" : "ABCDEF")[nomes.get(v)];
+      }
+      if (menor === null || leitura < menor) menor = leitura;
+    }
+    return menor;
+  };
+  const vistas = new Map();
+  const solucoes = new Map();
+  for (const nivel of NIVEIS) for (const fase of realDe("sudoku-figuras").fases) {
+    const { tamanho, grades } = sudokuDe(fase, nivel);
+    if (tamanho !== 6) continue;
+    grades.forEach((grade, v) => {
+      const onde = `${nivel} fase ${fase.numero} variante ${v + 1}`;
+      const chave = canonica(grade);
+      assert.equal(vistas.get(chave), undefined, `${onde} repete`);
+      vistas.set(chave, onde);
+      const solucao = grade.solucao.join("");
+      assert.equal(solucoes.get(solucao), undefined, `${onde} repete a solução`);
+      solucoes.set(solucao, onde);
+    });
+  }
+  assert.equal(vistas.size, (10 + 45) * 2);
+});
+
+test("Sudoku: na mesma fase, cada nível mostra um conjunto de figuras diferente", () => {
+  for (const fase of realDe("sudoku-figuras").fases) {
+    const conjuntos = NIVEIS.map((n) => sudokuDe(fase, n).simbolos.map((s) => s.simbolo).join(""));
+    assert.equal(new Set(conjuntos).size, 4, `fase ${fase.numero}`);
+  }
+});
+
+test("Sudoku: dados congelados do catálogo são a saída do gerador", () => {
+  const atual = readFileSync(new URL("../prisma/catalogo-jogos-sudoku-niveis-dados.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(atual, serializarDadosSudoku(gerarGradesSudoku()));
+});
+
+test("Sudoku: título e objetivo da fase não contam casas nem tamanho, porque valem nos 4 níveis", () => {
+  for (const { titulo, objetivo } of realDe("sudoku-figuras").fases) assert.doesNotMatch(`${titulo} ${objetivo}`, /\d/);
+});
+
+test("Sudoku: o motor real monta e as regras da grade, sem ver a solução, resolvem todas as variantes dos 4 níveis", () => {
+  const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+  let variantes = 0;
+  for (const fase of realDe("sudoku-figuras").fases) for (const nivel of NIVEIS) {
+    const config = sudokuDe(fase, nivel);
+    config.grades.forEach((_, v) => {
+      const { tamanho: n, caixa, inicial, solucao, simbolos } = montarConteudoMotor("sudoku", config, () => v);
+      const onde = `${nivel} fase ${fase.numero} variante ${v + 1}`;
+      assert.equal(simbolos.length, n, onde);
+      const cabe = (g, l, c, x) => g.every((linha, i) => linha.every((y, j) => y !== x
+        || !(i === l || j === c || (Math.floor(i / caixa.linhas) === Math.floor(l / caixa.linhas) && Math.floor(j / caixa.colunas) === Math.floor(c / caixa.colunas)))));
+      const achadas = [];
+      const resolver = (g) => {
+        const l = g.findIndex((linha) => linha.includes(0));
+        if (l < 0) return achadas.push(g.map((linha) => [...linha]));
+        const c = g[l].indexOf(0);
+        for (let x = 1; x <= n; x += 1) if (cabe(g, l, c, x)) resolver(g.with(l, g[l].with(c, x)));
+      };
+      resolver(inicial);
+      assert.deepEqual(achadas, [solucao], onde);
+      variantes += 1;
+    });
+  }
+  assert.equal(variantes, 4 * 15 * 2);
+});
+
 test("Ligue os Pontos: na mesma fase, o nível de cima nunca tem figura com menos curvas que o de baixo", () => {
   const { niveis } = real.jogos.find((j) => j.id === "ligue-pontos");
   const recuos = [];
@@ -976,6 +1104,58 @@ test("Forme a palavra e Do menor ao maior negativo: variante equivalente, iníci
     assert.equal(achadosDe(deslocada, "repeticao").length, 30, `${id}: as 15 fases × 2 variantes repetem o Fácil`);
     assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"), id);
   }
+});
+
+/** Sudoku real com o nível `nivel` trocado fase a fase por `trocar(indiceFase, configuracaoAtual)`. */
+const sudokuCom = (nivel, trocar) => {
+  const jogo = realDe("sudoku-figuras");
+  return {
+    ...jogo,
+    id: "sudoku-negativo",
+    fases: jogo.fases.map((fase, i) => ({
+      ...fase,
+      configuracao: { ...fase.configuracao, niveis: { ...fase.configuracao.niveis, [nivel]: trocar(i, sudokuDe(fase, nivel)) } },
+    })),
+  };
+};
+
+test("Sudoku negativo: crescer só em casas vazias, com a mesma cadeia de dedução, reprova cresce cedo, platô e marco", () => {
+  // Grades reais de dedução 2, abertas casa a casa enquanto a cadeia continua em 2.
+  const base = sudokuDe(realDe("sudoku-figuras").fases[0], "medio");
+  const abrir = (grade, quantas) => {
+    let inicial = lerCasas(grade.inicial);
+    for (let k = 0; k < quantas; k += 1) {
+      const casa = inicial.flatMap((linha, l) => linha.map((v, c) => [v, l, c])).find(([v, l, c]) => v && deduzirSudoku(inicial.with(l, inicial[l].with(c, 0)), 6).rodadas === 2);
+      if (!casa) break;
+      inicial = inicial.with(casa[1], inicial[casa[1]].with(casa[2], 0));
+    }
+    return { ...grade, inicial: inicial.map((linha) => linha.map((v) => v || ".").join("")) };
+  };
+  const relatorio = avaliarNiveisCatalogo([sudokuCom("medio", (i) => ({ ...base, grades: base.grades.map((g) => abrir(g, i)) }))]);
+  const doMedio = (criterio) => achadosDe(relatorio, criterio).filter((a) => a.nivel === "medio");
+  const { medio } = relatorio.jogos[0].niveis;
+  assert.ok(medio[4].metricas.vazias > medio[0].metricas.vazias, "as casas vazias crescem");
+  assert.ok(medio.every((f) => f.metricas.deducoes === 2), "a dedução não");
+  assert.deepEqual(doMedio("piso"), []);
+  assert.equal(doMedio("cresce-cedo").length, 1);
+  assert.ok(doMedio("desafio").some((a) => a.regra === "plato"));
+  assert.ok(doMedio("marco").some((a) => a.fase === 15));
+});
+
+test("Sudoku negativo: variante equivalente, início trivial, duas soluções e a antiga cópia deslocada reprovam", () => {
+  const doFacil = realDe("sudoku-figuras").fases.map((fase) => sudokuDe(fase, "facil"));
+  const equivalente = avaliarNiveisCatalogo([sudokuCom("expert", (i, config) => (i === 7 ? { ...config, grades: [config.grades[0], config.grades[0]] } : config))]);
+  assert.ok(equivalente.achados.some((a) => a.nivel === "expert" && a.fase === 8 && a.variante === 2 && ["variedade", "repeticao"].includes(a.criterio)));
+
+  const trivial = avaliarNiveisCatalogo([sudokuCom("dificil", (i, config) => (i === 0 ? doFacil[0] : config))]);
+  assert.match(achadosDe(trivial, "piso").find((a) => a.nivel === "dificil")?.detalhe ?? "", /deducoes 1 na fase 1; piso do dificil: 3/);
+
+  const ambigua = avaliarNiveisCatalogo([sudokuCom("medio", (i, config) => (i === 0 ? { ...config, grades: [{ ...config.grades[0], inicial: Array(6).fill("......") }, config.grades[1]] } : config))]);
+  assert.ok(ambigua.achados.some((a) => a.nivel === "medio" && a.fase === 1 && a.regra === "resposta-unica"));
+
+  const deslocada = avaliarNiveisCatalogo([sudokuCom("expert", (i) => doFacil[Math.min(i + 10, 14)])]);
+  assert.equal(achadosDe(deslocada, "repeticao").length, 30, "as 15 fases × 2 variantes repetem o Fácil");
+  assert.ok(achadosDe(deslocada, "desafio").some((a) => a.nivel === "expert" && a.regra === "plato"));
 });
 
 test("Cobrinha: bloqueio transitivo e segmento a mais não aumentam o desafio; precedência essencial e profundidade sim", () => {

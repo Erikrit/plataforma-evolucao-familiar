@@ -4,12 +4,34 @@
  * Robô com setas, arquivado no V2-PALCO 05B, saiu do catálogo no PILOTO-01, ticket 14p (GOV-JOG-19-14).
  */
 import { CONJUNTOS_ORDENACAO_NIVEIS } from "./catalogo-jogos-ordenacao-niveis.mjs";
-import { comNiveisProprios } from "./niveis-catalogo.mjs";
+import { GRADES_SUDOKU_NIVEIS } from "./catalogo-jogos-sudoku-niveis-dados.mjs";
+import { comConfiguracoesProprias, comNiveisProprios } from "./niveis-catalogo.mjs";
 
 /**
  * PILOTO-01, ticket 14e (PIL-P03-09..11): Forme a palavra e Do menor ao maior têm Médio, Difícil e Expert próprios, sem
- * deslocamento de fase. O Sudoku ainda usa a cópia deslocada (ticket 14f).
+ * deslocamento de fase. Sudoku de figuras idem (ticket 14f): grades 6×6 novas em todos os níveis de cima.
  */
+const NIVEIS_PROPRIOS = {
+  "sudoku-figuras": comNiveisDoSudoku,
+  "forme-palavra": comConjuntosProprios,
+  "menor-maior": comConjuntosProprios,
+};
+
+function comConjuntosProprios(jogo) {
+  return comNiveisProprios(jogo, "conjuntos", CONJUNTOS_ORDENACAO_NIVEIS[jogo.id]);
+}
+
+/** Figuras das fases 6×6 do Fácil, em rodízio defasado: na mesma fase, cada nível mostra um conjunto diferente. */
+function comNiveisDoSudoku(jogo) {
+  const conjuntos = jogo.fases.map((f) => f.configuracao).filter((c) => c.tamanho === 6).map((c) => c.simbolos);
+  const defasagem = { medio: 0, dificil: 3, expert: 7 };
+  return comConfiguracoesProprias(jogo, (nivel, i) => ({
+    tamanho: 6,
+    simbolos: conjuntos[(i + defasagem[nivel]) % conjuntos.length],
+    grades: GRADES_SUDOKU_NIVEIS[nivel][i],
+  }));
+}
+
 export const CATALOGO_JOGOS_MARCO1_E5 = [
   {
     id: "sudoku-figuras",
@@ -26,8 +48,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 4 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 4,
@@ -88,8 +110,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 5 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 4,
@@ -150,8 +172,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 6 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 4,
@@ -212,8 +234,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 7 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 4,
@@ -274,8 +296,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 8 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 4,
@@ -336,8 +358,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 12 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -394,7 +416,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
             },
             {
               inicial: [
-                "5.634.",
+                ".1634.",
                 ".32.61",
                 "..54..",
                 "143256",
@@ -416,8 +438,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 14 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -496,8 +518,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 16 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -576,8 +598,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 18 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -656,8 +678,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 20 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 6,
@@ -736,8 +758,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 21 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -776,10 +798,10 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
           grades: [
             {
               inicial: [
-                "....56",
+                "4...56",
                 "52...3",
                 "..56..",
-                ".6134.",
+                ".61.4.",
                 "1.4..2",
                 "....3."
               ],
@@ -816,8 +838,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 22 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -896,8 +918,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 23 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -976,8 +998,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 24 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -1056,8 +1078,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 25 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 6,
@@ -3917,4 +3939,4 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       }
     ]
   }
-].map((jogo) => (CONJUNTOS_ORDENACAO_NIVEIS[jogo.id] ? comNiveisProprios(jogo, "conjuntos", CONJUNTOS_ORDENACAO_NIVEIS[jogo.id]) : jogo));
+].map((jogo) => NIVEIS_PROPRIOS[jogo.id](jogo));
