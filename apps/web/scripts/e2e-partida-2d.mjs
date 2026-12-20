@@ -3,7 +3,7 @@
  * (V2-PALCO, ticket 01; PAL-ACE-01 e PAL-ACE-02).
  * 1. Carga sob demanda: se o pedaço do tabuleiro não chega, a partida mostra uma mensagem curta,
  *    oferece "Tentar novamente" e mantém a saída. Liberada a rede, a nova tentativa abre o jogo.
- *    Vale para a Trilha das Estrelas e o Jardim de Cristais (o Barquinho saiu do catálogo no 14p).
+ *    Vale para a Trilha das Estrelas e o Jardim de Cristais.
  * 2. Trilha das Estrelas no fluxo comum: toque, pausa, dica em dois níveis, teclado, uma única
  *    conclusão e a comemoração depois da confirmação; com e sem movimento reduzido; saída no meio.
  * 3. Palco: em seis telas (retrato, tablet, computador e paisagem baixa) a partida ocupa a altura
@@ -1738,7 +1738,7 @@ try {
   await provarTrilhaViva(navegador, { movimentoReduzido: false });
   await provarTrilhaViva(navegador, { movimentoReduzido: true });
   await medirAbertura(navegador);
-  // +3: falha de carga cristais + duas jogadas (completo / reduzido). 14p: sem a falha de carga do Barquinho.
+  // +3: falha de carga cristais + duas jogadas (completo / reduzido).
   const total = 4 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
   }

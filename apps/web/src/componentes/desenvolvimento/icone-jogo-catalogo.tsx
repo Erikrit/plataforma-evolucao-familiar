@@ -6,27 +6,13 @@ import estilos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 
 const CORES: Record<string, { fundo: string; traço: string }> = {
   memoria: { fundo: "#E8EFFC", traço: "#244E95" },
-  sequencia: { fundo: "#E7F5EC", traço: "#2F6B4F" },
   labirinto: { fundo: "#FFF4E5", traço: "#9A5B00" },
-  "pares-sombras": { fundo: "#F0E8FA", traço: "#5B3A8C" },
-  "ache-intruso": { fundo: "#FDECEC", traço: "#9B2C2C" },
-  "palavra-figura": { fundo: "#E6F7F5", traço: "#0F6E66" },
   "historias-cenas": { fundo: "#FFF0F6", traço: "#A61E4D" },
   "entrega-jardim": { fundo: "#F3F8E8", traço: "#5C7A1A" },
   "sudoku-figuras": { fundo: "#E7F5EC", traço: "#2F6B4F" },
   "forme-palavra": { fundo: "#E6F7F5", traço: "#0F6E66" },
   "menor-maior": { fundo: "#FDF3E1", traço: "#8A5A00" },
-  "robo-setas": { fundo: "#F0E8FA", traço: "#5B3A8C" },
   "letra-inicial": { fundo: "#E6F7F5", traço: "#0F6E66" },
-  "adivinha-pista": { fundo: "#FFF0F6", traço: "#A61E4D" },
-  "barquinho-rio": { fundo: "#E6F4FB", traço: "#1B5E8A" },
-  "caminho-cores": { fundo: "#FFE8F0", traço: "#B91C5C" },
-  "conte-toque": { fundo: "#FFF4E5", traço: "#9A5B00" },
-  "qual-tem-mais": { fundo: "#E8F5EE", traço: "#1F6B45" },
-  "separar-lixo": { fundo: "#E9F7EF", traço: "#1E6B3A" },
-  "animais-habitat": { fundo: "#FFF6E0", traço: "#8A5A00" },
-  "encontre-diferencas": { fundo: "#EEF0FF", traço: "#3B3FA0" },
-  "ache-escondido": { fundo: "#FDEEE6", traço: "#9A3B12" },
   "ligue-pontos": { fundo: "#EAF4FF", traço: "#1D4F91" },
   "cobrinha-no-saida": { fundo: "#E7F5EC", traço: "#285D49" },
   "orquestra-bosque": { fundo: "#EEF0FF", traço: "#3B3FA0" },
@@ -50,7 +36,7 @@ type Props = {
 
 /**
  * Ticket 16: figura Twemoji grande sobre placa colorida, no mesmo estilo dos jogos.
- * Jogos sem figura definida (arquivados) mantêm o ícone de traço.
+ * Jogos sem figura definida mantêm o ícone de traço.
  */
 const FIGURA_JOGO: Record<string, string> = {
   memoria: "🧠",
@@ -60,17 +46,7 @@ const FIGURA_JOGO: Record<string, string> = {
   "sudoku-figuras": "🔢",
   "forme-palavra": "🔤",
   "menor-maior": "📊",
-  "robo-setas": "🤖",
   "letra-inicial": "✏️",
-  "adivinha-pista": "🦉",
-  "barquinho-rio": "⛵",
-  "caminho-cores": "🌈",
-  "conte-toque": "🔢",
-  "qual-tem-mais": "📊",
-  "separar-lixo": "♻️",
-  "animais-habitat": "🦁",
-  "encontre-diferencas": "🔍",
-  "ache-escondido": "🔎",
   "ligue-pontos": "✏️",
 };
 
@@ -129,42 +105,11 @@ function desenho(jogoId: string) {
           <circle cx="42" cy="26" r="3" fill={CORES.memoria.traço} stroke="none" />
         </>
       );
-    case "sequencia":
-      return (
-        <>
-          <circle cx="18" cy="32" r="6" />
-          <rect x="28" y="26" width="12" height="12" rx="2" />
-          <path d="M46 26 54 32 46 38Z" />
-        </>
-      );
     case "labirinto":
       return (
         <>
           <path d="M16 16h32v32H16Z" />
           <path d="M16 28h20v8H24v12" />
-        </>
-      );
-    case "pares-sombras":
-      return (
-        <>
-          <circle cx="24" cy="30" r="10" />
-          <circle cx="42" cy="30" r="10" opacity="0.45" />
-        </>
-      );
-    case "ache-intruso":
-      return (
-        <>
-          <circle cx="20" cy="32" r="6" />
-          <circle cx="32" cy="32" r="6" />
-          <circle cx="44" cy="32" r="6" />
-          <path d="M44 24 48 20" />
-        </>
-      );
-    case "palavra-figura":
-      return (
-        <>
-          <rect x="14" y="20" width="20" height="24" rx="3" />
-          <path d="M40 24h10M40 32h14M40 40h8" />
         </>
       );
     case "historias-cenas":
@@ -202,13 +147,6 @@ function desenho(jogoId: string) {
         <>
           <path d="M14 46h8M28 46V34M28 46h8M42 46V22M42 46h8" />
           <path d="M18 46V40" />
-        </>
-      );
-    case "robo-setas":
-      return (
-        <>
-          <rect x="20" y="20" width="24" height="20" rx="4" />
-          <path d="M28 30h0M36 30h0M32 14v6M24 46l-6 4M40 46l6 4" />
         </>
       );
     case "cobrinha-no-saida":

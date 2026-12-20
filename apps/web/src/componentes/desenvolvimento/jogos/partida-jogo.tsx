@@ -23,16 +23,10 @@ import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
 import { primeiraFasePendente } from "@/lib/catalogo-visual-jogos";
 import { rotuloNivel, type NivelMapa } from "@/lib/mapa-fases";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
-import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
 import { TabuleiroOrdenacao, type VarianteOrdenacao } from "./tabuleiro-ordenacao";
 import { TabuleiroLabirinto } from "./tabuleiro-labirinto";
 import { TabuleiroSudoku } from "./tabuleiro-sudoku";
-import { TabuleiroRobo } from "./tabuleiro-robo";
-import { TabuleiroCores } from "./tabuleiro-cores";
-import { TabuleiroContagem } from "./tabuleiro-contagem";
-import { TabuleiroClassificar } from "./tabuleiro-classificar";
-import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { NoHud, useCamadaDoPalco, useSaidaDoPalco, useTemaDoPalco } from "./palco-partida";
@@ -46,11 +40,6 @@ import { ComemoracaoJogo } from "./comemoracao-jogo";
 import { MapaFases } from "./mapa-fases";
 import { tabuleiroSobDemanda } from "./tabuleiro-sob-demanda";
 
-// Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
-const TabuleiroBarquinho = tabuleiroSobDemanda(
-  () => import("./barquinho/tabuleiro-barquinho").then((m) => m.TabuleiroBarquinho),
-  "Preparando o rio…",
-);
 // V2-JOGOS-2D, ticket 02: Trilha das Estrelas pela mesma carga sob demanda (J2D-04).
 const TabuleiroEstrelas = tabuleiroSobDemanda(
   () => import("./estrelas/tabuleiro-estrelas").then((m) => m.TabuleiroEstrelas),
@@ -133,14 +122,6 @@ function Tabuleiro({
           aoAgir={aoAgir}
         />
       );
-    case "sequencia":
-      return (
-        <TabuleiroSequencia
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
     case "escolha":
       return (
         <TabuleiroEscolha
@@ -179,46 +160,6 @@ function Tabuleiro({
           aoAgir={aoAgir}
         />
       );
-    case "robo":
-      return (
-        <TabuleiroRobo
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "cores":
-      return (
-        <TabuleiroCores
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "contagem":
-      return (
-        <TabuleiroContagem
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "classificar":
-      return (
-        <TabuleiroClassificar
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "diferencas":
-      return (
-        <TabuleiroDiferencas
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
     case "tracado":
       return (
         <TabuleiroTracado
@@ -226,14 +167,6 @@ function Tabuleiro({
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
           aoAgir={aoAgir}
-        />
-      );
-    case "barquinho":
-      return (
-        <TabuleiroBarquinho
-          fase={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
         />
       );
     case "estrelas":

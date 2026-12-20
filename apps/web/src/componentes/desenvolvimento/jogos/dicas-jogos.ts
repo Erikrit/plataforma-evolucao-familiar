@@ -4,8 +4,6 @@
  * para a criança não travar. Funções sem dependências, testadas pelo check:e5; são puras
  * quando `sortear` é informado (a memória sorteia as cartas candidatas).
  */
-import { plural } from "../../../lib/plural";
-
 type Figura = Readonly<{ id: string; nome: string; simbolo?: string }>;
 
 export type Dica = Readonly<{ texto: string; destacar?: string | null }>;
@@ -25,49 +23,6 @@ export function dicaEscolha(
     };
   }
   return { texto: `A resposta é a figura ${indice + 1}.`, destacar: conteudo.resposta };
-}
-
-/**
- * Menor período que explica as peças visíveis: posições com o mesmo resto têm a
- * mesma peça, e cada resto aparece ao menos uma vez.
- */
-function periodo(sequencia: readonly (Figura | null)[]): number {
-  for (let p = 1; p < sequencia.length; p += 1) {
-    const porResto = new Map<number, string>();
-    const coerente = sequencia.every((peca, i) => {
-      if (!peca) return true;
-      const anterior = porResto.get(i % p);
-      porResto.set(i % p, peca.id);
-      return anterior == null || anterior === peca.id;
-    });
-    if (coerente && porResto.size === p) return p;
-  }
-  return sequencia.length;
-}
-
-export function dicaSequencia(
-  conteudo: Readonly<{
-    sequencia: readonly (Figura | null)[];
-    alternativas: readonly Figura[];
-    resposta: string;
-  }>,
-  nivel: number,
-): Dica | null {
-  const peca = conteudo.alternativas.find((item) => item.id === conteudo.resposta);
-  if (!peca) return null;
-  if (nivel <= 1) {
-    const p = periodo(conteudo.sequencia);
-    const lacuna = conteudo.sequencia.indexOf(null);
-    const direcao = `${plural(p, "posição", "posições")} ${lacuna - p >= 0 ? "antes" : "depois"}`;
-    return {
-      texto: `O padrão se repete a cada ${plural(p, "peça", "peças")}. Olhe a peça que fica ${direcao} do espaço vazio.`,
-      destacar: null,
-    };
-  }
-  return {
-    texto: `Para completar o padrão, escolha ${peca.nome.toLowerCase()}.`,
-    destacar: peca.id,
-  };
 }
 
 export type DicaMemoria = Readonly<{ texto: string; indicar: number[] }>;
@@ -148,76 +103,6 @@ export function dicaOrdenacao(
   return certas === 0
     ? `${prefixo}A história começa com ${proxima.nome.toLowerCase()}.`
     : `${prefixo}A próxima cena é ${proxima.nome.toLowerCase()}.`;
-}
-
-/** Conte e toque / Qual tem mais?: 1º nível orienta; 2º aponta o grupo ou a quantidade. */
-export function dicaContagem(
-  conteudo: Readonly<
-    | {
-        modo: "comparar";
-        grupos: readonly Readonly<{ id: string; nome: string }>[];
-        resposta: string;
-        dica?: string;
-      }
-    | { modo: "tocar"; alvo: number; dica?: string }
-  >,
-  nivel: number,
-): string {
-  if (conteudo.modo === "comparar") {
-    if (nivel <= 1) {
-      return conteudo.dica ?? "Conte as figuras de cada grupo com calma e compare.";
-    }
-    const grupo = conteudo.grupos.find((item) => item.id === conteudo.resposta);
-    return grupo ? `A resposta é o grupo ${grupo.nome}.` : "Olhe de novo os grupos.";
-  }
-  if (nivel <= 1) {
-    return conteudo.dica ?? "Conte com o dedo só as figuras do pedido.";
-  }
-  return `Marque só ${plural(conteudo.alvo, "figura", "figuras")} do tipo pedido, nem uma a mais, e confirme.`;
-}
-
-/**
- * Separar o lixo / Animais por habitat (ticket 07): 1º nível orienta sem citar item nem caixa;
- * 2º leva o primeiro item ainda solto à caixa dele.
- */
-export function dicaClassificar(
-  conteudo: Readonly<{
-    caixas: readonly Readonly<{ id: string; nome: string }>[];
-    itens: readonly Readonly<{ id: string; nome: string; caixa: string }>[];
-    dica?: string;
-  }>,
-  soltos: readonly string[],
-  nivel: number,
-): string {
-  const item = conteudo.itens.find((i) => soltos.includes(i.id));
-  if (!item) return "Tudo já está no lugar certo.";
-  if (nivel <= 1) return conteudo.dica ?? "Olhe cada figura com calma e pense onde ela combina.";
-  const caixa = conteudo.caixas.find((c) => c.id === item.caixa);
-  return `${item.nome}: vai em ${caixa?.nome ?? "outra caixa"}.`;
-}
-
-/**
- * Encontre as diferenças / Ache o objeto escondido (ticket 08): 1º nível orienta sem apontar;
- * 2º aponta a linha de uma diferença ainda não achada, ou a linha do objeto.
- */
-export function dicaDiferencas(
-  conteudo: Readonly<
-    | { modo: "diferencas"; colunas: number; diferencas: readonly number[]; dica?: string }
-    | { modo: "escondido"; colunas: number; resposta: number; dica?: string }
-  >,
-  achadas: readonly number[],
-  nivel: number,
-): string {
-  const casa = conteudo.modo === "escondido"
-    ? conteudo.resposta
-    : conteudo.diferencas.find((i) => !achadas.includes(i));
-  if (casa === undefined) return "Todas as diferenças já foram achadas.";
-  if (nivel <= 1) {
-    return conteudo.dica ?? (conteudo.modo === "escondido"
-      ? "Olhe a cena devagar, linha por linha."
-      : "Compare as duas cenas, uma linha de cada vez.");
-  }
-  return `Olhe a linha ${Math.floor(casa / conteudo.colunas) + 1}, contando de cima.`;
 }
 
 /** Diferença menor que esta (no quadro de 100) não conta como "acima" ou "à direita". */
@@ -310,76 +195,4 @@ export function dicaSudoku(
   const [l, c] = vazias(alvo)[0];
   const figura = conteudo.simbolos[conteudo.solucao[l][c] - 1];
   return { texto: `Na linha ${l + 1}, coluna ${c + 1}, vai a figura ${figura.nome.toLowerCase()}.`, celula: [l, c] };
-}
-
-// ---------- Robô com setas (ticket 12) ----------
-
-export type Direcao = "cima" | "baixo" | "esquerda" | "direita";
-export type Comando = Readonly<{ direcao: Direcao; passos: number }>;
-type Posicao = Readonly<{ linha: number; coluna: number }>;
-
-export const DESLOCAMENTOS: Record<Direcao, readonly [number, number]> = {
-  cima: [-1, 0],
-  baixo: [1, 0],
-  esquerda: [0, -1],
-  direita: [0, 1],
-};
-
-/** Menor caminho do início à chegada, agrupado em comandos (direção e casas). */
-export function comandosDoCaminho(mapa: readonly string[], inicio: Posicao, chegada: Posicao): Comando[] {
-  const chave = (l: number, c: number) => `${l}/${c}`;
-  const anterior = new Map<string, [number, number, Direcao] | null>([[chave(inicio.linha, inicio.coluna), null]]);
-  const fila: [number, number][] = [[inicio.linha, inicio.coluna]];
-  for (let i = 0; i < fila.length; i += 1) {
-    const [l, c] = fila[i];
-    if (l === chegada.linha && c === chegada.coluna) break;
-    for (const [direcao, [dl, dc]] of Object.entries(DESLOCAMENTOS) as [Direcao, readonly [number, number]][]) {
-      const [nl, nc] = [l + dl, c + dc];
-      const celula = mapa[nl]?.[nc];
-      if (!celula || celula === "#" || anterior.has(chave(nl, nc))) continue;
-      anterior.set(chave(nl, nc), [l, c, direcao]);
-      fila.push([nl, nc]);
-    }
-  }
-  const direcoes: Direcao[] = [];
-  for (let passo = anterior.get(chave(chegada.linha, chegada.coluna)); passo; passo = anterior.get(chave(passo[0], passo[1]))) {
-    direcoes.unshift(passo[2]);
-  }
-  const comandos: { direcao: Direcao; passos: number }[] = [];
-  for (const direcao of direcoes) {
-    const ultimo = comandos[comandos.length - 1];
-    if (ultimo?.direcao === direcao) ultimo.passos += 1;
-    else comandos.push({ direcao, passos: 1 });
-  }
-  return comandos;
-}
-
-const casas = (n: number) => plural(n, "casa", "casas");
-
-export function dicaRobo(
-  conteudo: Readonly<{ mapa: readonly string[]; inicio: Posicao; chegada: Posicao }>,
-  programa: readonly Comando[],
-  nivel: number,
-): string {
-  const caminho = comandosDoCaminho(conteudo.mapa, conteudo.inicio, conteudo.chegada);
-  let certos = 0;
-  while (
-    certos < programa.length &&
-    certos < caminho.length &&
-    programa[certos].direcao === caminho[certos].direcao &&
-    programa[certos].passos === caminho[certos].passos
-  ) {
-    certos += 1;
-  }
-  if (nivel <= 1) {
-    if (programa.length === 0) return "Conte quantas casas o robô anda até a primeira curva.";
-    if (certos === programa.length) return "Os comandos até aqui estão certos. Pense na próxima curva.";
-    return "Algum comando leva o robô por outro caminho. Confira um por um, contando as casas.";
-  }
-  const certo = caminho[certos];
-  if (!certo) return "O programa já leva o robô até a chegada. Toque em Executar.";
-  const texto = `${certo.direcao}, ${casas(certo.passos)}`;
-  return certos < programa.length
-    ? `Apague a partir do comando ${certos + 1}. O certo ali é: ${texto}.`
-    : `Próximo comando: ${texto}.`;
 }

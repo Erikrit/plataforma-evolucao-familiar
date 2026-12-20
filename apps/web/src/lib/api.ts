@@ -1635,20 +1635,8 @@ export type FiguraMemoria = {
   simbolo: string;
   face?: "objeto" | "sombra";
 };
-export type FiguraSequencia = {
-  id: string;
-  forma: "circulo" | "quadrado" | "triangulo" | "losango";
-  cor: "azul" | "dourado" | "verde" | "roxo";
-  nome: string;
-};
 export type FiguraEscolha = { id: string; nome: string; simbolo: string };
 export type CenaOrdenacao = { id: string; nome: string; simbolo: string };
-export type ConteudoSequencia = {
-  tipo: "sequencia";
-  sequencia: (FiguraSequencia | null)[];
-  alternativas: FiguraSequencia[];
-  resposta: string;
-};
 export type ConteudoEscolha = {
   tipo: "escolha";
   enunciado: string;
@@ -1681,70 +1669,6 @@ export type ConteudoSudoku = {
   inicial: number[][];
   solucao: number[][];
 };
-/** DEV-CAT-M1-CONTEUDO, ticket 05: Caminho de cores (só pise na cor indicada). */
-export type ConteudoCores = {
-  tipo: "cores";
-  /** a azul, v verde, m amarelo, r vermelho; maiúscula = casa de troca; I, F e #. */
-  mapa: string[];
-  cor: "a" | "v" | "m" | "r";
-  inicio: PosicaoLabirinto;
-  chegada: PosicaoLabirinto;
-};
-/** DEV-CAT-M1-CONTEUDO, ticket 06: Conte e toque / Qual tem mais? */
-export type ConteudoContagem =
-  | {
-      tipo: "contagem";
-      modo: "tocar";
-      enunciado: string;
-      alvo: number;
-      figuras: FiguraEscolha[];
-      corretas: string[];
-      dica?: string;
-    }
-  | {
-      tipo: "contagem";
-      modo: "comparar";
-      criterio: "mais" | "menos";
-      enunciado: string;
-      grupos: (FiguraEscolha & { quantidade: number })[];
-      resposta: string;
-      dica?: string;
-    };
-/** DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo / Animais por habitat. */
-export type ConteudoClassificar = {
-  tipo: "classificar";
-  tema: string;
-  enunciado: string;
-  /** Lixeiras trazem a cor da coleta seletiva; habitats, um símbolo. */
-  caixas: { id: string; nome: string; cor?: string; simbolo?: string }[];
-  itens: { id: string; nome: string; simbolo: string; caixa: string }[];
-  dica?: string;
-};
-/** DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças / Ache o objeto escondido. Casa vazia = null. */
-export type ConteudoDiferencas =
-  | {
-      tipo: "diferencas";
-      modo: "diferencas";
-      enunciado: string;
-      colunas: number;
-      cenaA: (string | null)[];
-      cenaB: (string | null)[];
-      /** Casas que mudam de uma cena para a outra. */
-      diferencas: number[];
-      nomes: Record<string, string>;
-      dica?: string;
-    }
-  | {
-      tipo: "diferencas";
-      modo: "escondido";
-      enunciado: string;
-      colunas: number;
-      cena: (string | null)[];
-      alvo: string;
-      resposta: number;
-      nomes: Record<string, string>;
-      dica?: string;
-    };
 /** DEV-CAT-M1-CONTEUDO, ticket 09: Ligue os pontos. Quadro de 100 × 100; o último ponto fecha a figura. */
 export type ConteudoTracado = {
   tipo: "tracado";
@@ -1756,14 +1680,6 @@ export type ConteudoTracado = {
   passo: number;
   pontos: [number, number][];
   dica?: string;
-};
-/** DEV-CAT-M1-CONTEUDO, ticket 11: Barquinho no rio (2D, PixiJS pela ADR-018). */
-export type ConteudoBarquinho = {
-  tipo: "barquinho";
-  /** De cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
-  rio: string[];
-  /** Linhas por segundo. */
-  correnteza: number;
 };
 /** V2-JOGOS-2D, ticket 02: Trilha das Estrelas (2D, PixiJS pela ADR-018). */
 export type ConteudoEstrelas = {
@@ -1784,13 +1700,6 @@ export type ConteudoCristais = {
   celulas: number[][];
   semente: number;
 };
-/** Ticket 12: Robô com setas. */
-export type ConteudoRobo = {
-  tipo: "robo";
-  mapa: string[];
-  inicio: PosicaoLabirinto;
-  chegada: PosicaoLabirinto;
-};
 export type ConteudoLabirinto = {
   tipo: "labirinto";
   mapa: string[];
@@ -1800,13 +1709,10 @@ export type ConteudoLabirinto = {
 };
 export type ConteudoPartida =
   | { tipo: "memoria"; cartas: FiguraMemoria[] }
-  | ConteudoSequencia
   | ConteudoEscolha
   | ConteudoOrdenacao
   | ConteudoLabirinto
   | ConteudoSudoku
-  | ConteudoRobo
-  | ConteudoBarquinho
   | ConteudoEstrelas
   | { tipo: "cobrinha"; cobras: number[][] }
   | { tipo: "orquestra"; sequencias: string[] }
@@ -1814,10 +1720,6 @@ export type ConteudoPartida =
   | { tipo: "canais"; fase: FaseCanais }
   | { tipo: "quebra-cabeca"; fase: FaseQuebraCabeca }
   | ConteudoCristais
-  | ConteudoCores
-  | ConteudoContagem
-  | ConteudoClassificar
-  | ConteudoDiferencas
   | ConteudoTracado;
 /** Tempo da tentativa (V2-PALCO 05, DIF): limite já com o acréscimo das expirações seguidas. */
 export type TempoPartida = {

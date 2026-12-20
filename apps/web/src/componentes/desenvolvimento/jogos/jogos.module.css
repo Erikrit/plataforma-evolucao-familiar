@@ -164,16 +164,6 @@
   font-weight: 700;
 }
 
-.sequencia {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
-  gap: 0.4rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.peca,
 .pecaAcao {
   display: flex;
   min-height: 4.75rem;
@@ -183,21 +173,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  border: 1px solid #6883af;
+  border: 2px solid #6883af;
   border-radius: var(--mantine-radius-md);
-  background: #fff;
-  color: #253b61;
-}
-
-.peca[data-lacuna="true"] {
-  border-style: dashed;
-  border-width: 2px;
-  background: #f0f4fc;
-}
-
-.pecaAcao {
-  border-width: 2px;
   background: #e8effc;
+  color: #253b61;
 }
 
 .pecaAcao:focus-visible {
@@ -208,21 +187,6 @@
 .pecaAcao[data-foco="true"] {
   outline: 3px solid #244e95;
   outline-offset: 2px;
-}
-
-.pecaAcao[data-marcada="true"] {
-  border-color: #1f6b45;
-  background: #e8f5ee;
-  box-shadow: inset 0 0 0 2px #1f6b45;
-}
-
-.grupoContagem {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem;
-  justify-content: center;
-  max-width: 7rem;
-  font-size: 1.1rem;
 }
 
 .ordenacao:focus-visible {
@@ -255,98 +219,6 @@
 .slotOrdenacao[data-preenchido="true"] {
   border-style: solid;
   background: #e8effc;
-}
-
-.forma {
-  width: 1.65rem;
-  height: 1.65rem;
-  display: block;
-  background-color: #345ea6;
-}
-
-.forma[data-cor="dourado"] { background-color: #996009; }
-.forma[data-cor="verde"] { background-color: #236748; }
-.forma[data-cor="roxo"] { background-color: #783ca0; }
-.forma[data-forma="circulo"] { border-radius: 50%; }
-.forma[data-forma="triangulo"] { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.forma[data-forma="losango"] { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-
-.mapa {
-  display: grid;
-  width: min(100%, 27rem);
-  align-self: center;
-  overflow: hidden;
-  border: 2px solid #304470;
-  border-radius: var(--mantine-radius-md);
-  background: #fff;
-}
-
-.celula {
-  display: grid;
-  min-width: 0;
-  aspect-ratio: 1;
-  place-items: center;
-  color: #253b61;
-  line-height: 1;
-  font-size: clamp(0.7rem, 3vw, 1.35rem);
-}
-
-.celula[data-tipo="parede"] { background: #304470; }
-.celula[data-tipo="caminho"] { border: 1px solid #e1e8f5; }
-.celula[data-tipo="jogador"] { background: #cfe1fc; color: #163c83; }
-.celula[data-tipo="chegada"] { background: #dcf3e5; color: #206342; }
-.celula[data-tipo="entrega"] { background: #fff4d6; color: #725000; }
-.celula[data-tipo="entregaFeita"] { background: #e7f5ec; color: #3e785b; }
-
-/* Caminho de cores (ticket 05): piso quente e personagem contrastante (≠ Robô/labirinto). */
-.mapa[data-variante="cores"] {
-  background: #fff7f0;
-  border-color: #f0c4a8;
-}
-
-.mapa[data-variante="cores"] .celula[data-tipo="parede"] {
-  background: #7a3b2e;
-}
-
-.mapa[data-variante="cores"] .celula[data-tipo="caminho"] {
-  background: #ffe8d6;
-  border: 1px solid #f0c4a8;
-}
-
-.mapa[data-variante="cores"] .celula[data-tipo="jogador"] {
-  background: #b91c5c;
-  color: #fff7f0;
-  box-shadow: inset 0 0 0 2px #ffe8f0;
-}
-
-.mapa[data-variante="cores"] .celula[data-tipo="chegada"] {
-  background: #1f7a4c;
-  color: #e8fff2;
-}
-
-/* Cores de casa e símbolo com contraste; a troca leva ↻. */
-.celula[data-cor="a"] { background: #cfe0ff; color: #12366e; }
-.celula[data-cor="v"] { background: #cdeed6; color: #135c2c; }
-.celula[data-cor="m"] { background: #fff1b8; color: #5c4600; }
-.celula[data-cor="r"] { background: #ffd2d2; color: #7a1414; }
-.celula[data-troca="true"] { box-shadow: inset 0 0 0 3px currentColor; font-weight: 700; }
-.corIndicada[data-cor="a"] { color: #12366e; }
-.corIndicada[data-cor="v"] { color: #135c2c; }
-.corIndicada[data-cor="m"] { color: #5c4600; }
-.corIndicada[data-cor="r"] { color: #7a1414; }
-
-.direcoes {
-  display: grid;
-  grid-template-areas: ". cima ." "esquerda baixo direita";
-  grid-template-columns: repeat(3, minmax(3rem, max-content));
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.seta {
-  min-width: 3rem;
-  min-height: 3rem;
-  font-size: 1.3rem;
 }
 
 @keyframes descoberta {
@@ -632,130 +504,6 @@
   font-size: 0.625rem;
   line-height: 1.3;
   opacity: 0.85;
-}
-
-/* DEV-CAT-M1-CONTEUDO, ticket 07: Separar o lixo / Animais por habitat. */
-.itemClassificar {
-  touch-action: none;
-  user-select: none;
-}
-
-.itemClassificar[data-arrastando="true"] {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 25%);
-}
-
-.caixasClassificar {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: 0.5rem;
-}
-
-.caixaClassificar {
-  display: flex;
-  min-height: 6rem;
-  padding: 0.4rem;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  border: 3px solid #5b6b80;
-  border-radius: 0.75rem;
-  background: #f6f8fb;
-  color: #1d2a3a;
-}
-
-.caixaClassificar:focus-visible {
-  outline: 3px solid #244e95;
-  outline-offset: 2px;
-}
-
-.tampaCaixa {
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
-.nomeCaixa {
-  font-weight: 700;
-  font-size: clamp(0.75rem, 3vw, 0.95rem);
-  text-align: center;
-}
-
-.dentroCaixa {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.1rem;
-  font-size: 1rem;
-}
-
-/* Cores da coleta seletiva (CONAMA 275/2001), com texto escuro sobre fundo claro (contraste AA). */
-.caixaClassificar[data-cor="azul"] { border-color: #1e5bb8; background: #e3edfb; }
-.caixaClassificar[data-cor="azul"] .tampaCaixa { color: #1e5bb8; }
-.caixaClassificar[data-cor="vermelho"] { border-color: #c62828; background: #fde6e6; }
-.caixaClassificar[data-cor="vermelho"] .tampaCaixa { color: #c62828; }
-.caixaClassificar[data-cor="verde"] { border-color: #2e7d32; background: #e3f4e4; }
-.caixaClassificar[data-cor="verde"] .tampaCaixa { color: #2e7d32; }
-.caixaClassificar[data-cor="amarelo"] { border-color: #a07a00; background: #fff6cc; }
-.caixaClassificar[data-cor="amarelo"] .tampaCaixa { color: #8a6a00; }
-.caixaClassificar[data-cor="marrom"] { border-color: #6d4c2f; background: #f1e8df; }
-.caixaClassificar[data-cor="marrom"] .tampaCaixa { color: #6d4c2f; }
-.caixaClassificar[data-cor="cinza"] { border-color: #6b6b6b; background: #ececec; }
-.caixaClassificar[data-cor="cinza"] .tampaCaixa { color: #4a4a4a; }
-
-/* DEV-CAT-M1-CONTEUDO, ticket 08: Encontre as diferenças / Ache o objeto escondido.
-   Até 5 colunas de 44 px cabem em 320 px; sem espaço para as duas lado a lado, uma fica sobre a outra. */
-.cenasDiferencas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.cenaDiferencas {
-  display: grid;
-  grid-template-columns: repeat(var(--colunas), minmax(44px, 3.5rem));
-  gap: 4px;
-  padding: 6px;
-  border: 2px solid #c9d3e0;
-  border-radius: 0.75rem;
-  background: #f3f6fa;
-}
-
-.casaCena {
-  display: flex;
-  min-width: 44px;
-  min-height: 44px;
-  aspect-ratio: 1;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid transparent;
-  border-radius: 0.5rem;
-  background: #fff;
-  font-size: clamp(1.5rem, 7vw, 2rem);
-  line-height: 1;
-}
-
-.casaCena[data-vazia="true"] {
-  background: #fbfcfe;
-}
-
-.casaCena:focus-visible {
-  outline: 3px solid #244e95;
-  outline-offset: 1px;
-}
-
-/* Diferença achada: círculo nas duas cenas, sem depender só da cor (borda grossa e forma). */
-.casaCena[data-achada="true"] {
-  border-color: #b4410c;
-  border-radius: 50%;
-  background: #fff1e6;
-}
-
-.alvoEscondido {
-  font-size: 2rem;
-  line-height: 1;
 }
 
 /* Ligue os pontos no palco: o quadro quadrado cabe na altura e na largura que sobram. */

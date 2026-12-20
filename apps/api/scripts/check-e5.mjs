@@ -9,10 +9,10 @@ import { fonteApi, fonteWeb } from "./lib-fonte-api.mjs";
 import { fileURLToPath } from "node:url";
 import { CATALOGO_JOGOS_PILOTO_E5 } from "../prisma/catalogo-jogos-piloto-e5.mjs";
 
-const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
+const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
 const { selecionarDestaquesJogos } = fonteApi("desenvolvimento/jogos/destaques-jogos");
 const { CATEGORIAS_BIBLIOTECA } = fonteApi("desenvolvimento/constantes-desenvolvimento");
-const { dicaEscolha, dicaSequencia, dicaMemoria, dicaOrdenacao, dicaTracado, dicaSudoku, dicaRobo, comandosDoCaminho } = fonteWeb("componentes/desenvolvimento/jogos/dicas-jogos");
+const { dicaEscolha, dicaMemoria, dicaOrdenacao, dicaTracado, dicaSudoku } = fonteWeb("componentes/desenvolvimento/jogos/dicas-jogos");
 
 // Valida o catálogo que a carga oficial publica (DEV-CAT-M1, ticket 01).
 const CATALOGO_JOGOS = CATALOGO_JOGOS_PILOTO_E5.map((jogo) => ({
@@ -104,6 +104,16 @@ assert.equal(passos.length, 15);
 // A dificuldade (decisões no caminho) é medida pela régua (test:regua); aqui os passos só não caem.
 assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos do labirinto não podem cair: ${passos.join(",")}`);
 
+// PILOTO-01, ticket 14q (GOV-JOG-19-14): os motores dos jogos arquivados saíram; pedir um deles falha com 400
+// controlado, e todo jogo da carga continua com motor.
+{
+  for (const tipo of ["sequencia", "robo", "cores", "contagem", "classificar", "diferencas", "barquinho"]) {
+    assert.throws(() => obterMotor(tipo), (erro) => erro.getStatus() === 400 && /não suportado/.test(erro.message), tipo);
+  }
+  const { CATALOGO_JOGOS_E5 } = await import("../prisma/catalogos-oficiais.mjs");
+  for (const jogo of CATALOGO_JOGOS_E5) assert.equal(obterMotor(jogo.tipoMecanica).id, jogo.tipoMecanica, jogo.id);
+}
+
 // Ticket 09 (decisão de 2026-11-26): dica em dois níveis. O 1º orienta sem entregar; o 2º mostra a resposta.
 {
   const escolha = {
@@ -117,14 +127,6 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
   assert.deepEqual(dicaEscolha({ ...escolha, dica: "É verde e alongada." }, 1).texto, "É verde e alongada.");
   const n2 = dicaEscolha(escolha, 2);
   assert.ok(n2.destacar === "pera" && /figura 2/i.test(n2.texto), "2º nível mostra a figura certa sem depender do nome");
-
-  const a = { id: "circulo-azul", nome: "Círculo azul" };
-  const b = { id: "quadrado-azul", nome: "Quadrado azul" };
-  const c = { id: "triangulo-azul", nome: "Triângulo azul" };
-  const sequencia = { sequencia: [a, b, c, a, b, null], alternativas: [b, c, a], resposta: "triangulo-azul" };
-  const s1 = dicaSequencia(sequencia, 1);
-  assert.ok(!/tri[aâ]ngulo/i.test(s1.texto) && /3 posições antes/.test(s1.texto), `1º nível da sequência orienta pelo período: ${s1.texto}`);
-  assert.match(dicaSequencia(sequencia, 2).texto, /triângulo azul/i);
 
   const cartas = ["gato", "sol", "gato", "lua", "sol", "lua"].map((id) => ({ id }));
   const m1 = dicaMemoria({ cartas, viradas: [0], encontradas: [], nivel: 1, sortear: () => 0 });
@@ -159,14 +161,6 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
   const d2 = dicaSudoku(sudoku, atual, 2);
   assert.deepEqual(d2.celula, [0, 3]);
   assert.match(d2.texto, /banana/i);
-
-  // Robô (ticket 12): caminho em comandos; o 2º nível diz o próximo comando certo.
-  const mapa = ["#####", "#I..#", "###.#", "#F..#", "#####"];
-  const caminho = comandosDoCaminho(mapa, { linha: 1, coluna: 1 }, { linha: 3, coluna: 1 });
-  assert.deepEqual(caminho, [{ direcao: "direita", passos: 2 }, { direcao: "baixo", passos: 2 }, { direcao: "esquerda", passos: 2 }]);
-  const r1 = dicaRobo({ mapa, inicio: { linha: 1, coluna: 1 }, chegada: { linha: 3, coluna: 1 } }, [], 1);
-  assert.ok(!/direita|baixo|esquerda/i.test(r1), `1º nível do robô não entrega: ${r1}`);
-  assert.match(dicaRobo({ mapa, inicio: { linha: 1, coluna: 1 }, chegada: { linha: 3, coluna: 1 } }, [{ direcao: "direita", passos: 2 }], 2), /baixo.*2/i);
 }
 
 // DEV-CAT-M1-CONTEUDO, ticket 04: escolha sem rótulo que entregue.
@@ -223,7 +217,7 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
     }
   };
   visitar(ativos(CATALOGO_JOGOS_E5));
-  ["🤖", "🔒"].forEach((g) => figuras.add(g));
+  figuras.add("🔒");
   const faltando = [...figuras].filter((g) => !existsSync(`${pasta}${codigoTwemoji(g)}.svg`));
   assert.deepEqual(faltando, [], `Figuras sem SVG local: ${faltando.join(" ")}`);
   const origem = readFileSync(`${pasta}ORIGEM.md`, "utf8");
@@ -263,85 +257,6 @@ assert.ok(passos.every((valor, i) => i === 0 || valor >= passos[i - 1]), `Passos
   assert.deepEqual(repetem, [], `Objeto igual ao nome da ação: ${repetem.join(", ")}`);
 }
 
-// DEV-CAT-M1-CONTEUDO, ticket 10: simulação do Barquinho no rio, sem biblioteca 2D.
-// Sem tempo, sem vidas e sem perder: a pedra só desvia o barco; caminho fechado só para o barco.
-{
-  const sim = fonteWeb("componentes/desenvolvimento/jogos/barquinho/simulacao-barquinho");
-  const { criarControladorBarquinho } = fonteWeb("componentes/desenvolvimento/jogos/barquinho/controlador-barquinho");
-  const rio = {
-    correnteza: 1,
-    rio: ["#..B..#", "#.....#", "#..o..#", "#..f..#", "#.ooo.#", "#.....#", "#.....#"],
-  };
-  const inicio = sim.criarPartidaBarquinho(rio);
-  assert.deepEqual([inicio.linha, inicio.coluna, inicio.concluido], [0, 3, false]);
-  assert.equal(sim.existeRotaBarquinho(rio), true);
-
-  let e = sim.avancarBarco(inicio, rio, 1);
-  assert.deepEqual([e.linha, e.coluna, e.desvios], [1, 3, 0]);
-  e = sim.avancarBarco(e, rio, 1);
-  assert.deepEqual([e.linha, e.coluna, e.desvios], [2, 2, 1], "a pedra desvia o barco para a faixa livre");
-  assert.match(e.aviso, /desvi/i);
-  e = sim.avancarBarco(e, rio, 2);
-  assert.deepEqual([e.linha, e.coluna, e.desvios], [4, 1, 2]);
-  e = sim.avancarBarco(e, rio, 5);
-  assert.deepEqual([e.linha, e.concluido], [6, true], "chegar na margem final conclui a fase");
-  assert.deepEqual(sim.avancarBarco(e, rio, 3), e, "concluída, a fase não muda mais");
-  const deUmaVez = sim.avancarBarco(inicio, rio, 10);
-  assert.deepEqual([deUmaVez.linha, deUmaVez.coluna, deUmaVez.desvios, deUmaVez.concluido], [6, 1, 2, true]);
-
-  let lado = sim.virarBarco(inicio, rio, 1);
-  lado = sim.virarBarco(lado, rio, 1);
-  assert.equal(lado.coluna, 5);
-  lado = sim.virarBarco(lado, rio, 1);
-  assert.equal(lado.coluna, 5, "a margem não deixa o barco sair do rio");
-  assert.match(lado.aviso, /margem/i);
-
-  const folha = { correnteza: 1, rio: ["#.B.#", "#.f.#", "#...#"] };
-  const comFolha = sim.avancarBarco(sim.criarPartidaBarquinho(folha), folha, 1);
-  assert.deepEqual(comFolha.folhas, ["1/2"]);
-  assert.equal(sim.totalFolhas(folha), 1);
-
-  const fechado = { correnteza: 1, rio: ["#.B..#", "#ooo.#", "#....#"] };
-  assert.equal(sim.existeRotaBarquinho(fechado), true);
-  const dica = sim.dicaBarquinho(sim.criarPartidaBarquinho(fechado), fechado);
-  assert.equal(dica.lado, 1);
-  assert.match(dica.texto, /direita/);
-  let parado = sim.avancarBarco(sim.criarPartidaBarquinho(fechado), fechado, 3);
-  assert.deepEqual([parado.linha, parado.coluna, parado.parado, parado.concluido], [0, 2, true, false], "sem saída à frente, o barco espera");
-  assert.match(parado.aviso, /direita/);
-  parado = sim.virarBarco(sim.virarBarco(parado, fechado, 1), fechado, 1);
-  parado = sim.avancarBarco(parado, fechado, 2);
-  assert.deepEqual([parado.coluna, parado.concluido], [4, true]);
-
-  assert.equal(sim.existeRotaBarquinho({ correnteza: 1, rio: ["#.B.#", "#ooo#", "#...#"] }), false);
-  const livre = sim.dicaBarquinho(sim.criarPartidaBarquinho(folha), folha);
-  assert.equal(livre.lado, 0);
-  const pausado = sim.pausarBarco(inicio, true);
-  assert.deepEqual(sim.avancarBarco(pausado, rio, 5), pausado, "pausado, o barco não anda");
-
-  // E5-ACE-10: com movimento reduzido, o barco anda por linhas inteiras, sem deslizar.
-  const reduzido = criarControladorBarquinho(rio, { movimentoReduzido: true });
-  for (let i = 0; i < 3; i += 1) reduzido.passo(200);
-  assert.equal(reduzido.estado.linha, 0);
-  for (let i = 0; i < 3; i += 1) reduzido.passo(200);
-  assert.equal(reduzido.estado.linha, 1);
-  const fluido = criarControladorBarquinho(rio, { movimentoReduzido: false });
-  fluido.passo(200);
-  assert.equal(fluido.estado.linha, 0.2);
-  fluido.passo(30000);
-  assert.ok(fluido.estado.linha <= 0.5, "aba escondida não faz o barco pular o rio");
-  let concluidas = 0;
-  fluido.aoConcluir = () => { concluidas += 1; };
-  for (let i = 0; i < 60; i += 1) fluido.passo(250);
-  assert.equal(concluidas, 1, "o aviso de conclusão sai uma vez");
-
-  const { FASE_PROTOTIPO_BARQUINHO: prototipo } = fonteWeb("componentes/desenvolvimento/jogos/barquinho/fase-prototipo-barquinho");
-  assert.ok(prototipo.rio.every((linha) => linha.length === prototipo.rio[0].length), "rio retangular");
-  assert.equal(sim.existeRotaBarquinho(prototipo), true, "a fase do protótipo tem rota até a margem");
-  const semToque = sim.avancarBarco(sim.criarPartidaBarquinho(prototipo), prototipo, 120);
-  assert.equal(semToque.concluido, true, "só com os desvios das pedras, o barco chega na margem");
-}
-
 // Lista sintética (ticket 14p): as mesmas categorias da antiga trinca piloto, sem depender do catálogo.
 const editorial = [
   { id: "memoria", categoria: "memoria_atencao" },
@@ -373,23 +288,6 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
   assert.equal(rotuloOpcaoEscolha("gato", 1, false), "Figura 2: gato", "escolha com nomes ocultos anuncia o nome da figura ao leitor de tela");
   assert.equal(rotuloOpcaoEscolha("gato", 1, true), "gato");
   assert.ok(escolha.includes("aria-label={rotuloOpcaoEscolha("), "a escolha usa o rótulo conferido");
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 11: motor do Barquinho no rio no servidor.
-// O conteúdo é o rio sorteado entre as variantes e a correnteza; contratos de partida iguais.
-{
-  const rios = [["#..B..#", "#..o..#", "#.....#"], ["#.B...#", "#...o.#", "#.....#"]];
-  const conteudo = montarConteudoMotor("barquinho", { correnteza: 1.2, rios }, () => 1);
-  assert.deepEqual(conteudo, { tipo: "barquinho", correnteza: 1.2, rio: rios[1] });
-  const invalidos = [
-    { correnteza: 1, rios: [] },
-    { correnteza: 1, rios: [["#.....#", "#.....#"]] },
-    { correnteza: 1, rios: [["#..B..#", "#....#"]] },
-    { correnteza: 1, rios: [["#..B..#", "#..x..#"]] },
-    { correnteza: 5, rios: [["#..B..#", "#.....#"]] },
-    { correnteza: 1, rios: [["#..B..#", "#..B..#"]] },
-  ];
-  for (const config of invalidos) assert.throws(() => montarConteudoMotor("barquinho", config), JSON.stringify(config));
 }
 
 // V2-JOGOS-2D, ticket 02 (RAP-02, RAP-03, RAP-ACE): simulação da Trilha das Estrelas, sem biblioteca 2D.
@@ -669,80 +567,6 @@ assert.deepEqual(selecionarDestaquesJogos(editorial, editorial.map((item) => ({ 
     { tamanho: 5, tipos: 4, meta: 0, cenarios: [{ celulas: Array.from({ length: 5 }, () => [0, 1, 2, 3, 0]), semente: 1 }] },
   ];
   for (const config of invalidos) assert.throws(() => montarConteudoMotor("cristais", config), JSON.stringify(config));
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 05: motor do Caminho de cores no servidor.
-{
-  const mapas = [{ cor: "a", linhas: ["IaaV", "mmmv", "Fvvv"] }, { cor: "v", linhas: ["Ivva", "mmva", "Fvva"] }];
-  const conteudo = montarConteudoMotor("cores", { mapas }, () => 0);
-  assert.deepEqual(conteudo, { tipo: "cores", mapa: mapas[0].linhas, cor: "a", inicio: { linha: 0, coluna: 0 }, chegada: { linha: 2, coluna: 0 } });
-  const invalidos = [
-    { mapas: [] },
-    { mapas: [{ cor: "x", linhas: ["IaaF"] }] },
-    { mapas: [{ cor: "a", linhas: ["aaaF"] }] },
-    { mapas: [{ cor: "a", linhas: ["IaqF"] }] },
-    { mapas: [{ cor: "a", linhas: ["IaaF", "aa"] }] },
-  ];
-  for (const config of invalidos) assert.throws(() => montarConteudoMotor("cores", config), JSON.stringify(config));
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 05 (E5-F04 e E5-ACE-10): regras da web do Caminho de cores.
-// Seguir só a dica leva à chegada em todos os mapas; a cor indicada é respeitada; cada cor tem
-// nome e símbolo distintos.
-{
-  const cc = fonteWeb("componentes/desenvolvimento/jogos/caminho-cores");
-  const { andar } = fonteWeb("componentes/desenvolvimento/jogos/direcoes-grade");
-  const mapa = ["IaaV", "mmmv", "Fvvv"];
-  assert.equal(cc.pisar(mapa, { linha: 1, coluna: 0 }, "a"), null, "casa amarela com azul indicado");
-  assert.equal(cc.pisar(mapa, { linha: 0, coluna: 3 }, "a"), "v", "a casa de troca muda a cor");
-  assert.equal(cc.dicaCores(mapa, { linha: 0, coluna: 0 }, "a").id, "direita");
-  assert.match(cc.descreverArredores(mapa, { linha: 0, coluna: 2 }), /direita: troca para verde/);
-  const simbolos = Object.values(cc.CORES_CAMINHO).map((c) => c.simbolo);
-  assert.equal(new Set(simbolos).size, 4, "um símbolo por cor");
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 06: motor contagem. Conte e toque e Qual tem mais? saíram do catálogo no
-// PILOTO-01, ticket 14p (GOV-JOG-19-14); o motor fica até o 14q, conferido só por dados sintéticos.
-{
-  assert.throws(
-    () => montarConteudoMotor("contagem", { conjuntos: [{ modo: "tocar", enunciado: "Toque em 3.", alvo: 3, figuras: [
-      { id: "a1", nome: "Maçã", simbolo: "🍎", conta: true },
-      { id: "a2", nome: "Maçã", simbolo: "🍎", conta: true },
-      { id: "p1", nome: "Pera", simbolo: "🍐", conta: false },
-    ] }] }, () => 0),
-    /Alvo maior/,
-  );
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 07: motor classificar. Separar o lixo e Animais por habitat saíram do catálogo
-// no PILOTO-01, ticket 14p (GOV-JOG-19-14); o motor fica até o 14q, conferido só por dados sintéticos.
-{
-  const base = { tema: "lixo", enunciado: "Separe.", caixas: [{ id: "papel", nome: "Papel", cor: "azul" }, { id: "organico", nome: "Orgânico", cor: "marrom" }] };
-  assert.throws(
-    () => montarConteudoMotor("classificar", { conjuntos: [{ ...base, itens: [{ id: "j", nome: "Jornal", simbolo: "📰", caixa: "vidro" }] }] }, () => 0),
-    /caixa que não está/,
-  );
-  assert.throws(
-    () => montarConteudoMotor("classificar", { conjuntos: [{ ...base, caixas: [base.caixas[0]], itens: [{ id: "j", nome: "Jornal", simbolo: "📰", caixa: "papel" }] }] }, () => 0),
-    /duas caixas/,
-  );
-}
-
-// DEV-CAT-M1-CONTEUDO, ticket 08: motor diferencas. Encontre as diferenças e Ache o objeto escondido saíram
-// do catálogo no PILOTO-01, ticket 14p (GOV-JOG-19-14); o motor fica até o 14q, conferido só por dados sintéticos.
-{
-  const nomes = { "🍎": "Maçã", "🍐": "Pera", "🐄": "Vaca", "🚗": "Carro" };
-  const base = { modo: "diferencas", enunciado: "Ache.", colunas: 2, cenaA: ["🍎", "🐄", "🚗", null], cenaB: ["🍐", null, "🚗", "🐄"], diferencas: 3, nomes };
-  assert.doesNotThrow(() => montarConteudoMotor("diferencas", { conjuntos: [base] }, () => 0));
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, diferencas: 2 }] }, () => 0), /declara 2 diferenças/);
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, cenaB: ["🍐", "🐄"] }] }, () => 0), /mesmo tamanho/);
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, colunas: 3 }] }, () => 0), /grade/);
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...base, nomes: { "🍎": "Maçã" } }] }, () => 0), /sem nome/);
-  const escBase = { modo: "escondido", enunciado: "Ache.", colunas: 2, cena: ["🍎", "🍐", "🐄", null], alvo: "🍎", nomes };
-  assert.doesNotThrow(() => montarConteudoMotor("diferencas", { conjuntos: [escBase] }, () => 0));
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...escBase, cena: ["🍎", "🍎", "🐄", null] }] }, () => 0), /uma só vez/);
-  assert.throws(() => montarConteudoMotor("diferencas", { conjuntos: [{ ...escBase, modo: "outro" }] }, () => 0), /Modo/);
-
 }
 
 // DEV-CAT-M1-CONTEUDO, ticket 09: Ligue os pontos (motor tracado).

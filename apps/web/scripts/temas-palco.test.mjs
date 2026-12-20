@@ -38,20 +38,18 @@ const TEMAS = [
   "forme-palavra",
   "menor-maior",
   "sudoku-figuras",
-  "pares-sombras",
+  "jogo-sem-tema",
 ].map(temaDoJogo);
 
 test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por título, mesmo em motores compartilhados", () => {
-  const [estrelas, cristais, tracado, memoria, letra, lunar, postal, historias, palavra, menor, sudoku, sombras] = TEMAS;
+  const [estrelas, cristais, tracado, memoria, letra, lunar, postal, historias, palavra, menor, sudoku, semTema] = TEMAS;
   assert.equal(cristais.id, "cristais");
   assert.notEqual(estrelas.fundo, cristais.fundo, "Trilha e Jardim dos Cristais com o mesmo cenário");
-  // Lote Labirinto (PALCO 05): mesmo motor, cenário próprio por título; o Robô com setas fica no padrão.
+  // Lote Labirinto (PALCO 05): mesmo motor, cenário próprio por título.
   assert.equal(lunar.id, "labirinto");
   assert.equal(postal.id, "jardim");
   assert.notEqual(lunar.fundo, postal.fundo, "Caminhos e labirintos e Entrega no jardim com o mesmo cenário");
-  assert.equal(temaDoJogo("robo-setas").id, "padrao", "o mapa compartilhado não leva o jardim ao Robô com setas");
   assert.equal(letra.id, "letra");
-  assert.equal(temaDoJogo("adivinha-pista").id, "padrao", "o motor de Escolha não leva a gráfica a outro título");
   // Lote Ordenação e dupla Do menor ao maior + Sudoku: tema por título no mesmo motor.
   assert.equal(historias.id, "historias");
   assert.equal(palavra.id, "palavra");
@@ -60,7 +58,7 @@ test("Trilha, Ligue os pontos, Memória de figuras e Letra inicial têm tema por
   assert.equal(estrelas.id, "estrelas");
   assert.equal(tracado.id, "tracado");
   assert.equal(memoria.id, "memoria");
-  assert.equal(sombras.id, "padrao");
+  assert.equal(semTema.id, "padrao", "título sem tema próprio fica no padrão");
   assert.equal(temaDoJogo("constructor").id, "padrao");
   // HOM-08F-05: Ligue os pontos reutiliza a linguagem noturna da Trilha (lua/estrelas/floresta).
   assert.equal(tracado.fundo, estrelas.fundo, "Ligue os pontos sem o céu noturno da Trilha");
@@ -83,5 +81,5 @@ test("o tema vira variáveis CSS do palco, sem regra de jogo", () => {
   assert.equal(vars["--tema-superficie"], temaDoJogo("trilha-estrelas").superficie);
   assert.ok(Object.keys(vars).every((nome) => nome.startsWith("--tema-")));
   // O padrão deixa o fundo para o gradiente da cor do jogo (JOG-V2-02).
-  assert.equal(variaveisDoTema(temaDoJogo("pares-sombras"))["--tema-fundo"], undefined);
+  assert.equal(variaveisDoTema(temaDoJogo("jogo-sem-tema"))["--tema-fundo"], undefined);
 });
