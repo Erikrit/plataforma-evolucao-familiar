@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
 import { recusarExecutorReal } from "../efeitos/executor-falso.ts";
 import { LIMITES_PROVISORIOS } from "../contrato/limites.ts";
 import {
@@ -39,6 +40,7 @@ function lerJsonLimitado(caminho: string, limite: number): unknown {
 }
 
 async function main(): Promise<void> {
+  sanearAmbienteTelemetria();
   const args = process.argv.slice(2);
   if (args.includes("--executor-real") || args.includes("--claude") || args.includes("--cursor")) {
     recusarExecutorReal(args.find((a) => a.startsWith("--")) ?? "desconhecido");

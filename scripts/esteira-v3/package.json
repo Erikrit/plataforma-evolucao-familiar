@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "node --import tsx --test test/**/*.test.ts",
-    "dry-run": "node --import tsx src/cli/dry-run.ts",
-    "persistente": "node --import tsx src/cli/persistente.ts",
+    "dry-run": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/dry-run.ts",
+    "persistente": "node --import tsx --import ./src/ambiente/preload-sanear.ts src/cli/persistente.ts",
     "export-schema": "node --import tsx src/cli/exportar-schema.ts"
   },
   "dependencies": {

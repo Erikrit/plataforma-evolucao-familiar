@@ -33,7 +33,7 @@ test(".npmrc ignora scripts", () => {
   assert.match(txt, /ignore-scripts\s*=\s*true/);
 });
 
-test("node --permission: API presente; negação efetiva de escrita fora não demonstrada nesta suíte", () => {
+test("node --permission: API presente; negação efetiva fica na suíte f4-preparacao", () => {
   const r = spawnSync(
     process.execPath,
     ["--permission", "-e", "console.log(typeof process.permission)"],
@@ -41,8 +41,6 @@ test("node --permission: API presente; negação efetiva de escrita fora não de
   );
   assert.equal(r.status, 0);
   assert.match(r.stdout, /object/);
-  // Sonda de escrita fora do pacote foi bloqueada por revisão automática na F1-BASE.
-  // Esta atividade não repete nem contorna a sonda. API disponível ≠ negação efetiva.
 });
 
 test("runtime do pacote não referencia publicação, ativação nem Git de escrita", async () => {

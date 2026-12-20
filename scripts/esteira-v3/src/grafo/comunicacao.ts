@@ -1,4 +1,5 @@
 import { END, MemorySaver, START, StateGraph } from "@langchain/langgraph";
+import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
 import {
   criarDependenciasComunicacao,
   noClassificar,
@@ -142,6 +143,7 @@ export async function executarComunicacao(
   bruto: unknown,
   opcoes?: { grafo?: GrafoComunicacao },
 ): Promise<ResultadoComunicacao & { orcamento: ReturnType<typeof snapshotOrcamento> }> {
+  sanearAmbienteTelemetria();
   const g = opcoes?.grafo ?? (await criarGrafoComunicacao());
   g.entradaBruta = bruto;
   seq += 1;

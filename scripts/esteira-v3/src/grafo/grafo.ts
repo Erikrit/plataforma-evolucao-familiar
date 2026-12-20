@@ -1,4 +1,5 @@
 import { END, MemorySaver, START, StateGraph } from "@langchain/langgraph";
+import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
 import { EstadoGrafo, estadoParada, validarEstadoRetomada, type EstadoGrafoTipo } from "./estado.ts";
 import {
   criarDependencias,
@@ -68,6 +69,7 @@ export async function executarDryRun(
   envelope: EnvelopeSolicitacao | null,
   opcoes?: { threadId?: string; grafo?: GrafoCompilado },
 ): Promise<EstadoGrafoTipo> {
+  sanearAmbienteTelemetria();
   const g = opcoes?.grafo ?? criarGrafoDryRun();
   const threadId = opcoes?.threadId ?? `f1-${Date.now()}`;
   const entrada: Partial<EstadoGrafoTipo> = {

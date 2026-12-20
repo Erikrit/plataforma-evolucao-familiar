@@ -2,6 +2,21 @@ const PREFIXOS = ["LANGSMITH_", "LANGCHAIN_", "LANGGRAPH_"] as const;
 
 export type SnapshotEnv = Record<string, string | undefined>;
 
+export function eVariavelTelemetria(chave: string): boolean {
+  return PREFIXOS.some((p) => chave.startsWith(p));
+}
+
+/** Cópia do ambiente sem telemetria Lang*. Usar no pai antes de spawnar o runtime. */
+export function ambienteSemTelemetria(
+  env: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const limpo: NodeJS.ProcessEnv = { ...env };
+  for (const chave of Object.keys(limpo)) {
+    if (eVariavelTelemetria(chave)) delete limpo[chave];
+  }
+  return limpo;
+}
+
 /** Remove variáveis de telemetria Lang* do ambiente do processo (inclui herança). */
 export function sanearAmbienteTelemetria(
   env: NodeJS.ProcessEnv = process.env,
@@ -9,7 +24,7 @@ export function sanearAmbienteTelemetria(
   const removidas: string[] = [];
   const snapshot: SnapshotEnv = {};
   for (const chave of Object.keys(env)) {
-    if (PREFIXOS.some((p) => chave.startsWith(p))) {
+    if (eVariavelTelemetria(chave)) {
       snapshot[chave] = env[chave];
       delete env[chave];
       removidas.push(chave);

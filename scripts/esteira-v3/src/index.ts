@@ -24,4 +24,4 @@ export { validarCenario } from "./comunicacao/cenario.ts";
 export { autoridadePreservada } from "./comunicacao/autoridade.ts";
 export { PortaIdempotenteMock } from "./efeitos/porta-idempotente.ts";
 export { criarExecutorFalso, recusarExecutorReal } from "./efeitos/executor-falso.ts";
-export { sanearAmbienteTelemetria } from "./ambiente/sanear.ts";
+export { ambienteSemTelemetria, sanearAmbienteTelemetria } from "./ambiente/sanear.ts";
