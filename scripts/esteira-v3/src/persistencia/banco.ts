@@ -278,6 +278,13 @@ export class BancoControlador {
     return Boolean(row);
   }
 
+  listarPassosReservados(): string[] {
+    const rows = this.db
+      .prepare("SELECT chave FROM passos WHERE status = 'RESERVADO'")
+      .all() as Array<{ chave: string }>;
+    return rows.map((r) => r.chave);
+  }
+
   lerJournal(): Array<{ seq: number; em: number; evento: unknown }> | { corrupto: true } {
     const rows = this.db.prepare("SELECT seq, em, evento FROM journal ORDER BY seq").all() as Array<{
       seq: number;

@@ -22,6 +22,7 @@ import {
   noPosPapel,
   noPreflightComunicacao,
   noVerificacaoComunicacao,
+  emissaoHitlPosReconciliavel,
   type DependenciasComunicacao,
   type FalhaInjetada,
 } from "./nos-comunicacao.ts";
@@ -639,6 +640,49 @@ function snapshotInterrompido(snap: { tasks?: Array<{ interrupts?: unknown[] }> 
   );
 }
 
+function checkpointTerminal(
+  snap: {
+    next?: unknown;
+    tasks?: Array<{ interrupts?: unknown[] }>;
+    values?: unknown;
+    config?: { configurable?: { checkpoint_id?: unknown; thread_id?: unknown } };
+  },
+  execucaoId: string,
+): boolean {
+  if (snap.config?.configurable?.thread_id && snap.config.configurable.thread_id !== execucaoId) {
+    return false;
+  }
+  const valores = (snap.values ?? {}) as EstadoComunicacaoTipo;
+  return (
+    !snapshotInterrompido(snap) &&
+    Array.isArray(snap.next) &&
+    snap.next.length === 0 &&
+    Boolean(valores.fim)
+  );
+}
+
+function hitlTerminalCoerente(
+  hitl: DependenciasComunicacao["hitlPendente"],
+  hitlDb: unknown,
+): boolean {
+  if (!hitl) return hitlDb === null;
+  if (!hitlDb || typeof hitlDb !== "object" || "corrupto" in (hitlDb as object)) return false;
+  if (!copiasHitlIguais(hitl, hitlDb)) return false;
+  if (!hitl.consumido) return false;
+  return validarDecisaoArmazenada(hitl, hitl.decisao).ok;
+}
+
+function passosPosHitlReconciliaveis(
+  banco: BancoControlador,
+  deps: DependenciasComunicacao,
+  snap: { values?: unknown },
+): boolean {
+  const reservados = banco.listarPassosReservados();
+  if (reservados.length !== 1) return false;
+  const valores = (snap.values ?? {}) as EstadoComunicacaoTipo;
+  return emissaoHitlPosReconciliavel(valores, deps, reservados[0] ?? "");
+}
+
 async function configAindaCongelada(estado: {
   cenario: { limites?: Record<string, number> | undefined } | null;
   orcamento: { config: unknown };
@@ -720,7 +764,7 @@ export async function retomarExecucaoPersistente(
         return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
       }
       if (!journalIntegro(banco)) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
-      if (meta.status === "INDETERMINADA" || banco.temPassoReservado()) {
+      if (meta.status === "INDETERMINADA") {
         banco.gravarMeta({
           ...meta,
           status: "INDETERMINADA",
@@ -780,6 +824,16 @@ export async function retomarExecucaoPersistente(
       }
       if (!snap?.config?.configurable?.checkpoint_id) {
         return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
+      }
+      if (banco.temPassoReservado()) {
+        if (!passosPosHitlReconciliaveis(banco, deps, snap)) {
+          banco.gravarMeta({
+            ...meta,
+            status: "INDETERMINADA",
+            terminoEm: meta.terminoEm ?? agora(),
+          });
+          return resultadoParada(execucaoId, "EFEITO_INDETERMINADO", { destinoParada: "OPERADOR" });
+        }
       }
       const valoresSnap = (snap.values ?? {}) as EstadoComunicacaoTipo;
       const checkpointFim =
@@ -1018,6 +1072,40 @@ export async function limparExecucaoElegivel(
       if (!estadoOk.ok) return { ok: false, motivo: estadoOk.motivo };
       if (!journalCoerente(banco, meta, estadoOk.valor)) {
         return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
+      const hitlDb = banco.lerHitl();
+      if (!hitlTerminalCoerente(estadoOk.valor.hitlPendente, hitlDb)) {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
+      if (!existsSync(arquivosRuntime(dir).checkpoints)) {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      }
+      const depsLimpeza = await criarDependenciasComunicacao();
+      depsLimpeza.hitlHabilitado = true;
+      depsLimpeza.execucaoId = execucaoId;
+      restaurarDependencias(depsLimpeza, estadoOk.valor);
+      let saverLimpeza: SqliteSaver | null = null;
+      try {
+        saverLimpeza = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
+        saverLimpeza.db.pragma("busy_timeout = 5000");
+        const appLimpeza = montarGrafoPersistente(depsLimpeza, depsLimpeza.cenario).compile({
+          checkpointer: saverLimpeza,
+        });
+        const snapLimpeza = await appLimpeza.getState({ configurable: { thread_id: execucaoId } });
+        if (!snapLimpeza?.config?.configurable?.checkpoint_id) {
+          return { ok: false, motivo: "ESTADO_CORRUPTO" };
+        }
+        if (!checkpointTerminal(snapLimpeza, execucaoId)) {
+          return { ok: false, motivo: "ESTADO_CORRUPTO" };
+        }
+      } catch {
+        return { ok: false, motivo: "ESTADO_CORRUPTO" };
+      } finally {
+        try {
+          saverLimpeza?.db.close();
+        } catch {
+          /* checkpoint já fechado */
+        }
       }
       banco.auditar(agora(), `limpeza execucao=${execucaoId} status=${meta.status}`);
       banco.fechar();

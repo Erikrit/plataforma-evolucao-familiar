@@ -236,6 +236,36 @@ async function comPassoControle(
   return saida;
 }
 
+function resultadoExigeHitl(estado: EstadoComunicacaoTipo): "QUESTAO_L3" | "ACEITE_PENDENTE" | null {
+  const r = estado.resultadoDev;
+  if (!r || typeof r !== "object") return null;
+  const resultado = (r as { resultado?: unknown }).resultado;
+  if (resultado === "QUESTAO_L3" || resultado === "ACEITE_PENDENTE") return resultado;
+  return null;
+}
+
+export function emissaoHitlPosReconciliavel(
+  estado: EstadoComunicacaoTipo,
+  deps: DependenciasComunicacao,
+  chaveReservada: string,
+): boolean {
+  if (!deps.hitlHabilitado || !deps.execucaoId) return false;
+  const hitl = deps.hitlPendente;
+  if (!hitl || hitl.consumido) return false;
+  if (!resultadoExigeHitl(estado)) return false;
+  const env = estado.envelope;
+  if (!env) return false;
+  if (chaveReservada !== chavePasso("POS", env)) return false;
+  if (hitl.execucaoId !== deps.execucaoId || hitl.threadId !== deps.execucaoId) return false;
+  if (hitl.revisao !== env.fingerprint) return false;
+  if (hitl.ctId !== (env.ct?.id ?? null)) return false;
+  if (typeof hitl.nonce !== "string" || hitl.nonce.length === 0) return false;
+  if (typeof hitl.pergunta !== "string" || hitl.pergunta.length === 0) return false;
+  if (!Array.isArray(hitl.opcoes) || hitl.opcoes.length === 0) return false;
+  if (hitl.decisao !== null && hitl.decisao !== undefined) return false;
+  return true;
+}
+
 function encaminharPresidente(
   estado: EstadoComunicacaoTipo,
   deps: DependenciasComunicacao,
@@ -890,7 +920,24 @@ export async function noPosPapel(
   if (estado.fim) return {};
   const env = estado.envelope;
   if (!env) return parar(estado, "ESTADO_AUSENTE");
-  return comPassoControle(deps, chavePasso("POS", env), "depois-pos", estado, () =>
+  const chave = chavePasso("POS", env);
+  const passo = deps.lerPasso?.(chave) ?? null;
+  if (passo?.status === "RESERVADO") {
+    if (!emissaoHitlPosReconciliavel(estado, deps, chave)) {
+      return parar(estado, "EFEITO_INDETERMINADO", "OPERADOR");
+    }
+    const saida = encaminharPresidente(
+      estado,
+      deps,
+      estado.motivoParada ?? "DECISAO_HUMANA",
+    );
+    if (deps.confirmarPasso) {
+      deps.confirmarPasso(chave, { controle: true, saida });
+      persistirDeps(deps);
+    }
+    return saida;
+  }
+  return comPassoControle(deps, chave, "depois-pos", estado, () =>
     executarPosPapel(estado, deps),
   );
 }
