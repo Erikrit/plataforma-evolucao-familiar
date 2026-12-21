@@ -118,6 +118,10 @@ function raizesComIdentidade(raizes, registradas, atuais) {
   });
 }
 
+function todasRaizesIdentificadas(raizes, registradas) {
+  return raizes.every((r) => registradas.some((i) => i.pid === r && i.inicio != null && i.inicio !== ''));
+}
+
 async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   const filhos = [];
   const registradas = [];
@@ -151,8 +155,8 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   const conhecidosIniciais = () => [...new Set(filhos)];
   if (saida.tipo === 'RESULTADO') {
     if (!filhos.length) return {...saida, encerrado, confirmado: true, conhecidos: [], identidades: [], vivos: []};
-    if (!registradas.length) {
-      return {...saida, tipo: 'RESULTADO', encerrado, confirmado: false, conhecidos: conhecidosIniciais(), identidades: [], vivos: filhos.filter(vivo)};
+    if (!registradas.length || !todasRaizesIdentificadas([...new Set(filhos)], registradas)) {
+      return {...saida, tipo: 'RESULTADO', encerrado, confirmado: false, conhecidos: conhecidosIniciais(), identidades: [...registradas], vivos: filhos.filter(vivo)};
     }
     // Conclusão só com a árvore inteira ausente: descendentes e grupo, pela identidade registrada.
     let vivosResultado = null;
@@ -175,10 +179,13 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
       const ainda = raizesComIdentidade(raizes, registradas, atuaisId);
       fotografia = [
         ...registradas.filter((reg) => ainda.includes(reg.pid) || !raizes.includes(reg.pid)),
-        ...atuaisId.filter((a) => ainda.includes(a.pid) || ainda.some((r) => a.pgid === r)),
+        ...atuaisId.filter((a) => {
+          const reg = registradas.find((i) => i.pid === a.pid);
+          return !!reg && mesmaIdentidade(a, reg) && (ainda.includes(a.pid) || ainda.some((r) => a.pgid === r) || !raizes.includes(a.pid));
+        }),
       ];
     }
-    if (fotografia.length) {
+    if (fotografia.length && todasRaizesIdentificadas(raizes, registradas)) {
       try { arvore.encerrar(raizes, fotografia); } catch { /* a confirmação decide */ }
     }
   }
@@ -190,7 +197,10 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   const identidades = identidadesDeFoto(fotografia);
   if (!conhecidos.length) return {...saida, encerrado, confirmado: true, conhecidos, identidades, vivos: []};
   let vivos = null;
-  try { vivos = arvore.vivos([...new Set(filhos)], identidades.length ? identidades : registradas); } catch { vivos = null; }
+  if (!todasRaizesIdentificadas(raizes, identidades.length ? identidades : registradas)) vivos = null;
+  else {
+    try { vivos = arvore.vivos([...new Set(filhos)], identidades.length ? identidades : registradas); } catch { vivos = null; }
+  }
   const confirmado = Array.isArray(vivos);
   return {...saida, encerrado, conhecidos, identidades, confirmado, vivos: confirmado ? vivos : conhecidos.filter(vivo)};
 }
@@ -501,10 +511,14 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   if (u.execucaoId !== execucaoId) return par('EXECUCAO_DIVERGENTE');
   // Árvore da sessão reconsultada pelos PIDs conhecidos e seus descendentes; sem resposta, não libera.
   const conhecidos = [...new Set([...(j.arvore?.conhecidos ?? []), ...(j.filhos ?? [])])];
-  const identidades = Array.isArray(j.arvore?.identidades) ? j.arvore.identidades : [];
+  const identidades = identidadesDeFoto(j.arvore?.identidades);
   let vivos = [];
   if (conhecidos.length) {
-    try { vivos = arvore.vivos(conhecidos, identidades.length ? identidades : conhecidos); } catch { vivos = null; }
+    const filhos = [...new Set(j.filhos ?? [])];
+    if (!identidades.length || (filhos.length && !todasRaizesIdentificadas(filhos, identidades))) {
+      return par('ARVORE_NAO_CONFIRMADA', {pids: conhecidos});
+    }
+    try { vivos = arvore.vivos(filhos.length ? filhos : conhecidos, identidades); } catch { vivos = null; }
   }
   if (!Array.isArray(vivos)) return par('ARVORE_NAO_CONFIRMADA', {pids: conhecidos});
   if (vivos.length) return par('FILHO_SOBREVIVENTE', {pids: vivos});

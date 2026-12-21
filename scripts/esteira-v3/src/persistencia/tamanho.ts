@@ -6,7 +6,8 @@ function ehAtalho(caminho: string): boolean {
   if (st.isSymbolicLink()) return true;
   try {
     return resolve(realpathSync(caminho)).toLowerCase() !== resolve(caminho).toLowerCase();
-  } catch {
+  } catch (e) {
+    if ((e as { code?: string }).code === "ENOENT") throw e;
     return true;
   }
 }
@@ -38,7 +39,8 @@ export function tamanhoDir(dir: string): ResultadoTamanho {
       } else {
         total += st.size;
       }
-    } catch {
+    } catch (e) {
+      if ((e as { code?: string }).code === "ENOENT") continue;
       return { ok: false, motivo: "MEDICAO_ARMAZENAMENTO" };
     }
   }

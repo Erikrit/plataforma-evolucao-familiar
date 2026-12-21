@@ -1,7 +1,7 @@
-import { closeSync, fsyncSync, openSync, readFileSync, renameSync, rmSync, writeSync } from "node:fs";
+import { closeSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, rmSync, writeSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export type DonoLock = {
   execucaoId: string;
@@ -12,6 +12,65 @@ export type DonoLock = {
 };
 
 const esperaLock = new Int32Array(new SharedArrayBuffer(4));
+
+export type DonoRuntime = { pid: number; host: string; inicio: string; token: string };
+
+function caminhoDonoRuntime(raiz: string): string {
+  if (existsSync("/pkg/.dono-host.json")) return "/pkg/.dono-host.json";
+  return join(raiz, ".dono-host.json");
+}
+
+export function lerDonoRuntime(raiz: string): DonoRuntime | { ilegivel: true } | null {
+  const caminho = caminhoDonoRuntime(raiz);
+  if (!existsSync(caminho)) return null;
+  try {
+    const bruto = JSON.parse(readFileSync(caminho, "utf8")) as unknown;
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return { ilegivel: true };
+    const o = bruto as Record<string, unknown>;
+    if (
+      typeof o.pid !== "number" ||
+      !Number.isInteger(o.pid) ||
+      o.pid <= 0 ||
+      typeof o.host !== "string" ||
+      o.host.length === 0 ||
+      typeof o.inicio !== "string" ||
+      o.inicio.length === 0 ||
+      typeof o.token !== "string" ||
+      o.token.length < 8
+    ) {
+      return { ilegivel: true };
+    }
+    return { pid: o.pid, host: o.host, inicio: o.inicio, token: o.token };
+  } catch {
+    return { ilegivel: true };
+  }
+}
+
+export function donoProcesso(raiz: string): { pid: number; host: string } | { ilegivel: true } {
+  const runtime = lerDonoRuntime(raiz);
+  if (runtime && "ilegivel" in runtime) return runtime;
+  if (runtime) return { pid: runtime.pid, host: runtime.host };
+  return { pid: process.pid, host: hostname() };
+}
+
+function raizDeLock(dir: string): string {
+  return dirname(dir);
+}
+
+function raizDeGuardas(dirGuardas: string): string {
+  return dirname(dirGuardas);
+}
+
+function donoAindaVivo(raiz: string, pid: number, host: string): boolean | null {
+  const runtime = lerDonoRuntime(raiz);
+  if (runtime && "ilegivel" in runtime) return null;
+  if (runtime) {
+    if (host !== runtime.host) return null;
+    return pid === runtime.pid;
+  }
+  if (host !== hostname()) return null;
+  return pidVivo(pid);
+}
 
 function esperarMs(ms: number): void {
   Atomics.wait(esperaLock, 0, 0, ms);
@@ -133,8 +192,14 @@ function adquirirOp(dir: string): { ok: true; token: string } | { ok: false; mot
     try {
       const token = randomUUID();
       const fd = openSync(join(dir, "lock.op"), "wx");
+      const donoAtual = donoProcesso(raizDeLock(dir));
+      if ("ilegivel" in donoAtual) {
+        closeSync(fd);
+        rmSync(join(dir, "lock.op"), { force: true });
+        return { ok: false, motivo: "LOCK_ILEGIVEL" };
+      }
       try {
-        writeSync(fd, JSON.stringify({ pid: process.pid, host: hostname(), token }));
+        writeSync(fd, JSON.stringify({ pid: donoAtual.pid, host: donoAtual.host, token }));
         fsyncSync(fd);
       } finally {
         closeSync(fd);
@@ -144,7 +209,8 @@ function adquirirOp(dir: string): { ok: true; token: string } | { ok: false; mot
       const err = e as { code?: string };
       if (err.code !== "EEXIST") return { ok: false, motivo: "LOCK_ILEGIVEL" };
       const op = lerOp(dir);
-      if (op && !("ilegivel" in op) && op.host === hostname() && !pidVivo(op.pid)) {
+      const vivoOp = op && !("ilegivel" in op) ? donoAindaVivo(raizDeLock(dir), op.pid, op.host) : null;
+      if (op && !("ilegivel" in op) && vivoOp === false) {
         removerOpSeGeracao(dir, op);
         continue;
       }
@@ -157,7 +223,8 @@ function adquirirOp(dir: string): { ok: true; token: string } | { ok: false; mot
 
 function liberarOp(dir: string, token: string): void {
   const op = lerOp(dir);
-  if (op && !("ilegivel" in op) && op.pid === process.pid && op.token === token) {
+  const atual = donoProcesso(raizDeLock(dir));
+  if (op && !("ilegivel" in op) && !("ilegivel" in atual) && op.pid === atual.pid && op.token === token) {
     removerArquivoSeToken(join(dir, "lock.op"), token);
   }
 }
@@ -191,9 +258,13 @@ export function adquirirLock(
     const atual = lerLockEstavel(dir);
     if (atual && "ilegivel" in atual) return { ok: false as const, motivo: "LOCK_ILEGIVEL", dono: atual };
     if (atual) {
-      if (!pidVivo(atual.pid)) return { ok: false as const, motivo: "LOCK_ORFAO", dono: atual };
+      const vivo = donoAindaVivo(raizDeLock(dir), atual.pid, atual.host);
+      if (vivo === null) return { ok: false as const, motivo: "LOCK_OCUPADO", dono: atual };
+      if (!vivo) return { ok: false as const, motivo: "LOCK_ORFAO", dono: atual };
       return { ok: false as const, motivo: "LOCK_OCUPADO", dono: atual };
     }
+    const donoAtual = donoProcesso(raizDeLock(dir));
+    if ("ilegivel" in donoAtual) return { ok: false as const, motivo: "LOCK_ILEGIVEL", dono: donoAtual };
     const token = randomUUID();
     let fd: number;
     try {
@@ -203,7 +274,8 @@ export function adquirirLock(
       if (err.code === "EEXIST") {
         const dono = lerLockEstavel(dir);
         if (!dono || "ilegivel" in dono) return { ok: false as const, motivo: "LOCK_ILEGIVEL", dono };
-        if (!pidVivo(dono.pid)) return { ok: false as const, motivo: "LOCK_ORFAO", dono };
+        const vivoDono = donoAindaVivo(raizDeLock(dir), dono.pid, dono.host);
+        if (vivoDono === false) return { ok: false as const, motivo: "LOCK_ORFAO", dono };
         return { ok: false as const, motivo: "LOCK_OCUPADO", dono };
       }
       throw e;
@@ -213,8 +285,8 @@ export function adquirirLock(
         fd,
         JSON.stringify({
           execucaoId,
-          pid: process.pid,
-          host: hostname(),
+          pid: donoAtual.pid,
+          host: donoAtual.host,
           inicio: new Date().toISOString(),
           token,
         }),
@@ -241,7 +313,9 @@ export function liberarLock(
     if (!dono) return { ok: false as const, motivo: "SEM_LOCK" };
     if ("ilegivel" in dono) return { ok: false as const, motivo: "LOCK_ILEGIVEL" };
     if (dono.execucaoId !== execucaoId) return { ok: false as const, motivo: "LOCK_DE_OUTRA_EXECUCAO" };
-    if (dono.pid !== process.pid || dono.host !== hostname()) {
+    const atual = donoProcesso(raizDeLock(dir));
+    if ("ilegivel" in atual) return { ok: false as const, motivo: "LOCK_ILEGIVEL" };
+    if (dono.pid !== atual.pid || dono.host !== atual.host) {
       return { ok: false as const, motivo: "LOCK_DE_OUTRO_DONO" };
     }
     if (token !== undefined && dono.token !== token) {
@@ -261,13 +335,19 @@ export function adquirirGuarda(
     try {
       const token = randomUUID();
       const fd = openSync(caminho, "wx");
+      const donoAtual = donoProcesso(raizDeGuardas(dirGuardas));
+      if ("ilegivel" in donoAtual) {
+        closeSync(fd);
+        rmSync(caminho, { force: true });
+        return { ok: false, motivo: "LOCK_ILEGIVEL" };
+      }
       try {
         writeSync(
           fd,
           JSON.stringify({
             execucaoId,
-            pid: process.pid,
-            host: hostname(),
+            pid: donoAtual.pid,
+            host: donoAtual.host,
             inicio: new Date().toISOString(),
             token,
           }),
@@ -286,11 +366,12 @@ export function adquirirGuarda(
           esperarMs(15);
           continue;
         }
-        if (bruto.host !== hostname()) {
+        const vivoGuarda = donoAindaVivo(raizDeGuardas(dirGuardas), bruto.pid, bruto.host);
+        if (vivoGuarda === null) {
           esperarMs(25);
           continue;
         }
-        if (!pidVivo(bruto.pid)) {
+        if (vivoGuarda === false) {
           try {
             const deNovo = JSON.parse(readFileSync(caminho, "utf8")) as unknown;
             if (donoValido(deNovo) && deNovo.token === bruto.token && deNovo.pid === bruto.pid) {
@@ -316,7 +397,9 @@ export function liberarGuarda(dirGuardas: string, execucaoId: string, token: str
   try {
     const bruto = JSON.parse(readFileSync(caminho, "utf8")) as unknown;
     if (!donoValido(bruto)) return;
-    if (bruto.pid !== process.pid || bruto.token !== token) return;
+    const atual = donoProcesso(raizDeGuardas(dirGuardas));
+    if ("ilegivel" in atual) return;
+    if (bruto.pid !== atual.pid || bruto.token !== token) return;
     removerArquivoSeToken(caminho, token);
   } catch {
     /* já ausente */
@@ -333,14 +416,16 @@ export function recuperarLockOrfao(
     if (!dono) return { ok: true as const };
     if ("ilegivel" in dono) return { ok: false as const, motivo: "LOCK_ILEGIVEL" };
     if (dono.execucaoId !== execucaoId) return { ok: false as const, motivo: "LOCK_DE_OUTRA_EXECUCAO" };
-    if (dono.host !== hostname()) return { ok: false as const, motivo: "LOCK_HOST_DIVERGENTE" };
-    if (pidVivo(dono.pid)) return { ok: false as const, motivo: "LOCK_AINDA_VIVO" };
+    const vivo = donoAindaVivo(raizDeLock(dir), dono.pid, dono.host);
+    if (vivo === null) return { ok: false as const, motivo: "LOCK_HOST_DIVERGENTE" };
+    if (vivo) return { ok: false as const, motivo: "LOCK_AINDA_VIVO" };
     const deNovo = lerLockEstavel(dir);
     if (!deNovo) return { ok: true as const };
     if ("ilegivel" in deNovo) return { ok: false as const, motivo: "LOCK_ILEGIVEL" };
     if (!mesmaGeracao(dono, deNovo)) return { ok: false as const, motivo: "LOCK_DE_OUTRA_GERACAO" };
-    if (deNovo.host !== hostname()) return { ok: false as const, motivo: "LOCK_HOST_DIVERGENTE" };
-    if (pidVivo(deNovo.pid)) return { ok: false as const, motivo: "LOCK_AINDA_VIVO" };
+    const vivoDeNovo = donoAindaVivo(raizDeLock(dir), deNovo.pid, deNovo.host);
+    if (vivoDeNovo === null) return { ok: false as const, motivo: "LOCK_HOST_DIVERGENTE" };
+    if (vivoDeNovo) return { ok: false as const, motivo: "LOCK_AINDA_VIVO" };
     removerArquivoSeToken(join(dir, "lock"), deNovo.token);
     const resto = lerLock(dir);
     if (resto && !("ilegivel" in resto) && mesmaGeracao(resto, deNovo)) {

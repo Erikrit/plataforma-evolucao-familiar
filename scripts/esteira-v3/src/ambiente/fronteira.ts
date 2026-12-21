@@ -73,10 +73,13 @@ function mountsPermitidos(): boolean {
     }
     const raiz = porPonto.get("/");
     const pkg = porPonto.get("/pkg");
+    const nm = porPonto.get("/pkg/node_modules");
     const esteira = porPonto.get("/esteira");
     const work = porPonto.get("/work");
-    if (!raiz || !pkg || !esteira || !work) return false;
+    if (!raiz || !pkg || !nm || !esteira || !work) return false;
+    if (!raiz.split(",").includes("ro")) return false;
     if (!pkg.split(",").includes("ro")) return false;
+    if (!nm.split(",").includes("ro")) return false;
     if (!esteira.split(",").includes("ro")) return false;
     if (!work.split(",").includes("rw")) return false;
     for (const ponto of porPonto.keys()) {
@@ -85,6 +88,70 @@ function mountsPermitidos(): boolean {
       }
       if (!pontoRuntime(ponto) && !pontoOperacional(ponto)) return false;
     }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function raizDoMount(ponto: string): string | null {
+  try {
+    const linhas = readFileSync("/proc/self/mountinfo", "utf8").split("\n").filter(Boolean);
+    for (const linha of linhas) {
+      const partes = linha.split(" ");
+      if (partes[4] === ponto) return (partes[3] ?? "").replace(/\\/g, "/");
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function donoHostAprovado(): boolean {
+  try {
+    const bruto = JSON.parse(readFileSync("/pkg/.dono-host.json", "utf8")) as unknown;
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return false;
+    const o = bruto as Record<string, unknown>;
+    return (
+      typeof o.pid === "number" &&
+      Number.isInteger(o.pid) &&
+      o.pid > 0 &&
+      typeof o.host === "string" &&
+      o.host.length > 0 &&
+      typeof o.inicio === "string" &&
+      o.inicio.length > 0 &&
+      typeof o.token === "string" &&
+      o.token.length >= 8
+    );
+  } catch {
+    return false;
+  }
+}
+
+function origemAprovada(): boolean {
+  try {
+    const origens = [
+      readFileSync("/pkg/.pef-origem", "utf8").trim(),
+      readFileSync("/pkg/node_modules/.pef-origem", "utf8").trim(),
+      readFileSync("/esteira/.pef-origem", "utf8").trim(),
+      readFileSync("/work/.pef-origem", "utf8").trim(),
+    ];
+    if (origens.some((o) => o.length < 8)) return false;
+    if (new Set(origens).size !== 1) return false;
+    if (existsSync("/pkg/.env") || existsSync("/esteira/.env") || existsSync("/pkg/.git") || existsSync("/work/.git")) {
+      return false;
+    }
+    const pkg = raizDoMount("/pkg");
+    const nm = raizDoMount("/pkg/node_modules");
+    const esteira = raizDoMount("/esteira");
+    const work = raizDoMount("/work");
+    if (!pkg || !nm || !esteira || !work) return false;
+    if (!pkg.includes("f4-hermetico-stage-") || !pkg.endsWith("/pkg")) return false;
+    const stage = pkg.slice(0, -"/pkg".length);
+    if (!esteira.startsWith(stage) || !esteira.endsWith("/esteira")) return false;
+    if (!nm.includes("esteira-v3-linux") || !nm.endsWith("/node_modules")) return false;
+    if (!work.endsWith("/f4-hermetico-work")) return false;
+    if (!donoHostAprovado()) return false;
     return true;
   } catch {
     return false;
@@ -115,6 +182,7 @@ export function fronteiraComprovada(): boolean {
   if (!escritaNegada("/pkg/.nao-deve-escrever")) return false;
   if (!escritaNegada("/etc/pef-fronteira-nao")) return false;
   if (!mountsPermitidos()) return false;
+  if (!origemAprovada()) return false;
   if (!workGravavel()) return false;
   return true;
 }

@@ -8,18 +8,22 @@ import {
   mkdirSync,
   readdirSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
+import { hostname } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fronteiraComprovada } from "../ambiente/fronteira.ts";
 import { ambienteSemTelemetria } from "../ambiente/sanear.ts";
 import { recusarExecutorReal } from "../efeitos/executor-falso.ts";
+import { adquirirGuarda, liberarGuarda } from "../persistencia/lock.ts";
 
 const raizPkg = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const raizRepo = resolve(raizPkg, "..", "..");
 const IMAGEM =
   "node@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624";
 const DIGEST = "sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624";
+const NOME_CONTENTOR = "pef-f4-hermetico";
 
 function uso(): never {
   console.error("Uso: launcher-hermetico dry-run|persistente|sonda -- [args]");
@@ -37,6 +41,16 @@ function dockerLocal(): boolean {
   if (!(host.startsWith("npipe:") || host.startsWith("unix:"))) return false;
   const ver = spawnSync("docker", ["version", "--format", "{{.Server.Version}}"], { encoding: "utf8" });
   return ver.status === 0;
+}
+
+function limparContentorResidual(): boolean {
+  const ins = spawnSync("docker", ["inspect", "--format", "{{.Config.Image}}", NOME_CONTENTOR], {
+    encoding: "utf8",
+  });
+  if (ins.status !== 0) return true;
+  if (!(ins.stdout || "").includes(DIGEST)) return false;
+  const rm = spawnSync("docker", ["rm", "-f", NOME_CONTENTOR], { encoding: "utf8" });
+  return rm.status === 0;
 }
 
 function imagemLocal(): boolean {
@@ -145,9 +159,47 @@ function main(): void {
   }
   const work = join(raizRepo, ".esteira-local", "f4-hermetico-work");
   mkdirSync(work, { recursive: true });
+  const dirHost = join(raizRepo, ".esteira-local");
+  mkdirSync(dirHost, { recursive: true });
+  let guardaHost = adquirirGuarda(dirHost, "f4-hermetico-host");
+  const limiteGuarda = Date.now() + 120_000;
+  while (!guardaHost.ok && guardaHost.motivo === "LOCK_OCUPADO" && Date.now() < limiteGuarda) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    guardaHost = adquirirGuarda(dirHost, "f4-hermetico-host");
+  }
+  if (!guardaHost.ok) {
+    console.error("ISOLAMENTO_INDISPONIVEL");
+    process.exit(1);
+  }
+  const origem = randomUUID();
+  const donoHost = {
+    pid: process.pid,
+    host: hostname(),
+    inicio: new Date().toISOString(),
+    token: guardaHost.token,
+  };
+  try {
+    writeFileSync(join(stage.pkg, ".pef-origem"), origem);
+    writeFileSync(join(nm, ".pef-origem"), origem);
+    writeFileSync(join(stage.esteira, ".pef-origem"), origem);
+    writeFileSync(join(work, ".pef-origem"), origem);
+    writeFileSync(join(stage.pkg, ".dono-host.json"), JSON.stringify(donoHost));
+    writeFileSync(join(work, ".dono-host.json"), JSON.stringify(donoHost));
+  } catch {
+    liberarGuarda(dirHost, "f4-hermetico-host", guardaHost.token);
+    console.error("STAGING_INVALIDO");
+    process.exit(1);
+  }
+  if (!limparContentorResidual()) {
+    liberarGuarda(dirHost, "f4-hermetico-host", guardaHost.token);
+    console.error("ISOLAMENTO_INDISPONIVEL");
+    process.exit(1);
+  }
   const dockerArgs = [
     "run",
     "--rm",
+    "--name",
+    NOME_CONTENTOR,
     "--init",
     "--pull",
     "never",
@@ -195,6 +247,7 @@ function main(): void {
   } catch {
     /* staging local; falha de limpeza não autoriza outro caminho */
   }
+  liberarGuarda(dirHost, "f4-hermetico-host", guardaHost.token);
   process.exit(r.status ?? 1);
 }
 

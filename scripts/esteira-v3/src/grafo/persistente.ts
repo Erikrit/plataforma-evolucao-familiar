@@ -331,7 +331,14 @@ function ligarPersistencia(
   dir: string,
 ): void {
   deps.persistir = () => {
-    banco.gravarEstadoEHitl(serializarDependencias(deps), deps.hitlPendente);
+    const estado = serializarDependencias(deps);
+    const previstos =
+      Buffer.byteLength(JSON.stringify(estado)) + Buffer.byteLength(JSON.stringify(deps.hitlPendente ?? null));
+    const antes = conferirCrescimento(resolve(dir, ".."), dir, previstos);
+    if (!antes.ok) {
+      throw new Error(antes.motivo);
+    }
+    banco.gravarEstadoEHitl(estado, deps.hitlPendente);
     const tam = conferirCrescimento(resolve(dir, ".."), dir);
     if (!tam.ok) {
       throw new Error(tam.motivo);
@@ -394,6 +401,13 @@ function bancoTombstone(raiz: string): BancoControlador {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
     }
   }
+}
+
+const RESERVA_PASSO_BYTES = 2 * 1024 * 1024;
+
+function exigirFolga(raiz: string, dir: string, extra = RESERVA_PASSO_BYTES): void {
+  const tam = conferirCrescimento(raiz, dir, extra);
+  if (!tam.ok) throw new Error(tam.motivo);
 }
 
 function conferirSidecars(raiz: string, dir: string): { ok: true } | { ok: false; motivo: string } {
@@ -484,7 +498,7 @@ export async function iniciarExecucaoPersistente(
   if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
   if (!guarda.ok) {
-    liberarReserva(raiz, execucaoId);
+    liberarReserva(raiz, execucaoId, quota.token);
     return resultadoParada(execucaoId, guarda.motivo);
   }
 
@@ -539,10 +553,12 @@ export async function iniciarExecucaoPersistente(
         deps.execucaoId = execucaoId;
         deps.falhaInjetada = opcoes.falhaInjetada ?? null;
         ligarPersistencia(deps, banco, agora, dir);
+        exigirFolga(raiz, dir);
         banco.gravarMeta(metaBase(execucaoId, v.valor.envelope.ticket, "ATIVA", null));
         banco.registrarJournal(agora(), { acao: "INICIAR", ticket: v.valor.envelope.ticket });
         deps.persistir?.();
 
+        exigirFolga(raiz, dir);
         const app = montarGrafoPersistente(deps, cenario).compile({ checkpointer: saver });
         const entrada: Partial<EstadoComunicacaoTipo> = {
           envelope: null,
@@ -566,6 +582,7 @@ export async function iniciarExecucaoPersistente(
         const interrompido = isInterrupted(saidaBruta);
         const saida = (interrompido ? saidaBruta : saidaBruta) as EstadoComunicacaoTipo;
         const status = statusDeSaida(saida, interrompido, banco);
+        exigirFolga(raiz, dir);
         banco.gravarMeta(
           metaBase(
             execucaoId,
@@ -613,7 +630,7 @@ export async function iniciarExecucaoPersistente(
     }
   } finally {
     liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
-    liberarReserva(raiz, execucaoId);
+    liberarReserva(raiz, execucaoId, quota.token);
   }
 }
 
@@ -793,7 +810,7 @@ export async function retomarExecucaoPersistente(
   if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
   if (!guarda.ok) {
-    liberarReserva(raiz, execucaoId);
+    liberarReserva(raiz, execucaoId, quota.token);
     return resultadoParada(execucaoId, guarda.motivo);
   }
 
@@ -854,6 +871,7 @@ export async function retomarExecucaoPersistente(
       }
       if (!journalIntegro(banco)) return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
       if (meta.status === "INDETERMINADA") {
+        exigirFolga(raiz, dir);
         banco.gravarMeta({
           ...meta,
           status: "INDETERMINADA",
@@ -879,6 +897,7 @@ export async function retomarExecucaoPersistente(
       deps.execucaoId = execucaoId;
       deps.falhaInjetada = opcoes.falhaInjetada ?? null;
       ligarPersistencia(deps, banco, agora, dir);
+      exigirFolga(raiz, dir);
       restaurarDependencias(deps, estadoOk.valor);
       const hitlDb = banco.lerHitl();
       if (hitlDb && typeof hitlDb === "object" && "corrupto" in hitlDb) {
@@ -916,6 +935,7 @@ export async function retomarExecucaoPersistente(
       }
       if (banco.temPassoReservado()) {
         if (!passosPosHitlReconciliaveis(banco, deps, snap)) {
+          exigirFolga(raiz, dir);
           banco.gravarMeta({
             ...meta,
             status: "INDETERMINADA",
@@ -936,6 +956,7 @@ export async function retomarExecucaoPersistente(
       }
       if (checkpointFim) {
         const statusFim = statusDeSaida(valoresSnap, false, banco);
+        exigirFolga(raiz, dir);
         banco.gravarMeta({
           ...meta,
           status: statusFim,
@@ -984,6 +1005,7 @@ export async function retomarExecucaoPersistente(
         if (!isInterrupted(saidaPrep)) {
           return resultadoParada(execucaoId, "ESTADO_CORRUPTO");
         }
+        exigirFolga(raiz, dir);
         banco.gravarMeta({ ...meta, status: "AGUARDANDO_HUMANO", terminoEm: null });
         banco.registrarJournal(agora(), { acao: "HITL", fase: "AGUARDANDO_HUMANO" });
         deps.persistir?.();
@@ -1000,6 +1022,7 @@ export async function retomarExecucaoPersistente(
       if (aguardando && deps.hitlPendente && opcoes.decisaoHumana !== undefined) {
         const previa = validarDecisaoHumana(deps.hitlPendente, opcoes.decisaoHumana);
         if (!previa.ok) {
+          exigirFolga(raiz, dir);
           banco.registrarJournal(agora(), { acao: "HITL_REJEITADO", motivo: previa.motivo });
           const r = resultadoDe(
             execucaoId,
@@ -1013,6 +1036,7 @@ export async function retomarExecucaoPersistente(
         }
       }
 
+      exigirFolga(raiz, dir);
       let saidaBruta;
       try {
         saidaBruta = consumidoPendente
@@ -1034,6 +1058,7 @@ export async function retomarExecucaoPersistente(
       const interrompido = isInterrupted(saidaBruta);
       const saida = saidaBruta as EstadoComunicacaoTipo;
       if (interrompido && deps.hitlPendente && !deps.hitlPendente.consumido) {
+        exigirFolga(raiz, dir);
         banco.gravarMeta({ ...meta, status: "AGUARDANDO_HUMANO", terminoEm: null });
         deps.persistir?.();
         const interrupcoes = (saidaBruta as unknown as Record<string, unknown>)[INTERRUPT];
@@ -1047,6 +1072,7 @@ export async function retomarExecucaoPersistente(
         return r;
       }
       const status = statusDeSaida(saida, interrompido, banco);
+      exigirFolga(raiz, dir);
       banco.gravarMeta({
         ...meta,
         status,
@@ -1077,7 +1103,7 @@ export async function retomarExecucaoPersistente(
     }
   } finally {
     liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
-    liberarReserva(raiz, execucaoId);
+    liberarReserva(raiz, execucaoId, quota.token);
   }
 }
 

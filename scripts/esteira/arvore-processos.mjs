@@ -5,7 +5,8 @@
 // pelo PID raiz (descendentes, também órfãos de raiz já morta) e pelos PIDs registrados. Consulta
 // que falha não confirma nada: devolve null, e quem chama para para o humano.
 // Identidade: PID sozinho não basta. A fotografia guarda início/geração (e pgid fora do Windows).
-// Sem identidade conferida, nenhum sinal é enviado.
+// Sem identidade conferida, nenhum sinal é enviado. PID reciclado, identidade ilegível ou raiz
+// sem identidade registrada não reidentificam o ocupante atual e não confirmam encerramento.
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
@@ -63,6 +64,14 @@ export function pidsDaFotografia(fotografia) {
   return (fotografia ?? []).map((x) => (typeof x === 'number' ? x : x?.pid)).filter((p) => Number.isSafeInteger(p) && p > 0);
 }
 
+function identidadesDe(lista) {
+  return (Array.isArray(lista) ? lista : []).map((x) => identidadeDe(x)).filter(Boolean);
+}
+
+function ilegivel(proc) {
+  return !!proc && (proc.inicio == null || proc.inicio === '');
+}
+
 /** Tabela [{pid, ppid, pgid?, estado?, nome, inicio?}] dos processos do sistema; null se a consulta falhar. */
 export function listarProcessos({plataforma = process.platform, executar = execFileSync, ler = readFileSync} = {}) {
   try {
@@ -116,14 +125,28 @@ function aindaDaArvore(tabela, foto, raizes) {
 }
 
 function fotoDaTabela(tabela, raizes) {
-  return descendentes(tabela, raizes).map((pid) => identidadeDe(tabela.find((p) => p.pid === pid))).filter(Boolean);
+  const ids = [];
+  for (const pid of descendentes(tabela, raizes)) {
+    const proc = tabela.find((p) => p.pid === pid);
+    if (!proc) continue;
+    if (ilegivel(proc)) return null;
+    const id = identidadeDe(proc);
+    if (!id) return null;
+    ids.push(id);
+  }
+  return ids;
+}
+
+function identidadeDaRaiz(raizesIds, pid) {
+  return raizesIds.find((i) => i.pid === pid) ?? null;
 }
 
 /**
  * Implementação real, injetável nos testes. `fotografar` antes de encerrar (descendentes ainda
  * ligados à raiz) devolve identidades ou null; `encerrar` só sinaliza PID com identidade
- * revalidada; `vivos` devolve os PIDs ainda executáveis da árvore, ou null se a consulta falhar.
- * Zumbi não entra em `vivos`. Consulta indisponível não autoriza matar PID incerto.
+ * revalidada; `vivos` devolve os PIDs ainda executáveis da árvore, ou null se a consulta falhar
+ * ou a identidade for incerta. Zumbi não entra em `vivos`. Consulta indisponível não autoriza
+ * matar PID incerto.
  */
 export function criarArvore({plataforma = process.platform, executar = execFileSync, listar = () => listarProcessos({plataforma, executar}), msConfirmar = 5_000, matarPid = (pid, sinal) => process.kill(pid, sinal)} = {}) {
   const matar = (pid, arvore) => {
@@ -138,45 +161,99 @@ export function criarArvore({plataforma = process.platform, executar = execFileS
   const consultar = (raizes, conhecidos) => {
     const tabela = listar();
     if (!tabela) return null;
+    const ids = identidadesDe(conhecidos);
     const executaveis = tabela.filter((p) => !ehZumbi(p));
-    const porPid = new Map(executaveis.map((p) => [p.pid, p]));
+    const porPid = new Map(tabela.map((p) => [p.pid, p]));
     const vivos = new Set();
-    for (const pid of descendentes(executaveis, raizes)) vivos.add(pid);
-    for (const c of conhecidos) {
-      const pid = typeof c === 'number' ? c : c?.pid;
-      if (!Number.isSafeInteger(pid) || pid === process.pid) continue;
-      const atual = porPid.get(pid);
+    const raizesOk = [];
+    for (const r of raizes) {
+      if (!Number.isSafeInteger(r) || r === process.pid) continue;
+      const reg = identidadeDaRaiz(ids, r);
+      if (!reg) return null;
+      const atual = porPid.get(r);
+      if (!atual) {
+        raizesOk.push(reg);
+        continue;
+      }
+      if (ilegivel(atual)) return null;
+      if (!mesmaIdentidade(atual, reg)) continue;
+      raizesOk.push(reg);
+      if (!ehZumbi(atual)) vivos.add(r);
+    }
+    const pidsRaizViva = raizesOk.filter((reg) => {
+      const atual = porPid.get(reg.pid);
+      return atual && mesmaIdentidade(atual, reg);
+    }).map((reg) => reg.pid);
+    if (pidsRaizViva.length) {
+      for (const pid of descendentes(executaveis, pidsRaizViva)) {
+        const atual = porPid.get(pid);
+        if (!atual || ehZumbi(atual)) continue;
+        if (ilegivel(atual)) return null;
+        vivos.add(pid);
+      }
+    }
+    for (const c of ids) {
+      if (c.pid === process.pid) continue;
+      const atual = porPid.get(c.pid);
       if (!atual) continue;
-      // PID sem identidade não entra: número reciclado não prova o processo da sessão.
-      if (typeof c === 'object' && c && c.inicio != null && mesmaIdentidade(atual, c)) vivos.add(pid);
+      if (ilegivel(atual)) return null;
+      if (mesmaIdentidade(atual, c) && !ehZumbi(atual)) vivos.add(c.pid);
+    }
+    for (const reg of raizesOk) {
+      const atual = porPid.get(reg.pid);
+      if (atual && mesmaIdentidade(atual, reg)) continue;
+      for (const p of executaveis) {
+        if (p.pid === process.pid) continue;
+        const noGrupo = p.ppid === reg.pid || (p.pgid !== undefined && (p.pgid === reg.pid || (reg.pgid !== undefined && p.pgid === reg.pgid)));
+        if (!noGrupo) continue;
+        if (ilegivel(p)) return null;
+        const conhecido = ids.find((i) => i.pid === p.pid);
+        if (conhecido && mesmaIdentidade(p, conhecido)) vivos.add(p.pid);
+        else if (!conhecido) return null;
+      }
     }
     return [...vivos].filter((p) => p !== process.pid).sort((a, b) => a - b);
   };
   return {
     fotografar(raizes) {
       const t = listar();
-      return t ? fotoDaTabela(t, raizes) : null;
+      if (!t) return null;
+      for (const r of raizes) {
+        const atual = t.find((p) => p.pid === r);
+        if (atual && ilegivel(atual)) return null;
+      }
+      return fotoDaTabela(t, raizes);
     },
     encerrar(raizes, fotografia = []) {
       const tabela = listar();
       if (!tabela) return;
-      // Fotografia vazia ou só com PID numérico não autoriza reidentificar na tabela atual.
-      const fotos = (Array.isArray(fotografia) ? fotografia : [])
-        .map((x) => (x && typeof x === 'object' ? x : null))
-        .filter((x) => x && x.inicio != null && x.inicio !== '');
+      const fotos = identidadesDe(fotografia);
       if (!fotos.length) return;
+      const idsRaiz = raizes.map((r) => fotos.find((f) => f.pid === r)).filter(Boolean);
+      if (idsRaiz.length !== raizes.filter((r) => r !== process.pid).length) return;
       for (const r of raizes) {
         if (r === process.pid) continue;
         const foto = fotos.find((f) => f.pid === r);
         const atual = tabela.find((p) => p.pid === r);
-        if (!atual || !foto || !mesmaIdentidade(atual, foto)) continue;
+        if (!atual || !foto) continue;
+        if (ilegivel(atual) || !mesmaIdentidade(atual, foto)) continue;
         matar(r, true);
       }
       const depois = listar();
       if (!depois) return;
+      const raizesVivas = raizes.filter((r) => {
+        const foto = fotos.find((f) => f.pid === r);
+        const atual = depois.find((p) => p.pid === r);
+        return foto && atual && mesmaIdentidade(atual, foto);
+      });
       for (const foto of fotos) {
         if (raizes.includes(foto.pid) || foto.pid === process.pid) continue;
-        if (!aindaDaArvore(depois, foto, raizes)) continue;
+        const atual = depois.find((p) => p.pid === foto.pid);
+        if (!atual || ilegivel(atual) || !mesmaIdentidade(atual, foto)) continue;
+        if (!aindaDaArvore(depois, foto, raizesVivas.length ? raizesVivas : raizes.filter((r) => {
+          const atualRaiz = depois.find((p) => p.pid === r);
+          return !atualRaiz;
+        }))) continue;
         matar(foto.pid, plataforma === 'win32');
       }
     },

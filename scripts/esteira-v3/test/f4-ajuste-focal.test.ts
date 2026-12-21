@@ -114,10 +114,7 @@ test("D03: crash real após tombstone, checkpoint e metadados retoma sem reusar 
 test("D03: quota reserva e escritores concorrentes falham fechado sem apagar enchimento", async () => {
   const raizQuota = mkdtempSync(join(tmpdir(), "pef-f4a-quota-"));
   writeFileSync(join(raizQuota, "enchimento.bin"), Buffer.alloc(QUOTA_GLOBAL_BYTES - 40 * 1024 * 1024));
-  const fixtureA = join(raizQuota, "cenario-a.json");
-  const fixtureB = join(raizQuota, "cenario-b.json");
-  writeFileSync(fixtureA, JSON.stringify(cenarioL1("sol-f4a-qa")));
-  writeFileSync(fixtureB, JSON.stringify(cenarioL1("sol-f4a-qb")));
+  const barreira = join(raizQuota, "barreira-reserva");
   const ler = (p: ReturnType<typeof spawn>) =>
     new Promise<string>((resolve) => {
       let out = "";
@@ -128,27 +125,37 @@ test("D03: quota reserva e escritores concorrentes falham fechado sem apagar enc
     });
   const a = spawn(
     process.execPath,
-    ["--import", "tsx", join(raizPkg, "test/workers/f3-execucao.ts"), "iniciar", "exec-f4a-qa", raizQuota, fixtureA],
+    ["--import", "tsx", join(raizPkg, "test/workers/f3-execucao.ts"), "reservar-segurar", "exec-f4a-qa", raizQuota, barreira, "2"],
     { cwd: raizPkg },
   );
   const b = spawn(
     process.execPath,
-    ["--import", "tsx", join(raizPkg, "test/workers/f3-execucao.ts"), "iniciar", "exec-f4a-qb", raizQuota, fixtureB],
+    ["--import", "tsx", join(raizPkg, "test/workers/f3-execucao.ts"), "reservar-segurar", "exec-f4a-qb", raizQuota, barreira, "2"],
     { cwd: raizPkg },
   );
+  const espera = new Int32Array(new SharedArrayBuffer(4));
+  const fimEspera = Date.now() + 8000;
+  while (Date.now() < fimEspera) {
+    const prontos = ["exec-f4a-qa", "exec-f4a-qb"].every((id) =>
+      existsSync(join(raizQuota, `${id}.pronto-${a.pid}`)) || existsSync(join(raizQuota, `${id}.pronto-${b.pid}`)),
+    );
+    if (prontos) break;
+    Atomics.wait(espera, 0, 0, 15);
+  }
+  writeFileSync(barreira, "1");
   const [oa, ob] = await Promise.all([ler(a), ler(b)]);
   assert.equal(existsSync(join(raizQuota, "enchimento.bin")), true);
   const lidos = [oa, ob].map((txt) => {
     try {
-      return JSON.parse(txt) as { fase?: string; motivoParada?: string };
+      return JSON.parse(txt) as { ok?: boolean; motivo?: string };
     } catch {
-      return { motivoParada: txt };
+      return { motivo: txt };
     }
   });
-  const fins = lidos.filter((r) => r.fase === "FIM").length;
-  const quotas = lidos.filter((r) => r.motivoParada === "QUOTA_GLOBAL").length;
-  assert.ok(fins <= 1, `duas execuções não cabem juntas: ${JSON.stringify(lidos)}`);
-  assert.ok(quotas >= 1, `reserva coordenada deve recusar a segunda: ${JSON.stringify(lidos)}`);
+  const oks = lidos.filter((r) => r.ok === true).length;
+  const quotas = lidos.filter((r) => r.motivo === "QUOTA_GLOBAL").length;
+  assert.equal(oks, 1, `sobreposição real: exatamente uma reserva cabe: ${JSON.stringify(lidos)}`);
+  assert.equal(quotas, 1, `reserva coordenada deve recusar a segunda: ${JSON.stringify(lidos)}`);
 });
 
 test("D03: reservas corrompidas fecham a quota", async () => {
