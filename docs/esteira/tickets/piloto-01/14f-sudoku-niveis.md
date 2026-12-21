@@ -60,3 +60,7 @@ chute. No Fácil, duas grades trocam uma casa dada para o desafio não cair, e o
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## Deliberação posterior — GOV-JOG-21-01..04 (21/12)
+
+Parecer consolidado em [14m](14m-desafio-fiscalizados.md). Decisões editoriais e técnicas L2 encaminhadas; evidências, ressalvas, reaceites materiais aplicáveis e calibração profissional preservados. Não reabrir este ticket técnico; correções focais no 14s conforme escopo e validação no 14j/19. Não confundir parecer com homologação.

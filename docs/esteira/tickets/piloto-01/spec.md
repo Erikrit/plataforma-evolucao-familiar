@@ -82,3 +82,7 @@ GOV-JOG-19-13, parecer no [14c](14c-memoria-niveis.md): opção 1 aprovada, secu
 ## Deliberação GOV-JOG-20-01 (20/12)
 
 Presidente autorizou barreira móvel com passagem somente aberta na Trilha e texto de objetivo alinhado. 14m incorpora 25 variantes apontadas no 14k e varredura integral; 14k continua COMPLETED técnico. Critérios RAP-05/M03/14m e regressões 14j/19; demais pendências preservadas. Sem novo ticket por conveniência, sem nova demanda ou relaxamento dos portões.
+
+## Deliberação GOV-JOG-21-01..04 (21/12)
+
+Conselho resolve ratificações editoriais/calibração L2 dos 14c–m (parecer no 14m), ratifica 14r fatiado e cria 14s de resíduos comprovados, sem reabrir concluídos. 14r primeiro, 14s independente; 15, 14j/19 dependem de ambos. 14 continua PENDING_HUMAN, único aceite intermediário bloqueante de 15/14j; reaceites materiais e validação de amostras agrupados 14j/19, profissional antes de uso público/dados reais. 14p/q concluídos; 19 inclui diretamente. Sem novo PASS/aceite/deploy.

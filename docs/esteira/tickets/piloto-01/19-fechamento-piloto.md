@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14r, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18
 
 **Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
@@ -67,3 +67,7 @@ Manter QG-2/QG-3 integrais, segurança e demais critérios existentes. 14n e qua
 ## Complemento GOV-JOG-20-01
 
 14m deve resolver os 25 casos do 14k e demais falhas confirmadas na varredura da Trilha, com barreiras móveis efetivas onde previstas, texto coerente e prova de solução/desafio espacial e temporal em 14j. Nenhuma passagem fechada atravessável ou aprovação por mero parâmetro. Manter integração, QG2/QG3 e aceite final.
+
+## Complemento GOV-JOG-21-01..04
+
+14r é dono do delta Trilha de 14m; 14s fecha resíduos focais, 14p/14q remoção autorizada ficam explicitamente entre dependências. 14j reúne roteiro e aceites materiais aplicáveis (não repetir ratificações editoriais); 14/13–18 mantêm aceites individuais, QG2/QG3 e final 19. Revisão profissional/adequação antes de público/dados reais permanece pendente; registrar resultados reais em aparelho e versões. Sem reset/deploy automático.

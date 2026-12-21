@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14m COMPLETED técnico (Histórias, Feira e Pontos; delta Trilha fatiado ao 14r). Próximo elegível pela fila: 14r. Pendente humano: ratificar intrusas novas de Histórias Expert, f6 do Fácil da Feira e figuras Escola/Borboleta/cogumelo do Pontos Expert (14m); textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior (14e); título/objetivo e tempo do Sudoku (14f); Letra inicial (14g); Cristais (14h); Orquestra (14i); Cobrinha (14l); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
-  "atualizadoEm": "2026-12-20T23:47:43.019Z",
+  "proximaAcao": "PILOTO-01: 14m COMPLETED técnico; GOV-JOG-21-01..04 resolve ratificações L2 e fatiamento 14r. Próximo 14r (Trilha), 14s resíduos focais independente; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15/14j/19 dependem correções e aceites. Validação agrupada das mudanças materiais/curadoria e revisão profissional no 14j/19.",
+  "atualizadoEm": "2026-12-21T12:01:28.444Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 39 tickets planejados após 14o; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 43 tickets planejados após 14p–14s; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14m COMPLETED técnico (Histórias, Feira e Pontos; delta Trilha fatiado ao 14r). Próximo elegível pela fila: 14r. Pendente humano: ratificar intrusas novas de Histórias Expert, f6 do Fácil da Feira e figuras Escola/Borboleta/cogumelo do Pontos Expert (14m); textos da Memória (14c), do Labirinto (14d) e de Forme a palavra/Do menor ao maior (14e); título/objetivo e tempo do Sudoku (14f); Letra inicial (14g); Cristais (14h); Orquestra (14i); Cobrinha (14l); triagem do e2e-tempo-jogos no Labirinto; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15 bloqueado.",
+    "proximaAcao": "PILOTO-01: 14m COMPLETED técnico; GOV-JOG-21-01..04 resolve ratificações L2 e fatiamento 14r. Próximo 14r (Trilha), 14s resíduos focais independente; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15/14j/19 dependem correções e aceites. Validação agrupada das mudanças materiais/curadoria e revisão profissional no 14j/19.",
     "ticketsEncerrados": [
       {
         "ticket": "14k-trilha-inicio",
@@ -332,9 +332,10 @@
       "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy.",
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
-      "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas."
+      "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas.",
+      "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy."
     ],
-    "atualizadoEm": "2026-12-20T19:24:02.954Z",
+    "atualizadoEm": "2026-12-21T12:01:28.444Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",

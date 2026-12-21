@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n, 14o, 14r
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n, 14o, 14r, 14s
 
-**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m, 14n, 14o e 14r concluídos. Aprovação L2 GOV-JOG-19-01..03.
+**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m, 14n, 14o, 14r e 14s concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
@@ -41,3 +41,7 @@ Conferir 14c: pares normais e figura↔silhueta inequívocos (sem vazamento de n
 ## Complemento GOV-JOG-20-01 — Trilha
 
 Após 14r (delta Trilha fatiado do 14m), retestar 25 casos e a cobertura dos quatro níveis; passagem fechada não permite atravessar/coletar, aberta é transitável após ação intencional, zona de espera segura, janela legível sem reação fina, normal/reduzido, tecla/toque, troca de destino em movimento, pausa/retomada, retrato/paisagem. Confirmar objetivo e dica coerentes e amostras de curva/solução. Busca amostrada ≠ prova formal; não dar PASS por timeout ou somente contagem. Manter E2E integral e evidência sem inventar testes humanos.
+
+## Complemento GOV-JOG-21-01..04
+
+Validação agrupada dos refinamentos L2 e reaceites materiais aplicáveis, sem repetir decisão de textos: Memória sombras/legendas; Labirintos/Entrega caminhos falsos/dica; ordenação limites/sobras/legibilidade e curadoria regional/ortografia; Sudoku tempo/deduções; Letra Inicial sílaba/fonologia; Cristais nenhuma vitória em uma troca, referências e calibração; Orquestra ORQ-03/áudio/sinais estáticos e rodadas alteradas; Cobrinha ambas variantes Fácil/Expert esperas reais; Histórias intrusas sem cadeia alternativa, Feira F6 e Pontos reconhecimento. Conferir 14s provas e check visual/E2E tempo em build atual, Canais E2E integral, 14r passagens. Roteiro consolidado de amostras ao Produto, sem alegar aprovação pedagógica profissional. Se dúvida editorial/defeito comprovado, corrigir com evidência/dono antes 19.

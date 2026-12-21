@@ -73,3 +73,7 @@ feat(jogos): Memória com níveis próprios e sombras como dimensão de desafio
 Médio, Difícil e Expert ganham conjuntos próprios (até 10 pares) em que semelhança e pares figura↔sombra da curadoria
 de silhuetas crescem fase a fase; o Fácil aceito fica intacto e a Memória passa à régua estrita.
 ```
+
+## Deliberação posterior — GOV-JOG-21-01..04 (21/12)
+
+Parecer consolidado em [14m](14m-desafio-fiscalizados.md). Decisões editoriais e técnicas L2 encaminhadas; evidências, ressalvas, reaceites materiais aplicáveis e calibração profissional preservados. Não reabrir este ticket técnico; correções focais no 14s conforme escopo e validação no 14j/19. Não confundir parecer com homologação.

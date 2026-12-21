@@ -15,6 +15,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
 | `docs/esteira/tickets/piloto-01/14r-trilha-passagem-movel.md` | PENDING | 14m |
+| `docs/esteira/tickets/piloto-01/14s-residuais-qualidade-jogos.md` | PENDING | 14d, 14f, 14h, 14i, 14l, 14m, 14q |
 
 ## Em andamento
 

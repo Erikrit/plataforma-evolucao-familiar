@@ -37,3 +37,7 @@ Em `apps/api/scripts/regua-niveis-migrados.json`, dono `14r-trilha-passagem-move
 ## Fatiamento
 
 Se ainda exceder uma sessão, fatiar apenas por achado concreto (por exemplo: motor e validação primeiro, render e entrada depois), com dono explícito e 14j/19 dependentes, sem nova demanda nem reabrir 14k ou 14m.
+
+## Deliberação posterior — GOV-JOG-21-01..04 (21/12)
+
+Parecer consolidado em [14m](14m-desafio-fiscalizados.md). Decisões editoriais e técnicas L2 encaminhadas; evidências, ressalvas, reaceites materiais aplicáveis e calibração profissional preservados. Fatiamento ratificado; executar critérios vigentes, sem novo aceite de conceito.
