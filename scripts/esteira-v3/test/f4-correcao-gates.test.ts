@@ -59,14 +59,15 @@ test("C5: rede determinística local; fetch externo não depende de example.com"
   await new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
 });
 
-test("C5: raiz isolada usa /work; host continua no diretório local dedicado", async () => {
+test("C5: EST_V3_ISOLADO não escolhe /work; host continua no diretório local dedicado", async () => {
   const { raizRuntimePadrao } = await import("../src/persistencia/caminhos.ts");
   const anterior = process.env.EST_V3_ISOLADO;
   try {
     delete process.env.EST_V3_ISOLADO;
     assert.equal(raizRuntimePadrao().includes("est-v3"), true);
     process.env.EST_V3_ISOLADO = "1";
-    assert.equal(raizRuntimePadrao(), "/work");
+    assert.equal(raizRuntimePadrao().includes("est-v3"), true);
+    assert.notEqual(raizRuntimePadrao(), "/work");
   } finally {
     if (anterior === undefined) delete process.env.EST_V3_ISOLADO;
     else process.env.EST_V3_ISOLADO = anterior;
@@ -84,6 +85,7 @@ test("C5: launcher recusa executor real e falha fechado sem isolamento quando pe
 });
 
 test("C5: EST_V3_ISOLADO no host não dispensa o contentor", () => {
+  const docker = spawnSync("docker", ["version", "--format", "{{.Server.Version}}"], { encoding: "utf8" });
   const r = spawnSync(
     process.execPath,
     ["--import", "tsx", join(raiz, "src/cli/launcher-hermetico.ts"), "dry-run"],
@@ -93,6 +95,11 @@ test("C5: EST_V3_ISOLADO no host não dispensa o contentor", () => {
       env: { ...process.env, EST_V3_ISOLADO: "1" },
     },
   );
+  if (docker.status !== 0) {
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr + r.stdout, /ISOLAMENTO_INDISPONIVEL/);
+    return;
+  }
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /"fase": "FIM"/);
   assert.match(r.stdout, /"executor": "falso"/);

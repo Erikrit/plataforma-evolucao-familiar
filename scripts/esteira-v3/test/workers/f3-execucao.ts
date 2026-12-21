@@ -19,6 +19,8 @@ const FALHAS = new Set<string>([
   "hitl-emissao-depois-checkpoint",
   "hitl-consumo-antes-checkpoint",
   "limpeza-apos-tombstone",
+  "limpeza-apos-checkpoint",
+  "limpeza-apos-metadados",
 ]);
 
 const [, , acao, execucaoId, raiz] = process.argv;

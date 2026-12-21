@@ -59,6 +59,14 @@ function executorFalso(roteiro, relogio = {t: 0}) {
       fn.filhos.push(filho);
       return new Promise(() => {}); // ignora o cancelamento
     }
+    if (passo.tipo === 'NETO_SUCESSO') {
+      const filho = spawn(process.execPath, ['-e', NETO], {stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, detached: process.platform !== 'win32'});
+      fn.filhos.push(filho);
+      const neto = await new Promise((r) => filho.stdout.once('data', (b) => r(Number(String(b).trim()))));
+      fn.netos.push(neto);
+      ctx.registrarFilho(filho.pid);
+      return {status: 'SUCESSO', evidencia: {falhas: []}};
+    }
     return {status: passo.status, evidencia: {falhas: passo.falhas ?? []}};
   };
   fn.chamadas = chamadas;
@@ -526,6 +534,15 @@ test('árvore — consulta de processos indisponível: nada confirmado, parada s
   assert.equal(r.motivo, 'ARVORE_NAO_CONFIRMADA');
   assert.equal(r.recuperacao, true);
   assert.equal(ex.chamadas.length, 1);
+});
+
+test('árvore — sessão com resultado e neto ainda vivo não conclui', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'NETO_SUCESSO'}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {arvore: arvoreRapida});
+  assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
+  assert.equal(r.recuperacao, true);
 });
 
 test('árvore — Ctrl+C durante a sessão também encerra a árvore', async (t) => {

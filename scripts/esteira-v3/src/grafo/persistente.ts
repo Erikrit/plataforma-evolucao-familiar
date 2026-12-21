@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   Command,
@@ -30,7 +30,7 @@ import {
   EstadoComunicacao,
   type EstadoComunicacaoTipo,
 } from "./estado-comunicacao.ts";
-import { LIMITE_ARMAZENAMENTO_BYTES, QUOTA_GLOBAL_BYTES, RETENCAO_METADADOS_MS, RETENCAO_MS, VERSAO_ESTADO } from "../persistencia/constantes.ts";
+import { RETENCAO_METADADOS_MS, RETENCAO_MS, VERSAO_ESTADO } from "../persistencia/constantes.ts";
 import {
   arquivosRuntime,
   caminhoDentroDaRaiz,
@@ -43,7 +43,7 @@ import {
   validarExecucaoId,
   validarRaizRuntime,
 } from "../persistencia/caminhos.ts";
-import { BancoControlador, type MetaExecucao, type StatusExecucao } from "../persistencia/banco.ts";
+import { BancoControlador, validarMeta, type MetaExecucao, type StatusExecucao } from "../persistencia/banco.ts";
 import {
   configsCongeladasIguais,
   restaurarDependencias,
@@ -64,7 +64,8 @@ import {
   liberarLock,
   recuperarLockOrfao,
 } from "../persistencia/lock.ts";
-import { conferirLimiteArmazenamento, conferirQuotaGlobal } from "../persistencia/tamanho.ts";
+import { conferirLimiteArmazenamento } from "../persistencia/tamanho.ts";
+import { conferirCrescimento, liberarReserva, reservarQuota } from "../persistencia/quota.ts";
 import { metadadosRedigidos } from "../persistencia/redigir.ts";
 
 export type ResultadoPersistente = {
@@ -331,7 +332,7 @@ function ligarPersistencia(
 ): void {
   deps.persistir = () => {
     banco.gravarEstadoEHitl(serializarDependencias(deps), deps.hitlPendente);
-    const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+    const tam = conferirCrescimento(resolve(dir, ".."), dir);
     if (!tam.ok) {
       throw new Error(tam.motivo);
     }
@@ -479,10 +480,13 @@ export async function iniciarExecucaoPersistente(
   const agora = opcoes.agora ?? Date.now;
   garantirDir(raiz);
   garantirDir(dirGuardas(raiz));
-  const quota = conferirQuotaGlobal(raiz, QUOTA_GLOBAL_BYTES);
+  const quota = reservarQuota(raiz, execucaoId);
   if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
-  if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
+  if (!guarda.ok) {
+    liberarReserva(raiz, execucaoId);
+    return resultadoParada(execucaoId, guarda.motivo);
+  }
 
   try {
     let tombs: BancoControlador;
@@ -511,7 +515,7 @@ export async function iniciarExecucaoPersistente(
         liberarLock(dir, execucaoId, lock.token);
         return resultadoParada(execucaoId, "EXECUCAO_EXPIRADA");
       }
-      const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+      const tam = conferirCrescimento(raiz, dir);
       if (!tam.ok) {
         liberarLock(dir, execucaoId, lock.token);
         return resultadoParada(execucaoId, tam.motivo);
@@ -578,7 +582,7 @@ export async function iniciarExecucaoPersistente(
         if (interrompido && deps.falhaInjetada === "hitl-emissao-depois-checkpoint") {
           process.exit(9);
         }
-        const tamFim = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+        const tamFim = conferirCrescimento(raiz, dir);
         if (!tamFim.ok) {
           return resultadoParada(execucaoId, tamFim.motivo, {
             orcamento: snapshotOrcamento(deps),
@@ -591,7 +595,7 @@ export async function iniciarExecucaoPersistente(
           return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
         }
         const msg = e instanceof Error ? e.message : "";
-        if (msg === "LIMITE_ARMAZENAMENTO" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK") {
+        if (msg === "LIMITE_ARMAZENAMENTO" || msg === "QUOTA_GLOBAL" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK" || msg === "LOCK_OCUPADO") {
           return resultadoParada(execucaoId, msg);
         }
         return resultadoParada(execucaoId, "FALHA_RUNTIME");
@@ -609,6 +613,82 @@ export async function iniciarExecucaoPersistente(
     }
   } finally {
     liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
+    liberarReserva(raiz, execucaoId);
+  }
+}
+
+function residuoSqlite(dir: string): boolean {
+  const arqs = arquivosRuntime(dir);
+  return [
+    ...sidecarsSqlite(arqs.controlador),
+    ...sidecarsSqlite(arqs.checkpoints),
+    arqs.lock,
+    join(dir, "lock.op"),
+  ].some((c) => existsSync(c));
+}
+
+function temTombstoneRaiz(raiz: string, execucaoId: string): boolean {
+  try {
+    const tombs = bancoTombstone(raiz);
+    const tem = tombs.temTombstone(execucaoId);
+    tombs.fechar();
+    return tem;
+  } catch {
+    return false;
+  }
+}
+
+function limparSemControlador(
+  raiz: string,
+  dir: string,
+  execucaoId: string,
+  agora: () => number,
+): { ok: true } | { ok: false; motivo: string } {
+  if (!existsSync(dir)) return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+  const sid = conferirSidecars(raiz, dir);
+  if (!sid.ok) return sid;
+  const metaPath = join(dir, "metadados.json");
+  if (existsSync(metaPath)) {
+    try {
+      const st = lstatSync(metaPath);
+      if (st.isSymbolicLink()) return { ok: false, motivo: "CAMINHO_LINK" };
+    } catch {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    }
+  }
+  if (!temTombstoneRaiz(raiz, execucaoId)) {
+    if (residuoSqlite(dir) || existsSync(metaPath)) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+  }
+  if (residuoSqlite(dir) && !existsSync(metaPath)) {
+    // Sem metadado redigido não se apaga resíduo: o id permanece tombstoned e o estado fica bloqueado.
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  }
+  if (!existsSync(metaPath)) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+  try {
+    const bruto = JSON.parse(readFileSync(metaPath, "utf8")) as unknown;
+    const metaOk = validarMeta(bruto);
+    if (!metaOk.ok) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    const meta = metaOk.valor;
+    if (meta.execucaoId !== execucaoId || meta.threadId !== execucaoId) {
+      return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    }
+    if (meta.versaoEstado !== VERSAO_ESTADO) return { ok: false, motivo: "VERSAO_DESCONHECIDA" };
+    if (meta.status !== "TERMINADA") return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    if (meta.referenciaAceite || meta.referenciaIncidente) return { ok: false, motivo: "EVIDENCIA_REFERENCIADA" };
+    if (meta.terminoEm === null || !Number.isFinite(meta.terminoEm)) return { ok: false, motivo: "ESTADO_CORRUPTO" };
+    if (residuoSqlite(dir)) {
+      for (const nome of readdirSync(dir)) {
+        if (nome === "metadados.json") continue;
+        rmSync(join(dir, nome), { recursive: true, force: true });
+      }
+    }
+    if (agora() - meta.terminoEm < RETENCAO_METADADOS_MS) return { ok: false, motivo: "RETENCAO_VIGENTE" };
+    if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
+    rmSync(dir, { recursive: true, force: true });
+    return { ok: true };
+  } catch {
+    return { ok: false, motivo: "ESTADO_CORRUPTO" };
   }
 }
 
@@ -709,10 +789,13 @@ export async function retomarExecucaoPersistente(
   const raiz = raizOk.raiz;
   const agora = opcoes.agora ?? Date.now;
   garantirDir(dirGuardas(raiz));
-  const quota = conferirQuotaGlobal(raiz, QUOTA_GLOBAL_BYTES);
+  const quota = reservarQuota(raiz, execucaoId);
   if (!quota.ok) return resultadoParada(execucaoId, quota.motivo);
   const guarda = adquirirGuarda(dirGuardas(raiz), execucaoId);
-  if (!guarda.ok) return resultadoParada(execucaoId, guarda.motivo);
+  if (!guarda.ok) {
+    liberarReserva(raiz, execucaoId);
+    return resultadoParada(execucaoId, guarda.motivo);
+  }
 
   try {
     let tombs: BancoControlador;
@@ -740,7 +823,7 @@ export async function retomarExecucaoPersistente(
       return resultadoParada(execucaoId, "THREAD_DESCONHECIDO");
     }
     if (!lock.ok) return resultadoParada(execucaoId, lock.motivo);
-    const tam = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+    const tam = conferirCrescimento(raiz, dir);
     if (!tam.ok) {
       liberarLock(dir, execucaoId, lock.token);
       return resultadoParada(execucaoId, tam.motivo);
@@ -971,7 +1054,7 @@ export async function retomarExecucaoPersistente(
       });
       banco.registrarJournal(agora(), { acao: "RETOMAR", fase: status });
       deps.persistir?.();
-      const tamFim = conferirLimiteArmazenamento(dir, LIMITE_ARMAZENAMENTO_BYTES);
+      const tamFim = conferirCrescimento(raiz, dir);
       if (!tamFim.ok) {
         return resultadoParada(execucaoId, tamFim.motivo, {
           orcamento: snapshotOrcamento(deps),
@@ -984,7 +1067,7 @@ export async function retomarExecucaoPersistente(
         return resultadoParada(execucaoId, "HITL_NAO_CAPTURADO");
       }
       const msg = e instanceof Error ? e.message : "";
-      if (msg === "LIMITE_ARMAZENAMENTO" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK") {
+      if (msg === "LIMITE_ARMAZENAMENTO" || msg === "QUOTA_GLOBAL" || msg === "MEDICAO_ARMAZENAMENTO" || msg === "CAMINHO_LINK" || msg === "LOCK_OCUPADO") {
         return resultadoParada(execucaoId, msg);
       }
       return resultadoParada(execucaoId, "FALHA_RUNTIME");
@@ -994,6 +1077,7 @@ export async function retomarExecucaoPersistente(
     }
   } finally {
     liberarGuarda(dirGuardas(raiz), execucaoId, guarda.token);
+    liberarReserva(raiz, execucaoId);
   }
 }
 
@@ -1036,20 +1120,7 @@ export async function limparExecucaoElegivel(
     if (!dirCheck.ok) return dirCheck;
     const dir = dirCheck.dir;
     if (!existsSync(join(dir, "controlador.sqlite"))) {
-      const metaPath = join(dir, "metadados.json");
-      if (!existsSync(metaPath)) return { ok: false, motivo: "THREAD_DESCONHECIDO" };
-      try {
-        const meta = JSON.parse(readFileSync(metaPath, "utf8")) as { terminoEm?: number; referenciaAceite?: boolean; referenciaIncidente?: boolean };
-        if (meta.referenciaAceite || meta.referenciaIncidente) return { ok: false, motivo: "EVIDENCIA_REFERENCIADA" };
-        if (typeof meta.terminoEm !== "number" || agora() - meta.terminoEm < RETENCAO_METADADOS_MS) {
-          return { ok: false, motivo: "RETENCAO_VIGENTE" };
-        }
-        if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
-        rmSync(dir, { recursive: true, force: true });
-        return { ok: true };
-      } catch {
-        return { ok: false, motivo: "ESTADO_CORRUPTO" };
-      }
+      return limparSemControlador(raiz, dir, execucaoId, agora);
     }
     const sid = conferirSidecars(raiz, dir);
     if (!sid.ok) return sid;
@@ -1060,6 +1131,15 @@ export async function limparExecucaoElegivel(
       lock = adquirirLock(dir, execucaoId);
     } catch {
       return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+    }
+    if (!lock.ok && lock.motivo === "LOCK_ORFAO") {
+      const recuperado = recuperarLockOrfao(dir, execucaoId);
+      if (!recuperado.ok) return recuperado;
+      try {
+        lock = adquirirLock(dir, execucaoId);
+      } catch {
+        return { ok: false, motivo: "THREAD_DESCONHECIDO" };
+      }
     }
     if (!lock.ok) return { ok: false, motivo: lock.motivo };
     let banco: BancoControlador | null = null;
@@ -1097,55 +1177,77 @@ export async function limparExecucaoElegivel(
       if (!hitlTerminalCoerente(estadoOk.valor.hitlPendente, hitlDb)) {
         return { ok: false, motivo: "ESTADO_CORRUPTO" };
       }
-      if (!existsSync(arquivosRuntime(dir).checkpoints)) {
+      const retomandoExpurgo = temTombstoneRaiz(raiz, execucaoId);
+      if (!retomandoExpurgo && !existsSync(arquivosRuntime(dir).checkpoints)) {
         return { ok: false, motivo: "ESTADO_CORRUPTO" };
       }
-      const depsLimpeza = await criarDependenciasComunicacao();
-      depsLimpeza.hitlHabilitado = true;
-      depsLimpeza.execucaoId = execucaoId;
-      restaurarDependencias(depsLimpeza, estadoOk.valor);
-      let saverLimpeza: SqliteSaver | null = null;
-      try {
-        saverLimpeza = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
-        saverLimpeza.db.pragma("busy_timeout = 5000");
-        const appLimpeza = montarGrafoPersistente(depsLimpeza, depsLimpeza.cenario).compile({
-          checkpointer: saverLimpeza,
-        });
-        const snapLimpeza = await appLimpeza.getState({ configurable: { thread_id: execucaoId } });
-        if (!snapLimpeza?.config?.configurable?.checkpoint_id) {
-          return { ok: false, motivo: "ESTADO_CORRUPTO" };
-        }
-        if (!checkpointTerminal(snapLimpeza, execucaoId)) {
-          return { ok: false, motivo: "ESTADO_CORRUPTO" };
-        }
-      } catch {
-        return { ok: false, motivo: "ESTADO_CORRUPTO" };
-      } finally {
+      if (!retomandoExpurgo) {
+        const depsLimpeza = await criarDependenciasComunicacao();
+        depsLimpeza.hitlHabilitado = true;
+        depsLimpeza.execucaoId = execucaoId;
+        restaurarDependencias(depsLimpeza, estadoOk.valor);
+        let saverLimpeza: SqliteSaver | null = null;
         try {
-          saverLimpeza?.db.close();
+          saverLimpeza = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
+          saverLimpeza.db.pragma("busy_timeout = 5000");
+          const appLimpeza = montarGrafoPersistente(depsLimpeza, depsLimpeza.cenario).compile({
+            checkpointer: saverLimpeza,
+          });
+          const snapLimpeza = await appLimpeza.getState({ configurable: { thread_id: execucaoId } });
+          if (!snapLimpeza?.config?.configurable?.checkpoint_id) {
+            return { ok: false, motivo: "ESTADO_CORRUPTO" };
+          }
+          if (!checkpointTerminal(snapLimpeza, execucaoId)) {
+            return { ok: false, motivo: "ESTADO_CORRUPTO" };
+          }
         } catch {
-          /* checkpoint já fechado */
+          return { ok: false, motivo: "ESTADO_CORRUPTO" };
+        } finally {
+          try {
+            saverLimpeza?.db.close();
+          } catch {
+            /* checkpoint já fechado */
+          }
         }
       }
       banco.auditar(agora(), `limpeza execucao=${execucaoId} status=${meta.status}`);
       banco.fechar();
       banco = null;
-      const tombs = bancoTombstone(raiz);
-      tombs.gravarTombstone(execucaoId, agora(), "RETENCAO");
-      tombs.auditar(agora(), `tombstone execucao=${execucaoId}`);
-      tombs.fechar();
+      if (!retomandoExpurgo) {
+        const tombs = bancoTombstone(raiz);
+        tombs.gravarTombstone(execucaoId, agora(), "RETENCAO");
+        tombs.auditar(agora(), `tombstone execucao=${execucaoId}`);
+        tombs.fechar();
+      }
       if (opcoes.falhaInjetada === "limpeza-apos-tombstone") {
         process.exit(9);
       }
-      const saver = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
-      await saver.deleteThread(execucaoId);
-      saver.db.close();
+      if (existsSync(arquivosRuntime(dir).checkpoints)) {
+        const saver = SqliteSaver.fromConnString(arquivosRuntime(dir).checkpoints);
+        await saver.deleteThread(execucaoId);
+        saver.db.close();
+      }
+      if (opcoes.falhaInjetada === "limpeza-apos-checkpoint") {
+        process.exit(9);
+      }
       if (!caminhoDentroDaRaiz(raiz, dir) || dir === raiz) {
         return { ok: false, motivo: "CAMINHO_FORA_DA_RAIZ" };
       }
       if (idade < RETENCAO_METADADOS_MS) {
         const metaPath = join(dir, "metadados.json");
-        writeFileSync(metaPath, JSON.stringify(metadadosRedigidos(meta)));
+        if (existsSync(metaPath)) {
+          try {
+            if (lstatSync(metaPath).isSymbolicLink()) return { ok: false, motivo: "CAMINHO_LINK" };
+          } catch {
+            return { ok: false, motivo: "ESTADO_CORRUPTO" };
+          }
+        }
+        const tmpMeta = `${metaPath}.${process.pid}.tmp`;
+        writeFileSync(tmpMeta, JSON.stringify(metadadosRedigidos(meta)));
+        renameSync(tmpMeta, metaPath);
+        if (opcoes.falhaInjetada === "limpeza-apos-metadados") {
+          process.exit(9);
+        }
         for (const nome of readdirSync(dir)) {
           if (nome === "metadados.json") continue;
           rmSync(join(dir, nome), { recursive: true, force: true });

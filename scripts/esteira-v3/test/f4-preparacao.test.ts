@@ -60,8 +60,8 @@ test("preload-sanear remove tracing herdado antes do dry-run", () => {
       },
     },
   );
-  assert.equal(r.status, 0, r.stderr + r.stdout);
-  assert.match(r.stdout, /"fase": "FIM"/);
+  assert.notEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stderr + r.stdout, /ISOLAMENTO_INDISPONIVEL/);
   assert.equal((r.stdout + r.stderr).includes("fake-not-real"), false);
 });
 

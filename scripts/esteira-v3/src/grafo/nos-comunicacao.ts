@@ -65,6 +65,8 @@ export type FalhaInjetada =
   | "hitl-emissao-depois-checkpoint"
   | "hitl-consumo-antes-checkpoint"
   | "limpeza-apos-tombstone"
+  | "limpeza-apos-checkpoint"
+  | "limpeza-apos-metadados"
   | null;
 
 export type DependenciasComunicacao = {

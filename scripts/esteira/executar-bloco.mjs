@@ -6,7 +6,7 @@
 // de qualquer retomada. A única repetição automática é a retomada única depois de TIMEOUT
 // (retomadaPermitida), com as condições conferidas pelo controlador.
 import {execFileSync} from 'node:child_process';
-import {arvoreReal, processoExecutavel} from './arvore-processos.mjs';
+import {arvoreReal, mesmaIdentidade, pidsDaFotografia, processoExecutavel} from './arvore-processos.mjs';
 import {randomUUID, createHash} from 'node:crypto';
 import {closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeSync} from 'node:fs';
 import {hostname} from 'node:os';
@@ -105,11 +105,40 @@ const vivo = (pid) => processoExecutavel(pid);
  * `encerrado`: o executor terminou. `confirmado`: a consulta respondeu (sem ela, nada se confirma).
  * `conhecidos`: raízes e fotografia, guardados no journal para a recuperação humana reconsultar.
  */
+function identidadesDeFoto(foto) {
+  return Array.isArray(foto) ? foto.filter((x) => x && typeof x === 'object' && x.inicio != null && x.inicio !== '') : [];
+}
+
+function raizesComIdentidade(raizes, registradas, atuais) {
+  return raizes.filter((r) => {
+    const reg = registradas.find((i) => i.pid === r);
+    if (!reg) return false;
+    const atual = (atuais ?? []).find((i) => i.pid === r);
+    return !atual || mesmaIdentidade(atual, reg);
+  });
+}
+
 async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   const filhos = [];
+  const registradas = [];
+  const registrarFilho = (pid) => {
+    if (!Number.isSafeInteger(pid) || pid <= 0) return;
+    filhos.push(pid);
+    for (let i = 0; i < 8; i++) {
+      try {
+        const foto = arvore.fotografar([pid]);
+        const ids = identidadesDeFoto(foto);
+        if (ids.some((x) => x.pid === pid)) {
+          registradas.push(...ids);
+          return;
+        }
+      } catch { /* tenta de novo; sem identidade não se sinaliza */ }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  };
   const cancelar = new AbortController();
   const execucao = Promise.resolve()
-    .then(() => executor({...ctx, sinal: cancelar.signal, registrarFilho: (pid) => { if (Number.isSafeInteger(pid) && pid > 0) filhos.push(pid); }}))
+    .then(() => executor({...ctx, sinal: cancelar.signal, registrarFilho}))
     .then((valor) => ({tipo: 'RESULTADO', valor}), () => ({tipo: 'FALHA_EXECUTOR'}));
   let encerrado = false;
   execucao.then(() => { encerrado = true; });
@@ -119,29 +148,51 @@ async function invocar(executor, ctx, {msSessao, sinal, msGraca, arvore}) {
   let saida = await Promise.race(corrida);
   clearTimeout(prazo);
   if (aoInterromper) sinal.removeEventListener('abort', aoInterromper);
+  const conhecidosIniciais = () => [...new Set(filhos)];
   if (saida.tipo === 'RESULTADO') {
-    if (!filhos.some(vivo)) return {...saida, encerrado, confirmado: true, conhecidos: [...filhos], vivos: []};
-    // Sessão que terminou deixando processo vivo é parada: o resultado é descartado e a árvore, encerrada.
+    if (!filhos.length) return {...saida, encerrado, confirmado: true, conhecidos: [], identidades: [], vivos: []};
+    if (!registradas.length) {
+      return {...saida, tipo: 'RESULTADO', encerrado, confirmado: false, conhecidos: conhecidosIniciais(), identidades: [], vivos: filhos.filter(vivo)};
+    }
+    // Conclusão só com a árvore inteira ausente: descendentes e grupo, pela identidade registrada.
+    let vivosResultado = null;
+    try { vivosResultado = arvore.vivos([...new Set(filhos)], registradas); } catch { vivosResultado = null; }
+    if (!Array.isArray(vivosResultado)) {
+      return {...saida, encerrado, confirmado: false, conhecidos: conhecidosIniciais(), identidades: [...registradas], vivos: filhos.filter(vivo)};
+    }
+    if (!vivosResultado.length) return {...saida, encerrado, confirmado: true, conhecidos: conhecidosIniciais(), identidades: [...registradas], vivos: []};
     saida = {tipo: 'FILHO_SOBREVIVENTE'};
   }
-  // Fotografia antes de matar: os descendentes ainda estão ligados à raiz.
   const raizes = [...new Set(filhos)];
-  let fotografia = [];
+  let fotografia = [...registradas];
   if (raizes.length) {
-    try { fotografia = arvore.fotografar(raizes) ?? []; } catch { fotografia = []; }
-    try { arvore.encerrar(raizes, fotografia); } catch { /* a confirmação decide */ }
+    let atuais = null;
+    try { atuais = arvore.fotografar(raizes); } catch { atuais = null; }
+    if (atuais == null) {
+      fotografia = [...registradas];
+    } else {
+      const atuaisId = identidadesDeFoto(atuais);
+      const ainda = raizesComIdentidade(raizes, registradas, atuaisId);
+      fotografia = [
+        ...registradas.filter((reg) => ainda.includes(reg.pid) || !raizes.includes(reg.pid)),
+        ...atuaisId.filter((a) => ainda.includes(a.pid) || ainda.some((r) => a.pgid === r)),
+      ];
+    }
+    if (fotografia.length) {
+      try { arvore.encerrar(raizes, fotografia); } catch { /* a confirmação decide */ }
+    }
   }
   cancelar.abort();
   let graca;
   await Promise.race([execucao, new Promise((r) => { graca = setTimeout(r, msGraca); })]);
   clearTimeout(graca);
-  // Filhos registrados durante a graça também entram na consulta.
-  const conhecidos = [...new Set([...raizes, ...fotografia, ...filhos])];
-  if (!conhecidos.length) return {...saida, encerrado, confirmado: true, conhecidos, vivos: []};
+  const conhecidos = [...new Set([...raizes, ...pidsDaFotografia(fotografia), ...filhos])];
+  const identidades = identidadesDeFoto(fotografia);
+  if (!conhecidos.length) return {...saida, encerrado, confirmado: true, conhecidos, identidades, vivos: []};
   let vivos = null;
-  try { vivos = arvore.vivos([...new Set(filhos)], conhecidos); } catch { vivos = null; }
+  try { vivos = arvore.vivos([...new Set(filhos)], identidades.length ? identidades : registradas); } catch { vivos = null; }
   const confirmado = Array.isArray(vivos);
-  return {...saida, encerrado, conhecidos, confirmado, vivos: confirmado ? vivos : conhecidos.filter(vivo)};
+  return {...saida, encerrado, conhecidos, identidades, confirmado, vivos: confirmado ? vivos : conhecidos.filter(vivo)};
 }
 
 const STATUS = ['SUCESSO', 'FAIL', 'BLOCKED', 'COTA', 'NEEDS_DECISION', 'INCONCLUSIVO', 'DUVIDA'];
@@ -340,7 +391,7 @@ export async function executarBloco(opcoes = {}) {
     aoMarcar('DEPOIS_DE_INVOCAR');
     const ms = Math.max(0, agora() - t0);
 
-    if (saida.tipo !== 'RESULTADO' || saida.vivos.length) {
+    if (saida.tipo !== 'RESULTADO' || saida.confirmado !== true || saida.vivos.length) {
       // Tempo real até o encerramento (graça incluída), nunca 0, somado ao orçamento do bloco.
       const decorrido = Math.max(1, ms);
       registrarTempo(estado, decorrido);
@@ -362,7 +413,7 @@ export async function executarBloco(opcoes = {}) {
       j.ultimaAcao.status = 'DESCONHECIDA';
       j.filhos = saida.vivos;
       // PIDs conhecidos da sessão: a recuperação humana reconsulta a árvore antes de liberar.
-      j.arvore = saida.conhecidos.length ? {conhecidos: saida.conhecidos} : null;
+      j.arvore = saida.conhecidos.length ? {conhecidos: saida.conhecidos, ...(saida.identidades?.length ? {identidades: saida.identidades} : {})} : null;
       return parar(par(motivo), {recuperacao: true, ...(saida.vivos.length ? {pids: saida.vivos} : {})});
     }
     const v = saida.valor;
@@ -450,8 +501,11 @@ export function recuperar(dir, {execucaoId, efeito, evidencia, justificativa, ag
   if (u.execucaoId !== execucaoId) return par('EXECUCAO_DIVERGENTE');
   // Árvore da sessão reconsultada pelos PIDs conhecidos e seus descendentes; sem resposta, não libera.
   const conhecidos = [...new Set([...(j.arvore?.conhecidos ?? []), ...(j.filhos ?? [])])];
+  const identidades = Array.isArray(j.arvore?.identidades) ? j.arvore.identidades : [];
   let vivos = [];
-  if (conhecidos.length) { try { vivos = arvore.vivos(conhecidos, conhecidos); } catch { vivos = null; } }
+  if (conhecidos.length) {
+    try { vivos = arvore.vivos(conhecidos, identidades.length ? identidades : conhecidos); } catch { vivos = null; }
+  }
   if (!Array.isArray(vivos)) return par('ARVORE_NAO_CONFIRMADA', {pids: conhecidos});
   if (vivos.length) return par('FILHO_SOBREVIVENTE', {pids: vivos});
   if (!dono) {

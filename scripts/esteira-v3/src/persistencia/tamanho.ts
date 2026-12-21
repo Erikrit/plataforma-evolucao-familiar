@@ -51,7 +51,7 @@ export function conferirLimiteArmazenamento(
 ): { ok: true; bytes: number } | { ok: false; motivo: string } {
   const medido = tamanhoDir(dir);
   if (!medido.ok) return medido;
-  if (medido.bytes > limite) return { ok: false, motivo: "LIMITE_ARMAZENAMENTO" };
+  if (medido.bytes >= limite) return { ok: false, motivo: "LIMITE_ARMAZENAMENTO" };
   return medido;
 }
 
@@ -61,6 +61,6 @@ export function conferirQuotaGlobal(
 ): { ok: true; bytes: number } | { ok: false; motivo: string } {
   const medido = tamanhoDir(raiz);
   if (!medido.ok) return medido;
-  if (medido.bytes > limite) return { ok: false, motivo: "QUOTA_GLOBAL" };
+  if (medido.bytes >= limite) return { ok: false, motivo: "QUOTA_GLOBAL" };
   return medido;
 }

@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SLUG_EXECUCAO } from "./constantes.ts";
+import { fronteiraComprovada } from "../ambiente/fronteira.ts";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 
 export function raizRuntimePadrao(): string {
-  if (process.env.EST_V3_ISOLADO === "1") return "/work";
+  if (fronteiraComprovada()) return "/work";
   return resolve(aqui, "..", "..", "..", "..", ".esteira-local", "est-v3");
 }
 
@@ -54,7 +55,7 @@ function dentroDe(base: string, alvo: string): boolean {
 }
 
 function raizPermitida(abs: string): boolean {
-  if (process.env.EST_V3_ISOLADO === "1" && (mesmoCaminho(abs, "/work") || dentroDe("/work", abs))) {
+  if (fronteiraComprovada() && (mesmoCaminho(abs, "/work") || dentroDe("/work", abs))) {
     return true;
   }
   const padrao = resolve(raizRuntimePadrao());

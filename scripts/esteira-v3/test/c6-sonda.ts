@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { fronteiraComprovada } from "../src/ambiente/fronteira.ts";
+
+if (!fronteiraComprovada()) {
+  console.error("ISOLAMENTO_INDISPONIVEL");
+  process.exit(1);
+}
 
 const modo = process.argv[2] ?? "";
 const alvo = process.argv[3] ?? "";

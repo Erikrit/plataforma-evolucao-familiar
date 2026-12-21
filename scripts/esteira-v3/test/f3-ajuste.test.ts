@@ -443,7 +443,7 @@ test("F3-AJUSTE: retenção recusa metadado inválido, link, quota e erro de med
     { encoding: "utf8", cwd: raizPkg },
   );
   assert.equal(cli.status, 1);
-  assert.match(cli.stdout, /RAIZ_NAO_PERMITIDA/);
+  assert.match(`${cli.stdout}${cli.stderr}`, /ISOLAMENTO_INDISPONIVEL/);
 });
 
 function cenarioCt(sol: string) {
@@ -699,7 +699,7 @@ test("F3-AJUSTE: meta TERMINADA sem checkpoint fim e CLI acima de D13 falham fec
     { encoding: "utf8", cwd: raizPkg },
   );
   assert.equal(cliDecisao.status, 1);
-  assert.match(`${cliDecisao.stdout}${cliDecisao.stderr}`, /ENTRADA_ACIMA_DO_LIMITE/);
+  assert.match(`${cliDecisao.stdout}${cliDecisao.stderr}`, /ISOLAMENTO_INDISPONIVEL/);
 
   const grandeFixture = join(raiz, "fixture-grande.json");
   writeFileSync(grandeFixture, `${"y".repeat(256 * 1024 + 1)}`);
@@ -718,5 +718,5 @@ test("F3-AJUSTE: meta TERMINADA sem checkpoint fim e CLI acima de D13 falham fec
     { encoding: "utf8", cwd: raizPkg },
   );
   assert.equal(cliFixture.status, 1);
-  assert.match(`${cliFixture.stdout}${cliFixture.stderr}`, /ENTRADA_ACIMA_DO_LIMITE/);
+  assert.match(`${cliFixture.stdout}${cliFixture.stderr}`, /ISOLAMENTO_INDISPONIVEL/);
 });

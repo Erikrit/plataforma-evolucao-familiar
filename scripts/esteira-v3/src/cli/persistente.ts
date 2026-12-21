@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { recusarForaDaFronteira } from "../ambiente/fronteira.ts";
 import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
 import { recusarExecutorReal } from "../efeitos/executor-falso.ts";
 import { LIMITES_PROVISORIOS } from "../contrato/limites.ts";
@@ -45,12 +46,17 @@ async function main(): Promise<void> {
   if (args.includes("--executor-real") || args.includes("--claude") || args.includes("--cursor")) {
     recusarExecutorReal(args.find((a) => a.startsWith("--")) ?? "desconhecido");
   }
+  recusarForaDaFronteira();
   if (args.includes("--raiz")) {
     console.log(JSON.stringify({ ok: false, motivo: "RAIZ_NAO_PERMITIDA" }));
     process.exit(1);
   }
   const execucaoId = arg(args, "--execucao");
   if (!execucaoId) uso();
+  const fixturePath = arg(args, "--fixture");
+  const decPath = arg(args, "--decisao");
+  if (fixturePath) lerJsonLimitado(resolve(fixturePath), LIMITE_FIXTURE);
+  if (decPath) lerJsonLimitado(resolve(decPath), LIMITE_DECISAO);
 
   if (args.includes("--recuperar-lock")) {
     const r = await recuperarExecucaoOrfa(execucaoId);
@@ -64,7 +70,6 @@ async function main(): Promise<void> {
   }
   if (args.includes("--retomar")) {
     let decisaoHumana: unknown;
-    const decPath = arg(args, "--decisao");
     if (decPath) {
       decisaoHumana = lerJsonLimitado(resolve(decPath), LIMITE_DECISAO);
     }
@@ -75,7 +80,6 @@ async function main(): Promise<void> {
     process.exit(r.ok ? 0 : 1);
   }
   if (args.includes("--iniciar")) {
-    const fixturePath = arg(args, "--fixture");
     if (!fixturePath) uso();
     const cenario = lerJsonLimitado(resolve(fixturePath), LIMITE_FIXTURE);
     const r = await iniciarExecucaoPersistente(execucaoId, cenario);

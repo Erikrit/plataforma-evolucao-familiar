@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { recusarForaDaFronteira } from "../ambiente/fronteira.ts";
 import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
 import { recusarExecutorReal } from "../efeitos/executor-falso.ts";
 import { executarDryRun } from "../grafo/grafo.ts";
@@ -25,6 +26,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
   }
+  recusarForaDaFronteira();
 
   let fixturePath = fileURLToPath(
     new URL("../../fixtures/envelope-ok.json", import.meta.url),
