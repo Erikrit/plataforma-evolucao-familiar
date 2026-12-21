@@ -107,8 +107,9 @@ const TETOS = {
 
 assert.equal(
   createHash("sha256").update(JSON.stringify(jogo.fases.map((f) => configDoNivel(f.configuracao, "facil").cenarios))).digest("hex"),
-  "2bba849c1c765da4d5ea984809b47bf1c0a41b17fd1c37f6c5c70a06e6e7a272",
-  "Fácil aceito na V2 intacto",
+  // 14m: só a f6 mudou (terceiro pedido com três tipos, mesma quantidade), para a composição não cair da f5.
+  "23c372217811a3de81b367defbcc6b9d3fc5c71e2dcd335d88d4b73d34f8b627",
+  "Fácil aceito na V2, salvo a f6 do 14m",
 );
 
 const vistos = new Map();
@@ -149,13 +150,44 @@ for (const fase of jogo.fases) {
   }
 }
 
-const regua = avaliarNiveisCatalogo([jogo]);
-// Achado de desafio com pendência registrada (14b) fica com o ticket dono, como no portão da régua; qualquer outro reprova.
+/**
+ * Achado de desafio com pendência registrada (14b) fica com o ticket dono, como no portão da régua; qualquer outro
+ * reprova. Devolve os achados sem dono, os com dono e os ids registrados para a Feira que não aparecem mais.
+ */
+function conferirRegua(catalogo, pendencias) {
+  const { achados } = avaliarNiveisCatalogo([catalogo]);
+  const comDono = achados.filter((a) => pendenciaDoAchado(a, pendencias));
+  const ids = new Set(achados.map((a) => a.id));
+  const obsoletos = pendencias.filter((p) => p.jogo === catalogo.id).flatMap((p) => p.ids.filter((id) => !ids.has(id)));
+  return { semDono: achados.filter((a) => !comDono.includes(a)).map((a) => `${a.id}: ${a.detalhe}`), comDono, obsoletos };
+}
+
+// GOV-JOG-19-09: contrato da exceção, com a f6 de antes do 14m (composição 5 → 4 no Fácil).
+{
+  const idF6 = "feira-quintal|facil|f6|v0|desafio";
+  const f6Antes = [[[5, 0, 0], [0, 5, 0], [3, 0, 2]], [[0, 5, 0], [0, 0, 5], [0, 3, 2]]];
+  const antigo = {
+    ...jogo,
+    fases: jogo.fases.map((f) => (f.numero === 6 ? { ...f, configuracao: { ...f.configuracao, cenarios: f6Antes } } : f)),
+  };
+  const dono = (ids) => [{ ticket: "14x", jogo: jogo.id, ids }];
+  const conhecido = conferirRegua(antigo, dono([idF6]));
+  assert.deepEqual([conhecido.semDono, conhecido.comDono.map((a) => a.id)], [[], [idF6]], "id conhecido fica pendente com o dono");
+  assert.notDeepEqual(conferirRegua(antigo, dono(["feira-quintal|facil|f7|v0|desafio"])).semDono, [], "outro id não cobre o achado");
+  assert.equal(pendenciaDoAchado({ id: idF6, criterio: "integridade" }, dono([idF6])), undefined, "critério fora do desafio não tem dono");
+  assert.notDeepEqual(conferirRegua(antigo, []).semDono, [], "retirar o id antes de corrigir reprova");
+  assert.deepEqual(conferirRegua(jogo, dono([idF6])).obsoletos, [idF6], "id corrigido e ainda registrado fica à vista");
+}
+
 const { pendencias } = JSON.parse(readFileSync(new URL("./regua-niveis-migrados.json", import.meta.url), "utf8"));
-const registrado = (a) => Boolean(pendenciaDoAchado(a, pendencias));
-assert.deepEqual(regua.achados.filter((a) => !registrado(a)).map((a) => `${a.id}: ${a.detalhe}`), [], "régua por nível estrita na Feira");
-const comDono = regua.achados.filter(registrado).length;
-if (comDono) console.log(`Feira: ${comDono} achado(s) de desafio com ticket dono (regua-niveis-migrados.json), sem aprovação.`);
+const regua = conferirRegua(jogo, pendencias);
+assert.deepEqual(regua.semDono, [], "régua por nível estrita na Feira");
+assert.deepEqual(regua.obsoletos, [], "pendência da Feira sem achado: retirar o id de regua-niveis-migrados.json");
 
 console.log("FEI-ACE: 15 fases, referências, conferência por tipo, avanço único e limite da cesta.");
-console.log("PIL-P03-06: 4 níveis × 15 fases, composição por nível, tetos, sem repetição e régua por nível sem achados.");
+if (regua.comDono.length) {
+  const donos = [...new Set(regua.comDono.map((a) => pendenciaDoAchado(a, pendencias).ticket))].join(", ");
+  console.log(`PIL-P03-06: 4 níveis × 15 fases, composição por nível, tetos e sem repetição; régua por nível NÃO APROVADA: ${regua.comDono.length} achado(s) de desafio com dono (${donos}).`);
+} else {
+  console.log("PIL-P03-06: 4 níveis × 15 fases, composição por nível, tetos, sem repetição e régua por nível sem achados.");
+}

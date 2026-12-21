@@ -14,7 +14,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/piloto-01/14m-desafio-fiscalizados.md` | PENDING | 14b, 14k |
+| `docs/esteira/tickets/piloto-01/14r-trilha-passagem-movel.md` | PENDING | 14m |
 
 ## Em andamento
 

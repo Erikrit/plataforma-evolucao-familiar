@@ -222,6 +222,17 @@ const FIGURAS = {
       [66, 40], [66, 14], [76, 14], [76, 24], [86, 24], [86, 14], [96, 14], [96, 96], [60, 96], [60, 76], [40, 76], [40, 96],
     ),
   },
+  // PILOTO-01, ticket 14m (GOV-JOG-19-05): Expert f3 com caminho não previsível a 14 pontos, sem repetir figura de outro nível.
+  escola: {
+    nome: "Escola",
+    simbolo: "🏫",
+    contorno: poligono([8, 94], [8, 46], [30, 46], [30, 30], [50, 10], [70, 30], [70, 46], [92, 46], [92, 94], [58, 94], [58, 72], [42, 72], [42, 94]),
+  },
+  borboleta: {
+    nome: "Borboleta",
+    simbolo: "🦋",
+    contorno: poligono([50, 30], [70, 8], [94, 16], [90, 46], [70, 52], [88, 80], [66, 92], [50, 66], [34, 92], [12, 80], [30, 52], [10, 46], [6, 16], [30, 8]),
+  },
   sol8: { nome: "Sol", simbolo: "☀️", contorno: raios(8, 47, 34) },
   sol9: { nome: "Sol", simbolo: "☀️", contorno: raios(9, 47, 34) },
   sol10: { nome: "Sol", simbolo: "☀️", contorno: raios(10, 47, 32) },
@@ -324,7 +335,7 @@ const PLANOS_NIVEIS = {
     [27, "sol9", "aviao"], [28, "robo", "castelo"], [29, "robo", "castelo"], [30, "cacto", "estrela8"], [30, "sol10", "castelo"],
   ],
   expert: [
-    [10, "raio", "barraca"], [12, "trem", "tulipa"], [14, "camiseta", "casaChamine"], [16, "estrela7", "estrela6"], [18, "sol8", "cacto"],
+    [10, "raio", "barraca"], [12, "trem", "cogumelo"], [14, "escola", "borboleta"], [16, "estrela7", "estrela6"], [18, "sol8", "cacto"],
     [20, "aviao", "sol9"], [22, "sol10", "estrela10"], [24, "robo", "castelo"], [26, "estrela12", "estrela13"], [27, "robo", "castelo"],
     [28, "estrela13", "estrela14"], [29, "estrela13", "estrela14"], [30, "robo", "estrela12"], [30, "estrela13", "estrela14"], [30, "sol15", "estrela15"],
   ],

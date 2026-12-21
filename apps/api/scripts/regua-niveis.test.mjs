@@ -1965,9 +1965,10 @@ test("Ligue os Pontos: mais pontos num caminho previsível não somam escolhas; 
   assert.deepEqual(medio.filter((a) => a.criterio === "piso").map((a) => a.fase).slice(0, 3), [1, 2, 4]);
 });
 
-test("Ligue os Pontos no catálogo: todas as variantes medidas em escolhas; Expert f2–f3 previsível fica com dono", () => {
+test("Ligue os Pontos no catálogo: todas as variantes medidas em escolhas; Expert f2–f3 sem caminho previsível (14m)", () => {
   const jogo = real.jogos.find((j) => j.id === "ligue-pontos");
   for (const nivel of NIVEIS) for (const f of jogo.niveis[nivel]) assert.ok(f.variantes.every((v) => Number.isInteger(v.metricas.escolhas)), `${nivel} f${f.fase}`);
-  assert.deepEqual(desafioDe(real, "ligue-pontos").map((a) => a.id), ["ligue-pontos|expert|f2|v0|piso|escolhas", "ligue-pontos|expert|f3|v0|marco|escolhas"]);
+  for (const f of jogo.niveis.expert.slice(1, 3)) assert.ok(f.variantes.every((v) => v.metricas.escolhas >= 6), `expert f${f.fase}: escolhas`);
+  assert.deepEqual(desafioDe(real, "ligue-pontos").map((a) => a.id), []);
   assert.deepEqual(semDono("ligue-pontos"), []);
 });

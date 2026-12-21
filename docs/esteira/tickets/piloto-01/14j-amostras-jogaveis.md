@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n, 14o
+**Bloqueado por:** 14, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14k, 14l, 14m, 14n, 14o, 14r
 
-**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m, 14n e 14o concluídos. Aprovação L2 GOV-JOG-19-01..03.
+**Condição de liberação:** 14 reaceito, 14b–14i, 14k, 14l, 14m, 14n, 14o e 14r concluídos. Aprovação L2 GOV-JOG-19-01..03.
 
 **Risco:** baixo (verificação; correções viram tickets próprios).
 
@@ -40,4 +40,4 @@ Conferir 14c: pares normais e figura↔silhueta inequívocos (sem vazamento de n
 
 ## Complemento GOV-JOG-20-01 — Trilha
 
-Após 14m, retestar 25 casos e a cobertura dos quatro níveis; passagem fechada não permite atravessar/coletar, aberta é transitável após ação intencional, zona de espera segura, janela legível sem reação fina, normal/reduzido, tecla/toque, troca de destino em movimento, pausa/retomada, retrato/paisagem. Confirmar objetivo e dica coerentes e amostras de curva/solução. Busca amostrada ≠ prova formal; não dar PASS por timeout ou somente contagem. Manter E2E integral e evidência sem inventar testes humanos.
+Após 14r (delta Trilha fatiado do 14m), retestar 25 casos e a cobertura dos quatro níveis; passagem fechada não permite atravessar/coletar, aberta é transitável após ação intencional, zona de espera segura, janela legível sem reação fina, normal/reduzido, tecla/toque, troca de destino em movimento, pausa/retomada, retrato/paisagem. Confirmar objetivo e dica coerentes e amostras de curva/solução. Busca amostrada ≠ prova formal; não dar PASS por timeout ou somente contagem. Manter E2E integral e evidência sem inventar testes humanos.

@@ -1,6 +1,8 @@
 # 14m — Desafio dos títulos fiscalizados: Trilha nos quatro níveis, Histórias, Feira e Pontos
 
-**Status:** PENDING
+**Status:** COMPLETED — 20/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); base b8633b52257bbeca70cd07d92f26f24dd14e03c3. Delta Trilha no 14r.
+
+**QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 14b, 14k
 
@@ -22,10 +24,33 @@ Reproduzir: `npm run regua:niveis -w @pef/api -- --jogo <id>`.
 
 ## Critérios
 
-- [ ] Trilha Médio, Difícil e Expert crescem cedo (f1 → f5) em desvios obrigatórios ou em pedras/contorno relevantes, sem precisão motora ou cronômetro; f6–15 e Expert sem regressão; provas de desvio e simulação do 14a/14k verdes.
-- [ ] Histórias Expert com piso e marcos do 14b (candidatos: posições com mais de uma peça e intrusas plausíveis), distinto do Difícil desde a f1.
-- [ ] Feira Fácil sem queda de composição na trilha, mantendo o desenho do ticket 05 (nível sobe composição, fase sobe quantidade).
-- [ ] Retirar as pendências correspondentes de `regua-niveis-migrados.json`; régua estrita com zero achados nesses títulos; QG-1, revisão e verificador; amostras no 14j e aceite humano onde a fase alterada tinha aceite.
+- [ ] ~~Trilha Médio, Difícil e Expert crescem cedo (f1 → f5) em desvios obrigatórios ou em pedras/contorno relevantes, sem precisão motora ou cronômetro; f6–15 e Expert sem regressão; provas de desvio e simulação do 14a/14k verdes.~~ Transferido ao [14r](14r-trilha-passagem-movel.md) com os 3 ids e o GOV-JOG-20-01 (ver Fatiamento).
+- [x] Histórias Expert com piso e marcos do 14b (candidatos: posições com mais de uma peça e intrusas plausíveis), distinto do Difícil desde a f1.
+- [x] Feira Fácil sem queda de composição na trilha, mantendo o desenho do ticket 05 (nível sobe composição, fase sobe quantidade).
+- [x] Ligue os Pontos Expert f2 e f3 com escolhas no piso e no marco (Complemento 14n).
+- [x] Retirar as pendências correspondentes de `regua-niveis-migrados.json`; régua estrita com zero achados nesses títulos; QG-1, revisão e verificador; amostras no 14j e aceite humano onde a fase alterada tinha aceite (pendentes no 14j e no humano).
+
+## Fatiamento (20/12/2026)
+
+O delta Trilha (primeiro critério, 3 ids e toda a seção GOV-JOG-20-01) foi para o [14r](14r-trilha-passagem-movel.md), com 14j e 19 dependentes, sem nova demanda nem reabrir 14k. Motivo: a passagem móvel pede estado no tempo no motor puro e na validação da API, render e entrada (toque/teclado) na web, movimento reduzido, pausa, dicas, objetivo por cenário, métrica temporal na régua, varredura das 120 variantes e os 25 casos do 14k, cada um com teste vermelho antes. São várias sessões, e o 14m já cobria três outros títulos.
+
+## Decisões de implementação
+
+- [histórias] Expert f1 a f8 ganham uma intrusa plausível a mais por história: plausíveis por história 1 nas f1–f6 e 2 nas f7–f8 (a f6 mantém também a intrusa não plausível), do mesmo cenário e fora da cadeia; cenas, pistas e nomes ocultos intactos. Candidatos 4, 4, 5, 5, 6, 6, 7, 7 (Difícil 3, 3, 3, 4, 4, 5, 5, 6). Figuras do vocabulário revisado, com objeto para o leitor de tela e Twemoji local.
+- [feira] Fácil f6: terceiro pedido [3, 0, 2] → [2, 1, 2] e [0, 3, 2] → [1, 2, 2]: mesmos 15 itens e pico 5, composição 4 → 5. Hash do Fácil atualizado de propósito no check-feira; referências FEI-03 (f3, f8, f13) intactas.
+- [check-feira] GOV-JOG-19-09: contrato da exceção com a f6 antiga (id conhecido fica com o dono; outro id e lista vazia reprovam; id corrigido e ainda registrado reprova) e mensagem final condicionada aos achados com dono.
+- [pontos] Expert f2: tulipa → cogumelo a 12 pontos (escolhas 8, curvas 10, sem repetir solução). Expert f3: duas figuras novas a 14 pontos, Escola 🏫 (curvas 13, escolhas 9) e Borboleta 🦋 (14, 7), porque nenhuma existente cumpria escolhas ≥ 6, curvas ≥ Difícil e solução não repetida (conferido de novo nesta sessão).
+- [trilha] Fatiada ao 14r (ver Fatiamento).
+
+## Evidências
+
+- Régua: historias-cenas, feira-quintal e ligue-pontos PASS estrito, 0 achados; restam só os 3 ids da Trilha com dono 14r; portão incremental PASS.
+- check-feira PASS, com o contrato GOV-JOG-19-09; test:regua-niveis 119/119.
+- QG-1 PASS (lint, typecheck, testes-afetados, authz, check-e4, check-e5, regua-jogos, regua-niveis, smoke-lan-sug): `sha256:bff1352ff05b7d94c35b67a22904ed14e61fde53d6a58347df153ac5b3250cf9` (`docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T23-54-34-920Z.json`). Revisão: Padrões sem violação, Especificação sem ausência (divergências menores corrigidas). Verificador PASS.
+- Fora do QG: `check:catalogo-visual` falha por assert em arquivo web não tocado (/Sequência/), anterior a este ticket.
+- Pendente humano: intrusas novas de Histórias Expert, f6 do Fácil da Feira (fase aceita na V2) e figuras Escola, Borboleta e cogumelo do Pontos Expert; amostras no 14j.
+
+**mensagemCommit:** feat(jogos): Histórias, Feira e Pontos voltam a crescer no desafio
 
 ## Complemento GOV-JOG-19-07
 
