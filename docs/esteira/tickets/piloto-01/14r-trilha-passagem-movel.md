@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14m
+**Bloqueado por:** 14m, 14w
 
-**Condição de liberação:** 14m concluído. Delta Trilha fatiado do 14m em 20/12/2026 pela regra do próprio 14m ("Se escopo comprovadamente excessivo, fatiar apenas delta Trilha com dono explícito, 14j/19 dependentes, sem nova demanda ou reabrir 14k"). Sem nova aprovação: a direção e o detalhamento já constam aprovados no 14m.
+**Condição de liberação:** GOV-JOG-21-05: 14w concluído com escopo e dependências reconciliados.  14m concluído. Delta Trilha fatiado do 14m em 20/12/2026 pela regra do próprio 14m ("Se escopo comprovadamente excessivo, fatiar apenas delta Trilha com dono explícito, 14j/19 dependentes, sem nova demanda ou reabrir 14k"). Sem nova aprovação: a direção e o detalhamento já constam aprovados no 14m.
 
 **Risco:** medio (motor da Trilha, render, entrada e validação da API; sem schema, autorização ou dados reais). Mudança em fase aceita pede o aceite aplicável.
 
@@ -41,3 +41,7 @@ Se ainda exceder uma sessão, fatiar apenas por achado concreto (por exemplo: mo
 ## Deliberação posterior — GOV-JOG-21-01..04 (21/12)
 
 Parecer consolidado em [14m](14m-desafio-fiscalizados.md). Decisões editoriais e técnicas L2 encaminhadas; evidências, ressalvas, reaceites materiais aplicáveis e calibração profissional preservados. Fatiamento ratificado; executar critérios vigentes, sem novo aceite de conceito.
+
+## Suspensão por revisão de estratégia — GOV-JOG-21-05 (21/12/2026)
+
+Não executar o escopo antigo antes do 14w; preservar todos os achados, mas recalibrar ou transferir os critérios de design conforme conceito aceito e [nova esteira](../../ESTEIRA-JOGOS.md). A antiga autorização de início imediato e os parâmetros rígidos deixam de valer como ordem de execução. Nenhuma deficiência, aceite ou obrigação de prova é dispensada.

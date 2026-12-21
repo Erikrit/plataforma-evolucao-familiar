@@ -42,7 +42,7 @@ Portões de planejamento são pareceres com evidências e decisões, não os QG 
 | QP2 | pareceres das especialidades relevantes, alternativas, critérios observáveis, riscos e adaptação |
 | QP3 | fluxo/protótipo quando material; validar padrões e evolução justificada; mostrar exemplos representativos |
 | QP4 | Auditor revisa independentemente a revisão consolidada; achados com critério, caso concreto, dono e encaminhamento; evidência insuficiente não é aprovação |
-| QP5 | Presidente decide somente questões L3, novos conceitos e metodologia não aprovada; L1/L2 dentro da autonomia, com registro de decisão |
+| QP5 | Presidente decide somente questões L3, novos conceitos (exceto jogos delegados em GOV-JOG-21-05) e metodologia não aprovada; L1/L2 dentro da autonomia, com registro de decisão |
 | QP6 | especificação aprovada, referências, critérios de aceite e limites; adotar por triagem curta; não repetir sabatina/planejamento; sucessão de demanda ativa somente por autorização humana registrada |
 
 O Guardião e Auditor emitem pareceres sem veto unilateral. Padrões divergentes seguem ao dono; é permitida evolução justificada e registrada dentro de L1/L2. Conflitos materiais de pilares/princípios seguem ao Diretor; proteções e aprovações L3 seguem Governança. Diretor organiza até três tentativas de correção por causa raiz, sem repetir pareceres válidos; depois encaminha diagnóstico. Não converter segurança ou decisão humana faltante em aprovação por consenso. Para execução simples, usar apenas portões aplicáveis; não impor cerimônia.
@@ -69,3 +69,7 @@ A [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) formaliza o retorno de b
 ## Verificação de instalação
 
 Executar `npm run esteira:sincronizar` e `npm run esteira:validar`; os espelhos devem coincidir com as fontes. Uma sessão real deverá demonstrar a descoberta dos agentes, delegação independente e retorno dos pareceres. Não confundir validação estática com execução multiagente real.
+
+## Conselho em desenvolvimento de jogos — GOV-JOG-21-05
+
+Para jogos ativos e planejados, a [esteira especializada](../esteira/ESTEIRA-JOGOS.md) complementa este contrato: o Conselho lidera design e curadoria, organiza experimentos, propõe alternativas, mede resultados e escolhe/aperfeiçoa conceitos sob autoridade L2 delegada. O executor autorizado implementa o protótipo e alterações; especialistas podem executar testes locais isolados não mutantes em código/dados/Git, com fixtures falsas; a sessão principal consolida registros. Auditor independente do autor joga de fato, separa solução de desafio e não declara evidência ausente como PASS. Diretor aprova conceito dentro da delegação sem parar no Presidente; preserva escalada L3 e aceites de integração/final aplicáveis. Reusar QP0–QP6 como etapas e evidências existentes, sem nova sabatina, duplicação de documentos ou QG integral a cada rodada. O padrão anterior de aprovação humana de todo conceito cede somente neste escopo. Sem navegador ou independência necessária, BLOCKED. Não ampliar para --orquestrado antes de homologar e ativar EST-V3.

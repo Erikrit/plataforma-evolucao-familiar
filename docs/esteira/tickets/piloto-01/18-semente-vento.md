@@ -37,3 +37,7 @@ Um ticket por sessão. /implementar este ticket (tdd, QG-1, revisao-codigo, veri
 ## Complemento de aceite (GOV-JOG-19-01)
 
 Aplicar a régua 14b desde a integração, demonstrar piso e marcos por nível, solução e casos negativos representativos, amostras jogáveis nos quatro níveis (início/meio/fim e pontos de mudança, viewport móvel/desktop); atualizar matriz de todos os ativos finais para 19 e registrar aceite humano individual. Não repetir a auditoria geral nem declarar teste de dispositivo/infantil inexistente.
+
+## GOV-JOG-21-05 — nova metodologia
+
+Aplicar [esteira de jogos](../../ESTEIRA-JOGOS.md) e curadoria 14w: conceito delegado com prova real antes de geração de variantes; antigo protótipo é referência, não prova de JQ1/JQ2. Preservar aceite de integração aplicável.

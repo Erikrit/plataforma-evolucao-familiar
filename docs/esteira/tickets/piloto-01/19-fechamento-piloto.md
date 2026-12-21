@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18
+**Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18, 14t, 14u, 14v, 14w
 
-**Condição de liberação:** 01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
+**Condição de liberação:** GOV-JOG-21-05: 14w concluído com escopo e dependências reconciliados.  01–18, inclusive subtickets 11a/11b/11c/11d/11e, 14a e todos os lotes derivados da auditoria, concluídos; protótipos e aceites intermediários de produto aplicáveis registrados (09/12 e 13–18). Aceites finais já transferidos ao 19 não bloqueiam sua abertura; continuam obrigatórios no fechamento.
 
 **Fecha entrega:** sim
 

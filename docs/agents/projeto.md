@@ -35,7 +35,7 @@ Resumo; a regra está em `docs/produto/GOVERNANCA.md` §4–6.
 - Decisão `APROVADA` ou `DOCUMENTADA` vale até surgir conflito material novo.
 - Incerteza de autorização, saúde ou criança: `NEEDS_DECISION`; seguir só com o trabalho independente.
 
-- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [docs/agents/conselho-produto.md](conselho-produto.md); não acionar para ticket técnico READY. Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
+- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [docs/agents/conselho-produto.md](conselho-produto.md); não repetir planejamento em ticket técnico READY; exceção: etapas de design/curadoria/auditoria de jogos exigem atuação do Conselho durante a execução manual conforme [GOV-JOG-21-05](../esteira/ESTEIRA-JOGOS.md). Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
 
 ## Divisão do trabalho
 

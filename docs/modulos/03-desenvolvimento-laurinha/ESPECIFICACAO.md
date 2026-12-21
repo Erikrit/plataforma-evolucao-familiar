@@ -497,3 +497,7 @@ As novas inclusões e o reaceite de Canais do Jardim seguem exclusivamente a dec
 - **PIL-P03-11:** ambiente de testes restrito, dados fictícios; dispensar migração/backfill/reprocessamento de progresso antigo ou compatibilidade especial desnecessária. Reutilizar modelagem e preservar consistência dos novos dados, isolamento, idempotência e autorização. Sem reset/apagamento automático, deploy ou uso de dados reais.
 
 As regras acima prevalecem sobre cláusulas anteriores incompatíveis de REJ/P03, inclusive comparação ponto a ponto entre níveis. Mantêm-se aceites históricos, portões e demais princípios.
+
+### GOV-JOG-21-05 — esteira de qualidade e evolução dos jogos (21/12/2026)
+
+Presidente aprovou a [esteira especializada](../../esteira/ESTEIRA-JOGOS.md): objetivo pedagógico, design da mecânica, protótipo 12 amostras, auditoria jogável independente, aceite de conceito delegado L2, expansão 120 variantes e integração. Regras numéricas, limites de quantidade e mecânicas anteriores podem evoluir quando demonstrado ganho de desafio/valor, com critérios por mecânica, sem diminuir controles ou perder achados; preservar princípios, identidade, acessibilidade, segurança e aceites aplicáveis. Não gerar variantes antes de aceite e não manter jogo redundante ou trivial só por implementação anterior. PIL-P03-09..11 mantidos. 14t/u/v/w precedem os lotes 14r/14s e jogos pendentes; fechamento integral no 19. Decisões de conceito delegadas não exigem aceite presidencial individual; homologação final preservada. Nenhuma autorização de reset/deploy ou ativação EST-V3.

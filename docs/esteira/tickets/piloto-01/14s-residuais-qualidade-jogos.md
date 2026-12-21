@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14d, 14f, 14h, 14i, 14l, 14m, 14q
+**Bloqueado por:** 14d, 14f, 14h, 14i, 14l, 14m, 14q, 14w
 
-**Condição de liberação:** lotes técnicos acima concluídos; GOV-JOG-21-03. Independente do aceite humano 14 e de 14r; ordem preferida após 14r. 14j/19 e 15 dependem deste lote.
+**Condição de liberação:** GOV-JOG-21-05: 14w concluído com escopo e dependências reconciliados.  lotes técnicos acima concluídos; GOV-JOG-21-03. Independente do aceite humano 14 e de 14r; ordem preferida após 14r. 14j/19 e 15 dependem deste lote.
 
 **Risco:** medio (métricas, conteúdo, tempo, testes/visual; sem schema/autorização, dados reais ou alteração estrutural).
 
@@ -17,3 +17,7 @@
 - [ ] **E2E Labirinto:** reproduzir `e2e-tempo-jogos` em build atual. Causa provável: teste exige célula destacada após PRIMEIRA Dica, regra da web oferece orientação sem destaque no primeiro e destaca no segundo; M03 PIL-P03-07 prevalece. Corrigir teste para conferir texto/zero destaque no 1º, fechar e reabrir sem movimento, no 2º célula e direção corretas; não mudar jogo para satisfazer assert antigo. Se ainda falhar, diagnosticar/corrigir causa real. Conferir suíte e amostras de Entrega com caminhos falsos.
 - [ ] **Check visual:** `check:catalogo-visual` falha em /Sequência/ (título removido autorizadamente) e contém assert de layout/navegação antigos. Reconciliar todos com contrato atual; conferir ativos/arquivados ausentes, responsividade, navegação, catálogo/atividades e controle, substituir por testes equivalentes/reforçados, jamais retirar cobertura só para PASS. Executar check atual e evidenciar.
 - [ ] Reexecutar testes focais, régua estrita, negativos e QG-1/críticos/revisão/verificador; QG-2 pelo gatilho. Achado real adicional com dono e teste antes 19; se escopo excessivo, dividir somente causa concreta. 14j/19 validam amostras/aceite e Canais E2E integral. Sem deploy/reset/migração de dados fictícios ou novo aceite inventado.
+
+## Suspensão por revisão de estratégia — GOV-JOG-21-05 (21/12/2026)
+
+Não executar o escopo antigo antes do 14w; preservar todos os achados, mas recalibrar ou transferir os critérios de design conforme conceito aceito e [nova esteira](../../ESTEIRA-JOGOS.md). A antiga autorização de início imediato e os parâmetros rígidos deixam de valer como ordem de execução. Nenhuma deficiência, aceite ou obrigação de prova é dispensada.

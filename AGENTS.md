@@ -53,3 +53,7 @@ Se uma decisão já consta aprovada na fonte canônica, não solicitar nova apro
 ## Segurança e autorização
 
 Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. **Autorização de 13/12/2026:** A sessão principal pode realizar commit e push automático exclusivamente para `origin/develop` pelo publicador controlado da esteira, após portões aplicáveis e verificador PASS, com escopo explícito e sem alterações alheias. Comandos Git diretos de commit/push, MCP de escrita remota, merge, PR, tags, releases, deploy e operações destrutivas continuam bloqueados. Publicação de ticket intermediário não é aceite final. Não contornar hooks/restrições.
+
+### Jogos — participação ativa da Governança
+
+Na execução manual de tickets de jogos, ler `docs/esteira/ESTEIRA-JOGOS.md` (GOV-JOG-21-05). O Conselho assume design, curadoria e aceite delegado de conceito, com auditoria jogável independente, antes de gerar variantes. Não pedir ao Presidente novo aceite de cada conceito dentro da delegação. Reprovações, limites, portões de engenharia, aceites de integração/final e regras de publicação preservados; não ativar EST-V3 por esta decisão.

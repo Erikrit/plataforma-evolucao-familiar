@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14m COMPLETED técnico; GOV-JOG-21-01..04 resolve ratificações L2 e fatiamento 14r. Próximo 14r (Trilha), 14s resíduos focais independente; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15/14j/19 dependem correções e aceites. Validação agrupada das mudanças materiais/curadoria e revisão profissional no 14j/19.",
-  "atualizadoEm": "2026-12-21T12:01:28.444Z",
+  "proximaAcao": "PILOTO-01: GOV-JOG-21-05 aprova esteira especializada de jogos. Próximo 14t laboratório local; depois 14u Cobrinha, 14v Trilha, 14w curadoria e reconciliação. 14r/14s suspensos pela dependência 14w; 14 PENDING_HUMAN preservado. 14j/15–19 aguardam critérios e aceites aplicáveis; 19 único fechamento integral.",
+  "atualizadoEm": "2026-12-21T20:08:34Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 43 tickets planejados após 14p–14s; lotes adicionais somente por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 47 tickets planejados após 14t–14w; nova esteira GOV-JOG-21-05, lotes adicionais só por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14m COMPLETED técnico; GOV-JOG-21-01..04 resolve ratificações L2 e fatiamento 14r. Próximo 14r (Trilha), 14s resíduos focais independente; 14 PENDING_HUMAN aguarda reaceite 14+14o; 15/14j/19 dependem correções e aceites. Validação agrupada das mudanças materiais/curadoria e revisão profissional no 14j/19.",
+    "proximaAcao": "PILOTO-01: GOV-JOG-21-05 aprova esteira especializada de jogos. Próximo 14t laboratório local; depois 14u Cobrinha, 14v Trilha, 14w curadoria e reconciliação. 14r/14s suspensos pela dependência 14w; 14 PENDING_HUMAN preservado. 14j/15–19 aguardam critérios e aceites aplicáveis; 19 único fechamento integral.",
     "ticketsEncerrados": [
       {
         "ticket": "14k-trilha-inicio",
@@ -333,9 +333,10 @@
       "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
       "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas.",
-      "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy."
+      "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy.",
+      "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento."
     ],
-    "atualizadoEm": "2026-12-21T12:01:28.444Z",
+    "atualizadoEm": "2026-12-21T20:08:34Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
