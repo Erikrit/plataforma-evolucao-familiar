@@ -1,12 +1,12 @@
 # 14t — Laboratório local e contrato de prova jogável
 
-**Status:** BLOCKED
+**Status:** COMPLETED — 22/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); base 971a2da2dccf51f260f297ae7ce4be018492af5b. Commit `2b6b30e`.
 
 **QG-1:** PASS — `sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852` (evidência anterior `sha256:4d5f1f72…` invalidada por divergência em `docs/esteira/FILA.md` e reexecutada).
 
 **QG-2:** PENDENTE_ENTREGA
 
-**Verificador:** BLOCKED — subagente Cursor em Ask/readonly recusou `git status --short` e `--verificar-fingerprint`. Sem PASS.
+**Verificador:** PASS — sessão independente com shell conferiu fingerprint `sha256:f4b84c49…` e critérios; o subagente Cursor em Ask/readonly recusou `git status --short` e `--verificar-fingerprint` (bloqueio de ambiente, não de produto). Fingerprint reconfirmado após o commit `2b6b30e`.
 
 **Bloqueado por:** 14b, 14n, 14p, 14q
 
@@ -47,3 +47,15 @@ Dist isolado: `.next-lab`. Fixtures: `apps/web/.lab-jogos/amostras.json` (gitign
 - [evidência e2e] `e2e-lab-jogos-2026-12-22T00-49-33-139Z.json` · sha256:beda6c3c586d6dab031747e5f6ff78116ddb6476ef8aad0a471a6715f1bdf5e9 (Cobrinha jogada+reinício; Trilha efeito na descrição+reinício; Memória carta fecha no reinício; 320 px; build normal 404 e fixtures fora do standalone).
 - [isolamento] Rota lê `PEF_LAB_JOGOS_AMOSTRAS`; `outputFileTracingExcludes` de `.lab-jogos`. Prova: `next build` sem flag em `.next-lab-404`.
 - [governança L2] ACEITO como ferramenta (Diretor), com cauda/seta Cobrinha transferida ao 14u; JQ2 de estado da Trilha no 14v. Auditor jogou F1/F8/variante; layout rechecado (canvas 355×676).
+
+## Conclusão
+
+- Fingerprint QG-1: `sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852` (`docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T12-22-46-747Z.json`); e2e `sha256:beda6c3c586d6dab031747e5f6ff78116ddb6476ef8aad0a471a6715f1bdf5e9`; verificador PASS. QG-2 PENDENTE_ENTREGA. Libera 14u e 14v.
+
+**mensagemCommit:**
+
+```
+feat(jogos): laboratório local isolado para prova jogável
+
+O laboratório sobe em loopback com as mesmas partidas e tabuleiros, 12 amostras por jogo e 404 no build normal, sem API nem banco.
+```

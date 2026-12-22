@@ -156,4 +156,6 @@ Registrar **somente transições materiais** de demandas novas: ID, tipo, branch
 
 - **2026-12-22 · PILOTO-01 14t BLOCKED no verificador.** Fingerprint QG-1 antigo `sha256:4d5f1f72…` divergiu (`docs/esteira/FILA.md`); evidência invalidada e QG-1 reexecutado PASS `sha256:f4b84c49…`. Verificador Cursor em Ask/readonly recusou shell; sem PASS. Próximo: verificador em sessão Agent com shell.
 
+- **2026-12-22 · PILOTO-01 14t COMPLETED técnico.** Pedido humano para liberar a esteira. QG-1 PASS `sha256:f4b84c49…` reconfirmado após o commit `2b6b30e`. Verificador PASS em sessão independente com shell; subagente Cursor Ask/readonly segue sem shell. QG-2 PENDENTE_ENTREGA. Próximos: 14u e 14v. 14 permanece PENDING_HUMAN.
+
 - **2026-12-19 · GOV-JOG-19-14, remoção dos jogos arquivados.** Presidente (L3): os 14 arquivados saem de código, catálogo, carga e interface, sem reativação; banco resetado pelo humano antes da publicação oficial, se necessário. Criados 14p (catálogo/carga/régua, READY) e 14q (código órfão, PENDING por 14p); 14c BLOCKED por 14p.

@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14t BLOCKED — verificador Cursor readonly/Ask recusou git status e fingerprint. QG-1 PASS sha256:f4b84c49… vale. Repetir verificador em sessão Agent com shell. Sem PASS.",
-  "atualizadoEm": "2026-12-22T12:30:00Z",
+  "proximaAcao": "PILOTO-01: 14t COMPLETED técnico (QG-1/verificador PASS, commit 2b6b30e). Próximos elegíveis: 14u e 14v. 14 permanece PENDING_HUMAN.",
+  "atualizadoEm": "2026-12-22T13:10:00Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,20 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14t BLOCKED — verificador Cursor readonly/Ask recusou git status e fingerprint. QG-1 PASS sha256:f4b84c49… vale. Repetir verificador em sessão Agent com shell. Sem PASS.",
+    "proximaAcao": "PILOTO-01: 14t COMPLETED técnico (QG-1/verificador PASS, commit 2b6b30e). Próximos elegíveis: 14u e 14v. 14 permanece PENDING_HUMAN.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14t-laboratorio-jogos",
+        "estado": "COMPLETED",
+        "commit": "2b6b30e",
+        "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
+        "qg1": "PASS",
+        "verificador": "PASS",
+        "qg2": "PENDENTE_ENTREGA",
+        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
+        "mensagemCommit": "feat(jogos): laboratório local isolado para prova jogável",
+        "encerradoEm": "2026-12-22"
+      },
       {
         "ticket": "14k-trilha-inicio",
         "estado": "COMPLETED",
@@ -334,9 +346,10 @@
       "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
       "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas.",
       "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy.",
-      "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento."
+      "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento.",
+      "2026-12-22: 14t COMPLETED técnico a pedido do humano para liberar a esteira; QG-1 PASS sha256:f4b84c49… reconfirmado após 2b6b30e; verificador PASS em sessão independente com shell. Subagente Cursor Ask/readonly permanece BLOCKED de ambiente. 14 PENDING_HUMAN intacto."
     ],
-    "atualizadoEm": "2026-12-22T12:30:00Z",
+    "atualizadoEm": "2026-12-22T13:10:00Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -507,43 +520,7 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
-    "ticketAtivo": {
-      "ticket": "14t-laboratorio-jogos",
-      "estado": "BLOCKED",
-      "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
-      "arquivos": [
-        "apps/api/scripts/lab-jogos-montar.mjs",
-        "apps/api/scripts/lab-jogos.test.mjs",
-        "apps/api/package.json",
-        "apps/web/scripts/lab-jogos.mjs",
-        "apps/web/scripts/e2e-lab-jogos.mjs",
-        "apps/web/scripts/lab-jogos-isolamento.test.mjs",
-        "apps/web/src/laboratorio-jogos/",
-        "apps/web/src/app/laboratorio/jogos/",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/palco-partida.tsx",
-        "apps/web/src/componentes/contexto-desenvolvimento.tsx",
-        "apps/web/src/componentes/navegacao-app.tsx",
-        "apps/web/next.config.ts",
-        "apps/web/package.json",
-        "docs/esteira/tickets/piloto-01/14t-laboratorio-jogos.md",
-        "docs/esteira/FILA.md",
-        ".gitignore",
-        ".dockerignore",
-        "eslint.config.mjs"
-      ],
-      "qg1": "PASS",
-      "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
-      "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T12-22-46-747Z.json",
-        "docs/esteira/evidencias/PILOTO-01/lab-jogos/e2e-lab-jogos-2026-12-22T00-49-33-139Z.json"
-      ],
-      "qg2": "PENDENTE_ENTREGA",
-      "qg1AnteriorInvalidado": "sha256:4d5f1f72eaf1f94157a3df4b9e74d16e32950282b816a0a164bb8d7cbb4f2d98 divergiu em docs/esteira/FILA.md; reexecutado em 2026-12-22T12:22:46.747Z",
-      "verificador": "BLOCKED",
-      "bloqueio": "Verificador independente Cursor em modo Ask/readonly: git status --short e --verificar-fingerprint recusados. Sessão principal conferiu QG-1 PASS sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852 (ok:true). Sem PASS do verificador."
-    }
+    "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852"
   },
   "demandasConcluidas": [
     {
