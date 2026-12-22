@@ -56,6 +56,30 @@ export function useDesenvolvimento() {
   return contexto;
 }
 
+/** PILOTO-01 / 14t: contexto mínimo em memória para o laboratório (sem sessão/API). */
+export function ProvedorDesenvolvimentoLab({
+  children,
+  pessoaId = "lab-pessoa",
+  familiaId = "lab-familia",
+  caminho = "/laboratorio/jogos",
+}: {
+  children: ReactNode;
+  pessoaId?: string;
+  familiaId?: string;
+  caminho?: string;
+}) {
+  const valor: Desenvolvimento = {
+    pessoaId,
+    familiaId,
+    nomePessoa: "Laboratório",
+    caminho,
+    podeOrganizar: false,
+    possuiDataNascimento: true,
+    registrarDataNascimento: async () => undefined,
+  };
+  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+}
+
 export function GuardaDesenvolvimento({
   slug,
   pessoaId,

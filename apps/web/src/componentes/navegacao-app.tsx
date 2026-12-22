@@ -681,6 +681,10 @@ export function NavegacaoApp({ children }: { children: ReactNode }) {
   if (retornoPartida) {
     return <PalcoPartida destino={retornoPartida}>{children}</PalcoPartida>;
   }
+  // PILOTO-01 / 14t: laboratório local sem casca autenticada (Palco fica na própria página).
+  if (pathname.startsWith("/laboratorio/jogos")) {
+    return <>{children}</>;
+  }
 
   return (
     <AppShell

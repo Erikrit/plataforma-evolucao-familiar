@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: GOV-JOG-21-05 aprova esteira especializada de jogos. Próximo 14t laboratório local; depois 14u Cobrinha, 14v Trilha, 14w curadoria e reconciliação. 14r/14s suspensos pela dependência 14w; 14 PENDING_HUMAN preservado. 14j/15–19 aguardam critérios e aceites aplicáveis; 19 único fechamento integral.",
-  "atualizadoEm": "2026-12-21T20:08:34Z",
+  "proximaAcao": "PILOTO-01: 14t BLOCKED — verificador Cursor readonly/Ask recusou git status e fingerprint. QG-1 PASS sha256:f4b84c49… vale. Repetir verificador em sessão Agent com shell. Sem PASS.",
+  "atualizadoEm": "2026-12-22T12:30:00Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: GOV-JOG-21-05 aprova esteira especializada de jogos. Próximo 14t laboratório local; depois 14u Cobrinha, 14v Trilha, 14w curadoria e reconciliação. 14r/14s suspensos pela dependência 14w; 14 PENDING_HUMAN preservado. 14j/15–19 aguardam critérios e aceites aplicáveis; 19 único fechamento integral.",
+    "proximaAcao": "PILOTO-01: 14t BLOCKED — verificador Cursor readonly/Ask recusou git status e fingerprint. QG-1 PASS sha256:f4b84c49… vale. Repetir verificador em sessão Agent com shell. Sem PASS.",
     "ticketsEncerrados": [
       {
         "ticket": "14k-trilha-inicio",
@@ -336,16 +336,16 @@
       "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy.",
       "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento."
     ],
-    "atualizadoEm": "2026-12-21T20:08:34Z",
+    "atualizadoEm": "2026-12-22T12:30:00Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-20T23:54:34.920Z",
-        "base": "b8633b52257bbeca70cd07d92f26f24dd14e03c3",
-        "head": "b8633b52257bbeca70cd07d92f26f24dd14e03c3",
-        "fingerprint": "sha256:bff1352ff05b7d94c35b67a22904ed14e61fde53d6a58347df153ac5b3250cf9",
+        "em": "2026-12-22T12:22:46.747Z",
+        "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
+        "head": "971a2da2dccf51f260f297ae7ce4be018492af5b",
+        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
         "checagens": [
           {
             "nome": "lint",
@@ -366,15 +366,6 @@
             "exit": 0
           },
           {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
             "nome": "check-e4",
             "status": "PASS",
             "comando": "npm run check:e4 -w @pef/api",
@@ -387,25 +378,16 @@
             "exit": 0
           },
           {
-            "nome": "regua-jogos",
+            "nome": "smoke-lan-ope",
             "status": "PASS",
-            "comando": "npm run test:regua -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
+            "comando": "npm run smoke:lan-ope -w @pef/api",
+            "exit": 0,
+            "servidores": [
+              "api-local: iniciada"
+            ]
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T23-54-34-920Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T12-22-46-747Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -525,34 +507,42 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:bff1352ff05b7d94c35b67a22904ed14e61fde53d6a58347df153ac5b3250cf9",
+    "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
     "ticketAtivo": {
-      "ticket": "14m-desafio-fiscalizados",
-      "estado": "COMPLETED",
-      "base": "b8633b52257bbeca70cd07d92f26f24dd14e03c3",
+      "ticket": "14t-laboratorio-jogos",
+      "estado": "BLOCKED",
+      "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
       "arquivos": [
-        "apps/api/prisma/catalogo-jogos-historias-niveis.mjs",
-        "apps/api/prisma/catalogo-jogos-feira-v2.mjs",
-        "apps/api/prisma/catalogo-jogos-tracado-e5.mjs",
-        "apps/api/scripts/check-feira.mjs",
-        "apps/api/scripts/regua-niveis-migrados.json",
-        "apps/api/scripts/regua-niveis.test.mjs",
-        "docs/esteira/tickets/piloto-01/14m-desafio-fiscalizados.md",
-        "docs/esteira/tickets/piloto-01/14r-trilha-passagem-movel.md",
-        "docs/esteira/tickets/piloto-01/14j-amostras-jogaveis.md",
-        "docs/esteira/tickets/piloto-01/19-fechamento-piloto.md",
+        "apps/api/scripts/lab-jogos-montar.mjs",
+        "apps/api/scripts/lab-jogos.test.mjs",
+        "apps/api/package.json",
+        "apps/web/scripts/lab-jogos.mjs",
+        "apps/web/scripts/e2e-lab-jogos.mjs",
+        "apps/web/scripts/lab-jogos-isolamento.test.mjs",
+        "apps/web/src/laboratorio-jogos/",
+        "apps/web/src/app/laboratorio/jogos/",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/palco-partida.tsx",
+        "apps/web/src/componentes/contexto-desenvolvimento.tsx",
+        "apps/web/src/componentes/navegacao-app.tsx",
+        "apps/web/next.config.ts",
+        "apps/web/package.json",
+        "docs/esteira/tickets/piloto-01/14t-laboratorio-jogos.md",
         "docs/esteira/FILA.md",
-        "docs/esteira/tickets/piloto-01/14k-trilha-inicio.md"
+        ".gitignore",
+        ".dockerignore",
+        "eslint.config.mjs"
       ],
       "qg1": "PASS",
-      "fingerprint": "sha256:bff1352ff05b7d94c35b67a22904ed14e61fde53d6a58347df153ac5b3250cf9",
+      "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
       "evidencias": [
-        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-20T23-54-34-920Z.json"
+        "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T12-22-46-747Z.json",
+        "docs/esteira/evidencias/PILOTO-01/lab-jogos/e2e-lab-jogos-2026-12-22T00-49-33-139Z.json"
       ],
       "qg2": "PENDENTE_ENTREGA",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:bff1352ff05b7d94c35b67a22904ed14e61fde53d6a58347df153ac5b3250cf9",
-      "mensagemCommit": "feat(jogos): Histórias, Feira e Pontos voltam a crescer no desafio\n\nHistórias Expert ganha intrusas plausíveis desde a fase 1, a fase 6 do Fácil da Feira deixa de perder tipos e o Expert do\nLigue os Pontos troca as figuras previsíveis das fases 2 e 3. O delta da Trilha (passagem móvel) passa ao ticket 14r.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "qg1AnteriorInvalidado": "sha256:4d5f1f72eaf1f94157a3df4b9e74d16e32950282b816a0a164bb8d7cbb4f2d98 divergiu em docs/esteira/FILA.md; reexecutado em 2026-12-22T12:22:46.747Z",
+      "verificador": "BLOCKED",
+      "bloqueio": "Verificador independente Cursor em modo Ask/readonly: git status --short e --verificar-fingerprint recusados. Sessão principal conferiu QG-1 PASS sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852 (ok:true). Sem PASS do verificador."
     }
   },
   "demandasConcluidas": [

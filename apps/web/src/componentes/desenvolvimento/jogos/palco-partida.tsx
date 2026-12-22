@@ -33,6 +33,8 @@ type Palco = {
   lugares: LugaresHud;
   /** Catálogo para onde Sair volta (sem a consulta dos filtros). */
   destino: string;
+  /** false no laboratório: a query da URL é a amostra, não filtro de catálogo. */
+  preservarConsulta: boolean;
   /** Camada acima do HUD para dica, escolha de fase e comemoração, com as variáveis do tema. */
   camada: HTMLElement | null;
   definirTema: (tema: TemaAplicado | null) => void;
@@ -71,15 +73,18 @@ export function useCamadaDoPalco() {
  * painel (V2-PALCO 04B, DEC-06: a pausa reúne continuar, reiniciar, ajuda e sair). Fora do palco, `null`.
  */
 export function useSaidaDoPalco(): string | null {
-  const destino = useContext(ContextoPalco)?.destino;
+  const palco = useContext(ContextoPalco);
+  const destino = palco?.destino;
+  const preservar = palco?.preservarConsulta ?? true;
   const busca = useSearchParams();
-  return destino ? destino + (busca.size ? "?" + busca.toString() : "") : null;
+  if (!destino) return null;
+  return preservar && busca.size ? destino + "?" + busca.toString() : destino;
 }
 
 /** Sair mantém categoria e filtros do catálogo (ADR-020, item 1). */
-function SaidaComFiltros({ destino }: { destino: string }) {
+function SaidaComFiltros({ destino, preservarConsulta }: { destino: string; preservarConsulta: boolean }) {
   const busca = useSearchParams();
-  return <BotaoSair href={destino + (busca.size ? "?" + busca.toString() : "")} />;
+  return <BotaoSair href={preservarConsulta && busca.size ? destino + "?" + busca.toString() : destino} />;
 }
 
 function BotaoSair({ href }: { href: string }) {
@@ -101,7 +106,15 @@ function BotaoSair({ href }: { href: string }) {
  * cenário cobre a tela toda, inclusive atrás do HUD; o HUD flutua por cima, com o tema do jogo, e
  * o palco publica a janela que o HUD não cobre (`--hud-topo`, `--hud-base`, `[data-janela-jogo]`).
  */
-export function PalcoPartida({ destino, children }: { destino: string; children: ReactNode }) {
+export function PalcoPartida({
+  destino,
+  children,
+  preservarConsulta = true,
+}: {
+  destino: string;
+  children: ReactNode;
+  preservarConsulta?: boolean;
+}) {
   const palco = useRef<HTMLDivElement>(null);
   const topo = useRef<HTMLElement>(null);
   const controles = useRef<HTMLDivElement>(null);
@@ -114,8 +127,8 @@ export function PalcoPartida({ destino, children }: { destino: string; children:
   const [elementoCamada, setElementoCamada] = useState<HTMLElement | null>(null);
   const [tema, setTema] = useState<TemaAplicado | null>(null);
   const contexto = useMemo<Palco>(
-    () => ({ lugares, destino, camada: elementoCamada, definirTema: setTema }),
-    [lugares, destino, elementoCamada],
+    () => ({ lugares, destino, preservarConsulta, camada: elementoCamada, definirTema: setTema }),
+    [lugares, destino, preservarConsulta, elementoCamada],
   );
 
   useEffect(() => {
@@ -196,7 +209,7 @@ export function PalcoPartida({ destino, children }: { destino: string; children:
         <div className={estilos.hud}>
           <header ref={topo} className={estilos.topo}>
             <Suspense fallback={<BotaoSair href={destino} />}>
-              <SaidaComFiltros destino={destino} />
+              <SaidaComFiltros destino={destino} preservarConsulta={preservarConsulta} />
             </Suspense>
             <div ref={titulo} className={estilos.titulo} />
             <div ref={contador} className={estilos.contador} />

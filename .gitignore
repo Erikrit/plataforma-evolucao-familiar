@@ -1,6 +1,9 @@
 node_modules/
 .next/
 .next-qg*/
+.next-lab/
+.next-lab-404/
+apps/web/.lab-jogos/
 dist/
 coverage/
 apps/api/src/generated/

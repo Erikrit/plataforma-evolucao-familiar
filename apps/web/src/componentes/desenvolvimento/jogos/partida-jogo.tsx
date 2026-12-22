@@ -11,13 +11,41 @@ import {
   ErroApi,
   expirarJogo,
   iniciarJogo,
+  type ConclusaoPartida,
   type ConteudoPartida,
   type FaseJogoResumo,
   type InicioPartida,
   type JogoResumo,
   type NivelJogo,
   type ResultadoTentativa,
+  type TempoPartida,
 } from "@/lib/api";
+
+/** Costura do 14t: mesma borda de iniciar/concluir/expirar, sem HTTP quando o lab injeta. */
+export type ClientePartida = {
+  iniciar: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    signal: AbortSignal,
+    nivel?: NivelJogo,
+  ) => Promise<InicioPartida>;
+  concluir: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    confirmacao: { versao: number; chave: string; nivel?: NivelJogo } & Partial<ResultadoTentativa>,
+    signal: AbortSignal,
+  ) => Promise<ConclusaoPartida>;
+  expirar: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    chave: string,
+    signal: AbortSignal | undefined,
+    nivel?: NivelJogo,
+  ) => Promise<TempoPartida>;
+};
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
 import { primeiraFasePendente } from "@/lib/catalogo-visual-jogos";
@@ -253,13 +281,28 @@ export function PartidaJogo({
   fase,
   nivel = "facil",
   retorno,
+  clientePartida,
+  hrefFase,
 }: {
   jogo: JogoResumo;
   fase: FaseJogoResumo;
   nivel?: NivelJogo;
   retorno: string;
+  /** Laboratório (14t): adapter em memória no lugar da API. */
+  clientePartida?: ClientePartida;
+  /** Laboratório: deep-link jogo/nível/fase no lugar da rota autenticada. */
+  hrefFase?: (numero: number, nivelAlvo: NivelJogo) => string;
 }) {
   const { pessoaId, caminho } = useDesenvolvimento();
+  const cliente = useMemo<ClientePartida>(
+    () =>
+      clientePartida ?? {
+        iniciar: iniciarJogo,
+        concluir: concluirJogo,
+        expirar: expirarJogo,
+      },
+    [clientePartida],
+  );
   const busca = useSearchParams();
   const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
@@ -283,7 +326,9 @@ export function PartidaJogo({
   const [pausaAberta, setPausaAberta] = useState(false);
   /** EST: a tentativa que pediu dica fica limitada a uma estrela. */
   const usouDica = useRef(false);
-  const saida = useSaidaDoPalco() ?? retorno;
+  const saidaPalco = useSaidaDoPalco();
+  // No laboratório (hrefFase), Sair vai ao índice limpo — a query da URL é a partida, não filtro de catálogo.
+  const saida = hrefFase ? retorno : (saidaPalco ?? retorno);
   const requisicao = useRef<AbortController | null>(null);
   const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -321,14 +366,18 @@ export function PartidaJogo({
     [fasesMapa, fase.numero],
   );
   const hrefProximaFase = proximaFase
-    ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
+    ? hrefFase
+      ? hrefFase(proximaFase.numero, nivel)
+      : `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
   const hrefJogarNoNivel = (proximo: NivelJogo) =>
-    `${caminho}/biblioteca/jogos/${jogo.id}/fases/1/jogar${consultaCatalogoJogos({
-      categoria: busca.get("categoria"),
-      fases: busca.get("fases"),
-      nivel: proximo,
-    })}`;
+    hrefFase
+      ? hrefFase(1, proximo)
+      : `${caminho}/biblioteca/jogos/${jogo.id}/fases/1/jogar${consultaCatalogoJogos({
+          categoria: busca.get("categoria"),
+          fases: busca.get("fases"),
+          nivel: proximo,
+        })}`;
   /** Comemora a trilha só quando todas as fases dela estão confirmadas (E5-ACE-13, JOG-V2-04). */
   const comemoracao = tipoComemoracao(fasesMapa, fase.numero);
   const fasesNaTrilha = fasesDaTrilhaDe(fasesMapa, fase.numero).length;
@@ -358,7 +407,7 @@ export function PartidaJogo({
     if (!mesa) return;
     // Reenvio com a mesma chave conta uma vez no servidor. atalho: sem rede, a expiração não
     // conta para o acréscimo; evoluir com fila de reenvio se a homologação pedir.
-    expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
+    cliente.expirar(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
     setEtapa({ tipo: "esgotada" });
     setModalDicaAberto(false);
     setComoJogarAberto(false);
@@ -412,7 +461,7 @@ export function PartidaJogo({
     obterDicaRef.current = null;
     setEtapa({ tipo: "abrindo" });
     try {
-      const partida = await iniciarJogo(
+      const partida = await cliente.iniciar(
         pessoaId,
         jogo.id,
         fase.numero,
@@ -441,7 +490,7 @@ export function PartidaJogo({
     } finally {
       if (requisicao.current === controle) requisicao.current = null;
     }
-  }, [pessoaId, jogo.id, fase.numero, nivel]);
+  }, [pessoaId, jogo.id, fase.numero, nivel, cliente]);
 
   const irParaFaseDoMapa = useCallback(
     (numero: number) => {
@@ -456,10 +505,12 @@ export function PartidaJogo({
         return;
       }
       router.push(
-        `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaNivel}`,
+        hrefFase
+          ? hrefFase(numero, nivelMapa)
+          : `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaNivel}`,
       );
     },
-    [busca, caminho, comecar, fase.numero, jogo.id, nivel, nivelMapa, router],
+    [busca, caminho, comecar, fase.numero, hrefFase, jogo.id, nivel, nivelMapa, router],
   );
 
   const escolherNivelDoMapa = useCallback(
@@ -488,7 +539,7 @@ export function PartidaJogo({
     prepararSomComemoracao();
     setEtapa({ tipo: "salvando" });
     try {
-      const confirmacao = await concluirJogo(
+      const confirmacao = await cliente.concluir(
         pessoaId,
         jogo.id,
         fase.numero,

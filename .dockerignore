@@ -3,6 +3,8 @@
 **/node_modules
 **/.next
 **/.next-qg*
+**/.next-lab*
+**/.lab-jogos
 **/dist
 **/coverage
 **/backups

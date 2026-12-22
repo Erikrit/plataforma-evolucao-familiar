@@ -8,6 +8,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/.next/**",
       "**/.next-qg*/**",
+      "**/.next-lab*/**",
       "**/coverage/**",
       "tmp/**",
       "docs/**",
