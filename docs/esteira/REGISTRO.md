@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-22 · PILOTO-01 · mudança de processo aprovada.** [GOV-JOG-22-01](ESTEIRA-JOGOS.md#gov-jog-22-01).
+
 - **2026-12-13 · V2 reprovada pelo Produto; fechamento transferido ao PILOTO-01.** Versão VPS de testes `56fbc7d` informada em 10/12 não recebeu aceite final nem QG-3 PASS. O QG-2 de 09/12 (18/18, `021a4aff`, HEAD `be15b60`, base `fa20322`) permanece histórico. V2-EXPERIENCIA 07 TRANSFERIDO, não COMPLETED por aceite; pendências V2 (06/08/14/15/16, M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12) integram somente o fechamento 19, QG-2 e QG-3 integrais e aceite da nova versão. PILOTO-01 READY, ticket 01 liberado, base fixa `7994106a2f766290490eadce4a229ce6e1003305`. Decisões aprovadas incorporadas aos documentos canônicos; patch original preservado no Git, removido da execução. Nenhum reset/deploy ou novo QG da V2 reprovada.
 
 - **2026-12-13 · Piloto 01 do Conselho — planejamento aprovado (P01 A, P02 A, P03 e P04 A).** [Plano, decisões e tickets](tickets/piloto-01/spec.md) PENDING na decisão inicial; bloqueio substituído pela transferência registrada acima. Curadoria: seis títulos, revisão de Canais e aceites individuais. Originalmente decisões canônicas de M01/M03, STATUS e fila estavam preparadas no patch de consolidação, agora incorporadas em decisão posterior de transferência; não tocar `atual.json`, QGs ou ambiente. A publicação deste planejamento não é implementação nem homologação.

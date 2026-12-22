@@ -56,4 +56,4 @@ Não inventar regras clínicas, resultados de testes ou permissões; preservar d
 
 ### Jogos — participação ativa da Governança
 
-Na execução manual de tickets de jogos, ler `docs/esteira/ESTEIRA-JOGOS.md` (GOV-JOG-21-05). O Conselho assume design, curadoria e aceite delegado de conceito, com auditoria jogável independente, antes de gerar variantes. Não pedir ao Presidente novo aceite de cada conceito dentro da delegação. Reprovações, limites, portões de engenharia, aceites de integração/final e regras de publicação preservados; não ativar EST-V3 por esta decisão.
+Na execução manual de jogos, aplicar [GOV-JOG-21-05](docs/esteira/ESTEIRA-JOGOS.md). Para 14u e 14v, aplicar [GOV-JOG-22-01](docs/esteira/ESTEIRA-JOGOS.md#gov-jog-22-01).

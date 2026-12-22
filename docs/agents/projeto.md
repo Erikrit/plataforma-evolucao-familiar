@@ -59,7 +59,7 @@ Na EST-V3 ([docs/esteira/evolucao-est-v3/ESPECIFICACAO.md](../esteira/evolucao-e
 ## Estado e evidências
 
 - Estado versionado: `docs/esteira/estado/atual.json` (`demanda` ativa; até 10 itens em `demandasConcluidas`). Alterar só os campos da demanda e preservar os demais.
-- Registro: `docs/esteira/REGISTRO.md`, uma entrada curta por transição material.
+- Registro: `docs/esteira/REGISTRO.md`, uma entrada curta por transição material. Para 14u/14v, aplicar [GOV-JOG-22-01](../esteira/ESTEIRA-JOGOS.md#gov-jog-22-01).
 - Evidência detalhada: `docs/esteira/evidencias/<demanda>/`, local e ignorada pelo Git. O resumo versionado se sustenta sozinho: comando, exit code, resultado e fingerprint.
 - Relatórios locais: `reports/`. Passagens: `docs/esteira/estado/passagem-<data>.local.json`.
 - Fingerprint: SHA-256 com finais de linha normalizados para LF, calculado por `node scripts/esteira/qg.mjs`. Valores anteriores à esteira v2 são registro histórico.

@@ -12,6 +12,8 @@ Fonte obrigatória: [Esteira especializada de jogos](../../ESTEIRA-JOGOS.md). Um
 
 ## Entrega e critérios
 
+- [ ] Consolidar o resultado dos pilotos 14u/14v conforme [GOV-JOG-22-01](../../ESTEIRA-JOGOS.md#gov-jog-22-01) e recomendar manter, ajustar ou estender o fluxo com base em custo, tempo, retrabalho e cobertura das provas.
+
 - [ ] Conselho em atuação conjunta, liderado por Jogos/Diretor, usa evidências 14t/u/v, relatório 14a, catálogo oficial HEAD e parecer independente. Inventariar todos jogos ativos e previstos 15–18; referências positivas do Presidente: Sudoku, Canais, Do menor ao maior, Memória. Não reativar arquivados 14p/14q.
 - [ ] Cada jogo recebe MANTER/AJUSTE FOCAL/REDESENHAR/RETIRAR/DEFERIR, com diferencial educativo, desafio real, acessibilidade, custo e prova ou limitação. Amostras reais focais nos casos ambíguos; não declarar PASS por configuração nem testar/reescrever integralmente todos aqui.
 - [ ] Para cada jogo mantido ou novo, identificar dono de JQ1–JQ4 e critérios não triviais; gerar/amendar tickets de integração somente para conceitos aprovados; se necessário novo conceito, criar ticket bloqueante de protótipo antes de expansão. Aplicar método aos quatro novos jogos, sem confundir protótipo antigo com prova nova.
