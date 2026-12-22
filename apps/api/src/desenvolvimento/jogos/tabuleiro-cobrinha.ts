@@ -1,6 +1,12 @@
+/**
+ * Teto de cobras por tabuleiro (PILOTO-01/14x, consulta de Arquitetura). O catálogo publicado segue com 4 a 6;
+ * acima de 6 só o laboratório usa, e levar isso ao catálogo é decisão do 14w.
+ */
+export const MAX_COBRAS = 20;
+
 /** Retorna as métricas editoriais apenas para tabuleiros ortogonais e solucionáveis. */
 export function analisarCobras(valor: unknown) {
-  if (!Array.isArray(valor) || valor.length < 4 || valor.length > 6) return null;
+  if (!Array.isArray(valor) || valor.length < 4 || valor.length > MAX_COBRAS) return null;
   const ocupacao = new Map<number, number>();
   const cobras: number[][] = [];
   for (const corpo of valor) {

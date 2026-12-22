@@ -7,6 +7,7 @@ import { CATALOGO_JOGOS_E5, ativos } from "../prisma/catalogos-oficiais.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
 import { PROTOTIPO_COBRINHA_14U } from "./lab-jogos-cobrinha-14u.mjs";
+import { PROTOTIPO_COBRINHA_14X } from "./lab-jogos-cobrinha-14x.mjs";
 
 const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
@@ -28,10 +29,13 @@ export const JOGOS_LAB_REFERENCIA = Object.freeze([
 ]);
 
 /**
- * 14u: protótipos de conceito só do laboratório. Mesma fase editorial, tempo e motor do jogo base;
+ * 14u/14x: protótipos de conceito só do laboratório. Mesma fase editorial, tempo e motor do jogo base;
  * só os tabuleiros vêm da fixture. Na partida, o id do jogo segue o do base (tema e arte).
  */
-export const PROTOTIPOS_LAB = Object.freeze({ [PROTOTIPO_COBRINHA_14U.id]: PROTOTIPO_COBRINHA_14U });
+export const PROTOTIPOS_LAB = Object.freeze({
+  [PROTOTIPO_COBRINHA_14U.id]: PROTOTIPO_COBRINHA_14U,
+  [PROTOTIPO_COBRINHA_14X.id]: PROTOTIPO_COBRINHA_14X, // 14x: mais cobras, comparada ao 14u e ao HEAD.
+});
 
 /** Índice padrão: referências do HEAD e protótipos lado a lado, para comparar. */
 export const JOGOS_LAB_PADRAO = Object.freeze([...JOGOS_LAB_REFERENCIA, ...Object.keys(PROTOTIPOS_LAB)]);

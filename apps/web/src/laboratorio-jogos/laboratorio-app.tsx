@@ -28,6 +28,8 @@ export function LaboratorioJogosApp() {
   const router = useRouter();
   const [pacote, setPacote] = useState<PacoteLab | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  /** 14u/14x: a barra cobria o canto do tabuleiro e o botão Dica; recolhida, fica só o botão "Lab". */
+  const [barraRecolhida, setBarraRecolhida] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -177,34 +179,48 @@ export function LaboratorioJogosApp() {
           }}
         >
           <Button
-            component={Link}
-            href={RETORNO}
             size="compact-sm"
-            variant="light"
+            variant="subtle"
+            onClick={() => setBarraRecolhida((recolhida) => !recolhida)}
+            aria-expanded={!barraRecolhida}
+            data-lab-recolher
             style={{ pointerEvents: "auto" }}
           >
-            Índice
+            {barraRecolhida ? "Lab" : "Recolher"}
           </Button>
-          <Button
-            size="compact-sm"
-            variant="light"
-            onClick={avancarAmostra}
-            style={{ pointerEvents: "auto" }}
-          >
-            Próxima amostra
-          </Button>
-          <Button
-            size="compact-sm"
-            variant="light"
-            onClick={alternarVariante}
-            data-lab-variante
-            style={{ pointerEvents: "auto" }}
-          >
-            Variante {variante === 0 ? "1" : "0"}
-          </Button>
-          <Text size="xs" c="dimmed">
-            {amostra.jogo.nome} · {nivel} · F{fase} · v{variante}
-          </Text>
+          {barraRecolhida ? null : (
+            <>
+              <Button
+                component={Link}
+                href={RETORNO}
+                size="compact-sm"
+                variant="light"
+                style={{ pointerEvents: "auto" }}
+              >
+                Índice
+              </Button>
+              <Button
+                size="compact-sm"
+                variant="light"
+                onClick={avancarAmostra}
+                style={{ pointerEvents: "auto" }}
+              >
+                Próxima amostra
+              </Button>
+              <Button
+                size="compact-sm"
+                variant="light"
+                onClick={alternarVariante}
+                data-lab-variante
+                style={{ pointerEvents: "auto" }}
+              >
+                Variante {variante === 0 ? "1" : "0"}
+              </Button>
+              <Text size="xs" c="dimmed">
+                {amostra.jogo.nome} · {nivel} · F{fase} · v{variante}
+              </Text>
+            </>
+          )}
         </Group>
       </ProvedorDesenvolvimentoLab>
     );

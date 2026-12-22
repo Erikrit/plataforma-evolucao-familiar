@@ -15,7 +15,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
 | `docs/esteira/tickets/piloto-01/14v-piloto-trilha.md` | PENDING | 14t |
-| `docs/esteira/tickets/piloto-01/14x-cobrinha-mais-cobras.md` | PENDING | 14u |
 
 ## Em andamento
 

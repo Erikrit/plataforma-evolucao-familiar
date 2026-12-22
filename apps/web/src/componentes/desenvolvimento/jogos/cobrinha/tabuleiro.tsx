@@ -6,7 +6,7 @@ import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import { ModalPausaPalco } from "../modal-pausa-palco";
-import { avisoEspera, criarPartida, nomes, nomeDirecao, ponto, type Tentativa } from "./partida";
+import { avisoEspera, criarPartida, identidades, nomeDirecao, ponto, type Tentativa } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
 
@@ -19,6 +19,8 @@ const COMO_JOGAR =
 
 export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, aoReiniciar, aoEscolherFase, registrarObterDica }: ContratoTabuleiro & { cobras: number[][] }) {
   const partida = useMemo(() => criarPartida(cobras), [cobras]);
+  /** 14x: nome numerado quando a cor se repete; o mesmo texto em mensagens, dica e leitor de tela. */
+  const rotulos = useMemo(() => identidades(cobras).map(({ nome }) => nome), [cobras]);
   const [presentes, atualizar] = useState(partida.restantes);
   const [pausa, pausar] = useState(false);
   const [comoJogar, setComoJogar] = useState(false);
@@ -94,10 +96,10 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       if (livre === undefined) return null;
       aplicarRealces([livre]);
       pintar();
-      return `A ${nomes[livre].toLowerCase()} tem passagem livre.`;
+      return `A ${rotulos[livre].toLowerCase()} tem passagem livre.`;
     });
     return () => registrarObterDica(null);
-  }, [partida, pintar, interromper, registrarObterDica, aplicarRealces]);
+  }, [partida, pintar, interromper, registrarObterDica, aplicarRealces, rotulos]);
 
   function tentar(casa: number) {
     if (!pronta || pausa) return;
@@ -109,7 +111,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       // H9: contorno no canvas + mensagem; data-realce permanece para e2e, sem borda por célula.
       aplicarRealces([cobra, bloqueador]);
       setAvisoBloqueio(
-        `A ${nomes[cobra].toLowerCase()} encontra a ${nomes[bloqueador].toLowerCase()} no caminho.`,
+        `A ${rotulos[cobra].toLowerCase()} encontra a ${rotulos[bloqueador].toLowerCase()} no caminho.`,
       );
       pintar();
       return;
@@ -120,7 +122,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[nomeDirecao(cobras[cobra])];
     saidas.current.set(cobra, { tentativa: tentativaAtual, total: borda + cobras[cobra].length, inicio: null });
     setSaindoVisiveis(partida.emSaida());
-    const texto = avisoEspera(tentativaAtual);
+    const texto = avisoEspera(tentativaAtual, rotulos);
     if (texto) setEspera({ cobra, texto });
     // Laço já rodando pega a nova saída no próximo quadro; parado, anda agora (no reduzido, sai já).
     if (!quadro.current) animar(performance.now());
@@ -198,11 +200,13 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     </PainelPalco> : null}
     <NoHud lugar="titulo"><span aria-live="polite">{cobras.length - presentes.length} / {cobras.length} cobras saíram</span></NoHud>
     <NoHud lugar="contador"><BotaoHud icone="pausar" somenteIcone onClick={() => mudarPausa(true)}>Pausar</BotaoHud></NoHud>
-    {avisoBloqueio ? (
-      <p className={estilos.avisoBloqueio} role="status" data-bloqueio="1">{avisoBloqueio}</p>
-    ) : espera ? (
-      <p className={estilos.avisoBloqueio} role="status" data-espera="1">{espera.texto}</p>
-    ) : null}
+    <div className={estilos.faixaAviso}>
+      {avisoBloqueio ? (
+        <p className={estilos.avisoBloqueio} role="status" data-bloqueio="1">{avisoBloqueio}</p>
+      ) : espera ? (
+        <p className={estilos.avisoBloqueio} role="status" data-espera="1">{espera.texto}</p>
+      ) : null}
+    </div>
     <div className={estilos.grade} ref={grade} role="group" aria-label="Grade de cobras" hidden={erro}>
       <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
       {presentes.flatMap(id => cobras[id].map((casa, i) => {
@@ -212,7 +216,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
           disabled={!pronta || erro} tabIndex={i === 0 ? 0 : -1} data-casa={casa}
           data-realce={realcesVisiveis.includes(id) ? "1" : undefined}
           data-saindo={saindoVisiveis.includes(id) ? "1" : undefined}
-          aria-label={`${nomes[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id])}`}
+          aria-label={`${rotulos[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id])}`}
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}
     </div>

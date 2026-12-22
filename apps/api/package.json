@@ -67,9 +67,9 @@
     "test:regua-niveis": "node --test scripts/regua-niveis.test.mjs",
     "test:regua": "node --test scripts/regua-jogos.test.mjs",
     "test:regras-tempo": "node --test scripts/regras-tempo.test.mjs scripts/tempos-jogos.test.mjs",
-    "test:jogos": "node --test scripts/carga-oficial.test.mjs scripts/servico-jogos.test.mjs scripts/lab-jogos.test.mjs scripts/lab-jogos-cobrinha-14u.test.mjs",
+    "test:jogos": "node --test scripts/carga-oficial.test.mjs scripts/servico-jogos.test.mjs scripts/lab-jogos.test.mjs scripts/lab-jogos-cobrinha-14u.test.mjs scripts/lab-jogos-cobrinha-14x.test.mjs",
     "test:regras-niveis": "node --test scripts/regras-niveis.test.mjs scripts/niveis-catalogo.test.mjs scripts/estrelas-desvio-catalogo.test.mjs",
-    "test:lab-jogos": "node --test scripts/lab-jogos.test.mjs scripts/lab-jogos-cobrinha-14u.test.mjs",
+    "test:lab-jogos": "node --test scripts/lab-jogos.test.mjs scripts/lab-jogos-cobrinha-14u.test.mjs scripts/lab-jogos-cobrinha-14x.test.mjs",
     "regua:atividades": "node scripts/regua-atividades.mjs",
     "test:regua-atividades": "node --test scripts/regua-atividades.test.mjs"
   },

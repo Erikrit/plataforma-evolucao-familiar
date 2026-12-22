@@ -6,6 +6,33 @@ export const nomes = ["Azul", "Roxa", "Dourada", "Laranja", "Verde", "Rosa"];
 export const cores = ["#418dd5", "#9b55cd", "#d89c26", "#e27831", "#58a755", "#d7528f"];
 export const ponto = (casa: number): Ponto => [casa % 8, Math.floor(casa / 8)];
 
+export type Identidade = { nome: string; cor: string };
+
+const encostam = (a: number[], b: number[]) =>
+  a.some(x => b.some(y => Math.abs(x - y) === 8 || (Math.abs(x - y) === 1 && x >> 3 === y >> 3)));
+
+/**
+ * Cor e nome de cada cobra (UX/Inclusão, 14x). Até seis, seguem o índice, como antes. Acima disso, as seis cores
+ * se repetem: cada cobra recebe a cor menos usada entre as que nenhuma vizinha já tem, e o nome ganha número
+ * quando a cor se repete ("Azul 2"), para mensagens, dica e leitor de tela apontarem uma única cobra.
+ * atalho: se todas as cores encostam (não ocorre nas 24 amostras), fica a menos usada; evoluir para padrão no corpo
+ * das duplicatas (plano B de UX/Inclusão) se a geração integral do 14w achar esse caso.
+ */
+export function identidades(corpos: number[][]): Identidade[] {
+  if (corpos.length <= nomes.length) return corpos.map((_, i) => ({ nome: nomes[i], cor: cores[i] }));
+  const escolhidas: number[] = [];
+  const usos = nomes.map(() => 0);
+  corpos.forEach((corpo, i) => {
+    const vetadas = new Set(escolhidas.filter((_, j) => encostam(corpo, corpos[j])));
+    const candidatas = usos.map((_, c) => c).filter(c => !vetadas.has(c));
+    const cor = (candidatas.length ? candidatas : usos.map((_, c) => c)).reduce((a, b) => (usos[b] < usos[a] ? b : a));
+    escolhidas[i] = cor;
+    usos[cor]++;
+  });
+  const vistas = nomes.map(() => 0);
+  return escolhidas.map(c => ({ nome: usos[c] > 1 ? `${nomes[c]} ${++vistas[c]}` : nomes[c], cor: cores[c] }));
+}
+
 /** HOM-08F-01: célula alinhada ao botão de toque (grade 8×8 no canvas 512). */
 export const CELULA = 64;
 export const LADO_GRADE = CELULA * 8;
@@ -30,10 +57,10 @@ export function trajeto(corpo: number[]): number[] {
 }
 
 /** Aviso da saída aceita que espera outras cobras deixarem o tabuleiro (PIL-P03-08); nulo se não espera. */
-export function avisoEspera({ cobra, aguarda }: Tentativa): string | null {
+export function avisoEspera({ cobra, aguarda }: Tentativa, rotulos: readonly string[] = nomes): string | null {
   if (!aguarda.length) return null;
-  const outras = aguarda.map(id => `a ${nomes[id].toLowerCase()}`).join(" e ");
-  return `A ${nomes[cobra].toLowerCase()} espera ${outras} ${aguarda.length > 1 ? "saírem" : "sair"}.`;
+  const outras = aguarda.map(id => `a ${rotulos[id].toLowerCase()}`).join(" e ");
+  return `A ${rotulos[cobra].toLowerCase()} espera ${outras} ${aguarda.length > 1 ? "saírem" : "sair"}.`;
 }
 
 /**

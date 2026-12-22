@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
-import { CELULA, LADO_GRADE, cores, direcao, ponto, type Ponto } from "./partida";
+import { CELULA, LADO_GRADE, direcao, identidades, ponto, type Ponto } from "./partida";
 
 function pose(corpo: number[], passos: number): Ponto[] {
   const [dx, dy] = direcao(corpo);
@@ -45,6 +45,15 @@ function criarRosto(cor: string) {
   brilho.addColorStop(1,"#132d314f");
   oval(.08,0,.45,.34,brilho);
   oval(.43,.076,.038,.032,"#50312d");
+  // UX/Inclusão 14x: chevron escuro na frente da cabeça reforça a direção da saída, também em cobras de 2 casas.
+  ctx.beginPath();
+  ctx.moveTo(.25,-.16);
+  ctx.lineTo(.39,0);
+  ctx.lineTo(.25,.16);
+  ctx.lineWidth = .065;
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.strokeStyle = "#0e2927";
+  ctx.stroke();
   for (const [x,y] of [[.02,-.149],[.1,.09]]) {
     oval(x,y,.12,.13,"#fff8e5");
     oval(x+.042,y,.067,.087,"#1a2428");
@@ -56,10 +65,23 @@ function criarRosto(cor: string) {
   return rosto;
 }
 
+/** Cauda afilada (UX/Inclusão, 22/12): de 100% a 55% da largura no último segmento, ponta arredondada, sem vértice. */
+const AFINA_CAUDA = .55;
+
 function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda: string, angulo: number) {
   const pontos: Ponto[] = corpo.map(([x, y]) => [(x + .5) * CELULA, (y + .5) * CELULA]);
   const cabeca = pontos[0], cauda = pontos[pontos.length - 1], anterior = pontos[pontos.length - 2];
   const dx = anterior[0] - cauda[0], dy = anterior[1] - cauda[1];
+  const comprimento = Math.hypot(dx, dy) || 1;
+  /** Trapézio do meio do último segmento até a cauda, mais o arremate redondo na ponta. */
+  function caudaAfilada(traco: number, tinta: string) {
+    const nx = -dy / comprimento, ny = dx / comprimento;
+    const inicio: Ponto = [cauda[0] + dx * .5, cauda[1] + dy * .5];
+    const largo = traco * CELULA / 2, fino = largo * AFINA_CAUDA;
+    g.poly([inicio[0] + nx * largo, inicio[1] + ny * largo, cauda[0] + nx * fino, cauda[1] + ny * fino,
+      cauda[0] - nx * fino, cauda[1] - ny * fino, inicio[0] - nx * largo, inicio[1] - ny * largo]).fill(tinta);
+    g.circle(cauda[0], cauda[1], fino).fill(tinta);
+  }
   function caminho() {
     g.moveTo(...cabeca);
     for (let i = 1; i < pontos.length - 1; i++) {
@@ -67,15 +89,14 @@ function desenhar(g: Graphics, rosto: Sprite, corpo: Ponto[], cor: string, borda
       g.lineTo(x + (a[0] - x) * .25, y + (a[1] - y) * .25);
       g.quadraticCurveTo(x, y, x + (b[0] - x) * .25, y + (b[1] - y) * .25);
     }
-    g.lineTo(cauda[0] + dx * .30, cauda[1] + dy * .30);
+    g.lineTo(cauda[0] + dx * .5, cauda[1] + dy * .5);
   }
   caminho();
   g.stroke({ width: TRACO_BORDA * CELULA, color: borda, cap: "round" });
+  caudaAfilada(TRACO_BORDA, borda);
   caminho();
   g.stroke({ width: TRACO_CORPO * CELULA, color: cor, cap: "round" });
-  g.poly([cauda[0] - dx * .23, cauda[1] - dy * .23,
-    cauda[0] + dx * .4 - dy * .24, cauda[1] + dy * .4 + dx * .24,
-    cauda[0] + dx * .4 + dy * .24, cauda[1] + dy * .4 - dx * .24]).fill(cor);
+  caudaAfilada(TRACO_CORPO, cor);
   for (const [x, y] of pontos.slice(1, -1)) {
     g.ellipse(x - 3, y + 6, 7.7, 4.5).fill({ color: "#183537", alpha: .24 });
     g.ellipse(x + 4.5, y + 9, 4.2, 2.8).fill({ color: "white", alpha: .22 });
@@ -98,6 +119,7 @@ export async function montarCena(alvo: HTMLDivElement, corpos: number[][]) {
   alvo.appendChild(app.canvas);
   const camada = new Container();
   app.stage.addChild(camada);
+  const cores = identidades(corpos).map(({ cor }) => cor);
   const pecas = corpos.map((_, id) => {
     const g = new Graphics();
     const rosto = criarRosto(cores[id]);
