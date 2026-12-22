@@ -12,18 +12,18 @@ import { fileURLToPath } from "node:url";
 import {
   gerarPacoteLab,
   MARCA_LAB_JOGOS,
-  JOGOS_LAB_REFERENCIA,
+  JOGOS_LAB_PADRAO,
 } from "../../api/scripts/lab-jogos-montar.mjs";
 
 const webRaiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("lab-jogos isolamento (14t)", () => {
-  it("gera pacote com marca e 12 amostras por jogo de referência", () => {
+  it("gera pacote com marca e 12 amostras por jogo de referência e protótipo (14u)", () => {
     const pacote = gerarPacoteLab();
     assert.equal(pacote.marca, MARCA_LAB_JOGOS);
     assert.deepEqual(
       pacote.jogos.map((j) => j.id),
-      [...JOGOS_LAB_REFERENCIA],
+      [...JOGOS_LAB_PADRAO],
     );
     for (const jogo of pacote.jogos) {
       assert.equal(jogo.indice.length, 12, jogo.id);

@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14t COMPLETED técnico (QG-1/verificador PASS, commit 2b6b30e). Próximos elegíveis: 14u e 14v. 14 permanece PENDING_HUMAN.",
-  "atualizadoEm": "2026-12-22T13:10:00Z",
+  "proximaAcao": "PILOTO-01: 14u COMPLETED técnico (QG-1/verificador PASS; conceito Cobrinha ACEITO, ficha jogos/cobrinha.md). Próximo elegível: 14v. 14 permanece PENDING_HUMAN.",
+  "atualizadoEm": "2026-12-22T16:18:47.427Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,14 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14t COMPLETED técnico (QG-1/verificador PASS, commit 2b6b30e). Próximos elegíveis: 14u e 14v. 14 permanece PENDING_HUMAN.",
+    "proximaAcao": "PILOTO-01: 14u COMPLETED técnico (QG-1/verificador PASS; conceito Cobrinha ACEITO, ficha jogos/cobrinha.md). Próximo elegível: 14v. 14 permanece PENDING_HUMAN.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14u-piloto-cobrinha",
+        "estado": "COMPLETED",
+        "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
+        "conceito": "ACEITO; cauda/seta antes do JQ3"
+      },
       {
         "ticket": "14t-laboratorio-jogos",
         "estado": "COMPLETED",
@@ -222,10 +228,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-22T12:22:46.747Z",
-        "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
-        "head": "971a2da2dccf51f260f297ae7ce4be018492af5b",
-        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
+        "em": "2026-12-22T16:16:41.432Z",
+        "base": "463cb00a035eba7d76fc3261e94b907cd7e6ab2f",
+        "head": "463cb00a035eba7d76fc3261e94b907cd7e6ab2f",
+        "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
         "checagens": [
           {
             "nome": "lint",
@@ -244,30 +250,9 @@
             "status": "PASS",
             "comando": "npm run test:afetados",
             "exit": 0
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-ope",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-ope -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T12-22-46-747Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T16-16-41-432Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -387,7 +372,28 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852"
+    "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
+    "ticketAtivo": {
+      "ticket": "14u-piloto-cobrinha",
+      "estado": "COMPLETED",
+      "base": "463cb00a035eba7d76fc3261e94b907cd7e6ab2f",
+      "qg1": "PASS",
+      "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
+      "qg2": "PENDENTE_ENTREGA",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
+      "conceito": "ACEITO (Diretor, L2); cauda/seta antes do JQ3",
+      "arquivos": [
+        "apps/api/package.json",
+        "apps/api/scripts/lab-jogos-cobrinha-14u.mjs",
+        "apps/api/scripts/lab-jogos-cobrinha-14u.test.mjs",
+        "apps/api/scripts/lab-jogos-montar.mjs",
+        "apps/web/scripts/lab-jogos-isolamento.test.mjs",
+        "docs/esteira/tickets/piloto-01/jogos/cobrinha.md",
+        "docs/esteira/FILA.md"
+      ],
+      "mensagemCommit": "feat(jogos): protótipo da Cobrinha começa com o tabuleiro ocupado\n\nNo laboratório, 24 tabuleiros de cobras longas e entrelaçadas separam os níveis pelo quanto um toque ao acaso erra; o\nDiretor aceitou o conceito, com a cauda a redesenhar antes das 120 variantes. Catálogo e jogo publicado não mudam.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    }
   },
   "demandasConcluidas": [
     {

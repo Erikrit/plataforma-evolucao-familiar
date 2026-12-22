@@ -6,6 +6,7 @@
 import { CATALOGO_JOGOS_E5, ativos } from "../prisma/catalogos-oficiais.mjs";
 import { tempoBaseDaFase } from "../prisma/tempos-jogos.mjs";
 import { fonteApi } from "./lib-fonte-api.mjs";
+import { PROTOTIPO_COBRINHA_14U } from "./lab-jogos-cobrinha-14u.mjs";
 
 const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
@@ -25,6 +26,15 @@ export const JOGOS_LAB_REFERENCIA = Object.freeze([
   "trilha-estrelas",
   "memoria",
 ]);
+
+/**
+ * 14u: protótipos de conceito só do laboratório. Mesma fase editorial, tempo e motor do jogo base;
+ * só os tabuleiros vêm da fixture. Na partida, o id do jogo segue o do base (tema e arte).
+ */
+export const PROTOTIPOS_LAB = Object.freeze({ [PROTOTIPO_COBRINHA_14U.id]: PROTOTIPO_COBRINHA_14U });
+
+/** Índice padrão: referências do HEAD e protótipos lado a lado, para comparar. */
+export const JOGOS_LAB_PADRAO = Object.freeze([...JOGOS_LAB_REFERENCIA, ...Object.keys(PROTOTIPOS_LAB)]);
 
 const catalogoAtivo = () => ativos(CATALOGO_JOGOS_E5);
 
@@ -117,10 +127,13 @@ function tempoDaAmostra(jogo, faseEditorial) {
  */
 export function montarAmostra({ jogoId, nivel, fase, variante = 0 }) {
   if (!NIVEIS_LAB.includes(nivel)) throw new Error(`Nível inválido: ${nivel}`);
-  const jogo = jogoDoCatalogo(jogoId);
+  const prototipo = PROTOTIPOS_LAB[jogoId];
+  const jogo = jogoDoCatalogo(prototipo?.base ?? jogoId);
   const faseEditorial = (jogo.fases ?? []).find((item) => item.numero === fase);
   if (!faseEditorial) throw new Error(`Fase ${fase} ausente em ${jogoId}`);
-  const configBruta = configDoNivel(faseEditorial.configuracao, nivel);
+  const configBruta = prototipo
+    ? prototipo.configuracao(nivel, fase)
+    : configDoNivel(faseEditorial.configuracao, nivel);
   if (configBruta == null) {
     throw new Error(`Sem configuração para ${jogoId} ${nivel} fase ${fase}`);
   }
@@ -171,7 +184,7 @@ export function listarAmostrasJq1(jogoId, variante = 0) {
 }
 
 /** Pacote serializável: índice JQ1 (12) + variantes 0 e 1 montadas (24 por jogo). */
-export function gerarPacoteLab(jogoIds = JOGOS_LAB_REFERENCIA) {
+export function gerarPacoteLab(jogoIds = JOGOS_LAB_PADRAO) {
   const jogos = [];
   for (const jogoId of jogoIds) {
     const indice = listarAmostrasJq1(jogoId, 0);
@@ -196,7 +209,7 @@ export function gerarPacoteLab(jogoIds = JOGOS_LAB_REFERENCIA) {
     }
     jogos.push({
       id: jogoId,
-      nome: jogoDoCatalogo(jogoId).nome,
+      nome: PROTOTIPOS_LAB[jogoId]?.nome ?? jogoDoCatalogo(jogoId).nome,
       indice,
       amostras,
     });
