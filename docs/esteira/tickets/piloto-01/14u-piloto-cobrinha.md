@@ -1,6 +1,6 @@
 # 14u — Piloto de conceito — Cobrinha
 
-**Status:** COMPLETED — 22/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); conceito ACEITO pelo Diretor (L2 delegado); base 463cb00a035eba7d76fc3261e94b907cd7e6ab2f.
+**Status:** COMPLETED — 22/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); aceite L2 histórico, revisto pelo Presidente; base 463cb00a035eba7d76fc3261e94b907cd7e6ab2f.
 
 **QG-1:** PASS — `sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9`
 
@@ -15,6 +15,8 @@
 **Risco:** medio (experimento isolado, sem integrar catálogo)
 
 Fonte obrigatória: [Esteira especializada de jogos](../../ESTEIRA-JOGOS.md) e [GOV-JOG-22-01](../../ESTEIRA-JOGOS.md#gov-jog-22-01). Um ticket por sessão.
+
+Decisão de produto vigente: [ficha da Cobrinha](jogos/cobrinha.md#direcao-vigente). A expansão depende do 14x.
 
 ## Entrega e critérios
 
@@ -38,7 +40,7 @@ Ficha e decisões integrais: [jogos/cobrinha.md](jogos/cobrinha.md). Aqui fica s
 ## Conclusão
 
 - Fingerprint QG-1: `sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9` (`docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T16-16-41-432Z.json`). Revisão: Padrões sem violação, e a regra "cobra livre" foi unificada em `estaLivre`; as lacunas de rastreio de Especificação foram corrigidas na ficha. Verificador PASS. QG-2 PENDENTE_ENTREGA (sem gatilho no ticket).
-- Conceito ACEITO. A pré-condição para a geração integral (JQ3) é redesenhar a cauda pelo critério UX. As pendências humanas (criança real, aparelho físico, leitor de tela, Dica, baixa visão) ficam para a homologação no 19. Recomendações: ficha § Recomendações ao 14w.
+- Aceite L2 registrado na execução original. A pré-condição então registrada para a geração integral (JQ3) era redesenhar a cauda pelo critério UX. As pendências humanas (criança real, aparelho físico, leitor de tela, Dica, baixa visão) ficam para a homologação no 19. Recomendações: ficha § Recomendações ao 14w.
 
 **mensagemCommit:**
 

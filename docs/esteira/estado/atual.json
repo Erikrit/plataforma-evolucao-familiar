@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14u COMPLETED técnico (QG-1/verificador PASS; conceito Cobrinha ACEITO, ficha jogos/cobrinha.md). Próximo elegível: 14v. 14 permanece PENDING_HUMAN.",
+  "proximaAcao": "PILOTO-01: 14u COMPLETED técnico; revisão do conceito Cobrinha em 14x. 14v e 14x elegíveis; 14w depende da revisão. 14 permanece PENDING_HUMAN.",
   "atualizadoEm": "2026-12-22T16:18:47.427Z",
   "demanda": {
     "id": "PILOTO-01",
@@ -18,11 +18,11 @@
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 47 tickets planejados após 14t–14w; nova esteira GOV-JOG-21-05, lotes adicionais só por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
+    "escopo": "Piloto 01 (P01–P04), 48 tickets planejados após 14t–14w; nova esteira GOV-JOG-21-05, lotes adicionais só por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14u COMPLETED técnico (QG-1/verificador PASS; conceito Cobrinha ACEITO, ficha jogos/cobrinha.md). Próximo elegível: 14v. 14 permanece PENDING_HUMAN.",
+    "proximaAcao": "PILOTO-01: 14u COMPLETED técnico; revisão do conceito Cobrinha em 14x. 14v e 14x elegíveis; 14w depende da revisão. 14 permanece PENDING_HUMAN.",
     "ticketsEncerrados": [
       {
         "ticket": "14u-piloto-cobrinha",

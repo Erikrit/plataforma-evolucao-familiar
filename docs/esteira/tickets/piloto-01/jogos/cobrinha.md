@@ -2,6 +2,10 @@
 
 Ticket: [14u](../14u-piloto-cobrinha.md). Regras: [ESTEIRA-JOGOS](../../../ESTEIRA-JOGOS.md) e [GOV-JOG-22-01](../../../ESTEIRA-JOGOS.md#gov-jog-22-01). Base: `463cb00`.
 
+## Direção vigente
+
+Em 22/12/2026, o Presidente reprovou a experiência do conceito 14u por manter o teto de seis cobras. A referência móvel mostra uma fase com 20 peças, corpos curtos e longos combinados e espaço que abre aos poucos conforme as saídas liberam caminhos. A direção aprovada para revisão é aumentar a quantidade e a variedade de escolhas mantendo toque e direção legíveis. Usar a referência para escala e ritmo, com criação original de tabuleiros e ativos. O [14x](../14x-cobrinha-mais-cobras.md) define a prova. O 14u permanece tecnicamente concluído e o aceite L2 abaixo é histórico.
+
 ## Objetivo e perfil (vigente, sem mudança de público)
 
 Planejamento de ordem: observar para onde cada cabeça aponta, perceber quem está no caminho e liberar as cobras na sequência que resolve. Público e faixa etária do catálogo vigente; sem promessa clínica.
