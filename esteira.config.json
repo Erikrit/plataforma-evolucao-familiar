@@ -25,6 +25,7 @@
       "^docs/esteira/estado/",
       "^docs/esteira/evidencias/",
       "^docs/esteira/REGISTRO\\.md$",
+      "^docs/esteira/FILA\\.md$",
       "^docs/esteira/tickets/"
     ]
   },

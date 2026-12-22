@@ -48,6 +48,12 @@ Decisão do responsável pelo Produto em 2026-11-25:
 
 Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependências entra por triagem curta de adoção; não repete sabatina/planejamento por tamanho. Encaminhar apenas conflito/lacuna material. Reprovação com sucessor aprovado pelo Produto transfere critérios pendentes e dono único do fechamento: registrar REPROVADA/TRANSFERIDO como histórico, não exigir aceite do rejeitado, manter uma única demanda ativa, sem herdar PASS técnico. Fixar `demanda.referenciaBase` em SHA completo na adoção. Aceites intermediários de protótipo/jogabilidade não executam homologação integral. Quando houver fechamento integral herdado, QG-2 e QG-3 integrais uma vez, sem dispensar críticos.
 
+### Transição da EST-V3 — 16/12/2026
+
+**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente.
+
+**Autorização complementar do Presidente:** nesta transição, ChatGPT pode registrar e publicar alterações documentais e de configuração estritamente necessárias ao fluxo manual na develop e criar/publicar a branch experimental, com escopo explícito, registro e verificações pertinentes, inclusive por GitHub MCP. Esta autorização específica prevalece sobre a proibição anterior de escrita remota para esse escopo; não autoriza alterações de produto, relaxamento de controles, force-push, merge, PR, deploy ou publicação automática de tickets por outro meio. Implementação da nova infraestrutura somente Cursor/Claude.
+
 ## Estados da demanda
 
 `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`

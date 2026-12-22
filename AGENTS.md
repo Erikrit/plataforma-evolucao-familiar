@@ -20,11 +20,9 @@ O `docs/esteira/estado/atual.json` é **compacto**. Ler o checkpoint e a `demand
 
 Para concepção, melhoria de produto, curadoria ou evolução de padrões, usar **Conselho: <demanda>**. A sessão principal assume a direção, lê `docs/agents/conselho-produto.md`, convoca somente agentes relevantes (em paralelo quando independentes), consolida pareceres e solicita apenas decisões L3. A configuração em `.claude/agents` é fonte dos espelhos; os especialistas não editam diretamente fontes ou código. Padrões podem evoluir conforme governança; princípios e pilares são protegidos. Se não houver ferramentas de subagentes, declarar a limitação; revisão simulada não equivale a auditoria independente. O conselho entrega pacote aprovado para adoção direta, sem sabatina/planejamento duplicados; sucessão de demanda ativa somente com autorização humana registrada e transferência explícita de pendências.
 
-## Transição da EST-V3 — 16/12/2026
+## Transição da EST-V3
 
-**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente. 
-
-**Autorização complementar do Presidente:** nesta transição, ChatGPT pode registrar e publicar alterações documentais e de configuração estritamente necessárias ao fluxo manual na develop e criar/publicar a branch experimental, com escopo explícito, registro e verificações pertinentes, inclusive por GitHub MCP. Esta autorização específica prevalece sobre a proibição anterior de escrita remota para esse escopo; não autoriza alterações de produto, relaxamento de controles, force-push, merge, PR, deploy ou publicação automática de tickets por outro meio. Implementação da nova infraestrutura somente Cursor/Claude.
+PILOTO-01 segue no fluxo manual (`/implementar <ticket>` sem `--orquestrado`); a EST-V3 é construída isolada em `experimento/est-v3-langgraph`. Decisão de 16/12/2026 e autorização complementar ao ChatGPT: `docs/agents/projeto.md` § Transição da EST-V3.
 
 ## Esteira v2
 
@@ -52,7 +50,7 @@ Se uma decisão já consta aprovada na fonte canônica, não solicitar nova apro
 
 ## Segurança e autorização
 
-Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. **Autorização de 13/12/2026:** A sessão principal pode realizar commit e push automático exclusivamente para `origin/develop` pelo publicador controlado da esteira, após portões aplicáveis e verificador PASS, com escopo explícito e sem alterações alheias. Comandos Git diretos de commit/push, MCP de escrita remota, merge, PR, tags, releases, deploy e operações destrutivas continuam bloqueados. Publicação de ticket intermediário não é aceite final. Não contornar hooks/restrições.
+Não inventar regras clínicas, resultados de testes ou permissões; preservar dados de crianças/saúde, isolamento por família e consentimento. Homologação funcional ≠ liberação pública. Publicar somente pelo publicador controlado em `origin/develop`, após portões aplicáveis e verificador PASS; commit/push direto, MCP de escrita remota, merge, PR, tags, releases, deploy e operações destrutivas continuam bloqueados. Não contornar hooks/restrições. Texto integral da autorização de 13/12/2026 e regras de banco: `docs/agents/projeto.md` § Publicação controlada.
 
 ### Jogos — participação ativa da Governança
 

@@ -28,292 +28,169 @@
         "ticket": "14t-laboratorio-jogos",
         "estado": "COMPLETED",
         "commit": "2b6b30e",
-        "base": "971a2da2dccf51f260f297ae7ce4be018492af5b",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "qg2": "PENDENTE_ENTREGA",
-        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852",
-        "mensagemCommit": "feat(jogos): laboratório local isolado para prova jogável",
-        "encerradoEm": "2026-12-22"
+        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852"
       },
       {
         "ticket": "14k-trilha-inicio",
         "estado": "COMPLETED",
         "commit": "00416d4",
-        "base": "1c61fb34217834c4a1775325a18f6cdc3055785d",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "qg2": "PENDENTE_ENTREGA",
         "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f"
       },
       {
         "ticket": "14i-orquestra-niveis",
         "estado": "COMPLETED",
         "commit": "1c61fb3",
-        "base": "7c1121cd24efad33508a975784da0e2d97a369eb",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "qg2": "PENDENTE_ENTREGA",
         "fingerprint": "sha256:e8c48c85389adfc4f2516a1e354b005fe330760d3c3dbadf5535d237bcc8c6a2"
       },
       {
         "ticket": "14h-cristais-niveis",
         "estado": "COMPLETED",
         "commit": "7c1121c",
-        "base": "7d56e07c832f82d230c1b32e3b43ba0de921bb8d",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "qg2": "PENDENTE_ENTREGA",
         "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781"
       },
       {
         "ticket": "14g-letra-inicial-niveis",
         "estado": "COMPLETED",
         "commit": "7d56e07",
-        "base": "31f54e9c59633b436dadc30c9678a493f17e7883",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "qg2": "PENDENTE_ENTREGA",
         "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
       },
       {
         "ticket": "14f-sudoku-niveis",
         "estado": "COMPLETED",
         "commit": "31f54e9",
-        "base": "37462b230dd439141148f71a6a45277a8a8950c8",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
-        "aceiteHumano": "Técnico; ratificar título e objetivo; calibrar o tempo dos níveis de cima.",
-        "mensagemCommit": "feat(jogos): Sudoku de figuras com níveis próprios",
-        "encerradoEm": "2026-12-20"
+        "aceiteHumano": "Técnico; ratificar título e objetivo; calibrar o tempo dos níveis de cima."
       },
       {
         "ticket": "14e-ordenacao-niveis",
         "estado": "COMPLETED",
         "commit": "37462b2",
-        "base": "3597e922bfd1345a9023fd5b63f545bedb5b237b",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
-        "aceiteHumano": "Técnico; ratificar textos, limite com sobras e palavras; telas no QG-2 de entrega.",
-        "mensagemCommit": "feat(jogos): Forme a palavra e Do menor ao maior com níveis próprios",
-        "encerradoEm": "2026-12-20"
+        "aceiteHumano": "Técnico; ratificar textos, limite com sobras e palavras; telas no QG-2 de entrega."
       },
       {
         "ticket": "14d-labirintos-niveis",
         "estado": "COMPLETED",
         "commit": "3597e92",
-        "base": "5d745a3c04ce291b171d57f5a629dbef435db01a",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
-        "aceiteHumano": "Técnico; ratificar dois textos do Labirinto; tela e aparelho no QG-2 de entrega.",
-        "mensagemCommit": "feat(jogos): Labirinto e Entrega no Jardim com mapas próprios por nível",
-        "encerradoEm": "2026-12-20"
+        "aceiteHumano": "Técnico; ratificar dois textos do Labirinto; tela e aparelho no QG-2 de entrega."
       },
       {
         "ticket": "14q-remover-codigo-jogos-arquivados",
         "estado": "COMPLETED",
         "commit": "5d745a3",
-        "base": "f8cf03f3c89539fe19b74e900d27a182578b40ae",
-        "qg1": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52",
-        "mensagemCommit": "refactor(jogos): remove motores e telas órfãos dos 14 jogos arquivados",
-        "encerradoEm": "2026-12-20"
+        "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52"
       },
       {
         "ticket": "14c-memoria-niveis",
         "estado": "COMPLETED",
         "commit": "f8cf03f",
-        "base": "b2024f06993a9ee2f51b58ba004c1863fcba51b5",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
-        "aceiteHumano": "Técnico; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega.",
-        "mensagemCommit": "feat(jogos): Memória com níveis próprios e sombras como dimensão de desafio",
-        "encerradoEm": "2026-12-20"
+        "aceiteHumano": "Técnico; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega."
       },
       {
         "ticket": "14p-remover-jogos-arquivados",
         "estado": "COMPLETED",
         "commit": "b2024f0",
-        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
-        "qg1": "PASS",
-        "qg2": "PASS",
-        "verificador": "PASS",
-        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
-        "mensagemCommit": "feat(jogos): remove do catálogo os 14 jogos arquivados e responde 404 a jogo inativo",
-        "encerradoEm": "2026-12-19"
+        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d"
       },
       {
         "ticket": "14o-quebra-cabeca-acessibilidade",
         "estado": "COMPLETED",
         "commit": "07fad90",
-        "base": "225059c014dd809cd24d068cb1ca669e038241cd",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
-        "aceiteHumano": "Técnico; reaceite do 14 com 14o no celular pendente.",
-        "mensagemCommit": "fix(jogos): Quebra-cabeça com alvos de 44 px na paisagem e contorno legível na lua",
-        "encerradoEm": "2026-12-19"
+        "aceiteHumano": "Técnico; reaceite do 14 com 14o no celular pendente."
       },
       {
         "ticket": "14-quebra-cabeca-clareira",
         "estado": "PENDING_HUMAN",
         "commit": "8ff39e0",
-        "base": "bb78db17456be8085be6ab7790752ffa6882007c",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
-        "aceiteHumano": "Pendente: reaceite individual no celular e J2D-VIS-ACE-01..03, após 14o (GOV-JOG-19-12).",
-        "mensagemCommit": "feat(jogos): Quebra-cabeça da Clareira mede discriminação pela geometria e ganha cortes assimétricos",
-        "encerradoEm": "2026-12-19"
+        "aceiteHumano": "Pendente: reaceite individual no celular e J2D-VIS-ACE-01..03, após 14o (GOV-JOG-19-12)."
       },
       {
         "ticket": "14n-integridade-regua-pontos",
         "estado": "COMPLETED",
         "commit": "bb78db1",
-        "base": "cc813d3a7f9083736202e8d26df8bd3b12fe3052",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
-        "aceiteHumano": "Técnico; calibração provisória até revisão profissional (GOV-JOG-19-08).",
-        "mensagemCommit": "feat(jogos): régua confere cada métrica e mede o desafio espacial de Ligue os Pontos",
-        "encerradoEm": "2026-12-19"
+        "aceiteHumano": "Técnico; calibração provisória até revisão profissional (GOV-JOG-19-08)."
       },
       {
         "ticket": "14b-regua-desafio-por-mecanica",
         "estado": "COMPLETED",
         "commit": "970474e",
-        "base": "bfaecd5229d4900601ad732a5d1ef9ff831635dd",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:81c4df23552c0507048cf337494411dedd001ebab8cf50aa2ffbba10873e54bf",
-        "aceiteHumano": "Técnico; reauditado em GOV-JOG-19-04..08 (cc813d3).",
-        "mensagemCommit": "feat(jogos): régua de desafio por mecânica com piso e marcos por nível",
-        "encerradoEm": "2026-12-19"
+        "aceiteHumano": "Técnico; reauditado em GOV-JOG-19-04..08 (cc813d3)."
       },
       {
         "ticket": "14a-recalibracao-jogos",
         "estado": "COMPLETED",
         "commit": "3dd36f9",
-        "base": "8feb24106bdc119aac10b1ad936b941536d517fd",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
-        "aceiteHumano": "Técnico; GOV-JOG-19-01..03 aprovou o fatiamento (bfaecd5).",
-        "mensagemCommit": "feat(jogos): níveis livres desde o início e Trilha das Estrelas com desvio real",
-        "encerradoEm": "2026-12-19"
+        "aceiteHumano": "Técnico; GOV-JOG-19-01..03 aprovou o fatiamento (bfaecd5)."
       },
       {
         "ticket": "13-canais-jardim",
         "estado": "COMPLETED",
         "commit": "09f9ec7",
-        "base": "78296864db1e641c6ca30d8a13a9cb3c1995c859",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
-        "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04.",
-        "mensagemCommit": "fix(jogos): Canais do Jardim ao luar e jardim na largura do palco",
-        "encerradoEm": "2026-12-18"
+        "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04."
       },
       {
         "ticket": "12-revisar-canais-jardim",
         "estado": "COMPLETED",
         "commit": "4cad23c",
-        "base": "164e953a127c8ed202d580e774fbc7ff0a12cdc4",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
-        "aceiteHumano": "Aprovado em 18/12/2026 (revisão v1 sha256 060e40901ac5…)",
-        "mensagemCommit": "docs(jogos): registra aceite da revisão v1 de Canais do Jardim",
-        "encerradoEm": "2026-12-18"
+        "aceiteHumano": "Aprovado em 18/12/2026 (revisão v1 sha256 060e40901ac5…)"
       },
       {
         "ticket": "11e-saude-limpa-ao-trocar-pessoa",
         "estado": "ENCERRADO_TECNICO",
         "commit": "164e953",
-        "base": "d5c1dfe220d85a12ed8f556d7b784d9d86ea2aab",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: teste unitário + navegador no lugar do teste de componente",
-        "mensagemCommit": "fix(cuidados): Medicamentos e Consultas presos à pessoa da tela ao trocar",
-        "encerradoEm": "2026-12-18"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: teste unitário + navegador no lugar do teste de componente"
       },
       {
         "ticket": "11d-inicio-sem-vazio-ao-carregar",
         "estado": "ENCERRADO_TECNICO",
         "commit": "d5c1dfe",
-        "base": "924430ca10e6433f2c79b9a7e16aeee5893d322d",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19",
-        "mensagemCommit": "fix(inicio): carregando no lugar do vazio falso enquanto o Início chega",
-        "encerradoEm": "2026-12-18"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19"
       },
       {
         "ticket": "11c-integracao-regressao-modernizacao",
         "estado": "ENCERRADO_TECNICO",
         "commit": "464d85b",
-        "base": "067a71ae68f4a94e64fa57aeaf6a3671129e176c",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: roteiro em regressao-11c/RELATORIO.md",
-        "mensagemCommit": "fix(experiencia): regressão da modernização — estados, foco e texto ampliado",
-        "encerradoEm": "2026-12-18"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19: roteiro em regressao-11c/RELATORIO.md"
       },
       {
         "ticket": "11b-aplicar-modernizacao-desenvolvimento-evolucao",
         "estado": "ENCERRADO_TECNICO",
         "commit": "067a71a",
-        "base": "4e1f57fad6ee241b1a5a3e7b64763bb36c4b3ba4",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:85101524dc8d93e261f7ad1a835480a0f7d1a55d24defb7e8423be3b3420d257",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de título e botão de sugestões.",
-        "mensagemCommit": "feat(desenvolvimento): Biblioteca e Evolução no visual do protótipo aceito",
-        "encerradoEm": "2026-12-17"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de título e botão de sugestões."
       },
       {
         "ticket": "11a-aplicar-modernizacao-cuidados",
         "estado": "ENCERRADO_TECNICO",
         "commit": "4e1f57f",
-        "base": "b1580d9f18c6a497dfe723ac89a788f2f1908ab1",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; textos fora do protótipo e mudanças compartilhadas (selo, Fechar 44 px).",
-        "mensagemCommit": "feat(cuidados): Rotina do protótipo aceito com um único próximo cuidado",
-        "encerradoEm": "2026-12-17"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; textos fora do protótipo e mudanças compartilhadas (selo, Fechar 44 px)."
       },
       {
         "ticket": "11-aplicar-modernizacao-modulos",
         "estado": "ENCERRADO_TECNICO",
         "commit": "b1580d9",
-        "base": "554f679153721379722fae493c9e3a91ae7087ac",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de texto do Início.",
-        "mensagemCommit": "feat(fundacao): Início do protótipo aceito com um botão por área",
-        "encerradoEm": "2026-12-17"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de texto do Início."
       },
       {
         "ticket": "10-base-visual",
         "estado": "ENCERRADO_TECNICO",
         "commit": "554f679",
-        "base": "a646e2e2a4e846eb63a92dc74278c1bbaec27576",
-        "qg1": "PASS",
-        "verificador": "PASS",
         "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho, JS/CSS vs V2.",
-        "mensagemCommit": "feat(experiencia): base visual Família Viva do protótipo aceito",
-        "encerradoEm": "2026-12-17"
+        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho, JS/CSS vs V2."
       }
     ],
     "criteriosAceite": [
@@ -326,16 +203,6 @@
     ],
     "bloqueios": [],
     "decisoes": [
-      "2026-12-17: 04 — Presidente autorizou rebasear o ticket para 283aafd (= origin/develop, após os commits humanos 6b9991b e 283aafd), repetir QG-1 e verificador sobre o delta e publicar pelo publicador controlado. Verificação integral anterior desde c418394: QG-1 sha256:44c3f853…, e2e e verificador PASS.",
-      "2026-12-16: 04 — Presidente aprovou aviso de espera na Cobrinha (M03 §18) e a execução do e2e local; leitura da curva do Conselho registrada no ticket (prof. 3/4/5).",
-      "2026-12-16: Presidente aprovou coexistência EST-F0-D01 A e Claude primeiro EST-F0-D02 A; suspender piloto orquestrado anterior, liberar reservas e continuar PILOTO-01 no fluxo manual. Nova infraestrutura em branch experimental.",
-      "2026-12-13: planejamento P01–P04 aprovado; V2 reprovada e fechamento transferido ao ticket 19 do Piloto 01; não reabrir 07 nem repetir sabatina.",
-      "2026-12-13: nenhuma verificação nova executada; QG-1/críticos e testes focais continuam, QG-2 por gatilho e QG2+QG3 integrais no 19. Sem reset/deploy.",
-      "2026-12-13: 01 — régua por nível, baseline e portão incremental; alfabeto Orquestra da régua alinhado ao motor (SOCRTE, HOM-08E-05).",
-      "2026-12-13: 02 — humano: Pontos com novas métricas (curvas) e Fácil intacto; Histórias com intrusas plausíveis, teto 8 cenas e Fácil intacto; os dois jogos no mesmo ticket/sessão.",
-      "2026-12-13: 02 — humano aceitou o dente de serra: níveis de cima recomeçam abaixo da cópia antiga (teto 8 cenas/30 pontos), sempre acima do nível de baixo na mesma fase; títulos migrados para a régua estrita.",
-      "2026-12-14: 02 técnico concluído (QG-1 PASS, verificador PASS); trabalho já em origin/develop 035e2db (commit humano); aceite no aparelho no 19.",
-      "2026-12-15: 02 encerrado tecnicamente; ticketAtivo liberado; aceite de aparelho transferido ao 19 (ticket e FILA já registram).",
       "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy.",
       "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j.",
       "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS.",
@@ -526,174 +393,57 @@
     {
       "id": "V2-EXPERIENCIA",
       "status": "TRANSFERIDO",
-      "resultadoHomologacaoHumana": "REPROVADA — versão VPS de teste 56fbc7da67b2c3d41b9428a3a1b23d66ab9577c3 pelo Produto em 13/12/2026; QG-3 não aprovado/executado.",
+      "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
       "destino": "PILOTO-01 19",
-      "nota": "Ticket 07 transferido por reprovação; pendências V2 06/08/14/15/16, M1-CORRECOES 04 e DEV-CAT-M1-CONTEUDO 12 e aceite final na nova versão. Histórico integral do estado em 7994106. QG-2 anterior válido apenas para árvore registrada, não atribuído ao piloto.",
-      "entrega": {
-        "qg2": "PASS",
-        "integral": true,
-        "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-        "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json",
-        "em": "2026-12-09",
-        "checagens": "18/18 PASS (verificar-tela NOT_APPLICABLE: nenhuma rota no diff)"
-      },
-      "verificacaoHistorica": {
-        "qg2": {
-          "status": "PASS",
-          "integral": true,
-          "entrega": true,
-          "em": "2026-12-09T23:09:34.183Z",
-          "base": "fa20322ed5046ee9d28b73c520b072bdd97f8fe3",
-          "head": "be15b60a416ea75d6caa5109fe68fcdaeb9bda4a",
-          "fingerprint": "sha256:021a4aff06db356321ab788b5ba434c95819f39ec72851f80bf3acc463d45b21",
-          "evidencia": "docs/esteira/evidencias/V2-EXPERIENCIA/qg2-2026-12-09T23-09-34-183Z.json"
-        }
-      },
-      "ticketAtivo": {
-        "ticket": "07-homologacao",
-        "estado": "TRANSFERIDO"
-      }
+      "nota": "Pendências herdadas no ticket 19 do PILOTO-01."
     },
     {
       "id": "V2-PALCO",
       "status": "IN_VALIDATION",
       "fingerprint": "sha256:0c618c8278f2f88e1d49939cd54207a904fab99f579a1770a66c6e13f913544e",
-      "entrega": {
-        "qg2": "PASS",
-        "fingerprint": "sha256:91ac0dc47b8c26e2059579fea56f5ffa22612dcab273aa4b2fb2ba2d5d09500f",
-        "evidencia": "docs/esteira/evidencias/V2-PALCO/qg2-2026-12-08T22-18-38-777Z.json",
-        "fechadaEm": "2026-12-08",
-        "ticket": "08b-niveis-catalogo"
-      },
-      "nota": "Tickets 01–08F concluídos e homologados (08D em 2026-12-09); 04 BLOCKED substituído por 04B; 06 Barquinho adiado. QG-3 integral e aceite na VPS transferidos ao V2-EXPERIENCIA 07. Detalhes no Git (estado até 9594b39).",
-      "ultimoTicket": {
-        "ticket": "08d-capas-catalogo",
-        "commit": "9594b39",
-        "mensagemCommit": "feat(jogos): catálogo de Jogos Digitais com capas (PALCO 08D)"
-      },
-      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
+      "nota": "Pendências herdadas no ticket 19 do PILOTO-01."
     },
     {
-      "resumo": "Cinco jogos homologados no 07. QG-2 integral de entrega e verificador PASS no 08.",
-      "fingerprint": "sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1",
       "id": "V2-JOGOS-2D",
-      "mensagemCommit": "test(jogos): estabiliza a regressão 2D e o smoke de operação",
       "status": "COMPLETED",
-      "concluidaEm": "2026-12-08"
+      "fingerprint": "sha256:02ad171e73c1f518e6af43bfd79c13daf97a9d3cdf384bdc954f7dfb77dc18d1"
     },
     {
       "id": "M1-CORRECOES-2911",
       "status": "COMPLETED",
-      "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a",
-      "commit": "6a35e44",
-      "concluidaEm": "2026-12-04",
-      "nota": "Entregas 1 (+01b, 4ef7c81) e 3 (desativar pessoa, 6a35e44) homologadas pelo responsável em 2026-12-04. Entrega 2 cancelada. Ticket 04 (QG-3 integral e aceite na VPS, ticket 12 e M03 §15) movido para v2-experiencia/07-homologacao por decisão do responsável. Ticket 05 (contraste dimmed) proposto, pode entrar no V2-02.",
-      "mensagemCommit": "feat(fundacao): desativa pessoa preservando o histórico\n\nAdministrador desativa pessoa da família com confirmação pelo nome (M01 §18):\nacessos, convites, login e sessão deixam de valer, nada é apagado e quem\ncriou a família fica protegido na interface e na API."
+      "fingerprint": "sha256:c0ddd9078e91fb15d5cf08af3c32d6a0f12ea354bc6b940df4caaadba0daf53a"
     },
     {
       "id": "LAN-PREPARACAO",
       "status": "COMPLETED",
-      "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-      "nota": "Encerrada em 2026-12-04 por declaração do responsável pelo Produto: tickets 01–03 entregues e aceitos (apresentação por perfil + Como funciona, enviar sugestão, operação só leitura); correção de boas-vindas e ajuda por área cancelada porque a experiência atual atende. Ticket 04 (revisão de segurança) não executado nesta demanda: segue como pendência do STATUS §4 item 2. Ticket 05 encerrado sem QG-3 próprio.",
-      "ticketAtivo": {
-        "ticket": "03-operacao-ler-sugestoes",
-        "estado": "COMPLETED",
-        "branch": "develop",
-        "base": "0d1a0cf",
-        "arquivos": [
-          "apps/api/src/operacao/",
-          "apps/api/src/auth/controlador-sessao.ts",
-          "apps/api/src/modulo-app.ts",
-          "apps/api/scripts/smoke-lan-ope.mjs",
-          "apps/api/scripts/lib-emails-operadores.cjs",
-          "apps/api/scripts/emails-operadores.test.mjs",
-          "apps/api/package.json",
-          "esteira.config.json",
-          "deploy/homolog/env.example",
-          "apps/web/src/app/operacao/sugestoes/",
-          "apps/web/src/componentes/lista-sugestoes-operacao.tsx",
-          "apps/web/src/lib/api.ts",
-          "apps/web/src/componentes/navegacao-app.tsx"
-        ],
-        "decisoes": [
-          "2026-11-28: responsável antecipou LAN-02 antes do fechamento documental do Marco 1",
-          "2026-11-28: homologação humana do 02 confirmada; commit 0d1a0cf; iniciar 03",
-          "2026-11-28: homologação humana do 03 (LAN-OPE) confirmada pelo responsável"
-        ],
-        "qg1": "PASS — sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-        "qg2": "PASS — build, authz, smoke-lan-ope, smoke-e1-entrada/isolamento",
-        "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8",
-        "verificador": "PASS",
-        "revisao": "Padrões: 0 violações (julgamentos leves de espelho TS/CJS). Especificação: LAN-OPE-01..05 e ADR-019 ok.",
-        "homologacaoHumana": "PASS — responsável pelo Produto confirmou LAN-OPE / ticket 03 em 2026-11-28 na conversa de aceite.",
-        "mensagemCommit": "feat(fundacao): leitura de sugestões só para operadores\n\nOperação → Sugestões lista a projeção fechada via PEF_OPERADORES_EMAILS,\ncom 404 para quem não é operador e sem ampliar autorizações familiares."
-      },
-      "concluidaEm": "2026-12-04"
+      "fingerprint": "sha256:c2f12cddc460c3a5d356c8b8b4ec14a31e1ace048e46eb30b6898edd7ac969d8"
     },
     {
       "id": "DEV-CAT-M1-CONTEUDO",
       "status": "IN_PROGRESS",
       "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-      "nota": "Pausada em antecipação do LAN-01 (2026-11-28). Ticket 14 COMPLETED; ticket 12 homologação humana PASS; QG-3 e fechamento documental pendentes.",
-      "homologacaoTicket12": {
-        "estado": "APROVADA_PARCIAL",
-        "cargaDoZero": "PASS — 18 jogos ativos, 270 fases, 60 atividades (banco descartável, carga ×2)",
-        "humano": "PASS — M1-H1..H7 aprovados pelo responsável em 2026-11-28; aparelho não informado",
-        "qg3": "PENDING — bloqueado por API local antiga; rodar na homologação final",
-        "pendente": "Ticket 14, depois homologação final: QG-3 integral e atualização de STATUS, REGISTRO e M03 §15"
-      },
-      "ticketAtivo": {
-        "ticket": "14-carga-desativa-jogo-removido",
-        "estado": "COMPLETED",
-        "branch": "develop",
-        "base": "b99de2a",
-        "arquivos": [
-          "apps/api/prisma/carga-oficial.mjs",
-          "apps/api/scripts/qg-cat-trilhas.mjs",
-          "apps/api/scripts/carga-oficial.test.mjs"
-        ],
-        "decisoes": [
-          "2026-11-28: responsável aprovou o ticket proposto da carga desativar jogo removido",
-          "2026-11-28: responsável antecipou LAN-01 (apresentação) antes do fechamento documental do Marco 1"
-        ],
-        "qg1": "PASS — fingerprint sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-        "qg2": "PASS — build, authz, carga-trilhas (legado desativado), smokes",
-        "fingerprint": "sha256:3e74738605527bbd30ed3a25afca3bf9ff0de26056c4d2aa69b532e1c5f96614",
-        "verificador": "PASS",
-        "revisao": "Padrões: sem violação (julgamentos leves no unit). Especificação: critérios ok; 270 fases = 18×15 ativos.",
-        "mensagemCommit": "fix(carga): desativa jogo removido do catálogo oficial\\n\\nEvita que Mãe e filhote ou Metades fiquem ativos na VPS quando o\\nbanco não é recriado; só soft-deactivate, sem apagar linhas."
-      },
-      "notaTransferencia": "13/12/2026: fechamento/pendências já encaminhadas à V2-EXPERIENCIA 07 passam ao PILOTO-01 19; não executar homologação separada; aceites anteriores preservados."
+      "nota": "Pendências herdadas no ticket 19 do PILOTO-01."
     },
     {
       "id": "EST-V2-CLAUDE-CODE",
       "status": "IN_VALIDATION",
       "fingerprint": "sha256:6f01b39e5f3f909c728cf614543e1ae569af6d2eab71723b203ac7237763f3be",
-      "commit": "3af08c06ed96f4accf6cb16f480f65030016b1b6",
-      "nota": "Esteira v2 integrada na develop (3af08c0). Pendente: aceite humano, Fase 5.2 e check:e2 anterior. Movida da demanda ativa em 2026-11-25 para abrir DEV-CAT-M1; detalhes no REGISTRO e no Git."
+      "nota": "Pendências herdadas no ticket 19 do PILOTO-01."
     },
     {
       "id": "DEV-JOG-P01-P03",
       "status": "COMPLETED",
-      "fingerprint": "82436f727c32c6aa0753f5e1851e56e9",
-      "commit": "3df3a4c7cf9f97ef20eb76093cb09c3e28006f28",
-      "nota": "Atividades Reais implementadas e homologadas pelo responsável pelo Produto em 2026-11-25 (descoberta sob demanda, ativas/retirada, limite 10, curadoria).",
-      "mensagemCommit": "feat(desenvolvimento): entregar fluxo aprovado de Atividades Reais\n\nDescoberta sob demanda com até duas sugestões, ativas com retirada, limite de dez por categoria e curadoria das seis fichas, sem alterar Jogos Digitais."
+      "fingerprint": "82436f727c32c6aa0753f5e1851e56e9"
     },
     {
       "id": "UX-01-05",
       "status": "COMPLETED",
-      "fingerprint": "e60960a1a9bf43b0a3a5abc4555d4ec7",
-      "nota": "UX-01 a UX-05 implementadas; smokes E3/E4/E5/authz PASS; homologação humana confirmada pelo responsável pelo Produto em 2026-11-24.",
-      "mensagemCommit": "feat(ux): entregar pacote UX-01 a UX-05 aprovado\n\nCategoria em consultas/exames, seletor de anexo, Select nas Atividades Reais, cabeçalho compartilhado com saldo e catálogo de jogos em grade 4×2."
+      "fingerprint": "e60960a1a9bf43b0a3a5abc4555d4ec7"
     },
     {
       "id": "DEV-CAT-M1",
-      "concluidaEm": "2026-11-26",
-      "fingerprint": "sha256:dc49fe598c9dedacdc9f69c856fb1d66752ad7ce9b6b9628974dc09a28025860",
-      "resumo": "Fundação do Marco 1 do catálogo ampliado: régua de qualidade, 8 jogos ativos com 120 fases, trilha em ordem, dicas em dois níveis, até 5 sugestões pela faixa, Twemoji, acessibilidade e robô animado. Tickets 01–04, 06–17 concluídos; 05 descartado. Correção de 2026-11-26: Marco 1 continua em DEV-CAT-M1-CONTEUDO.",
-      "mensagemCommit": "docs(esteira): encerra DEV-CAT-M1 com QG-3 do Marco 1",
-      "status": "COMPLETED"
+      "status": "COMPLETED",
+      "fingerprint": "sha256:dc49fe598c9dedacdc9f69c856fb1d66752ad7ce9b6b9628974dc09a28025860"
     }
   ],
   "incrementosConcluidos": [
@@ -702,5 +452,6 @@
       "status": "COMPLETED",
       "nota": "Marco de V1 aprovada, homologada funcionalmente e disponível na VPS HTTPS para testes restritos; histórico completo preservado em Git no commit f58d029658499bdfc3807c0488662c0bc4557dae."
     }
-  ]
+  ],
+  "historicoEstado": "Estado integral anterior à compactação de 22/12/2026: git show fc346f98d033b2dd51fb442fdb70ee916c53a685:docs/esteira/estado/atual.json (bases, mensagens de commit, decisões até 17/12 e notas das demandas)."
 }

@@ -54,7 +54,9 @@ npm run esteira:qg -- --perfil qg2 --entrega --demanda <id>    # fechamento de e
 npm run esteira:qg -- --verificar-entrega --demanda <id>       # libera homologação e PR?
 npm run esteira:validar       # skills, adaptador, espelhos e estado
 npm run esteira:sincronizar   # regenera os espelhos de Codex e Cursor
-npm run esteira:testar        # hooks, QG e validador
+npm run esteira:testar:validador     # só o validador (~2 min)
+npm run esteira:testar               # hooks, QG, validador, publicador (~5 min)
+npm run esteira:testar:orquestrador  # controlador EST-V3 suspenso (~11 min; o CI roda sempre)
 bash scripts/verificar-local.sh <id> <base> qg1                       # ticket: banco e API locais + QG-1
 bash scripts/verificar-local.sh <id> demanda qg2 qg3 --entrega --integral     # fechamento de entrega
 npm run esteira:qg -- --construir --base <ref>                 # build registrado para o QG reaproveitar
@@ -78,7 +80,17 @@ Smokes gravam no banco local. Dentro do QG, só rodam se API e banco forem locai
 
 1. Skills e subagentes: só em `.claude/`. Os espelhos são gerados.
 2. O que é deste projeto: `docs/agents/*.md` e `esteira.config.json`.
-3. `npm run esteira:sincronizar && npm run esteira:validar && npm run esteira:testar`.
+3. `npm run esteira:sincronizar && npm run esteira:validar`, e então só os testes que o diff pede:
+
+| O diff toca | Rodar |
+|---|---|
+| `.claude/skills`, `.claude/agents`, `docs/agents`, `AGENTS.md`, `CLAUDE.md`, `esteira.config.json`, tickets, estado | `npm run esteira:testar:validador` |
+| `.claude/hooks`, `scripts/esteira/` (fora do controlador), `package.json` | `npm run esteira:testar` |
+| `executar-bloco`, `sessoes`, `publicacao`, `orquestrado`, `ativacao`, `permissoes-sessao` em `scripts/esteira/` | `npm run esteira:testar` e `npm run esteira:testar:orquestrador` |
+
+Rodar a suíte uma vez, depois da última edição. Falha: corrigir e repetir só o arquivo de teste que falhou (`node --test scripts/esteira/<arquivo>.test.mjs`). O CI roda as duas suítes.
+
+**Busca:** usar a ferramenta Grep/Glob ou `git grep`, que respeitam o `.gitignore`. `grep -r` e `find` na raiz entram em `node_modules`, `docs/esteira/evidencias` e worktrees, e travam.
 
 Depois de 2 ou 3 tickets, repita a medição de consumo: [MEDIR-CONSUMO.md](MEDIR-CONSUMO.md).
 

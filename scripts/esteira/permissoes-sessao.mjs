@@ -66,6 +66,7 @@ export function comandosCitados(texto) {
 export const ARQUIVOS_ORQUESTRADOS = [
   ".claude/skills/implementar/SKILL.md",
   ".claude/skills/implementar/retomada.md",
+  ".claude/skills/implementar/orquestrado.md",
   ".claude/skills/portao-qualidade/SKILL.md",
   ".claude/skills/portao-qualidade/homologacao.md",
   ".claude/skills/revisao-codigo/SKILL.md",
