@@ -10,10 +10,12 @@ import { dependencias, tocadorAleatorio, tocadorDeliberado, tocadorEspaco, tocad
 /**
  * Ordens de saída válidas em log10 (informativo, sem piso: com 20 cobras o número passa de 2^53).
  * Programação dinâmica sobre os conjuntos de cobras que já saíram; `null` se o tabuleiro não tem solução.
+ * 14y: máscara em BigInt, porque `1 << i` trunca em 32 bits e o 10×10 passa de 30 cobras.
  */
-export function log10Ordens(cobras) {
-  const deps = dependencias(cobras).map((d) => [...d].reduce((m, j) => m | (1 << j), 0));
-  const todas = (1 << cobras.length) - 1;
+export function log10Ordens(cobras, lado = 8) {
+  const bit = (i) => 1n << BigInt(i);
+  const deps = dependencias(cobras, lado).map((d) => [...d].reduce((m, j) => m | bit(j), 0n));
+  const todas = bit(cobras.length) - 1n;
   const memo = new Map();
   const contar = (saiu) => {
     if (saiu === todas) return 1;
@@ -21,18 +23,18 @@ export function log10Ordens(cobras) {
     if (total !== undefined) return total;
     total = 0;
     for (let i = 0; i < cobras.length; i++) {
-      if (!(saiu >> i & 1) && (deps[i] & saiu) === deps[i]) total += contar(saiu | (1 << i));
+      if (!(saiu & bit(i)) && (deps[i] & saiu) === deps[i]) total += contar(saiu | bit(i));
     }
     memo.set(saiu, total);
     return total;
   };
-  const ordens = contar(0);
+  const ordens = contar(0n);
   return ordens ? Math.log10(ordens) : null;
 }
 
 /** Camadas da solução e largura de escolha: cobras livres em cada passo, tirando uma por vez (a de menor índice). */
-function solucao(cobras) {
-  const deps = dependencias(cobras);
+function solucao(cobras, lado = 8) {
+  const deps = dependencias(cobras, lado);
   const presentes = new Set(cobras.map((_, i) => i));
   const livresPorPasso = [];
   while (presentes.size) {
@@ -54,16 +56,16 @@ function solucao(cobras) {
 /**
  * Régua 14x. Mede quantidade e mistura de comprimentos, estrutura (profundidade, livres, armadilhas, convergentes,
  * largura de escolha) e desafio por cobra, para não premiar só a quantidade. Nenhuma medida sozinha prova diversão
- * ou adequação etária. Retorna null se o tabuleiro não tem solução.
+ * ou adequação etária. Retorna null se o tabuleiro não tem solução. `lado`: grade lado×lado (14y; padrão 8).
  */
-export function medirCobrinha14x(cobras) {
-  const caminho = solucao(cobras);
+export function medirCobrinha14x(cobras, lado = 8) {
+  const caminho = solucao(cobras, lado);
   if (!caminho) return null;
-  const deps = dependencias(cobras);
+  const deps = dependencias(cobras, lado);
   const ocupadas = new Set(cobras.flat());
   const comprimentos = cobras.map((c) => c.length);
-  const aleatorio = tocadorAleatorio(cobras, 400);
-  const deliberado = tocadorDeliberado(cobras);
+  const aleatorio = tocadorAleatorio(cobras, 400, 14, lado);
+  const deliberado = tocadorDeliberado(cobras, lado);
   const passos = caminho.livresPorPasso;
   return {
     cobras: cobras.length,
@@ -75,17 +77,17 @@ export function medirCobrinha14x(cobras) {
     profundidade: caminho.profundidade,
     livres: deps.filter((d) => !d.size).length,
     // Parece ter espaço (casa à frente vazia), mas há cobra mais adiante no caminho.
-    armadilhas: cobras.filter((corpo, i) => deps[i].size && !ocupadas.has(trajeto(corpo)[0])).length,
+    armadilhas: cobras.filter((corpo, i) => deps[i].size && !ocupadas.has(trajeto(corpo, lado)[0])).length,
     convergentes: cobras.reduce((total, corpo, i) => {
-      const rota = new Set(trajeto(corpo));
-      return total + cobras.slice(i + 1).filter((outra) => trajeto(outra).some((casa) => rota.has(casa))).length;
+      const rota = new Set(trajeto(corpo, lado));
+      return total + cobras.slice(i + 1).filter((outra) => trajeto(outra, lado).some((casa) => rota.has(casa))).length;
     }, 0),
     largura: passos.reduce((s, n) => s + n, 0) / passos.length,
-    log10Ordens: log10Ordens(cobras),
+    log10Ordens: log10Ordens(cobras, lado),
     aleatorio: { ...aleatorio, porCobra: aleatorio.media / cobras.length },
     distancia: aleatorio.media - deliberado,
-    leitura: tocadorLeitura(cobras),
-    espaco: tocadorEspaco(cobras),
+    leitura: tocadorLeitura(cobras, lado),
+    espaco: tocadorEspaco(cobras, lado),
     deliberado,
   };
 }

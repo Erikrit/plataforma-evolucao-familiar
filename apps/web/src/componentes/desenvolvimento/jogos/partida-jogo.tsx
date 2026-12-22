@@ -210,7 +210,7 @@ function Tabuleiro({
         />
       );
     case "cobrinha":
-      return <TabuleiroCobrinha cobras={conteudo.cobras} aoConcluir={aoConcluir}
+      return <TabuleiroCobrinha cobras={conteudo.cobras} lado={conteudo.lado} aoConcluir={aoConcluir}
         registrarObterDica={registrarObterDica} aoAgir={aoAgir} aoMudarPausa={aoMudarPausa}
         aoEscolherFase={aoEscolherFase} aoReiniciar={aoReiniciar} />;
     case "orquestra":

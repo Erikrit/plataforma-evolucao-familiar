@@ -6,6 +6,8 @@ Ticket: [14u](../14u-piloto-cobrinha.md). Regras: [ESTEIRA-JOGOS](../../../ESTEI
 
 Em 22/12/2026, o Presidente reprovou a experiência do conceito 14u por manter o teto de seis cobras. A referência móvel mostra uma fase com 20 peças, corpos curtos e longos combinados e espaço que abre aos poucos conforme as saídas liberam caminhos. A direção aprovada para revisão é aumentar a quantidade e a variedade de escolhas mantendo toque e direção legíveis. Usar a referência para escala e ritmo, com criação original de tabuleiros e ativos. O [14x](../14x-cobrinha-mais-cobras.md) define a prova. O 14u permanece tecnicamente concluído e o aceite L2 abaixo é histórico.
 
+Em 22/12/2026, depois de testar o laboratório, o humano **reprovou o conceito 14x**: a dificuldade ficou baixa. Nova direção: o Fácil adota a régua atual do Difícil 14x, o Médio adota a régua atual do Expert 14x, e Difícil e Expert ficam ainda mais difíceis. O tabuleiro pode crescer se for preciso. O [14y](../14y-cobrinha-regua-acima.md) define a prova. O 14x continua tecnicamente concluído (`7f25e84`), e o aceite L2 do Diretor no 14x passa a ser histórico.
+
 ## Objetivo e perfil (vigente, sem mudança de público)
 
 Planejamento de ordem: observar para onde cada cabeça aponta, perceber quem está no caminho e liberar as cobras na sequência que resolve. Público e faixa etária do catálogo vigente; sem promessa clínica.
@@ -292,3 +294,218 @@ O auditor jogou no Chromium via Playwright, com emulação de celular, toque e t
   - A condição "cobras vizinhas sem a mesma cor" já é assertada nas 20 amostras com mais de 6 cobras (`lab-jogos-cobrinha-14x.test.mjs`).
   - A mensagem de espera continua sem contorno, e o auditor não conferiu esse caso de forma explícita. Vai ao ticket de integração, junto com a ressalva 3 (contorno).
   - As correções de toque (`min-height: 0`) e da faixa de aviso valem também para o jogo publicado. A mudança melhora o alvo de toque e é registrada aqui para o 14w.
+
+## Revisão 14y — régua um patamar acima (22/12)
+
+Ticket: [14y](../14y-cobrinha-regua-acima.md). Base: `7f25e84`. Fluxo manual GOV-JOG-21-05: Jogos, Desenvolvimento Infantil e UX/Inclusão nas decisões de design, Arquitetura pelo motor, Auditor independente e decisão do Diretor. Motivo: o humano reprovou o 14x por dificuldade baixa ([Direção vigente](#direcao-vigente)).
+
+### Por que a grade cresceu
+
+Busca de viabilidade (recozimento, livres ≤ 2, largura ≥ 2,0, comprimentos 2–5 misturados):
+
+- 8×8: chega a 24–26 cobras só com 63 de 64 casas ocupadas, e em 1–2 de cada 16 sementes. Com 28 cobras, nenhuma solução.
+- 9×9: comporta 26 cobras com folga e chega a cerca de 30 no limite.
+- 10×10: comporta 30–34 cobras.
+
+Como o Médio já ocupa o teto de 20 cobras do 8×8, Difícil e Expert não cabem nele. Decisão do humano (22/12): ampliar a grade se preciso.
+
+### Decisão do humano no bloqueio (22/12)
+
+No toque bloqueado, o jogo não mostra mais quem bloqueia, nem no texto nem com contorno. A mensagem passa a ser "A azul 5 está bloqueada.", com contorno só na cobra tocada. Descobrir quem está no caminho faz parte do desafio. Vale para o laboratório e para o jogo publicado (o componente é o mesmo). Isso substitui a mensagem "A azul encontra a roxa no caminho" (H9) e o contorno nas duas cobras. O parecer de Desenvolvimento Infantil pedia que a mensagem dissesse quem está no caminho; prevalece a decisão do humano.
+
+### Consultas (gatilhos registrados)
+
+- **Arquitetura** (motor e contrato da Cobrinha): APROVADO COM CONDIÇÕES, todas cumpridas.
+  - `lado` é parâmetro da fase (`{ cenarios, lado? }`), inteiro de 8 a 10, padrão 8. Outro valor é recusado com erro explícito, sem fallback.
+  - O conteúdo sempre traz `lado`. A web trata `lado` ausente como 8.
+  - Teto de cobras por lado (`MAX_COBRAS_POR_LADO` = 8: 20, 9: 26, 10: 32). O 8×8 segue em 20.
+  - `log10Ordens` passa a usar máscara BigInt, com teste de 32 cobras.
+  - Catálogo publicado e carga oficial não mudam: os 120 tabuleiros continuam sem `lado`, e o `check-cobrinha` foi atualizado de propósito para o campo novo.
+  - O conteúdo da partida não é persistido (o serviço só o devolve): conferido em `servico-jogos.ts` e no schema.
+  - `lado` não entra em chave nem hash do catálogo.
+- **UX/Inclusão** (grade maior e aviso de bloqueio): 9×9 e 10×10 ACEITOS COM CONDIÇÕES.
+  - Menor lado da casa ≥ 24 px a 320 e 360 px em retrato (alvo de projeto 28 px).
+  - Paisagem de celular com 9×9 e 10×10 (21,6 e 19,4 px) fica fora do escopo do laboratório e vai ao ticket de integração.
+  - Traço, cabeça e chevron escalam com a casa. O traço tem pelo menos 8 px, e o chevron pelo menos 8 px nas grades maiores.
+  - Contraste ≥ 3:1. Nome numerado nas mensagens.
+  - Aviso de bloqueio numa região `role="status"` presente antes do texto e anunciado também no toque repetido. Contorno ≥ 2 px ou ≥ 0,1 da casa.
+  - Plano B de identificação (padrão no corpo) vira condição se uma cor se repetir 5 vezes ou mais, ou acima de 30 cobras. Com 32 cobras no Expert F15, fica para o ticket de integração, antes das 120 variantes.
+- **Desenvolvimento Infantil** (carga e público): APROVADO COM SALVAGUARDAS.
+  - O Fácil F1 é a porta de entrada.
+  - Sem punição nem contagem de erros visível. A Dica fica sempre disponível e indica uma cobra que sai.
+  - Sem pressão de tempo.
+  - O Auditor observa: 3 ou mais bloqueios seguidos, recuperação, tempo por partida e uso da Dica.
+  - Fica para a homologação com criança real: frustração, duração e calibragem de idade.
+  - O pedido de alvo de 40 px conflita com a decisão de UX (24 px, WCAG 2.5.8) e com o 14x aceito (35,2 px). Vale a de UX.
+
+### Parecer de Jogos 14y (Especialista, consolidado após medição)
+
+- **Grade por nível:** Fácil e Médio em 8×8, Difícil em 9×9 e Expert em 10×10. A grade maior também sinaliza o nível mais difícil.
+- **Contagem e profundidade:**
+  - Fácil: 10/13/16 cobras, profundidade 7/7–8/8–9.
+  - Médio: 12/16/20 cobras, profundidade 8/9/10–11.
+  - Difícil: 14/20/26 cobras, profundidade 9–10/11–12/13–14.
+  - Expert: 20/26/32 cobras, profundidade 11–12/13–14/16–17.
+- **Faixas de erros por cobra do aleatório**, fixadas pela medição: Fácil 1,70–2,20; Médio 2,22–2,72; Difícil 2,73–3,45; Expert com piso por fase de 2,80/3,40/4,40.
+- **Ajustes após medição (1 rodada):**
+  - (a) As faixas iniciais (Fácil 1,5–2,2; Médio 2,3–3,1; Difícil 3,2–4,6; Expert ≥ 4,2) eram inviáveis. Os erros por cobra seguem quase só n ÷ (2·(largura+1)), e o teto real é o Médio F1 (12 cobras) ficar acima do Fácil F15 (16). A seleção foi feita de cima para baixo, para deixar cada nível o mais alto possível.
+  - (b) O degrau mínimo de 0,2 saiu. Agora os erros por cobra não caem de uma fase para a seguinte, e cobras e profundidade crescem estritamente.
+  - (c) Mistura no Difícil e no Expert: 2 a 5 casas, pelo menos 4 comprimentos, curtas entre n/4 e 3n/4, ocupação até 92%. A exigência de n/6 cobras de 5 casas não cabe e saiu. Fácil e Médio herdam a mistura e a ocupação do 14x.
+  - (d) "Toda cobra bloqueia ou é bloqueada": as livres não têm dependência por definição.
+- **Régua:** `ALVOS_14Y`, `PISOS_14Y`, `MISTURA_14Y` e `LADOS_14Y` em `apps/api/scripts/lab-jogos-cobrinha-14y.mjs`, medidos por `medirCobrinha14x(cobras, lado)` e fixados por `lab-jogos-cobrinha-14y.test.mjs`:
+  - curva dentro do nível;
+  - cada nível acima do de baixo na mesma fase;
+  - Fácil, Médio e Difícil sem sobreposição;
+  - Fácil com as contagens do Difícil 14x e Médio com as do Expert 14x;
+  - Difícil e Expert acima do Expert 14x em cobras, profundidade e erros por cobra, em cada fase;
+  - estratégias ingênuas erram em ≥ 60% dos tabuleiros Difícil e Expert;
+  - negativo: o 14x reprova na régua 14y.
+
+### Protótipo 14y (executor)
+
+Entrada `cobrinha-no-saida@14y` no laboratório, ao lado do HEAD, do 14u e do 14x. São 24 tabuleiros de busca local fora do repositório (recozimento com semente, scratch do executor), validados pelo motor real com `lado`.
+
+**Ordem de prova:** primeiro o Expert F15 (10×10, 32 cobras) e o Difícil F15 (9×9, 26 cobras). Na primeira rodada, 2 de 8 e 0 de 8 sementes cumpriram a régua; com armadilhas no objetivo da busca, 6 de 10 e 8 de 10. Só depois disso a matriz foi completada.
+
+Medidas (v0/v1; tocador aleatório em 400 partidas):
+
+| Nível F | grade | cobras | casas | curtas | prof. | livres | armadilhas | convergentes | largura | log10 ordens | aleatório erros/cobra | leitura | espaço |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| facil F1 | 8×8 | 10 | 49/47 | 3/4 | 7/7 | 1/1 | 3/4 | 10/7 | 2.0/2.0 | 1.9/1.9 | 1.72/1.71 | 23/21 | 3/5 |
+| facil F8 | 8×8 | 13 | 52/48 | 6/7 | 8/8 | 1/1 | 4/5 | 9/24 | 2.0/2.3 | 2.9/3.4 | 2.17/2.16 | 28/31 | 4/5 |
+| facil F15 | 8×8 | 16 | 53/53 | 11/10 | 9/9 | 2/2 | 4/3 | 14/12 | 3.4/3.0 | 5.5/5.3 | 2.19/2.18 | 59/36 | 7/7 |
+| medio F1 | 8×8 | 12 | 52/50 | 4/4 | 8/8 | 1/1 | 5/4 | 10/16 | 2.1/2.0 | 2.3/2.1 | 2.26/2.24 | 45/18 | 7/7 |
+| medio F8 | 8×8 | 16 | 53/54 | 11/10 | 9/9 | 1/1 | 5/4 | 13/17 | 2.0/2.1 | 3.8/4.1 | 2.69/2.66 | 36/97 | 6/8 |
+| medio F15 | 8×8 | 20 | 57/57 | 16/16 | 11/11 | 1/2 | 4/4 | 23/29 | 2.6/2.0 | 7.0/7.8 | 2.71/2.71 | 85/56 | 16/7 |
+| dificil F1 | 9×9 | 14 | 54/54 | 4/4 | 10/10 | 1/1 | 6/7 | 16/14 | 2.0/2.0 | 2.2/2.4 | 2.77/2.74 | 26/35 | 7/11 |
+| dificil F8 | 9×9 | 20 | 70/68 | 13/14 | 12/12 | 1/2 | 6/6 | 28/11 | 3.4/2.0 | 6.5/6.7 | 2.82/2.87 | 10/46 | 11/17 |
+| dificil F15 | 9×9 | 26 | 74/72 | 18/19 | 14/14 | 2/2 | 6/6 | 40/32 | 2.6/3.4 | 10.0/9.9 | 3.28/3.41 | 116/68 | 8/20 |
+| expert F1 | 10×10 | 20 | 70/70 | 13/13 | 12/12 | 2/2 | 7/7 | 32/23 | 3.4/3.4 | 7.4/6.5 | 2.85/2.87 | 39/57 | 17/16 |
+| expert F8 | 10×10 | 26 | 89/88 | 16/17 | 14/14 | 2/2 | 7/7 | 46/28 | 3.0/3.3 | 9.8/11.1 | 3.46/3.46 | 173/67 | 20/14 |
+| expert F15 | 10×10 | 32 | 89/89 | 23/23 | 17/17 | 2/2 | 7/7 | 71/68 | 3.0/2.6 | 13.1/12.3 | 4.44/4.45 | 193/184 | 15/20 |
+
+Nenhuma partida aleatória termina sem erro (0% em todas as amostras). O tocador deliberado não erra.
+
+**Comparação com o 14x (mesma régua):**
+
+| Nível | Cobras F1/F8/F15 | Profundidade | Erros/cobra do aleatório |
+|---|---|---|---|
+| Fácil 14y × Fácil 14x | 10/13/16 × 6/7/8 | 7/8/9 × 3/3/3 | 1,71–2,19 × 0,33–0,53 |
+| Médio 14y × Médio 14x | 12/16/20 × 8/10/12 | 8/9/11 × 5/5/5–6 | 2,24–2,71 × 1,03–1,48 |
+| Difícil 14y × Difícil 14x | 14/20/26 × 10/13/16 | 10/12/14 × 7/8/9 | 2,74–3,41 × 1,50–2,44 |
+| Expert 14y × Expert 14x | 20/26/32 × 12/16/20 | 12/14/17 × 8/9/10–11 | 2,85–4,45 × 2,01–3,08 |
+
+O Fácil 14y tem as contagens e as profundidades do Difícil 14x, e o Médio 14y as do Expert 14x. Os erros por cobra ficam na faixa do 14x de referência: o Fácil em 1,71–2,19, contra 1,50–2,44 do Difícil 14x, e o Médio em 2,24–2,71, contra 2,01–3,08 do Expert 14x. O teto vem da regra de faixas sem sobreposição.
+
+**Limite medido:**
+- Os erros por cobra dependem quase só de cobras ÷ largura. Por isso há passos pequenos (0,02–0,05) no Fácil F8 → F15, no Médio F8 → F15 e no Difícil F1 → F8. Nesses passos crescem cobras e profundidade.
+- No F1, o Expert fica só 0,1 acima do Difícil em erros por cobra. A separação vem de cobras (20 contra 14), profundidade e grade.
+- A régua mede estrutura e um tocador simulado. Ela não prova diversão nem adequação etária.
+- Os tabuleiros vêm de busca local não versionada. O ticket de integração a torna reproduzível antes do JQ3.
+
+### Auditoria de jogabilidade 14y (Auditor de Produto independente, 22/12)
+
+O auditor jogou no Chromium via Playwright, com emulação de celular (360×740, toque) e teclado, no laboratório em loopback. Ele não é autor do protótipo. As partidas foram por script em dois modos: ingênuo (ordem de leitura e ordem inversa) e deliberado (lê os aria-labels). Nenhuma pessoa jogou, e não houve aparelho físico. Foram 39 partidas, todas concluídas.
+
+A evidência local fica em `docs/esteira/evidencias/PILOTO-01/lab-jogos/14y/` (ignorada pelo Git), com `SHA256SUMS` de 56 linhas. Os principais arquivos:
+- `partidas.jsonl` (bf8e7f5b)
+- `medidas.json` (d8981060)
+- `qualit.json` (cca92eb6)
+- `lote.log` (13c947e6)
+- `bloqueio-10x10.png` (8afc552c)
+- `contorno-4x.png` (102c757d)
+- `expert15-cinza.png` (9f0770a0)
+- `jogar.mjs` (c53954eb)
+
+| Versão e amostra (360×740) | Cobras / grade | Ingênuo: toques → bloqueios (leitura / inversa) | Deliberado |
+|---|---|---|---|
+| 14y Fácil F1 v0 · v1 | 10 / 8×8 | 24→14 / 27→17 · 34→24 / 17→7 | 0 erros |
+| 14y Médio F8 | 16 / 8×8 | 66→50 / 61→39 | 0 erros |
+| 14y Difícil F1 | 14 / 9×9 | 58→44 / 40→26 | 0 erros |
+| 14y Difícil F15 v0 · v1 | 26 / 9×9 | 79→53 / 101→75 · 62→36 / 119→93 | 0 erros |
+| 14y Expert F8 | 26 / 10×10 | 91→65 / 91→65 | 0 erros |
+| 14y Expert F15 v0 · v1 | 32 / 10×10 | 182→150 / 104→72 · 139→107 / 137→105 | 0 erros |
+| 14x Difícil F15 | 16 / 8×8 | 39→23 / 56→40 | 0 erros |
+| 14x Expert F15 | 20 / 8×8 | 48→28 / 103→83 | 0 erros |
+| HEAD Fácil F1 | 4 / 8×8 | 4→0 / 4→0 | 0 erros |
+
+- **Medidas (menor lado da casa):**
+
+  | Grade | 320×640 | 360×740 | Paisagem 640×360 (só registrada) |
+  |---|---|---|---|
+  | 8×8 | 35,2 px | 39,6 px | 24,3 px |
+  | 9×9 | 31,3 px | 35,2 px | 21,6 px |
+  | 10×10 | 28,2 px | 31,7 px | 19,4 px |
+
+  Não há rolagem horizontal. No Expert F15, `elementFromPoint` a 1,5 px das bordas não caiu em casa vizinha em nenhum dos 801 pontos, nos dois viewports.
+- **Confirmado:**
+  - O bloqueio mostra "A azul 1 está bloqueada.", e só a cobra tocada recebe contorno: o bloqueador não é revelado.
+  - A região `role="status"` existe vazia antes do primeiro aviso, e o toque repetido recria o parágrafo (o anúncio se repete).
+  - O contorno mede cerca de 3 px de cada lado na 10×10.
+  - Teclado, movimento reduzido e Dica funcionam. A 2ª dica nomeia uma cobra livre, e ela sai.
+  - Com 32 cobras, os nomes são únicos, e nenhuma cobra encosta (na ortogonal) em outra da mesma cor. Quatro pares da mesma cor se tocam só na diagonal.
+  - Console limpo: só o ERR_CONNECTION_REFUSED de API, esperado no laboratório.
+- **Ressalvas:**
+  1. Seis cores para 32 cobras: muita repetição visual.
+  2. Em cinza, a cabeça (~12 px) e o chevron ficam pouco legíveis na 10×10, e o jogador lê pelo formato do corpo.
+  3. O sobreposto do laboratório (barra e botão Lab) cobre casas e atrapalhou toques. O problema é da ferramenta.
+  4. O aviso de bloqueio não some sozinho.
+  5. No ingênuo, houve até 28 bloqueios seguidos, e a Dica sempre acerta: há risco de frustração e de a Dica virar o caminho dominante.
+  6. O ingênuo não representa uma criança.
+- **Não demonstrado:** aparelho físico, pessoa ou criança real, fadiga e tempo real, leitor de tela real, cor medida por pixel e paisagem.
+- **Veredito do auditor:** PASS COM RESSALVAS para o conceito como protótipo. A 14y é claramente mais densa e difícil que a 14x.
+
+### Decisão do Diretor 14y (L2 delegado, 22/12)
+
+**ACEITO COM AJUSTES.** O conceito cumpre a decisão do humano de 22/12: o Fácil tem a régua do Difícil 14x, o Médio a do Expert 14x, e Difícil e Expert ficam acima, nas grades 8/8/9/10. Os erros por cobra não se sobrepõem entre Fácil, Médio e Difícil, e Difícil e Expert ficam acima do Expert 14x em cada fase. O aceite L2 do 14x passa a ser histórico.
+
+- **Fundamento:**
+  - JQ1: auditor independente, 39 partidas concluídas, deliberado sem erro e ingênuo claramente pior.
+  - JQ2: testes focais verdes e revisão de código sem violação.
+  - Os pareceres de Arquitetura, UX/Inclusão e Desenvolvimento Infantil são favoráveis, com condições.
+- **Conflitos resolvidos:**
+  - O pedido de Desenvolvimento Infantil de nomear o bloqueador foi rejeitado pela decisão do humano: o jogo não vai revelar quem bloqueia.
+  - O pedido de alvo de 40 px foi rejeitado pela decisão de UX e WCAG 2.5.8 (≥ 24 px). A casa mede 28,2 px na 10×10 a 320 px.
+- **Salvaguardas obrigatórias:** o Fácil F1 é a porta de entrada, sem punição, e a Dica fica sempre disponível.
+- **Destino das ressalvas:**
+  1. Padrão no corpo (plano B de UX): obrigatório no ticket de integração, porque o Expert F15 tem mais de 30 cobras.
+  2. Contraste da cabeça e do chevron na 10×10: ticket de integração, junto com a ressalva do chevron do 14x.
+  3. Sobreposto do laboratório: anotar na ferramenta, sem ação no jogo.
+  4. Aviso que não some sozinho: vai ao 14w, como no 14x.
+  5. Bloqueios seguidos e Dica dominante: DEFERIDO para o teste com criança real, que é condição humana. Se o teste confirmar o risco, o 14w mitiga com limite ou variação da Dica.
+  6. Limite do ingênuo: registrado, sem ação.
+  - As ressalvas 3–5 do 14x continuam destinadas ao ticket de integração. O contorno já foi reforçado.
+  - Paisagem com 9×9 e 10×10 fica fora do escopo do laboratório e vira restrição no 14w: só retrato, ou condição própria.
+- **O que o aceite libera** (correção do registro): o 14w encaminha a curadoria e a integração (GOV-JOG-21-05). O texto do Diretor dizia "autorizada a geração integral", mas isso excede o ticket e a decisão do 14x. A geração das 120 variantes continua exigindo três coisas: busca reproduzível (semente e script versionado), as ressalvas de integração tratadas (contorno, HUD a 320 px, chevron e contraste da cabeça, padrão no corpo) e a régua 14y. Nada foi gerado neste ticket, e o catálogo publicado não mudou.
+- **Pendente para a homologação humana:** aparelho físico, criança real, fadiga e tempo real, leitor de tela real, contraste medido, Dica e paisagem.
+- **Autoridade:** nada é L3 nem impasse. O fechamento depende de repetir o QG-1 com a árvore estável.
+
+### Métricas 14y
+
+- **Chamadas de agentes:**
+  - Jogos: 3 (parecer inicial, fixação após medição e retomada).
+  - Arquitetura: 1.
+  - UX/Inclusão: 2 (grade e aviso de bloqueio).
+  - Desenvolvimento Infantil: 1.
+  - Auditor: 1, cerca de 25 min e 33 ações.
+  - Diretor: 1.
+  - Revisores de padrões e de especificação: 1 cada.
+  - Os subagentes reportaram tokens entre 14,5 mil e 65 mil. Os tokens da sessão principal não são reportados pela ferramenta.
+- **Tempo:**
+  - Busca de viabilidade e dos 24 tabuleiros: cerca de 25 min, em várias rodadas paralelas.
+  - Testes focais JQ2: cerca de 30 s, dos quais 23 s são o tocador aleatório com 32 cobras.
+  - QG-1: cerca de 10 min.
+  - Auditoria: cerca de 25 min.
+- **Retrabalho, por causa:**
+  1. Um gerador mais simples não chegava às profundidades e foi trocado por recozimento.
+  2. As regras de mistura de Jogos não cabiam na área da grade e foram ajustadas pela medição em 1 rodada.
+  3. As faixas iniciais de erros por cobra eram inviáveis e foram recalibradas.
+  4. A seleção de baixo para cima deixava o Médio fácil demais e foi refeita de cima para baixo.
+  5. O Difícil F1 não tinha cobra de 2 casas e foi buscado de novo.
+  6. O arredondamento de erros por cobra no seletor deixou o Médio F15 0,005 acima do teto; corrigido.
+  7. A checagem de estabilidade da árvore falhou por artefatos do Next do laboratório.
+
+### Revisão de código 14y (registro)
+
+- **Padrões:** nenhuma violação objetiva. Três sugestões foram aplicadas: `LADO_GRADE` a partir de `LADO_PADRAO`, a constante `LADO_8` no `check-cobrinha` e um comentário explicando que `bloqueador` decide a regra mas não aparece para o jogador.
+- **Especificação:** nenhum requisito ausente. O tamanho fixo de 12,5% saiu do CSS, porque o estilo em linha já usa o lado. A medida de 24 px ficou com o auditor.

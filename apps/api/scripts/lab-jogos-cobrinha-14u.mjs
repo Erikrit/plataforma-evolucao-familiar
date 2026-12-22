@@ -8,22 +8,23 @@
  * Cada linha de cobra vai da cabeça à cauda; casas 0..63 da grade 8×8 (linha × 8 + coluna).
  */
 
-/** Casas à frente da cabeça até a borda, na direção cabeça ← pescoço. */
-export function trajeto(corpo) {
-  const dx = (corpo[0] % 8) - (corpo[1] % 8);
-  const dy = (corpo[0] >> 3) - (corpo[1] >> 3);
+/** Casas à frente da cabeça até a borda, na direção cabeça ← pescoço. `lado`: grade lado×lado (14y; padrão 8). */
+export function trajeto(corpo, lado = 8) {
+  const [x0, y0] = [corpo[0] % lado, Math.floor(corpo[0] / lado)];
+  const dx = x0 - (corpo[1] % lado);
+  const dy = y0 - Math.floor(corpo[1] / lado);
   const casas = [];
-  for (let x = (corpo[0] % 8) + dx, y = (corpo[0] >> 3) + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) {
-    casas.push(y * 8 + x);
+  for (let x = x0 + dx, y = y0 + dy; x >= 0 && x < lado && y >= 0 && y < lado; x += dx, y += dy) {
+    casas.push(y * lado + x);
   }
   return casas;
 }
 
 /** Para cada cobra, as cobras que estão no seu trajeto (precisam sair antes). */
-export function dependencias(cobras) {
+export function dependencias(cobras, lado = 8) {
   const dono = new Map();
   cobras.forEach((corpo, i) => corpo.forEach((casa) => dono.set(casa, i)));
-  return cobras.map((corpo) => new Set(trajeto(corpo).map((casa) => dono.get(casa)).filter((i) => i !== undefined)));
+  return cobras.map((corpo) => new Set(trajeto(corpo, lado).map((casa) => dono.get(casa)).filter((i) => i !== undefined)));
 }
 
 /** Regra única de "cobra livre": nenhuma cobra do seu caminho continua no tabuleiro. */
@@ -40,8 +41,8 @@ function sorteador(semente) {
  * (na partida real vira contorno + mensagem, sem perda). Cobra que erra sai da lista até a próxima saída,
  * como quem não repete o mesmo toque inútil.
  */
-function jogar(cobras, escolher) {
-  const deps = dependencias(cobras);
+function jogar(cobras, escolher, lado = 8) {
+  const deps = dependencias(cobras, lado);
   const presentes = new Set(cobras.map((_, i) => i));
   let erros = 0;
   while (presentes.size) {
@@ -61,12 +62,12 @@ function jogar(cobras, escolher) {
 }
 
 /** Tocador ingênuo: cobra ao acaso. Média de erros e fração de partidas sem erro. */
-export function tocadorAleatorio(cobras, rodadas = 1000, semente = 14) {
+export function tocadorAleatorio(cobras, rodadas = 1000, semente = 14, lado = 8) {
   const sorte = sorteador(semente);
   let total = 0;
   let semErro = 0;
   for (let k = 0; k < rodadas; k++) {
-    const erros = jogar(cobras, (lista) => lista[Math.floor(sorte() * lista.length)]);
+    const erros = jogar(cobras, (lista) => lista[Math.floor(sorte() * lista.length)], lado);
     total += erros;
     if (!erros) semErro++;
   }
@@ -74,25 +75,25 @@ export function tocadorAleatorio(cobras, rodadas = 1000, semente = 14) {
 }
 
 /** Tocador por ordem de leitura: cabeça mais acima e mais à esquerda primeiro. */
-export const tocadorLeitura = (cobras) => jogar(cobras, (lista) => lista.reduce((a, b) => (cobras[b][0] < cobras[a][0] ? b : a)));
+export const tocadorLeitura = (cobras, lado = 8) => jogar(cobras, (lista) => lista.reduce((a, b) => (cobras[b][0] < cobras[a][0] ? b : a)), lado);
 
 /** Tocador guloso: a cobra com mais casas vazias logo à frente da cabeça. */
-export function tocadorEspaco(cobras) {
+export function tocadorEspaco(cobras, lado = 8) {
   return jogar(cobras, (lista, presentes) => {
     const ocupadas = new Set([...presentes].flatMap((i) => cobras[i]));
     const espaco = (i) => {
-      const casas = trajeto(cobras[i]);
+      const casas = trajeto(cobras[i], lado);
       const parada = casas.findIndex((casa) => ocupadas.has(casa));
       return parada < 0 ? casas.length + 0.5 : parada; // caminho aberto parece ainda melhor
     };
     return lista.reduce((a, b) => (espaco(b) > espaco(a) ? b : a));
-  });
+  }, lado);
 }
 
 /** Tocador deliberado: lê as dependências e só toca cobra livre. Deve fazer zero erros. */
-export const tocadorDeliberado = (cobras) => {
-  const deps = dependencias(cobras);
-  return jogar(cobras, (lista, presentes) => lista.find((i) => estaLivre(deps, i, presentes)) ?? lista[0]);
+export const tocadorDeliberado = (cobras, lado = 8) => {
+  const deps = dependencias(cobras, lado);
+  return jogar(cobras, (lista, presentes) => lista.find((i) => estaLivre(deps, i, presentes)) ?? lista[0], lado);
 };
 
 /**

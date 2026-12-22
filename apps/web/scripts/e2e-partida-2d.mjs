@@ -1071,9 +1071,10 @@ async function jogarCobrinha(navegador, reduzido) {
     await pagina.locator(`[data-casa="${alvos.casaBloqueada}"]:enabled`).waitFor({ timeout: 45_000 });
     await casa(alvos.casaBloqueada).tap();
     await pagina.locator(`[data-casa="${alvos.casaBloqueada}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
-    await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
     await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 5_000 });
-    assert.match(await pagina.locator('[data-bloqueio="1"]').innerText(), /caminho/i);
+    // 14y (decisão do humano, 22/12): o aviso diz só que a cobra tocada está bloqueada; quem bloqueia não é revelado.
+    assert.equal(await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).count(), 0, "bloqueador sem contorno");
+    assert.match(await pagina.locator('[data-bloqueio="1"]').innerText(), /está bloqueada/i);
     assert.ok(await casa(alvos.casaBloqueada).isEnabled());
     assert.ok(await pagina.getByText(`0 / ${cobras.length} cobras saíram`).isVisible());
     await capturar(pagina, "cobrinha-bloqueio");

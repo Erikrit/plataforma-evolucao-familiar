@@ -6,7 +6,7 @@ import type { ContratoTabuleiro } from "../contrato-tabuleiro";
 import { NoHud, useSaidaDoPalco } from "../palco-partida";
 import { BotaoHud, PainelPalco } from "../hud-palco";
 import { ModalPausaPalco } from "../modal-pausa-palco";
-import { avisoEspera, criarPartida, identidades, nomeDirecao, ponto, type Tentativa } from "./partida";
+import { LADO_PADRAO, avisoBloqueio, avisoEspera, criarPartida, identidades, nomeDirecao, ponto, type Tentativa } from "./partida";
 import { montarCena } from "./cena";
 import estilos from "./tabuleiro.module.css";
 
@@ -17,10 +17,12 @@ const MS_POR_PASSO = 102;
 const COMO_JOGAR =
   "Toque em uma cobra para ela sair. Libere primeiro quem está na frente. Toque na cabeça, no corpo ou na cauda. Use as setas para mover o foco e Enter ou Espaço para tentar a saída.";
 
-export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, aoReiniciar, aoEscolherFase, registrarObterDica }: ContratoTabuleiro & { cobras: number[][] }) {
-  const partida = useMemo(() => criarPartida(cobras), [cobras]);
+/** `lado` (14y): grade lado×lado vinda do conteúdo; ausente, 8. */
+export function TabuleiroCobrinha({ cobras, lado = LADO_PADRAO, aoAgir, aoConcluir, aoMudarPausa, aoReiniciar, aoEscolherFase, registrarObterDica }: ContratoTabuleiro & { cobras: number[][]; lado?: number }) {
+  const partida = useMemo(() => criarPartida(cobras, lado), [cobras, lado]);
   /** 14x: nome numerado quando a cor se repete; o mesmo texto em mensagens, dica e leitor de tela. */
-  const rotulos = useMemo(() => identidades(cobras).map(({ nome }) => nome), [cobras]);
+  const rotulos = useMemo(() => identidades(cobras, lado).map(({ nome }) => nome), [cobras, lado]);
+  const passo = 100 / lado;
   const [presentes, atualizar] = useState(partida.restantes);
   const [pausa, pausar] = useState(false);
   const [comoJogar, setComoJogar] = useState(false);
@@ -28,7 +30,8 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const [tentativa, retentar] = useState(0);
   const [pronta, preparar] = useState(false);
   const [realcesVisiveis, setRealcesVisiveis] = useState<number[]>([]);
-  const [avisoBloqueio, setAvisoBloqueio] = useState<string | null>(null);
+  /** `n` muda a cada toque bloqueado: o parágrafo é recriado e o leitor de tela anuncia de novo o mesmo texto. */
+  const [bloqueio, setBloqueio] = useState<{ texto: string; n: number } | null>(null);
   const [saindoVisiveis, setSaindoVisiveis] = useState<number[]>([]);
   /** Aviso da saída aceita que espera outra cobra sair; some quando ela começa a andar. */
   const [espera, setEspera] = useState<{ cobra: number; texto: string } | null>(null);
@@ -45,7 +48,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   const aplicarRealces = useCallback((ids: number[]) => {
     realces.current = ids;
     setRealcesVisiveis(ids);
-    if (!ids.length) setAvisoBloqueio(null);
+    if (!ids.length) setBloqueio(null);
   }, []);
   const pintar = useCallback(() => desenho.current?.pintar(partida.restantes(), realces.current, avancos.current), [partida]);
   /** Para o laço e desfaz as saídas em andamento (as cobras voltam ao lugar). */
@@ -70,7 +73,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     preparar(false);
     atualizar(partida.restantes());
     if (!alvo.current) return;
-    void montarCena(alvo.current, cobras).then(cena => {
+    void montarCena(alvo.current, cobras, lado).then(cena => {
       if (cancelada) { cena.destruir(); return; }
       desenho.current = cena;
       pintar();
@@ -85,7 +88,7 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
       desenho.current?.destruir();
       desenho.current = null;
     };
-  }, [cobras, partida, pintar, interromper, pararSaidas, tentativa]);
+  }, [cobras, lado, partida, pintar, interromper, pararSaidas, tentativa]);
 
   useEffect(() => {
     registrarObterDica(() => {
@@ -108,18 +111,16 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     aoAgir?.();
     const { cobra, bloqueador } = tentativaAtual;
     if (bloqueador !== null) {
-      // H9: contorno no canvas + mensagem; data-realce permanece para e2e, sem borda por célula.
-      aplicarRealces([cobra, bloqueador]);
-      setAvisoBloqueio(
-        `A ${rotulos[cobra].toLowerCase()} encontra a ${rotulos[bloqueador].toLowerCase()} no caminho.`,
-      );
+      // 14y (decisão do humano, 22/12): contorno e mensagem só na cobra tocada; quem bloqueia não é revelado.
+      aplicarRealces([cobra]);
+      setBloqueio(atual => ({ texto: avisoBloqueio(cobra, rotulos), n: (atual?.n ?? 0) + 1 }));
       pintar();
       return;
     }
     aplicarRealces([]);
-    const [x, y] = ponto(cobras[cobra][0]);
+    const [x, y] = ponto(cobras[cobra][0], lado);
     // Recorte visual na grade (overflow); passos até a cauda sumir atrás da borda.
-    const borda = { esquerda: x, direita: 7 - x, cima: y, baixo: 7 - y }[nomeDirecao(cobras[cobra])];
+    const borda = { esquerda: x, direita: lado - 1 - x, cima: y, baixo: lado - 1 - y }[nomeDirecao(cobras[cobra], lado)];
     saidas.current.set(cobra, { tentativa: tentativaAtual, total: borda + cobras[cobra].length, inicio: null });
     setSaindoVisiveis(partida.emSaida());
     const texto = avisoEspera(tentativaAtual, rotulos);
@@ -181,14 +182,14 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
   }
   function moverFoco(evento: KeyboardEvent<HTMLButtonElement>, casa: number) {
     const passos: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    const passo = passos[evento.key];
-    if (!passo) return;
+    const passoFoco = passos[evento.key];
+    if (!passoFoco) return;
     evento.preventDefault();
-    let [x, y] = ponto(casa);
+    let [x, y] = ponto(casa, lado);
     for (;;) {
-      x += passo[0]; y += passo[1];
-      if (x < 0 || x >= 8 || y < 0 || y >= 8) return;
-      const botao = grade.current?.querySelector<HTMLButtonElement>(`[data-casa="${8*y+x}"]`);
+      x += passoFoco[0]; y += passoFoco[1];
+      if (x < 0 || x >= lado || y < 0 || y >= lado) return;
+      const botao = grade.current?.querySelector<HTMLButtonElement>(`[data-casa="${lado*y+x}"]`);
       if (botao) { botao.focus(); return; }
     }
   }
@@ -200,23 +201,24 @@ export function TabuleiroCobrinha({ cobras, aoAgir, aoConcluir, aoMudarPausa, ao
     </PainelPalco> : null}
     <NoHud lugar="titulo"><span aria-live="polite">{cobras.length - presentes.length} / {cobras.length} cobras saíram</span></NoHud>
     <NoHud lugar="contador"><BotaoHud icone="pausar" somenteIcone onClick={() => mudarPausa(true)}>Pausar</BotaoHud></NoHud>
-    <div className={estilos.faixaAviso}>
-      {avisoBloqueio ? (
-        <p className={estilos.avisoBloqueio} role="status" data-bloqueio="1">{avisoBloqueio}</p>
+    {/* Região de status sempre presente (UX/Inclusão 14y): o leitor de tela anuncia cada aviso, inclusive repetido. */}
+    <div className={estilos.faixaAviso} role="status" aria-live="polite">
+      {bloqueio ? (
+        <p key={bloqueio.n} className={estilos.avisoBloqueio} data-bloqueio="1">{bloqueio.texto}</p>
       ) : espera ? (
-        <p className={estilos.avisoBloqueio} role="status" data-espera="1">{espera.texto}</p>
+        <p className={estilos.avisoBloqueio} data-espera="1">{espera.texto}</p>
       ) : null}
     </div>
     <div className={estilos.grade} ref={grade} role="group" aria-label="Grade de cobras" hidden={erro}>
       <div ref={alvo} className={estilos.arte} aria-hidden="true" data-palco-pixi="" />
       {presentes.flatMap(id => cobras[id].map((casa, i) => {
-        const [x, y] = ponto(casa);
+        const [x, y] = ponto(casa, lado);
         const parte = i === 0 ? "cabeça" : i === cobras[id].length - 1 ? "cauda" : "corpo";
-        return <button key={casa} className={estilos.casa} style={{ left: x*12.5+"%", top: y*12.5+"%" }}
+        return <button key={casa} className={estilos.casa} style={{ left: x*passo+"%", top: y*passo+"%", width: passo+"%", height: passo+"%" }}
           disabled={!pronta || erro} tabIndex={i === 0 ? 0 : -1} data-casa={casa}
           data-realce={realcesVisiveis.includes(id) ? "1" : undefined}
           data-saindo={saindoVisiveis.includes(id) ? "1" : undefined}
-          aria-label={`${rotulos[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id])}`}
+          aria-label={`${rotulos[id]}, ${parte}, linha ${y+1}, coluna ${x+1}, saída para ${nomeDirecao(cobras[id], lado)}`}
           onClick={() => tentar(casa)} onKeyDown={evento => moverFoco(evento, casa)} />;
       }))}
     </div>

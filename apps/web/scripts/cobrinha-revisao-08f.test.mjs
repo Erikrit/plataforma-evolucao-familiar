@@ -29,7 +29,19 @@ test("bloqueio não desenha borda por célula de toque", () => {
 
 test("bloqueio expõe mensagem legível além do realce no canvas", () => {
   assert.match(tabuleiro, /data-bloqueio|role="status"/);
-  assert.match(tabuleiro, /caminho|bloquead|outra cobra/i);
+  assert.match(tabuleiro, /avisoBloqueio\(cobra, rotulos\)/);
+});
+
+test("14y: o bloqueio não revela quem bloqueia (decisão do humano, 22/12) e a região de status é fixa", () => {
+  const partida = readFileSync(
+    new URL("../src/componentes/desenvolvimento/jogos/cobrinha/partida.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(partida, /está bloqueada\./);
+  assert.match(tabuleiro, /aplicarRealces\(\[cobra\]\)/, "contorno só na cobra tocada");
+  assert.doesNotMatch(tabuleiro, /aplicarRealces\(\[cobra, bloqueador\]\)|encontra a/, "bloqueador não aparece");
+  assert.match(tabuleiro, /className=\{estilos\.faixaAviso\} role="status" aria-live="polite"/, "região existe antes do texto");
+  assert.match(tabuleiro, /key=\{bloqueio\.n\}/, "toque repetido é anunciado de novo");
 });
 
 test("14x: cauda afilada e arredondada, sem triângulo que leia como seta", () => {

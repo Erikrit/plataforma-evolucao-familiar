@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14x COMPLETED técnico (Cobrinha até 20 cobras, conceito ACEITO). 14v e 14w elegíveis conforme fila; 14 permanece PENDING_HUMAN.",
-  "atualizadoEm": "2026-12-22T19:18:39.747Z",
+  "proximaAcao": "PILOTO-01: 14y COMPLETED técnico (conceito ACEITO COM AJUSTES pelo Diretor; QG-2 pendente de entrega). 14w elegível após 14v; 14v elegível; 14 permanece PENDING_HUMAN.",
+  "atualizadoEm": "2026-12-22T21:34:16.988Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,13 +22,14 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14x COMPLETED técnico (Cobrinha até 20 cobras, conceito ACEITO). 14v e 14w elegíveis conforme fila; 14 permanece PENDING_HUMAN.",
+    "proximaAcao": "PILOTO-01: 14y COMPLETED técnico (conceito ACEITO COM AJUSTES pelo Diretor; QG-2 pendente de entrega). 14w elegível após 14v; 14v elegível; 14 permanece PENDING_HUMAN.",
     "ticketsEncerrados": [
       {
         "ticket": "14x-cobrinha-mais-cobras",
         "estado": "COMPLETED",
         "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
-        "conceito": "ACEITO; até 20 cobras; ressalvas 3–5 antes do JQ3"
+        "conceito": "REPROVADO pelo humano em 22/12 (teste no laboratório); sucessor 14y",
+        "commit": "7f25e84"
       },
       {
         "ticket": "14u-piloto-cobrinha",
@@ -234,10 +235,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-22T19:16:51.516Z",
-        "base": "7df0c08a27f704bf948c033722b45978fca650d2",
-        "head": "7df0c08a27f704bf948c033722b45978fca650d2",
-        "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
+        "em": "2026-12-22T21:31:33.249Z",
+        "base": "7f25e845b966dc317f9cf73673c79b6c401039ae",
+        "head": "7f25e845b966dc317f9cf73673c79b6c401039ae",
+        "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
         "checagens": [
           {
             "nome": "lint",
@@ -277,9 +278,15 @@
             "status": "PASS",
             "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
+          },
+          {
+            "nome": "regua-niveis",
+            "status": "PASS",
+            "comando": "npm run test:regua-niveis -w @pef/api",
+            "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T19-16-51-516Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T21-31-33-249Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -399,35 +406,45 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
+    "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
     "ticketAtivo": {
-      "ticket": "14x-cobrinha-mais-cobras",
+      "ticket": "14y-cobrinha-regua-acima",
       "estado": "COMPLETED",
-      "base": "7df0c08a27f704bf948c033722b45978fca650d2",
+      "base": "7f25e845b966dc317f9cf73673c79b6c401039ae",
       "arquivos": [
         "apps/api/package.json",
+        "apps/api/scripts/check-cobrinha.mjs",
+        "apps/api/scripts/lab-jogos-cobrinha-14u.mjs",
         "apps/api/scripts/lab-jogos-cobrinha-14x.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14x.test.mjs",
+        "apps/api/scripts/lab-jogos-cobrinha-14y.mjs",
+        "apps/api/scripts/lab-jogos-cobrinha-14y.test.mjs",
+        "apps/api/scripts/lab-jogos-cobrinha-14y-motor.test.mjs",
         "apps/api/scripts/lab-jogos-montar.mjs",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
         "apps/api/src/desenvolvimento/jogos/tabuleiro-cobrinha.ts",
         "apps/web/scripts/cobrinha-revisao-08f.test.mjs",
+        "apps/web/scripts/e2e-partida-2d.mjs",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.module.css",
         "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
-        "apps/web/src/laboratorio-jogos/laboratorio-app.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
+        "apps/web/src/lib/api.ts",
         "docs/esteira/tickets/piloto-01/jogos/cobrinha.md",
-        "docs/esteira/tickets/piloto-01/14x-cobrinha-mais-cobras.md",
-        "docs/esteira/FILA.md"
+        "docs/esteira/tickets/piloto-01/14y-cobrinha-regua-acima.md",
+        "docs/esteira/FILA.md",
+        "docs/esteira/REGISTRO.md",
+        "docs/esteira/tickets/piloto-01/14w-curadoria-jogos.md",
+        "docs/esteira/estado/atual.json"
       ],
       "qg1": "PASS",
-      "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
+      "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
       "qg2": "PENDENTE_ENTREGA",
+      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T21-31-33-249Z.json; auditoria lab-jogos/14y/SHA256SUMS",
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
-      "conceito": "ACEITO (Diretor, L2); 20 cobras; ressalvas 3–5 antes do JQ3",
-      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T19-16-51-516Z.json; auditoria lab-jogos/14x/SHA256SUMS",
-      "mensagemCommit": "feat(jogos): Cobrinha do laboratório chega a 20 cobras no 8×8\n\nRevisão pedida pelo Presidente: 24 tabuleiros com mais cobras, curtas e longas, e dificuldade que cresce\npor dependências; motor aceita até 20, cauda sem seta e toque alinhado à casa. Catálogo publicado não muda.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "verificadorFingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
+      "conceito": "ACEITO COM AJUSTES (Diretor L2, 22/12); 120 variantes não liberadas",
+      "mensagemCommit": "feat(jogos): Cobrinha do laboratório sobe a régua e cresce para 9×9 e 10×10\n\nRevisão pedida pelo humano: Fácil e Médio herdam o Difícil e o Expert do 14x, e Difícil e Expert passam de 20\ncobras em grade maior; o bloqueio não revela mais quem bloqueia. Catálogo publicado não muda.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
     }
   },
   "demandasConcluidas": [

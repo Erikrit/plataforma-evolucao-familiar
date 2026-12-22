@@ -2,7 +2,7 @@
 
 **Status:** PENDING
 
-**Bloqueado por:** 14u, 14v, 14x
+**Bloqueado por:** 14u, 14v, 14x, 14y
 
 **Condição de liberação:** predecessores COMPLETED; decisão GOV-JOG-21-05 aprovada.
 

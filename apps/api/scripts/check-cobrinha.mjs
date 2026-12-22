@@ -7,6 +7,9 @@ import {
 import { enriquecerFasesComNiveis } from "../prisma/niveis-catalogo.mjs";
 import { avaliarCatalogo } from "./lib-regua-jogos.mjs";
 
+/** O conteúdo da Cobrinha sempre traz o lado da grade; o catálogo publicado é 8×8. */
+const LADO_8 = 8;
+
 const [bruto] = CATALOGO_JOGO_COBRINHA_V2;
 const jogo = { ...bruto, fases: enriquecerFasesComNiveis(bruto.fases) };
 const { montarConteudoMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
@@ -31,13 +34,13 @@ for (const fase of jogo.fases) {
       maxCorpo >= Math.min(comprimentoMinimo, fase.numero <= 10 ? comprimentoMinimo : 4),
       `fase ${fase.numero} v${i}: comprimento máximo ${maxCorpo} < curva`,
     );
-    assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario });
+    assert.deepEqual(montarConteudoMotor("cobrinha", facil, () => i), { tipo: "cobrinha", cobras: cenario, lado: LADO_8 });
   }
   const medio = configDoNivel(fase.configuracao, "medio");
   for (const [i, cenario] of medio.cenarios.entries()) {
     // HOM-08F-03: Médio inicia e permanece com 6 cobras.
     assert.equal(cenario.length, 6, `Médio fase ${fase.numero} v${i}: 6 cobras`);
-    assert.deepEqual(montarConteudoMotor("cobrinha", medio, () => i), { tipo: "cobrinha", cobras: cenario });
+    assert.deepEqual(montarConteudoMotor("cobrinha", medio, () => i), { tipo: "cobrinha", cobras: cenario, lado: LADO_8 });
   }
   for (const nivel of NIVEIS_JOGO) {
     if (nivel === "facil" || nivel === "medio") continue;
@@ -48,7 +51,7 @@ for (const fase of jogo.fases) {
         Math.max(...cenario.map((cobra) => cobra.length)) >= 3,
         `${nivel} fase ${fase.numero} v${i}: corpo com segmentos`,
       );
-      assert.deepEqual(montarConteudoMotor("cobrinha", config, () => i), { tipo: "cobrinha", cobras: cenario });
+      assert.deepEqual(montarConteudoMotor("cobrinha", config, () => i), { tipo: "cobrinha", cobras: cenario, lado: LADO_8 });
     }
   }
 }

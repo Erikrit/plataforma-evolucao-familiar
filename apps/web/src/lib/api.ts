@@ -1714,7 +1714,7 @@ export type ConteudoPartida =
   | ConteudoLabirinto
   | ConteudoSudoku
   | ConteudoEstrelas
-  | { tipo: "cobrinha"; cobras: number[][] }
+  | { tipo: "cobrinha"; cobras: number[][]; lado?: number }
   | { tipo: "orquestra"; sequencias: string[] }
   | { tipo: "feira"; pedidos: [number, number, number][] }
   | { tipo: "canais"; fase: FaseCanais }

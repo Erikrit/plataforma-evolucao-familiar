@@ -37,7 +37,7 @@ export type ConfigOrdenacao = Readonly<{
   }>[];
 }>;
 
-import { analisarCobras } from "./tabuleiro-cobrinha";
+import { analisarCobras, LADO_PADRAO, ladoValido } from "./tabuleiro-cobrinha";
 
 export type MotorJogo<TConfig = unknown> = Readonly<{
   id: string;
@@ -636,19 +636,24 @@ const motorCristais: MotorJogo<ConfigCristais> = {
   },
 };
 
-const motorCobrinha: MotorJogo<number[][][]> = {
+/** 14y: `lado` opcional na fase (8 a 10, padrão 8); o conteúdo sempre leva o lado para a web desenhar a grade. */
+const motorCobrinha: MotorJogo<{ cenarios: number[][][]; lado: number }> = {
   id: "cobrinha",
   validarConfiguracao(config) {
-    const { cenarios } = exigirObjeto(config, "cobrinha");
+    const { cenarios, lado = LADO_PADRAO } = exigirObjeto(config, "cobrinha");
+    if (!ladoValido(lado)) throw new BadRequestException("Lado da grade de cobras inválido.");
     if (!Array.isArray(cenarios) || !cenarios.length) throw new BadRequestException("Fase sem cobras.");
-    return cenarios.map(cenario => {
-      const resultado = analisarCobras(cenario);
-      if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
-      return resultado.cobras;
-    });
+    return {
+      lado,
+      cenarios: cenarios.map(cenario => {
+        const resultado = analisarCobras(cenario, lado);
+        if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
+        return resultado.cobras;
+      }),
+    };
   },
-  montarConteudo(cenarios, sortear = randomInt) {
-    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)] };
+  montarConteudo({ cenarios, lado }, sortear = randomInt) {
+    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)], lado };
   },
 };
 

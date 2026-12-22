@@ -16,6 +16,8 @@ Essa referência é para auditoria histórica, **não** para reutilizar um QG-3 
 
 ## Próximas entradas
 
+- **2026-12-22 · PILOTO-01 · conceito da Cobrinha 14x reprovado pelo humano no teste do laboratório.** Direção: o Fácil usa a régua atual do Difícil 14x, o Médio a do Expert 14x, e Difícil e Expert ficam acima; o tabuleiro pode crescer. O 14x segue COMPLETED técnico (`7f25e84`). Criado o [14y](tickets/piloto-01/14y-cobrinha-regua-acima.md); o 14w passa a depender dele. [Ficha](tickets/piloto-01/jogos/cobrinha.md#direcao-vigente).
+
 - **2026-12-22 · PILOTO-01 · mudança de processo aprovada.** [GOV-JOG-22-01](ESTEIRA-JOGOS.md#gov-jog-22-01).
 
 - **2026-12-13 · V2 reprovada pelo Produto; fechamento transferido ao PILOTO-01.** Versão VPS de testes `56fbc7d` informada em 10/12 não recebeu aceite final nem QG-3 PASS. O QG-2 de 09/12 (18/18, `021a4aff`, HEAD `be15b60`, base `fa20322`) permanece histórico. V2-EXPERIENCIA 07 TRANSFERIDO, não COMPLETED por aceite; pendências V2 (06/08/14/15/16, M1-CORRECOES 04, DEV-CAT-M1-CONTEUDO 12) integram somente o fechamento 19, QG-2 e QG-3 integrais e aceite da nova versão. PILOTO-01 READY, ticket 01 liberado, base fixa `7994106a2f766290490eadce4a229ce6e1003305`. Decisões aprovadas incorporadas aos documentos canônicos; patch original preservado no Git, removido da execução. Nenhum reset/deploy ou novo QG da V2 reprovada.
