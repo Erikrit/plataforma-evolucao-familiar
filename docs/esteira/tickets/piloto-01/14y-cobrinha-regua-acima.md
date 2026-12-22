@@ -32,6 +32,7 @@
 - **Verificador:** PASS sobre o mesmo fingerprint.
 - **Auditoria:** PASS COM RESSALVAS, `docs/esteira/evidencias/PILOTO-01/lab-jogos/14y/SHA256SUMS`.
 - **Conceito:** ACEITO COM AJUSTES (Diretor, L2). As pendências humanas e os destinos estão na ficha.
+- **Aceite do humano (22/12):** APROVADO após teste no laboratório, versão `3c77b17` ([ficha](jogos/cobrinha.md#aceite-do-humano-14y-2212)). É evidência de produto, não homologação integral.
 
 **mensagemCommit:**
 

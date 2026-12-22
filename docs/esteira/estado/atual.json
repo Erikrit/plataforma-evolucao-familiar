@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14y COMPLETED técnico (conceito ACEITO COM AJUSTES pelo Diretor; QG-2 pendente de entrega). 14w elegível após 14v; 14v elegível; 14 permanece PENDING_HUMAN.",
-  "atualizadoEm": "2026-12-22T21:34:16.988Z",
+  "proximaAcao": "PILOTO-01: 14y COMPLETED técnico e conceito APROVADO pelo humano (22/12); QG-2 pendente de entrega. 14v elegível; 14w depende do 14v; 14 permanece PENDING_HUMAN.",
+  "atualizadoEm": "2026-12-22T22:23:34.503Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14y COMPLETED técnico (conceito ACEITO COM AJUSTES pelo Diretor; QG-2 pendente de entrega). 14w elegível após 14v; 14v elegível; 14 permanece PENDING_HUMAN.",
+    "proximaAcao": "PILOTO-01: 14y COMPLETED técnico e conceito APROVADO pelo humano (22/12); QG-2 pendente de entrega. 14v elegível; 14w depende do 14v; 14 permanece PENDING_HUMAN.",
     "ticketsEncerrados": [
       {
         "ticket": "14x-cobrinha-mais-cobras",
@@ -443,8 +443,9 @@
       "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T21-31-33-249Z.json; auditoria lab-jogos/14y/SHA256SUMS",
       "verificador": "PASS",
       "verificadorFingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
-      "conceito": "ACEITO COM AJUSTES (Diretor L2, 22/12); 120 variantes não liberadas",
-      "mensagemCommit": "feat(jogos): Cobrinha do laboratório sobe a régua e cresce para 9×9 e 10×10\n\nRevisão pedida pelo humano: Fácil e Médio herdam o Difícil e o Expert do 14x, e Difícil e Expert passam de 20\ncobras em grade maior; o bloqueio não revela mais quem bloqueia. Catálogo publicado não muda.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "conceito": "ACEITO COM AJUSTES (Diretor L2) e APROVADO pelo humano em 22/12 após teste no laboratório (3c77b17); 120 variantes não liberadas",
+      "mensagemCommit": "docs(jogos): registra a aprovação do humano ao conceito 14y da Cobrinha\n\nO humano testou o laboratório na versão 3c77b17 e aprovou a régua acima com grade 8/8/9/10; aceite\nintermediário de protótipo, sem liberar as 120 variantes nem a homologação do ticket 19.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "commit": "3c77b17"
     }
   },
   "demandasConcluidas": [

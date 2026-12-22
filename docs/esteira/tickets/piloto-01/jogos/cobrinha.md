@@ -8,6 +8,8 @@ Em 22/12/2026, o Presidente reprovou a experiência do conceito 14u por manter o
 
 Em 22/12/2026, depois de testar o laboratório, o humano **reprovou o conceito 14x**: a dificuldade ficou baixa. Nova direção: o Fácil adota a régua atual do Difícil 14x, o Médio adota a régua atual do Expert 14x, e Difícil e Expert ficam ainda mais difíceis. O tabuleiro pode crescer se for preciso. O [14y](../14y-cobrinha-regua-acima.md) define a prova. O 14x continua tecnicamente concluído (`7f25e84`), e o aceite L2 do Diretor no 14x passa a ser histórico.
 
+Em 22/12/2026, depois de testar o laboratório na versão `3c77b17`, o humano **aprovou o conceito 14y**: régua um patamar acima, grade 8/8/9/10 e bloqueio sem revelar quem bloqueia. É um aceite intermediário de protótipo e jogabilidade, evidência de produto; não é a homologação integral, que continua no ticket 19. As pendências humanas da [decisão do Diretor 14y](#decisão-do-diretor-14y-l2-delegado-2212) seguem abertas: aparelho físico, criança real, leitor de tela, contraste medido, Dica e paisagem.
+
 ## Objetivo e perfil (vigente, sem mudança de público)
 
 Planejamento de ordem: observar para onde cada cabeça aponta, perceber quem está no caminho e liberar as cobras na sequência que resolve. Público e faixa etária do catálogo vigente; sem promessa clínica.
@@ -509,3 +511,7 @@ A evidência local fica em `docs/esteira/evidencias/PILOTO-01/lab-jogos/14y/` (i
 
 - **Padrões:** nenhuma violação objetiva. Três sugestões foram aplicadas: `LADO_GRADE` a partir de `LADO_PADRAO`, a constante `LADO_8` no `check-cobrinha` e um comentário explicando que `bloqueador` decide a regra mas não aparece para o jogador.
 - **Especificação:** nenhum requisito ausente. O tamanho fixo de 12,5% saiu do CSS, porque o estilo em linha já usa o lado. A medida de 24 px ficou com o auditor.
+
+### Aceite do humano 14y (22/12)
+
+**APROVADO** pelo humano, depois de testar o laboratório na versão `3c77b17` (entrada `cobrinha-no-saida@14y`, comparada ao 14x). Isso confirma a decisão L2 do Diretor. O aceite não libera as 120 variantes, que continuam condicionadas à busca reproduzível e às ressalvas do ticket de integração, nem substitui a homologação do ticket 19.
