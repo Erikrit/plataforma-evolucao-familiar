@@ -11,7 +11,7 @@ A V3 do produto tem como eixo as trilhas de desenvolvimento. PV-02 e PV-03 aprov
 | LEI-03 | Formação do leitor | Recontar uma nova história por fala, figuras, gestos ou desenhos | Marco de observação |
 | VID-01 | Independência e vida doméstica | Nosso lanche em três cenas, com supervisão e alternativa de organizar brinquedos | Feito |
 | VID-02 | Independência e vida doméstica | Recontar a sequência de uma nova experiência cotidiana | Marco de observação em outro contexto |
-| JOGO-REF | Referência de prática | Histórias em cenas, sujeito à disponibilidade e adequação do catálogo | Prática opcional |
+| JOGO-REF | Referência de prática | Histórias em cenas, sujeito à disponibilidade e adequação do catálogo; a régua dos jogos começa aos 7 anos ([perfil mínimo](../../modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md)) | Prática opcional, mantida |
 
 Leitura e vida doméstica compartilham SEQ-01, a competência de organizar e recontar acontecimentos em sequência. Concluir uma experiência registra participação. A observação de autonomia ou de aplicação em outro contexto registra evidência vinculada à competência. A pontuação do jogo permanece no jogo e V3-M02 preserva a economia de estrelas existente.
 
