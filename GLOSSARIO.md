@@ -61,8 +61,9 @@ Fontes: **M01** a **M04** são `docs/modulos/<id>/ESPECIFICACAO.md`.
 | Resgate | Ocorrência que debita o custo da recompensa e o preserva no histórico | M03 DEV-F06 |
 | Jogo digital | Jogo da Biblioteca, distinto da atividade real; jogo novo exige regra e objetivo próprios, não só tema | M03 §13, DEV-CAT-P01 |
 | Motor | Mecânica técnica reaproveitada por vários jogos, como memória ou labirinto | M03 §15 (PROPOSTA) |
-| Faixa etária | Pequenos (5–6), Médios (7–9) ou Grandes (10–12), calculada pela data de nascimento; limites a confirmar | M03 DEV-CAT-P02 (PROPOSTA) |
-| Trilha | Conjunto de cinco fases de um jogo para uma faixa etária; cada jogo tem três | M03 DEV-CAT-P03 (PROPOSTA) |
+| Faixa etária | Pequenos (5–6), Médios (7–9) ou Grandes (10–12), calculada pela data de nascimento; termo só das Atividades Reais, não dos jogos digitais | M03 DEV-CAT-P02 (PROPOSTA) |
+| Bloco (do jogo) | Grupo de cinco fases de um jogo digital com idade de referência: Bloco 1 (fases 1–5, 7–9 anos), Bloco 2 (fases 6–10, 10–12) e Bloco 3 (fases 11–15, 13–15); promete só o nível Fácil | M03 DEV-CAT-P02, [perfil mínimo](docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md) |
+| Trilha | Conjunto de cinco fases de um jogo para um bloco; cada jogo tem três | M03 DEV-CAT-P03 (PROPOSTA) |
 | Marco do catálogo | Lote de jogos e atividades publicado só depois de verificação e homologação | M03 §15 (PROPOSTA) |
 | Régua de qualidade | Exigências verificáveis que todo jogo, fase e atividade cumpre antes de publicar; a de atividades roda em `regua:atividades` | M03 §15 Qualidade do conteúdo (PROPOSTA) |
 | Ficha padrão | Campos obrigatórios de uma Atividade real: objetivo lúdico, até três passos, materiais, variação mais fácil e mais difícil, adaptação para brincar sentado, duração, segurança por faixa, lugar e pessoas | M03 §15 Qualidade do conteúdo (PROPOSTA) |
