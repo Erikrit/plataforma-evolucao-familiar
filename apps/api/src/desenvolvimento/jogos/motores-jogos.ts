@@ -480,17 +480,24 @@ const motorTracado: MotorJogo<ConfigTracado> = {
 type PontoEstrelas = readonly [number, number];
 type PedraEstrelas = readonly [number, number, number];
 type PedraMovelEstrelas = Readonly<{ centro: number; y: number; alcance: number; raio: number; velocidade: number }>;
+/** Cerca (PILOTO-01 14v, só no laboratório): com `abertaEm`, é passagem e abre pela paridade das estrelas recolhidas. */
+type CercaEstrelas = Readonly<{ trecho: readonly [number, number, number, number]; abertaEm?: 0 | 1 }>;
 export type CenarioEstrelas = Readonly<{
   raposa: PontoEstrelas;
   estrelas: readonly PontoEstrelas[];
   pedras: readonly PedraEstrelas[];
   pedraMovel?: PedraMovelEstrelas;
+  cercas?: readonly CercaEstrelas[];
 }>;
 export type ConfigEstrelas = Readonly<{ cenarios: readonly CenarioEstrelas[] }>;
 
 const TOTAL_ESTRELAS = 5;
 const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 } as const;
 const VELOCIDADE_PEDRA_MOVEL = { minima: 0.1, maxima: 3 } as const;
+
+const MAX_CERCAS_ESTRELAS = 40;
+/** Medidas da simulação da web, em alturas da área 4:3 (o teste do 14v confere). */
+const MEDIDAS_CERCA = { aspecto: 4 / 3, raposa: 0.04, coleta: 0.075, cerca: 0.02, estrela: 0.03 } as const;
 
 function invalidoEstrelas(): never {
   throw new BadRequestException("Cenário da Trilha das Estrelas inválido.");
@@ -532,6 +539,38 @@ function lerPedraMovel(valor: unknown): PedraMovelEstrelas {
   return { centro, y: lerCoordenada(bruto.y), alcance, raio: lerRaioPedra(bruto.raio), velocidade };
 }
 
+function distanciaAoTrecho([px, py]: PontoEstrelas, [x1, y1, x2, y2]: CercaEstrelas["trecho"]) {
+  const { aspecto } = MEDIDAS_CERCA;
+  const [dx, dy] = [(x2 - x1) * aspecto, y2 - y1];
+  const t = Math.min(1, Math.max(0, ((px - x1) * aspecto * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot((px - x1) * aspecto - dx * t, py - y1 - dy * t);
+}
+
+/**
+ * Cercas do cenário. As passagens existem nas duas fases (uma abre quando a outra fecha) e ficam longe das
+ * estrelas: a troca acontece na coleta, com a raposa a até um raio de coleta, e não pode fechar sobre ela.
+ */
+function lerCercas(valor: unknown, raposa: PontoEstrelas, estrelas: readonly PontoEstrelas[]): CercaEstrelas[] {
+  if (!Array.isArray(valor) || valor.length === 0 || valor.length > MAX_CERCAS_ESTRELAS) invalidoEstrelas();
+  const cercas = valor.map((item: unknown): CercaEstrelas => {
+    const { trecho, abertaEm } = exigirObjeto(item, "estrelas");
+    if (!Array.isArray(trecho) || trecho.length !== 4) invalidoEstrelas();
+    if (abertaEm !== undefined && abertaEm !== 0 && abertaEm !== 1) invalidoEstrelas();
+    const [x1, y1, x2, y2] = trecho.map(lerCoordenada);
+    if (x1 === x2 && y1 === y2) invalidoEstrelas();
+    return { trecho: [x1, y1, x2, y2], ...(abertaEm === undefined ? {} : { abertaEm }) };
+  });
+  const { raposa: raio, coleta, cerca, estrela } = MEDIDAS_CERCA;
+  const abertas = [0, 1].map((fase) => cercas.some(({ abertaEm }) => abertaEm === fase));
+  if (abertas[0] !== abertas[1]) invalidoEstrelas();
+  for (const { trecho, abertaEm } of cercas) {
+    if (distanciaAoTrecho(raposa, trecho) < raio + cerca) invalidoEstrelas();
+    const minimo = abertaEm === undefined ? cerca + estrela : coleta + raio + cerca;
+    if (estrelas.some((ponto) => distanciaAoTrecho(ponto, trecho) < minimo - 1e-9)) invalidoEstrelas();
+  }
+  return cercas;
+}
+
 function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
   const bruto = exigirObjeto(valor, "estrelas");
   if (!Array.isArray(bruto.estrelas) || bruto.estrelas.length !== TOTAL_ESTRELAS) {
@@ -542,11 +581,14 @@ function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
     if (!Array.isArray(pedra) || pedra.length !== 3) invalidoEstrelas();
     return [lerCoordenada(pedra[0]), lerCoordenada(pedra[1]), lerRaioPedra(pedra[2])];
   });
+  const raposa = lerPontoEstrelas(bruto.raposa);
+  const estrelas = bruto.estrelas.map(lerPontoEstrelas);
   return {
-    raposa: lerPontoEstrelas(bruto.raposa),
-    estrelas: bruto.estrelas.map(lerPontoEstrelas),
+    raposa,
+    estrelas,
     pedras,
     ...(bruto.pedraMovel == null ? {} : { pedraMovel: lerPedraMovel(bruto.pedraMovel) }),
+    ...(bruto.cercas == null ? {} : { cercas: lerCercas(bruto.cercas, raposa, estrelas) }),
   };
 }
 

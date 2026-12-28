@@ -12,14 +12,15 @@ Fonte curta para escolher o próximo ticket. O estado vivo está em `docs/esteir
 
 Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma regra do dry-run do orquestrador, sem exigir Faixa delegada. O de menor número vem primeiro. Os reservados ficam fora.
 
-Nenhum ticket elegível.
+| Ticket | Status | Bloqueado por |
+|---|---|---|
+| `docs/esteira/tickets/piloto-01/14w-curadoria-jogos.md` | PENDING | 14u, 14v, 14x, 14y |
 
 ## Em andamento
 
 Não reimplementar; seguir pelo estado.
 
 - `docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md` — PENDING_HUMAN
-- `docs/esteira/tickets/piloto-01/14v-piloto-trilha.md` — NEEDS_DECISION
 
 ## Não reabrir
 

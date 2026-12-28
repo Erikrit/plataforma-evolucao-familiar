@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14v NEEDS_DECISION: o Presidente responde às 3 perguntas e aprova a ficha da Trilha antes do protótipo. 14w depende do 14v; 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
-  "atualizadoEm": "2026-12-23T14:34:25.665Z",
+  "proximaAcao": "PILOTO-01: 14v COMPLETED (técnico; conceito aceito com ressalvas), sem commit por ordem do Presidente. Presidente joga 4 amostras e decide se o 14w pode calibrar o limite de 3 estrelas da Trilha. Próximo elegível: ver FILA.md. 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
+  "atualizadoEm": "2026-12-28T12:13:33.073Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14v NEEDS_DECISION: o Presidente responde às 3 perguntas e aprova a ficha da Trilha antes do protótipo. 14w depende do 14v; 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
+    "proximaAcao": "PILOTO-01: 14v COMPLETED (técnico; conceito aceito com ressalvas), sem commit por ordem do Presidente. Presidente joga 4 amostras e decide se o 14w pode calibrar o limite de 3 estrelas da Trilha. Próximo elegível: ver FILA.md. 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
     "ticketsEncerrados": [
       {
         "ticket": "14y-cobrinha-regua-acima",
@@ -234,18 +234,19 @@
       "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas.",
       "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy.",
       "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento.",
-      "2026-12-22: 14t COMPLETED técnico a pedido do humano para liberar a esteira; QG-1 PASS sha256:f4b84c49… reconfirmado após 2b6b30e; verificador PASS em sessão independente com shell. Subagente Cursor Ask/readonly permanece BLOCKED de ambiente. 14 PENDING_HUMAN intacto."
+      "2026-12-22: 14t COMPLETED técnico a pedido do humano para liberar a esteira; QG-1 PASS sha256:f4b84c49… reconfirmado após 2b6b30e; verificador PASS em sessão independente com shell. Subagente Cursor Ask/readonly permanece BLOCKED de ambiente. 14 PENDING_HUMAN intacto.",
+      "2026-12-28: GOV-JOG-28-01 — Presidente aprovou a ficha da Trilha com ajustes (passagem por estrela, só no piloto, revê GOV-JOG-20-01; F1 única aberta; par na F4–F5; ordem ao acaso ganha 3 estrelas em ≤ 20%, hipótese). Fonte: ficha jogos/trilha-estrelas.md."
     ],
-    "atualizadoEm": "2026-12-23T14:34:25.665Z",
+    "atualizadoEm": "2026-12-28T12:13:33.073Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2026-12-22T21:31:33.249Z",
-        "base": "7f25e845b966dc317f9cf73673c79b6c401039ae",
-        "head": "7f25e845b966dc317f9cf73673c79b6c401039ae",
-        "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
+        "em": "2026-12-28T16:33:42.639Z",
+        "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+        "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+        "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
         "checagens": [
           {
             "nome": "lint",
@@ -293,7 +294,7 @@
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T21-31-33-249Z.json"
+        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-28T16-33-42-639Z.json"
       },
       "avulsas": {
         "smoke-e5-jogos": {
@@ -335,6 +336,41 @@
             }
           ],
           "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T15-37-33-177Z.json"
+        },
+        "authz": {
+          "status": "PASS",
+          "em": "2026-12-28T16:21:56.541Z",
+          "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+          "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+          "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
+          "checagens": [
+            {
+              "nome": "authz",
+              "status": "PASS",
+              "comando": "npm run smoke:authz -w @pef/api",
+              "exit": 0,
+              "servidores": [
+                "api-local: iniciada"
+              ]
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-28T16-21-56-541Z.json"
+        },
+        "testes-afetados": {
+          "status": "PASS",
+          "em": "2026-12-28T16:24:24.988Z",
+          "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+          "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
+          "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
+          "checagens": [
+            {
+              "nome": "testes-afetados",
+              "status": "PASS",
+              "comando": "npm run test:afetados",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-testes-afetados-2026-12-28T16-24-24-988Z.json"
         }
       },
       "qg2": {
@@ -413,18 +449,32 @@
         "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
       }
     },
-    "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
+    "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
     "ticketAtivo": {
       "ticket": "14v-piloto-trilha",
-      "estado": "NEEDS_DECISION",
-      "base": "3931a61d061f1952b2cfde7e1fe4a455b98daf9f",
+      "estado": "COMPLETED",
+      "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
       "arquivos": [
         "docs/esteira/tickets/piloto-01/jogos/trilha-estrelas.md",
         "docs/esteira/tickets/piloto-01/14v-piloto-trilha.md",
+        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
+        "apps/api/scripts/lab-jogos-trilha-14v.mjs",
+        "apps/api/scripts/lab-jogos-trilha-14v.test.mjs",
+        "apps/api/scripts/lab-jogos-trilha-14v-medidas.mjs",
+        "apps/api/scripts/lab-jogos-montar.mjs",
+        "apps/api/package.json",
+        "apps/web/package.json",
+        "apps/web/scripts/estrelas-passagens.test.mjs",
+        "apps/web/scripts/lab-jogos-isolamento.test.mjs",
+        "apps/web/src/laboratorio-jogos/laboratorio-app.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
         "docs/esteira/FILA.md",
         "docs/esteira/estado/atual.json"
       ],
-      "conceito": "Ficha aguarda o Presidente (3 perguntas no ticket); protótipo não iniciado"
+      "conceito": "ACEITO com ressalvas pelo Diretor (L2); Auditor PASS COM RESSALVAS na 2ª tentativa",
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
+      "mensagemCommit": "feat(jogos): Trilha das Estrelas testa passagens que mudam a cada estrela\n\nPiloto só no laboratório: a ordem das estrelas passa a mudar o caminho, com 13 amostras. Catálogo e fluxo público não mudam.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
     }
   },
   "demandasConcluidas": [

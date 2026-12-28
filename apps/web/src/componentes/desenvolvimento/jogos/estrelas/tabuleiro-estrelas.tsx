@@ -21,6 +21,7 @@ import { campoNoPalco, direcaoNaArea, naArea, type RenderizadorEstrelas } from "
 import {
   descreverCena,
   dicaEstrelas,
+  regraDasPassagens,
   type EstadoEstrelas,
   type FaseEstrelas,
   type FormatoCampo,
@@ -29,6 +30,25 @@ import {
 import estilos from "./estrelas.module.css";
 
 const COMO_JOGAR = "Toque no chão ou nas estrelas para a raposa andar até lá. Setas ou W, A, S e D também guiam. Contorne as pedras e recolha as cinco estrelas.";
+const COMO_ANDAR = "Toque no chão ou use as setas.";
+
+/** Figura do Como jogar (14v): a mesma forma da cena, fechada com X e aberta com o vão livre. */
+function FiguraPassagens() {
+  return (
+    <svg viewBox="0 0 200 58" width="200" height="58" role="img" aria-label="Passagem fechada tem barras e um X. Passagem aberta tem o vão livre.">
+      <g stroke="currentColor" strokeWidth="4" strokeLinecap="round" fill="none">
+        <path d="M14 16H76M14 26H76M35 11L55 31M55 11L35 31" />
+        <path d="M124 21V38M186 21V38" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="14" cy="21" r="7" /><circle cx="76" cy="21" r="7" />
+        <circle cx="124" cy="21" r="7" /><circle cx="186" cy="21" r="7" />
+        <text x="45" y="54" fontSize="14" textAnchor="middle">fechada</text>
+        <text x="155" y="54" fontSize="14" textAnchor="middle">aberta</text>
+      </g>
+    </svg>
+  );
+}
 
 // ADR-018: o PixiJS vira um pedaço separado, baixado só quando o jogo abre.
 const carregarCena = () => import("./renderizador-pixi").then((m) => m.montarCenaPixi);
@@ -218,6 +238,7 @@ export function TabuleiroEstrelas({
 
   const situacao = estado?.situacao ?? "pronta";
   const total = fase.estrelas.length;
+  const regra = regraDasPassagens(fase);
 
   // DIF: com a pausa aberta, o tempo da tentativa fica parado.
   const pausada = situacao === "pausada";
@@ -232,7 +253,7 @@ export function TabuleiroEstrelas({
       tabIndex={0}
       role="group"
       className={estilos.grupo}
-      aria-label="Trilha das Estrelas. Toque no chão para a raposa andar até lá. Setas ou W, A, S e D movem a raposa; espaço pausa."
+      aria-label={`Trilha das Estrelas. ${regra ? `${regra} ` : ""}Toque no chão para a raposa andar até lá. Setas ou W, A, S e D movem a raposa; espaço pausa.`}
       onKeyDown={peloTeclado}
       onKeyUp={aoSoltarTecla}
       onBlur={aoPerderFoco}
@@ -270,13 +291,14 @@ export function TabuleiroEstrelas({
         aoVerTrilha={aoEscolherFase}
         aoComoJogar={() => setComoJogar((aberto) => !aberto)}
         comoJogarAberto={comoJogar}
-        textoComoJogar={<p>{COMO_JOGAR}</p>}
+        textoComoJogar={regra ? <><p>{regra}</p><FiguraPassagens /><p>{COMO_ANDAR}</p></> : <p>{COMO_JOGAR}</p>}
         saida={saida}
       />
       {estado ? (
         // A contagem já está no HUD; a direção da estrela mais perto é para o leitor de tela.
         <VisuallyHidden>
           <Text size="sm">{descreverCena(estado, fase, formato)}</Text>
+          {regra ? <Text size="sm" role="status" data-aviso-passagens="">{estado.aviso ?? ""}</Text> : null}
         </VisuallyHidden>
       ) : null}
     </Stack>

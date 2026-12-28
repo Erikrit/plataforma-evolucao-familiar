@@ -169,7 +169,8 @@ export function LaboratorioJogosApp() {
             position: "fixed",
             zIndex: 50,
             right: 8,
-            bottom: 8,
+            // Recolhida, sobe para não cobrir o botão Dica (14v).
+            bottom: barraRecolhida ? 72 : 8,
             maxWidth: "min(240px, 40vw)",
             flexWrap: "wrap",
             justifyContent: "flex-end",

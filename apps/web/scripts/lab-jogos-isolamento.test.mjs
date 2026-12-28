@@ -18,7 +18,7 @@ import {
 const webRaiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("lab-jogos isolamento (14t)", () => {
-  it("gera pacote com marca e 12 amostras por jogo de referência e protótipo (14u)", () => {
+  it("gera pacote com marca e 12 amostras por jogo, mais a F4 do Fácil na Trilha (14u, 14v)", () => {
     const pacote = gerarPacoteLab();
     assert.equal(pacote.marca, MARCA_LAB_JOGOS);
     assert.deepEqual(
@@ -26,8 +26,10 @@ describe("lab-jogos isolamento (14t)", () => {
       [...JOGOS_LAB_PADRAO],
     );
     for (const jogo of pacote.jogos) {
-      assert.equal(jogo.indice.length, 12, jogo.id);
-      assert.equal(Object.keys(jogo.amostras).length, 24, `${jogo.id}: 12× variantes 0 e 1`);
+      // A decisão do Presidente de 28/12/2026 pôs a F4 do Fácil no piloto da Trilha (GOV-JOG-28-01).
+      const esperadas = jogo.id === "trilha-estrelas@14v" ? 13 : 12;
+      assert.equal(jogo.indice.length, esperadas, jogo.id);
+      assert.equal(Object.keys(jogo.amostras).length, esperadas * 2, `${jogo.id}: ${esperadas}× variantes 0 e 1`);
       assert.ok(jogo.amostras["facil:1:1"], `${jogo.id}: variante 1 montada`);
       for (const amostra of Object.values(jogo.amostras)) {
         assert.equal(amostra.marca, MARCA_LAB_JOGOS);

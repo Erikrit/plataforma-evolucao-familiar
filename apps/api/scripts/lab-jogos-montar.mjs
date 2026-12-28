@@ -9,6 +9,7 @@ import { fonteApi } from "./lib-fonte-api.mjs";
 import { PROTOTIPO_COBRINHA_14U } from "./lab-jogos-cobrinha-14u.mjs";
 import { PROTOTIPO_COBRINHA_14X } from "./lab-jogos-cobrinha-14x.mjs";
 import { PROTOTIPO_COBRINHA_14Y } from "./lab-jogos-cobrinha-14y.mjs";
+import { PROTOTIPO_TRILHA_14V } from "./lab-jogos-trilha-14v.mjs";
 
 const { NIVEIS_JOGO, configDoNivel } = fonteApi("desenvolvimento/jogos/regras-niveis");
 const { montarConteudoMotor, obterMotor } = fonteApi("desenvolvimento/jogos/motores-jogos");
@@ -37,6 +38,7 @@ export const PROTOTIPOS_LAB = Object.freeze({
   [PROTOTIPO_COBRINHA_14U.id]: PROTOTIPO_COBRINHA_14U,
   [PROTOTIPO_COBRINHA_14X.id]: PROTOTIPO_COBRINHA_14X, // 14x: mais cobras, comparada ao 14u e ao HEAD.
   [PROTOTIPO_COBRINHA_14Y.id]: PROTOTIPO_COBRINHA_14Y, // 14y: régua acima e grade 9×9/10×10, comparada ao 14x.
+  [PROTOTIPO_TRILHA_14V.id]: PROTOTIPO_TRILHA_14V, // 14v: passagem por estrela, comparada ao HEAD.
 });
 
 /** Índice padrão: referências do HEAD e protótipos lado a lado, para comparar. */
@@ -80,6 +82,10 @@ export function criarSorteioLab(variante, sementeExtra = 0) {
   };
 }
 
+/** Fases amostradas: as do JQ1 e as extras que o protótipo declara no nível. */
+const fasesDaAmostra = (prototipo, nivel) =>
+  [...FASES_AMOSTRAS_JQ1, ...(prototipo?.fasesExtras?.[nivel] ?? [])].sort((a, b) => a - b);
+
 function resumoFase(faseEditorial, numero) {
   return {
     numero,
@@ -92,15 +98,13 @@ function resumoFase(faseEditorial, numero) {
   };
 }
 
-function resumoJogo(jogo) {
-  // Só as fases amostradas (JQ1): o mapa e a próxima fase não levam a amostra ausente.
-  const fases = (jogo.fases ?? [])
-    .filter((fase) => FASES_AMOSTRAS_JQ1.includes(fase.numero))
+function resumoJogo(jogo, prototipo) {
+  // Só as fases amostradas: o mapa e a próxima fase não levam a amostra ausente.
+  const fasesDe = (nivel) => (jogo.fases ?? [])
+    .filter((fase) => fasesDaAmostra(prototipo, nivel).includes(fase.numero))
     .map((fase) => resumoFase(fase, fase.numero));
-  const porNivel = {};
-  for (const nivel of NIVEIS_LAB) {
-    porNivel[nivel] = fases.map((fase) => ({ ...fase }));
-  }
+  const fases = fasesDe(null);
+  const porNivel = Object.fromEntries(NIVEIS_LAB.map((nivel) => [nivel, fasesDe(nivel)]));
   return {
     id: jogo.id,
     nome: jogo.nome,
@@ -134,8 +138,12 @@ function tempoDaAmostra(jogo, faseEditorial) {
 export function montarAmostra({ jogoId, nivel, fase, variante = 0 }) {
   if (!NIVEIS_LAB.includes(nivel)) throw new Error(`Nível inválido: ${nivel}`);
   const prototipo = PROTOTIPOS_LAB[jogoId];
-  const jogo = jogoDoCatalogo(prototipo?.base ?? jogoId);
-  const faseEditorial = (jogo.fases ?? []).find((item) => item.numero === fase);
+  const base = jogoDoCatalogo(prototipo?.base ?? jogoId);
+  const doCatalogo = (base.fases ?? []).find((item) => item.numero === fase);
+  // Protótipo com regra nova troca só os textos; tempo, trilha e motor seguem os do jogo base.
+  const textos = prototipo?.textos?.(nivel, fase);
+  const jogo = textos ? { ...base, instrucoes: textos.instrucoes } : base;
+  const faseEditorial = doCatalogo && textos ? { ...doCatalogo, objetivo: textos.objetivo } : doCatalogo;
   if (!faseEditorial) throw new Error(`Fase ${fase} ausente em ${jogoId}`);
   const configBruta = prototipo
     ? prototipo.configuracao(nivel, fase)
@@ -159,7 +167,7 @@ export function montarAmostra({ jogoId, nivel, fase, variante = 0 }) {
     fase,
     variante,
     href: hrefAmostra({ jogoId, nivel, fase, variante }),
-    jogo: resumoJogo(jogo),
+    jogo: resumoJogo(jogo, prototipo),
     faseResumo: resumoFase(faseEditorial, fase),
     inicio: {
       versao: jogo.versao ?? 1,
@@ -172,11 +180,11 @@ export function montarAmostra({ jogoId, nivel, fase, variante = 0 }) {
   };
 }
 
-/** As 12 amostras JQ1 de um jogo (variante 0 por padrão). */
+/** As 12 amostras JQ1 de um jogo (variante 0 por padrão), mais as fases extras do protótipo. */
 export function listarAmostrasJq1(jogoId, variante = 0) {
   const lista = [];
   for (const nivel of NIVEIS_LAB) {
-    for (const fase of FASES_AMOSTRAS_JQ1) {
+    for (const fase of fasesDaAmostra(PROTOTIPOS_LAB[jogoId], nivel)) {
       lista.push({
         jogoId,
         nivel,
