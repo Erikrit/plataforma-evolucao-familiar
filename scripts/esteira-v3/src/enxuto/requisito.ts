@@ -13,23 +13,37 @@ export function gravarInteiro(arquivo: string, conteudo: string): void {
   renameSync(`${arquivo}.enxuto-tmp`, arquivo);
 }
 
-const CERCA = /^\s*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}(?!.*`)|~{3,})(.*)$/;
+const CERCA = /^(\s*)((?:(?:[-*+]|\d+[.)])\s+)*)(`{3,}(?!.*`)|~{3,})(.*)$/;
 const SUBLINHADO = /^ {0,3}(=+|-+)$/;
 const DIVISORIA = /^(?=.*\|)[\s|:-]*-[\s|:-]*$/;
+
+/** Se depois destas linhas um bloco de código continua aberto, ou se não há como ter certeza de que fechou. */
+function cercaAberta(linhas: string[]): boolean {
+  let aberta: { marca: string; nivel: number; recuo: number } | null = null;
+  for (const l of linhas.map((x) => x.replaceAll("\t", "    ").trimEnd())) {
+    const citacao = /^(?: {0,3}> ?)*/.exec(l)![0], nivel = citacao.split(">").length - 1, corpo = l.slice(citacao.length);
+    const [, recuo = "", item = "", marca = "", resto] = CERCA.exec(corpo) ?? [];
+    if (!aberta) {
+      if (marca) aberta = { marca, nivel, recuo: recuo.length + item.length };
+      continue;
+    }
+    const folga = corpo.search(/\S/) - aberta.recuo;
+    // Saiu da citação ou do item da lista: o bloco acabou sem cerca, e a próxima abriria outro.
+    if (nivel < aberta.nivel || (corpo && folga < 0)) return true;
+    if (nivel > aberta.nivel || item || resto || !marca.startsWith(aberta.marca) || folga > 3) continue;
+    if (folga && aberta.recuo) return true;
+    aberta = null;
+  }
+  return aberta !== null;
+}
 
 /** Por que um texto no fim da linha `i` não seria lido como parágrafo; null se cabe. Na dúvida, não cabe. */
 function semLugar(linhas: string[], i: number): string | null {
   const doc = linhas.map((l) => l.replace(/^(?: {0,3}> ?)+/, "").trimEnd()), linha = doc[i]!;
   if (!linha) return "vazia";
-  let cerca = "";
-  for (const l of doc.slice(0, i)) {
-    const [, marca = "", resto] = CERCA.exec(l) ?? [];
-    if (!cerca) cerca = marca;
-    else if (marca.startsWith(cerca) && !resto) cerca = "";
-  }
   let inicio = i;
   while (doc[inicio - 1]) inicio--;
-  if (cerca || CERCA.test(linha) || /^( {4}|\t)/.test(doc[inicio]!)) return "bloco de código";
+  if (cercaAberta(linhas.slice(0, i)) || CERCA.test(linha) || /^( {4}|\t)/.test(doc[inicio]!)) return "bloco de código";
   if (/^ {0,3}#{1,6}(\s|$)/.test(linha) || SUBLINHADO.test(linha) || SUBLINHADO.test(doc[i + 1] ?? "")) return "título";
   return /^\s*\|/.test(linha) || doc.slice(inicio, i + 2).some((l) => DIVISORIA.test(l)) ? "tabela" : null;
 }

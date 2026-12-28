@@ -33,6 +33,14 @@ function citacao(n: Nucleo, linha: string): Requisito | null {
   return n.duvidaBemFormada({ opcoes: ["a", "b"], requisito }) ? requisito : null;
 }
 
+const linhasCitadas = (ticket: string) => [...(secao(ticket, "Requisitos") ?? []), ...(secao(ticket, "Decisões que afetam") ?? [])];
+
+/** Se o pacote deste ticket mostra a linha `linha` de `caminho`. */
+export const mostraLinha = (n: Nucleo, ticket: string, caminho: string, linha: number) => linhasCitadas(ticket).some((l) => {
+  const c = citacao(n, l);
+  return c?.caminho === caminho && c.linhas[0]! <= linha && linha <= c.linhas[1]!;
+});
+
 export function montarPacote(n: Nucleo, a: { raiz: string; ticket: string; papel: Papel }): Pacote | Falha {
   const lido = n.lerConfiguracao(a.raiz), d = lido?.estado.demanda;
   if (!d) return falha("CONFIG_INDISPONIVEL");
@@ -40,11 +48,10 @@ export function montarPacote(n: Nucleo, a: { raiz: string; ticket: string; papel
   if (!ticket) return falha("TICKET_ILEGIVEL");
   const caminho = caminhoPacote(a.ticket);
   if (!ticket.includes(caminho)) return falha(`TICKET_SEM_PONTEIRO: ${caminho}`);
-  const requisitos = secao(ticket, "Requisitos");
-  if (!requisitos?.length) return falha("SEM_REQUISITOS");
+  if (!secao(ticket, "Requisitos")?.length) return falha("SEM_REQUISITOS");
 
   const trechos: string[] = [];
-  for (const linha of [...requisitos, ...(secao(ticket, "Decisões que afetam") ?? [])]) {
+  for (const linha of linhasCitadas(ticket)) {
     const c = citacao(n, linha);
     if (!c) return falha(`CITACAO_INVALIDA: ${linha.slice(0, 120)}`);
     const [de, ate] = c.linhas as [number, number];

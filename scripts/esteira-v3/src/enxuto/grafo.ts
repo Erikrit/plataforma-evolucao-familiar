@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Annotation, END, interrupt, START, StateGraph, type BaseCheckpointSaver } from "@langchain/langgraph";
 import { lerLeituras, lerNumeros, medirSpawn, type Consumo, type Leituras } from "./medicao.ts";
 import type { Duvida, Identidade, Nucleo, Papel, Resultado, SpawnFn } from "./nucleo.ts";
-import { caminhoPacote, montarPacote } from "./pacote.ts";
+import { caminhoPacote, montarPacote, mostraLinha } from "./pacote.ts";
 import { decidirNoRequisito, fimDeLinha, gravarInteiro, type Falha } from "./requisito.ts";
 
 export type RegistroSessao = Consumo & Leituras & { sessaoId: string; papel: Papel; instrucao: string; status: string; motivo: string | null; pacoteBytes: number; ms: number };
@@ -49,18 +49,24 @@ export function planejarResposta(d: Pick<Deps, "n" | "raiz">, s: PassoTipo, opca
   if (resolvida) return resolvida.opcao === opcao ? { texto: "", gravacoes: [] } : { motivo: "RESPOSTA_DIVERGENTE" };
   const a = lerDuvida(d, s);
   if (!a.duvida) return { motivo: a.motivo };
-  const decisao = a.duvida.opcoes[opcao - 1]?.trim(), fonte = a.duvida.requisito.caminho;
+  const decisao = a.duvida.opcoes[opcao - 1]?.trim(), { id, caminho: fonte, linhas } = a.duvida.requisito, ate = linhas[1]!;
   if (!decisao) return { motivo: "OPCAO_INVALIDA" };
   const requisito = decidirNoRequisito(d.raiz, a.duvida.requisito, { temaId, execucao, decisao });
   if ("motivo" in requisito) return requisito;
 
-  // O requisito citado pode ser o próprio ticket: as duas gravações se somam.
-  let ticket = fonte === a.versao.caminho ? requisito.doc : a.versao.depois;
+  // O requisito citado pode ser o próprio ticket, que vai inteiro no pacote: as duas gravações se somam.
+  const noTicket = fonte === a.versao.caminho, titulo = /^## Decisões de implementação[ \t]*$/m;
+  let ticket = noTicket ? requisito.doc : a.versao.depois;
+  if (!noTicket && !mostraLinha(d.n, ticket, fonte, ate)) return { motivo: `CITACAO_FORA_DO_TICKET: ${id} em ${fonte}, linha ${ate}` };
+  // A decisão entra logo abaixo do título: o que vier depois dele muda de linha.
+  const corte = noTicket ? ticket.search(titulo) : -1;
+  if (corte >= 0 && (ate > ticket.slice(0, corte).split("\n").length || /^#{1,6}[ \t]/m.test(ticket.slice(corte + 3))))
+    return { motivo: `LINHA_SEM_LUGAR: ${fonte}, linha ${ate} (a decisão no ticket deslocaria as linhas seguintes)` };
   const inicio = `- [${temaId}] `, fim = ` (Presidente, ${execucao})`, linha = inicio + decisao + fim;
   const feitas = d.n.linhasDecisoes(ticket).filter((l) => l.startsWith(inicio) && l.endsWith(fim));
   if (feitas.some((l) => l !== linha)) return { motivo: "RESPOSTA_DIVERGENTE" };
   if (!feitas.length) {
-    const titulo = /^## Decisões de implementação[ \t]*$/m, eol = fimDeLinha(ticket);
+    const eol = fimDeLinha(ticket);
     if (!titulo.test(ticket)) ticket = `${ticket.trimEnd()}${eol}${eol}## Decisões de implementação${eol}`;
     ticket = ticket.replace(titulo, (t) => t + eol + eol + linha);
   }

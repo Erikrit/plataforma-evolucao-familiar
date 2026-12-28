@@ -382,4 +382,75 @@ test("última linha do trecho: onde a decisão cabe e onde não cabe", (t) => {
   writeFileSync(join(raiz, "latin.md"), Buffer.from([0x52, 0x2d, 0x31, 0x20, 0xe1]));
   assert.match(JSON.stringify(decidirNoRequisito(raiz, { id: "R-1", caminho: "latin.md", linhas: [1, 1] }, DECISAO)), /REQUISITO_ILEGIVEL/);
 });
+
+// ---------------------------------------------------------------- D07: correções do verificador
+
+test("citação da dúvida que o pacote não mostraria: para antes da pausa, sem gravar", async (t) => {
+  const raiz = await repo(t), estado = texto(raiz, ESTADO);
+  writeFileSync(join(raiz, REQUISITOS), texto(raiz, REQUISITOS) + "Linha 13, fora da citação do ticket.\n\nSAU-03 — não citado no ticket.\n");
+  const iniciar = (requisito: object) => {
+    writeFileSync(join(raiz, ESTADO), estado);
+    return comando(raiz, ["iniciar", TICKET], { PROVA_REQUISITO: JSON.stringify(requisito) });
+  };
+  const antes = [texto(raiz, REQUISITOS), texto(raiz, CAMINHO_TICKET)];
+  for (const requisito of [{ id: "SAU-02", caminho: REQUISITOS, linhas: [9, 13] }, { id: "SAU-03", caminho: REQUISITOS, linhas: [15, 15] }]) {
+    const r = await iniciar(requisito);
+    assert.deepEqual([r.exit, r.saida.acao], [2, "PARAR"], r.bruto);
+    assert.match(r.saida.motivo ?? "", new RegExp(`^CITACAO_FORA_DO_TICKET: ${requisito.id}`));
+    assert.deepEqual([texto(raiz, REQUISITOS), texto(raiz, CAMINHO_TICKET)], antes);
+  }
+  // Trecho menor, dentro do que o ticket cita: o pacote mostra, então a pausa segue.
+  const r = await iniciar({ id: "SAU-02", caminho: REQUISITOS, linhas: [9, 11] });
+  assert.equal(r.saida.acao, "PAUSADO", r.bruto);
+});
+
+test("requisito no próprio ticket: acima das decisões completa depois da queda; se as linhas se deslocariam, para antes da pausa", async (t) => {
+  const raiz = await repo(t), estado = texto(raiz, ESTADO), original = texto(raiz, CAMINHO_TICKET);
+  const iniciar = (id: string) => {
+    const linha = texto(raiz, CAMINHO_TICKET).split("\n").findIndex((l) => l.startsWith(`- [ ] ${id}`)) + 1;
+    assert.ok(linha > 0);
+    writeFileSync(join(raiz, ESTADO), estado);
+    return comando(raiz, ["iniciar", TICKET], { PROVA_REQUISITO: JSON.stringify({ id, caminho: CAMINHO_TICKET, linhas: [linha, linha] }) });
+  };
+  // Com seção depois das decisões, a linha nova da decisão deslocaria citações, acima ou abaixo dela.
+  const comNotas = `${original}\n## Notas\n\n- [ ] REQ-9 — sem regra\n`;
+  writeFileSync(join(raiz, CAMINHO_TICKET), comNotas);
+  for (const id of ["REQ-9", "SAU-02"]) {
+    const r = await iniciar(id);
+    assert.deepEqual([r.exit, r.saida.acao], [2, "PARAR"], r.bruto);
+    assert.match(r.saida.motivo ?? "", /^LINHA_SEM_LUGAR: .*deslocaria/);
+    assert.equal(texto(raiz, CAMINHO_TICKET), comNotas);
+  }
+
+  writeFileSync(join(raiz, CAMINHO_TICKET), original);
+  const p = await iniciar("SAU-02");
+  assert.equal(p.saida.acao, "PAUSADO", p.bruto);
+  const execucao = p.saida.execucao!;
+  await derrubar(raiz, execucao, "1", "antes:atual.json");
+  const r = await comando(raiz, ["responder", execucao, "1"]);
+  assert.equal(r.saida.motivo, "SUCESSO", r.bruto);
+  const depois = texto(raiz, CAMINHO_TICKET), corte = original.indexOf("## Decisões de implementação");
+  assert.equal(depois.slice(0, depois.indexOf("## Decisões de implementação")),
+    original.slice(0, corte).replace(/^- \[ \] SAU-02.*$/m, (l) => l + frase(execucao, 1)));
+  assert.equal(vezes(depois, `Devolver Olá! (Presidente, ${execucao})`), 1);
+});
+
+test("cerca que não fecha o bloco de código: a linha seguinte continua sem lugar", (t) => {
+  const raiz = mkdtempSync(join(tmpdir(), "f4-cerca-"));
+  t.after(() => rmSync(raiz, { recursive: true, force: true }));
+  const conferir = (linhas: string[]) => {
+    writeFileSync(join(raiz, "r.md"), linhas.join("\n"));
+    const r = decidirNoRequisito(raiz, { id: "R-1", caminho: "r.md", linhas: [1, linhas.length] }, { temaId: "t", execucao: "e", decisao: "sim" });
+    return "motivo" in r ? r.motivo : "cabe";
+  };
+  for (const linhas of [
+    ["R-1", "```", "    ```", "codigo"], ["R-1", "```", "\t```", "codigo"], ["R-1", "```", "> ```", "codigo"], ["R-1", "```", "- ```", "codigo"],
+    // Sair da citação ou do item encerra o bloco: a cerca seguinte abre outro.
+    ["R-1", "> ```", "", "```", "codigo"], ["R-1", "> ```", "", "> ```", "> codigo"], ["R-1", "- ```", "```", "codigo"],
+  ]) assert.match(conferir(linhas), /bloco de código/, linhas.join("/"));
+  for (const linhas of [
+    ["R-1", "```", "    ```", "x", "```", "texto"], ["R-1", "```", "x", "  ```", "texto"], ["R-1", "````", "```", "````", "texto"],
+    ["R-1", "> ```", "> x", "> ```", "> texto"], ["R-1", "- ```js", "  x", "  ```", "- texto"], ["R-1", "1. item", "   ```", "   x", "   ```", "2. texto"],
+  ]) assert.equal(conferir(linhas), "cabe", linhas.join("/"));
+});
 });

@@ -43,7 +43,7 @@ Aprovados por Erik em 2026-12-22, antes da implementação. A proposta técnica 
 3. **Conferir antes de perguntar e antes de gravar.** Arquivo ausente, ID fora das linhas citadas ou última linha onde o texto não cabe (vazia, título, cerca ou bloco de código, linha de tabela) para antes da pausa, com o motivo. Em `responder`, a mesma conferência roda antes de invocar o grafo, como `OPCAO_INVALIDA`: recusa sem gravar e mantém a pausa aberta.
 4. **Resposta divergente depois de queda.** Se o requisito ou o ticket já tem decisão desta execução e deste tema com outra opção, recusar com `RESPOSTA_DIVERGENTE`, sem gravar. Antes, uma queda entre o ticket e o estado permitiria gravar as duas opções.
 5. **Ordem e gravação:** requisito, ticket, estado. Cada arquivo é gravado em temporário na mesma pasta e renomeado, e mantém o fim de linha original (LF ou CRLF).
-6. **Teto de `src/enxuto/`: 560 linhas**, no lugar das 500 do aceite 6. Não comprimir linhas para caber. Se passar, parar e explicar.
+6. **Teto de `src/enxuto/`: 560 linhas**, no lugar das 500 do aceite 6. Não comprimir linhas para caber. Se passar, parar e explicar. **Alterado em 2026-12-28 para 600 linhas; ver "Decisão sobre o teto".**
 
 Testes além do aceite:
 
@@ -60,7 +60,52 @@ O término do processo na pausa já está coberto por `test/enxuto.test.ts`, com
 - Fora do escopo: releituras fora do pacote, comparação de consumo, recuperação de lock e isolamento em Docker, que continua obrigatório para o modo sem acompanhamento.
 - Não tocar em `scripts/esteira/`, PILOTO-01, develop, fila, estado, prazos ou asserções existentes. Não autoriza ticket real, commit, merge, deploy ou publicação.
 
+## Decisão sobre o teto
+
+Decisão do Presidente (Erik), 2026-12-28: o teto de `scripts/esteira-v3/src/enxuto/` passa de 560 para **600 linhas**. As **572 atuais estão aceitas**. Substitui o número do ajuste 6; o resto do ajuste continua valendo.
+
+## Conferência externa
+
+Informada pelo Presidente em 2026-12-28. Ambiente: Linux, Node 24.24.0. Commit: `d5416760`.
+
+| Checagem | Resultado |
+|---|---|
+| typecheck | sem erro |
+| lint | sem erro |
+| `test/enxuto.test.ts` | 19/19 |
+| `test/isolamento.test.ts` | 5/5 |
+
 ## Situação
+
+**2026-12-28: não concluída. O verificador deu FAIL sobre `536dceb1..d5416760`; a rodada única de correção foi feita e os testes passam. A segunda verificação, autorizada pelo Presidente e restrita à correção, também deu FAIL, só pelo ajuste 3. A correção não foi commitada. Falta decisão do Presidente.**
+
+Defeitos da primeira verificação, cada um com teste que falhou antes da correção:
+
+| Defeito | Correção |
+|---|---|
+| Aceite 5: se a dúvida citava linhas fora das citações do ticket, a decisão era gravada no requisito, mas não aparecia no trecho do pacote seguinte | Para antes da pausa com `CITACAO_FORA_DO_TICKET` |
+| Aceites 2 e 3: com o requisito no próprio ticket e uma seção depois de "Decisões de implementação", a decisão deslocava as linhas; depois de uma queda, a mesma resposta não completava | Para antes da pausa com `LINHA_SEM_LUGAR` |
+| Ajuste 3: cerca recuada em 4 espaços, em citação ou em item de lista era aceita como fim do bloco de código | A cerca só fecha no mesmo nível em que abriu; na dúvida, não cabe |
+
+Checagens depois da correção (Windows): typecheck e lint sem erro; `test/enxuto.test.ts` 22/22 (19 anteriores, sem alteração, e 3 novos); `test/isolamento.test.ts` 5/5. `src/enxuto/` tem **599 linhas; o teto é 600**. A conferência externa em Linux vale para o commit `d5416760`, não para a correção.
+
+Segunda verificação: os dois primeiros defeitos estão resolvidos nos cenários relatados, e não apareceu regressão. O ajuste 3 continua **parcialmente atendido**: em formatos incomuns, a última linha do trecho está dentro de bloco de código e mesmo assim é aceita. Esses casos já existiam em `d5416760`:
+
+- citação dentro de item de lista (`- > ` seguido de cerca);
+- item numerado que não começa em 1, com cerca, logo depois de um parágrafo;
+- código recuado dentro de item de lista;
+- código recuado dentro de citação, logo depois de um parágrafo.
+
+Nesses casos a decisão é gravada dentro do código. O texto original não se perde, e o pacote mostra a frase em texto puro.
+
+Observações do verificador, não tratadas:
+
+- Requisito no próprio ticket: título recuado ou sublinhado depois de "Decisões de implementação" não é reconhecido, e as linhas seguintes descem 2. O mesmo vale para item escrito dentro da própria seção.
+
+- Uma linha dentro de comentário HTML é aceita, e a decisão ficaria invisível no texto renderizado.
+- A conferência antes da pausa não calcula se a decisão fará o pacote passar de 12 KB; nesse caso, a parada viria depois de gravar.
+
+### Registro de 2026-12-22
 
 **2026-12-22: implementada e com testes passando, mas parada no teto do ajuste 6. Falta decisão do Presidente.** `src/enxuto/` tem **572 linhas; o teto é 560**. Nada foi commitado. O verificador **não** foi acionado: a parada veio antes, e a única rodada dele fica para o código final.
 
