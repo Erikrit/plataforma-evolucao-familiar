@@ -4,7 +4,7 @@ Plataforma de Evolução Familiar · edição pública anonimizada
 
 > A decisão vigente é V3-P01 (§24). A primeira entrega usa lista vertical de trilhas. As propostas anteriores de mapa e árvore são mantidas como histórico. Consulte [Atividades da V3](ATIVIDADES.md) para o recorte planejado e seu status.
 >
-> **Direção estratégica atualizada em 28/12/2026:** [PV3-01 a PV3-07](PLANO-ESTRATEGICO.md). Piloto 01 adiado; PV3-02 em revisão, EST-V3 em preparação para testes, não pronta. Realinhamento V3-F0 e validação da governança precedem a execução. O eixo pedagógico e o recorte inicial permanecem; a quantidade fixa de fases deixa de ser obrigação de planejamento futuro. As referências de sequência anteriores são históricas onde conflitarem.
+> **Direção estratégica atualizada em 28/12/2026:** [PV3-01 a PV3-07](PLANO-ESTRATEGICO.md). Piloto 01 adiado; PV3-02 aprovada condicionalmente: fechamento V2 em demanda própria após validação e adoção formal da EST-V3, ainda em preparação para testes, não pronta. Realinhamento V3-F0 e validação da governança precedem a execução. O eixo pedagógico e o recorte inicial permanecem; a quantidade fixa de fases deixa de ser obrigação de planejamento futuro. As referências de sequência anteriores são históricas onde conflitarem.
 
 ## 1. Propósito e estado das decisões
 Ajudar os responsáveis a saber o que estimular, quando, como e por quê, acompanhando a formação integral da criança da infância à vida adulta. O propósito é desenvolver autonomia, capacidade de aprender, convivência, responsabilidade, criatividade e preparação para a vida real em um mundo digital.

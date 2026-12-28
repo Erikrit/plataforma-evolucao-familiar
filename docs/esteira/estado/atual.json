@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 B: aguardar decisão sobre fechamento V2 no 19, sem transferir critérios ou executar. EST-V3 em preparação para testes, não pronta; validar governança/15 agentes. QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
-  "atualizadoEm": "2026-12-28T19:10:37.305Z",
+  "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 A condicionada: concluir testes, validar/adotar formalmente EST-V3, depois preparar demanda própria de fechamento V2 com transferência formal dos critérios do 19; em seguida realinhamento V3. Sem executar 19 ou transferir agora; QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
+  "atualizadoEm": "2026-12-28T19:37:14.341Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 B: aguardar decisão sobre fechamento V2 no 19, sem transferir critérios ou executar. EST-V3 em preparação para testes, não pronta; validar governança/15 agentes. QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
+    "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 A condicionada: concluir testes, validar/adotar formalmente EST-V3, depois preparar demanda própria de fechamento V2 com transferência formal dos critérios do 19; em seguida realinhamento V3. Sem executar 19 ou transferir agora; QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
     "ticketsEncerrados": [
       {
         "ticket": "14y-cobrinha-regua-acima",
@@ -238,9 +238,10 @@
       "2026-12-28: GOV-JOG-28-01 — Presidente aprovou a ficha da Trilha com ajustes (passagem por estrela, só no piloto, revê GOV-JOG-20-01; F1 única aberta; par na F4–F5; ordem ao acaso ganha 3 estrelas em ≤ 20%, hipótese). Fonte: ficha jogos/trilha-estrelas.md.",
       "2026-12-28: GOV-JOG-28-02 — Presidente adiou a curadoria (14w), o 14 e dependentes para depois da V3 do produto; prioridade: EST-V3 e validação dos 15 agentes; passagens da Trilha a rever, sem ir ao catálogo; limite de 3 estrelas sem mudança. Fonte: ESTEIRA-JOGOS.md.",
       "2026-12-28: GOV-JOG-28-03 — Presidente: idade dos jogos digitais pelo nível (Fácil e Médio 7–9, Difícil 10–12, Expert 13–15). Fonte: PERFIL-MINIMO.md §3.",
-      "2026-12-28: PV3-01/03/04/05/06/07 A, PV3-02 B — piloto adiado pós-V3; fechamento V2 em revisão; EST-V3 não pronta, realinhamento V3-F0, Árvore da Vida, fases variáveis no planejamento futuro, validar governança e fatias incrementais. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md. Sem novo PASS ou alteração de demanda ativa."
+      "2026-12-28: PV3-01/03/04/05/06/07 A, PV3-02 B — piloto adiado pós-V3; fechamento V2 em revisão; EST-V3 não pronta, realinhamento V3-F0, Árvore da Vida, fases variáveis no planejamento futuro, validar governança e fatias incrementais. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md. Sem novo PASS ou alteração de demanda ativa.",
+      "2026-12-28: PV3-02 A condicionada (após B) — Presidente confirma validar e adotar formalmente EST-V3 antes de preparar demanda específica de fechamento V2, com transferência formal dos critérios do 19; em seguida realinhamento V3 pela nova esteira. Piloto adiado pós-V3. Sem sucessão, execução ou novo PASS agora. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md."
     ],
-    "atualizadoEm": "2026-12-28T19:10:37.305Z",
+    "atualizadoEm": "2026-12-28T19:37:14.341Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",

@@ -1,6 +1,6 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
-> **Direção L3 de evolução (28/12/2026):** [PV3-01 a PV3-07](../../produto/v3/PLANO-ESTRATEGICO.md). O realinhamento V3-F0 prioriza Desenvolvimento; Árvore da Vida é eixo estratégico. PV3-05 remove a obrigação futura de 15 fases por nível, sem alterar a baseline e os contratos vigentes da V2. Rever quantidades, F15, esquema, níveis, variantes, régua e testes antes de mudar implementação; critérios de qualidade e segurança preservados. PILOTO-01 adiado; PV3-02 (fechamento da V2) em revisão. Nenhuma mudança funcional autorizada nesta consolidação.
+> **Direção L3 de evolução (28/12/2026):** [PV3-01 a PV3-07](../../produto/v3/PLANO-ESTRATEGICO.md). O realinhamento V3-F0 prioriza Desenvolvimento; Árvore da Vida é eixo estratégico. PV3-05 remove a obrigação futura de 15 fases por nível, sem alterar a baseline e os contratos vigentes da V2. Rever quantidades, F15, esquema, níveis, variantes, régua e testes antes de mudar implementação; critérios de qualidade e segurança preservados. PILOTO-01 adiado; PV3-02 aprovada condicionalmente: fechamento V2 em demanda própria após validação e adoção formal da EST-V3. Nenhuma mudança funcional autorizada nesta consolidação.
 
 **Versão:** 1.14 — critérios de progressão, ajuda e controles do piloto pós-V2 (§18).
 

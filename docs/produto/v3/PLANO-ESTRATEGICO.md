@@ -7,7 +7,7 @@
 | ID | Resposta | Decisão registrada |
 |---|---|---|
 | PV3-01 | A — APROVADA | Adiar o PILOTO-01 para depois da V3 do produto. Preservar tudo que foi entregue, pendências, reaceites, bases, evidências, dependências e protótipos. Não reverter código, não reabrir concluídos nem declarar o piloto encerrado. |
-| PV3-02 | B — EM REVISÃO | Revisar a proposta de fechamento independente da V2. O Presidente quer focar o fechamento da V2 com a esteira funcionando, mas não aprovou a forma proposta. Nenhuma sucessão, novo ticket de fechamento, transferência de critérios ou ativação está autorizada por esta resposta. |
+| PV3-02 | A — APROVADA CONDICIONALMENTE (após B) | Primeiro concluir testes, validação e adoção formal da EST-V3. Depois preparar demanda específica de fechamento da V2, com transferência formal dos critérios herdados no Piloto 01. Em seguida iniciar o realinhamento V3 pela nova esteira. O piloto permanece adiado pós-V3. A aprovação da direção não ativa a EST-V3, não efetua a sucessão agora nem libera ticket ou homologação. |
 | PV3-03 | A — APROVADA | Realinhamento obrigatório e profundo antes da implementação V3: documentação, regras, código, governança, experiência e arquitetura, com foco em Desenvolvimento. |
 | PV3-04 | A — APROVADA | Árvore da Vida como eixo estratégico da V3: concluir o planejamento de trilhas, competências e integração de atividades reais e jogos digitais. V3-P01 continua: lista vertical inicial; árvore gráfica adiada, sem reabrir visual ou metodologias já decididas sem conflito material. |
 | PV3-05 | A — APROVADA | Remover a quantidade fixa de 15 fases como obrigação do planejamento futuro. Dimensionar quantidade de fases, níveis e variantes pela necessidade pedagógica, mecânica, progressão e provas de qualidade. Quantidades, limiares e desenho detalhados ainda serão especificados. |
@@ -16,12 +16,12 @@
 
 **Observação explícita do Presidente:** a EST-V3 está sendo alinhada para testar; **ainda não está pronta para uso**. EST-V3 é infraestrutura de desenvolvimento, distinta da V3 do produto. A branch experimental permanece isolada; nenhuma autorização de integração, adoção ou execução produtiva. Os controles manuais vigentes permanecem até adoção expressa e evidências aplicáveis.
 
-## 2. Transição V2 / Piloto 01 (decisão em aberto)
+## 2. Transição V2 / Piloto 01 (PV3-02 aprovada, execução condicionada)
 
 - V1 homologada funcionalmente em testes restritos; V2 reprovada em 13/12/2026, não homologada. Fechamento da V2 transferido historicamente para o [ticket 19](../../esteira/tickets/piloto-01/19-fechamento-piloto.md). PV3-01 suspende a continuidade do piloto, não apaga nem encerra esse passivo.
-- Enquanto PV3-02 não for resolvida, PILOTO-01 permanece a única demanda formal no estado, sem tickets elegíveis; não executar o 19 nem jogos adiados. Manter a base imutável, os estados e as evidências existentes; nenhum novo PASS. A fila oficial é gerada, não editada manualmente.
-- **Alternativa em avaliação (recomendação, não aprovada):** sucessão L3 controlada para um fechamento específico da V2, separado do piloto adiado. Inventariar critérios do 19, identificar a revisão candidata, mapear cada requisito para um dono e destino (regressão/fechamento V2 ou pendência explícita do piloto), resolver defeitos que impeçam homologação da V2, preservar QG-2/QG-3 integrais, críticos, aceite humano final e condições de segurança. Não dispensar critérios materiais por mudança de nome ou número de ticket. Não reabrir entregas concluídas. Alternativa: manter o 19 como dono formal do fechamento V2 com escopo e sucessão expressamente redefinidos, sem declarar o piloto concluído.
-- Submeter ao Presidente a opção e a matriz de transferência antes de mudar status, base, dependências, reservas, fila ativa ou criar ticket executável. Até a escolha, nenhuma demanda nova fica ativa.
+- Até a validação e adoção formal da EST-V3 e a reconciliação da transferência, PILOTO-01 permanece a única demanda formal no estado, sem tickets elegíveis; não executar o 19 nem jogos adiados. Manter a base imutável, os estados e as evidências existentes; nenhum novo PASS. A fila oficial é gerada, não editada manualmente.
+- **Direção aprovada (condicionada à adoção formal da EST-V3):** sucessão L3 controlada para um fechamento específico da V2, separado do piloto adiado. Inventariar critérios do 19, identificar a revisão candidata, mapear cada requisito para um dono e destino (regressão/fechamento V2 ou pendência explícita do piloto), resolver defeitos que impeçam homologação da V2, preservar QG-2/QG-3 integrais, críticos, aceite humano final e condições de segurança. Não dispensar critérios materiais por mudança de nome ou número de ticket. Não reabrir entregas concluídas. O 19 continua dono provisório dos critérios até a transferência efetiva, sem declarar o piloto concluído.
+- Após validação e adoção formal da EST-V3, preparar a demanda específica e submeter a matriz de transferência ao Presidente antes de mudar status, base, dependências, reservas, fila ativa ou criar ticket executável. Não repetir a decisão estratégica já aprovada; obter apenas a autorização de adoção e sucessão efetiva com critérios reconciliados. Até atender as condições, nenhuma demanda nova fica ativa.
 - Homologação funcional não libera publicação pública ou dados reais. Sem merge, deploy ou reset automático; revisão profissional, segurança, restauração e condições operacionais aplicáveis continuam obrigatórias.
 
 ## 3. Marcos de planejamento (proposta de organização, não tickets READY)
@@ -29,7 +29,7 @@
 | Marco | Resultado verificável / condição de saída |
 |---|---|
 | Preparação EST-V3 | Testar em ambiente autorizado e isolado; evidenciar comunicação, pausa/retomada, decisões, anti-loop, verificação, segurança, regressão, consumo e atuação dos 15 agentes. Adoção expressa só após condições aplicáveis. |
-| Fechamento V2 | Após decisão PV3-02, escopo e donos reconciliados; evidências de QG-2/QG-3 integrais e aceite humano final. |
+| Fechamento V2 | Após validação e adoção formal da EST-V3 e transferência formal dos critérios, escopo e donos reconciliados; evidências de QG-2/QG-3 integrais e aceite humano final. |
 | V3-F0 — Diagnóstico e realinhamento | Relatório e matriz de incompatibilidades por requisito/arquivo/código/critério, dono, classificação, evidência e destino; fontes canônicas reconciliadas; parecer independente e decisões L3 apenas quando materiais. |
 | V3-F1 — Metodologia | Concluir dossiê da Árvore da Vida e objetivos de formação, critérios observáveis, limites, orientação familiar, inclusão, regras de evidência e adaptação. |
 | V3-F2 — Domínio e contratos | Especificar competências/trilhas, dependências, catálogo/progresso, autorização e preservação de histórico; alinhar jogos e atividades; revisar regras numéricas e contratos de geração/validação. |

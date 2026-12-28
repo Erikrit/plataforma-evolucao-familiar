@@ -30,7 +30,7 @@ Decisão do Presidente em 28/12/2026. Prevalece sobre a sequência do §5 onde d
 3. **Trilha das Estrelas:** o conceito de abrir e fechar passagens fica **a rever**. O aceite L2 do 14v não autoriza levá-lo ao catálogo.
 4. **Limite de 3 estrelas (pergunta do 14v):** sem mudança; vale a regra atual.
 
-A evidência para a curadoria está no [14w](tickets/piloto-01/14w-curadoria-jogos.md#evidência-para-a-curadoria-gov-jog-28-02). PV3-01 posteriormente adiou integralmente o piloto; PV3-02 mantém em revisão a forma de fechamento V2 no [19](tickets/piloto-01/19-fechamento-piloto.md). Ver [plano estratégico V3](../produto/v3/PLANO-ESTRATEGICO.md).
+A evidência para a curadoria está no [14w](tickets/piloto-01/14w-curadoria-jogos.md#evidência-para-a-curadoria-gov-jog-28-02). PV3-01 posteriormente adiou integralmente o piloto; PV3-02 aprova condicionalmente fechamento V2 em demanda própria após validação e adoção formal da EST-V3; [19](tickets/piloto-01/19-fechamento-piloto.md) conserva provisoriamente os critérios. Ver [plano estratégico V3](../produto/v3/PLANO-ESTRATEGICO.md).
 
 ### PV3-05 — dimensionamento futuro de fases (28/12/2026)
 

@@ -2,9 +2,9 @@
 
 **Status:** PENDING
 
-**Decisão do Presidente:** PENDENTE desde 28/12/2026 — PV3-02 B: revisar a forma de fechar a V2 com a esteira funcionando, mantendo PILOTO-01 adiado para depois da V3 (PV3-01 A). Autoriza preparar a sucessão L3 para fechamento específico V2, com matriz integral de transferência submetida à aprovação antes de executar? Recomendação: sim; alternativa: reescopo formal do 19 sem concluir o piloto. Nenhuma forma aprovada ainda. Fonte: [Plano estratégico V3](../../../produto/v3/PLANO-ESTRATEGICO.md).
+**Decisão do Presidente:** RESPONDIDA em 28/12/2026 — PV3-02 A condicionada (após B): concluir testes, validar e adotar formalmente a EST-V3; depois preparar demanda específica de fechamento V2 com matriz integral de transferência dos critérios, submetida à aprovação antes de executar. Em seguida realinhamento V3; PILOTO-01 permanece adiado pós-V3 (PV3-01 A). Fonte: [Plano estratégico V3](../../../produto/v3/PLANO-ESTRATEGICO.md).
 
-**Limite vigente:** PV3-01 adia o piloto; este ticket permanece PENDING e dono formal provisório dos critérios herdados. A pergunta anterior (fechar o piloto sem os jogos adiados) não foi aprovada. Não retirar dependências, descartar critérios, mudar base nem declarar conclusão; QG-2/QG-3 integrais e aceite final permanecem.
+**Limite vigente:** PV3-01 adia o piloto; este ticket permanece PENDING e dono formal provisório dos critérios herdados. A pergunta anterior (fechar o piloto sem os jogos adiados) não foi aprovada; a direção de fechamento em demanda própria da V2 foi aprovada sob condição, sem sucessão imediata. Não retirar dependências, descartar critérios, mudar base nem declarar conclusão; QG-2/QG-3 integrais e aceite final permanecem.
 
 **Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18, 14t, 14u, 14v, 14w
 
