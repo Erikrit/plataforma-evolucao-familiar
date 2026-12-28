@@ -2,7 +2,9 @@
 
 **Status:** PENDING
 
-**Decisão do Presidente:** PENDENTE desde 28/12/2026 — Fechar o PILOTO-01 sem os jogos adiados (14, 14j, 14r, 14s, 14w e 15 a 18), para liberar a V3? Recomendação: sim.
+**Decisão do Presidente:** PENDENTE desde 28/12/2026 — PV3-02 B: revisar a forma de fechar a V2 com a esteira funcionando, mantendo PILOTO-01 adiado para depois da V3 (PV3-01 A). Autoriza preparar a sucessão L3 para fechamento específico V2, com matriz integral de transferência submetida à aprovação antes de executar? Recomendação: sim; alternativa: reescopo formal do 19 sem concluir o piloto. Nenhuma forma aprovada ainda. Fonte: [Plano estratégico V3](../../../produto/v3/PLANO-ESTRATEGICO.md).
+
+**Limite vigente:** PV3-01 adia o piloto; este ticket permanece PENDING e dono formal provisório dos critérios herdados. A pergunta anterior (fechar o piloto sem os jogos adiados) não foi aprovada. Não retirar dependências, descartar critérios, mudar base nem declarar conclusão; QG-2/QG-3 integrais e aceite final permanecem.
 
 **Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18, 14t, 14u, 14v, 14w
 

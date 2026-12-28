@@ -13,6 +13,8 @@
 
 ## Decisões vigentes
 
+- PV3-01/02/05/06 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): preservar critérios do 19 até transferência aprovada; validar atuação dos agentes e revisar régua F15/120 antes de implementação futura, sem reduzir cobertura.
+
 - QG-1 por ticket; QG-2 uma vez no fechamento da entrega sobre o diff desde `demanda.referenciaBase`; QG-3 se fechar módulo; críticos continuam no QG-1.
 - O verificador técnico da esteira dá o PASS do ticket; você planeja a verificação e confere evidência.
 - Evidência com fingerprint divergente é inválida; checagem inexistente é declarada como tal.

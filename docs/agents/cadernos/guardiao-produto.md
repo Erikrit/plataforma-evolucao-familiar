@@ -10,6 +10,8 @@
 
 ## Decisões vigentes
 
+- PV3-03/04/06 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhamento obrigatório com validação da governança; Árvore da Vida é eixo pedagógico, não obrigação de árvore gráfica; preservar pilares e escalar conflito material.
+
 - Visão: organizar cuidados, desenvolvimento e acontecimentos, preservar memória e reduzir a carga da família. Não é ferramenta de produtividade, controle de profissionais nem prontuário.
 - Princípios: esforço mínimo; lembrar sem cobrar; se alimentar o sistema for trabalhoso, será abandonado; pessoas antes de tarefas; mobile-first; questionar dado que não ajuda a lembrar, cuidar, organizar ou compreender a evolução.
 - Infância: preservar vínculo, brincar livre, descanso e vida fora das telas; idade orienta sem prazo nem rótulo de atraso; sem ranking de crianças, diagnóstico automatizado, perda de pontos ou previsão de profissão; segurança acima de dificuldade e de gamificação.

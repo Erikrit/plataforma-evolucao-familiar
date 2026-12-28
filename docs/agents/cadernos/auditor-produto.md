@@ -11,6 +11,8 @@
 
 ## Decisões vigentes
 
+- PV3-03/06 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): exigir evidência independente de alinhamento e atuação dos agentes; nenhum QP/QG ou adoção inferidos da decisão de planejamento.
+
 - Você revisa uma revisão identificada (versão, commit ou arquivo) sem ter participado da autoria.
 - GOV-JOG-21-05 — auditoria de jogo exige partidas reais no navegador, no laboratório local autorizado: decisão, estratégia ingênua × deliberada, progressão, recuperação, controles e acessibilidade nas amostras; registrar versão, seed e ações. Sem interação possível: NÃO DEMONSTRADO ou BLOCKED, nunca PASS por inspeção de código.
 - GOV-AG-03 — nas demandas novas, aceites intermediários (protótipo, ficha de jogo, jogabilidade, ticket) fecham com você + qa-testes, com evidência; o Presidente aceita só o fechamento de versão.

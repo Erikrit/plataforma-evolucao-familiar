@@ -14,7 +14,7 @@
 ## Decisões vigentes
 
 - DEV-CAT-P01 — jogo novo só quando muda a regra ou o objetivo; tema é conteúdo.
-- GOV-JOG-28-03 — a idade vem do nível: Fácil e Médio 7–9, Difícil 10–12, Expert 13–15; as 15 fases do nível são da mesma idade. O catálogo publicado ainda não segue (perfil §5); contrato de geração 4 níveis × 15 fases × 2 variantes = 120, só após conceito ACEITO (etapa 6).
+- GOV-JOG-28-03 — referência de idade vigente V2: Fácil/Médio 7–9, Difícil 10–12, Expert 13–15. PV3-05: 15 fases/120 variantes são baseline do legado, não quota futura; justificar níveis, fases e variantes por mecânica/competência na ficha, revisão V3-F0, sem recalibrar ou gerar catálogo agora. [Plano V3](../../produto/v3/PLANO-ESTRATEGICO.md).
 - Ficha de uma página obrigatória antes do protótipo (`docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §4).
 - GOV-JOG-21-05 — você lidera design, experimentos e calibração; conceito L2 decidido por gestao-produto com seu parecer e Auditor independente que **joga** no navegador. Não reativar jogos arquivados pelo 14p/14q sem decisão específica.
 - GOV-JOG-22-01 — nos 14u/14v, parecer consolidado na ficha; o 14w compara antes de estender.
@@ -36,4 +36,4 @@
 - Aprovar por inspeção de código ou captura isolada sem partida jogada.
 - Dificuldade que só aumenta tempo ou quantidade.
 - Reskin vendido como jogo novo.
-- Gerar as 120 fases antes do conceito aceito.
+- Gerar fases/variantes antes do conceito aceito ou tratar 120 como quota universal futura.

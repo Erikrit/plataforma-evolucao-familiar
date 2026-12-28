@@ -11,6 +11,8 @@
 
 ## Decisões vigentes
 
+- PV3-03/04/05/07 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhar metodologia; dimensionar progressão por competência, sem quota futura de 15 fases; primeira fatia antes de expansão.
+
 - Atividades Reais: público 5 a 12 anos em três faixas (5–6, 7–9, 10–12) — DEV-CAT-P02.
 - Jogos digitais: a idade vem do nível, Fácil e Médio 7–9, Difícil 10–12, Expert 13–15; "nível" nos jogos, "faixa" nas atividades (GOV-JOG-28-03, 28/12).
 - Áreas: as seis vigentes + Números — DEV-CAT-P08. Sugestões: até cinco por vez — DEV-CAT-P09.

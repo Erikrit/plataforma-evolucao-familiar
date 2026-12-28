@@ -1,5 +1,7 @@
 # Módulo 03 — Desenvolvimento da Laurinha
 
+> **Direção L3 de evolução (28/12/2026):** [PV3-01 a PV3-07](../../produto/v3/PLANO-ESTRATEGICO.md). O realinhamento V3-F0 prioriza Desenvolvimento; Árvore da Vida é eixo estratégico. PV3-05 remove a obrigação futura de 15 fases por nível, sem alterar a baseline e os contratos vigentes da V2. Rever quantidades, F15, esquema, níveis, variantes, régua e testes antes de mudar implementação; critérios de qualidade e segurança preservados. PILOTO-01 adiado; PV3-02 (fechamento da V2) em revisão. Nenhuma mudança funcional autorizada nesta consolidação.
+
 **Versão:** 1.14 — critérios de progressão, ajuda e controles do piloto pós-V2 (§18).
 
 **Revisão anterior:** 1.13 — perfil 2D Animado para jogos novos e existentes (§17); 1.11 — V2: celebração e visual dos jogos digitais (seção 16) aprovados em 2026-12-04; v1.10 — decisões de 2026-11-27 do Marco 1 incorporadas: teto de 60 atividades ativas, conta por faixa, Mãe e filhote e Metades retirados, correnteza e desativação do Barquinho no rio
