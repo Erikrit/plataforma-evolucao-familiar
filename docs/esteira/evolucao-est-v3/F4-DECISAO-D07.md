@@ -77,7 +77,7 @@ Informada pelo Presidente em 2026-12-28. Ambiente: Linux, Node 24.24.0. Commit: 
 
 ## Situação
 
-**2026-12-28: não concluída. O verificador deu FAIL sobre `536dceb1..d5416760`; a rodada única de correção foi feita e os testes passam. A segunda verificação, autorizada pelo Presidente e restrita à correção, também deu FAIL, só pelo ajuste 3. A correção não foi commitada. Falta decisão do Presidente.**
+**2026-12-28: CONCLUÍDA, com limites conhecidos, por decisão do Presidente (Erik).** O verificador deu FAIL sobre `536dceb1..d5416760`, e a rodada única de correção foi feita. A segunda verificação, autorizada pelo Presidente e restrita à correção, também deu FAIL, só pelo ajuste 3; o Presidente aceitou o que sobrou como limite conhecido. A correção está commitada em `0d6cc311`.
 
 Defeitos da primeira verificação, cada um com teste que falhou antes da correção:
 
@@ -89,21 +89,37 @@ Defeitos da primeira verificação, cada um com teste que falhou antes da corre�
 
 Checagens depois da correção (Windows): typecheck e lint sem erro; `test/enxuto.test.ts` 22/22 (19 anteriores, sem alteração, e 3 novos); `test/isolamento.test.ts` 5/5. `src/enxuto/` tem **599 linhas; o teto é 600**. A conferência externa em Linux vale para o commit `d5416760`, não para a correção.
 
-Segunda verificação: os dois primeiros defeitos estão resolvidos nos cenários relatados, e não apareceu regressão. O ajuste 3 continua **parcialmente atendido**: em formatos incomuns, a última linha do trecho está dentro de bloco de código e mesmo assim é aceita. Esses casos já existiam em `d5416760`:
+Segunda verificação: os dois primeiros defeitos estão resolvidos nos cenários relatados, e não apareceu regressão. O ajuste 3 ficou **parcialmente atendido**, nos quatro formatos do limite 1 abaixo, que já existiam em `d5416760`.
 
-- citação dentro de item de lista (`- > ` seguido de cerca);
-- item numerado que não começa em 1, com cerca, logo depois de um parágrafo;
-- código recuado dentro de item de lista;
-- código recuado dentro de citação, logo depois de um parágrafo.
+### Limites conhecidos aceitos
 
-Nesses casos a decisão é gravada dentro do código. O texto original não se perde, e o pacote mostra a frase em texto puro.
+Aceitos pelo Presidente em 2026-12-28:
 
-Observações do verificador, não tratadas:
+1. **Quatro formatos incomuns de Markdown (ajuste 3).** A última linha do trecho está dentro de bloco de código e mesmo assim é aceita; a decisão é gravada dentro do código. O texto original não se perde, e o pacote mostra a frase em texto puro.
+   - citação dentro de item de lista (`- > ` seguido de cerca);
+   - item numerado que não começa em 1, com cerca, logo depois de um parágrafo;
+   - código recuado dentro de item de lista;
+   - código recuado dentro de citação, logo depois de um parágrafo.
+2. **Comentário HTML.** Uma linha dentro de comentário é aceita, e a decisão fica invisível no texto renderizado.
+3. **Requisito no próprio ticket.** Um título recuado ou sublinhado depois de "Decisões de implementação" não é reconhecido, e as linhas seguintes descem 2.
+4. **Pacote acima de 12 KB.** A conferência antes da pausa não calcula se a decisão fará o pacote passar do teto; nesse caso, a parada vem depois de gravar.
 
-- Requisito no próprio ticket: título recuado ou sublinhado depois de "Decisões de implementação" não é reconhecido, e as linhas seguintes descem 2. O mesmo vale para item escrito dentro da própria seção.
+Observação do verificador, também não tratada: no caso do limite 3, um item escrito dentro da própria seção "Decisões de implementação" também desce 2 linhas.
 
-- Uma linha dentro de comentário HTML é aceita, e a decisão ficaria invisível no texto renderizado.
-- A conferência antes da pausa não calcula se a decisão fará o pacote passar de 12 KB; nesse caso, a parada viria depois de gravar.
+**Evidência do aceite,** informada pelo Presidente: busca por padrão nos 192 arquivos `.md` de `docs/` e no `GLOSSARIO.md` da develop (`68a32b8d`) não achou nenhum dos quatro formatos do limite 1.
+
+### Pendência para o primeiro ticket real
+
+Informada pelo Presidente: 150 das 340 linhas com ID, em arquivos ESPECIFICACAO e DECISOES, são linhas de tabela. Se houver dúvida para o Presidente numa delas, a esteira para antes de perguntar (`LINHA_SEM_LUGAR`, ajuste 3). Não resolver agora.
+
+### Regra para as próximas verificações da EST-V3
+
+Decisão do Presidente, 2026-12-28. O verificador classifica cada achado como:
+
+- **BLOQUEIA:** perde ou troca a decisão, grava duas, publica errado ou repete efeito, num caso que existe ou é provável no repositório.
+- **LIMITE CONHECIDO:** o resto.
+
+Só BLOQUEIA gera FAIL. Há uma rodada de correção; o que sobrar vai para o Presidente.
 
 ### Registro de 2026-12-22
 
