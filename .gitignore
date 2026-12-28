@@ -27,6 +27,7 @@ backups/
 # Artefatos locais da esteira (podem conter traces/sensíveis)
 docs/esteira/estado/*.local.json
 docs/esteira/evidencias/
+docs/esteira/PAINEL.md
 /docs/esteira/estado/*.local.txt
 /docs/esteira/estado/*.local.png
 .cursor/esteira/tmp/

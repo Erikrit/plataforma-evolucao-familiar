@@ -30,8 +30,8 @@ test('listarProcessos: Windows por CIM, outros por ps; falha ou saída vazia = n
   assert.deepEqual(win, [{pid: 10, ppid: 1, nome: 'claude.exe'}, {pid: 11, ppid: 10, nome: 'node.exe'}]);
   assert.equal(chamadas[0][0], 'powershell.exe');
   assert.match(chamadas[0][1], /Win32_Process/);
-  const nix = listarProcessos({plataforma: 'linux', executar: () => ' 10 1 10 claude\n 11 10 10 node\n'});
-  assert.deepEqual(nix.map((p) => p.pgid), [10, 10]);
+  const nix = listarProcessos({plataforma: 'linux', executar: () => ' 10 1 10 Ss claude\n 11 10 10 S node\n 12 10 10 Z node\n'});
+  assert.deepEqual(nix, [{pid: 10, ppid: 1, pgid: 10, nome: 'claude'}, {pid: 11, ppid: 10, pgid: 10, nome: 'node'}], 'zumbi fica fora');
   assert.equal(listarProcessos({plataforma: 'win32', executar: () => { throw new Error('sem powershell'); }}), null);
   assert.equal(listarProcessos({plataforma: 'linux', executar: () => ''}), null);
 });

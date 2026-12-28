@@ -18,7 +18,9 @@ const sessao = (ticket, falhas, extra = {}) => ({tipo: 'SESSAO', ticket, papel: 
 const c = falha('build', 'tsc TS2322 em src/a.ts:10');
 const d = (n) => falha('testes', 'caso ' + n);
 const justificativa = 'conferido o checkout: sessão não chegou a alterar arquivos';
-const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+// No Linux, o encerrado que o pai ainda não recolheu (zumbi) responde ao sinal 0, mas não executa.
+const zumbi = (pid) => { try { return /\) Z /.test(readFileSync(`/proc/${pid}/stat`, 'utf8')); } catch { return false; } };
+const vivo = (pid) => { try { process.kill(pid, 0); return !zumbi(pid); } catch (e) { return e.code === 'EPERM'; } };
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const matar = (pid) => { try { process.kill(pid, 'SIGKILL'); } catch { /* já morto */ } };
 

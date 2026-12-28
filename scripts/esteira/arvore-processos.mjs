@@ -14,12 +14,14 @@ export function listarProcessos({plataforma = process.platform, executar = execF
     const win = plataforma === 'win32';
     const saida = win
       ? executar('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS_WIN], {encoding: 'utf8', timeout: 30_000, windowsHide: true, maxBuffer: 16 * 1024 * 1024})
-      : executar('ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid=', '-o', 'comm='], {encoding: 'utf8', timeout: 30_000, maxBuffer: 16 * 1024 * 1024});
+      : executar('ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'pgid=', '-o', 'stat=', '-o', 'comm='], {encoding: 'utf8', timeout: 30_000, maxBuffer: 16 * 1024 * 1024});
     const tabela = [];
     for (const linha of String(saida).split(/\r?\n/)) {
-      const m = win ? /^\s*(\d+)\s+(\d+)\s*(.*)$/.exec(linha) : /^\s*(\d+)\s+(\d+)\s+(\d+)\s*(.*)$/.exec(linha);
+      const m = win ? /^\s*(\d+)\s+(\d+)\s*(.*)$/.exec(linha) : /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s*(.*)$/.exec(linha);
       if (!m) continue;
-      tabela.push(win ? {pid: +m[1], ppid: +m[2], nome: m[3].trim()} : {pid: +m[1], ppid: +m[2], pgid: +m[3], nome: m[4].trim()});
+      // Zumbi já terminou; só espera o pai recolher, o que não ocorre enquanto este processo bloqueia.
+      if (!win && m[4].startsWith('Z')) continue;
+      tabela.push(win ? {pid: +m[1], ppid: +m[2], nome: m[3].trim()} : {pid: +m[1], ppid: +m[2], pgid: +m[3], nome: m[5].trim()});
     }
     return tabela.length ? tabela : null;
   } catch { return null; }
@@ -52,7 +54,10 @@ export function criarArvore({plataforma = process.platform, executar = execFileS
   const matar = (pid, arvore) => {
     try {
       if (plataforma === 'win32') executar('taskkill', ['/PID', String(pid), ...(arvore ? ['/T'] : []), '/F'], {stdio: 'ignore', timeout: 30_000, windowsHide: true});
-      else process.kill(arvore ? -pid : pid, 'SIGKILL');
+      else {
+        if (arvore) { try { process.kill(-pid, 'SIGKILL'); } catch { /* sem grupo próprio: vale o PID */ } }
+        process.kill(pid, 'SIGKILL');
+      }
     } catch { /* já morto ou sem grupo: a confirmação decide */ }
   };
   const consultar = (raizes, conhecidos) => {
