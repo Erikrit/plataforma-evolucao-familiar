@@ -10,6 +10,8 @@
 
 ## Decisões vigentes
 
+- PV3-05 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): quantidade futura variável por objetivo e progressão; rever marcos e adequação etária no realinhamento, sem alterar perfil atual nem medir capacidade infantil pelo número de fases.
+
 - Perfil mínimo aprovado em 22/12/2026 como hipótese de projeto: cada valor é o teto de exigência dos níveis daquela idade; descreve a **oferta**, não mede a criança.
 - Dimensões do mínimo: passos à frente, itens na memória, regras simultâneas, leitura, números, alvo de toque, duração da fase, ajuda do adulto (valores e marcas FONTE/HIP-T/HIP no §1).
 - Sinais "fácil / adequado / difícil demais" servem para revisar a **fase**, nunca para avaliar a criança (§2).

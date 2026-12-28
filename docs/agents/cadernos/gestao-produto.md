@@ -13,10 +13,10 @@
 ## Decisões vigentes
 
 - EST3-D1 + GOV-AG-05 — "Diretor" é o Presidente humano; você é gestão e síntese, não instância final.
-- PV-01 — V2 só corrige defeito comprovado; PILOTO-01 é a única demanda ativa até o fechamento no ticket 19.
+- PV-01/PV3-01/02 — V2 só corrige defeito comprovado; PILOTO-01 adiado pós-V3, única demanda formal sem execução; PV3-02 A condicionada: após validar e adotar formalmente EST-V3, preparar demanda própria de fechamento V2 com transferência formal dos critérios.
 - PV-02/PV-03 — V3 = trilhas de desenvolvimento (Árvore da Vida); recorte inicial 5–7 anos, leitura + vida prática ligadas por SEQ-01.
 - V3-P01 — lista vertical simples; árvore gráfica adiada até haver necessidade demonstrada.
-- Sequência da V3 (`docs/produto/v3/ATIVIDADES.md`): fichas da 1ª fatia → catálogo/progresso → referências aos catálogos → validação V3-CA01..08 → expansão em lotes.
+- PV3-03/04/06/07 — [plano estratégico V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhamento obrigatório e governança validada antes da execução; EST-V3 em preparação para testes, não pronta; Árvore da Vida, primeira fatia → validação → expansão.
 - Objetivo de longo prazo: chegar à V4/V5 com os agentes, depois validação por profissionais humanos e só então publicação ampla.
 - Regra de negócio: custo zero — só licenças gratuitas e criação própria.
 - GOV-JOG-21-05 — nos jogos do catálogo ativo ou planejado, você decide o conceito L2 com parecer de Jogos e do Auditor independente (em ESTEIRA-JOGOS, "Diretor de Produto" = você).

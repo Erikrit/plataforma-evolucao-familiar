@@ -1,5 +1,7 @@
 # PILOTO-01 — Evolução da experiência e qualidade dos jogos
 
+> **Atualização L3 (28/12/2026):** [PV3-01 a PV3-07](../../../produto/v3/PLANO-ESTRATEGICO.md) — PILOTO-01 adiado integralmente para depois da V3 do produto. Concluídos, pendências, aceites, base e evidências preservados. PV3-02 aprovada condicionalmente: demanda própria de fechamento V2 após validação e adoção formal da EST-V3; 19 conserva provisoriamente os critérios até transferência formal, sem liberação de execução. Única demanda formal até sucessão aprovada; não executar nem abrir nova demanda. EST-V3 em preparação para testes, não pronta. As ordens anteriores abaixo são histórico/plano suspenso, não autorização de retomada.
+
 **Decisão de Produto:** 13/12/2026 — P01 A, P02 A, P03 correções e fortalecimento da régua, P04 A. Na homologação em teste, o Produto **reprovou a V2 e autorizou a transferência do fechamento pendente para o Piloto 01**. Planejamento aprovado; **execução READY, ticket 01 liberado**. V2-EXPERIENCIA 07 TRANSFERIDO, não concluído por aceite; não exige PASS/aceite da versão reprovada para corrigir problemas. Base imutável do Piloto 01: `7994106a2f766290490eadce4a229ce6e1003305`; código anterior permanece em histórico. Não executar reset/deploy automático, nem atribuir PASS técnico anterior ao novo ciclo.
 
 ## Transferência e consolidação documental

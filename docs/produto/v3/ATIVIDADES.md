@@ -25,4 +25,4 @@ Leitura e vida doméstica compartilham SEQ-01, a competência de organizar e rec
 | 4 | Validar a fatia funcional | Critérios candidatos V3-CA01 a V3-CA08 para jornada, manutenção, evidências, autorização, acessibilidade e regressões |
 | 5 | Expandir em lotes após a validação | Evolução gradual do conteúdo nos seis pilares |
 
-O PILOTO-01 mantém a sequência e o fechamento vigentes na [fila oficial](../../esteira/FILA.md). A execução da V3 depende do fechamento no ticket 19 ou de sucessão L3 autorizada, conforme a [governança](../GOVERNANCA.md). A EST-V3 é a evolução da infraestrutura da esteira.
+**Atualização estratégica (28/12/2026):** [PV3-01 a PV3-07](PLANO-ESTRATEGICO.md). Antes da sequência acima, realizar o realinhamento V3-F0 e validar a governança. PILOTO-01 adiado para depois da V3; PV3-02 aprovada condicionalmente: preparar demanda própria de fechamento V2 após validação e adoção formal da EST-V3. O ticket 19 conserva provisoriamente o fechamento herdado, sem execução liberada. Nenhuma demanda V3 ativa até reconciliação, QP6, sucessão L3 e adoção autorizada da EST-V3, que está em preparação para testes, não pronta para uso.

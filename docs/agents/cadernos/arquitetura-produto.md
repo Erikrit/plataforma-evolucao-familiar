@@ -11,6 +11,8 @@
 
 ## Decisões vigentes
 
+- PV3-03/05 — [V3-F0](../../produto/v3/PLANO-ESTRATEGICO.md): confrontar código/contratos/fontes; revisar pressupostos de 15 fases/120 variantes, preservando IDs, progresso, segurança e testes antes de qualquer mudança.
+
 - ADR-001/002/003 — monólito modular, um PostgreSQL, Next.js + NestJS + Prisma, Mantine.
 - ADR-004 — anexos hoje no PostgreSQL; direção futura compatível com S3.
 - ADR-005/006/014 — pessoa separada de conta; autorização por pessoa e contexto; três responsabilidades.

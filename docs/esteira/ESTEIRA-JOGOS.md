@@ -30,7 +30,11 @@ Decisão do Presidente em 28/12/2026. Prevalece sobre a sequência do §5 onde d
 3. **Trilha das Estrelas:** o conceito de abrir e fechar passagens fica **a rever**. O aceite L2 do 14v não autoriza levá-lo ao catálogo.
 4. **Limite de 3 estrelas (pergunta do 14v):** sem mudança; vale a regra atual.
 
-A evidência para a curadoria está no [14w](tickets/piloto-01/14w-curadoria-jogos.md#evidência-para-a-curadoria-gov-jog-28-02). Fechar o PILOTO-01 sem os jogos adiados é pergunta aberta no [19](tickets/piloto-01/19-fechamento-piloto.md).
+A evidência para a curadoria está no [14w](tickets/piloto-01/14w-curadoria-jogos.md#evidência-para-a-curadoria-gov-jog-28-02). PV3-01 posteriormente adiou integralmente o piloto; PV3-02 aprova condicionalmente fechamento V2 em demanda própria após validação e adoção formal da EST-V3; [19](tickets/piloto-01/19-fechamento-piloto.md) conserva provisoriamente os critérios. Ver [plano estratégico V3](../produto/v3/PLANO-ESTRATEGICO.md).
+
+### PV3-05 — dimensionamento futuro de fases (28/12/2026)
+
+A quantidade fixa de 15 fases por nível deixa de ser obrigação do planejamento futuro; a ficha deve justificar níveis, fases e variantes pelo objetivo, mecânica e progressão. O lote de 120 variantes e as referências F15 deste documento continuam baseline/contrato dos pilotos e catálogo V2, sem liberação de novas gerações ou alteração dos portões. Revisar ficha, contratos e provas JQ1–JQ4 na V3-F0; nenhuma recalibração agora. Curadoria e retomada do piloto pós-V3. Fonte: [PV3-05](../produto/v3/PLANO-ESTRATEGICO.md#5-pv3-05--evolução-da-progressão-dos-jogos).
 
 ### GOV-JOG-28-03
 
