@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PILOTO-01: 14y COMPLETED técnico e conceito APROVADO pelo humano (22/12); QG-2 pendente de entrega. 14v elegível; 14w depende do 14v; 14 permanece PENDING_HUMAN.",
-  "atualizadoEm": "2026-12-22T22:23:34.503Z",
+  "proximaAcao": "PILOTO-01: 14v NEEDS_DECISION: o Presidente responde às 3 perguntas e aprova a ficha da Trilha antes do protótipo. 14w depende do 14v; 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
+  "atualizadoEm": "2026-12-23T14:34:25.665Z",
   "demanda": {
     "id": "PILOTO-01",
     "tipo": "transversal",
@@ -22,8 +22,15 @@
     "tickets": "docs/esteira/tickets/piloto-01/",
     "risco": "alto",
     "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PILOTO-01: 14y COMPLETED técnico e conceito APROVADO pelo humano (22/12); QG-2 pendente de entrega. 14v elegível; 14w depende do 14v; 14 permanece PENDING_HUMAN.",
+    "proximaAcao": "PILOTO-01: 14v NEEDS_DECISION: o Presidente responde às 3 perguntas e aprova a ficha da Trilha antes do protótipo. 14w depende do 14v; 14 permanece PENDING_HUMAN; QG-2 pendente de entrega.",
     "ticketsEncerrados": [
+      {
+        "ticket": "14y-cobrinha-regua-acima",
+        "estado": "COMPLETED",
+        "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
+        "conceito": "ACEITO COM AJUSTES (Diretor L2) e APROVADO pelo humano em 22/12 após teste no laboratório (3c77b17); 120 variantes não liberadas",
+        "commit": "3c77b17"
+      },
       {
         "ticket": "14x-cobrinha-mais-cobras",
         "estado": "COMPLETED",
@@ -229,7 +236,7 @@
       "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento.",
       "2026-12-22: 14t COMPLETED técnico a pedido do humano para liberar a esteira; QG-1 PASS sha256:f4b84c49… reconfirmado após 2b6b30e; verificador PASS em sessão independente com shell. Subagente Cursor Ask/readonly permanece BLOCKED de ambiente. 14 PENDING_HUMAN intacto."
     ],
-    "atualizadoEm": "2026-12-22T13:10:00Z",
+    "atualizadoEm": "2026-12-23T14:34:25.665Z",
     "verificacao": {
       "qg1": {
         "status": "PASS",
@@ -408,44 +415,16 @@
     },
     "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
     "ticketAtivo": {
-      "ticket": "14y-cobrinha-regua-acima",
-      "estado": "COMPLETED",
-      "base": "7f25e845b966dc317f9cf73673c79b6c401039ae",
+      "ticket": "14v-piloto-trilha",
+      "estado": "NEEDS_DECISION",
+      "base": "3931a61d061f1952b2cfde7e1fe4a455b98daf9f",
       "arquivos": [
-        "apps/api/package.json",
-        "apps/api/scripts/check-cobrinha.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14u.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14x.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14y.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14y.test.mjs",
-        "apps/api/scripts/lab-jogos-cobrinha-14y-motor.test.mjs",
-        "apps/api/scripts/lab-jogos-montar.mjs",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/src/desenvolvimento/jogos/tabuleiro-cobrinha.ts",
-        "apps/web/scripts/cobrinha-revisao-08f.test.mjs",
-        "apps/web/scripts/e2e-partida-2d.mjs",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/cena.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/partida.ts",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.module.css",
-        "apps/web/src/componentes/desenvolvimento/jogos/cobrinha/tabuleiro.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/partida-jogo.tsx",
-        "apps/web/src/lib/api.ts",
-        "docs/esteira/tickets/piloto-01/jogos/cobrinha.md",
-        "docs/esteira/tickets/piloto-01/14y-cobrinha-regua-acima.md",
+        "docs/esteira/tickets/piloto-01/jogos/trilha-estrelas.md",
+        "docs/esteira/tickets/piloto-01/14v-piloto-trilha.md",
         "docs/esteira/FILA.md",
-        "docs/esteira/REGISTRO.md",
-        "docs/esteira/tickets/piloto-01/14w-curadoria-jogos.md",
         "docs/esteira/estado/atual.json"
       ],
-      "qg1": "PASS",
-      "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
-      "qg2": "PENDENTE_ENTREGA",
-      "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-22T21-31-33-249Z.json; auditoria lab-jogos/14y/SHA256SUMS",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
-      "conceito": "ACEITO COM AJUSTES (Diretor L2) e APROVADO pelo humano em 22/12 após teste no laboratório (3c77b17); 120 variantes não liberadas",
-      "mensagemCommit": "docs(jogos): registra a aprovação do humano ao conceito 14y da Cobrinha\n\nO humano testou o laboratório na versão 3c77b17 e aprovou a régua acima com grade 8/8/9/10; aceite\nintermediário de protótipo, sem liberar as 120 variantes nem a homologação do ticket 19.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit": "3c77b17"
+      "conceito": "Ficha aguarda o Presidente (3 perguntas no ticket); protótipo não iniciado"
     }
   },
   "demandasConcluidas": [

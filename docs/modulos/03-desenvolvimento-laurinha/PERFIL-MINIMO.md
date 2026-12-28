@@ -54,7 +54,7 @@ Os sinais servem para revisar a **fase**, nunca para avaliar a criança. Valem c
 |---|---|
 | **Memória** · pares / semelhança / sombras: 7/4/0 · 10/7/0 · a definir | Não passa do teto: F1 2/0/0, F5 4/2/0, F10 7/4/0, F15 10/7/0. **Início provavelmente fácil demais** para 7–9. A instrução tem 3 frases e passa a leitura de 7–9 |
 | **Do menor ao maior** · números / maior valor: 7/999 → 9.999 · 10/99.999 · a definir | Não passa do teto: F1 até 9, F5 até 99, F6 até 293, F10 até 2.610, F15 até 94.553. **Fácil demais pelo currículo:** F2–F5 pedem 1º ano e F6–F10, 2º e 3º anos. A instrução tem 3 frases e passa a leitura de 7–9 |
-| **Cobrinha 14y** · cobras / profundidade / livres: 10/3–5/≥ 2 · 16/5–9/≥ 1 · a definir | F1/F8/F15: 10/13/16 cobras, profundidade 7/8/9, livres 1/1/2. F1 passa a profundidade e os livres de 7–9 (1 < 2); F8 cabe em 10–12. **Declara que atende a partir de 10 anos** e não promete 7–9 nas fases 1–5. A casa 8×8 mede 35,2 px: passa o obrigatório e fica abaixo da meta |
+| **Cobrinha 14y** · cobras / profundidade / livres: 6–10 / 3 a 5 / ≥ 2 · 10–16 / 5 a 9 / ≥ 1 · a definir (mínimo a máximo no bloco inteiro, não A → B) | F1/F8/F15: 10/13/16 cobras, profundidade 7/8/9, livres 1/1/2. F1 passa a profundidade e os livres de 7–9 (1 < 2); F8 cabe em 10–12. **Declara que atende a partir de 10 anos** e não promete 7–9 nas fases 1–5. A casa 8×8 mede 35,2 px: passa o obrigatório e fica abaixo da meta |
 
 Na Cobrinha, tirar uma cobra só libera outras: o esforço é de busca, e converter profundidade em passos é HIP fraca. Pendências sem execução, a tratar no 14w: (1) o **mínimo** de desafio por faixa em cada um dos 16 jogos, porque o Fácil foi feito para começar aos 5 anos; (2) público no catálogo; (3) tema e linguagem para 13–15; (4) instruções de 3 frases; (5) erros de toque na Cobrinha. A V3 mantém o recorte de 5–7 anos com atividades; *Histórias em cenas* segue nela como prática opcional.
 
@@ -98,7 +98,7 @@ Cada especialista foi acionado uma vez, só com os trechos pedidos e os valores 
 - **Duração em 13–15:** sem fonte. Os sinais de cansaço do §2 prevalecem sobre o número.
 - **Tetos do §5:** pares, cobras e profundidade são hipóteses de cada motor e não decorrem do §1. "Itens na memória" não se converte em pares.
 - **Memória no §5:** o teto é um valor único por bloco, enquanto o §3 usa A → B. O teto de F1 e F6 não é verificável.
-- **Cobrinha "a partir de 10":** o F6 teria teto de profundidade 5 (A → B), e o laboratório só mede F1, F8 e F15 (7, 8 e 9). Jogos demonstra o F6 antes da integração, no ticket de integração ou no 14w.
+- **Cobrinha, F6:** a F6 não foi medida; como a profundidade cresce de 7 (F1) para 8 (F8), a F6 deve ficar em 7 ou 8, dentro do máximo 9. Jogos mede a F6 antes da integração.
 - **Bloco 3:** os tetos do §5 estão "a definir", então F11–F15 ficam sem conclusão de conformidade.
 
 Nenhuma revisão substitui a validação profissional do §7.
