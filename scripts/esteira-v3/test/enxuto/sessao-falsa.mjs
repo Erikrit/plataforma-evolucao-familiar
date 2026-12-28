@@ -33,7 +33,7 @@ if (prompt.startsWith("Conselho:")) {
   if (!anterior.duvidasResolvidas && !decidir && modo !== "direto") {
     e.demanda.ticketAtivo = { ticket: "01-saudacao", estado: "NEEDS_DECISION", duvida: {
       temaId: TEMAS[modo], nivel: "L2", natureza: "REGRA", area: "nenhuma", texto: "Sem nome, o que devolver?",
-      opcoes: ["Devolver Olá!", "Recusar com erro"], requisito: { id: "SAU-02", caminho: "docs/requisitos.md", linhas: [9, 12] } } };
+      opcoes: ["Devolver Olá!", "Recusar com erro"], requisito: JSON.parse(process.env.PROVA_REQUISITO ?? '{"id":"SAU-02","caminho":"docs/requisitos.md","linhas":[9,12]}') } };
     gravar(e);
   } else {
     if (decidir) appendFileSync(caminhoTicket, "\n- [nomes internos] função saudacao\n");

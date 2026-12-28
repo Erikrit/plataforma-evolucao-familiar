@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { Command } from "@langchain/langgraph";
 import { SqliteSaver } from "@langchain/langgraph-checkpoint-sqlite";
 import { sanearAmbienteTelemetria } from "../ambiente/sanear.ts";
-import { lerDuvida, montarGrafo, MOTIVOS_SEM_CONFIRMACAO, type PassoTipo, type RegistroSessao } from "./grafo.ts";
+import { lerDuvida, montarGrafo, MOTIVOS_SEM_CONFIRMACAO, planejarResposta, type PassoTipo, type RegistroSessao } from "./grafo.ts";
 import { carregarNucleo, type Nucleo, type Parada, type SpawnFn } from "./nucleo.ts";
 
 export type Opcoes = { raiz: string; localizar?: () => string | null; conferir?: (cli: string | null) => Parada; spawnFn?: SpawnFn };
@@ -57,8 +57,9 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
     mkdirSync(base, { recursive: true });
     saver = SqliteSaver.fromConnString(banco);
     process.once("SIGINT", aoSinal);
+    const opcao = /^[1-9]$/.test(resposta) ? Number(resposta) : 0;
     const grafo = montarGrafo({
-      n, raiz: o.raiz, cli: e.cli, permissoes: e.permissoes, spawnFn: o.spawnFn ?? spawn, sinal: interromper.signal,
+      opcao, n, raiz: o.raiz, cli: e.cli, permissoes: e.permissoes, spawnFn: o.spawnFn ?? spawn, sinal: interromper.signal,
       registrar: (s) => { mkdirSync(pasta(), { recursive: true }); appendFileSync(join(pasta(), "sessoes.jsonl"), JSON.stringify(s) + "\n"); },
     }, saver);
     const id = comando === "iniciar" ? randomUUID() : alvo;
@@ -72,10 +73,9 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
       if (!s.ticket) recusar("EXECUCAO_DESCONHECIDA");
       execucao = id;
       if (antes.next[0] !== "ESPERAR_PRESIDENTE") recusar("SEM_PAUSA_ABERTA");
-      const a = lerDuvida({ n, raiz: o.raiz }, s);
-      if (!a.duvida) return recusar(a.motivo);
-      if (!/^[1-9]$/.test(resposta) || Number(resposta) > a.duvida.opcoes.length) recusar("OPCAO_INVALIDA");
-      entrada = new Command({ resume: Number(resposta) });
+      const plano = planejarResposta({ n, raiz: o.raiz }, s, opcao);
+      if ("motivo" in plano) recusar(plano.motivo);
+      entrada = new Command({ resume: opcao });
     }
     execucao = id;
     rodou = true;
@@ -83,8 +83,13 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
     const fim = await grafo.getState(cfg), s = fim.values as PassoTipo;
     manterLock = MOTIVOS_SEM_CONFIRMACAO.includes(s.motivo);
     if (fim.next[0] === "ESPERAR_PRESIDENTE") {
-      const a = lerDuvida({ n, raiz: o.raiz }, s);
-      saida = { acao: "PAUSADO", motivo: s.motivo, pergunta: a.duvida ? n.formatarPerguntaPresidente({ ticket: s.ticket, duvida: a.duvida, motivo: s.motivo }) : a.motivo };
+      const d = { n, raiz: o.raiz }, { duvida, motivo } = lerDuvida(d, s);
+      saida = { acao: "PAUSADO", motivo: s.motivo, pergunta: duvida ? n.formatarPerguntaPresidente({ ticket: s.ticket, duvida, motivo: s.motivo }) : motivo };
+      // A data mostrada é a de hoje; a gravada é a do dia da resposta.
+      if (duvida) saida.gravacao = {
+        arquivo: duvida.requisito.caminho, linha: duvida.requisito.linhas[1],
+        opcoes: duvida.opcoes.map((_, i) => ({ opcao: i + 1, ...planejarResposta(d, s, i + 1), gravacoes: undefined })),
+      };
     } else saida = { acao: s.motivo === "SUCESSO" ? "FIM" : "PARAR", motivo: s.motivo };
   } catch (erro) {
     const conhecido = erro instanceof Recusa;

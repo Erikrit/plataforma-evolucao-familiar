@@ -2,7 +2,7 @@
 // descartável do kit, com sessão falsa em processo real. O QG-1 e a leitura do resultado são reais.
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { lerLeituras, lerNumeros } from "../src/enxuto/medicao.ts";
 import { montarPacote, TETO_PACOTE } from "../src/enxuto/pacote.ts";
 import { carregarNucleo } from "../src/enxuto/nucleo.ts";
+import { decidirNoRequisito } from "../src/enxuto/requisito.ts";
 import { CAMINHO_TICKET, prepararProva, TICKET } from "./enxuto/preparar-prova.ts";
 
 const COMANDO = fileURLToPath(new URL("./enxuto/comando.ts", import.meta.url));
@@ -23,6 +24,7 @@ async function repo(t: TestContext): Promise<string> {
 }
 type Saida = {
   acao: string; motivo?: string; execucao?: string; pergunta?: string;
+  gravacao?: { arquivo: string; linha: number; opcoes: { opcao: number; texto: string }[] };
   sessoes: { papel: string; status: string; pacoteBytes: number; tokens: unknown; turnos: unknown; custoUsd: unknown; ms: number; foraDoPacote: unknown }[];
 };
 function comando(raiz: string, args: string[], env: Record<string, string> = {}): Promise<{ exit: number; saida: Saida; bruto: string }> {
@@ -208,5 +210,176 @@ test("leituras fora do pacote saem da transcrição, com subagentes; sem transcr
   writeFileSync(join(dir, "projetos/p", id, "subagents/agent-1.jsonl"), uso("Read", { file_path: join(raiz, "docs/b.md") }) + uso("Read", { file_path: join(raiz, "docs/a.md") }));
   assert.deepEqual(lerLeituras({ raiz, sessaoId: id, pacote, projetos: join(dir, "projetos") }), { foraDoPacote: ["docs/a.md", "docs/b.md"], agentes: ["verificador"] });
   assert.deepEqual(lerLeituras({ raiz, sessaoId: id, pacote, projetos: join(dir, "nada") }), { foraDoPacote: "não observável", agentes: "não observável" });
+});
+
+// ---------------------------------------------------------------- D07: a decisão chega ao requisito
+
+const REQUISITOS = "docs/requisitos.md";
+const OPCOES = ["Devolver Olá!", "Recusar com erro"];
+const hoje = () => new Date().toLocaleDateString("pt-BR");
+const frase = (execucao: string, opcao: number) =>
+  ` **Decisão do Presidente (${hoje()}, tema "tratamento sem nome", execução ${execucao}): ${OPCOES[opcao - 1]}. Prevalece sobre o texto anterior deste requisito.**`;
+/** O documento com a frase no fim da linha 12, a última do trecho citado, e nada mais. */
+const comFrase = (doc: string, texto: string) => doc.split("\n").map((l, i) => (i !== 11 ? l : l.endsWith("\r") ? `${l.slice(0, -1)}${texto}\r` : l + texto)).join("\n");
+const paraCrlf = (raiz: string, rel: string) => writeFileSync(join(raiz, rel), texto(raiz, rel).replace(/\r?\n/g, "\r\n"));
+const semLfSolto = (doc: string) => !/(^|[^\r])\n/.test(doc);
+const vezes = (doc: string, parte: string) => doc.split(parte).length - 1;
+const fotoCompleta = (raiz: string) => `${foto(raiz)}\n---\n${existsSync(join(raiz, REQUISITOS)) ? texto(raiz, REQUISITOS) : "ausente"}`;
+const temporarios = (raiz: string) => ["docs", "docs/esteira/estado", "docs/esteira/tickets/prova-f4"].flatMap((p) => readdirSync(join(raiz, p))).filter((f) => f.includes("tmp"));
+const semLock = (raiz: string) => rmSync(join(raiz, ".esteira-local/orquestrador/lock"));
+
+/** Responde e cai no ponto pedido; o lock fica, como numa queda real, e é retirado à mão. */
+function derrubar(raiz: string, execucao: string, opcao: string, queda: string): Promise<void> {
+  return new Promise((ok, falhar) => {
+    const p = execFile(process.execPath, [COMANDO, "responder", execucao, opcao], { cwd: raiz, timeout: 100_000, windowsHide: true, env: { ...process.env, PROVA_QUEDA: queda } }, (_e, out, err) => {
+      if (p.exitCode !== 9) return falhar(new Error(`a queda simulada não ocorreu (${p.exitCode}): ${out}${err}`));
+      semLock(raiz);
+      ok();
+    });
+  });
+}
+
+test("a pausa mostra o texto e o arquivo de cada opção; a resposta chega ao requisito e ao pacote seguinte", async (t) => {
+  const raiz = await repo(t), original = texto(raiz, REQUISITOS);
+  const { saida } = await comando(raiz, ["iniciar", TICKET]);
+  const execucao = saida.execucao!;
+  assert.equal(saida.gravacao?.arquivo, REQUISITOS);
+  assert.equal(saida.gravacao.linha, 12);
+  assert.deepEqual(saida.gravacao.opcoes, [1, 2].map((opcao) => ({ opcao, texto: frase(execucao, opcao).trim() })));
+  assert.equal(texto(raiz, REQUISITOS), original, "a pausa não grava");
+
+  const r = await comando(raiz, ["responder", execucao, "1"]);
+  assert.equal(r.saida.motivo, "SUCESSO", r.bruto);
+  assert.equal(texto(raiz, REQUISITOS), comFrase(original, frase(execucao, 1)));
+  const pacote = texto(raiz, `.esteira-local/contexto/${TICKET}.md`);
+  const trecho = pacote.slice(pacote.indexOf("### SAU-02"), pacote.indexOf("### DEC-01"));
+  assert.ok(trecho.includes(frase(execucao, 1)), trecho);
+  assert.match(trecho, /Prevalece sobre o texto anterior deste requisito\./);
+  const estado = JSON.parse(texto(raiz, ESTADO)) as { demanda: { ticketAtivo: { duvidasResolvidas: { fonte: string }[] } } };
+  assert.deepEqual(estado.demanda.ticketAtivo.duvidasResolvidas.map((d) => d.fonte), [REQUISITOS]);
+  assert.deepEqual(temporarios(raiz), []);
+
+  await comando(raiz, ["responder", execucao, "1"]);
+  assert.equal(vezes(texto(raiz, REQUISITOS), "Decisão do Presidente"), 1);
+});
+
+for (const [nome, alvo] of [["do requisito", "requisitos.md"], ["do ticket", `${TICKET}.md`], ["do estado", "atual.json"]] as const) {
+  test(`queda depois da gravação ${nome}: outra resposta é recusada; a mesma completa sem duplicar, em CRLF`, async (t) => {
+    const raiz = await repo(t);
+    const execucao = (await comando(raiz, ["iniciar", TICKET])).saida.execucao!;
+    for (const rel of [REQUISITOS, CAMINHO_TICKET, ESTADO]) paraCrlf(raiz, rel);
+    const original = texto(raiz, REQUISITOS);
+    await derrubar(raiz, execucao, "1", `depois:${alvo}`);
+    for (const rel of [REQUISITOS, CAMINHO_TICKET, ESTADO]) assert.ok(semLfSolto(texto(raiz, rel)), rel);
+    // Ordem: requisito, ticket, estado.
+    assert.equal(vezes(texto(raiz, REQUISITOS), frase(execucao, 1)), 1);
+    assert.equal(texto(raiz, CAMINHO_TICKET).includes(execucao), alvo !== "requisitos.md");
+    assert.equal(texto(raiz, ESTADO).includes(execucao), alvo === "atual.json");
+
+    const antes = fotoCompleta(raiz);
+    const outra = await comando(raiz, ["responder", execucao, "2"]);
+    assert.deepEqual([outra.exit, outra.saida.motivo], [2, "RESPOSTA_DIVERGENTE"], outra.bruto);
+    assert.equal(fotoCompleta(raiz), antes);
+
+    const r = await comando(raiz, ["responder", execucao, "1"]);
+    assert.equal(r.saida.motivo, "SUCESSO", r.bruto);
+    assert.equal(texto(raiz, REQUISITOS), comFrase(original, frase(execucao, 1)));
+    assert.equal(vezes(texto(raiz, CAMINHO_TICKET), `Devolver Olá! (Presidente, ${execucao})`), 1);
+    assert.ok(semLfSolto(texto(raiz, CAMINHO_TICKET)));
+    assert.equal(vezes(texto(raiz, ESTADO), execucao), 1);
+    assert.equal(chamadas(raiz).length, 2);
+  });
+}
+
+test("queda antes da primeira gravação: vale a resposta nova, não a que ficou no checkpoint", async (t) => {
+  const raiz = await repo(t), original = texto(raiz, REQUISITOS);
+  const execucao = (await comando(raiz, ["iniciar", TICKET])).saida.execucao!;
+  await derrubar(raiz, execucao, "1", "antes:requisitos.md");
+  assert.equal(texto(raiz, REQUISITOS), original);
+  const r = await comando(raiz, ["responder", execucao, "2"]);
+  assert.equal(r.saida.motivo, "SUCESSO", r.bruto);
+  assert.equal(texto(raiz, REQUISITOS), comFrase(original, frase(execucao, 2)));
+  assert.match(texto(raiz, CAMINHO_TICKET), /- \[tratamento sem nome\] Recusar com erro/);
+  assert.doesNotMatch(texto(raiz, CAMINHO_TICKET), /- \[tratamento sem nome\] Devolver/);
+  assert.deepEqual(temporarios(raiz), []);
+});
+
+// Trechos de 4 linhas com o ID na primeira; a decisão iria para a última.
+const SEM_LUGAR: [string, string[]][] = [
+  ["vazia", ["SAU-02 texto", "", "texto", ""]],
+  ["título", ["SAU-02 texto", "", "texto", "## Título"]],
+  ["bloco de código", ["SAU-02 texto", "```js", "x", "```"]],
+  ["bloco de código", ["SAU-02 texto", "", "```js", "x"]],
+  ["bloco de código", ["SAU-02 texto", "", "    x", "    y"]],
+  ["tabela", ["SAU-02 texto", "| a | b |", "|---|---|", "| 1 | 2 |"]],
+];
+const semLugar = (nome: string) => new RegExp(`^LINHA_SEM_LUGAR: .*\\(${nome}\\)$`);
+
+test("requisito onde a decisão não cabe: para antes da pausa, com o motivo", async (t) => {
+  const raiz = await repo(t), estado = texto(raiz, ESTADO), caminho = "docs/casos.md";
+  const parar = async (nome: string, requisito: object, motivo: RegExp) => {
+    writeFileSync(join(raiz, ESTADO), estado);
+    const ticket = texto(raiz, CAMINHO_TICKET);
+    const r = await comando(raiz, ["iniciar", TICKET], { PROVA_REQUISITO: JSON.stringify(requisito) });
+    assert.deepEqual([r.exit, r.saida.acao], [2, "PARAR"], `${nome}: ${r.bruto}`);
+    assert.match(r.saida.motivo ?? "", motivo, nome);
+    assert.equal(r.saida.pergunta, undefined);
+    assert.equal(texto(raiz, CAMINHO_TICKET), ticket);
+  };
+  await parar("arquivo ausente", { id: "SAU-02", caminho: "docs/nao-existe.md", linhas: [1, 2] }, /^REQUISITO_ILEGIVEL: docs\/nao-existe\.md/);
+  await parar("ID fora das linhas", { id: "SAU-02", caminho: REQUISITOS, linhas: [5, 7] }, /^TRECHO_AUSENTE: SAU-02/);
+  for (const [nome, linhas] of SEM_LUGAR) {
+    writeFileSync(join(raiz, caminho), [...linhas, "depois"].join("\n"));
+    await parar(nome, { id: "SAU-02", caminho, linhas: [1, 4] }, semLugar(nome));
+  }
+});
+
+test("requisito alterado durante a pausa: responder recusa sem gravar e a pausa continua aberta", async (t) => {
+  const raiz = await repo(t), original = texto(raiz, REQUISITOS);
+  const execucao = (await comando(raiz, ["iniciar", TICKET])).saida.execucao!;
+  const linhas = original.split("\n");
+  const recusar = async (motivo: RegExp) => {
+    const antes = fotoCompleta(raiz);
+    const r = await comando(raiz, ["responder", execucao, "1"]);
+    assert.equal(r.exit, 2);
+    assert.match(r.saida.motivo ?? "", motivo);
+    assert.equal(fotoCompleta(raiz), antes);
+    assert.equal(existsSync(join(raiz, ".esteira-local/orquestrador/lock")), false);
+  };
+  rmSync(join(raiz, REQUISITOS));
+  await recusar(/^REQUISITO_ILEGIVEL/);
+  writeFileSync(join(raiz, REQUISITOS), "\n\n\n\n\n" + original);
+  await recusar(/^TRECHO_AUSENTE/);
+  for (const [nome, trecho] of SEM_LUGAR) {
+    writeFileSync(join(raiz, REQUISITOS), [...linhas.slice(0, 8), ...trecho, ""].join("\n"));
+    await recusar(semLugar(nome));
+  }
+  writeFileSync(join(raiz, REQUISITOS), original);
+  assert.equal((await comando(raiz, ["responder", execucao, "1"])).saida.motivo, "SUCESSO");
+});
+
+test("última linha do trecho: onde a decisão cabe e onde não cabe", (t) => {
+  const raiz = mkdtempSync(join(tmpdir(), "f4-requisito-"));
+  t.after(() => rmSync(raiz, { recursive: true, force: true }));
+  const DECISAO = { temaId: "t", execucao: "e", decisao: "sim" };
+  const conferir = (linhas: string[], ate: number, id = "R-1", caminho = "r.md") => {
+    writeFileSync(join(raiz, caminho), linhas.join("\n"));
+    const r = decidirNoRequisito(raiz, { id, caminho, linhas: [1, ate] }, DECISAO);
+    return "motivo" in r ? r.motivo : "cabe";
+  };
+  for (const linhas of [["R-1 texto"], ["R-1", "- item"], ["- R-1", "    - item aninhado"], ["R-1", "```", "x", "```", "texto"], ["R-1 usa `a | b`"], ["R-1 em #1"]]) {
+    assert.equal(conferir(linhas, linhas.length), "cabe", linhas.join("/"));
+  }
+  assert.match(conferir(["R-1", "", "    codigo()"], 3), /bloco de código/);
+  assert.match(conferir(["R-1", "~~~", "```", "x"], 4), /bloco de código/);
+  assert.match(conferir(["R-1", "", "Título", "---"], 3), /título/);
+  assert.match(conferir(["R-1", "---"], 2), /título/);
+  assert.match(conferir(["R-1", "", "a | b", "--- | ---", "1 | 2"], 5), /tabela/);
+  assert.match(conferir(["R-1", "> ## Título"], 2), /título/);
+  assert.match(conferir(["R-12 texto"], 1), /^TRECHO_AUSENTE/);
+  assert.match(conferir(["R-1"], 2), /^TRECHO_AUSENTE/);
+  assert.match(conferir(['{"id":"R-1"}'], 1, "R-1", "r.json"), /^REQUISITO_ILEGIVEL/);
+  writeFileSync(join(raiz, "latin.md"), Buffer.from([0x52, 0x2d, 0x31, 0x20, 0xe1]));
+  assert.match(JSON.stringify(decidirNoRequisito(raiz, { id: "R-1", caminho: "latin.md", linhas: [1, 1] }, DECISAO)), /REQUISITO_ILEGIVEL/);
 });
 });

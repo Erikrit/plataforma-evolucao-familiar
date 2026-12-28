@@ -1,17 +1,19 @@
 // PREPARAR → DEV → CONFERIR → (ESPERAR_PRESIDENTE | FIM). O checkpoint guarda só o passo; dúvida,
 // decisão e resultado continuam em atual.json, no ticket e na evidência do qg.mjs.
 import { createHash, randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Annotation, END, interrupt, START, StateGraph, type BaseCheckpointSaver } from "@langchain/langgraph";
 import { lerLeituras, lerNumeros, medirSpawn, type Consumo, type Leituras } from "./medicao.ts";
 import type { Duvida, Identidade, Nucleo, Papel, Resultado, SpawnFn } from "./nucleo.ts";
 import { caminhoPacote, montarPacote } from "./pacote.ts";
+import { decidirNoRequisito, fimDeLinha, gravarInteiro, type Falha } from "./requisito.ts";
 
 export type RegistroSessao = Consumo & Leituras & { sessaoId: string; papel: Papel; instrucao: string; status: string; motivo: string | null; pacoteBytes: number; ms: number };
 export type Deps = {
   n: Nucleo; raiz: string; cli: string; permissoes: string[]; spawnFn: SpawnFn; sinal: AbortSignal;
   registrar: (s: RegistroSessao) => void;
+  opcao: number;
 };
 
 export const Passo = Annotation.Root({
@@ -40,28 +42,36 @@ export function lerDuvida(d: Pick<Deps, "n" | "raiz">, s: PassoTipo) {
   return { lido, ativo, versao, duvida: ativo.duvida };
 }
 
-/** Registra a decisão no ticket e no estado. Repetir com a mesma execução e o mesmo tema não muda nada. */
-function aplicarResposta(d: Deps, s: PassoTipo, opcao: number): string | null {
-  const tema = s.temas.at(-1);
-  const feitas = d.n.lerConfiguracao(d.raiz)?.estado.demanda?.ticketAtivo?.duvidasResolvidas ?? [];
-  if (feitas.some((r) => r.execucao === s.execucao && r.temaId === tema)) return null;
+/** O que a resposta grava, na ordem requisito, ticket e estado, ou o motivo de não poder. Não grava nada. */
+export function planejarResposta(d: Pick<Deps, "n" | "raiz">, s: PassoTipo, opcao: number): Falha | { texto: string; gravacoes: [string, string][] } {
+  const temaId = s.temas.at(-1)!, { execucao } = s;
+  const resolvida = d.n.lerConfiguracao(d.raiz)?.estado.demanda?.ticketAtivo?.duvidasResolvidas?.find((r) => r.execucao === execucao && r.temaId === temaId);
+  if (resolvida) return resolvida.opcao === opcao ? { texto: "", gravacoes: [] } : { motivo: "RESPOSTA_DIVERGENTE" };
   const a = lerDuvida(d, s);
-  if (!a.duvida) return a.motivo;
-  const decisao = a.duvida.opcoes[opcao - 1]?.trim();
-  if (!decisao) return "OPCAO_INVALIDA";
-  const linha = `- [${a.duvida.temaId}] ${decisao} (Presidente, ${s.execucao})`;
-  if (!d.n.linhasDecisoes(a.versao.depois).includes(linha)) {
-    const titulo = /^## Decisões de implementação[ \t]*$/m;
-    const base = titulo.test(a.versao.depois) ? a.versao.depois : `${a.versao.depois.trimEnd()}\n\n## Decisões de implementação\n`;
-    const novo = base.replace(titulo, (t) => `${t}\n\n${linha}`);
-    if (!d.n.linhasDecisoes(novo).includes(linha)) return "TICKET_ILEGIVEL";
-    writeFileSync(join(d.raiz, a.versao.caminho), novo);
+  if (!a.duvida) return { motivo: a.motivo };
+  const decisao = a.duvida.opcoes[opcao - 1]?.trim(), fonte = a.duvida.requisito.caminho;
+  if (!decisao) return { motivo: "OPCAO_INVALIDA" };
+  const requisito = decidirNoRequisito(d.raiz, a.duvida.requisito, { temaId, execucao, decisao });
+  if ("motivo" in requisito) return requisito;
+
+  // O requisito citado pode ser o próprio ticket: as duas gravações se somam.
+  let ticket = fonte === a.versao.caminho ? requisito.doc : a.versao.depois;
+  const inicio = `- [${temaId}] `, fim = ` (Presidente, ${execucao})`, linha = inicio + decisao + fim;
+  const feitas = d.n.linhasDecisoes(ticket).filter((l) => l.startsWith(inicio) && l.endsWith(fim));
+  if (feitas.some((l) => l !== linha)) return { motivo: "RESPOSTA_DIVERGENTE" };
+  if (!feitas.length) {
+    const titulo = /^## Decisões de implementação[ \t]*$/m, eol = fimDeLinha(ticket);
+    if (!titulo.test(ticket)) ticket = `${ticket.trimEnd()}${eol}${eol}## Decisões de implementação${eol}`;
+    ticket = ticket.replace(titulo, (t) => t + eol + eol + linha);
   }
+  if (!d.n.linhasDecisoes(ticket).includes(linha)) return { motivo: "TICKET_ILEGIVEL" };
+
   delete a.ativo.duvida;
   a.ativo.estado = "IN_PROGRESS";
-  (a.ativo.duvidasResolvidas ??= []).push({ temaId: a.duvida.temaId, via: "PRESIDENTE", execucao: s.execucao, opcao, decisao, fonte: a.versao.caminho });
-  writeFileSync(join(d.raiz, a.lido.config.estado), JSON.stringify(a.lido.estado, null, 2) + "\n");
-  return null;
+  (a.ativo.duvidasResolvidas ??= []).push({ temaId, via: "PRESIDENTE", execucao, opcao, decisao, fonte });
+  const arquivo = a.lido.config.estado, eol = fimDeLinha(readFileSync(join(d.raiz, arquivo), "utf8"));
+  const estado = (JSON.stringify(a.lido.estado, null, 2) + "\n").replaceAll("\n", eol);
+  return { texto: requisito.texto, gravacoes: [[fonte, requisito.doc], [a.versao.caminho, ticket], [arquivo, estado]] };
 }
 
 /** CT curto pela regra canônica: no máximo 2 pareceres, só do dono do tema e da área afetada. */
@@ -144,7 +154,11 @@ export function montarGrafo(d: Deps, checkpointer: BaseCheckpointSaver) {
     const c = n.classificarDuvida({ ticket: a.versao.depois, duvida: a.duvida });
     if (s.temas.includes(a.duvida.temaId)) return parar("DUVIDA_REPETIDA");
     const comum = { temas: [...s.temas, a.duvida.temaId], duvidaHash: hashDuvida(a.duvida) };
-    if (c.saida === "PRESIDENTE") return { ...comum, motivo: c.motivo ?? "DECISAO_HUMANA", proximo: "ESPERAR_PRESIDENTE" };
+    if (c.saida === "PRESIDENTE") {
+      // Só pergunta o que depois consegue gravar.
+      const recusado = a.duvida.opcoes.map((_, i) => planejarResposta(d, { ...s, ...comum } as PassoTipo, i + 1)).find((p) => "motivo" in p);
+      return recusado ? parar(recusado.motivo) : { ...comum, motivo: c.motivo ?? "DECISAO_HUMANA", proximo: "ESPERAR_PRESIDENTE" };
+    }
     if (c.saida === "DECIDIR_NO_TICKET") return { ...comum, instrucao: "DECIDIR_DUVIDA", proximo: "PREPARAR" };
     if (c.saida !== "CT_CURTO") return parar(c.motivo ?? c.saida);
     if (s.cts >= n.LIMITES.ctTicket) return parar("TETO_DE_CT");
@@ -153,9 +167,12 @@ export function montarGrafo(d: Deps, checkpointer: BaseCheckpointSaver) {
 
   // O nó roda de novo na retomada: nada antes do interrupt; depois dele, só efeito idempotente.
   const esperar = (s: PassoTipo): Saida => {
-    const opcao = interrupt<string, number>(s.motivo);
-    const erro = aplicarResposta(d, s, opcao);
-    return erro ? parar(erro) : { papel: "DEV", instrucao: "IMPLEMENTAR", proximo: "PREPARAR" };
+    interrupt(s.motivo);
+    // A opção vem do comando: depois de uma queda, o interrupt devolveria a resposta antiga.
+    const plano = planejarResposta(d, s, d.opcao);
+    if ("motivo" in plano) return parar(plano.motivo);
+    for (const [arquivo, conteudo] of plano.gravacoes) gravarInteiro(join(raiz, arquivo), conteudo);
+    return { papel: "DEV", instrucao: "IMPLEMENTAR", proximo: "PREPARAR" };
   };
 
   const destinos = { PREPARAR: "PREPARAR", DEV: "DEV", CONFERIR: "CONFERIR", ESPERAR_PRESIDENTE: "ESPERAR_PRESIDENTE", FIM: END } as const;

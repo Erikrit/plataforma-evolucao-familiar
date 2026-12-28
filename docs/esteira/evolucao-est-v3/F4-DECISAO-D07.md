@@ -34,6 +34,26 @@ Detalhe de implementação, não decisão do Presidente; pode mudar se os testes
 5. O pacote da sessão seguinte traz a decisão no trecho do requisito.
 6. Typecheck, lint e testes da prova passam. O código em `src/enxuto/` continua em até cerca de 500 linhas (hoje, 494); se passar, parar e explicar.
 
+## Ajustes do Presidente
+
+Aprovados por Erik em 2026-12-22, antes da implementação. A proposta técnica fica como está: gravar no fim da última linha do trecho citado, sem inserir linha e sem apagar o texto original.
+
+1. **Precedência explícita.** O texto gravado no requisito diz que a decisão prevalece sobre o que o requisito dizia antes. Exemplo: ` **Decisão do Presidente (22/12/2026, tema "tratamento sem nome", execução <id>): Devolver Olá!. Prevalece sobre o texto anterior deste requisito.**` Sem isso, "ainda não tem regra" e a decisão ficariam lado a lado, em contradição.
+2. **O Presidente vê o que será gravado.** A saída de `PAUSADO` mostra, para cada opção, o texto que irá para o requisito e o arquivo.
+3. **Conferir antes de perguntar e antes de gravar.** Arquivo ausente, ID fora das linhas citadas ou última linha onde o texto não cabe (vazia, título, cerca ou bloco de código, linha de tabela) para antes da pausa, com o motivo. Em `responder`, a mesma conferência roda antes de invocar o grafo, como `OPCAO_INVALIDA`: recusa sem gravar e mantém a pausa aberta.
+4. **Resposta divergente depois de queda.** Se o requisito ou o ticket já tem decisão desta execução e deste tema com outra opção, recusar com `RESPOSTA_DIVERGENTE`, sem gravar. Antes, uma queda entre o ticket e o estado permitiria gravar as duas opções.
+5. **Ordem e gravação:** requisito, ticket, estado. Cada arquivo é gravado em temporário na mesma pasta e renomeado, e mantém o fim de linha original (LF ou CRLF).
+6. **Teto de `src/enxuto/`: 560 linhas**, no lugar das 500 do aceite 6. Não comprimir linhas para caber. Se passar, parar e explicar.
+
+Testes além do aceite:
+
+- queda simulada depois de cada uma das três gravações: a mesma resposta completa o que falta, sem duplicar; outra resposta é recusada;
+- arquivo com CRLF continua CRLF, e só a última linha do trecho muda;
+- cada caso do ajuste 3 para antes da pausa; se o arquivo mudar durante a pausa, `responder` recusa e a pausa continua aberta;
+- o pacote da segunda sessão traz a frase de precedência.
+
+O término do processo na pausa já está coberto por `test/enxuto.test.ts`, com sessão falsa; não ganha teste novo.
+
 ## Limites
 
 - Sessão falsa apenas. Nova sessão real exige outra decisão.
@@ -42,4 +62,37 @@ Detalhe de implementação, não decisão do Presidente; pode mudar se os testes
 
 ## Situação
 
-Registrada. Implementação não iniciada.
+**2026-12-22: implementada e com testes passando, mas parada no teto do ajuste 6. Falta decisão do Presidente.** `src/enxuto/` tem **572 linhas; o teto é 560**. Nada foi commitado. O verificador **não** foi acionado: a parada veio antes, e a única rodada dele fica para o código final.
+
+| Arquivo | Antes | Agora |
+|---|---|---|
+| `requisito.ts` (novo): conferência, texto e gravação por troca | 0 | 56 |
+| `grafo.ts`: plano da resposta, conferência antes da pausa, ordem das gravações | 169 | 186 |
+| `cli.ts`: conferência em `responder` e textos na pausa | 108 | 113 |
+| `medicao.ts`, `nucleo.ts`, `pacote.ts` | 217 | 217 |
+| **Total** | **494** | **572** |
+
+A primeira versão completa tinha 581 linhas. Duas simplificações reais (uma função duplicada e um laço) levaram a 572. Baixar mais exigiria comprimir linhas, tirar conferências ou mover código para fora da pasta só para não contar. O código novo segue o estilo denso do existente, com algumas linhas longas.
+
+| Checagem | Resultado |
+|---|---|
+| `npm run typecheck` | exit 0 |
+| `npm run lint` | exit 0 |
+| `test/enxuto.test.ts` | 19/19 em 3 min 35 s: 11 anteriores, com asserções intactas, e 8 novos |
+| `test/isolamento.test.ts` | 5/5 |
+| Vermelho antes da implementação | 8 novos falhando, 11 anteriores passando |
+| Teto de 560 linhas | **Não atendido: 572** |
+| Verificador | Não acionado |
+
+Achados do caminho:
+
+- **Resposta antiga no checkpoint.** Pelo código do LangGraph, depois de uma queda antes da primeira gravação, o `interrupt` devolve a resposta anterior, e não a nova. A opção agora vem do comando, com teste.
+- **Queda depois da gravação do estado.** A dúvida já saiu do estado, e `responder` recusaria a própria resposta que faltava completar. Corrigido, com teste.
+
+Limites conhecidos:
+
+- A data mostrada na pausa é a do dia da pausa; a gravada é a do dia da resposta.
+- O requisito precisa ser `.md` em UTF-8; outro formato para com `REQUISITO_ILEGIVEL`, para não estragar o arquivo.
+- Quando a conferência para antes da pausa, a dúvida continua aberta no estado, e um novo `iniciar` responde `DUVIDA_ABERTA`, como já ocorria nas outras paradas.
+- Depois de uma queda, o lock continua sendo retirado à mão; os testes fazem isso.
+- Só sessão falsa. Nenhuma sessão real foi aberta.
