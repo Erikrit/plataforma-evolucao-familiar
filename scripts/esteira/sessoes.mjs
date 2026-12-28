@@ -283,14 +283,14 @@ export function textoCt(ct, {ticketCaminho}) {
     '## Pergunta', '', ct.pergunta.trim(), '', '## Opções', '', ...ct.opcoes.map((o, i) => `${i + 1}. ${o.trim()}`), '',
     '## Como responder', '',
     '1. Ler só o trecho do requisito (caminho e linhas) e o ticket.',
-    `2. Convocar só os agentes listados em **Pareceres** (no máximo 2), cada um com a pergunta, as opções e o requisito. Se escolherem opções diferentes, convocar o diretor-produto para a síntese; senão, sem síntese.`,
+    `2. Convocar só os agentes listados em **Pareceres** (no máximo 2), cada um com a pergunta, as opções e o requisito. Se escolherem opções diferentes, convocar o gestao-produto para a síntese; senão, sem síntese.`,
     '3. Atualizar a fonte dona da regra (um arquivo .md em docs/) com a decisão.',
     `4. Registrar a decisão no ticket, em \`## Decisões de implementação\`, numa linha \`- [${ct.temaId}] <decisão> (CT ${ct.numero})\`.`,
     '5. Preencher a seção Resposta abaixo, no formato dado.',
     'Não editar código, estado da esteira nem outros arquivos; não usar Git; não implementar o ticket.', '',
     '## Resposta', '',
-    'Formato: Opção = só o número; Fonte dona = só o caminho; Pareceres = só os nomes dos agentes listados acima que foram consultados, separados por vírgula (no máximo 2; o diretor-produto não entra aqui);',
-    'Divergência = sim (os pareceres escolheram opções diferentes) ou não; Síntese = diretor-produto quando Divergência for sim, nenhuma quando for não.', '',
+    'Formato: Opção = só o número; Fonte dona = só o caminho; Pareceres = só os nomes dos agentes listados acima que foram consultados, separados por vírgula (no máximo 2; o gestao-produto não entra aqui);',
+    'Divergência = sim (os pareceres escolheram opções diferentes) ou não; Síntese = gestao-produto quando Divergência for sim, nenhuma quando for não.', '',
     '**Opção:** ', '**Fonte dona:** ', '**Pareceres:** ', '**Divergência:** ', '**Síntese:** ', '**Justificativa:** ', ''].join('\n');
 }
 
@@ -328,9 +328,9 @@ export function fotografia(raiz) {
 }
 const alteradosEntre = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((p) => a.get(p) !== b.get(p)).sort();
 
-/** Síntese só do diretor-produto, só quando os 2 pareceres divergiram; sem divergência, sem síntese. */
+/** Síntese só do gestao-produto, só quando os 2 pareceres divergiram; sem divergência, sem síntese. */
 export function sinteseCoerente({divergencia, sintese, pareceres}) {
-  if (divergencia === 'sim') return pareceres.length === 2 && sintese === 'diretor-produto';
+  if (divergencia === 'sim') return pareceres.length === 2 && sintese === 'gestao-produto';
   return divergencia === 'nao' && sintese === null;
 }
 

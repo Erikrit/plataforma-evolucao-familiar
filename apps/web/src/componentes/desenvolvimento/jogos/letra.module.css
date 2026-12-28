@@ -104,6 +104,12 @@
   font: 600 14px/1.2 system-ui, sans-serif;
 }
 
+/* Sem mensagem (início da fase): o status segue para o leitor de tela, sem a placa vazia. */
+.mensagem:empty {
+  padding: 0;
+  background: none;
+}
+
 @media (orientation: landscape) {
   .bancada {
     width: min(95vw, 950px);

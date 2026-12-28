@@ -23,6 +23,7 @@ import {
 } from "@/lib/api";
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { plural } from "@/lib/plural";
+import { tituloDaPessoa } from "@/lib/rotulos-experiencia";
 
 type Filtro = "disponiveis" | "resgatadas";
 
@@ -105,7 +106,7 @@ export default function PaginaRecompensas() {
       <Stack gap="lg">
         <CabecalhoArea
           area="desenvolvimento"
-          titulo={`Recompensas · ${nomePessoa}`}
+          titulo={tituloDaPessoa("Recompensas", nomePessoa)}
           subtitulo={
             lista
               ? `Total conquistado: ${formatarEstrelas(lista.saldo.totalConquistado)}`

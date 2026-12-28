@@ -35,3 +35,7 @@ Executar /implementar após 08. Usar o contrato comum e o motor já existente.
 
   Persiste progresso por nível (legado como Fácil), sorteia variantes
   sem repetir a anterior e libera o próximo nível ao completar a trilha.
+
+## Supersessão parcial de REJ-02 A — 18/12/2026
+
+Registro acima é histórico e seu aceite não é reaberto. PIL-P03-09 substitui exclusivamente a exigência de completar 15 fases para acessar outro nível: todos os níveis ficam disponíveis desde o início, mantendo sequência interna, progresso independente, variante, replay e demais proteções. Implementação no [14a](../piloto-01/14a-recalibracao-jogos.md).

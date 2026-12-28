@@ -14,6 +14,7 @@ Carregar só o trecho que a demanda toca: localizar o ID com `grep -n` e ler a f
 | **Fila de tickets: demanda ativa, próximos elegíveis e reservas** | **`docs/esteira/FILA.md`**; conferir o estado ativo em `docs/esteira/estado/atual.json` antes de executar. `docs/esteira/PLANO-UNIFICADO-V2.md` é histórico da V2 e não serve para escolher ticket |
 | Autoridade, níveis, CT | `docs/produto/GOVERNANCA.md` |
 | Conselho de planejamento, especialistas e fluxo | [docs/agents/conselho-produto.md](conselho-produto.md) |
+| Contexto vigente de cada especialista (decisões, fontes, faixa) | `docs/agents/cadernos/` — um caderno por agente |
 | Visão e limites | `docs/produto/DOCUMENTO-MESTRE.md` |
 | Regra funcional e critérios de aceite | `docs/modulos/<id>/ESPECIFICACAO.md` |
 | Experiência | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` |
@@ -34,8 +35,9 @@ Resumo; a regra está em `docs/produto/GOVERNANCA.md` §4–6.
 - Saúde, criança, permissão, segurança e perda de dados com impacto material não são L1.
 - Decisão `APROVADA` ou `DOCUMENTADA` vale até surgir conflito material novo.
 - Incerteza de autorização, saúde ou criança: `NEEDS_DECISION`; seguir só com o trabalho independente.
+- Pergunta ao Presidente (só o que GOV-AG-03 reserva a ele): gravar no ticket, mesmo `COMPLETED`, a linha `**Decisão do Presidente:** PENDENTE desde dd/mm/aaaa — <pergunta de sim ou não, com a recomendação>`. Ao receber a resposta, trocar por `RESPONDIDA em dd/mm/aaaa — <resposta>`. É essa linha que o `npm run esteira:painel` mostra.
 
-- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [docs/agents/conselho-produto.md](conselho-produto.md); não acionar para ticket técnico READY. Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
+- Conselho: em demanda de concepção/planejamento, aplicar o contrato de [docs/agents/conselho-produto.md](conselho-produto.md); não repetir planejamento em ticket técnico READY; exceção: etapas de design/curadoria/auditoria de jogos exigem atuação do Conselho durante a execução manual conforme [GOV-JOG-21-05](../esteira/ESTEIRA-JOGOS.md). Padrões evoluem dentro de L1/L2, princípios/pilares e mudanças L3 exigem o fluxo da governança.
 
 ## Divisão do trabalho
 
@@ -48,6 +50,12 @@ Decisão do responsável pelo Produto em 2026-11-25:
 
 Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependências entra por triagem curta de adoção; não repete sabatina/planejamento por tamanho. Encaminhar apenas conflito/lacuna material. Reprovação com sucessor aprovado pelo Produto transfere critérios pendentes e dono único do fechamento: registrar REPROVADA/TRANSFERIDO como histórico, não exigir aceite do rejeitado, manter uma única demanda ativa, sem herdar PASS técnico. Fixar `demanda.referenciaBase` em SHA completo na adoção. Aceites intermediários de protótipo/jogabilidade não executam homologação integral. Quando houver fechamento integral herdado, QG-2 e QG-3 integrais uma vez, sem dispensar críticos.
 
+### Transição da EST-V3 — 16/12/2026
+
+**Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente.
+
+**Autorização complementar do Presidente:** nesta transição, ChatGPT pode registrar e publicar alterações documentais e de configuração estritamente necessárias ao fluxo manual na develop e criar/publicar a branch experimental, com escopo explícito, registro e verificações pertinentes, inclusive por GitHub MCP. Esta autorização específica prevalece sobre a proibição anterior de escrita remota para esse escopo; não autoriza alterações de produto, relaxamento de controles, force-push, merge, PR, deploy ou publicação automática de tickets por outro meio. Implementação da nova infraestrutura somente Cursor/Claude.
+
 ## Estados da demanda
 
 `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`
@@ -59,7 +67,7 @@ Na EST-V3 ([docs/esteira/evolucao-est-v3/ESPECIFICACAO.md](../esteira/evolucao-e
 ## Estado e evidências
 
 - Estado versionado: `docs/esteira/estado/atual.json` (`demanda` ativa; até 10 itens em `demandasConcluidas`). Alterar só os campos da demanda e preservar os demais.
-- Registro: `docs/esteira/REGISTRO.md`, uma entrada curta por transição material.
+- Registro: `docs/esteira/REGISTRO.md`, uma entrada curta por transição material. Para 14u/14v, aplicar [GOV-JOG-22-01](../esteira/ESTEIRA-JOGOS.md#gov-jog-22-01).
 - Evidência detalhada: `docs/esteira/evidencias/<demanda>/`, local e ignorada pelo Git. O resumo versionado se sustenta sozinho: comando, exit code, resultado e fingerprint.
 - Relatórios locais: `reports/`. Passagens: `docs/esteira/estado/passagem-<data>.local.json`.
 - Fingerprint: SHA-256 com finais de linha normalizados para LF, calculado por `node scripts/esteira/qg.mjs`. Valores anteriores à esteira v2 são registro histórico.

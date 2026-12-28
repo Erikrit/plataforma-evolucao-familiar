@@ -31,6 +31,8 @@ function MolduraIcone({
           ? { background: coresPef.cuidadosFundo, color: coresPef.cuidadosIcone }
           : undefined
       }
+      // `aria-label` num <div> sem papel é proibido (axe aria-prohibited-attr): o ícone é uma imagem.
+      role="img"
       aria-label={rotulo}
       title={rotulo}
     >
@@ -39,11 +41,11 @@ function MolduraIcone({
   );
 }
 
-function SvgBase({ children }: { children: ReactNode }) {
+function SvgBase({ children, tamanho = 18 }: { children: ReactNode; tamanho?: number }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width={tamanho}
+      height={tamanho}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -125,40 +127,6 @@ export function IconeArquivo({ tipo }: { tipo: "pdf" | "imagem" | "outro" }) {
         )}
       </SvgBase>
     </ThemeIcon>
-  );
-}
-
-export function IconeDoseTomou() {
-  return (
-    <MolduraIcone rotulo="Tomou conforme o relato" cor="teal">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="m8 12 2.5 2.5L16 9" />
-      </SvgBase>
-    </MolduraIcone>
-  );
-}
-
-export function IconeDoseNaoTomou() {
-  return (
-    <MolduraIcone rotulo="Informou que não tomou" cor="orange">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8 12h8" />
-      </SvgBase>
-    </MolduraIcone>
-  );
-}
-
-export function IconeDoseSemConfirmacao() {
-  return (
-    <MolduraIcone rotulo="Sem confirmação" cor="gray">
-      <SvgBase>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5" />
-        <path d="M12 16h.01" />
-      </SvgBase>
-    </MolduraIcone>
   );
 }
 
@@ -270,22 +238,31 @@ const TRACO_CATEGORIA: Record<string, ReactNode> = {
  * Moldura decorativa na cor sol de Desenvolvimento (spec V2, ticket 13): o nome
  * do item ou da categoria sempre aparece em texto ao lado.
  */
-function MolduraDesenvolvimento({ children }: { children: ReactNode }) {
+function MolduraDesenvolvimento({ children, tamanho = 40 }: { children: ReactNode; tamanho?: number }) {
   return (
     <ThemeIcon
-      size={40}
+      size={tamanho}
       radius="md"
       style={{ background: coresPef.desenvolvimentoFundo, color: coresPef.desenvolvimentoIcone }}
     >
-      <SvgBase>{children}</SvgBase>
+      <SvgBase tamanho={Math.round(tamanho * 0.45)}>{children}</SvgBase>
     </ThemeIcon>
   );
 }
 
-/** Ícone da categoria da atividade; sem categoria conhecida, a estrela da brincadeira. */
-export function IconeCategoriaDesenvolvimento({ categoria }: { categoria: string | null }) {
+/**
+ * Ícone da categoria da atividade; sem categoria conhecida, a estrela da brincadeira.
+ * `tamanho` maior nas sugestões: miniatura como pista do tipo de brincadeira (MOD-05).
+ */
+export function IconeCategoriaDesenvolvimento({
+  categoria,
+  tamanho,
+}: {
+  categoria: string | null;
+  tamanho?: number;
+}) {
   return (
-    <MolduraDesenvolvimento>
+    <MolduraDesenvolvimento tamanho={tamanho}>
       {(categoria && TRACO_CATEGORIA[categoria]) ?? (
         <path d="M12 3 9.5 8H4l4.5 3.5L6.5 17 12 14l5.5 3-2-5.5L20 8h-5.5Z" />
       )}
@@ -318,10 +295,4 @@ export function IconeEstrela({ tamanho = 22 }: { tamanho?: number }) {
       />
     </svg>
   );
-}
-
-export function MarcadorSituacaoDose({ situacao }: { situacao: string }) {
-  if (situacao === "tomou_conforme_informacao") return <IconeDoseTomou />;
-  if (situacao === "informou_nao_tomou") return <IconeDoseNaoTomou />;
-  return <IconeDoseSemConfirmacao />;
 }

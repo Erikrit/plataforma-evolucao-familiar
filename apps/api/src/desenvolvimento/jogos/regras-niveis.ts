@@ -7,65 +7,53 @@ export function ehNivelJogo(valor: unknown): valor is NivelJogo {
   return typeof valor === "string" && (NIVEIS_JOGO as readonly string[]).includes(valor);
 }
 
-/** REJ-02 A: começa em Fácil; concluir todas as fases libera o próximo com conteúdo. */
-export function niveisLiberados(opcoes: {
+/**
+ * PIL-P03-09 (supersede REJ-02 A): cada nível tem trilha independente; todo nível com trilha completa
+ * fica disponível desde o início, sem exigir o anterior. A sequência de fases segue dentro do nível.
+ */
+export function niveisLiberados(comConteudo: readonly NivelJogo[]): NivelJogo[] {
+  return NIVEIS_JOGO.filter((nivel) => comConteudo.includes(nivel));
+}
+
+function trilhaCompleta(totalFases: number, concluidas: readonly number[]): boolean {
+  const feitas = new Set(concluidas);
+  return totalFases > 0 && [...Array(totalFases)].every((_, i) => feitas.has(i + 1));
+}
+
+/** Convite ao nível seguinte só ao concluir a trilha inteira do nível jogado (não é desbloqueio). */
+export function proximoNivelAposTrilha(opcoes: {
+  nivel: NivelJogo;
   totalFases: number;
-  concluidasPorNivel: Partial<Record<NivelJogo, readonly number[]>>;
+  concluidasNoNivel: readonly number[];
   comConteudo: readonly NivelJogo[];
-}): NivelJogo[] {
-  const liberados: NivelJogo[] = [];
-  for (const nivel of NIVEIS_JOGO) {
-    if (!opcoes.comConteudo.includes(nivel)) break;
-    if (liberados.length === 0) {
-      liberados.push(nivel);
-      continue;
-    }
-    const anterior = liberados[liberados.length - 1]!;
-    const feitas = new Set(opcoes.concluidasPorNivel[anterior] ?? []);
-    const completo =
-      opcoes.totalFases > 0
-      && [...Array(opcoes.totalFases)].every((_, i) => feitas.has(i + 1));
-    if (!completo) break;
-    liberados.push(nivel);
-  }
-  return liberados;
+}): NivelJogo | null {
+  if (!trilhaCompleta(opcoes.totalFases, opcoes.concluidasNoNivel)) return null;
+  const candidato = NIVEIS_JOGO[NIVEIS_JOGO.indexOf(opcoes.nivel) + 1];
+  return candidato && opcoes.comConteudo.includes(candidato) ? candidato : null;
 }
 
-export function proximoNivelLiberavel(
-  nivelAtual: NivelJogo,
-  liberados: readonly NivelJogo[],
-  comConteudo: readonly NivelJogo[],
-): NivelJogo | null {
-  const indice = NIVEIS_JOGO.indexOf(nivelAtual);
-  if (indice < 0 || indice >= NIVEIS_JOGO.length - 1) return null;
-  const candidato = NIVEIS_JOGO[indice + 1]!;
-  if (!comConteudo.includes(candidato)) return null;
-  if (!liberados.includes(candidato)) return null;
-  return candidato;
-}
-
-/** Nível com pendência entre os liberados; se todos completos, o mais alto liberado. */
+/** Retomada: o nível aberto por último (campo de progresso existente); sem abertura, o primeiro disponível. */
 export function nivelParaContinuar(opcoes: {
-  liberados: readonly NivelJogo[];
-  totalFases: number;
-  concluidasPorNivel: Partial<Record<NivelJogo, readonly number[]>>;
+  comConteudo: readonly NivelJogo[];
+  aberturas: readonly { nivel: string; ultimaAberturaEm: Date | null }[];
 }): NivelJogo {
-  const liberados = opcoes.liberados.length > 0 ? opcoes.liberados : (["facil"] as const);
-  for (const nivel of liberados) {
-    const feitas = new Set(opcoes.concluidasPorNivel[nivel] ?? []);
-    const completo =
-      opcoes.totalFases > 0
-      && [...Array(opcoes.totalFases)].every((_, i) => feitas.has(i + 1));
-    if (!completo) return nivel;
+  const disponiveis = niveisLiberados(opcoes.comConteudo);
+  let escolhido: { nivel: NivelJogo; em: number } | null = null;
+  for (const item of opcoes.aberturas) {
+    if (!item.ultimaAberturaEm || !ehNivelJogo(item.nivel) || !disponiveis.includes(item.nivel)) continue;
+    const em = item.ultimaAberturaEm.getTime();
+    if (!escolhido || em > escolhido.em) escolhido = { nivel: item.nivel, em };
   }
-  return liberados[liberados.length - 1]!;
+  return escolhido?.nivel ?? disponiveis[0] ?? "facil";
 }
 
+/** Níveis com configuração em todas as fases: trilha parcial não aparece nem abre. */
 export function niveisComConteudoNasFases(
   fases: readonly { configuracao: unknown }[],
 ): NivelJogo[] {
+  if (fases.length === 0) return [];
   return NIVEIS_JOGO.filter((nivel) =>
-    fases.some((fase) => configDoNivel(fase.configuracao, nivel) != null),
+    fases.every((fase) => configDoNivel(fase.configuracao, nivel) != null),
   );
 }
 

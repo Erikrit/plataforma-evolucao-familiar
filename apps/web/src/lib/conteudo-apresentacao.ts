@@ -1,4 +1,4 @@
-/** Textos da apresentação no primeiro acesso (M01 §17.1). */
+/** Minitutorial por perfil no primeiro acesso e em Como funciona (M01 §17.1, roteiro do §19). */
 
 export type PerfilExperienciaUi =
   | "Administrador"
@@ -9,7 +9,6 @@ export type PerfilExperienciaUi =
 export const ICONES_APRESENTACAO = [
   "familia",
   "pessoas",
-  "convite",
   "areas",
   "cuidar",
   "historico",
@@ -26,64 +25,64 @@ export type TelaApresentacao = {
 
 const ADMINISTRADOR: TelaApresentacao[] = [
   {
-    titulo: "Lembrar, cuidar e acompanhar",
+    titulo: "Cuidar, brincar e lembrar juntos",
     icone: "familia",
     texto:
-      "A plataforma ajuda a família a lembrar o que importa, cuidar de cada pessoa, organizar o dia a dia e acompanhar a evolução de quem você ama.",
+      "Um espaço gratuito para organizar os cuidados, estimular o desenvolvimento e guardar a evolução de cada pessoa da família, sem transformar o dia a dia em obrigação.",
   },
   {
     titulo: "Comece pelas pessoas",
     icone: "pessoas",
     texto:
-      "Em Gestão da família você cadastra quem faz parte do núcleo e mantém os dados básicos em um só lugar.",
-  },
-  {
-    titulo: "Convide quem ajuda",
-    icone: "convite",
-    texto:
-      "Defina o que cada pessoa acompanha. Quem administra organiza os acessos, mas não vê automaticamente dados de saúde nem das crianças.",
+      "Em Configurações → Gestão da família, use Adicionar pessoa para cadastrar quem faz parte da família e Convidar participante para chamar quem ajuda, definindo o que cada um acompanha.",
   },
   {
     titulo: "Cada pessoa tem seu espaço",
     icone: "areas",
     texto:
-      "Cuidados, Desenvolvimento, Histórico e Resumo aparecem conforme a autorização de quem usa a conta.",
+      "Você acompanha as áreas habilitadas das pessoas da sua própria família. Escolha uma pessoa e abra Cuidados (Rotina, Medicamentos, Consultas e exames) ou Desenvolvimento (Biblioteca, atividades reais, jogos e Recompensas).",
+  },
+  {
+    titulo: "Acompanhe a evolução",
+    icone: "historico",
+    texto:
+      "No Histórico e no Resumo de cada pessoa, os registros do dia a dia aparecem reunidos, sem digitar de novo. Para rever esta explicação, abra Configurações → Como funciona.",
   },
 ];
 
 const RESPONSAVEL: TelaApresentacao[] = [
   {
-    titulo: "Lembrar, cuidar e acompanhar",
+    titulo: "Cuidar e brincar no dia a dia",
     icone: "familia",
     texto:
-      "A plataforma ajuda a família a lembrar o que importa, cuidar de cada pessoa e acompanhar a evolução no dia a dia.",
+      "Registre só o necessário e valorize as experiências vividas juntos. Jogos e recompensas celebram a prática, não medem a capacidade de ninguém.",
   },
   {
-    titulo: "Você acompanha quem lhe foi confiado",
+    titulo: "Os cuidados de quem você acompanha",
     icone: "cuidar",
     texto:
-      "Nas áreas autorizadas, você vê e registra o que precisa para cuidar das pessoas que acompanham.",
+      "Escolha a pessoa e abra Cuidados para encontrar a Rotina e organizar os cuidados que lhe foram autorizados, quando essa área estiver disponível.",
   },
   {
-    titulo: "Histórico e Resumo sem digitar de novo",
+    titulo: "Desenvolvimento e evolução",
     icone: "historico",
     texto:
-      "Os registros do cotidiano alimentam o Histórico e o Resumo, sem repetir o mesmo trabalho.",
+      "Em Desenvolvimento ficam a Biblioteca, as atividades reais, os jogos e as Recompensas; Histórico e Resumo reúnem os registros sem digitar de novo. Cada área aparece só se estiver autorizada para você.",
   },
 ];
 
 const INTEGRANTE: TelaApresentacao[] = [
   {
-    titulo: "Lembrar, cuidar e acompanhar",
+    titulo: "Cuidar em conjunto",
     icone: "familia",
     texto:
-      "A plataforma ajuda a família a lembrar o que importa e a cuidar de cada pessoa no dia a dia.",
+      "A plataforma ajuda a família a cuidar junto, com simplicidade e respeito à autonomia de cada pessoa.",
   },
   {
     titulo: "Só o que foi combinado",
     icone: "combinado",
     texto:
-      "Você vê e registra apenas o que a família combinou com você. Não há obrigação de preencher tudo.",
+      "Escolha a pessoa e abra a Rotina autorizada para consultar o combinado e, quando permitido, registrar uma observação. Não há obrigação de preencher tudo.",
   },
 ];
 

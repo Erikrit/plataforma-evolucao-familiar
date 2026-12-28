@@ -140,7 +140,7 @@ export default function PaginaCriarFamilia() {
             </Text>
             <Button onClick={copiarEndereco}>Copiar endereço</Button>
             {copiaOk ? (
-              <Text size="sm" c="teal">
+              <Text size="sm" c="cuidados.7">
                 Endereço copiado.
               </Text>
             ) : null}

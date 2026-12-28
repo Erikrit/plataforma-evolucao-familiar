@@ -29,7 +29,8 @@ export function TabuleiroEscolha({
   /** Letra inicial (V2-PALCO 05): gráfica com cartaz da letra e figuras em tipos de madeira. */
   cartazDeLetra?: boolean;
 } & ContratoTabuleiro) {
-  const [mensagem, setMensagem] = useState(cartazDeLetra ? "Escolha uma figura." : "");
+  // PIL-P03-07: sem instrução fixa no palco; a mensagem traz só dica e retorno da escolha.
+  const [mensagem, setMensagem] = useState("");
   const [destacada, setDestacada] = useState<string | null>(null);
   const [errada, setErrada] = useState<string | null>(null);
   const [acertou, setAcertou] = useState(false);

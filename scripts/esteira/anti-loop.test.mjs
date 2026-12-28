@@ -223,7 +223,7 @@ test('AH4 — natureza TEXTO só de grafia (plural, acento) decide no ticket, me
   }
 });
 
-test('AH5 — natureza TEXTO que muda o sentido vai a CT curto (ux-ui + inclusao-seguranca), não ao Presidente; DADO sensível segue ao Presidente', async () => {
+test('AH5 — natureza TEXTO que muda o sentido vai a CT curto (ux-ui + seguranca-privacidade), não ao Presidente; DADO sensível segue ao Presidente', async () => {
   const {classificarDuvida} = await roteamento();
   const comprimido = duvida('texto de log', 'L2', {area: 'saude', texto: 'ajustar a orientação de dose nos Cuidados', natureza: 'TEXTO',
     delta: linha('web/src/app/cuidados/orientacao.html', '  <p>Tome 1 comprimido após o almoço.</p>', '  <p>Tome 2 comprimidos após o almoço.</p>')});
@@ -232,7 +232,7 @@ test('AH5 — natureza TEXTO que muda o sentido vai a CT curto (ux-ui + inclusao
     const r = classificarDuvida({ticket: comFaixa, duvida: d});
     assert.equal(r.saida, 'CT_CURTO');
     assert.equal(r.dono, 'ux-ui');
-    assert.deepEqual(r.pareceres, ['ux-ui', 'inclusao-seguranca']);
+    assert.deepEqual(r.pareceres, ['ux-ui', 'seguranca-privacidade']);
     assert.equal(r.motivo, 'MUDANCA_DE_SENTIDO');
     assert.equal(r.abreCt, true);
     assert.notEqual(r.destino, 'PRESIDENTE');
@@ -294,13 +294,13 @@ test('AI — dúvida L1/L2 fora da faixa: CT curto com no máximo 2 pareceres; A
   assert.deepEqual(reaproveitado.solicitar, ['desenvolvimento-infantil']);
 });
 
-test('AI2 — tema "outro" L1/L2 vai a CT curto com diretor-produto só para designar o especialista; L3 segue ao Presidente', async () => {
+test('AI2 — tema "outro" L1/L2 vai a CT curto com gestao-produto só para designar o especialista; L3 segue ao Presidente', async () => {
   const {classificarDuvida, temasDaFaixa} = await roteamento();
   assert.deepEqual(temasDaFaixa(comFaixa), ['nomes internos', 'ordem dos testes', 'texto de log', 'dificuldade do nivel', 'adequacao a idade', 'aceite no aparelho', 'novo conceito', 'outro']);
   for (const nivel of ['L1', 'L2']) {
     const r = classificarDuvida({ticket: comFaixa, duvida: duvida('outro', nivel, {texto: 'cor do botão de pausa'})});
     assert.equal(r.saida, 'CT_CURTO', nivel);
-    assert.equal(r.dono, 'diretor-produto', nivel);
+    assert.equal(r.dono, 'gestao-produto', nivel);
     assert.equal(r.papelDono, 'DESIGNAR_ESPECIALISTA', nivel);
     assert.equal(r.decideMerito, false, nivel);
     assert.equal(r.abreCt, true, nivel);

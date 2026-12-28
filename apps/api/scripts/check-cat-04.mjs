@@ -16,27 +16,19 @@ assert.equal(CATALOGO_JOGOS_HISTORIAS_E5[0].tipoMecanica, "ordenacao");
 assert.equal(CATALOGO_JOGOS_HISTORIAS_E5[0].fases.length, 15);
 
 // Base até o CAT-04 (piloto, CAT-03 e Histórias); o catálogo inteiro fica com a régua e o check-e5.
+// PILOTO-01, ticket 14p (GOV-JOG-19-14): sem os arquivados que saíram do catálogo.
 const ateCat04 = [
   ...CATALOGO_JOGOS_PILOTO_E5,
   ...CATALOGO_JOGOS_EXPANSAO_E5,
   ...CATALOGO_JOGOS_HISTORIAS_E5,
 ];
-assert.equal(ateCat04.length, 8);
+assert.equal(ateCat04.length, 4);
 // Sem total fixo (DEV-CAT-M1, ticket 03): cada jogo tem trilhas completas de cinco fases.
 assert.ok(ateCat04.every((jogo) => [5, 10, 15].includes(jogo.fases.length)));
 const totalFasesAteCat04 = ateCat04.reduce((acc, jogo) => acc + jogo.fases.length, 0);
 assert.deepEqual(
   [...ateCat04.map((jogo) => jogo.id)].sort(),
-  [
-    "ache-intruso",
-    "entrega-jardim",
-    "historias-cenas",
-    "labirinto",
-    "memoria",
-    "palavra-figura",
-    "pares-sombras",
-    "sequencia",
-  ],
+  ["entrega-jardim", "historias-cenas", "labirinto", "memoria"],
 );
 assert.equal(
   ateCat04.find((jogo) => jogo.id === "historias-cenas").ordemEditorial,
@@ -92,4 +84,4 @@ for (const jogo of CATALOGO_JOGOS_HISTORIAS_E5) {
   }
 }
 
-console.log(`check-cat-04: Histórias em cenas, 15 fases, variantes e ordenação validados; base até o CAT-04 8/${totalFasesAteCat04}`);
+console.log(`check-cat-04: Histórias em cenas, 15 fases, variantes e ordenação validados; base até o CAT-04 4/${totalFasesAteCat04}`);

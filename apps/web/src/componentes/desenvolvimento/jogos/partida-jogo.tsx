@@ -11,28 +11,50 @@ import {
   ErroApi,
   expirarJogo,
   iniciarJogo,
+  type ConclusaoPartida,
   type ConteudoPartida,
   type FaseJogoResumo,
   type InicioPartida,
   type JogoResumo,
   type NivelJogo,
   type ResultadoTentativa,
+  type TempoPartida,
 } from "@/lib/api";
+
+/** Costura do 14t: mesma borda de iniciar/concluir/expirar, sem HTTP quando o lab injeta. */
+export type ClientePartida = {
+  iniciar: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    signal: AbortSignal,
+    nivel?: NivelJogo,
+  ) => Promise<InicioPartida>;
+  concluir: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    confirmacao: { versao: number; chave: string; nivel?: NivelJogo } & Partial<ResultadoTentativa>,
+    signal: AbortSignal,
+  ) => Promise<ConclusaoPartida>;
+  expirar: (
+    pessoaId: string,
+    jogoId: string,
+    fase: number,
+    chave: string,
+    signal: AbortSignal | undefined,
+    nivel?: NivelJogo,
+  ) => Promise<TempoPartida>;
+};
 import { novaChaveOperacao } from "@/lib/chave-operacao";
 import { consultaCatalogoJogos } from "@/lib/filtros-jogos";
 import { primeiraFasePendente } from "@/lib/catalogo-visual-jogos";
 import { rotuloNivel, type NivelMapa } from "@/lib/mapa-fases";
 import { TabuleiroMemoria } from "./tabuleiro-memoria";
-import { TabuleiroSequencia } from "./tabuleiro-sequencia";
 import { TabuleiroEscolha } from "./tabuleiro-escolha";
 import { TabuleiroOrdenacao, type VarianteOrdenacao } from "./tabuleiro-ordenacao";
 import { TabuleiroLabirinto } from "./tabuleiro-labirinto";
 import { TabuleiroSudoku } from "./tabuleiro-sudoku";
-import { TabuleiroRobo } from "./tabuleiro-robo";
-import { TabuleiroCores } from "./tabuleiro-cores";
-import { TabuleiroContagem } from "./tabuleiro-contagem";
-import { TabuleiroClassificar } from "./tabuleiro-classificar";
-import { TabuleiroDiferencas } from "./tabuleiro-diferencas";
 import { TabuleiroTracado } from "./tabuleiro-tracado";
 import type { ContratoTabuleiro, ObterDica } from "./contrato-tabuleiro";
 import { NoHud, useCamadaDoPalco, useSaidaDoPalco, useTemaDoPalco } from "./palco-partida";
@@ -46,11 +68,6 @@ import { ComemoracaoJogo } from "./comemoracao-jogo";
 import { MapaFases } from "./mapa-fases";
 import { tabuleiroSobDemanda } from "./tabuleiro-sob-demanda";
 
-// Ticket 11: o Barquinho (2D) só é baixado quando a partida é dele; os demais jogos não pagam o peso.
-const TabuleiroBarquinho = tabuleiroSobDemanda(
-  () => import("./barquinho/tabuleiro-barquinho").then((m) => m.TabuleiroBarquinho),
-  "Preparando o rio…",
-);
 // V2-JOGOS-2D, ticket 02: Trilha das Estrelas pela mesma carga sob demanda (J2D-04).
 const TabuleiroEstrelas = tabuleiroSobDemanda(
   () => import("./estrelas/tabuleiro-estrelas").then((m) => m.TabuleiroEstrelas),
@@ -75,6 +92,18 @@ const TabuleiroOrquestra = tabuleiroSobDemanda(
 const TabuleiroFeira = tabuleiroSobDemanda(
   () => import("./feira/tabuleiro").then((m) => m.TabuleiroFeira),
   "Preparando a feira…",
+);
+
+// PILOTO-01, ticket 13: Canais do Jardim (revisão v1 aceita), pela mesma carga sob demanda.
+const TabuleiroCanais = tabuleiroSobDemanda(
+  () => import("./canais/tabuleiro").then((m) => m.TabuleiroCanais),
+  "Preparando o jardim…",
+);
+
+// PILOTO-01, ticket 14: Quebra-cabeça da Clareira (protótipo aprovado), pela mesma carga sob demanda.
+const TabuleiroQuebraCabeca = tabuleiroSobDemanda(
+  () => import("./quebra-cabeca/tabuleiro").then((m) => m.TabuleiroQuebraCabeca),
+  "Preparando a clareira…",
 );
 
 /** Mesa da tentativa; `resultado` congela tempo e dica na conclusão, para o reenvio mandar o mesmo. */
@@ -121,14 +150,6 @@ function Tabuleiro({
           aoAgir={aoAgir}
         />
       );
-    case "sequencia":
-      return (
-        <TabuleiroSequencia
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
     case "escolha":
       return (
         <TabuleiroEscolha
@@ -167,46 +188,6 @@ function Tabuleiro({
           aoAgir={aoAgir}
         />
       );
-    case "robo":
-      return (
-        <TabuleiroRobo
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "cores":
-      return (
-        <TabuleiroCores
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "contagem":
-      return (
-        <TabuleiroContagem
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "classificar":
-      return (
-        <TabuleiroClassificar
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
-    case "diferencas":
-      return (
-        <TabuleiroDiferencas
-          conteudo={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
-        />
-      );
     case "tracado":
       return (
         <TabuleiroTracado
@@ -214,14 +195,6 @@ function Tabuleiro({
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
           aoAgir={aoAgir}
-        />
-      );
-    case "barquinho":
-      return (
-        <TabuleiroBarquinho
-          fase={conteudo}
-          aoConcluir={aoConcluir}
-          registrarObterDica={registrarObterDica}
         />
       );
     case "estrelas":
@@ -237,7 +210,7 @@ function Tabuleiro({
         />
       );
     case "cobrinha":
-      return <TabuleiroCobrinha cobras={conteudo.cobras} aoConcluir={aoConcluir}
+      return <TabuleiroCobrinha cobras={conteudo.cobras} lado={conteudo.lado} aoConcluir={aoConcluir}
         registrarObterDica={registrarObterDica} aoAgir={aoAgir} aoMudarPausa={aoMudarPausa}
         aoEscolherFase={aoEscolherFase} aoReiniciar={aoReiniciar} />;
     case "orquestra":
@@ -256,6 +229,30 @@ function Tabuleiro({
       return (
         <TabuleiroFeira
           pedidos={conteudo.pedidos}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoEscolherFase={aoEscolherFase}
+          aoReiniciar={aoReiniciar}
+        />
+      );
+    case "canais":
+      return (
+        <TabuleiroCanais
+          fase={conteudo.fase}
+          aoConcluir={aoConcluir}
+          registrarObterDica={registrarObterDica}
+          aoAgir={aoAgir}
+          aoMudarPausa={aoMudarPausa}
+          aoEscolherFase={aoEscolherFase}
+          aoReiniciar={aoReiniciar}
+        />
+      );
+    case "quebra-cabeca":
+      return (
+        <TabuleiroQuebraCabeca
+          fase={conteudo.fase}
           aoConcluir={aoConcluir}
           registrarObterDica={registrarObterDica}
           aoAgir={aoAgir}
@@ -284,26 +281,44 @@ export function PartidaJogo({
   fase,
   nivel = "facil",
   retorno,
+  clientePartida,
+  hrefFase,
 }: {
   jogo: JogoResumo;
   fase: FaseJogoResumo;
   nivel?: NivelJogo;
   retorno: string;
+  /** Laboratório (14t): adapter em memória no lugar da API. */
+  clientePartida?: ClientePartida;
+  /** Laboratório: deep-link jogo/nível/fase no lugar da rota autenticada. */
+  hrefFase?: (numero: number, nivelAlvo: NivelJogo) => string;
 }) {
   const { pessoaId, caminho } = useDesenvolvimento();
+  const cliente = useMemo<ClientePartida>(
+    () =>
+      clientePartida ?? {
+        iniciar: iniciarJogo,
+        concluir: concluirJogo,
+        expirar: expirarJogo,
+      },
+    [clientePartida],
+  );
   const busca = useSearchParams();
   const router = useRouter();
   const [etapa, setEtapa] = useState<Etapa>({ tipo: "abrindo" });
   const [modalDicaAberto, setModalDicaAberto] = useState(false);
+  /** PIL-P03-07: Como jogar abre só as instruções, sem pedir dica nem limitar as estrelas. */
+  const [comoJogarAberto, setComoJogarAberto] = useState(false);
+  const balaoAberto = modalDicaAberto || comoJogarAberto;
   const [mapaAberto, setMapaAberto] = useState(() => busca.get("mapa") === "1");
   const [nivelMapa, setNivelMapa] = useState<NivelJogo>(nivel);
   const [niveisLiberados, setNiveisLiberados] = useState<NivelJogo[]>(
-    () => jogo.niveisLiberados ?? ["facil"],
+    () => jogo.niveisLiberados ?? jogo.niveisComConteudo ?? ["facil"],
   );
   const [fasesMapa, setFasesMapa] = useState(() => fasesParaNivel(jogo, nivel));
   useEffect(() => {
     setNivelMapa(nivel);
-    setNiveisLiberados(jogo.niveisLiberados ?? ["facil"]);
+    setNiveisLiberados(jogo.niveisLiberados ?? jogo.niveisComConteudo ?? ["facil"]);
     setFasesMapa(fasesParaNivel(jogo, nivel));
   }, [jogo, nivel]);
   const [dicaDaPartida, setDicaDaPartida] = useState<string | null>(null);
@@ -311,7 +326,9 @@ export function PartidaJogo({
   const [pausaAberta, setPausaAberta] = useState(false);
   /** EST: a tentativa que pediu dica fica limitada a uma estrela. */
   const usouDica = useRef(false);
-  const saida = useSaidaDoPalco() ?? retorno;
+  const saidaPalco = useSaidaDoPalco();
+  // No laboratório (hrefFase), Sair vai ao índice limpo — a query da URL é a partida, não filtro de catálogo.
+  const saida = hrefFase ? retorno : (saidaPalco ?? retorno);
   const requisicao = useRef<AbortController | null>(null);
   const obterDicaRef = useRef<ObterDica | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -349,14 +366,18 @@ export function PartidaJogo({
     [fasesMapa, fase.numero],
   );
   const hrefProximaFase = proximaFase
-    ? `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
+    ? hrefFase
+      ? hrefFase(proximaFase.numero, nivel)
+      : `${caminho}/biblioteca/jogos/${jogo.id}/fases/${proximaFase.numero}/jogar${consultaCatalogo}`
     : null;
   const hrefJogarNoNivel = (proximo: NivelJogo) =>
-    `${caminho}/biblioteca/jogos/${jogo.id}/fases/1/jogar${consultaCatalogoJogos({
-      categoria: busca.get("categoria"),
-      fases: busca.get("fases"),
-      nivel: proximo,
-    })}`;
+    hrefFase
+      ? hrefFase(1, proximo)
+      : `${caminho}/biblioteca/jogos/${jogo.id}/fases/1/jogar${consultaCatalogoJogos({
+          categoria: busca.get("categoria"),
+          fases: busca.get("fases"),
+          nivel: proximo,
+        })}`;
   /** Comemora a trilha só quando todas as fases dela estão confirmadas (E5-ACE-13, JOG-V2-04). */
   const comemoracao = tipoComemoracao(fasesMapa, fase.numero);
   const fasesNaTrilha = fasesDaTrilhaDe(fasesMapa, fase.numero).length;
@@ -366,7 +387,8 @@ export function PartidaJogo({
   // V2-PALCO 08: a trilha/mapa fica acessível desde a primeira visita.
   const pausaPropria = jogo.tipoMecanica === "estrelas" || jogo.tipoMecanica === "cristais"
     || jogo.tipoMecanica === "cobrinha" || jogo.tipoMecanica === "orquestra"
-    || jogo.tipoMecanica === "feira";
+    || jogo.tipoMecanica === "feira" || jogo.tipoMecanica === "canais"
+    || jogo.tipoMecanica === "quebra-cabeca";
   const mapaNaPausa = pausaPropria || placasDeMesa;
   const abrirMapa = useCallback(() => setMapaAberto(true), []);
   const faseAtualNoMapa = primeiraFasePendente(fasesMapa) ?? fase.numero;
@@ -385,15 +407,16 @@ export function PartidaJogo({
     if (!mesa) return;
     // Reenvio com a mesma chave conta uma vez no servidor. atalho: sem rede, a expiração não
     // conta para o acréscimo; evoluir com fila de reenvio se a homologação pedir.
-    expirarJogo(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
+    cliente.expirar(pessoaId, jogo.id, fase.numero, mesa.chave, undefined, nivel).catch(() => undefined);
     setEtapa({ tipo: "esgotada" });
     setModalDicaAberto(false);
+    setComoJogarAberto(false);
     setPausaAberta(false);
   });
   const { alternar: alternarTempo } = tempo;
   const comTempo = tempo.ativo;
   // Pausa, dica e instruções (Como jogar e escolha de fase) suspendem o tempo; sobrepostas, contam uma vez.
-  useEffect(() => alternarTempo("dica", modalDicaAberto), [alternarTempo, modalDicaAberto, comTempo]);
+  useEffect(() => alternarTempo("dica", balaoAberto), [alternarTempo, balaoAberto, comTempo]);
   useEffect(() => alternarTempo("instrucoes", mapaAberto), [alternarTempo, mapaAberto, comTempo]);
   useEffect(() => alternarTempo("pausa", pausaAberta), [alternarTempo, pausaAberta, comTempo]);
   const mudarPausaDoJogo = useCallback((pausada: boolean) => setPausaAberta(pausada), []);
@@ -430,6 +453,7 @@ export function PartidaJogo({
     const controle = new AbortController();
     requisicao.current = controle;
     setModalDicaAberto(false);
+    setComoJogarAberto(false);
     setPausaAberta(false);
     setDicaDaPartida(null);
     setDicaPronta(false);
@@ -437,7 +461,7 @@ export function PartidaJogo({
     obterDicaRef.current = null;
     setEtapa({ tipo: "abrindo" });
     try {
-      const partida = await iniciarJogo(
+      const partida = await cliente.iniciar(
         pessoaId,
         jogo.id,
         fase.numero,
@@ -466,7 +490,7 @@ export function PartidaJogo({
     } finally {
       if (requisicao.current === controle) requisicao.current = null;
     }
-  }, [pessoaId, jogo.id, fase.numero, nivel]);
+  }, [pessoaId, jogo.id, fase.numero, nivel, cliente]);
 
   const irParaFaseDoMapa = useCallback(
     (numero: number) => {
@@ -481,10 +505,12 @@ export function PartidaJogo({
         return;
       }
       router.push(
-        `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaNivel}`,
+        hrefFase
+          ? hrefFase(numero, nivelMapa)
+          : `${caminho}/biblioteca/jogos/${jogo.id}/fases/${numero}/jogar${consultaNivel}`,
       );
     },
-    [busca, caminho, comecar, fase.numero, jogo.id, nivel, nivelMapa, router],
+    [busca, caminho, comecar, fase.numero, hrefFase, jogo.id, nivel, nivelMapa, router],
   );
 
   const escolherNivelDoMapa = useCallback(
@@ -513,7 +539,7 @@ export function PartidaJogo({
     prepararSomComemoracao();
     setEtapa({ tipo: "salvando" });
     try {
-      const confirmacao = await concluirJogo(
+      const confirmacao = await cliente.concluir(
         pessoaId,
         jogo.id,
         fase.numero,
@@ -592,6 +618,15 @@ export function PartidaJogo({
     setModalDicaAberto(true);
   }
 
+  function abrirComoJogar() {
+    setComoJogarAberto(true);
+  }
+
+  function fecharBalao() {
+    setModalDicaAberto(false);
+    setComoJogarAberto(false);
+  }
+
   const podeAbrirDica =
     dicaDaPartida != null || (etapa.tipo === "jogando" && dicaPronta);
 
@@ -641,8 +676,8 @@ export function PartidaJogo({
 
       {/* PAL-IM-03: a dica é um balão do mundo do jogo; o Modal só cuida de foco, Esc e leitor de tela. */}
       <Modal.Root
-        opened={modalDicaAberto}
-        onClose={() => setModalDicaAberto(false)}
+        opened={balaoAberto}
+        onClose={fecharBalao}
         centered
         size="md"
         portalProps={camada}
@@ -660,10 +695,14 @@ export function PartidaJogo({
               <h3>Como jogar</h3>
               <p>{jogo.instrucoes}</p>
               {mesaJogando?.conteudo.tipo === "tracado" ? <p>{mesaJogando.conteudo.enunciado}</p> : null}
-              <h3>Dica desta fase</h3>
-              <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
+              {modalDicaAberto ? (
+                <>
+                  <h3>Dica desta fase</h3>
+                  <p role="status">{dicaDaPartida ?? fase.objetivo}</p>
+                </>
+              ) : null}
             </div>
-            <BotaoHud principal onClick={() => setModalDicaAberto(false)} className={estilos.fecharBalao}>
+            <BotaoHud principal onClick={fecharBalao} className={estilos.fecharBalao}>
               Fechar
             </BotaoHud>
           </Modal.Body>
@@ -672,7 +711,7 @@ export function PartidaJogo({
 
       {/* Pausa dos jogos DOM com tempo (DIF): o tempo fica parado e o tabuleiro fica coberto. */}
       <Modal.Root
-        opened={pausaAberta && !pausaPropria && !modalDicaAberto && !mapaAberto}
+        opened={pausaAberta && !pausaPropria && !balaoAberto && !mapaAberto}
         onClose={() => setPausaAberta(false)}
         centered
         size="sm"
@@ -688,7 +727,7 @@ export function PartidaJogo({
                 Continuar
               </BotaoHud>
               {placasDeMesa && (
-                <BotaoHud icone="dica" onClick={abrirDica} disabled={!podeAbrirDica}>
+                <BotaoHud icone="dica" onClick={abrirComoJogar}>
                   Como jogar
                 </BotaoHud>
               )}

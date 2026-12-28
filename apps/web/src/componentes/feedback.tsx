@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, CloseButton, Group, Loader, Stack, Text } from "@mantine/core";
+import { ALVOS, coresPef } from "@/tema/tokens";
 
 type PropsMensagem = {
   erro?: string | null;
@@ -83,12 +84,15 @@ export function MensagemFeedback({
           role="alert"
           aria-live="assertive"
           withCloseButton={false}
+          // Tons de erro do tema (ticket 10): o vermelho claro do Mantine dava título abaixo de 4,5:1.
+          styles={{ root: { background: coresPef.erroFundo }, title: { color: coresPef.erroTexto } }}
         >
           <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
             <Text size="sm" style={{ flex: 1 }}>
               {normalizarTextoErro(erroAtivo)}
             </Text>
             <CloseButton
+              size={ALVOS.minimo}
               aria-label="Dispensar aviso de erro"
               onClick={() => setErroDispensado(true)}
             />
@@ -109,6 +113,7 @@ export function MensagemFeedback({
               {sucessoVisivel}
             </Text>
             <CloseButton
+              size={ALVOS.minimo}
               aria-label="Dispensar confirmação"
               onClick={() => setSucessoVisivel(null)}
             />

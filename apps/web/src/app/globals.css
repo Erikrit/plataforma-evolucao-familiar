@@ -32,6 +32,14 @@ main {
   padding: 1.5rem 1rem 2.5rem;
 }
 
+/* O <main> do AppShell inclui o recuo da barra lateral: com o limite acima, as
+   telas a partir de ~1000 px ficavam com ~330 px úteis (ticket 11). O limite
+   vale para o <main> de cada página, dentro dele. */
+.mantine-AppShell-main {
+  max-width: none;
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   main {
     padding: 1rem 0.85rem 2rem;
@@ -218,18 +226,15 @@ button.secundario {
 }
 
 @media (max-width: 480px) {
-  .cuidados-mobile h1 {
-    font-size: 1.35rem;
-  }
-
   .acoes-relato button {
     min-height: 2.75rem;
   }
 }
 
-/* Guia §2: botão principal com "base" (sombra sólida inferior) para parecer tocável. */
+/* Guia §2: botão principal com "base" (sombra sólida inferior) para parecer tocável.
+   Protótipo 09 v1 (PILOTO-01 ticket 10): base de 4 px. */
 .mantine-Button-root[data-variant="filled"] {
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--button-bg) 70%, var(--navegacao));
   transition:
     transform 0.1s ease,
     box-shadow 0.1s ease;
@@ -261,9 +266,38 @@ button.secundario {
 }
 
 /* Guia §2: alvos de toque com 44×44 px ou mais (menu lateral e campos). */
-.mantine-NavLink-root,
 .mantine-Input-input {
   min-height: 44px;
+}
+
+/* Protótipo 09 v1 (ticket 10): alturas do menu vêm de ALVOS (tokens.ts) pelo resolver do tema. */
+.mantine-NavLink-root {
+  min-height: var(--pef-alvo-menu, 44px);
+}
+
+.mantine-NavLink-children .mantine-NavLink-root {
+  min-height: var(--pef-alvo-submenu, 44px);
+}
+
+/* Cartão inteiro como botão (propsCartaoBotao) ou como link (Início, ticket 11)
+   se eleva sob o ponteiro. */
+.mantine-Card-root[role="button"]:hover,
+a.mantine-Card-root:hover {
+  box-shadow: var(--pef-sombra-alta);
+}
+
+/* O Card zera o contorno: o cartão-link e o cartão-botão (Rotina) precisam do foco
+   visível do teclado (11c: o cartão-botão ficava sem indicador). */
+.mantine-Card-root[role="button"]:focus-visible,
+a.mantine-Card-root:focus-visible {
+  outline: 3px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Gerenciar família no Início (protótipo 09, MOD-06): o contorno tracejado
+   ganha a superfície sob o ponteiro. */
+.pef-gerir-familia:hover {
+  background: var(--mantine-color-white);
 }
 
 /* As setas do NumberInput são <button>: a regra global de botão (2.75rem) as esticava
@@ -274,6 +308,10 @@ button.secundario {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mantine-Button-root[data-variant="filled"]:active:not(:disabled) {
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {

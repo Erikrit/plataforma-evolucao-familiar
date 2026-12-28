@@ -128,3 +128,7 @@ P04 A substitui a seleção antiga de quatro vagas: são os seis protótipos apr
 Conforme `docs/esteira/COMO-USAR.md`, uma sessão por ticket em Claude Code; `/clear` entre tickets. Não criar novo `/planejar` para decisões já aprovadas. QG-2 segue a política da esteira (ticket crítico ou entrega), e QG-3 integral pertence ao fechamento indicado.
 
 **Manutenção:** atualizar este índice **somente quando mudar uma dependência, transferência, cancelamento ou portão**; o estado de execução e fingerprints continuam pertencendo ao `atual.json`. Não copiar a lista de 83 arquivos nem os testes brutos para prompts.
+
+## Revisão de 18/12/2026 — jogos
+
+14 reprovado pelo Presidente. Próximo ticket [14a — auditoria transversal](tickets/piloto-01/14a-recalibracao-jogos.md); depois 14 corrigido/reaceito, 15–18 e 19. REJ-02 A supersedida no bloqueio entre níveis: manter apenas ordem interna, acesso/isolamento e progresso independente. PIL-P03-09..11 rege a nova curva, diagnóstico e correção de todos ativos, sem migração ou reset desnecessário dos dados de teste. QG-2/QG-3 integrais e aceite final no 19.

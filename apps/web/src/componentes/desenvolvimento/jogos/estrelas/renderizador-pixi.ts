@@ -38,7 +38,7 @@ import {
   type PlanoCenario,
   type Tamanho,
 } from "./composicao-trilha";
-import { RAIO_RAPOSA, pedraMovelEm, proximaPedraMovel, type Pedra } from "./simulacao-estrelas";
+import { RAIO_CERCA, RAIO_RAPOSA, passagemAberta, pedraMovelEm, proximaPedraMovel, type Cerca, type Pedra } from "./simulacao-estrelas";
 
 const DURACAO_EXPLOSAO = 0.45;
 /** Raio de desenho da estrela; o tamanho na tela vem de `raioDaEstrela`. */
@@ -195,6 +195,66 @@ function desenharProximoTrecho(raio: number) {
   return pontos;
 }
 
+/** Tempo do contorno nas passagens que mudaram; com movimento reduzido, também espera o próximo comando. */
+const DESTAQUE_PASSAGEM = 2;
+
+/** Cerca viva baixa, na espessura da colisão, de `a` a `b` em unidades do mundo. */
+function desenharCerca(a: readonly [number, number], b: readonly [number, number]) {
+  const espessura = 2 * RAIO_CERCA * LADO_CURTO;
+  const linha = (largura: number, cor: number, alfa = 1) =>
+    ({ width: largura, color: cor, alpha: alfa, cap: "round" as const });
+  const cerca = new Graphics()
+    .moveTo(a[0], a[1] + 3).lineTo(b[0], b[1] + 3).stroke(linha(espessura, COR_SOMBRA, 0.5))
+    .moveTo(...a).lineTo(...b).stroke(linha(espessura, 0x1f262d))
+    .moveTo(...a).lineTo(...b).stroke(linha(espessura - 2.5, 0x4f8a3c));
+  const comprimento = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const folhas = Math.max(1, Math.round(comprimento / 9));
+  for (let k = 0; k <= folhas; k += 1) {
+    const t = k / folhas;
+    cerca.circle(a[0] + (b[0] - a[0]) * t + (k % 2 ? 1.6 : -1.6), a[1] + (b[1] - a[1]) * t - 1.4, 2.6).fill(0x7cbc55);
+  }
+  return cerca;
+}
+
+/**
+ * Passagem, distinguida pela forma (parecer de UX do 14v). Fechada: duas barras cheias cobrem o vão, com um X
+ * maior que a espessura. Aberta: vão limpo, folhas recolhidas a 90° junto dos mourões. O par é marcado no
+ * mourão: círculo no primeiro, quadrado no segundo.
+ */
+function desenharPassagem(a: readonly [number, number], b: readonly [number, number], par: number) {
+  const comprimento = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [ux, uy] = [(b[0] - a[0]) / comprimento, (b[1] - a[1]) / comprimento];
+  const [nx, ny] = [-uy, ux];
+  const ponto = (ao: number, lado: number): [number, number] => [a[0] + ux * ao + nx * lado, a[1] + uy * ao + ny * lado];
+  const madeira = 0xfbe9d0;
+  const escuro = 0x1f262d;
+  const traco = (g: Graphics, de: [number, number], ate: [number, number], largura: number) => {
+    g.moveTo(...de).lineTo(...ate).stroke({ width: largura + 2.4, color: escuro, cap: "round" });
+    g.moveTo(...de).lineTo(...ate).stroke({ width: largura, color: madeira, cap: "round" });
+  };
+  const fechada = new Graphics();
+  for (const lado of [-3.6, 3.6]) traco(fechada, ponto(0, lado), ponto(comprimento, lado), 2.6);
+  const meio = comprimento / 2;
+  traco(fechada, ponto(meio - 9, -9), ponto(meio + 9, 9), 3.4);
+  traco(fechada, ponto(meio - 9, 9), ponto(meio + 9, -9), 3.4);
+  const aberta = new Graphics();
+  for (const ao of [0, comprimento]) traco(aberta, ponto(ao, 0), ponto(ao, 15), 2.6);
+  const mouroes = new Graphics();
+  for (const ao of [0, comprimento]) {
+    const [x, y] = ponto(ao, 0);
+    if (par % 2) mouroes.rect(x - 5, y - 5, 10, 10);
+    else mouroes.circle(x, y, 5.5);
+    mouroes.fill(0xffbc1b).stroke({ width: 1.8, color: escuro });
+  }
+  const destaque = new Graphics();
+  const cantos = [ponto(-9, -13), ponto(comprimento + 9, -13), ponto(comprimento + 9, 13), ponto(-9, 13)];
+  destaque.poly(cantos.flat()).stroke({ width: 2.4, color: COR.marca, join: "round" });
+  destaque.visible = false;
+  const peca = new Container();
+  peca.addChild(fechada, aberta, mouroes, destaque);
+  return { peca, fechada, aberta, destaque };
+}
+
 /** Contorno tracejado branco da dica (protótipo: `outline: 3px dashed white`). */
 function desenharMarcaDica(marca: Graphics, raio: number, traco: number) {
   marca.clear();
@@ -242,6 +302,27 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   const destino = new Graphics();
   destino.visible = false;
   chao.addChild(destino);
+
+  // Cercas (14v): no chão, sob a raposa; redesenhadas quando o campo troca de formato.
+  const camadaCercas = new Container();
+  chao.addChild(camadaCercas);
+  let passagens: (ReturnType<typeof desenharPassagem> & { cerca: Cerca })[] = [];
+  const desenharCercas = () => {
+    for (const antiga of camadaCercas.removeChildren()) antiga.destroy({ children: true });
+    passagens = [];
+    const cercas = fase.cercas ?? [];
+    for (const cerca of [...cercas].sort((x, y) => Number(x.abertaEm != null) - Number(y.abertaEm != null))) {
+      const [x1, y1, x2, y2] = cerca.trecho;
+      const [a, b] = [naCena([x1, y1]), naCena([x2, y2])];
+      if (cerca.abertaEm == null) {
+        camadaCercas.addChild(desenharCerca(a, b));
+        continue;
+      }
+      const passagem = desenharPassagem(a, b, Math.floor(passagens.length / 2));
+      passagens.push({ ...passagem, cerca });
+      camadaCercas.addChild(passagem.peca);
+    }
+  };
 
   for (const [x, y, raio] of fase.pedras) {
     const pedra = desenharPedra(raio * LADO_CURTO);
@@ -346,6 +427,7 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
     }
     // Em pé, a pedra que rola anda na vertical da tela: só as setas giram (o musgo fica em cima).
     if (setas) setas.rotation = campo.formato === "retrato" ? Math.PI / 2 : 0;
+    if (campo.formato !== anterior || (fase.cercas?.length && camadaCercas.children.length === 0)) desenharCercas();
     if (campo.formato !== anterior) {
       for (const { anel } of explosoes.splice(0)) anel.destroy();
     }
@@ -368,6 +450,9 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
   /** Relógio da vida (s): corre desde a abertura, também antes do primeiro toque e na pausa. */
   let relogio = 0;
   let proximaPoeira = 0;
+  /** Última troca das passagens e o comando em curso nela, para o contorno de destaque. */
+  let troca: { em: number; destino: unknown; direcao: unknown; novoComando: boolean } | null = null;
+  let coletadasNasCercas = 0;
   let particulas: Particula[] = [];
   let comParticulas = !movimentoReduzido;
   let vidaAnterior = "";
@@ -460,6 +545,25 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
       halo.alpha = vivo ? 0.8 + 0.2 * Math.sin(relogio * 2.6 + k * 1.7) : 0.9;
       corpo.scale.set(vivo ? 1 + 0.045 * Math.sin(relogio * 2.1 + k) : 1);
     });
+    if (passagens.length > 0) {
+      const total = estado.coletadas.length;
+      if (total !== coletadasNasCercas) {
+        coletadasNasCercas = total;
+        troca = total > 0 ? { em: relogio, destino: estado.destino, direcao: estado.direcao, novoComando: false } : null;
+      }
+      if (troca && ((estado.destino && estado.destino !== troca.destino) || (estado.direcao && estado.direcao !== troca.direcao))) {
+        troca.novoComando = true;
+      }
+      const passou = troca ? relogio - troca.em : Infinity;
+      const destacar = troca != null && (passou < DESTAQUE_PASSAGEM || (movimentoReduzido && !troca.novoComando));
+      for (const { cerca, fechada, aberta, destaque } of passagens) {
+        aberta.visible = passagemAberta(cerca, total);
+        fechada.visible = !aberta.visible;
+        destaque.visible = destacar;
+        destaque.alpha = vivo ? 0.55 + 0.45 * Math.cos(passou * 6) : 1;
+      }
+      alvo.dataset.passagens = passagens.map(({ aberta }) => (aberta.visible ? "aberta" : "fechada")).join(" ");
+    }
     const dica = controlador.dicaEstrela;
     marcaDica.visible = dica != null;
     if (dica != null) {
@@ -556,7 +660,7 @@ export const montarCenaPixi: MontarCenaEstrelas = async (cena) => {
       fonteRaposa.destroy(true);
       brilho.destroy(true);
       painelMedicao?.remove();
-      for (const atributo of ["formato", "campo", "destino", "vida", "quadros", "qualidade", "cenario"]) delete alvo.dataset[atributo];
+      for (const atributo of ["formato", "campo", "destino", "vida", "quadros", "qualidade", "cenario", "passagens"]) delete alvo.dataset[atributo];
     },
   };
 };

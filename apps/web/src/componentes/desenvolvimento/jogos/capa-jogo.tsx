@@ -5,6 +5,7 @@ import { Figura } from "@/componentes/desenvolvimento/jogos/figura";
 import estilos from "@/componentes/desenvolvimento/jogos/jogos.module.css";
 import { carregamentoDaCapa, MOTIVOS_CAPA_JOGOS } from "@/lib/catalogo-visual-jogos";
 // PALCO 08D: recortes 600×400 do cenário de cada jogo (origem em CREDITOS.md).
+import capaCanais from "./arte/capas/canais-jardim.webp";
 import capaCobrinha from "./arte/capas/cobrinha-no-saida.webp";
 import capaEntrega from "./arte/capas/entrega-jardim.webp";
 import capaFeira from "./arte/capas/feira-quintal.webp";
@@ -17,10 +18,12 @@ import capaPontos from "./arte/capas/ligue-pontos.webp";
 import capaMemoria from "./arte/capas/memoria.webp";
 import capaMenorMaior from "./arte/capas/menor-maior.webp";
 import capaOrquestra from "./arte/capas/orquestra-bosque.webp";
+import capaQuebraCabeca from "./arte/capas/quebra-cabeca-clareira.webp";
 import capaSudoku from "./arte/capas/sudoku-figuras.webp";
 import capaTrilha from "./arte/capas/trilha-estrelas.webp";
 
 const CAPAS: Record<string, StaticImageData | string> = {
+  "canais-jardim": capaCanais,
   "cobrinha-no-saida": capaCobrinha,
   "entrega-jardim": capaEntrega,
   "feira-quintal": capaFeira,
@@ -33,6 +36,7 @@ const CAPAS: Record<string, StaticImageData | string> = {
   memoria: capaMemoria,
   "menor-maior": capaMenorMaior,
   "orquestra-bosque": capaOrquestra,
+  "quebra-cabeca-clareira": capaQuebraCabeca,
   "sudoku-figuras": capaSudoku,
   "trilha-estrelas": capaTrilha,
 };

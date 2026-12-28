@@ -2,52 +2,56 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { VisuallyHidden } from "@mantine/core";
-import type { ConteudoLabirinto, PosicaoLabirinto } from "@/lib/api";
+import type { ConteudoLabirinto } from "@/lib/api";
 import type { ContratoTabuleiro } from "./contrato-tabuleiro";
 import { andar, DIRECOES_GRADE, type DirecaoGrade } from "./direcoes-grade";
 import jardim from "./labirinto.module.css";
 import { NoHud } from "./palco-partida";
+import {
+  chavePosicao,
+  dicaLabirinto,
+  entregasPendentes,
+  estadoInicialLabirinto,
+  passoLabirinto,
+  podeAndar,
+  type EstadoLabirinto,
+} from "./regras-labirinto";
 import { palavraPlural, plural } from "@/lib/plural";
 
-function mesmaPosicao(a: PosicaoLabirinto, b: PosicaoLabirinto) {
-  return a.linha === b.linha && a.coluna === b.coluna;
+/** Giro da seta desenhada (aponta para cima) em cada direção. */
+const GIRO_SETA: Record<DirecaoGrade["id"], number> = { cima: 0, direita: 90, baixo: 180, esquerda: 270 };
+
+/** Seta no traço dos ícones do HUD (hud-palco.tsx): mesma família visual dos controles do jogo. */
+function SetaGrade({ direcao }: { direcao: DirecaoGrade["id"] }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      style={{ transform: `rotate(${GIRO_SETA[direcao]}deg)` }}
+    >
+      <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+    </svg>
+  );
 }
 
-function chavePosicao(posicao: PosicaoLabirinto) {
-  return `${posicao.linha}/${posicao.coluna}`;
-}
-
-function podeAndar(mapa: readonly string[], posicao: PosicaoLabirinto) {
-  const celula = mapa[posicao.linha]?.[posicao.coluna];
-  return Boolean(celula && celula !== "#");
-}
-
-function caminhoSugerido(
-  conteudo: ConteudoLabirinto,
-  origem: PosicaoLabirinto,
-  alvo: PosicaoLabirinto,
-) {
-  const fila: { posicao: PosicaoLabirinto; primeira?: DirecaoGrade }[] = [
-    { posicao: origem },
-  ];
-  const visitadas = new Set([chavePosicao(origem)]);
-  for (let i = 0; i < fila.length; i += 1) {
-    const { posicao, primeira } = fila[i];
-    if (mesmaPosicao(posicao, alvo)) return primeira;
-    for (const direcao of DIRECOES_GRADE) {
-      const proxima = andar(posicao, direcao);
-      const chave = chavePosicao(proxima);
-      if (!podeAndar(conteudo.mapa, proxima) || visitadas.has(chave)) continue;
-      visitadas.add(chave);
-      fila.push({ posicao: proxima, primeira: primeira ?? direcao });
-    }
-  }
+function faltamEntregas(faltam: number) {
+  if (faltam === 0) return "Nenhuma entrega pendente.";
+  return `${palavraPlural(faltam, "Falta", "Faltam")} ${plural(faltam, "entrega", "entregas")}.`;
 }
 
 /**
  * Motor de Labirinto no jardim do protótipo aprovado (V2-PALCO 05, lote Labirinto): a raposa da
  * Trilha anda entre sebes até o portão (Caminhos e labirintos) ou passa pelas entregas antes da
  * caixa postal (Entrega no jardim, quando o mapa tem pontos). O cenário vem do tema do título.
+ * O objetivo e o procedimento ficam em Como jogar (PIL-P03-07); no palco, só estado e feedback.
  */
 export function TabuleiroLabirinto({
   conteudo,
@@ -63,17 +67,16 @@ export function TabuleiroLabirinto({
   const final = comEntregas
     ? { nome: "caixa postal", icone: "📬", testid: "caixa-postal" }
     : { nome: "portão", icone: "⚑", testid: "portao" };
-  const [posicao, setPosicao] = useState(conteudo.inicio);
-  const [coletados, setColetados] = useState<string[]>([]);
+  const [estado, setEstado] = useState<EstadoLabirinto>(() => estadoInicialLabirinto(conteudo));
   const [direcao, setDirecao] = useState<"direita" | "esquerda">("direita");
-  const [concluiu, setConcluiu] = useState(false);
-  const [mensagem, setMensagem] = useState(
-    comEntregas ? `Passe pelas entregas e chegue à ${final.nome}.` : `Encontre o ${final.nome}.`,
-  );
+  /** Mensagem de repouso: só a contagem de entregas (vazia no Labirinto). */
+  const contagem = (faltam: number) => (comEntregas ? faltamEntregas(faltam) : "");
+  const [mensagem, setMensagem] = useState(() => contagem(pontos.length));
   const [dica, setDica] = useState<DirecaoGrade["id"] | null>(null);
   const foco = useRef<HTMLDivElement>(null);
-  const estado = useRef({ posicao, coletados });
-  estado.current = { posicao, coletados };
+  // PIL-P03-08: cada passo parte do último passo aceito, mesmo antes de a tela redesenhar.
+  const atual = useRef(estado);
+  const pedidosDica = useRef({ chave: "", nivel: 0 });
 
   useEffect(() => {
     foco.current?.focus();
@@ -81,52 +84,46 @@ export function TabuleiroLabirinto({
 
   useEffect(() => {
     registrarObterDica(() => {
-      const atual = estado.current;
-      const pendente = pontos.find(
-        (ponto) => !atual.coletados.includes(chavePosicao(ponto)),
-      );
-      const alvo = pendente ?? conteudo.chegada;
-      const proxima = caminhoSugerido(conteudo, atual.posicao, alvo);
-      if (!proxima) return null;
-      setDica(proxima.id);
-      const texto = pendente
-        ? `Vá para ${proxima.nome} até a próxima entrega.`
-        : `Tente ir para ${proxima.nome} até ${comEntregas ? "a" : "o"} ${final.nome}.`;
-      setMensagem(texto);
-      return texto;
+      const agora = atual.current;
+      // Dica gradual no mesmo lugar (regra vigente); andar ou entregar volta ao 1º nível.
+      const chave = `${chavePosicao(agora.posicao)}|${agora.coletados.join(",")}`;
+      const pedidos = pedidosDica.current;
+      pedidos.nivel = pedidos.chave === chave ? pedidos.nivel + 1 : 1;
+      pedidos.chave = chave;
+      const gerada = dicaLabirinto(conteudo, agora, pedidos.nivel);
+      if (!gerada) return null;
+      setDica(gerada.direcao);
+      setMensagem(gerada.texto);
+      return gerada.texto;
     });
     return () => registrarObterDica(null);
-  }, [conteudo, pontos, comEntregas, final.nome, registrarObterDica]);
+  }, [conteudo, registrarObterDica]);
 
   function mover(passo: DirecaoGrade) {
-    if (concluiu) return;
-    const destino = andar(posicao, passo);
+    const { estado: proximo, evento } = passoLabirinto(conteudo, atual.current, passo.id);
+    if (evento === "ignorado") return;
     setDica(null);
-    if (!podeAndar(conteudo.mapa, destino)) {
+    if (evento === "parede") {
       setMensagem("Há uma sebe nesse lado.");
       return;
     }
+    atual.current = proximo;
+    setEstado(proximo);
     // DIF: o primeiro passo dá a largada no tempo da tentativa; esbarrar na sebe não conta.
     aoAgir?.();
     if (passo.coluna !== 0) setDirecao(passo.coluna > 0 ? "direita" : "esquerda");
-    const chave = chavePosicao(destino);
-    const entregou =
-      pontos.some((ponto) => mesmaPosicao(ponto, destino)) && !coletados.includes(chave);
-    const novosColetados = entregou ? [...coletados, chave] : coletados;
-    setColetados(novosColetados);
-    setPosicao(destino);
-    const faltam = pontos.length - novosColetados.length;
-    if (mesmaPosicao(destino, conteudo.chegada)) {
-      if (faltam > 0) {
-        setMensagem(`Passe pelas entregas antes de voltar à ${final.nome}.`);
-        return;
-      }
-      setConcluiu(true);
+    const faltam = entregasPendentes(conteudo, proximo).length;
+    if (evento === "cedo") {
+      setMensagem(`Ainda ${faltamEntregas(faltam).toLowerCase()}`);
+    } else if (evento === "concluiu") {
       setMensagem(comEntregas ? "Entregas concluídas!" : `Você encontrou o ${final.nome}!`);
       aoConcluir();
-      return;
+    } else if (evento === "entregou") {
+      setMensagem(`Entrega feita. ${faltamEntregas(faltam)}`);
+    } else {
+      // Andou: some o aviso da sebe ou a dica do passo anterior; fica só a contagem.
+      setMensagem(contagem(faltam));
     }
-    if (entregou) setMensagem(`Entrega feita. Faltam ${faltam}.`);
   }
 
   function peloTeclado(evento: KeyboardEvent<HTMLDivElement>) {
@@ -137,13 +134,14 @@ export function TabuleiroLabirinto({
     mover(passo);
   }
 
+  const { posicao, coletados } = estado;
   const abertas = DIRECOES_GRADE.filter((item) =>
     podeAndar(conteudo.mapa, andar(posicao, item)),
   );
   const casaDaDica = dica
     ? chavePosicao(andar(posicao, DIRECOES_GRADE.find((item) => item.id === dica)!))
     : null;
-  const faltam = pontos.length - coletados.length;
+  const faltam = entregasPendentes(conteudo, estado).length;
   const medidas = {
     "--colunas": conteudo.mapa[0].length,
     "--linhas": conteudo.mapa.length,
@@ -205,19 +203,17 @@ export function TabuleiroLabirinto({
             aria-label={`Mover para ${item.nome}`}
             onClick={() => mover(item)}
           >
-            <span aria-hidden="true">{item.icone}</span>
+            <SetaGrade direcao={item.id} />
           </button>
         ))}
       </div>
       <NoHud lugar="jogo">
-        <p className={jardim.mensagem} role="status">
+        <p className={mensagem ? jardim.mensagem : jardim.status} role="status">
           {mensagem}
           <VisuallyHidden>
             {` Linha ${posicao.linha + 1}, coluna ${posicao.coluna + 1}.`}
             {` ${final.nome[0].toUpperCase()}${final.nome.slice(1)} na linha ${conteudo.chegada.linha + 1}, coluna ${conteudo.chegada.coluna + 1}.`}
-            {comEntregas
-              ? ` ${palavraPlural(faltam, "Falta", "Faltam")} ${plural(faltam, "entrega", "entregas")}.`
-              : ""}
+            {comEntregas ? ` ${faltamEntregas(faltam)}` : ""}
             {` Passagens: ${abertas.map((item) => item.nome).join(", ")}.`}
           </VisuallyHidden>
         </p>

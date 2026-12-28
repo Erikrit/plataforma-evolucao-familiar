@@ -1,13 +1,12 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { rotaFamilia } from "@/lib/rotas-familia";
 import {
   Box,
   Button,
   Checkbox,
-  Container,
   Drawer,
   FileButton,
   Group,
@@ -42,6 +41,7 @@ import {
   CartaoSecao,
   LinhaItem,
   SeloStatus,
+  TelaCuidados,
 } from "@/componentes/familia-viva";
 import {
   atualizarConsulta,
@@ -75,7 +75,13 @@ import {
   seloStatusConsulta,
   type ItemCompromisso,
 } from "@/lib/compromissos-cuidados";
+import {
+  type DadosDaPessoa,
+  dadosDaPessoa,
+  receberDadosDaPessoa,
+} from "@/lib/dados-por-pessoa";
 import { levarAoCampo } from "@/lib/levar-ao-campo";
+import { varsLeituraCuidados } from "@/tema/tokens";
 import {
   podeOrganizarConsultasExames,
   podeVerAnexosCuidados,
@@ -100,8 +106,12 @@ export default function PaginaConsultasExames() {
   const [autenticado, setAutenticado] = useState(false);
   const [familiaId, setFamiliaId] = useState<string | null>(null);
   const [nomePessoa, setNomePessoa] = useState("");
-  const [consultas, setConsultas] = useState<ConsultaLista[]>([]);
-  const [exames, setExames] = useState<ExameLista[]>([]);
+  // 11e: as listas ficam presas à pessoa de quem vieram; ao trocar de pessoa
+  // somem na hora, mesmo que a carga da nova falhe (sem listas = não carregadas).
+  const [listasDaPessoa, setListasDaPessoa] = useState<
+    DadosDaPessoa<{ consultas: ConsultaLista[]; exames: ExameLista[] }>
+  >(null);
+  const pessoaNaTela = useRef(params.pessoaId);
   const [erro, setErro] = useState<string | null>(null);
   const [erroValidacao, setErroValidacao] =
     useState<ErroValidacaoCuidados | null>(null);
@@ -158,16 +168,41 @@ export default function PaginaConsultasExames() {
       listarConsultas(pessoaId),
       listarExames(pessoaId),
     ]);
-    setConsultas(c);
-    setExames(e);
+    setListasDaPessoa((atual) =>
+      receberDadosDaPessoa(atual, pessoaNaTela.current, pessoaId, {
+        consultas: c,
+        exames: e,
+      }),
+    );
   }, []);
 
+  // 11e: ao trocar de pessoa, o estado da anterior (detalhe aberto, download,
+  // anexo pendente, aviso, nome) volta ao inicial ainda na renderização, antes
+  // de qualquer quadro na tela.
+  const [pessoaDoEstado, setPessoaDoEstado] = useState(params.pessoaId);
+  if (pessoaDoEstado !== params.pessoaId) {
+    setPessoaDoEstado(params.pessoaId);
+    setSelecionado(null);
+    setConfirmacaoStatus(null);
+    setDownload(null);
+    setAnexoPendenteId(null);
+    setErroCampoAnexo(null);
+    setSucesso(null);
+    setErro(null);
+    setNomePessoa("");
+    setCarregando(true);
+  }
+
   useEffect(() => {
+    pessoaNaTela.current = params.pessoaId;
+    // 11e: resposta atrasada da pessoa anterior não chega à tela.
+    let ativa = true;
     void (async () => {
       setCarregando(true);
       setErro(null);
       try {
         const me = await obterMe();
+        if (!ativa) return;
         if (!me) {
           setAutenticado(false);
           setErro("Entre na página inicial para ver consultas e exames.");
@@ -179,18 +214,23 @@ export default function PaginaConsultasExames() {
           me.pessoa.familiaId,
           params.pessoaId,
         )) as { nome: string };
+        if (!ativa) return;
         setNomePessoa(perfil.nome);
         await carregar(params.pessoaId);
       } catch (e) {
+        if (!ativa) return;
         setErro(
           e instanceof Error
             ? e.message
             : "Não foi possível carregar consultas e exames.",
         );
       } finally {
-        setCarregando(false);
+        if (ativa) setCarregando(false);
       }
     })();
+    return () => {
+      ativa = false;
+    };
   }, [params.pessoaId, carregar]);
 
   // C1/C2: o relógio de um minuto move a consulta para "Anteriores" e acende o
@@ -200,6 +240,11 @@ export default function PaginaConsultasExames() {
     const relogio = window.setInterval(() => setAgora(new Date()), 60_000);
     return () => window.clearInterval(relogio);
   }, []);
+  const listasAtuais = dadosDaPessoa(listasDaPessoa, params.pessoaId);
+  // 11c: sem listas carregadas (falha), não mostrar "Nenhum compromisso listado".
+  const listaCarregada = listasAtuais !== null;
+  const consultas = useMemo(() => listasAtuais?.consultas ?? [], [listasAtuais]);
+  const exames = useMemo(() => listasAtuais?.exames ?? [], [listasAtuais]);
   // C2: Próximas (crescente) e Anteriores e exames (decrescente).
   const { proximas, anteriores } = useMemo(
     () => dividirCompromissos(consultas, exames, agora),
@@ -400,7 +445,7 @@ export default function PaginaConsultasExames() {
     }
   }
 
-  const podeVer = autenticado && !carregando && !erro?.startsWith("Acesso");
+  const podeVer = autenticado && !carregando && listaCarregada && !erro?.startsWith("Acesso");
   const vazio = proximas.length === 0 && anteriores.length === 0;
   function abrirItem(item: ItemLista, confirmar: "realizada" | null = null) {
     setConfirmacaoStatus(confirmar);
@@ -473,7 +518,7 @@ export default function PaginaConsultasExames() {
           {deste?.fase === "ok" ? deste.texto : null}
         </Text>
         {deste?.fase === "erro" ? (
-          <Text size="sm" c="red" role="alert">
+          <Text size="sm" c="red.9" role="alert">
             {deste.texto}
           </Text>
         ) : null}
@@ -541,7 +586,7 @@ export default function PaginaConsultasExames() {
   const estiloLista = { listStyle: "none", margin: 0, padding: 0 } as const;
 
   return (
-    <Container component="main" size="sm" px={0} className="cuidados-mobile">
+    <TelaCuidados>
       <Stack gap="lg">
         <CabecalhoArea
           area="cuidados"
@@ -752,7 +797,7 @@ export default function PaginaConsultasExames() {
                                   <Button
                                     type="button"
                                     variant="subtle"
-                                    color="red"
+                                    color="red.9"
                                     size="sm"
                                     style={{ minHeight: 44 }}
                                     disabled={enviandoForm}
@@ -782,7 +827,7 @@ export default function PaginaConsultasExames() {
                               </Group>
                             ) : null}
                             {erroCampoAnexo ? (
-                              <Text size="sm" c="red" role="alert">
+                              <Text size="sm" c="red.9" role="alert">
                                 {erroCampoAnexo}
                               </Text>
                             ) : null}
@@ -874,6 +919,8 @@ export default function PaginaConsultasExames() {
           }
           padding="md"
           size={ehCelular ? "auto" : "md"}
+          // O painel fica fora do <main> no DOM: repete a leitura ampliada de Cuidados.
+          style={varsLeituraCuidados}
           closeOnEscape={!acaoGestao && !baixandoAnexo}
           closeOnClickOutside={!acaoGestao && !baixandoAnexo}
         >
@@ -882,9 +929,11 @@ export default function PaginaConsultasExames() {
               <Text fw={600} size="lg">
                 {tituloConsulta(selecionado.consulta)}
               </Text>
-              <Text size="sm" c="dimmed">
-                {seloStatusConsulta(selecionado.consulta, agora).rotulo}
-              </Text>
+              <div>
+                <SeloStatus tom={seloStatusConsulta(selecionado.consulta, agora).tom}>
+                  {seloStatusConsulta(selecionado.consulta, agora).rotulo}
+                </SeloStatus>
+              </div>
               <Text size="sm">{formatarQuando(selecionado.consulta.dataHora)}</Text>
               {selecionado.consulta.profissional ? (
                 <Text size="sm">
@@ -904,7 +953,8 @@ export default function PaginaConsultasExames() {
                         : "Cancelar esta consulta? O registro permanece no histórico."}
                     </Text>
                     <Button
-                      color={confirmacaoStatus === "cancelada" ? "red" : "teal"}
+                      // `cuidados` (6,48:1) no lugar do `teal` (2,55:1); `red.9` no lugar do `red` (3,28:1).
+                      color={confirmacaoStatus === "cancelada" ? "red.9" : "cuidados"}
                       loading={acaoGestao}
                       onClick={() => void confirmarStatus()}
                     >
@@ -931,7 +981,7 @@ export default function PaginaConsultasExames() {
                     </Button>
                     <Button
                       variant="default"
-                      color="red"
+                      color="red.9"
                       onClick={() => setConfirmacaoStatus("cancelada")}
                     >
                       Cancelar consulta
@@ -984,7 +1034,7 @@ export default function PaginaConsultasExames() {
           ) : null}
         </Drawer>
       </Stack>
-    </Container>
+    </TelaCuidados>
   );
 }
 

@@ -1,5 +1,5 @@
 /**
- * Direções de quem anda numa grade (Labirinto e Caminho de cores): seta do teclado, nome para o
+ * Direções de quem anda numa grade (Labirinto): seta do teclado, nome para o
  * leitor de tela, ícone do botão e deslocamento.
  */
 import type { PosicaoLabirinto } from "@/lib/api";

@@ -30,6 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run esteira:validar
       - run: npm run esteira:testar
+      - run: npm run esteira:testar:orquestrador
       - run: npm run db:generate
       - run: npm run lint
       - run: npm run typecheck

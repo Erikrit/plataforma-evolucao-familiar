@@ -1,7 +1,37 @@
 /**
  * Marco 1 — jogos novos que substituem os quatro arquivados (DEV-CAT-M1, ticket 12; pedido de 2026-11-26).
  * 15 fases em três trilhas, duas variantes por fase, aprovadas pela régua; conteúdo gerado e congelado.
+ * Robô com setas, arquivado no V2-PALCO 05B, saiu do catálogo no PILOTO-01, ticket 14p (GOV-JOG-19-14).
  */
+import { CONJUNTOS_ORDENACAO_NIVEIS } from "./catalogo-jogos-ordenacao-niveis.mjs";
+import { GRADES_SUDOKU_NIVEIS } from "./catalogo-jogos-sudoku-niveis-dados.mjs";
+import { comConfiguracoesProprias, comNiveisProprios } from "./niveis-catalogo.mjs";
+
+/**
+ * PILOTO-01, ticket 14e (PIL-P03-09..11): Forme a palavra e Do menor ao maior têm Médio, Difícil e Expert próprios, sem
+ * deslocamento de fase. Sudoku de figuras idem (ticket 14f): grades 6×6 novas em todos os níveis de cima.
+ */
+const NIVEIS_PROPRIOS = {
+  "sudoku-figuras": comNiveisDoSudoku,
+  "forme-palavra": comConjuntosProprios,
+  "menor-maior": comConjuntosProprios,
+};
+
+function comConjuntosProprios(jogo) {
+  return comNiveisProprios(jogo, "conjuntos", CONJUNTOS_ORDENACAO_NIVEIS[jogo.id]);
+}
+
+/** Figuras das fases 6×6 do Fácil, em rodízio defasado: na mesma fase, cada nível mostra um conjunto diferente. */
+function comNiveisDoSudoku(jogo) {
+  const conjuntos = jogo.fases.map((f) => f.configuracao).filter((c) => c.tamanho === 6).map((c) => c.simbolos);
+  const defasagem = { medio: 0, dificil: 3, expert: 7 };
+  return comConfiguracoesProprias(jogo, (nivel, i) => ({
+    tamanho: 6,
+    simbolos: conjuntos[(i + defasagem[nivel]) % conjuntos.length],
+    grades: GRADES_SUDOKU_NIVEIS[nivel][i],
+  }));
+}
+
 export const CATALOGO_JOGOS_MARCO1_E5 = [
   {
     id: "sudoku-figuras",
@@ -18,8 +48,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 4 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 4,
@@ -80,8 +110,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 5 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 4,
@@ -142,8 +172,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 6 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 4,
@@ -204,8 +234,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 7 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 4,
@@ -266,8 +296,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "Sudoku 4×4",
-        objetivo: "Complete as 8 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 4,
@@ -328,8 +358,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 12 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -386,7 +416,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
             },
             {
               inicial: [
-                "5.634.",
+                ".1634.",
                 ".32.61",
                 "..54..",
                 "143256",
@@ -408,8 +438,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 14 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -488,8 +518,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 16 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -568,8 +598,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 18 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -648,8 +678,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 20 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 6,
@@ -728,8 +758,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 21 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -768,10 +798,10 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
           grades: [
             {
               inicial: [
-                "....56",
+                "4...56",
                 "52...3",
                 "..56..",
-                ".6134.",
+                ".61.4.",
                 "1.4..2",
                 "....3."
               ],
@@ -808,8 +838,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 22 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "simples",
         configuracao: {
           tamanho: 6,
@@ -888,8 +918,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 23 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -968,8 +998,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 24 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "media",
         configuracao: {
           tamanho: 6,
@@ -1048,8 +1078,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "Sudoku 6×6",
-        objetivo: "Complete as 25 casas vazias sem repetir figura na linha, na coluna nem no bloco.",
+        titulo: "Mosaico de figuras",
+        objetivo: "Complete as casas vazias sem repetir figura na linha, na coluna nem no bloco.",
         dificuldade: "avancada",
         configuracao: {
           tamanho: 6,
@@ -1132,7 +1162,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
     nome: "Forme a palavra",
     descricao: "Ordene as letras para escrever o nome da figura.",
     categoria: "linguagem",
-    instrucoes: "Olhe a figura e toque nas letras na ordem certa. Nas fases maiores, algumas letras sobram. Use Desfazer se precisar.",
+    instrucoes: "Olhe a figura e toque nas letras na ordem certa. Em algumas fases, sobram letras. Use Desfazer se precisar.",
     tipoMecanica: "ordenacao",
     versao: 1,
     faixaEtariaMin: 5,
@@ -1142,8 +1172,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "3 letras",
-        objetivo: "Forme a palavra com 3 letras.",
+        titulo: "Primeiras palavras",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1193,8 +1223,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "4 letras",
-        objetivo: "Forme a palavra com 4 letras.",
+        titulo: "Letra por letra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1256,8 +1286,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "4 letras",
-        objetivo: "Forme a palavra com 4 letras.",
+        titulo: "Olhar e escrever",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1317,8 +1347,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "5 letras",
-        objetivo: "Forme a palavra com 5 letras.",
+        titulo: "Som e letra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1390,8 +1420,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "5 letras",
-        objetivo: "Forme a palavra com 5 letras.",
+        titulo: "Palavra inteira",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1461,8 +1491,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 letras e 1 sobra",
-        objetivo: "Forme a palavra com 5 letras; uma letra sobra.",
+        titulo: "Letras parecidas",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1548,8 +1578,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "6 letras e 1 sobra",
-        objetivo: "Forme a palavra com 6 letras; uma letra sobra.",
+        titulo: "Ouvir a palavra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -1645,8 +1675,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 letras e 1 sobra",
-        objetivo: "Forme a palavra com 6 letras; uma letra sobra.",
+        titulo: "Escolher a letra certa",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1740,8 +1770,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "6 letras e 2 sobras",
-        objetivo: "Forme a palavra com 6 letras; 2 letras sobram.",
+        titulo: "Escrita atenta",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1847,8 +1877,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 letras e 2 sobras",
-        objetivo: "Forme a palavra com 7 letras; 2 letras sobram.",
+        titulo: "Palavras mais longas",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1964,8 +1994,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "7 letras e 2 sobras",
-        objetivo: "Forme a palavra com 7 letras; 2 letras sobram.",
+        titulo: "Sons parecidos",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2079,8 +2109,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "7 letras e 3 sobras",
-        objetivo: "Forme a palavra com 7 letras; 3 letras sobram.",
+        titulo: "Oficina cheia",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2206,8 +2236,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "8 letras e 3 sobras",
-        objetivo: "Forme a palavra com 8 letras; 3 letras sobram.",
+        titulo: "Letra no lugar",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2343,8 +2373,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "8 letras e 3 sobras",
-        objetivo: "Forme a palavra com 8 letras; 3 letras sobram.",
+        titulo: "Escrever sem pressa",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2478,8 +2508,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "9 letras e 3 sobras",
-        objetivo: "Forme a palavra com 9 letras; 3 letras sobram.",
+        titulo: "Grande palavra",
+        objetivo: "Escreva o nome da figura com as letras na ordem certa.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -2629,7 +2659,7 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
     nome: "Do menor ao maior",
     descricao: "Coloque os números em ordem, do menor para o maior.",
     categoria: "numeros",
-    instrucoes: "Toque nos números do menor para o maior. Use Desfazer se precisar.",
+    instrucoes: "Toque nos números do menor para o maior. Se o pedido tiver um limite, deixe de fora os números que não cabem nele. Use Desfazer se precisar.",
     tipoMecanica: "ordenacao",
     versao: 1,
     faixaEtariaMin: 5,
@@ -2639,8 +2669,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "3 números",
-        objetivo: "Ordene 3 números do menor para o maior.",
+        titulo: "Primeiros números",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2692,8 +2722,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "3 números",
-        objetivo: "Ordene 3 números do menor para o maior.",
+        titulo: "Quem vem antes",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -2743,8 +2773,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "4 números",
-        objetivo: "Ordene 4 números do menor para o maior.",
+        titulo: "Números na pista",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2806,8 +2836,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "4 números",
-        objetivo: "Ordene 4 números do menor para o maior.",
+        titulo: "Comparar com calma",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -2867,8 +2897,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "5 números",
-        objetivo: "Ordene 5 números do menor para o maior.",
+        titulo: "Números próximos",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -2940,8 +2970,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 números",
-        objetivo: "Ordene 5 números do menor para o maior.",
+        titulo: "Algarismo por algarismo",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3011,8 +3041,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "6 números",
-        objetivo: "Ordene 6 números do menor para o maior.",
+        titulo: "Fila que cresce",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3094,8 +3124,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 números",
-        objetivo: "Ordene 6 números do menor para o maior.",
+        titulo: "Quase iguais",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3175,8 +3205,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "7 números",
-        objetivo: "Ordene 7 números do menor para o maior.",
+        titulo: "Da esquerda para a direita",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3268,8 +3298,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 números",
-        objetivo: "Ordene 7 números do menor para o maior.",
+        titulo: "Números maiores",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -3359,8 +3389,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "8 números",
-        objetivo: "Ordene 8 números do menor para o maior.",
+        titulo: "Olhar cada casa",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3462,8 +3492,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "8 números",
-        objetivo: "Ordene 8 números do menor para o maior.",
+        titulo: "Placas parecidas",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -3563,8 +3593,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "9 números",
-        objetivo: "Ordene 9 números do menor para o maior.",
+        titulo: "Ordem atenta",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3676,8 +3706,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "9 números",
-        objetivo: "Ordene 9 números do menor para o maior.",
+        titulo: "Pista comprida",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -3787,8 +3817,8 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "10 números",
-        objetivo: "Ordene 10 números do menor para o maior.",
+        titulo: "Grande ordem",
+        objetivo: "Ordene os números pedidos, do menor para o maior.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -3908,536 +3938,5 @@ export const CATALOGO_JOGOS_MARCO1_E5 = [
         }
       }
     ]
-  },
-  {
-    id: "robo-setas",
-    nome: "Robô com setas",
-    descricao: "Planeje todas as setas antes de o robô andar.",
-    categoria: "raciocinio",
-    instrucoes: "Toque nas setas para montar o caminho; tocar a mesma seta soma uma casa. Depois toque em Executar.",
-    tipoMecanica: "robo",
-    versao: 1,
-    faixaEtariaMin: 5,
-    faixaEtariaMax: 12,
-    ordemEditorial: 12,
-    // V2-PALCO 05B: arquivado por sobreposição com os percursos do jardim; fases e conquistas preservadas, sem novas partidas.
-    ativo: false,
-    fases: [
-      {
-        numero: 1,
-        trilha: "pequenos",
-        titulo: "1 curva",
-        objetivo: "Monte as setas para o robô fazer 1 curva e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#####",
-              "#I..#",
-              "###.#",
-              "#..F#",
-              "#####"
-            ],
-            [
-              "#####",
-              "#I#.#",
-              "#.#.#",
-              "#..F#",
-              "#####"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 2,
-        trilha: "pequenos",
-        titulo: "2 curvas",
-        objetivo: "Monte as setas para o robô fazer 2 curvas e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#######",
-              "#I..#.#",
-              "###.#.#",
-              "#F....#",
-              "#######"
-            ],
-            [
-              "#######",
-              "#I#..F#",
-              "#.###.#",
-              "#.....#",
-              "#######"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 3,
-        trilha: "pequenos",
-        titulo: "3 curvas",
-        objetivo: "Monte as setas para o robô fazer 3 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "#######",
-              "#I..#F#",
-              "###.#.#",
-              "#.#...#",
-              "#.###.#",
-              "#.....#",
-              "#######"
-            ],
-            [
-              "#######",
-              "#I#..F#",
-              "#.#.#.#",
-              "#...#.#",
-              "#####.#",
-              "#.....#",
-              "#######"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 4,
-        trilha: "pequenos",
-        titulo: "4 curvas",
-        objetivo: "Monte as setas para o robô fazer 4 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "#######",
-              "#I....#",
-              "#####.#",
-              "#.....#",
-              "#.#####",
-              "#..F..#",
-              "#######"
-            ],
-            [
-              "#######",
-              "#I#...#",
-              "#.###.#",
-              "#...#F#",
-              "###.#.#",
-              "#.....#",
-              "#######"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 5,
-        trilha: "pequenos",
-        titulo: "5 curvas",
-        objetivo: "Monte as setas para o robô fazer 5 curvas e chegar.",
-        dificuldade: "avancada",
-        configuracao: {
-          mapas: [
-            [
-              "#########",
-              "#I..#...#",
-              "###.#.#.#",
-              "#.#.#.#F#",
-              "#.#.#.#.#",
-              "#.....#.#",
-              "#########"
-            ],
-            [
-              "#########",
-              "#I#..F..#",
-              "#.#.#####",
-              "#.#.....#",
-              "#.#####.#",
-              "#.......#",
-              "#########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 6,
-        trilha: "medios",
-        titulo: "6 curvas",
-        objetivo: "Monte as setas para o robô fazer 6 curvas e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#########",
-              "#I....#.#",
-              "#####.#.#",
-              "#.....#.#",
-              "#.#####.#",
-              "#.#..F#.#",
-              "#.#.#.#.#",
-              "#...#...#",
-              "#########"
-            ],
-            [
-              "#########",
-              "#I..#F..#",
-              "###.###.#",
-              "#.#...#.#",
-              "#.###.#.#",
-              "#...#...#",
-              "#.#####.#",
-              "#.......#",
-              "#########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 7,
-        trilha: "medios",
-        titulo: "7 curvas",
-        objetivo: "Monte as setas para o robô fazer 7 curvas e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#########",
-              "#I#.....#",
-              "#.#.###.#",
-              "#...#.#.#",
-              "#####.#.#",
-              "#..F..#.#",
-              "#.#####.#",
-              "#.......#",
-              "#########"
-            ],
-            [
-              "#########",
-              "#I#..F..#",
-              "#.#.###.#",
-              "#.#.#...#",
-              "#.###.#.#",
-              "#...#.#.#",
-              "###.#.#.#",
-              "#.....#.#",
-              "#########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 8,
-        trilha: "medios",
-        titulo: "8 curvas",
-        objetivo: "Monte as setas para o robô fazer 8 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "###########",
-              "#I..#.....#",
-              "###.#####.#",
-              "#.#.#...#.#",
-              "#.#.#.#.#.#",
-              "#...#.#.#.#",
-              "#.###.#.#.#",
-              "#.....#..F#",
-              "###########"
-            ],
-            [
-              "###########",
-              "#I..#.....#",
-              "###.#.#####",
-              "#...#..F..#",
-              "#.#######.#",
-              "#.......#.#",
-              "#######.#.#",
-              "#.........#",
-              "###########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 9,
-        trilha: "medios",
-        titulo: "9 curvas",
-        objetivo: "Monte as setas para o robô fazer 9 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "###########",
-              "#I......#.#",
-              "#######.#.#",
-              "#....F#...#",
-              "#####.###.#",
-              "#.....#...#",
-              "#.#####.###",
-              "#.......#.#",
-              "#.#######.#",
-              "#.........#",
-              "###########"
-            ],
-            [
-              "###########",
-              "#I..#.....#",
-              "###.#####.#",
-              "#.#...#...#",
-              "#.###.#.###",
-              "#.....#..F#",
-              "#.#######.#",
-              "#.#.......#",
-              "#.#####.#.#",
-              "#.......#.#",
-              "###########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 10,
-        trilha: "medios",
-        titulo: "10 curvas",
-        objetivo: "Monte as setas para o robô fazer 10 curvas e chegar.",
-        dificuldade: "avancada",
-        configuracao: {
-          mapas: [
-            [
-              "###########",
-              "#I..#.....#",
-              "###.###.#.#",
-              "#...#...#.#",
-              "#.###.###.#",
-              "#.#F..#...#",
-              "#.###.#####",
-              "#...#.....#",
-              "###.#####.#",
-              "#.........#",
-              "###########"
-            ],
-            [
-              "###########",
-              "#I..#.....#",
-              "###.#####.#",
-              "#...#...#.#",
-              "#.###.#.#.#",
-              "#.....#.#.#",
-              "#######.#.#",
-              "#..F..#.#.#",
-              "#.###.#.#.#",
-              "#...#.....#",
-              "###########"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 11,
-        trilha: "grandes",
-        titulo: "11 curvas",
-        objetivo: "Monte as setas para o robô fazer 11 curvas e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#############",
-              "#I#F..#.....#",
-              "#.#.#.#.###.#",
-              "#.#.#...#.#.#",
-              "#.#####.#.#.#",
-              "#.....#...#.#",
-              "#####.###.#.#",
-              "#.....#...#.#",
-              "#.#########.#",
-              "#...........#",
-              "#############"
-            ],
-            [
-              "#############",
-              "#I....#.#...#",
-              "#####.#.#.#.#",
-              "#.....#...#.#",
-              "#.#########.#",
-              "#.........#.#",
-              "#########.#.#",
-              "#.....#...#.#",
-              "#.#.###.###.#",
-              "#F#.........#",
-              "#############"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 12,
-        trilha: "grandes",
-        titulo: "12 curvas",
-        objetivo: "Monte as setas para o robô fazer 12 curvas e chegar.",
-        dificuldade: "simples",
-        configuracao: {
-          mapas: [
-            [
-              "#############",
-              "#I......#...#",
-              "#######.###.#",
-              "#.....#...#.#",
-              "#.#.#####.#.#",
-              "#.#...#...#.#",
-              "#.###.#.###.#",
-              "#..F#.#.#...#",
-              "###.#.#.#.#.#",
-              "#...#...#.#.#",
-              "#.#########.#",
-              "#...........#",
-              "#############"
-            ],
-            [
-              "#############",
-              "#I#.........#",
-              "#.###.#####.#",
-              "#.#...#.....#",
-              "#.#.###.#####",
-              "#.#...#.#..F#",
-              "#.###.#.###.#",
-              "#.....#.....#",
-              "###########.#",
-              "#.....#...#.#",
-              "#.###.#.#.#.#",
-              "#...#...#...#",
-              "#############"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 13,
-        trilha: "grandes",
-        titulo: "13 curvas",
-        objetivo: "Monte as setas para o robô fazer 13 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "#############",
-              "#I....#...#.#",
-              "#####.#.#.#.#",
-              "#...#.#.#...#",
-              "#.#.#.#.###.#",
-              "#.#.#...#...#",
-              "#.#######.###",
-              "#..F....#.#.#",
-              "###.###.#.#.#",
-              "#...#...#.#.#",
-              "#.#######.#.#",
-              "#...........#",
-              "#############"
-            ],
-            [
-              "#############",
-              "#I#.........#",
-              "#.#.#######.#",
-              "#.#...#...#.#",
-              "#.#####.#.#.#",
-              "#...#...#...#",
-              "###.#.#####.#",
-              "#.#.#.#.#F..#",
-              "#.#.#.#.#.###",
-              "#...#.#...#.#",
-              "#.###.#.###.#",
-              "#.....#.....#",
-              "#############"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 14,
-        trilha: "grandes",
-        titulo: "14 curvas",
-        objetivo: "Monte as setas para o robô fazer 14 curvas e chegar.",
-        dificuldade: "media",
-        configuracao: {
-          mapas: [
-            [
-              "###############",
-              "#I..#....F....#",
-              "###.#.#####.###",
-              "#.#.#.....#...#",
-              "#.#.#####.###.#",
-              "#.#.#...#.#...#",
-              "#.#.#.#.#.#.#.#",
-              "#.#...#.#.#.#.#",
-              "#.#####.###.#.#",
-              "#.....#.#...#.#",
-              "#.#.###.#.###.#",
-              "#.#.......#...#",
-              "###############"
-            ],
-            [
-              "###############",
-              "#I....#.......#",
-              "#####.#####.#.#",
-              "#...#.......#.#",
-              "###.#########.#",
-              "#..F....#.....#",
-              "#.#######.#####",
-              "#.......#.....#",
-              "#.#####.#####.#",
-              "#.#...#.....#.#",
-              "#.#.#.#.#####.#",
-              "#...#.#.......#",
-              "###############"
-            ]
-          ]
-        }
-      },
-      {
-        numero: 15,
-        trilha: "grandes",
-        titulo: "15 curvas",
-        objetivo: "Monte as setas para o robô fazer 15 curvas e chegar.",
-        dificuldade: "avancada",
-        configuracao: {
-          mapas: [
-            [
-              "###############",
-              "#I#...#.#..F..#",
-              "#.#.#.#.#.###.#",
-              "#...#.#.#...#.#",
-              "#####.#.###.#.#",
-              "#.#...#.#...#.#",
-              "#.#.###.#.###.#",
-              "#.#.#.......#.#",
-              "#.#.#######.#.#",
-              "#.#.....#...#.#",
-              "#.#####.#####.#",
-              "#.....#.#...#.#",
-              "#.###.#.#.#.#.#",
-              "#...#.....#...#",
-              "###############"
-            ],
-            [
-              "###############",
-              "#I..#.........#",
-              "###.#####.###.#",
-              "#...#...#...#.#",
-              "#.###.#.###.#.#",
-              "#.#...#.....#F#",
-              "#.#.#########.#",
-              "#...#...#.....#",
-              "#####.###.#####",
-              "#...#.....#...#",
-              "#.###.#####.#.#",
-              "#...#.#...#.#.#",
-              "#.#.#.#.#.#.#.#",
-              "#.#.....#...#.#",
-              "###############"
-            ]
-          ]
-        }
-      }
-    ]
   }
-];
+].map((jogo) => NIVEIS_PROPRIOS[jogo.id](jogo));

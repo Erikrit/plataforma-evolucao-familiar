@@ -1,16 +1,20 @@
 [
+  "acessibilidade-inclusao.md",
   "arquitetura-produto.md",
   "auditor-produto.md",
   "desenvolvimento-infantil.md",
-  "diretor-produto.md",
   "especialista-jogos.md",
   "experiencia-familiar.md",
+  "gestao-produto.md",
   "guardiao-produto.md",
-  "inclusao-seguranca.md",
+  "operacao-infra.md",
   "pedagogia.md",
   "pesquisa-cientifica.md",
+  "qa-testes.md",
   "revisor-especificacao.md",
   "revisor-padroes.md",
+  "saude-cuidados.md",
+  "seguranca-privacidade.md",
   "ux-ui.md",
   "verificador.md"
 ]
