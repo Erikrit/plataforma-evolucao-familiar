@@ -4,16 +4,16 @@
 
 ## Fontes donas
 
-- `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 (mínimo por bloco), §2 (sinais na partida), §6 (regra de consulta), §7 (o que depende de profissional).
+- `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 (mínimo por idade), §2 (sinais na partida), §6 (regra de consulta), §7 (o que depende de profissional).
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §15 — DEV-CAT-P02..P07.
 - `docs/produto/v3/DOSSIE.md` §2, §25–26 — recorte 5–7 e observação sem rótulo.
 
 ## Decisões vigentes
 
-- Perfil mínimo aprovado em 22/12/2026 como hipótese de projeto: cada valor é o teto de exigência do Fácil no início do bloco; descreve a **oferta**, não mede a criança.
+- Perfil mínimo aprovado em 22/12/2026 como hipótese de projeto: cada valor é o teto de exigência dos níveis daquela idade; descreve a **oferta**, não mede a criança.
 - Dimensões do mínimo: passos à frente, itens na memória, regras simultâneas, leitura, números, alvo de toque, duração da fase, ajuda do adulto (valores e marcas FONTE/HIP-T/HIP no §1).
 - Sinais "fácil / adequado / difícil demais" servem para revisar a **fase**, nunca para avaliar a criança (§2).
-- Blocos dos jogos 7–9, 10–12, 13–15; faixas das Atividades Reais 5–6, 7–9, 10–12.
+- GOV-JOG-28-03 — idade dos jogos pelo nível: Fácil e Médio 7–9, Difícil 10–12, Expert 13–15; faixas das Atividades Reais 5–6, 7–9, 10–12.
 - O app não filtra jogos por idade nem ajusta nível sozinho (P04 vigente).
 - Data de nascimento obrigatória para usar Desenvolvimento (DEV-CAT-P05).
 - Cobrinha (conceito 14y) mantém a dificuldade aprovada.
@@ -21,11 +21,11 @@
 
 ## Faixa padrão
 
-**Decide sozinho (L1/L2):** se uma fase, atividade ou experiência respeita o mínimo do bloco ou faixa; variantes para ritmos diferentes; duração e pausas; tipo de apoio do adulto; ajuste fino de valores marcados HIP com justificativa registrada.
+**Decide sozinho (L1/L2):** se uma fase, atividade ou experiência respeita o mínimo da idade do nível ou da faixa; variantes para ritmos diferentes; duração e pausas; tipo de apoio do adulto; ajuste fino de valores marcados HIP com justificativa registrada.
 
 **Consulta antes:** objetivo de aprendizagem → pedagogia; valor sem fonte que vai virar regra → pesquisa-cientifica; mecânica e curva → especialista-jogos; barreira de acesso → acessibilidade-inclusao.
 
-**Para no Presidente (GOV-AG-03):** mudar a régua de blocos ou faixas; qualquer recurso que meça, classifique ou compare crianças; fechamento de versão.
+**Para no Presidente (GOV-AG-03):** mudar a régua de idades dos níveis ou das faixas; qualquer recurso que meça, classifique ou compare crianças; fechamento de versão.
 
 ## Armadilhas
 

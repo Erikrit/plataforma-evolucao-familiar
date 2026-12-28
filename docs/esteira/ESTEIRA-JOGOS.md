@@ -21,6 +21,21 @@ Aprovação do Presidente em 22/12/2026 para os tickets **14u e 14v**, no fluxo 
 
 Para cada piloto, usar a ficha ou resumo de encerramento já previsto para registrar chamadas de agentes, tokens reportados pela ferramenta, tempo total, tempo de testes e tempo de leitura/revisão quando mensuráveis, além de retrabalho por causa. Registrar indisponibilidade de métricas. O 14w compara dados com a rodada anterior onde houver base comparável e verifica se a cobertura e as provas de qualidade foram preservadas.
 
+### GOV-JOG-28-02
+
+Decisão do Presidente em 28/12/2026. Prevalece sobre a sequência do §5 onde divergir.
+
+1. **Curadoria depois da V3 do produto.** O 14w e tudo que depende dele ficam adiados: a V3 vai ligar os jogos digitais às atividades reais e deve mudar os jogos. O 14 também fica adiado, com as pendências preservadas no ticket.
+2. **Prioridade agora:** concluir a EST-V3 e validar os 15 agentes.
+3. **Trilha das Estrelas:** o conceito de abrir e fechar passagens fica **a rever**. O aceite L2 do 14v não autoriza levá-lo ao catálogo.
+4. **Limite de 3 estrelas (pergunta do 14v):** sem mudança; vale a regra atual.
+
+A evidência para a curadoria está no [14w](tickets/piloto-01/14w-curadoria-jogos.md#evidência-para-a-curadoria-gov-jog-28-02). Fechar o PILOTO-01 sem os jogos adiados é pergunta aberta no [19](tickets/piloto-01/19-fechamento-piloto.md).
+
+### GOV-JOG-28-03
+
+Decisão do Presidente em 28/12/2026: a idade dos jogos digitais vem do nível. Fácil e Médio, 7–9 anos; Difícil, 10–12; Expert, 13–15. Regra completa no [perfil mínimo, §3](../modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md#3-regra-editorial-única).
+
 ## 2. Fluxo por jogo (uma ficha versionada e um dono)
 
 | Etapa | Responsável e resultado verificável |

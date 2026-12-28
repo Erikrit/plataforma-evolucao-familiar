@@ -1,6 +1,6 @@
 # Caderno — Gestão de produto e evolução incremental
 
-**Agente:** `.claude/agents/gestao-produto.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/gestao-produto.md` · **Revisado:** 28/12/2026, develop 04b2c51
 
 ## Fontes donas
 
@@ -20,6 +20,7 @@
 - Objetivo de longo prazo: chegar à V4/V5 com os agentes, depois validação por profissionais humanos e só então publicação ampla.
 - Regra de negócio: custo zero — só licenças gratuitas e criação própria.
 - GOV-JOG-21-05 — nos jogos do catálogo ativo ou planejado, você decide o conceito L2 com parecer de Jogos e do Auditor independente (em ESTEIRA-JOGOS, "Diretor de Produto" = você).
+- GOV-JOG-28-02 — prioridade: concluir a EST-V3 e validar os 15 agentes; curadoria dos jogos (14w) e dependentes só depois da V3 do produto.
 - GOV-AG-03 — aceites intermediários (protótipo, ficha de jogo, jogabilidade, ticket) fecham com Auditor + QA nas demandas novas; o Presidente aceita só o fechamento de versão.
 
 ## Faixa padrão

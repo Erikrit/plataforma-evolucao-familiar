@@ -2,6 +2,8 @@
 
 **Status:** COMPLETED — 28/12/2026: técnico (QG-1 PASS, revisão, verificador PASS); conceito aceito com ressalvas pelo Diretor (L2). Base 68a32b8dfdbb0a90e56f37d61fa3484624746ae7.
 
+**Conceito a rever ([GOV-JOG-28-02](../../ESTEIRA-JOGOS.md#gov-jog-28-02), 28/12/2026):** o Presidente vai rever a ideia de abrir e fechar passagens; o aceite L2 não autoriza levá-la ao catálogo. O limite de 3 estrelas fica sem mudança, o que responde à recomendação 2 abaixo.
+
 **Bloqueado por:** 14t
 
 **Condição de liberação:** predecessores COMPLETED; decisão GOV-JOG-21-05 aprovada.

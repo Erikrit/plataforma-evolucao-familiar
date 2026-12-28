@@ -1,6 +1,8 @@
 # 14 — Integrar Quebra-cabeça da Clareira
 
-**Status:** PENDING_HUMAN — 19/12/2026, reexecução sobre bb78db1; técnico concluído (QG-1 PASS 9/9 sha256:0292554f75e4…, verificador PASS, fingerprint conferido). Pendente: ajustes focais 14o, reaceite individual do Presidente no celular e J2D-VIS-ACE-01..03. As três decisões técnicas de Para o Produto foram resolvidas em L2 (GOV-JOG-19-09..11). Execução de 18/12 (3d6d817) reprovada, histórico.
+**Status:** BLOCKED — adiado para depois da V3 ([GOV-JOG-28-02](../../ESTEIRA-JOGOS.md#gov-jog-28-02), 28/12/2026). As pendências abaixo continuam valendo.
+
+**Situação ao adiar (era PENDING_HUMAN):** 19/12/2026, reexecução sobre bb78db1; técnico concluído (QG-1 PASS 9/9 sha256:0292554f75e4…, verificador PASS, fingerprint conferido). Pendente: ajustes focais 14o, reaceite individual do Presidente no celular e J2D-VIS-ACE-01..03. As três decisões técnicas de Para o Produto foram resolvidas em L2 (GOV-JOG-19-09..11). Execução de 18/12 (3d6d817) reprovada, histórico.
 **QG-2:** PENDENTE_ENTREGA
 
 **Bloqueado por:** 13, 01, 02, 03, 04, 05, 06, 14a, 14o

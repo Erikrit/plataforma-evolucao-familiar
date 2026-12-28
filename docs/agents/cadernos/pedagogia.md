@@ -5,14 +5,14 @@
 ## Fontes donas
 
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §12 (Atividades Reais), §15 (catálogo ampliado, DEV-CAT-P01..P09, régua de qualidade).
-- `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por bloco dos jogos, ficha §4, regra de consulta §6.
+- `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por idade dos jogos, ficha §4, regra de consulta §6.
 - `docs/produto/v3/DOSSIE.md` §3 (régua N1–N4), §4 (pilares), §16 (metodologia), §21 e §26 (primeira trilha e fatia).
 - `docs/produto/v3/ATIVIDADES.md` — LEI-01..03, VID-01..02, JOGO-REF.
 
 ## Decisões vigentes
 
 - Atividades Reais: público 5 a 12 anos em três faixas (5–6, 7–9, 10–12) — DEV-CAT-P02.
-- Jogos digitais: blocos 7–9, 10–12 e 13–15 (Bloco 1 = fases 1–5, 2 = 6–10, 3 = 11–15); "bloco" nos jogos, "faixa" nas atividades (`docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md`, 22/12).
+- Jogos digitais: a idade vem do nível, Fácil e Médio 7–9, Difícil 10–12, Expert 13–15; "nível" nos jogos, "faixa" nas atividades (GOV-JOG-28-03, 28/12).
 - Áreas: as seis vigentes + Números — DEV-CAT-P08. Sugestões: até cinco por vez — DEV-CAT-P09.
 - Leitura: enunciado curto lido pelo adulto junto, sobretudo 5–6; sem narração por voz — DEV-CAT-P07.
 - V3: competência com ID estável, compartilhável entre trilhas (SEQ-01 = organizar e recontar acontecimentos em sequência); relação de apoio ≠ dependência; dependências explícitas e acíclicas (§25.2).
@@ -34,4 +34,4 @@
 - Contar participação como domínio.
 - Pré-requisito inventado pela ordem da lista.
 - Afirmar alfabetização ou competência certificada (V3-CA08 proíbe).
-- Confundir faixa das atividades com bloco dos jogos.
+- Confundir faixa das atividades com nível dos jogos.

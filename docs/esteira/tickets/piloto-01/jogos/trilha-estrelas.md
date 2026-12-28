@@ -2,6 +2,8 @@
 
 **APROVADA COM AJUSTES pelo Presidente em 28/12/2026 (GOV-JOG-28-01).** [Ticket 14v](../14v-piloto-trilha.md). Especialista em Jogos, 23/12/2026. Medido em F1, F6, F8, F11 e F15 (`3931a61`). Valor proposto é hipótese a provar no protótipo. **Conceito aceito pelo Diretor, com ressalvas:** [resultado](../14v-piloto-trilha.md#resultado-28122026).
 
+> **Régua trocada em 28/12/2026 (GOV-JOG-28-03):** a idade agora vem do nível, não da fase. As colunas por bloco abaixo são o registro do piloto 14v; refazer pela regra nova antes de qualquer retomada.
+
 **Habilidade:** planejar ordem e caminho antes de andar. O adulto pode ler a instrução, não decidir a jogada.
 
 ## 1. Decisão da criança
