@@ -155,7 +155,7 @@ test('AL — sessão delegada que não registra a decisão, ou repete a mesma d�
 
 test('AM — CT curto: até 2 pareceres, fonte dona atualizada, dúvida limpa pelo controlador e volta ao DEV em sessão nova', async (t) => {
   const {raiz} = repo(t);
-  // TEXTO que muda o sentido: CT com ux-ui (dono) e inclusao-seguranca — os 2 pareceres do teto.
+  // TEXTO que muda o sentido: CT com ux-ui (dono) e seguranca-privacidade — os 2 pareceres do teto.
   const duvida = duvidaBase({natureza: 'TEXTO', antes: 'Olá', depois: 'Seja muito bem-vindo'});
   let estadoAposCt = null;
   const spawnFn = sessaoFalsa([comDuvida(duvida), conselho(), async (r) => { estadoAposCt = lerEstado(r).demanda.ticketAtivo; await implementar()(r); }]);
@@ -166,16 +166,16 @@ test('AM — CT curto: até 2 pareceres, fonte dona atualizada, dúvida limpa pe
     '/implementar 01-saudacao --orquestrado']);
   assert.equal(r.sessoes, 3);
   assert.equal(r.ct['01-saudacao'], 1);
-  assert.deepEqual(r.cts.map((c) => [c.temaId, c.dono, c.pareceres, c.status]), [['tom da saudacao', 'ux-ui', ['ux-ui', 'inclusao-seguranca'], 'RESPONDIDO']]);
+  assert.deepEqual(r.cts.map((c) => [c.temaId, c.dono, c.pareceres, c.status]), [['tom da saudacao', 'ux-ui', ['ux-ui', 'seguranca-privacidade'], 'RESPONDIDO']]);
   const ct = ler(raiz, '.esteira-local/ct/01-saudacao-ct1.md');
-  assert.match(ct, /^\*\*Pareceres:\*\* ux-ui, inclusao-seguranca$/m);
+  assert.match(ct, /^\*\*Pareceres:\*\* ux-ui, seguranca-privacidade$/m);
   assert.match(ct, /^\*\*Requisito:\*\* REQ-01 — docs\/regras\/requisitos\.md, linhas 3–5$/m);
   assert.match(ct, /^1\. Formal$/m);
   assert.ok(!ct.includes('A saudação mostra a quantidade'), 'requisito por referência, sem copiar o texto');
-  assert.deepEqual(lerRespostaCt(ct), {opcao: 1, fonte: FONTE, pareceres: ['ux-ui', 'inclusao-seguranca'], divergencia: 'nao', sintese: null});
+  assert.deepEqual(lerRespostaCt(ct), {opcao: 1, fonte: FONTE, pareceres: ['ux-ui', 'seguranca-privacidade'], divergencia: 'nao', sintese: null});
   // Anotação depois do primeiro termo (como no ensaio real) é ignorada; o termo segue conferido.
-  assert.deepEqual(lerRespostaCt('## Resposta\n\n**Opção:** 1 — Formal\n**Fonte dona:** `docs/x.md` (REQ-02, linha 8)\n**Pareceres:** ux-ui → opção 1; inclusao-seguranca → opção 1 (convergentes)\n'),
-    {opcao: 1, fonte: 'docs/x.md', pareceres: ['ux-ui', 'inclusao-seguranca'], divergencia: null, sintese: null});
+  assert.deepEqual(lerRespostaCt('## Resposta\n\n**Opção:** 1 — Formal\n**Fonte dona:** `docs/x.md` (REQ-02, linha 8)\n**Pareceres:** ux-ui → opção 1; seguranca-privacidade → opção 1 (convergentes)\n'),
+    {opcao: 1, fonte: 'docs/x.md', pareceres: ['ux-ui', 'seguranca-privacidade'], divergencia: null, sintese: null});
   assert.equal(lerRespostaCt('## Resposta\n\n**Opção:** formal\n**Fonte dona:** docs/x.md\n**Pareceres:** ux-ui\n'), null);
   assert.notEqual(ler(raiz, FONTE), fonteAntes);
   assert.equal(estadoAposCt.duvida, undefined);
@@ -210,26 +210,26 @@ test('AM — resposta inválida, parecer não listado ou Conselho fora do escopo
   }
 });
 
-test('AM2 — síntese: só do diretor-produto, em campo próprio, só quando os 2 pareceres divergem', async (t) => {
-  // TEXTO que muda o sentido: CT com 2 pareceres (ux-ui e inclusao-seguranca), onde pode haver divergência.
+test('AM2 — síntese: só do gestao-produto, em campo próprio, só quando os 2 pareceres divergem', async (t) => {
+  // TEXTO que muda o sentido: CT com 2 pareceres (ux-ui e seguranca-privacidade), onde pode haver divergência.
   const duvida = duvidaBase({natureza: 'TEXTO', antes: 'Olá', depois: 'Seja muito bem-vindo'});
   {
     const {raiz} = repo(t);
     let aposCt = null;
-    const spawnFn = sessaoFalsa([comDuvida(duvida), conselho({divergencia: 'sim', sintese: 'diretor-produto'}),
+    const spawnFn = sessaoFalsa([comDuvida(duvida), conselho({divergencia: 'sim', sintese: 'gestao-produto'}),
       async (r) => { aposCt = lerEstado(r).demanda.ticketAtivo; await implementar()(r); }]);
     const r = await rodar(raiz, {spawnFn});
     assert.equal(r.acao, 'FIM_BLOCO');
     assert.deepEqual(r.cts.map((c) => c.status), ['RESPONDIDO']);
-    assert.deepEqual(aposCt.duvidasResolvidas.map((d) => [d.pareceres, d.sintese]), [[['ux-ui', 'inclusao-seguranca'], 'diretor-produto']]);
-    assert.match(ler(raiz, '.esteira-local/ct/01-saudacao-ct1.md'), /^\*\*Síntese:\*\* diretor-produto$/m);
+    assert.deepEqual(aposCt.duvidasResolvidas.map((d) => [d.pareceres, d.sintese]), [[['ux-ui', 'seguranca-privacidade'], 'gestao-produto']]);
+    assert.match(ler(raiz, '.esteira-local/ct/01-saudacao-ct1.md'), /^\*\*Síntese:\*\* gestao-produto$/m);
   }
   const casos = [
-    ['síntese sem divergência', conselho({divergencia: 'não', sintese: 'diretor-produto'})],
+    ['síntese sem divergência', conselho({divergencia: 'não', sintese: 'gestao-produto'})],
     ['divergência sem síntese', conselho({divergencia: 'sim', sintese: 'nenhuma'})],
     ['síntese de outro agente', conselho({divergencia: 'sim', sintese: 'ux-ui'})],
     ['divergência não declarada', conselho({divergencia: '', sintese: 'nenhuma'})],
-    ['terceiro nome em Pareceres', conselho({pareceres: 'ux-ui, inclusao-seguranca, diretor-produto', divergencia: 'sim', sintese: 'diretor-produto'})],
+    ['terceiro nome em Pareceres', conselho({pareceres: 'ux-ui, seguranca-privacidade, gestao-produto', divergencia: 'sim', sintese: 'gestao-produto'})],
   ];
   for (const [caso, passo] of casos) {
     const {raiz} = repo(t);
@@ -241,7 +241,7 @@ test('AM2 — síntese: só do diretor-produto, em campo próprio, só quando os
   }
   // Divergência com um só parecer listado (fluxo: só o dono) também é inválida.
   const {raiz} = repo(t);
-  const r = await rodar(raiz, {spawnFn: sessaoFalsa([comDuvida(duvidaBase()), conselho({divergencia: 'sim', sintese: 'diretor-produto'}), implementar()])});
+  const r = await rodar(raiz, {spawnFn: sessaoFalsa([comDuvida(duvidaBase()), conselho({divergencia: 'sim', sintese: 'gestao-produto'}), implementar()])});
   assert.equal(r.motivo, 'CT_RESPOSTA_INVALIDA');
 });
 

@@ -82,7 +82,7 @@ export function temasDaFaixa(ticket) {
 // SENSIVEL_POR_NATUREZA; TEXTO tem regra própria (grafia no ticket, sentido em CT curto).
 const NATUREZAS=['TEXTO','REGRA','DADO','PERMISSAO','FLUXO'];
 const SENSIVEL_POR_NATUREZA=['REGRA','DADO','PERMISSAO'];
-const CT_TEXTO=['ux-ui','inclusao-seguranca'];
+const CT_TEXTO=['ux-ui','seguranca-privacidade'];
 
 const semAcento=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const palavras=s=>semAcento(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
@@ -202,7 +202,7 @@ export function classificarDuvida({ticket,duvida}={}) {
   if(d.seguranca===true) return com(presidente('SEGURANCA'));
   if(n.natureza==='TEXTO') {
     // Texto de interface: grafia é do desenvolvimento; mudança de sentido vai a CT curto com ux-ui e
-    // inclusao-seguranca, sem Presidente. Tema que a faixa reserva ao Presidente continua com ele.
+    // seguranca-privacidade, sem Presidente. Tema que a faixa reserva ao Presidente continua com ele.
     if(faixa.presidente.includes(tema)) return com(presidente('DECISAO_HUMANA'));
     if(grafia) return com({saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false});
     return com({saida:'CT_CURTO',motivo:'MUDANCA_DE_SENTIDO',dono:CT_TEXTO[0],pareceres:[...CT_TEXTO],abreCt:true});
@@ -214,8 +214,8 @@ export function classificarDuvida({ticket,duvida}={}) {
   if(faixa.presidente.includes(tema)) return com(presidente('DECISAO_HUMANA'));
   if(d.tecnica===true) return com({saida:'DIAGNOSTICO_TECNICO',abreCt:false,sessaoExtra:false});
   if(faixa.desenvolvimento.includes(tema)) return com({saida:'DECIDIR_NO_TICKET',registro:'TICKET',abreCt:false,sessaoExtra:false});
-  // "outro" L1/L2: o diretor-produto só designa o especialista dono; não decide o mérito.
-  if(tema===OUTRO) return com({saida:'CT_CURTO',dono:'diretor-produto',papelDono:'DESIGNAR_ESPECIALISTA',decideMerito:false,abreCt:true});
+  // "outro" L1/L2: o gestao-produto só designa o especialista dono; não decide o mérito.
+  if(tema===OUTRO) return com({saida:'CT_CURTO',dono:'gestao-produto',papelDono:'DESIGNAR_ESPECIALISTA',decideMerito:false,abreCt:true});
   return com({saida:'CT_CURTO',dono:faixa.especialistas.find(e=>e.tema===tema).agente,abreCt:true});
 }
 
@@ -257,6 +257,6 @@ export function montarCtCurto(e={}) {
   const pareceres=area?[e.dono,area]:[e.dono];
   const valido=a=>e.pareceresValidos.some(p=>p?.agente===a&&p.requisito===r.id&&p.pergunta===e.pergunta);
   return {acao:'CT_CURTO',ticket:e.ticket,pergunta:e.pergunta,opcoes:[...e.opcoes],requisito:{id:r.id,caminho:r.caminho,linhas:[l[0],l[1]]},dono:e.dono,
-    pareceres,solicitar:pareceres.filter(a=>!valido(a)),sintese:{agente:'diretor-produto',so:'DIVERGENCIA'},auditor:e.criaPadrao,qpCompleto:false,
+    pareceres,solicitar:pareceres.filter(a=>!valido(a)),sintese:{agente:'gestao-produto',so:'DIVERGENCIA'},auditor:e.criaPadrao,qpCompleto:false,
     retorno:{atualizar:'FONTE_DONA',destino:'DESENVOLVIMENTO',sessao:'NOVA'}};
 }

@@ -1,5 +1,7 @@
 # Esteira especializada de jogos — GOV-JOG-21-05
 
+> **Nomes desde GOV-AG-05 (28/12/2026):** "Diretor de Produto" neste documento é o agente gestao-produto; "Inclusão/Segurança" são acessibilidade-inclusao e seguranca-privacidade. Aceites intermediários seguem GOV-AG-03 nas demandas novas.
+
 **Aprovada pelo Presidente em 21/12/2026:** nova metodologia, autonomia da Governança para conceber, experimentar, melhorar ou substituir mecânicas quando necessário e evitar aceites presidenciais repetitivos de protótipos. Aplicação imediata ao PILOTO-01 pela esteira manual; não ativa EST-V3. Esta decisão complementa GOV-02 exclusivamente no escopo abaixo; prevalece sobre critérios de design antigos incompatíveis, não sobre segurança, princípios, portões de engenharia ou aceite final.
 
 ## 1. Mandato e responsabilidades

@@ -4,7 +4,7 @@
 
 ## Entrada única
 
-Em uma sessão com o repositório aberto (Codex, Cursor ou Claude Code), dizer `Conselho: <ideia, objetivo ou problema>`. A sessão principal é a Diretoria e mantém a conversa; pode consultar o agente diretor-produto para síntese ou segunda opinião. O Presidente não precisa despachar tarefas individuais. Em chats de planejamento fora do repositório, ler fontes canônicas atualizadas e usar o mesmo contrato; sem capacidade de delegar, indicar análise de papéis simulada, não alegar execução independente. Não há agente residente ou monitoramento periódico implícito.
+Em uma sessão com o repositório aberto (Codex, Cursor ou Claude Code), dizer `Conselho: <ideia, objetivo ou problema>`. A sessão principal é a Diretoria e mantém a conversa; pode consultar o agente gestao-produto para síntese ou segunda opinião. O Presidente não precisa despachar tarefas individuais. Em chats de planejamento fora do repositório, ler fontes canônicas atualizadas e usar o mesmo contrato; sem capacidade de delegar, indicar análise de papéis simulada, não alegar execução independente. Não há agente residente ou monitoramento periódico implícito.
 
 ## Fontes e continuidade
 
@@ -17,19 +17,29 @@ Em uma sessão com o repositório aberto (Codex, Cursor ou Claude Code), dizer `
 
 | Agente | Quando acionar |
 |---|---|
-| diretor-produto | síntese, triagem, plano e resolução de divergências |
+| gestao-produto | recorte de fatias, roteiro entre versões, designar dono de dúvida, síntese de pareceres divergentes |
 | guardiao-produto | análise de princípio/pilar, escopo e evolução de padrões |
-| pedagogia | objetivos, aprendizagem, atividades, trilhas e instrução |
-| desenvolvimento-infantil | adequação, idade/maturidade, pré-requisitos e apoio |
+| pedagogia | competências, objetivos observáveis, progressão, prática × evidência |
+| desenvolvimento-infantil | maturidade, funções executivas, carga cognitiva, ritmo e apoio |
 | pesquisa-cientifica | evidência e referências de afirmações especializadas |
-| experiencia-familiar | rotina, esforço, instrução ao adulto e contexto cotidiano |
-| inclusao-seguranca | acessibilidade, privacidade, segurança e necessidades diversas |
-| ux-ui | fluxos, interface, protótipos, identidade e usabilidade |
-| especialista-jogos | jogos digitais, atividades lúdicas, mecânicas, fases, desafio e diversão |
-| arquitetura-produto | viabilidade, custo, contratos, segurança técnica e integração |
+| experiencia-familiar | rotina, esforço de registro, autonomia e vida prática |
+| acessibilidade-inclusao | acessibilidade, barreiras e diversidade |
+| seguranca-privacidade | LGPD, dados de crianças e saúde, autorização, sessão, risco físico |
+| ux-ui | fluxos, interface, interação infantil, identidade e protótipos |
+| especialista-jogos | game design, gamificação, mecânicas, fases, desafio e diversão |
+| arquitetura-produto | modelagem de domínio, contratos, viabilidade, custo técnico |
 | auditor-produto | revisão independente da revisão consolidada, não autoria |
+| saude-cuidados | medicamentos, doses, exames, relatos, autonomia da pessoa idosa |
+| qa-testes | estratégia de verificação, critérios testáveis, regressão, roteiros |
+| operacao-infra | VPS, imagens, publicação, backup e restauração, custo de operação |
 
-Convocar somente os papéis afetados. Sempre Guardião na concepção nova ou alteração transversal, Auditor na entrega material; análises locais simples podem ser resolvidas sem conselho completo. Para jogos educativos e atividades reais, combinar Jogos + Pedagogia + Desenvolvimento Infantil; Inclusão/Segurança conforme risco ou como triagem de segurança; UX e Arquitetura se houver interface ou integração. Especialistas adicionais (por exemplo, cuidados e envelhecimento) sob demanda sem criar configuração permanente. A IA não substitui revisão profissional humana quando necessária.
+Cada agente lê primeiro o seu caderno em `docs/agents/cadernos/` (GOV-AG-01): decisões vigentes do domínio, fontes donas e faixa padrão decide / consulta / para no Presidente. Ao registrar uma decisão na fonte dona, a sessão principal atualiza a linha do caderno no mesmo commit. Regras de manutenção: `docs/agents/cadernos/README.md`.
+
+Convocar somente os papéis afetados. Sempre Guardião na concepção nova ou alteração transversal, Auditor na entrega material; análises locais simples podem ser resolvidas sem conselho completo. Para jogos educativos e atividades reais, combinar Jogos + Pedagogia + Desenvolvimento Infantil; Segurança/Privacidade conforme risco; Acessibilidade e UX se houver interface; Arquitetura se houver integração; Saúde em qualquer texto ou regra de Cuidados; QA ao definir critérios de aceite; Operação quando tocar publicação, banco da VPS ou backup. Especialistas adicionais sob demanda, sem configuração permanente (GOV-04). A IA não substitui revisão profissional humana antes do uso real e da publicação ampla.
+
+**Faixa do ticket (GOV-AG-02):** ao escrever a seção `**Faixa delegada:**` no QP6, partir das faixas padrão dos cadernos dos donos: listar os temas do ticket, quem é o dono de cada um e só as exceções à faixa padrão. Não reescrever a faixa padrão no ticket.
+
+**Aceites (GOV-AG-03):** nas demandas abertas depois de 28/12/2026, aceites intermediários (protótipo, ficha de jogo, jogabilidade, ticket) fecham com auditor-produto + qa-testes, com evidência; o Presidente aceita o fechamento da versão. PILOTO-01 mantém os aceites já registrados.
 
 ## Esteira de planejamento (QP)
 
@@ -42,10 +52,10 @@ Portões de planejamento são pareceres com evidências e decisões, não os QG 
 | QP2 | pareceres das especialidades relevantes, alternativas, critérios observáveis, riscos e adaptação |
 | QP3 | fluxo/protótipo quando material; validar padrões e evolução justificada; mostrar exemplos representativos |
 | QP4 | Auditor revisa independentemente a revisão consolidada; achados com critério, caso concreto, dono e encaminhamento; evidência insuficiente não é aprovação |
-| QP5 | Presidente decide somente questões L3, novos conceitos (exceto jogos delegados em GOV-JOG-21-05) e metodologia não aprovada; L1/L2 dentro da autonomia, com registro de decisão |
+| QP5 | Presidente decide somente o que GOV-AG-03 reserva a ele (visão, princípio ou pilar; módulo ou metodologia nova; custo financeiro; fechamento de versão); L1/L2 dentro da autonomia e das faixas dos cadernos, com registro de decisão |
 | QP6 | especificação aprovada, referências, critérios de aceite e limites; adotar por triagem curta; não repetir sabatina/planejamento; sucessão de demanda ativa somente por autorização humana registrada |
 
-O Guardião e Auditor emitem pareceres sem veto unilateral. Padrões divergentes seguem ao dono; é permitida evolução justificada e registrada dentro de L1/L2. Conflitos materiais de pilares/princípios seguem ao Diretor; proteções e aprovações L3 seguem Governança. Diretor organiza até três tentativas de correção por causa raiz, sem repetir pareceres válidos; depois encaminha diagnóstico. Não converter segurança ou decisão humana faltante em aprovação por consenso. Para execução simples, usar apenas portões aplicáveis; não impor cerimônia.
+O Guardião e Auditor emitem pareceres sem veto unilateral. Padrões divergentes seguem ao dono; é permitida evolução justificada e registrada dentro de L1/L2. Conflitos materiais de pilares/princípios seguem ao Presidente (GOV-AG-03); proteções e aprovações L3 seguem Governança. O gestao-produto organiza até três tentativas de correção por causa raiz, sem repetir pareceres válidos; depois encaminha diagnóstico. Não converter decisão humana faltante em aprovação por consenso; em segurança e privacidade, vale a faixa de GOV-AG-04. Para execução simples, usar apenas portões aplicáveis; não impor cerimônia.
 
 ### Contrato de parecer (curto)
 
@@ -64,7 +74,7 @@ Piloto 01 — [Evolução da experiência e qualidade dos jogos](../esteira/tick
 
 ## Interoperabilidade planejada
 
-A [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) formaliza o retorno de bloqueios por CT e novas sessões por ticket, sem ampliar a autoridade do Conselho, substituir QG ou dispensar aceites humanos. A direção está aprovada; implementação e ativação dependem dos testes de proteção e piloto supervisionado. Até lá, manter o procedimento atual. Quando ativada (EST3-D4), as três tentativas por causa raiz deste conselho e as do projeto ([docs/agents/projeto.md](projeto.md)) passam a ser um **orçamento único**, sem somá-las; CT no meio do ticket é **curto** (pergunta fechada, requisito por ID e linhas, até 2 pareceres, sem QP completo) e o envelope **referencia** estado, ticket e evidência em vez de copiá-los. Sessão aberta pelo controlador com `Conselho: CT curto <arquivo do CT>` segue só o arquivo do CT: convoca apenas os pareceres listados, atualiza a fonte dona, registra a decisão no ticket e preenche a resposta, sem código, estado ou Git. Na resposta, `Pareceres` traz no máximo 2 nomes da lista do CT; `Divergência` diz se escolheram opções diferentes; só nesse caso o diretor-produto sintetiza, no campo próprio `Síntese` e nunca em `Pareceres`. Síntese sem divergência, divergência sem síntese ou terceiro nome em `Pareceres` invalidam a resposta (`CT_RESPOSTA_INVALIDA`).
+A [EST-V3](../esteira/evolucao-est-v3/ESPECIFICACAO.md) formaliza o retorno de bloqueios por CT e novas sessões por ticket, sem ampliar a autoridade do Conselho, substituir QG ou dispensar aceites humanos. A direção está aprovada; implementação e ativação dependem dos testes de proteção e piloto supervisionado. Até lá, manter o procedimento atual. Quando ativada (EST3-D4), as três tentativas por causa raiz deste conselho e as do projeto ([docs/agents/projeto.md](projeto.md)) passam a ser um **orçamento único**, sem somá-las; CT no meio do ticket é **curto** (pergunta fechada, requisito por ID e linhas, até 2 pareceres, sem QP completo) e o envelope **referencia** estado, ticket e evidência em vez de copiá-los. Sessão aberta pelo controlador com `Conselho: CT curto <arquivo do CT>` segue só o arquivo do CT: convoca apenas os pareceres listados, atualiza a fonte dona, registra a decisão no ticket e preenche a resposta, sem código, estado ou Git. Na resposta, `Pareceres` traz no máximo 2 nomes da lista do CT; `Divergência` diz se escolheram opções diferentes; só nesse caso o gestao-produto sintetiza, no campo próprio `Síntese` e nunca em `Pareceres`. Síntese sem divergência, divergência sem síntese ou terceiro nome em `Pareceres` invalidam a resposta (`CT_RESPOSTA_INVALIDA`).
 
 ## Verificação de instalação
 
@@ -72,4 +82,4 @@ Executar `npm run esteira:sincronizar` e `npm run esteira:validar`; os espelhos 
 
 ## Conselho em desenvolvimento de jogos — GOV-JOG-21-05
 
-Aplicar [GOV-JOG-21-05](../esteira/ESTEIRA-JOGOS.md) e, para 14u e 14v, [GOV-JOG-22-01](../esteira/ESTEIRA-JOGOS.md#gov-jog-22-01).
+Aplicar [GOV-JOG-21-05](../esteira/ESTEIRA-JOGOS.md) e, para 14u e 14v, [GOV-JOG-22-01](../esteira/ESTEIRA-JOGOS.md#gov-jog-22-01). Nesses textos, "Diretor de Produto" é o agente gestao-produto e "Inclusão/Segurança" são acessibilidade-inclusao e seguranca-privacidade (GOV-AG-05).

@@ -2,7 +2,8 @@
 
 **Versão:** 1.1
 **Aprovação:** 2026-11-16 — estrutura mínima, autonomia e implantação incremental aprovadas pelo responsável pelo produto.  
-**Aprovação complementar:** 2026-12-13 — Conselho de Desenvolvimento e Qualidade do Produto; GOV-01 B (com ressalva), GOV-02 A, GOV-03 A, GOV-04 A, GOV-05 A.
+**Aprovação complementar:** 2026-12-13 — Conselho de Desenvolvimento e Qualidade do Produto; GOV-01 B (com ressalva), GOV-02 A, GOV-03 A, GOV-04 A, GOV-05 A.  
+**Aprovação complementar:** 2026-12-28 — Conselho especializado; GOV-AG-01 a GOV-AG-05.
 **Escopo:** decisões, transferência de contexto, rastreabilidade e reconciliação. Este documento não altera requisitos funcionais, decisões arquiteturais ou a esteira de desenvolvimento.
 
 ## 1. Princípio operacional
@@ -46,6 +47,16 @@ A implementação **é o código da branch e commit inspecionados**. Uma especif
 - **GOV-05 A:** até três tentativas por mesma causa raiz, correções incrementais; depois registrar diagnóstico, pendência e decisão necessária, interrompendo aquele ciclo sem bloquear trabalho independente. Não repetir revisão quando a evidência permanece válida.
 - **Separação de poderes:** auditoria examina revisão identificada e não é autora da proposta. O Diretor consolida pareceres, registra divergências e decide o encaminhamento dentro de L1/L2; se a proposta violar princípio/pilar sem solução compatível ou exigir L3, consulta o Presidente. Nenhum consenso de agentes dispensa aprovação humana exigida, segurança ou revisão profissional qualificada.
 
+### Conselho especializado — GOV-AG, aprovado em 28/12/2026
+
+Decisões do Presidente em 28/12/2026, para levar o desenvolvimento até a V4/V5 com os agentes, antes da validação por profissionais humanos e da publicação ampla. Prevalecem sobre os itens acima onde houver conflito.
+
+- **GOV-AG-01 — Quinze especialistas com caderno.** Conselho permanente: gestao-produto, guardiao-produto, pedagogia, desenvolvimento-infantil, pesquisa-cientifica, experiencia-familiar, acessibilidade-inclusao, seguranca-privacidade, ux-ui, especialista-jogos, arquitetura-produto, auditor-produto, saude-cuidados, qa-testes e operacao-infra. Afins ficam fundidos: psicologia educacional e funções executivas em desenvolvimento-infantil; aprendizagem por competências em pedagogia; autonomia e vida prática em experiencia-familiar; modelagem de domínio em arquitetura-produto. Cada um tem um caderno curto em `docs/agents/cadernos/`, só com o vigente, atualizado pela sessão principal no mesmo commit da fonte dona. Modelo de custo-benefício (sonnet) para todos, inclusive o Auditor, que roda a cada mudança.
+- **GOV-AG-02 — Faixa padrão por especialidade.** O que cada papel decide sozinho, consulta ou leva ao Presidente fica no caderno. A faixa delegada do ticket parte dos cadernos e registra só as exceções.
+- **GOV-AG-03 — O que para no Presidente.** Mudança de visão, princípio ou pilar; módulo novo ou metodologia nova; qualquer custo financeiro; aceite de fechamento de versão (V3, V4, V5). Aceites intermediários (protótipo, ficha de jogo, jogabilidade, ticket) fecham com auditor-produto + qa-testes, com evidência, nas demandas abertas a partir desta data. PILOTO-01 mantém os aceites já registrados nos tickets.
+- **GOV-AG-04 — Segurança e privacidade delegadas durante os testes.** Enquanto os dados forem fictícios e o uso restrito à equipe, o agente seguranca-privacidade decide também temas de segurança, privacidade, saúde, criança e permissão com impacto material, registrando decisão e risco aceito. Continuam com o Presidente: uso de dados reais, publicação aberta, operação destrutiva no banco da VPS e custo. A revisão profissional humana antes do uso real permanece. A esteira automática (`scripts/esteira/roteamento.mjs`) ainda encaminha segurança ao Presidente; adaptar essa rota exige ticket próprio com testes, por EST-V3 §5.
+- **GOV-AG-05 — Nomes.** "Diretor" é só o Presidente humano (EST3-D1). O agente diretor-produto passa a gestao-produto e inclusao-seguranca se divide em acessibilidade-inclusao e seguranca-privacidade. Em textos anteriores, "Diretor de Produto" = gestao-produto e "Inclusão/Segurança" = os dois novos papéis; documentos históricos não são reescritos.
+
 Quem registra uma proposta não adquire autoridade sobre o domínio de destino. A revisão por outra área deve ser solicitada **apenas quando o impacto for material**.
 
 ## 4. Classificação de decisões
@@ -54,7 +65,7 @@ Quem registra uma proposta não adquire autoridade sobre o domínio de destino. 
 - **L2 — Transversal:** especialista proprietário decide dentro de sua competência, consulta apenas áreas efetivamente afetadas e referencia a decisão aprovada. Ex.: experiência de confirmação que toca UX e registro, mas preserva os estados funcionais.
 - **L3 — Estrutural ou mudança de produto:** exige aprovação **explícita** do responsável pelo produto antes de mudar a fonte canônica. Ex.: novo módulo, alteração de acesso sensível ou regra de estrelas.
 
-**Regra de proteção:** não tratar mudança envolvendo saúde, criança, permissão, segurança ou perda de dados como L1 se houver impacto material. Resolver ambiguidades consultando a fonte aprovada antes de iniciar novas aprovações.
+**Regra de proteção:** não tratar mudança envolvendo saúde, criança, permissão, segurança ou perda de dados como L1 se houver impacto material. Durante os testes com dados fictícios, quem decide esses casos materiais é o agente seguranca-privacidade, nos limites de GOV-AG-04. Resolver ambiguidades consultando a fonte aprovada antes de iniciar novas aprovações.
 
 ## 5. Estados e rastreabilidade
 

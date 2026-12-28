@@ -14,6 +14,7 @@ Carregar só o trecho que a demanda toca: localizar o ID com `grep -n` e ler a f
 | **Fila de tickets: demanda ativa, próximos elegíveis e reservas** | **`docs/esteira/FILA.md`**; conferir o estado ativo em `docs/esteira/estado/atual.json` antes de executar. `docs/esteira/PLANO-UNIFICADO-V2.md` é histórico da V2 e não serve para escolher ticket |
 | Autoridade, níveis, CT | `docs/produto/GOVERNANCA.md` |
 | Conselho de planejamento, especialistas e fluxo | [docs/agents/conselho-produto.md](conselho-produto.md) |
+| Contexto vigente de cada especialista (decisões, fontes, faixa) | `docs/agents/cadernos/` — um caderno por agente |
 | Visão e limites | `docs/produto/DOCUMENTO-MESTRE.md` |
 | Regra funcional e critérios de aceite | `docs/modulos/<id>/ESPECIFICACAO.md` |
 | Experiência | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` |

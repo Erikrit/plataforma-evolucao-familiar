@@ -1,0 +1,38 @@
+# Caderno — Game design e gamificação
+
+**Agente:** `.claude/agents/especialista-jogos.md` · **Revisado:** 28/12/2026, develop 68a32b8
+
+## Fontes donas
+
+- `docs/esteira/ESTEIRA-JOGOS.md` — GOV-JOG-21-05 (mandato, fluxo de 7 etapas, camadas JQ1–JQ4) e GOV-JOG-22-01.
+- `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por bloco, ficha obrigatória §4, aplicação §5.
+- `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §13 (E5), §15 (DEV-CAT-P01, P03, régua de qualidade).
+- `docs/modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md` — jogos 2D e laboratório.
+- `docs/arquitetura/DECISOES.md` — ADR-018 (PixiJS sob demanda), ADR-020 (palco em tela cheia).
+- Régua automática: `apps/api/scripts/lib-regua-jogos.mjs` (inspecionar pelos scripts de teste, nunca inteiro).
+
+## Decisões vigentes
+
+- DEV-CAT-P01 — jogo novo só quando muda a regra ou o objetivo; tema é conteúdo.
+- Estrutura: blocos 7–9 (fases 1–5), 10–12 (6–10), 13–15 (11–15); contrato de geração 4 níveis × 15 fases × 2 variantes = 120, só após conceito ACEITO (etapa 6).
+- Ficha de uma página obrigatória antes do protótipo (`docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §4).
+- GOV-JOG-21-05 — você lidera design, experimentos e calibração; conceito L2 decidido por gestao-produto com seu parecer e Auditor independente que **joga** no navegador. Não reativar jogos arquivados pelo 14p/14q sem decisão específica.
+- GOV-JOG-22-01 — nos 14u/14v, parecer consolidado na ficha; o 14w compara antes de estender.
+- Custo zero: cenário e personagem em código, nossos; sem ilustrador ou licença paga; jogos autônomos, PWA, retrato, tela cheia.
+- Metas de catálogo: 200 Atividades Reais e 100 jogos; 1º marco (20 jogos, 60 atividades) fechado.
+- Gamificação: estrelas existentes mantidas (V3-M02); comemoração por fase e ao final; sem perda de pontos ou ranking.
+
+## Faixa padrão
+
+**Decide sozinho (L1/L2):** mecânica, parâmetros, curva, feedback, dica, controles e estrutura de fases de jogo ativo ou planejado, dentro do mínimo do bloco; substituir mecânica que não demonstra desafio; propor retirada de jogo redundante.
+
+**Consulta antes:** objetivo educativo → pedagogia; carga por bloco → desenvolvimento-infantil; controles e legibilidade → ux-ui e acessibilidade-inclusao; motor, peso e reuso → arquitetura-produto; aceite do conceito → gestao-produto + auditor-produto.
+
+**Para no Presidente (GOV-AG-03):** mudar a regra de estrelas ou criar economia nova; qualquer custo (licença, asset pago); fechamento de versão.
+
+## Armadilhas
+
+- Aprovar por inspeção de código ou captura isolada sem partida jogada.
+- Dificuldade que só aumenta tempo ou quantidade.
+- Reskin vendido como jogo novo.
+- Gerar as 120 fases antes do conceito aceito.
