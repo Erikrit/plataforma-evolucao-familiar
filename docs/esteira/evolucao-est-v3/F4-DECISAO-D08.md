@@ -39,7 +39,7 @@ O Presidente roda a prova, no mesmo ticket `01-saudacao`. A sessão real não é
 
 ## Situação
 
-**2026-12-28: Partes A e B feitas; verificador PASS, sem achado BLOQUEIA e sem rodada de correção. Falta a prova, que é do Presidente.**
+**2026-12-28: Partes A e B feitas; verificador PASS, sem achado BLOQUEIA e sem rodada de correção. Prova rodada pelo Presidente: terminou em `FIM`/`SUCESSO`, mas a meta de turnos e custo não foi atingida. Pela decisão, fica o número e não há nova rodada de ajuste.**
 
 **Parte A.** O hook da esteira recusou `git merge` à sessão do Claude Code. A junção está em `e266b61`, com autoria do Presidente, e já está no remoto. Conflitos: só os três esperados, com a versão desta branch. `scripts/esteira-v3`, onde fica o grafo congelado, não mudou na junção. As checagens abaixo rodaram depois do commit da junção, não antes.
 
@@ -72,3 +72,32 @@ O verificador não repetiu as suítes; os números acima são da sessão executo
 4. **Pacote antigo.** Só `src/enxuto` gera o pacote. Um ticket com o ponteiro, executado por `sessoes.mjs`, poderia ler um pacote velho. Hoje nenhum ticket do repositório tem o ponteiro.
 5. **Fonte imprecisa na ficha.** "Dependência nova é decisão humana" vem da skill `implementar`, não de `projeto.md`.
 6. **Edição do ticket.** Gravar no ticket pode exigir a leitura de parte dele, com algum custo em turnos.
+
+## Resultado da prova
+
+Rodada pelo Presidente em 2026-12-28, uma tentativa, com a Parte B no commit `490660c`. Execução `b76fa53d-7171-4ec9-8dc3-f8b791dbda0a`, em `_f4-prova-d08`.
+
+| | Prova de 2026-12-22 | Meta da D08 | Prova da D08 | Variação | Meta |
+|---|---|---|---|---|---|
+| Turnos | 68 | até 48 | **54** | −21% | não atingida |
+| Custo informado pelo CLI | US$ 1,37 | até US$ 0,96 | **US$ 1,20** | −13% | não atingida |
+| QG-1 e verificador | PASS | PASS | PASS | | atingida |
+| Tempo das sessões | 3 min 22 s | — | 2 min 10 s | −35% | |
+| Tokens de saída | 19.882 | — | 13.786 | −31% | |
+| Cache lido / criado | 1.016.954 / 122.549 | — | 759.491 / 103.006 | −25% / −16% | |
+
+| Por sessão | Sessão 1 (até a dúvida) | Sessão 2 (até o fim) |
+|---|---|---|
+| Turnos, antes → agora | 16 → 15 | 52 → 39 |
+| Custo, antes → agora | US$ 0,39 → US$ 0,42 | US$ 0,98 → US$ 0,78 |
+| Pacote | 2.309 bytes | 2.669 bytes |
+| Arquivos lidos fora do pacote, antes → agora | 8 → 6 | 13 → 11 |
+| Subagentes | nenhum | só `verificador`; antes, também os 2 revisores |
+
+Conferido depois, no repositório da prova: QG-1 e verificador PASS no mesmo fingerprint, que ainda confere com a árvore; decisão do Presidente (`Olá!`) gravada no requisito, no ticket e no estado, com a frase de precedência; dispensa da revisão registrada com 22 linhas, número que confere; lock liberado.
+
+### Leitura do resultado
+
+- **B2 funcionou como escrito.** Os 2 revisores não foram chamados, e quase toda a queda está na sessão 2, a única em que eles entravam.
+- **B1 funcionou em parte.** `projeto.md` e `rastreador.md` deixaram de ser lidos. O ticket, `docs/requisitos.md` e o `atual.json` ainda foram lidos nas duas sessões; `docs/decisoes.md` e `esteira.config.json`, na segunda. A sessão 1, em que só o B1 poderia ajudar, ficou praticamente igual.
+- **Limites da medida.** É uma execução de cada lado, sem repetição: parte da diferença pode ser variação normal. A lista de leituras junta a sessão e o verificador, e não diz se a leitura foi do arquivo inteiro ou de um trecho; por isso não prova que a sessão descumpriu o B1.
