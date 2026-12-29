@@ -6,6 +6,8 @@
 **Referência visual:** `Central-do-Presidente-Prototipo.html` (protótipo independente, somente simulação).  
 **Objetivo:** validar uma fatia útil do painel e usá-la como cenário controlado da nova esteira; não homologar a EST-V3 inteira.
 
+> **Atualização de 29/12/2026:** ver a [§8](#8-situação-atual-29122026). As §§1, 6 e 7 citam só a D05; as decisões D06, D07 e D08 são posteriores.
+
 ## 1. Viabilidade e pré-condições
 
 A Central do Presidente é uma boa candidata: envolve interface, contratos estruturados, governança, revisão, tratamento de erro e decisão humana, sem depender de dados reais de famílias, VPS, serviços pagos ou aplicação de produção.
@@ -108,3 +110,43 @@ Entregar esta proposta à governança com o HTML. A sessão deve atualizar refs,
 ### Rechecagem independente do delta
 
 **QP4 documental: PASS da proposta revisada**, 28/12/2026, após rechecagem pelo mesmo auditor independente da autoria. Revisão inspecionada antes desta nota: SHA-256 `41ff382397af2d0438cbb1f1166a7134cb2643bfcfa3ebd7ba161427048e80d6`. CA01–CA11 preservados; CA12–CA15 têm cenários, evidências esperadas, responsáveis, controles de efeitos e medição comparável. Cache contempla alterações locais e data; ressalvas documentais resolvidas. Autoriza o encaminhamento documental para planejar o ensaio isolado, não QP6/READY, aceite técnico do protótipo, execução de testes, liberação da F4 ou nova demanda ativa. Nada foi homologado por teste nesta revisão.
+
+## 8. Situação atual (29/12/2026)
+
+Alinhamento documental pedido pelo Presidente. Não muda critério, portão nem autorização.
+
+| Fonte | O que diz hoje |
+|---|---|
+| [D05](../F4-VERIFICACAO-D05.md) | O candidato `bcda487` segue congelado e BLOCKED. As falhas registradas continuam valendo como falhas. |
+| [D06](../F4-DECISAO-D06.md) | A F4 passou a ser prova supervisionada: Presidente presente, repositório descartável do kit, ticket fictício, sem remoto. Só nessa prova o Docker não é pré-requisito. |
+| [Prova enxuta](../F4-PROVA-ENXUTA.md) | Primeira sessão real supervisionada: SUCESSO. |
+| [D07](../F4-DECISAO-D07.md) | A resposta do Presidente é gravada no requisito, no ticket e no estado. |
+| [D08](../F4-DECISAO-D08.md) | Segunda sessão real supervisionada: SUCESSO. Meta de turnos e custo não atingida. |
+
+**Continua bloqueado:** o modo sem acompanhamento. **Continua pendente:** a homologação da F4 e a adoção formal da EST-V3 (PV3-02).
+
+### Primeira fatia do ensaio
+
+Projeção e página HTML somente leitura, com dados de exemplo: itens 2, 3 e 4 da §2 e a parte de leitura do item 7. Responder pela tela, registrar decisão, histórico, navegação e leitura do repositório real ficam para tickets seguintes. A pergunta reservada ao Presidente é onde mostrar uma decisão condicional.
+
+### Fases
+
+- **Fase A, executor falso:** ensaio preparado, com PASS em Linux. Ainda não executado no Windows nem incorporado a esta branch. Prova a rota da esteira, não a qualidade de um agente.
+- **Fase B, sessão real supervisionada:** **AGUARDA AUTORIZAÇÃO DO PRESIDENTE**, depois do PASS da Fase A no Windows. Mesmas condições da D06 e uma tentativa.
+
+### O que a Fase A cobre
+
+| Critério | Situação |
+|---|---|
+| CA01, CA02, CA11 | Só na solução de referência do ensaio |
+| CA03 | Fora desta fatia: não há confirmação pela tela |
+| CA04 | Resposta inválida, execução desconhecida e resposta repetida |
+| CA05, CA14 | Pausa, fim do processo e retomada, sem repetir sessão |
+| CA06 | Rotas para o ux-ui e para o desenvolvimento |
+| CA07 | Teste quebrado para sem repetir. Falha de segurança: NÃO DEMONSTRADA |
+| CA08 | Verificador FAIL não vira sucesso. Verificador indisponível: NÃO DEMONSTRADO |
+| CA09 | Commit, remoto e arquivos do projeto iguais antes e depois |
+| CA10 | Estrutura do HTML. Navegador: NÃO DEMONSTRADO |
+| CA12 | Código sem rede, processo ou IA. Monitoramento de rede: NÃO DEMONSTRADO |
+| CA13 | NÃO COLETADO |
+| CA15 | Suítes existentes da EST-V3 |
