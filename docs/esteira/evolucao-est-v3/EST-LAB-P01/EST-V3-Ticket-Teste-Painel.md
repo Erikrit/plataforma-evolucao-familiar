@@ -131,8 +131,8 @@ Projeção e página HTML somente leitura, com dados de exemplo: itens 2, 3 e 4 
 
 ### Fases
 
-- **Fase A, executor falso:** ensaio preparado, com PASS em Linux. Ainda não executado no Windows nem incorporado a esta branch. Prova a rota da esteira, não a qualidade de um agente.
-- **Fase B, sessão real supervisionada:** **AGUARDA AUTORIZAÇÃO DO PRESIDENTE**, depois do PASS da Fase A no Windows. Mesmas condições da D06 e uma tentativa.
+- **Fase A, executor falso:** **PASS em 29/12/2026**, 7 de 7 verificações, em Linux e no Windows (relato da execução na máquina do Presidente, cerca de 3 min 45 s). Código em `scripts/esteira-v3/test/painel/`, commit `f847e029`. Tokens: NÃO COLETADO, porque não há IA. Prova a rota da esteira, não a qualidade de um agente.
+- **Fase B, sessão real supervisionada:** **AGUARDA AUTORIZAÇÃO DO PRESIDENTE.** A condição do PASS da Fase A no Windows foi atendida. Mesmas condições da D06 e uma tentativa.
 
 ### O que a Fase A cobre
 
