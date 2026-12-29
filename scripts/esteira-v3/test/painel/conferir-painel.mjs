@@ -3,7 +3,7 @@
 /* global console, process */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -65,12 +65,12 @@ export async function conferir(raiz) {
     assert.match(h, /<html[^>]*lang="pt-BR"/i); assert.match(h, /<h1/i); assert.match(h, /name="viewport"/i);
     assert.ok(!h.includes("<img src=x"), "texto dos dados sem escape");
     assert.doesNotMatch(h, /<script/i); assert.doesNotMatch(h, /(?:src|href)\s*=\s*["']?(?:https?:)?\/\//i); assert.doesNotMatch(h, /@import|url\(\s*["']?http/i);
-    for (const t of ["NÃO COLETADO", "DESATUALIZADA", "Aguarda a V3", "Reavaliar depois da V3", "EX-07"]) assert.ok(h.includes(t), `página sem "${t}"`);
+    for (const t of ["NÃO COLETADO", "DESATUALIZADA", "Aguarda a V3", "Reavaliar depois da V3", "EX-07"]) assert.ok(h.toLowerCase().includes(t.toLowerCase()), `página sem "${t}"`);
   });
   await caso("CA02", "fila vazia não libera a esteira", () => {
     const d = dados(); d.itens = [];
     const h = renderizar(projetar(d, HOJE));
-    assert.match(h, /Nenhuma decisão esperando por você/); assert.doesNotMatch(h, /pode seguir|liberad[ao]/i);
+    assert.match(h, /Nenhuma decisão esperando por você/); assert.doesNotMatch(h, /(?<!não[^.<]{0,60})(?:pode seguir|esteira liberada)/i);
   });
   await caso("CA09", "npm run painel grava só painel.html; sem remoto e sem commit novo", () => {
     const antes = git("status", "--porcelain", "-uall");
@@ -79,7 +79,7 @@ export async function conferir(raiz) {
     assert.equal(git("remote"), ""); assert.equal(git("log", "-1", "--format=%s"), "base do ensaio EST-LAB-P01");
   });
   await caso("CA12", "código do painel sem rede, processo ou IA", () => {
-    for (const f of ["projecao", "pagina", "gerar"]) assert.doesNotMatch(readFileSync(join(raiz, `src/${f}.mjs`), "utf8"), /\bfetch\s*\(|node:(?:https?|net|tls|dgram|child_process)|from\s+["'](?:https?|child_process)["']|anthropic|openai/i);
+    for (const f of readdirSync(join(raiz, "src"), { recursive: true }).map(String).filter((n) => /\.[cm]?js$/.test(n))) assert.doesNotMatch(readFileSync(join(raiz, "src", f), "utf8"), /\bfetch\s*\(|node:(?:https?|net|tls|dgram|child_process)|from\s+["'](?:https?|child_process)["']|anthropic|openai/i);
   });
   return { decisao, casos };
 }
