@@ -16,7 +16,8 @@ Governança deve reduzir retrabalho: **nenhum registro por formalidade, nenhuma 
 
 | Assunto | Fonte canônica | Não confundir com |
 |---|---|---|
-| Visão, princípios e limites do MVP | `docs/produto/DOCUMENTO-MESTRE.md` | Status de implementação |
+| Visão e princípios estratégicos (RE-01..03) | `docs/produto/REALINHAMENTO-ESTRATEGICO.md` | Proposta funcional, estado ou autorização de execução |
+| Baseline de visão, princípios e requisitos do MVP | `docs/produto/DOCUMENTO-MESTRE.md` | Status de implementação |
 | Regras e critérios de aceite | `docs/modulos/<módulo>/ESPECIFICACAO.md` | Uma proposta em conversa |
 | Padrões de UX | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` e revisões de UX | Alteração de regra funcional |
 | Soluções e decisões técnicas | `docs/arquitetura/ARQUITETURA.md` e `DECISOES.md` | Endpoint candidato sem contrato validado |

@@ -6,6 +6,8 @@ Plataforma de Evolução Familiar · edição pública anonimizada
 >
 > **Direção estratégica atualizada em 28/12/2026:** [PV3-01 a PV3-07](PLANO-ESTRATEGICO.md). Piloto 01 adiado; PV3-02 aprovada condicionalmente: fechamento V2 em demanda própria após validação e adoção formal da EST-V3, ainda em preparação para testes, não pronta. Realinhamento V3-F0 e validação da governança precedem a execução. O eixo pedagógico e o recorte inicial permanecem; a quantidade fixa de fases deixa de ser obrigação de planejamento futuro. As referências de sequência anteriores são históricas onde conflitarem. Consulte o [realinhamento V3-F0](REALINHAMENTO.md) para separar idade, perfil, competência e dificuldade, contratos candidatos, revisão dos agentes e ideias futuras.
 
+**Direção estratégica RE-01..03 aprovada:** [Realinhamento Estratégico](../REALINHAMENTO-ESTRATEGICO.md) e [B2 Formação Humana](../realinhamento/B2-FORMACAO-HUMANA.md) organizam a concepção além de versões, preservando os seis pilares, regras vigentes e distinção entre matriz editorial e oferta. A matriz e as fichas B2 seguem candidatas, não liberação de novos públicos ou jogos.
+
 ## 1. Propósito e estado das decisões
 Ajudar os responsáveis a saber o que estimular, quando, como e por quê, acompanhando a formação integral da criança da infância à vida adulta. O propósito é desenvolver autonomia, capacidade de aprender, convivência, responsabilidade, criatividade e preparação para a vida real em um mundo digital.
 

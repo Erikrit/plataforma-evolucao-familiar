@@ -1,10 +1,11 @@
 # Caderno — Acessibilidade e inclusão
 
-**Agente:** `.claude/agents/acessibilidade-inclusao.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/acessibilidade-inclusao.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B1/B2 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` §2 (identidade Família Viva), §6 (responsividade e acessibilidade), §7 (critérios transversais).
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 — alvo de toque por idade.

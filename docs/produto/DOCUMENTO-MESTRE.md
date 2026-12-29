@@ -5,7 +5,7 @@
 
 ## 1. Visão
 
-> Para evolução estratégica além do MVP, consultar [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md): concepção independente de versão, propostas em decisão; a baseline aprovada abaixo permanece vigente até reconciliação formal.
+> Para evolução estratégica além do MVP, consultar [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md): fonte canônica da visão estratégica RE-01/02/03 aprovada em 29/12/2026. Esta baseline funcional do MVP continua vigente até reconciliação formal; não é substituída por hipóteses de funcionalidades futuras.
 
 Organizar cuidados, desenvolvimento e acontecimentos relevantes das pessoas, preservar memória longitudinal e reduzir a carga de organização familiar. Não é ferramenta de produtividade, controle de profissionais ou prontuário clínico.
 

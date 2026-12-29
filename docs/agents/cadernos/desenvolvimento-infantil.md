@@ -1,10 +1,11 @@
 # Caderno — Desenvolvimento infantil, psicologia educacional e funções executivas
 
-**Agente:** `.claude/agents/desenvolvimento-infantil.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/desenvolvimento-infantil.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B2 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 (mínimo por idade), §2 (sinais na partida), §6 (regra de consulta), §7 (o que depende de profissional).
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §15 — DEV-CAT-P02..P07.
