@@ -1,8 +1,10 @@
 # Caderno — Acessibilidade e inclusão
 
-**Agente:** `.claude/agents/acessibilidade-inclusao.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/acessibilidade-inclusao.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` §2 (identidade Família Viva), §6 (responsividade e acessibilidade), §7 (critérios transversais).
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 — alvo de toque por idade.
@@ -27,6 +29,8 @@
 **Para no Presidente (GOV-AG-03):** só o fechamento de versão; acessibilidade não se negocia para baixo do piso.
 
 ## Armadilhas
+
+- Testar alternativas de expressão e participação na competência compartilhada e na lista móvel; não confundir necessidade de apoio com falta de capacidade.
 
 - Gesto obrigatório sem alternativa (arrastar, pinçar, segurar).
 - Informação só por cor (acerto verde, erro vermelho).

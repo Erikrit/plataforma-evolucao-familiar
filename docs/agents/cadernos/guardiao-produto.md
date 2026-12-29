@@ -1,8 +1,10 @@
 # Caderno — Guardião de princípios
 
-**Agente:** `.claude/agents/guardiao-produto.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/guardiao-produto.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/produto/DOCUMENTO-MESTRE.md` §1–2 (visão e princípios), §8 (móvel e privacidade), §9 (fora do MVP), §11 (controle de mudanças).
 - `docs/produto/v3/DOSSIE.md` §2 — princípios permanentes; §4 — seis pilares.
@@ -29,6 +31,8 @@
 **Para no Presidente (GOV-AG-03):** conflito material com visão, princípio ou pilar sem solução compatível; módulo novo ou metodologia nova; custo financeiro; fechamento de versão.
 
 ## Armadilhas
+
+- Testar cada proposta contra autonomia para a vida real e esforço mínimo; saúde/trilha não podem virar cobrança ou ranking.
 
 - Gamificação nova que cria cobrança (sequência, perda, comparação).
 - Campo "só mais um" que aumenta o registro diário.

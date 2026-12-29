@@ -1,8 +1,10 @@
 # Caderno — Pesquisa científica
 
-**Agente:** `.claude/agents/pesquisa-cientifica.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/pesquisa-cientifica.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 — referências já usadas e marcas FONTE/HIP-T/HIP.
 - `docs/produto/v3/DOSSIE.md` §6 (metodologia) e §21 (primeira trilha, QP1).
@@ -25,6 +27,8 @@
 **Para no Presidente (GOV-AG-03):** nenhuma decisão própria; leve a ele só se a falta de evidência impedir uma decisão que já é dele.
 
 ## Armadilhas
+
+- Rotular hipóteses de idade e critérios de observação; para propostas futuras de saúde/alimentação identificar fonte oficial vigente e revisão profissional necessária.
 
 - Citar de memória sem ter lido nesta sessão.
 - DOI ou ano inventado.

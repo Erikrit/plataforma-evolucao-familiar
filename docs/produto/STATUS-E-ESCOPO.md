@@ -6,6 +6,8 @@
 
 ## 1. Situação vigente — leitura prioritária
 
+**Planejamento estratégico (29/12/2026):** [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md), concepção independente de versão autorizada; missão/direcionamentos/princípios/ordem propostos aguardam RE-01..03. Não altera o estado formal, a sequência operacional PV3-01/02, nem autoriza adoção da EST-V3, execução ou homologação. Consultar este documento para o planejamento amplo, não para escolher tickets.
+
 **V1 APROVADA E HOMOLOGADA funcionalmente, em fase de testes restritos à equipe.** O responsável informa que a aplicação está disponível em uma VPS com HTTPS. **Isso não representa liberação pública nem uso real pela família.** Os ambientes devem usar dados fictícios e acessos controlados.
 
 Não confundir:

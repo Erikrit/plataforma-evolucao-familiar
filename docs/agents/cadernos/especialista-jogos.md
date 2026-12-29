@@ -1,8 +1,10 @@
 # Caderno — Game design e gamificação
 
-**Agente:** `.claude/agents/especialista-jogos.md` · **Revisado:** 28/12/2026, develop 04b2c51
+**Agente:** `.claude/agents/especialista-jogos.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/esteira/ESTEIRA-JOGOS.md` — GOV-JOG-21-05 (mandato, fluxo de 7 etapas, camadas JQ1–JQ4) e GOV-JOG-22-01.
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por idade do nível, ficha obrigatória §4, aplicação §5.
@@ -32,6 +34,8 @@
 **Para no Presidente (GOV-AG-03):** mudar a regra de estrelas ou criar economia nova; qualquer custo (licença, asset pago); fechamento de versão.
 
 ## Armadilhas
+
+- Jogo de trilha é prática opcional; verificar adequação ao público e demonstrar escolhas reais, curva interna e amostras antes de gerar variantes (PV3-05).
 
 - Aprovar por inspeção de código ou captura isolada sem partida jogada.
 - Dificuldade que só aumenta tempo ou quantidade.

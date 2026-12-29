@@ -4,6 +4,8 @@
 
 ## 1. Decisões
 
+> 29/12/2026 — o Presidente autorizou concepção ampla independente de versão em [Realinhamento Estratégico](../REALINHAMENTO-ESTRATEGICO.md). A ordem operacional, os critérios, estados e aprovações PV3 deste documento permanecem; a nova iniciativa pode reavaliar propostas de roteiro sem ativar execução.
+
 | ID | Resposta | Decisão registrada |
 |---|---|---|
 | PV3-01 | A — APROVADA | Adiar o PILOTO-01 para depois da V3 do produto. Preservar tudo que foi entregue, pendências, reaceites, bases, evidências, dependências e protótipos. Não reverter código, não reabrir concluídos nem declarar o piloto encerrado. |
@@ -42,6 +44,8 @@
 A nomenclatura V3-F0..F8 refere-se ao **produto**, não às fases F0..F7 da EST-V3. Detalhamento, sequência executável e critérios finais serão definidos progressivamente nos portões QP; esta decisão não abre uma segunda demanda ativa.
 
 ## 4. Conteúdo mínimo do realinhamento V3-F0
+
+[Realinhamento documental inicial (29/12/2026)](REALINHAMENTO.md): inventário inicial, mandatos, propostas de organização e futuro. Não conclui F0 nem antecipa a execução.
 
 - Inventariar documentos canônicos, decisões, especificações, cadernos, arquitetura, código, catálogos, testes e portões afetados; localizar inconsistências, cópias divergentes, requisitos obsoletos, funcionalidades sem critério e critérios sem implementação; não corrigir regra unilateralmente para fazer teste passar.
 - Priorizar módulo Desenvolvimento: modelo pedagógico, níveis/faixas, competências, trilhas, progressão, jogos, atividades reais, sugestões, recompensas, observações, histórico e integração com Fundação, Cuidados e Evolução Familiar. Preservar princípios, permissões, dados e economia de estrelas vigente (V3-M02).

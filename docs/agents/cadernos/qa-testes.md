@@ -1,8 +1,10 @@
 # Caderno — QA e testes
 
-**Agente:** `.claude/agents/qa-testes.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/qa-testes.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `esteira.config.json` — perfis QG-1/QG-2/QG-3, checagens críticas e por caminho.
 - `docs/esteira/COMO-USAR.md` — portões, verificador e homologação.
@@ -31,6 +33,8 @@
 **Para no Presidente (GOV-AG-03):** reduzir cobertura, remover checagem ou trocar a régua de um portão; fechamento de versão.
 
 ## Armadilhas
+
+- Cobrir casos PV3-06 com prova positiva/negativa, idade ausente preexistente, não duplicação de evidência, permissões e regressão; documento não é resultado de teste.
 
 - Critério "funciona bem" sem resultado observável.
 - E2E caro onde um teste de domínio prova o mesmo.

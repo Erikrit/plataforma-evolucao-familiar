@@ -39,7 +39,7 @@ Os sinais servem para revisar a **fase**, nunca para avaliar a criança. Valem c
 | Nível | Idade | Papel |
 |---|---|---|
 | Fácil | 7–9 | Entrada: a F1 serve a quem acabou de fazer 7 anos |
-| Médio | 7–9 | Consolidação: na mesma fase, exige mais que o Fácil e chega ao teto da faixa |
+| Médio | 7–9 | Consolidação: piso e identidade próprios, curva interna coerente até o teto da faixa, sem exigir superioridade ponto a ponto sobre o Fácil (PIL-P03-09..10) |
 | Difícil | 10–12 | Do começo ao teto de 10–12 |
 | Expert | 13–15 | Do começo ao teto de 13–15 |
 

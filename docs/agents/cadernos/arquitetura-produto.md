@@ -1,8 +1,10 @@
 # Caderno — Arquitetura de software e modelagem de domínio
 
-**Agente:** `.claude/agents/arquitetura-produto.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/arquitetura-produto.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/arquitetura/ARQUITETURA.md` e `docs/arquitetura/DECISOES.md` — ADR-001 a ADR-020.
 - `docs/agents/dominio.md` e `GLOSSARIO.md` — termos e identidades.
@@ -32,6 +34,8 @@
 **Para no Presidente (GOV-AG-03):** serviço, banco ou infraestrutura nova com custo; mudança de stack; módulo novo; fechamento de versão.
 
 ## Armadilhas
+
+- No F2, demonstrar dono único de competência/evidência, referências aos catálogos existentes, autorização por operação e independência de interface; contratos V3-AL01 ainda propostos.
 
 - Regra de negócio na tela e não no domínio.
 - Modelo da V3 acoplado à lista (V3-CA04 exige independência de apresentação).
