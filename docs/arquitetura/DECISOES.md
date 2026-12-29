@@ -235,7 +235,9 @@ A interface continua com três rótulos (Administrador, Responsável, Integrante
 | Cuidados | Responsável | `responsavel_cuidados` | Ver rotina, registrar, programar, consultar anexo e exportar, só na pessoa-alvo |
 | Cuidados | Integrante | `colaboradora_cuidados` | Ver rotina e registrar apoio/dose na pessoa-alvo; sem programação, anexo clínico nem exportação |
 | Desenvolvimento | Responsável | `responsavel_desenvolvimento` | Ver, participar, organizar e exportar o desenvolvimento da pessoa-alvo |
-| — | Administrador | `administrador` | Metadados da família, pessoas, convites e acessos. Sem conteúdo clínico ou infantil por esse papel |
+| — | Administrador | `administrador` | Metadados da família, pessoas, convites e acessos. Sem conteúdo clínico ou infantil por esse papel na revisão histórica de 19/11 | 
+
+> **Supersessão parcial (29/11/2026, M01 FUN-04, decisão 1A):** o administrador passou a atuar como responsável nas áreas habilitadas das pessoas ativas da própria família, sem autoconcessão. A tabela, inspeção e evidências abaixo retratam a revisão histórica, não o contrato vigente. Conferir verificações por operação; nenhuma extensão automática a novos dados sensíveis.
 
 `participante_limitado` está no enum e passa em `conceder`/`criar` convite, mas nenhum gate de cuidado ou desenvolvimento o consulta. A pessoa-alvo entra em `idsPessoasVisiveis` e pode aparecer no início sem área autorizada. Por isso sai da lista concedível. Integrante em Desenvolvimento não existe: a ADR-013 já manteve organização e reativação em `responsavel_desenvolvimento`. Acesso da própria conta aos próprios dados também não entra no seletor.
 

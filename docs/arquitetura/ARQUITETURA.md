@@ -41,7 +41,7 @@ A composição de módulos NestJS em vigor é `apps/api/src/modulo-app.ts`. Os q
 O esquema Prisma inclui `Familia`, `Pessoa`, `Usuario`, `SessaoProvisoria`, `Autorizacao`, `Convite`; cuidados (`Medicamento`, `ProgramacaoMedicamento`, `RegistroDose`, `Consulta`, `Exame`, `Anexo`, `RegistroAtividade`); desenvolvimento (`Desafio`, `DisponibilidadeDesafio`, `ParticipacaoDesafio`, `MovimentoEstrelas`, `Recompensa`, `ResgateRecompensa`, `JogoDigital`, `FaseJogoDigital`, `ProgressoFaseJogo`).
 
 Invariantes obrigatórias:
-- Uma conta pessoal pertence a uma família, e os recursos privados devem validar **família, pessoa-alvo, domínio e operação**. Administrar a família não concede automaticamente leitura clínica ou infantil.
+- Uma conta pessoal pertence a uma família, e os recursos privados devem validar **família, pessoa-alvo, domínio e operação**. Na regra vigente M01 FUN-04 (decisão 1A, 29/11/2026), o administrador atua como responsável nas áreas habilitadas das pessoas ativas da própria família, sem autoconcessão; demais verificações contextuais permanecem. Não inferir acesso a outras famílias ou categorias futuras.
 - Pessoa acompanhada pode existir sem conta; vínculo familiar não cria autorização.
 - Revogações impedem operações futuras sem eliminar autoria e registros históricos.
 - Programação de medicamento e relato de dose são fatos diferentes. **Sem confirmação não equivale a dose não tomada**; não inferir conduta clínica.

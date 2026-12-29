@@ -34,7 +34,7 @@ Uma pessoa pode existir sem conta de acesso. Parentesco não equivale a permiss�
 
 A interface apresenta três **perfis de experiência/responsabilidade**: **Administrador**, **Responsável** e **Integrante** (nome aprovado em substituição ao rótulo visual anterior “Colaborador”). Esses nomes orientam a organização das telas, **não são concessões automáticas de acesso** nem exigem renomeação de identificadores técnicos existentes.
 
-- **Administrador:** gerencia pessoas, convites, vínculos e autorizações, com visão dos metadados mínimos de quem acompanha quem. Não recebe automaticamente acesso a medicamentos, relatórios clínicos, exames ou desenvolvimento infantil.
+- **Administrador:** gerencia pessoas, convites, vínculos e autorizações, com visão dos metadados mínimos de quem acompanha quem. Na regra 1A de 29/11/2026 (M01 FUN-04), também atua como responsável nas áreas habilitadas das pessoas ativas da própria família, sem autoconcessão. Isso não concede acesso entre famílias nem direitos presumidos a categorias futuras.
 - **Responsável:** planeja e gerencia medicamentos, consultas, atividades e relatórios **apenas para as pessoas e domínios autorizados**.
 - **Integrante:** acompanha a rotina autorizada e registra relatos/ocorrências com poucos toques; dispõe de **observação diária opcional na própria Rotina** quando autorizada, sem categorias obrigatórias de apoio nem relatório de turno. Anexos de exames somente quando a operação estiver prevista e autorizada. Não administra pessoas nem modifica prescrições/programações por padrão.
 

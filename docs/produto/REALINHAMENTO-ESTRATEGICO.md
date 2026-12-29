@@ -117,7 +117,10 @@ Não pedir agora aprovação de módulo de alimentação, frequência de medidas
 | B1 | [Governança aplicada](realinhamento/B1-GOVERNANCA.md) — matrizes e seis casos preparados. | Evidência de atuação real/operacional; não declarar PASS por configuração. |
 | B2 | [Formação humana](realinhamento/B2-FORMACAO-HUMANA.md) — organização e matriz editorial candidatas. | Detalhar e revisar objetivos/experiências por contexto, curadoria B5; revisão humana aplicável. |
 | B3 | [Saúde e bem-estar](realinhamento/B3-SAUDE-BEM-ESTAR.md) — hipóteses por pessoa, limites, fontes e requisitos de investigação. | Saúde/Pesquisa/Segurança nos gatilhos; validar necessidade e fronteiras em B4/B7. |
-| B4/B5 | Preparados para iniciar a organização funcional e inventário do catálogo por objetivo. | Matriz de jornada/dono/permissão/evidência e destino por atividade/jogo. |
+| B4 | [Organização funcional](realinhamento/B4-ORGANIZACAO-FUNCIONAL.md): matriz de jornadas/domínios, reconciliação documental 1A. | Validar fronteiras, permissões e protótipos em B6. |
+| B5 | [Curadoria de atividades e jogos](realinhamento/B5-CURADORIA-ATIVIDADES-JOGOS.md): inventário de 60 atividades reais ativas, 16 jogos ativos, destinos candidatos e legado. | Validar conceitos/adequação e priorizar fatias em B7; sem executar 14w. |
 | B6–B8 | Planejados. | Conforme §6, sem impor sequência executável nem interferir na EST-V3. |
 
 Pareceres nesta rodada: Auditoria (B1), Jogos/articulação pedagógica (B2), Arquitetura/Fluxo/Experiência (B3). A síntese respeita escopos; não é revisão clínica nem QP4 independente da versão final. Sem impasse L3 imediato: as escolhas específicas de dados novos, módulo/metodologia ou execução terão proposta concreta em B4/B7/B8. Não reabrir RE. Propostas V3-AL são insumos, não aprovações funcionais. Nenhum novo ticket, PASS, estado, merge/deploy ou adoção.
+ 
+**Avanço B4/B5:** pareceres de Arquitetura/Fluxo, Jogos e curadoria de reais, inventário estático e referências por revisão. Sem QP4 final ou testes de execução. Nenhum novo impasse L3: dados sensíveis novos, alteração de permissão, metodologia e execução aguardam proposta concreta. Próximo B6, depois B7 e B8; não alterar condições PV3-01/02 nem a nova esteira.
