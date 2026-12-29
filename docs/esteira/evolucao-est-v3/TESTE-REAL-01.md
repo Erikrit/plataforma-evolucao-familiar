@@ -58,4 +58,4 @@ A sessão encontrou e não alterou nada, como pedia a faixa. Origem de cada um:
 | Título "Biblioteca · Nome" (DEV-F01) | "Biblioteca de Nome" | Ticket 11b, concluído em 17/12/2026 |
 | Aba "Explorar" (DEV-F03) | "Ativas" | Entrega de 25/11/2026 (`3df3a4c7`); o próprio M03 já usa "Ativas" na jornada aprovada de Atividades Reais |
 
-Nos três, a tela é mais nova que o texto. **Recomendação:** atualizar o requisito e manter a tela; em DEV-F03 muda só o nome da aba, não a regra. **Decisão do Presidente:** PENDENTE desde 29/12/2026.
+Nos três, a tela é mais nova que o texto. **Recomendação:** atualizar o requisito e manter a tela; em DEV-F03 muda só o nome da aba, não a regra. **Decisão do Presidente (29/12/2026):** a tela fica como está. A `develop` não muda por aqui: ele está reorganizando a plataforma, e o texto dos três requisitos fica para essa reorganização.
