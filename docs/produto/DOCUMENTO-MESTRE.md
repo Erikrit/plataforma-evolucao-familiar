@@ -5,6 +5,8 @@
 
 ## 1. Visão
 
+> Para evolução estratégica além do MVP, consultar [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md): concepção independente de versão, propostas em decisão; a baseline aprovada abaixo permanece vigente até reconciliação formal.
+
 Organizar cuidados, desenvolvimento e acontecimentos relevantes das pessoas, preservar memória longitudinal e reduzir a carga de organização familiar. Não é ferramenta de produtividade, controle de profissionais ou prontuário clínico.
 
 ## 2. Princípios obrigatórios

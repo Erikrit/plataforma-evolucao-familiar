@@ -4,6 +4,8 @@
 
 ## 1. Decisões
 
+> 29/12/2026 — o Presidente autorizou concepção ampla independente de versão em [Realinhamento Estratégico](../REALINHAMENTO-ESTRATEGICO.md). A ordem operacional, os critérios, estados e aprovações PV3 deste documento permanecem; a nova iniciativa pode reavaliar propostas de roteiro sem ativar execução.
+
 | ID | Resposta | Decisão registrada |
 |---|---|---|
 | PV3-01 | A — APROVADA | Adiar o PILOTO-01 para depois da V3 do produto. Preservar tudo que foi entregue, pendências, reaceites, bases, evidências, dependências e protótipos. Não reverter código, não reabrir concluídos nem declarar o piloto encerrado. |
