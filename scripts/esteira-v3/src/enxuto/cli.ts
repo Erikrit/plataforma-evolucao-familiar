@@ -35,7 +35,7 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
   const base = join(o.raiz, ".esteira-local", "enxuto"), banco = join(base, "passos.sqlite");
   const lockId = randomUUID(), interromper = new AbortController(), aoSinal = () => interromper.abort();
   let n: Nucleo | null = null, dirLock: string | null = null, saver: SqliteSaver | null = null;
-  let saida: Record<string, unknown>, execucao: string | null = null, rodou = false, manterLock = false;
+  let saida: Record<string, unknown>, execucao: string | null = null, rodou = false, manterLock = false, trava: unknown;
   const pasta = () => join(base, execucao!);
   const sessoes = (): RegistroSessao[] => {
     const arq = execucao ? join(pasta(), "sessoes.jsonl") : "";
@@ -46,8 +46,8 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
     n = await carregarNucleo();
     const e = conferirEntrada(n, o);
     if (comando === "responder" && (!UUID.test(alvo) || !existsSync(banco))) recusar("EXECUCAO_DESCONHECIDA");
-    const dir = n.dirOrquestrador(o.raiz);
-    if (n.adquirirLock(dir, { execucaoId: lockId }).acao !== "SEGUIR") recusar("LOCK_OCUPADO");
+    const dir = n.dirOrquestrador(o.raiz), lock = n.adquirirLock(dir, { execucaoId: lockId });
+    if (lock.acao !== "SEGUIR") { trava = lock.dono; recusar("LOCK_OCUPADO"); }
     dirLock = dir;
     if (comando === "iniciar") {
       if (e.demanda.ticketAtivo?.duvida) recusar("DUVIDA_ABERTA");
@@ -62,23 +62,24 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
       opcao, n, raiz: o.raiz, cli: e.cli, permissoes: e.permissoes, spawnFn: o.spawnFn ?? spawn, sinal: interromper.signal,
       registrar: (s) => { mkdirSync(pasta(), { recursive: true }); appendFileSync(join(pasta(), "sessoes.jsonl"), JSON.stringify(s) + "\n"); },
     }, saver);
-    const id = comando === "iniciar" ? randomUUID() : alvo;
+    const id = execucao = comando === "iniciar" ? randomUUID() : alvo;
     // sync: o passo fica gravado antes de o próximo nó abrir uma sessão.
     const cfg = { configurable: { thread_id: id }, durability: "sync" as const };
-    let entrada: Partial<PassoTipo> | Command;
+    let entrada: Partial<PassoTipo> | Command | null;
     if (comando === "iniciar") {
       entrada = { execucao: id, demanda: e.demanda.id, ticket: alvo, papel: "DEV", instrucao: "IMPLEMENTAR", temas: [], sessoes: 0, cts: 0, duvidaHash: "" };
     } else {
       const antes = await grafo.getState(cfg), s = antes.values as PassoTipo;
       if (!s.ticket) recusar("EXECUCAO_DESCONHECIDA");
-      execucao = id;
-      if (antes.next[0] !== "ESPERAR_PRESIDENTE") recusar("SEM_PAUSA_ABERTA");
+      // Queda com a resposta já gravada: a mesma opção continua do passo salvo, com os temas dele, não do estado.
+      const caiu = s.temas.length > 0 && ["PREPARAR", "DEV", "CONFERIR"].includes(antes.next[0] ?? "");
+      if (antes.next[0] !== "ESPERAR_PRESIDENTE" && !caiu) recusar("SEM_PAUSA_ABERTA");
       const plano = planejarResposta({ n, raiz: o.raiz }, s, opcao);
-      if ("motivo" in plano) recusar(plano.motivo);
-      entrada = new Command({ resume: opcao });
+      if ("motivo" in plano) recusar(plano.motivo); else if (caiu && plano.gravacoes.length) recusar("SEM_PAUSA_ABERTA");
+      entrada = caiu ? null : new Command({ resume: opcao });
     }
-    execucao = id;
     rodou = true;
+    setInterval(() => console.error(`Sessão ${sessoes().length + 1} em andamento, ${Math.round(process.uptime() / 60 * 10) / 10} min.`), 30_000).unref();
     await grafo.invoke(entrada as Parameters<typeof grafo.invoke>[0], cfg);
     const fim = await grafo.getState(cfg), s = fim.values as PassoTipo;
     manterLock = MOTIVOS_SEM_CONFIRMACAO.includes(s.motivo);
@@ -101,7 +102,7 @@ export async function executarComando(args: string[], o: Opcoes): Promise<number
     saver?.db.close();
     if (n && dirLock && !manterLock) n.liberarLock(dirLock, { execucaoId: lockId });
   }
-  const relatorio = { ...saida, execucao, ...(manterLock ? { lockMantido: true } : {}), sessoes: sessoes() };
+  const relatorio = { ...saida, execucao, ...(manterLock ? { lockMantido: true } : {}), ...(trava ? { trava } : {}), sessoes: sessoes() };
   // Comando recusado não troca o relatório da execução.
   if (rodou && relatorio.sessoes.length) writeFileSync(join(pasta(), "relatorio.json"), JSON.stringify(relatorio, null, 2) + "\n");
   console.log(JSON.stringify(relatorio, null, 2));

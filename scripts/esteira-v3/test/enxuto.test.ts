@@ -1,7 +1,7 @@
 // Prova enxuta (EST-F4-D06): pausa e retomada em processos separados, sobre repositório
 // descartável do kit, com sessão falsa em processo real. O QG-1 e a leitura do resultado são reais.
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -138,6 +138,34 @@ test("responder sem adaptador, sem estado válido ou com dúvida trocada: para s
   await parar("CONFIG_INDISPONIVEL");
   writeFileSync(join(raiz, ESTADO), original);
   assert.equal((await comando(raiz, ["responder", execucao!, "2"])).saida.motivo, "SUCESSO");
+});
+
+test("queda no desenvolvimento depois da resposta: a mesma opção continua a execução, mesmo com código pela metade", async (t) => {
+  const raiz = await repo(t), lock = join(raiz, ".esteira-local/orquestrador/lock"), pid = join(raiz, ".esteira-local/pid.txt");
+  const { execucao } = (await comando(raiz, ["iniciar", TICKET])).saida;
+  const p = spawn(process.execPath, [COMANDO, "responder", execucao!, "1"], { cwd: raiz, stdio: "ignore", windowsHide: true, env: { ...process.env, PROVA_MODO: "travar-parcial" } });
+  const fechou = new Promise((ok) => p.once("exit", ok));
+  for (let i = 0; i < 300 && !(existsSync(pid) && texto(raiz, ".esteira-local/pid.txt")); i++) await new Promise((ok) => setTimeout(ok, 100));
+  p.kill("SIGKILL");
+  await fechou;
+  process.kill(Number(texto(raiz, ".esteira-local/pid.txt")), "SIGKILL");
+  assert.equal(chamadas(raiz).length, 2);
+
+  // A trava fica e a recusa mostra de quem é; soltar é do humano.
+  const presa = await comando(raiz, ["responder", execucao!, "1"]);
+  assert.equal(presa.saida.motivo, "LOCK_OCUPADO");
+  assert.equal((presa.saida as { trava?: { pid: number } }).trava?.pid, p.pid);
+  rmSync(lock);
+
+  const antes = foto(raiz);
+  assert.equal((await comando(raiz, ["responder", execucao!, "2"])).saida.motivo, "RESPOSTA_DIVERGENTE");
+  assert.equal(foto(raiz), antes);
+  const r = await comando(raiz, ["responder", execucao!, "1"]);
+  assert.deepEqual([r.exit, r.saida.acao, r.saida.motivo], [0, "FIM", "SUCESSO"], r.bruto);
+  assert.equal(texto(raiz, "docs/requisitos.md").split("Decisão do Presidente (").length, 2);
+  assert.equal(texto(raiz, CAMINHO_TICKET).split("- [tratamento sem nome] Devolver Olá!").length, 2);
+  assert.equal(chamadas(raiz).length, 3);
+  assert.equal((await comando(raiz, ["responder", execucao!, "1"])).saida.motivo, "SEM_PAUSA_ABERTA");
 });
 
 test("sessão que passa do prazo é encerrada com a árvore e para sem repetir", async (t) => {

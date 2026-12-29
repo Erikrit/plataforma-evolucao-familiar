@@ -4,7 +4,7 @@ import { carregarCanônico } from "../ponte/carregar-mjs.ts";
 
 export type Papel = "DEV" | "CONSELHO";
 export type SpawnFn = (cli: string, args: string[], opcoes: SpawnOptions) => ChildProcess;
-export type Parada = { acao: string; motivo?: string };
+export type Parada = { acao: string; motivo?: string; dono?: unknown };
 export type Requisito = { id: string; caminho: string; linhas: number[] };
 export type Duvida = { temaId: string; texto: string; opcoes: string[]; requisito: Requisito };
 export type Resolvida = { temaId: string; via: string; opcao?: number; decisao?: string; fonte?: string; execucao?: string };

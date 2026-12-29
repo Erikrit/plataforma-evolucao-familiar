@@ -17,7 +17,13 @@ const caminhoTicket = join(raiz, "docs/esteira/tickets/prova-f4/01-saudacao.md")
 const TEMAS = { presidente: "tratamento sem nome", especialista: "tom do texto", desenvolvimento: "nomes internos" };
 
 const e = ler();
-if (modo === "travar") {
+if (modo === "travar-parcial") {
+  // Sessão que morre no meio: deixa código incompleto e o PID, para o teste encerrá-la.
+  mkdirSync(join(raiz, "src"), { recursive: true });
+  writeFileSync(join(raiz, "src/saudacao.mjs"), "export const saudacao = (n) => {\n");
+  writeFileSync(join(raiz, ".esteira-local/pid.txt"), String(process.pid));
+}
+if (modo.startsWith("travar")) {
   setInterval(() => {}, 1000);
   await new Promise(() => {});
 }
