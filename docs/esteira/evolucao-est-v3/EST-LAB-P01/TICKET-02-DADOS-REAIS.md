@@ -39,7 +39,7 @@ Responder pela tela, histórico, custo dos agentes, servidor, aplicativo e qualq
 - Testes com pastas de exemplo no formato real, inclusive ticket sem data, CRLF, arquivo ausente e fila vazia.
 - Conferidor próprio, que a sessão não conhece: `conferir-fatia2.mjs`, 16 casos.
 - Pasta do projeto igual antes e depois.
-- Página conferida pelo Presidente em 320 px e em computador, com teclado: o conferidor não cobre isso.
+- Página conferida pelo Presidente no computador, com teclado: o conferidor não cobre isso.
 - Custo, tempo, leituras fora do pacote e retrabalho, ao lado dos da fatia 1 (US$ 2,20; 7 min 50 s).
 
 É esta fatia que deve exercitar um especialista real, o `ux-ui`, ainda não demonstrado em sessão real.
@@ -82,4 +82,4 @@ Renderizada em 320 px e em 1100 px com os dados de exemplo: fila primeiro, resto
 - "Depende de: Depois da adoção formal da EST-V3" lê mal: a frase escolhida não combina com o dado de exemplo.
 - Com barra de rolagem visível, a largura mínima de 320 px cria rolagem lateral em janela de 320 px.
 
-**Aceite da página pelo Presidente:** não registrado.
+**Aceite do Presidente em 29/12/2026: página aceita como segunda versão.** Código guardado em `fatia-2/` (`f282b081`). O painel é para uso **só no computador**: largura de celular deixa de ser requisito, inclusive a rolagem lateral em 320 px apontada acima.
