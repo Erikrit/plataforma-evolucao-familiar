@@ -1,10 +1,11 @@
 # Caderno — Pesquisa científica
 
-**Agente:** `.claude/agents/pesquisa-cientifica.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/pesquisa-cientifica.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B2/B3 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` §1 — referências já usadas e marcas FONTE/HIP-T/HIP.
 - `docs/produto/v3/DOSSIE.md` §6 (metodologia) e §21 (primeira trilha, QP1).

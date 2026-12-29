@@ -1,9 +1,9 @@
 # Realinhamento Estratégico da Plataforma de Evolução Familiar
 
-**Estado:** CONCEPÇÃO — fundação candidata, decisões L3 pendentes. Iniciativa de planejamento independente de versão, autorizada pelo Presidente em 29/12/2026. Base consultada: develop `fe4b547a1c47f0d96500551de67b883057f49410`. Não é demanda ativa, não é QP6, não é plano de implantação nem alteração de contratos funcionais.
+**Estado:** CONCEPÇÃO — fundação estratégica aprovada (RE-01 A, RE-02 A, RE-03 A, sem observações adicionais, 29/12/2026). B0 decidido; B1–B3 em planejamento, evidências operacionais e especificações finais pendentes. Iniciativa de planejamento independente de versão, autorizada pelo Presidente em 29/12/2026. Base consultada: develop `fe4b547a1c47f0d96500551de67b883057f49410`. Não é demanda ativa, não é QP6, não é plano de implantação nem alteração de contratos funcionais.
 **Mandato:** organizar ideias, conceitos, documentação e atividades sem restringir a concepção à V3; preservar a nova esteira em construção paralela. Quando estiver pronta e autorizada, preparar teste supervisionado com a nova visão. A autorização de planejar não cancela aceites, reprovações, critérios de qualidade nem autoriza mudança de fila, código, dados, branch experimental, merge/deploy ou utilização real.
 
-Fontes: [Documento Mestre (baseline V1)](DOCUMENTO-MESTRE.md), [Governança](GOVERNANCA.md), [Status](STATUS-E-ESCOPO.md), [Dossiê da Árvore da Vida](v3/DOSSIE.md), [PV3-01..07](v3/PLANO-ESTRATEGICO.md), [realinhamento inicial V3](v3/REALINHAMENTO.md), [Conselho](../agents/conselho-produto.md), [arquitetura](../arquitetura/ARQUITETURA.md). As fontes existentes continuam donas das regras vigentes; este documento é a fonte única da concepção estratégica em revisão. Após decisões L3, atualizar as fontes donas afetadas e cadernos por ID, mantendo histórico no Git. Não copiar regras para tickets.
+Fontes: [Documento Mestre (baseline V1)](DOCUMENTO-MESTRE.md), [Governança](GOVERNANCA.md), [Status](STATUS-E-ESCOPO.md), [Dossiê da Árvore da Vida](v3/DOSSIE.md), [PV3-01..07](v3/PLANO-ESTRATEGICO.md), [realinhamento inicial V3](v3/REALINHAMENTO.md), [Conselho](../agents/conselho-produto.md), [arquitetura](../arquitetura/ARQUITETURA.md). As fontes existentes continuam donas das regras vigentes; este documento é a fonte canônica das decisões estratégicas RE e da concepção em revisão. Após decisões L3, atualizar as fontes donas afetadas e cadernos por ID, mantendo histórico no Git. Não copiar regras para tickets.
 
 ## 1. Visão e propósito
 
@@ -11,11 +11,11 @@ Fontes: [Documento Mestre (baseline V1)](DOCUMENTO-MESTRE.md), [Governança](GOV
 >
 > Se alimentar o sistema for trabalhoso, ele será abandonado.
 
-**Missão proposta (RE-01):** ajudar as famílias a cuidar, orientar e acompanhar o desenvolvimento e o bem-estar de cada pessoa ao longo da vida, com respeito à autonomia, à individualidade e ao tempo familiar.
+**Missão aprovada (RE-01):** ajudar as famílias a cuidar, orientar e acompanhar o desenvolvimento e o bem-estar de cada pessoa ao longo da vida, com respeito à autonomia, à individualidade e ao tempo familiar.
 
-**Visão proposta:** tornar o acompanhamento familiar uma ajuda concreta para a vida cotidiana, a formação humana e a continuidade dos cuidados, sem tornar a família dependente de telas, registros ou cobrança. A plataforma gratuita apoia a vida real; não é um fim em si mesma.
+**Visão aprovada (RE-01):** tornar o acompanhamento familiar uma ajuda concreta para a vida cotidiana, a formação humana e a continuidade dos cuidados, sem tornar a família dependente de telas, registros ou cobrança. A plataforma gratuita apoia a vida real; não é um fim em si mesma.
 
-**Público e limites propostos (RE-01):** pessoas em diferentes etapas da vida, com ou sem conta, e quem as acompanha com autorização contextual. Crianças e adolescentes são o núcleo da metodologia de formação progressiva até a autonomia adulta; Cuidados e acompanhamento apoiam todas as idades. Formação de adultos, novos públicos e novas metodologias podem ser estudados, sem extensão automática do currículo infantil ou promessa de cobertura universal. Respeitar a autonomia de adultos e crianças conforme contexto; não presumir parentesco, dependência ou permissão. Não substituir educação formal, profissionais de saúde, convivência familiar ou autonomia pessoal. Não ser prontuário clínico, ferramenta genérica de produtividade, sistema de vigilância, diagnóstico, prescrição, ranqueamento ou plataforma de retenção por telas.
+**Público e limites aprovados (RE-01):** pessoas em diferentes etapas da vida, com ou sem conta, e quem as acompanha com autorização contextual. Crianças e adolescentes são o núcleo da metodologia de formação progressiva até a autonomia adulta; Cuidados e acompanhamento apoiam todas as idades. Formação de adultos, novos públicos e novas metodologias podem ser estudados, sem extensão automática do currículo infantil ou promessa de cobertura universal. Respeitar a autonomia de adultos e crianças conforme contexto; não presumir parentesco, dependência ou permissão. Não substituir educação formal, profissionais de saúde, convivência familiar ou autonomia pessoal. Não ser prontuário clínico, ferramenta genérica de produtividade, sistema de vigilância, diagnóstico, prescrição, ranqueamento ou plataforma de retenção por telas.
 
 ## 2. Quatro direcionamentos (RE-01)
 
@@ -32,7 +32,7 @@ São campos de valor, não quatro módulos independentes, quatro fases obrigató
 
 ## 3. Princípios e evidência (RE-02)
 
-Os princípios já aprovados no Documento Mestre e Dossiê continuam obrigatórios. A proposta consolida sua aplicação para todo o produto e amplia explicitamente o critério de utilidade. Nenhuma mudança de princípio se torna vigente sem decisão L3.
+Os princípios já aprovados no Documento Mestre e Dossiê continuam obrigatórios. RE-02 aprova sua aplicação para todo o produto e amplia explicitamente o critério de utilidade. Nenhuma mudança de princípio se torna vigente sem decisão L3.
 
 | Princípio | Verificação prática |
 |---|---|
@@ -99,7 +99,7 @@ A visão aprovada deve orientar a construção (não só revisão da especifica�
 ## 8. Decisões do Presidente
 
 Já autorizado: iniciar concepção sem restrição ao escopo da V3, reorganizar ideias/atividades, preservar nova esteira e preparar futuro teste. Não voltar a pedir autorização para essa própria concepção.
-As três decisões abaixo são novas escolhas estratégicas, **PENDENTES**. A = recomendação, B = alternativa indicada, C = outra direção. Observações podem ajustar a proposta.
+**Decisão presidencial registrada: 29/12/2026 — RE-01 A; RE-02 A; RE-03 A. Sem observações adicionais.** A coluna A abaixo é a escolha aprovada. As alternativas B ficam apenas como referência histórica. Nenhum aceite de funcionalidade, coleta real ou execução é inferido.
 
 | ID | A — recomendada | B — alternativa |
 |---|---|---|
@@ -107,4 +107,17 @@ As três decisões abaixo são novas escolhas estratégicas, **PENDENTES**. A = 
 | RE-02 Princípios | Ratificar §3 como critérios permanentes de toda a plataforma, preservando os existentes | Manter exatamente os princípios já aprovados e usar a tabela como critérios candidatos de avaliação |
 | RE-03 Organização e prioridade | Planejar por necessidades e blocos B0–B8, reavaliar prioridades e primeiro piloto após B7; sem bloquear a concepção por versão. Manter condições de execução anteriores até decisão específica | Ampliar a concepção, mas fixar desde já a fatia SEQ-01 (5–7 leitura/vida prática) como primeira proposta para implementação pós-fechamento V2 |
 
-Não pedir agora aprovação de módulo de alimentação, frequência de medidas, novo catálogo, mudanças na régua ou alteração de esteira. Tais decisões dependem de necessidade, estudos e escopo concretos. Após registro de RE, iniciar B1/B2/B3 de forma proporcional, atualizar a fonte de visão e referências/cadernos afetados. Nenhum ticket ativo é criado por aceitar RE-01..03.
+Não pedir agora aprovação de módulo de alimentação, frequência de medidas, novo catálogo, mudanças na régua ou alteração de esteira. Tais decisões dependem de necessidade, estudos e escopo concretos. RE registradas; B1/B2/B3 iniciados de forma proporcional (ver §9), fontes e cadernos referenciados. Nenhum ticket ativo é criado por aceitar RE-01..03.
+
+## 9. Avanço do planejamento — 29/12/2026
+
+| Bloco | Situação e fonte dona | Próxima ação |
+|---|---|---|
+| B0 | Fundação estratégica decidida pelo Presidente (§8). | Aplicar RE-01..03. |
+| B1 | [Governança aplicada](realinhamento/B1-GOVERNANCA.md) — matrizes e seis casos preparados. | Evidência de atuação real/operacional; não declarar PASS por configuração. |
+| B2 | [Formação humana](realinhamento/B2-FORMACAO-HUMANA.md) — organização e matriz editorial candidatas. | Detalhar e revisar objetivos/experiências por contexto, curadoria B5; revisão humana aplicável. |
+| B3 | [Saúde e bem-estar](realinhamento/B3-SAUDE-BEM-ESTAR.md) — hipóteses por pessoa, limites, fontes e requisitos de investigação. | Saúde/Pesquisa/Segurança nos gatilhos; validar necessidade e fronteiras em B4/B7. |
+| B4/B5 | Preparados para iniciar a organização funcional e inventário do catálogo por objetivo. | Matriz de jornada/dono/permissão/evidência e destino por atividade/jogo. |
+| B6–B8 | Planejados. | Conforme §6, sem impor sequência executável nem interferir na EST-V3. |
+
+Pareceres nesta rodada: Auditoria (B1), Jogos/articulação pedagógica (B2), Arquitetura/Fluxo/Experiência (B3). A síntese respeita escopos; não é revisão clínica nem QP4 independente da versão final. Sem impasse L3 imediato: as escolhas específicas de dados novos, módulo/metodologia ou execução terão proposta concreta em B4/B7/B8. Não reabrir RE. Propostas V3-AL são insumos, não aprovações funcionais. Nenhum novo ticket, PASS, estado, merge/deploy ou adoção.

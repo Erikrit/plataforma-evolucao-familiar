@@ -1,10 +1,11 @@
 # Caderno — Pedagogia e aprendizagem por competências
 
-**Agente:** `.claude/agents/pedagogia.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/pedagogia.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B2 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §12 (Atividades Reais), §15 (catálogo ampliado, DEV-CAT-P01..P09, régua de qualidade).
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por idade dos jogos, ficha §4, regra de consulta §6.

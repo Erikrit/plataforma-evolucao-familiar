@@ -1,10 +1,11 @@
 # Caderno — QA e testes
 
-**Agente:** `.claude/agents/qa-testes.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/qa-testes.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B1 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `esteira.config.json` — perfis QG-1/QG-2/QG-3, checagens críticas e por caminho.
 - `docs/esteira/COMO-USAR.md` — portões, verificador e homologação.

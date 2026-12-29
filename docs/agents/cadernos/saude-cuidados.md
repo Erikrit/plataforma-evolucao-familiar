@@ -1,10 +1,11 @@
 # Caderno — Saúde e cuidados
 
-**Agente:** `.claude/agents/saude-cuidados.md` · **Revisado:** 29/12/2026, base develop 0dbed070
+**Agente:** `.claude/agents/saude-cuidados.md` · **Revisado:** 29/12/2026, base develop e217f902
 
 ## Fontes donas
 
-- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
+- `docs/produto/REALINHAMENTO-ESTRATEGICO.md` — RE-01..03 aprovadas, §9 B3 (planejamento, não liberação).
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, hipóteses V3-AL (não aprovações funcionais).
 
 - `docs/modulos/02-cuidados-vovo/ESPECIFICACAO.md` — CUI-F01 a CUI-F11, §5 (permissões), §6 (dados informados × automáticos), §8 (critérios), §10 (download privado de exames), §11 (UX de consultas e exames), §12 (V2).
 - `docs/arquitetura/DECISOES.md` — ADR-007 (prescrição como anexo + horários estruturados), ADR-010 (PDF sob demanda).
