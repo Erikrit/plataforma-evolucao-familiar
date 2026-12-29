@@ -34,7 +34,7 @@ Em Linux: validador da esteira ok, ticket elegível, pacote de 5,3 KB. Um conser
 
 ## Resultado
 
-Execução `bb1e0444-c208-4cea-b115-9b84b734e017`, em 29/12/2026, na máquina do Presidente. Fonte: relato da sessão dele; relatório e código não foram conferidos aqui.
+Execução `bb1e0444-c208-4cea-b115-9b84b734e017`, em 29/12/2026, na máquina do Presidente. Fonte dos números: relato da sessão dele. O código foi revisado depois, no commit `9b823e4f`: a checagem passa e percebe as 11 quebras do conferidor. O [ticket com os motivos](TESTE-REAL-01-TICKET.md) está guardado aqui. O item "Check visual" do 14s continua aberto, porque pede mais do que este conserto (ativos e arquivados ausentes, responsividade).
 
 | O que importa | Resultado |
 |---|---|

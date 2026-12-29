@@ -45,10 +45,14 @@ O código fica em `scripts/esteira-v3/src/uso/`, fora do teto de 600 linhas de `
 
 ## O que falta antes de adotar
 
-1. ~~Comandos de uso diário.~~ Feitos em 29/12/2026; 8 testes passam em Linux. **Falta o teste no Windows**, na máquina do Presidente.
-2. ~~Juntar a `develop`.~~ Feito em 29/12/2026 (`e217f902`), sem conflito.
-3. PR para a `develop` com CI verde. Fora da pasta nova e dos documentos, mudam 5 arquivos em `scripts/esteira/`, as 2 cópias de `orquestrado.md` e, quando o Presidente enviar o conserto do teste real, `check-catalogo-visual.mjs`.
+1. ~~Comandos de uso diário.~~ Feitos em 29/12/2026; 8 testes passam em Linux e no Windows do Presidente. A geração do cliente Prisma na cópia será confirmada no primeiro uso.
+2. ~~Juntar a `develop`.~~ Feito em 29/12/2026 (`aa8a3903`), sem conflito.
+3. PR para a `develop` com CI verde. Fora da pasta nova e dos documentos, mudam: 5 arquivos em `scripts/esteira/`, as 2 cópias de `orquestrado.md`, `check-catalogo-visual.mjs` e uma entrada em `esteira.config.json`, que põe essa checagem no QG-1.
 4. Decisão formal do Presidente e homologação da F4 nesse alcance supervisionado.
+
+**O que o CI não cobre:** ele roda o lint de todo o repositório e os testes da esteira atual, mas não os de `scripts/esteira-v3`, que pedem Node 24.24.0 e dependências próprias. Esses rodam à mão. Recomendação: uma tarefa própria no CI, em ticket separado.
+
+**Código que entra sem uso:** a branch traz também a versão anterior da EST-V3 (F0 a F4, `src` fora de `enxuto`, `uso` e das partes que eles importam). Ela não é usada no dia a dia. Recomendação: entrar assim agora e retirar o que sobrar depois da revisão dos cinco tickets.
 
 ## Depois
 
