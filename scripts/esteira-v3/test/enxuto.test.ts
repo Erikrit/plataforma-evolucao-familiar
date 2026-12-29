@@ -148,7 +148,8 @@ test("queda no desenvolvimento depois da resposta: a mesma opção continua a ex
   for (let i = 0; i < 300 && !(existsSync(pid) && texto(raiz, ".esteira-local/pid.txt")); i++) await new Promise((ok) => setTimeout(ok, 100));
   p.kill("SIGKILL");
   await fechou;
-  process.kill(Number(texto(raiz, ".esteira-local/pid.txt")), "SIGKILL");
+  // No Windows a sessão filha cai junto com o pai; em outros sistemas ela sobrevive.
+  try { process.kill(Number(texto(raiz, ".esteira-local/pid.txt")), "SIGKILL"); } catch (e) { assert.equal((e as NodeJS.ErrnoException).code, "ESRCH"); }
   assert.equal(chamadas(raiz).length, 2);
 
   // A trava fica e a recusa mostra de quem é; soltar é do humano.
