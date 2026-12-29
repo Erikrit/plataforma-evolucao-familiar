@@ -132,7 +132,7 @@ Projeção e página HTML somente leitura, com dados de exemplo: itens 2, 3 e 4 
 ### Fases
 
 - **Fase A, executor falso:** **PASS em 29/12/2026**, 7 de 7 verificações, em Linux e no Windows (relato da execução na máquina do Presidente, cerca de 3 min 45 s). Código em `scripts/esteira-v3/test/painel/`, commit `f847e029`. Tokens: NÃO COLETADO, porque não há IA. Prova a rota da esteira, não a qualidade de um agente.
-- **Fase B, sessão real supervisionada:** **AGUARDA AUTORIZAÇÃO DO PRESIDENTE.** A condição do PASS da Fase A no Windows foi atendida. Mesmas condições da D06 e uma tentativa.
+- **Fase B, sessão real supervisionada:** **SUCESSO na segunda tentativa, em 29/12/2026.** A primeira foi interrompida e não conta como aprovada. Mesmas condições da D06. Ver [Resultado da Fase B](#resultado-da-fase-b).
 
 ### O que a Fase A cobre
 
@@ -150,3 +150,45 @@ Projeção e página HTML somente leitura, com dados de exemplo: itens 2, 3 e 4 
 | CA12 | Código sem rede, processo ou IA. Monitoramento de rede: NÃO DEMONSTRADO |
 | CA13 | NÃO COLETADO |
 | CA15 | Suítes existentes da EST-V3 |
+
+### Resultado da Fase B
+
+Data: 29/12/2026. Código da esteira: `64c5f49`. Ambiente: Windows 11, Node 24.24.0, Claude Code 2.1.358. Repositórios descartáveis, sem remoto e sem commit da sessão.
+
+| Tentativa | Pasta e execução | Resultado |
+|---|---|---|
+| 1 | `_painel-fase-b`, `d77a9467-2ab5-4c8b-bdd5-9de649d8fb0f` | **INTERROMPIDA.** Pausou na dúvida e gravou a opção 1. O Presidente parou o processo durante a retomada, sem código criado. A trava ficou e a nova chamada foi bloqueada. Pasta preservada. |
+| 2 | `_painel-fase-b-2`, `7d2ec598-6df3-44f7-b369-8e7593bea9ff` | **SUCESSO.** Pausou, retomou com a opção 1 e concluiu o ticket. |
+
+A Fase B previa uma tentativa. A segunda foi autorizada pelo Presidente em 29/12/2026, depois do relato da interrupção.
+
+**Decisão do Presidente (CEN-03):** opção 1, decisão condicional em lista separada, fora da fila, mostrando a condição.
+
+| Consumo | Tentativa 1, até a dúvida | Tentativa 2, até a dúvida | Tentativa 2, implementação | Total da tentativa 2 |
+|---|---|---|---|---|
+| Tempo | 44 s | 42 s | 7 min 8 s | 7 min 50 s |
+| Turnos | 19 | 23 | 64 | 87 |
+| Tokens de entrada / saída | 14 / 4.125 | 16 / 4.219 | 56 / 34.435 | 72 / 38.654 |
+| Cache lido / criado | 283.114 / 41.817 | 325.005 / 42.762 | 1.120.055 / 149.755 | 1.445.060 / 192.517 |
+| Custo informado pelo CLI | US$ 0,47 | US$ 0,49 | US$ 1,71 | US$ 2,20 |
+| Arquivos lidos fora do pacote | 7 | 9 | 17, incluindo os criados na sessão | — |
+
+Consumo da retomada interrompida na tentativa 1: NÃO MEDIDO.
+
+**Verificado na tentativa 2:**
+
+- Na sessão: QG-1 e `verificador` PASS no mesmo fingerprint; `revisor-especificacao` e `revisor-padroes` acionados.
+- Depois da sessão: `conferir-painel.mjs` 11 de 11 e `npm run test:afetados` 13 de 13.
+- Página aberta em navegador sem interface, em 1000 px: conteúdo legível. A captura não alcançou o fim da página.
+- Trava liberada e nenhum processo Node aberto, na pausa e no fim.
+
+**Pendências e limites:**
+
+- Página: apresentação simples e longa, textos técnicos ("Situação CONDICIONAL", mensagem do item inválido) e sem parecer do `ux-ui`. Celular, teclado e acessibilidade: NÃO DEMONSTRADOS. Aceite da página pelo Presidente: não registrado.
+- Data futura em `atualizadoEm` conta como ATUAL, caso não previsto em CEN-05.
+- Economia: NÃO DEMONSTRADA. O pacote de contexto não evitou releituras.
+- Processo parado depois da resposta gravada: a trava fica e, pela leitura do código, o `responder` não retoma mais essa execução. O reinício foi feito em pasta nova.
+- O comando não mostra andamento enquanto a sessão roda, o que contribuiu para a interrupção da tentativa 1.
+- Resposta repetida depois do fim: não reexecutada nesta fase.
+
+Este resultado não homologa a F4, não adota a EST-V3 e não libera o modo sem acompanhamento.
