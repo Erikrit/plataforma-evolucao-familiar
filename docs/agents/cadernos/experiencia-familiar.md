@@ -1,8 +1,10 @@
 # Caderno — Experiência familiar, autonomia e vida prática
 
-**Agente:** `.claude/agents/experiencia-familiar.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/experiencia-familiar.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/produto/DOCUMENTO-MESTRE.md` §2–3 — princípios e participantes.
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §12 — Atividades Reais (materiais, sugestões, limite de escolhas).
@@ -27,6 +29,8 @@
 **Para no Presidente (GOV-AG-03):** qualquer obrigação nova de rotina para a família (lembrete que cobra, registro diário obrigatório); fechamento de versão.
 
 ## Armadilhas
+
+- Verificar se a próxima instrução/registro cabe na rotina real, com pausa e reutilização; futuros lembretes de saúde são proposta, nunca cobrança.
 
 - Atividade que exige compra ou material especializado.
 - Registro que pede formulário a cada prática.

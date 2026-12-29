@@ -1,8 +1,10 @@
 # Caderno — Auditor de produto
 
-**Agente:** `.claude/agents/auditor-produto.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/auditor-produto.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/agents/conselho-produto.md` — QP4 e Contrato de parecer.
 - `docs/esteira/ESTEIRA-JOGOS.md` — etapa 4 (auditoria de jogabilidade) e camadas JQ1–JQ4.
@@ -28,6 +30,8 @@
 **Para no Presidente (GOV-AG-03):** fechamento de versão; impasse depois de três tentativas que bloqueie decisão reservada a ele.
 
 ## Armadilhas
+
+- Exigir evidência do caso PV3-06, além de leitura de configuração; distinguir Feito, competência e vitória; não declarar QP6 por realinhamento documental.
 
 - Auditar o que você ajudou a escrever.
 - PASS por amostra única ou por captura sem versão.

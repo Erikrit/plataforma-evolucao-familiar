@@ -1,8 +1,10 @@
 # Caderno — Operação e infraestrutura
 
-**Agente:** `.claude/agents/operacao-infra.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/operacao-infra.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/esteira/estado/procedimento-homolog-deploy.md` — implantação na VPS.
 - `docker-compose.homolog.yml`, `deploy/homolog/migrar-e-carregar.sh`, `.github/workflows/publicar-imagens-homolog.yml`.
@@ -27,6 +29,8 @@
 **Para no Presidente (GOV-AG-03):** qualquer custo novo; execução de deploy, restauração ou operação destrutiva na VPS; fechamento de versão.
 
 ## Armadilhas
+
+- PV3-06: medir chamadas, tokens, tempo e retomada em testes isolados; não ativar EST-V3 nem alterar fila ou ambiente sem autorização.
 
 - Backup que nunca foi restaurado.
 - Web e API em SHAs diferentes.

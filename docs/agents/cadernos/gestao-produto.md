@@ -1,8 +1,10 @@
 # Caderno — Gestão de produto e evolução incremental
 
-**Agente:** `.claude/agents/gestao-produto.md` · **Revisado:** 28/12/2026, develop 04b2c51
+**Agente:** `.claude/agents/gestao-produto.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/produto/STATUS-E-ESCOPO.md` — estado vigente e pendências abertas.
 - `docs/produto/EVOLUCAO-POS-V1.md` — direções pós-V1 (não são funcionalidades aprovadas).
@@ -32,6 +34,8 @@
 **Para no Presidente (GOV-AG-03):** mudança de visão, princípio ou pilar; módulo novo ou metodologia nova; qualquer custo financeiro; aceite de fechamento de versão; segunda demanda ativa ou sucessão de demanda.
 
 ## Armadilhas
+
+- Usar V3-F0 para coordenar propostas e critérios com o dono; V3-AL01..04 aguardam L3, sem liberar nova demanda.
 
 - Reabrir decisão vigente "para confirmar": não pedir de novo sem conflito material.
 - Fatia sem critério de saída observável vira demanda sem fim.

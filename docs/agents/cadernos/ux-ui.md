@@ -1,8 +1,10 @@
 # Caderno — UX/UI e design de interação infantil
 
-**Agente:** `.claude/agents/ux-ui.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/ux-ui.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` — §2 identidade Família Viva, §4 arquitetura de informação, §5 regras de interação (incluindo Regras da V2), §7 critérios transversais.
 - `docs/arquitetura/DECISOES.md` — ADR-020 (palco dos jogos em tela cheia).
@@ -29,6 +31,8 @@
 **Para no Presidente (GOV-AG-03):** trocar a identidade visual inteira ou a mascote; fechamento de versão.
 
 ## Armadilhas
+
+- Validar lista vertical inicial, uma próxima instrução por trilha e registro mínimo; eventual mapa futuro consome o mesmo domínio e não vira requisito.
 
 - Plural errado ("1 estrelas").
 - Componente novo que duplica um do guia.

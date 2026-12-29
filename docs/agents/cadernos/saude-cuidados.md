@@ -1,8 +1,10 @@
 # Caderno — Saúde e cuidados
 
-**Agente:** `.claude/agents/saude-cuidados.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/saude-cuidados.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/modulos/02-cuidados-vovo/ESPECIFICACAO.md` — CUI-F01 a CUI-F11, §5 (permissões), §6 (dados informados × automáticos), §8 (critérios), §10 (download privado de exames), §11 (UX de consultas e exames), §12 (V2).
 - `docs/arquitetura/DECISOES.md` — ADR-007 (prescrição como anexo + horários estruturados), ADR-010 (PDF sob demanda).
@@ -27,6 +29,8 @@
 **Para no Presidente (GOV-AG-03):** qualquer funcionalidade que interprete sintoma, sugira conduta ou calcule dose; lembretes automáticos reais (Push); fechamento de versão.
 
 ## Armadilhas
+
+- V3-AL02..04 são propostas; avaliar finalidade, registro mínimo, lembretes opcionais e revisão profissional, sem interpretação clínica automatizada.
 
 - Texto de dose alterado sem passar por você (regra da EST-V3: TEXTO que muda o sentido vai a CT).
 - Editar medicamento apagando a versão anterior.

@@ -43,6 +43,8 @@ A nomenclatura V3-F0..F8 refere-se ao **produto**, não às fases F0..F7 da EST-
 
 ## 4. Conteúdo mínimo do realinhamento V3-F0
 
+[Realinhamento documental inicial (29/12/2026)](REALINHAMENTO.md): inventário inicial, mandatos, propostas de organização e futuro. Não conclui F0 nem antecipa a execução.
+
 - Inventariar documentos canônicos, decisões, especificações, cadernos, arquitetura, código, catálogos, testes e portões afetados; localizar inconsistências, cópias divergentes, requisitos obsoletos, funcionalidades sem critério e critérios sem implementação; não corrigir regra unilateralmente para fazer teste passar.
 - Priorizar módulo Desenvolvimento: modelo pedagógico, níveis/faixas, competências, trilhas, progressão, jogos, atividades reais, sugestões, recompensas, observações, histórico e integração com Fundação, Cuidados e Evolução Familiar. Preservar princípios, permissões, dados e economia de estrelas vigente (V3-M02).
 - Validar o Conselho com casos e evidências verificáveis: papéis e faixas, escalonamento L1/L2/L3, qualidade e independência dos pareceres, custo, contexto e tempo, ausência de loops e duplicações. Não presumir PASS ou alterar GOV-AG sem decisão material. Guardião, Auditor e QA conferem coerência, evidências e critérios conforme governança.

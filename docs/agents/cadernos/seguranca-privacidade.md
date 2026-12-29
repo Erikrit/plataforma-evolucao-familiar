@@ -1,8 +1,10 @@
 # Caderno — Segurança, privacidade e LGPD
 
-**Agente:** `.claude/agents/seguranca-privacidade.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/seguranca-privacidade.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/produto/DOCUMENTO-MESTRE.md` §8 (privacidade), §12 (pessoa ≠ conta, autorizações), §13 (política de dados dos testes).
 - `docs/modulos/01-fundacao-familiar/ESPECIFICACAO.md` — família, contas, convites, isolamento.
@@ -29,6 +31,8 @@
 **Para no Presidente (GOV-AG-03 e GOV-AG-04):** uso de dados reais de família, saúde ou criança; publicação aberta; operação destrutiva no banco da VPS; qualquer custo financeiro; fechamento de versão.
 
 ## Armadilhas
+
+- Testar autorização separada Cuidados/Desenvolvimento, não transpor dados de saúde para trilhas; novas coletas sensíveis são L3 com finalidade e revisão.
 
 - Checagem de autorização só na tela, não na API.
 - Anexo ou PDF acessível por link sem sessão.

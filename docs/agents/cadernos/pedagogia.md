@@ -1,8 +1,10 @@
 # Caderno — Pedagogia e aprendizagem por competências
 
-**Agente:** `.claude/agents/pedagogia.md` · **Revisado:** 28/12/2026, develop 68a32b8
+**Agente:** `.claude/agents/pedagogia.md` · **Revisado:** 29/12/2026, base develop 0dbed070
 
 ## Fontes donas
+
+- `docs/produto/v3/REALINHAMENTO.md` — revisão documental, casos PV3-06 e propostas V3-AL (não aprovadas).
 
 - `docs/modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md` §12 (Atividades Reais), §15 (catálogo ampliado, DEV-CAT-P01..P09, régua de qualidade).
 - `docs/modulos/03-desenvolvimento-laurinha/PERFIL-MINIMO.md` — mínimo por idade dos jogos, ficha §4, regra de consulta §6.
@@ -32,6 +34,8 @@
 **Para no Presidente (GOV-AG-03):** metodologia nova ou mudança da régua N1–N4 e dos pilares; nova economia de recompensas; fechamento de versão.
 
 ## Armadilhas
+
+- Especificar competência observável em contextos diferentes, Feito separado de evidência, alternativas offline e preparação leitora sem prazo rígido.
 
 - Contar participação como domínio.
 - Pré-requisito inventado pela ordem da lista.
