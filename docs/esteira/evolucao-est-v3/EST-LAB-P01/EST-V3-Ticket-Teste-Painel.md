@@ -184,11 +184,11 @@ Consumo da retomada interrompida na tentativa 1: NÃO MEDIDO.
 
 **Pendências e limites:**
 
-- Página: apresentação simples e longa, textos técnicos ("Situação CONDICIONAL", mensagem do item inválido) e sem parecer do `ux-ui`. Celular, teclado e acessibilidade: NÃO DEMONSTRADOS. Aceite da página pelo Presidente: não registrado.
+- Página: apresentação simples e longa, textos técnicos ("Situação CONDICIONAL", mensagem do item inválido) e sem parecer do `ux-ui`. Celular, teclado e acessibilidade: NÃO DEMONSTRADOS. **Aceite do Presidente em 29/12/2026: página aceita como primeira versão**; a melhoria visual e de linguagem fica para o segundo ticket.
 - Data futura em `atualizadoEm` conta como ATUAL, caso não previsto em CEN-05.
 - Economia: NÃO DEMONSTRADA. O pacote de contexto não evitou releituras.
-- Processo parado depois da resposta gravada: a trava fica e, pela leitura do código, o `responder` não retoma mais essa execução. O reinício foi feito em pasta nova.
-- O comando não mostra andamento enquanto a sessão roda, o que contribuiu para a interrupção da tentativa 1.
+- **Corrigido em 29/12/2026, autorizado pelo Presidente.** Processo parado depois da resposta gravada: `responder` com a mesma opção agora continua a mesma execução, inclusive com código pela metade; opção diferente é recusada. A trava continua sem ser solta sozinha: a recusa mostra PID e horário, e o humano confirma que o processo e a sessão terminaram antes de apagar `.esteira-local/orquestrador/lock`. Coberto por teste com executor falso; não repetido com sessão real. Queda antes da primeira pergunta, ou depois de uma dúvida de especialista, segue sem retomada.
+- **Corrigido em 29/12/2026.** O comando não mostrava andamento, o que contribuiu para a interrupção da tentativa 1. Agora avisa a cada 30 segundos qual sessão está em andamento e há quanto tempo.
 - Resposta repetida depois do fim: não reexecutada nesta fase.
 
 Este resultado não homologa a F4, não adota a EST-V3 e não libera o modo sem acompanhamento.
