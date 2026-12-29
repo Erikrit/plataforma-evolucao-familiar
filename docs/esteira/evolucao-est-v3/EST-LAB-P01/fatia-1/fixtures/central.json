@@ -1,0 +1,175 @@
+{
+  "itens": [
+    {
+      "id": "EX-01",
+      "titulo": "Escolher a ordem das frentes",
+      "tipo": "DECISAO",
+      "nivel": "L3",
+      "situacao": "PENDENTE",
+      "desde": "2026-12-26",
+      "pergunta": "Qual frente vem primeiro?",
+      "opcoes": [
+        "V2",
+        "V3"
+      ],
+      "recomendacao": "V2",
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-28"
+      }
+    },
+    {
+      "id": "EX-02",
+      "titulo": "Aceitar a tela da Central",
+      "tipo": "HOMOLOGACAO",
+      "nivel": "L2",
+      "situacao": "PENDENTE",
+      "desde": "2026-12-20",
+      "pergunta": "A tela mostra o que você precisa?",
+      "opcoes": [
+        "Sim",
+        "Ajustar"
+      ],
+      "recomendacao": null,
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-10"
+      }
+    },
+    {
+      "id": "EX-03",
+      "titulo": "Nome interno de um campo",
+      "tipo": "DECISAO",
+      "nivel": "L1",
+      "situacao": "PENDENTE",
+      "desde": "2026-12-27",
+      "pergunta": "Qual nome usar?",
+      "opcoes": [
+        "a",
+        "b"
+      ],
+      "recomendacao": null,
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-28"
+      }
+    },
+    {
+      "id": "EX-04",
+      "titulo": "Fechar a V2",
+      "tipo": "DECISAO",
+      "nivel": "L3",
+      "situacao": "CONDICIONAL",
+      "desde": "2026-12-28",
+      "pergunta": "Aprova a transferência dos critérios?",
+      "opcoes": [
+        "Sim",
+        "Não"
+      ],
+      "recomendacao": null,
+      "condicao": "Depois da adoção formal da EST-V3",
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-28"
+      }
+    },
+    {
+      "id": "EX-05",
+      "titulo": "Retomar o piloto de jogos",
+      "tipo": "DECISAO",
+      "nivel": "L3",
+      "situacao": "ADIADA",
+      "desde": "2026-12-28",
+      "pergunta": "Quando retomar?",
+      "opcoes": [
+        "Pós-V3",
+        "Agora"
+      ],
+      "recomendacao": null,
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-28"
+      }
+    },
+    {
+      "id": "EX-06",
+      "titulo": "Idade pelo nível",
+      "tipo": "DECISAO",
+      "nivel": "L3",
+      "situacao": "RESPONDIDA",
+      "desde": "2026-12-28",
+      "pergunta": "A idade vem do nível?",
+      "opcoes": [
+        "Sim",
+        "Não"
+      ],
+      "recomendacao": null,
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": null
+      }
+    },
+    {
+      "id": "EX-07",
+      "titulo": "Item sem situação válida",
+      "tipo": "DECISAO",
+      "nivel": "L3",
+      "situacao": "TALVEZ",
+      "desde": "ontem",
+      "pergunta": "?",
+      "opcoes": [],
+      "recomendacao": null,
+      "condicao": null,
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": null
+      }
+    }
+  ],
+  "frentes": [
+    {
+      "nome": "EST-V3",
+      "situacao": "Em ensaio",
+      "bloqueio": null,
+      "proximaAcao": "Validar antes de adotar",
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-28"
+      }
+    },
+    {
+      "nome": "Piloto de jogos",
+      "situacao": "Adiado",
+      "bloqueio": "Aguarda a V3",
+      "proximaAcao": "Reavaliar depois da V3",
+      "fonte": {
+        "caminho": "docs/exemplo.md",
+        "revisao": "exemplo",
+        "atualizadoEm": "2026-12-10"
+      }
+    }
+  ],
+  "indicadores": [
+    {
+      "nome": "Tokens por ticket",
+      "valor": null
+    },
+    {
+      "nome": "Tickets concluídos",
+      "valor": 39
+    }
+  ]
+}
