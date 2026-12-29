@@ -1,6 +1,6 @@
 # EST-V3 — Primeiro teste em ticket real
 
-**Situação (29/12/2026):** preparado. Sessão real autorizada; quem a abre é o Presidente, na máquina dele.
+**Situação (29/12/2026): PASS.** Ticket concluído pela esteira em uma sessão, sem pergunta ao Presidente. Ver [Resultado](#resultado).
 
 ## Decisões do Presidente (29/12/2026)
 
@@ -34,4 +34,28 @@ Em Linux: validador da esteira ok, ticket elegível, pacote de 5,3 KB. Um conser
 
 ## Resultado
 
-Pendente.
+Execução `bb1e0444-c208-4cea-b115-9b84b734e017`, em 29/12/2026, na máquina do Presidente. Fonte: relato da sessão dele; relatório e código não foram conferidos aqui.
+
+| O que importa | Resultado |
+|---|---|
+| Fluxo completo | `FIM`, `SUCESSO`; QG-1 e verificador PASS; QG-2 fica para o fechamento |
+| Qualidade | Conferidor: tudo passou, 11 de 11 quebras percebidas; só o arquivo da checagem mudou |
+| Autonomia | Zero perguntas ao Presidente |
+| Tempo | 1 sessão, 12,2 min |
+| Consumo | 78 turnos, US$ 2,85 |
+
+"Sequência" saiu, como autorizado; as outras sete conferências foram trocadas por equivalentes, com motivo no ticket.
+
+**O que este teste não mostra:** foi um ticket de risco baixo, sem especialista acionado e sem comparação com o fluxo atual. Um caso não prova ganho de tempo ou de qualidade em geral. A checagem lê o código da tela, não o navegador: uma refatoração sem efeito visual pode fazê-la falhar.
+
+### Requisito e tela divergem em três pontos
+
+A sessão encontrou e não alterou nada, como pedia a faixa. Origem de cada um:
+
+| Requisito em M03 | Tela | De onde veio a tela |
+|---|---|---|
+| Quatro ícones por linha (E5 e E5-ACE-13) | Duas ou três colunas, com capas | Ticket 08D, concluído, com homologação humana PASS em 09/12/2026 |
+| Título "Biblioteca · Nome" (DEV-F01) | "Biblioteca de Nome" | Ticket 11b, concluído em 17/12/2026 |
+| Aba "Explorar" (DEV-F03) | "Ativas" | Entrega de 25/11/2026 (`3df3a4c7`); o próprio M03 já usa "Ativas" na jornada aprovada de Atividades Reais |
+
+Nos três, a tela é mais nova que o texto. **Recomendação:** atualizar o requisito e manter a tela; em DEV-F03 muda só o nome da aba, não a regra. **Decisão do Presidente:** PENDENTE desde 29/12/2026.
