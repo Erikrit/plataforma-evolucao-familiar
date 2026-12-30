@@ -1,0 +1,22 @@
+{
+  "revisao": "ensaio-seq01-1",
+  "familia": "familia-ficticia-a",
+  "pessoa": { "id": "lia", "nome": "Lia" },
+  "atores": [
+    { "id": "responsavel", "familia": "familia-ficticia-a", "modulos": ["DESENVOLVIMENTO", "CUIDADOS"] },
+    { "id": "coautor", "familia": "familia-ficticia-a", "modulos": ["DESENVOLVIMENTO"] },
+    { "id": "cuidador", "familia": "familia-ficticia-a", "modulos": ["CUIDADOS"] },
+    { "id": "outra-familia", "familia": "familia-ficticia-b", "modulos": ["DESENVOLVIMENTO", "CUIDADOS"] }
+  ],
+  "competencia": { "id": "SEQ-01", "revisao": 1, "nome": "Organizar e recontar acontecimentos em sequência" },
+  "trilhas": [
+    { "id": "leitura", "nome": "Formação do leitor", "experiencias": ["LEI-01", "LEI-03"] },
+    { "id": "vida-pratica", "nome": "Independência e vida doméstica", "experiencias": ["VID-01", "VID-02"] }
+  ],
+  "experiencias": [
+    { "id": "LEI-01", "tipo": "PRATICA", "nome": "Primeiro e depois", "instrucao": "Leia para a criança uma história ilustrada curta, aponte duas cenas e pergunte: o que veio primeiro e o que veio depois?", "comoEnsinar": "A resposta pode vir por fala, gestos, desenhos ou figuras. Se ficar difícil, mostre você um exemplo com duas cenas. Se ficar fácil, pergunte por quê." },
+    { "id": "LEI-03", "tipo": "MARCO", "nome": "Recontar uma história nova", "instrucao": "Leia para a criança outra história ilustrada e convide-a a mostrar o começo, o meio e o fim.", "comoEnsinar": "Vale contar falando, com gestos, figuras, desenhos ou o recurso de comunicação que a criança já usa. Espere a resposta sem dar a sequência pronta." },
+    { "id": "VID-01", "tipo": "PRATICA", "nome": "Organizar os brinquedos em três passos", "instrucao": "Combinem três passos para guardar os brinquedos e façam juntos: separar, guardar e conferir.", "comoEnsinar": "Use brinquedos sem peças pequenas soltas e fique por perto. Se precisar, comecem com dois passos. A criança também pode indicar onde vai cada brinquedo enquanto você guarda." },
+    { "id": "VID-02", "tipo": "MARCO", "nome": "Recontar o que fizemos", "instrucao": "Depois de uma atividade nova do dia, convide a criança a mostrar a ordem do que aconteceu.", "comoEnsinar": "Vale contar falando, com gestos, figuras, desenhos ou o recurso de comunicação que a criança já usa. Ajudar faz parte e não apaga o que já foi observado." }
+  ]
+}
