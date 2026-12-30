@@ -57,4 +57,4 @@ Após adoção formal EST-V3, construir matriz executiva em revisão alvo identi
 
 ## 3. Decisões
 
-B7 não abre tickets. Recomendação de planejamento: comparar três ensaios em [B8](B8-PILOTO-CANDIDATO.md), escolher com Presidente apenas qual caso representa primeiro a nova visão. Direitos de novos dados, adoção, autorização de execução, sucessão e escopo de produto são decisões posteriores pelas fontes donas. Parecer documental favorável com ressalvas; não QP4 sobre redação final nem prova real de todas as obrigações.
+B7 não abre tickets. A escolha do ensaio representativo e seu pacote são registrados na fonte dona [B8](B8-PILOTO-CANDIDATO.md). Direitos de novos dados, adoção, autorização de execução, sucessão e escopo de produto são decisões posteriores pelas fontes donas. Parecer documental favorável com ressalvas; não QP4 sobre redação final nem prova real de todas as obrigações.

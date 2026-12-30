@@ -6,7 +6,7 @@
 
 ## 1. Situação vigente — leitura prioritária
 
-**Planejamento estratégico (29/12/2026):** [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md), concepção independente de versão: RE-01/02/03 A aprovadas em 29/12/2026, B1–B5 documentados em concepção/inventário; B6/B7 com contratos e carteira candidatos; B8 aguarda RE-04 (§9). Não altera o estado formal, a sequência operacional PV3-01/02, nem autoriza adoção da EST-V3, execução ou homologação. Consultar este documento para o planejamento amplo, não para escolher tickets.
+**Planejamento estratégico (29/12/2026):** [Realinhamento Estratégico](REALINHAMENTO-ESTRATEGICO.md), concepção independente de versão: RE-01/02/03 A aprovadas em 29/12/2026, B1–B5 documentados em concepção/inventário; B6/B7 com contratos e carteira candidatos; B8 com RE-04 A aprovada e pacote de concepção preparado (§9); prontidão e autorização de ensaio pendentes. Não altera o estado formal, a sequência operacional PV3-01/02, nem autoriza adoção da EST-V3, execução ou homologação. Consultar este documento para o planejamento amplo, não para escolher tickets.
 
 **V1 APROVADA E HOMOLOGADA funcionalmente, em fase de testes restritos à equipe.** O responsável informa que a aplicação está disponível em uma VPS com HTTPS. **Isso não representa liberação pública nem uso real pela família.** Os ambientes devem usar dados fictícios e acessos controlados.
 
