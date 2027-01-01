@@ -6,20 +6,15 @@ Fonte curta para escolher o próximo ticket. O estado vivo está em `docs/esteir
 
 ## Demanda ativa
 
-**PILOTO-01** (IN_PROGRESS), tickets em `docs/esteira/tickets/piloto-01`, spec em `docs/esteira/tickets/piloto-01/spec.md`. É a única demanda ativa. Fechamento da entrega (QG-2, QG-3 e aceite final): `docs/esteira/tickets/piloto-01/19-fechamento-piloto.md`.
+**V2-FECHAMENTO** (IN_PROGRESS), tickets em `docs/esteira/tickets/v2-fechamento`, spec em `docs/esteira/tickets/v2-fechamento/spec.md`. É a única demanda ativa. Fechamento da entrega (QG-2, QG-3 e aceite final): `docs/esteira/tickets/v2-fechamento/90-fechamento.md`.
 
 ## Próximos elegíveis (fila manual)
 
 Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma regra do dry-run do orquestrador, sem exigir Faixa delegada. O de menor número vem primeiro. Os reservados ficam fora.
 
-Nenhum ticket elegível.
-
-## Em andamento
-
-Não reimplementar; seguir pelo estado.
-
-- `docs/esteira/tickets/piloto-01/14-quebra-cabeca-clareira.md` — BLOCKED
-- `docs/esteira/tickets/piloto-01/14w-curadoria-jogos.md` — BLOCKED
+| Ticket | Status | Bloqueado por |
+|---|---|---|
+| `docs/esteira/tickets/v2-fechamento/01-check-entrada-familia.md` | READY | nenhum |
 
 ## Não reabrir
 

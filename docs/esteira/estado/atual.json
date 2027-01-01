@@ -1,485 +1,35 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 A condicionada: concluir testes, validar/adotar formalmente EST-V3, depois preparar demanda própria de fechamento V2 com transferência formal dos critérios do 19; em seguida realinhamento V3. Sem executar 19 ou transferir agora; QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
-  "atualizadoEm": "2026-12-28T19:37:14.341Z",
+  "proximaAcao": "Ticket 01-check-entrada-familia pela EST-V3 supervisionada (preparar, iniciar, trazer, revisar). Depois, escolher o ticket 2 entre as linhas V2 da matriz.",
+  "atualizadoEm": "2027-01-01T15:20:00.000Z",
   "demanda": {
-    "id": "PILOTO-01",
+    "id": "V2-FECHAMENTO",
     "tipo": "transversal",
     "origem": "humano",
     "estado": "IN_PROGRESS",
     "aprovacao": {
       "nivel": "L3",
       "status": "APROVADA",
-      "referencia": "P01 A, P02 A, P03, P04 A e transferência expressa do fechamento da V2 por reprovação humana em 13/12/2026; spec PILOTO-01."
+      "referencia": "Presidente (L3), 01/01/2027, pela junção do PR de ativação: sucessão da PILOTO-01, matriz B7 §2 e ticket 1. Fonte: docs/esteira/FECHAMENTO-V2-PROPOSTA.md"
     },
     "fluxo": [
       "implementar",
       "portao-qualidade",
       "homologar"
     ],
-    "escopo": "Piloto 01 (P01–P04), 48 tickets planejados após 14t–14w; nova esteira GOV-JOG-21-05, lotes adicionais só por achados comprovados; QG-2/QG-3 integrais e aceite final no 19, com pendências V2 transferidas.",
-    "tickets": "docs/esteira/tickets/piloto-01/",
+    "escopo": "Fechar a V2: corrigir defeitos comprovados, sem função nova, e cumprir as linhas V2 e V2+P da matriz B7 §2. QG-2, QG-3 integrais e aceite final no ticket 90, pelo fluxo atual.",
+    "tickets": "docs/esteira/tickets/v2-fechamento",
     "risco": "alto",
-    "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
-    "proximaAcao": "PV3-01: PILOTO-01 adiado pós-V3; única demanda formal, sem ticket elegível. PV3-02 A condicionada: concluir testes, validar/adotar formalmente EST-V3, depois preparar demanda própria de fechamento V2 com transferência formal dos critérios do 19; em seguida realinhamento V3. Sem executar 19 ou transferir agora; QG-2/QG-3 de entrega e aceite final pendentes. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md.",
-    "ticketsEncerrados": [
-      {
-        "ticket": "14y-cobrinha-regua-acima",
-        "estado": "COMPLETED",
-        "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
-        "conceito": "ACEITO COM AJUSTES (Diretor L2) e APROVADO pelo humano em 22/12 após teste no laboratório (3c77b17); 120 variantes não liberadas",
-        "commit": "3c77b17"
-      },
-      {
-        "ticket": "14x-cobrinha-mais-cobras",
-        "estado": "COMPLETED",
-        "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
-        "conceito": "REPROVADO pelo humano em 22/12 (teste no laboratório); sucessor 14y",
-        "commit": "7f25e84"
-      },
-      {
-        "ticket": "14u-piloto-cobrinha",
-        "estado": "COMPLETED",
-        "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
-        "conceito": "ACEITO; cauda/seta antes do JQ3"
-      },
-      {
-        "ticket": "14t-laboratorio-jogos",
-        "estado": "COMPLETED",
-        "commit": "2b6b30e",
-        "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852"
-      },
-      {
-        "ticket": "14k-trilha-inicio",
-        "estado": "COMPLETED",
-        "commit": "00416d4",
-        "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f"
-      },
-      {
-        "ticket": "14i-orquestra-niveis",
-        "estado": "COMPLETED",
-        "commit": "1c61fb3",
-        "fingerprint": "sha256:e8c48c85389adfc4f2516a1e354b005fe330760d3c3dbadf5535d237bcc8c6a2"
-      },
-      {
-        "ticket": "14h-cristais-niveis",
-        "estado": "COMPLETED",
-        "commit": "7c1121c",
-        "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781"
-      },
-      {
-        "ticket": "14g-letra-inicial-niveis",
-        "estado": "COMPLETED",
-        "commit": "7d56e07",
-        "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
-      },
-      {
-        "ticket": "14f-sudoku-niveis",
-        "estado": "COMPLETED",
-        "commit": "31f54e9",
-        "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
-        "aceiteHumano": "Técnico; ratificar título e objetivo; calibrar o tempo dos níveis de cima."
-      },
-      {
-        "ticket": "14e-ordenacao-niveis",
-        "estado": "COMPLETED",
-        "commit": "37462b2",
-        "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
-        "aceiteHumano": "Técnico; ratificar textos, limite com sobras e palavras; telas no QG-2 de entrega."
-      },
-      {
-        "ticket": "14d-labirintos-niveis",
-        "estado": "COMPLETED",
-        "commit": "3597e92",
-        "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
-        "aceiteHumano": "Técnico; ratificar dois textos do Labirinto; tela e aparelho no QG-2 de entrega."
-      },
-      {
-        "ticket": "14q-remover-codigo-jogos-arquivados",
-        "estado": "COMPLETED",
-        "commit": "5d745a3",
-        "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52"
-      },
-      {
-        "ticket": "14c-memoria-niveis",
-        "estado": "COMPLETED",
-        "commit": "f8cf03f",
-        "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
-        "aceiteHumano": "Técnico; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega."
-      },
-      {
-        "ticket": "14p-remover-jogos-arquivados",
-        "estado": "COMPLETED",
-        "commit": "b2024f0",
-        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d"
-      },
-      {
-        "ticket": "14o-quebra-cabeca-acessibilidade",
-        "estado": "COMPLETED",
-        "commit": "07fad90",
-        "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
-        "aceiteHumano": "Técnico; reaceite do 14 com 14o no celular pendente."
-      },
-      {
-        "ticket": "14-quebra-cabeca-clareira",
-        "estado": "PENDING_HUMAN",
-        "commit": "8ff39e0",
-        "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
-        "aceiteHumano": "Pendente: reaceite individual no celular e J2D-VIS-ACE-01..03, após 14o (GOV-JOG-19-12)."
-      },
-      {
-        "ticket": "14n-integridade-regua-pontos",
-        "estado": "COMPLETED",
-        "commit": "bb78db1",
-        "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
-        "aceiteHumano": "Técnico; calibração provisória até revisão profissional (GOV-JOG-19-08)."
-      },
-      {
-        "ticket": "14b-regua-desafio-por-mecanica",
-        "estado": "COMPLETED",
-        "commit": "970474e",
-        "fingerprint": "sha256:81c4df23552c0507048cf337494411dedd001ebab8cf50aa2ffbba10873e54bf",
-        "aceiteHumano": "Técnico; reauditado em GOV-JOG-19-04..08 (cc813d3)."
-      },
-      {
-        "ticket": "14a-recalibracao-jogos",
-        "estado": "COMPLETED",
-        "commit": "3dd36f9",
-        "fingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
-        "aceiteHumano": "Técnico; GOV-JOG-19-01..03 aprovou o fatiamento (bfaecd5)."
-      },
-      {
-        "ticket": "13-canais-jardim",
-        "estado": "COMPLETED",
-        "commit": "09f9ec7",
-        "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
-        "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04."
-      },
-      {
-        "ticket": "12-revisar-canais-jardim",
-        "estado": "COMPLETED",
-        "commit": "4cad23c",
-        "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
-        "aceiteHumano": "Aprovado em 18/12/2026 (revisão v1 sha256 060e40901ac5…)"
-      },
-      {
-        "ticket": "11e-saude-limpa-ao-trocar-pessoa",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "164e953",
-        "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: teste unitário + navegador no lugar do teste de componente"
-      },
-      {
-        "ticket": "11d-inicio-sem-vazio-ao-carregar",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "d5c1dfe",
-        "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19"
-      },
-      {
-        "ticket": "11c-integracao-regressao-modernizacao",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "464d85b",
-        "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19: roteiro em regressao-11c/RELATORIO.md"
-      },
-      {
-        "ticket": "11b-aplicar-modernizacao-desenvolvimento-evolucao",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "067a71a",
-        "fingerprint": "sha256:85101524dc8d93e261f7ad1a835480a0f7d1a55d24defb7e8423be3b3420d257",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de título e botão de sugestões."
-      },
-      {
-        "ticket": "11a-aplicar-modernizacao-cuidados",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "4e1f57f",
-        "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; textos fora do protótipo e mudanças compartilhadas (selo, Fechar 44 px)."
-      },
-      {
-        "ticket": "11-aplicar-modernizacao-modulos",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "b1580d9",
-        "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de texto do Início."
-      },
-      {
-        "ticket": "10-base-visual",
-        "estado": "ENCERRADO_TECNICO",
-        "commit": "554f679",
-        "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
-        "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho, JS/CSS vs V2."
-      }
-    ],
-    "criteriosAceite": [
-      "PIL-P01-01..06",
-      "PIL-P02-01..04",
-      "PIL-P03-01..08",
-      "PIL-P04-01..05",
-      "V2-EXPERIENCIA 07 (pendências transferidas)",
-      "PIL-P03-09..11"
-    ],
+    "referenciaBase": "205dbd18c876d4b5c1ac027aa453c6e152bda68c",
+    "proximaAcao": "Ticket 01-check-entrada-familia pela EST-V3 supervisionada (preparar, iniciar, trazer, revisar). Depois, escolher o ticket 2 entre as linhas V2 da matriz.",
+    "ticketsEncerrados": [],
     "bloqueios": [],
     "decisoes": [
-      "2026-12-18: Presidente reprovou 14, aprovou níveis sem bloqueio entre si e revisão de todos os ativos, sem migração especial de dados fictícios. 14 suspenso/PENDING, não encerrado; 14a READY. Estado técnico anterior integral em 3d6d817da399aa56555c35cebd445c2d676e7f2f e evidências em 14; pendências herdadas preservadas em 19. Sem novo PASS, reset ou deploy.",
-      "2026-12-19: 14a COMPLETED técnico; fatiado em 14b–14j (matriz em 14a-matriz-desafio.md); smoke-e5 contagem de ativos 14→16; e2e-partida-2d falha no Canais transferida ao 14j.",
-      "2026-12-19: Conselho L2 GOV-JOG-19-01..03: 14b–14j aprovados; RAP-04 F1–2 aberta, F3–5 desvio efetivo (14k); Cobrinha mantém 6 e nova métrica, correção própria apenas por FAIL. 14j depende de 14 e 14k; 15 de 14b. Parecer no 14a; E2E Canais e amostras permanecem pendentes; sem aceite presidencial ou novo PASS.",
-      "2026-12-19: GOV-JOG-19-04..08, QP4 favorável com ajustes: 14l/14m aprovados; 14n integridade da régua/Pontos/platô; Cristais 14h medidor/simulação; Cobrinha mantém 6 e referência se viável; revisão profissional pendente registrada no 19. 55 achados históricos, nenhum novo PASS/aceite/deploy.",
-      "2026-12-19: 14n — Conselho CT curto L2 (Jogos, Pedagogia, Desenvolvimento Infantil) e QP4 PASS: escolhas fator 1,5 e marcos F 1/1/2/3/4, M 2/2/3/5/6, D 4/4/5/7/9, E 6/6/7/9/12; platô 4 fases (5 no teto); integridade sem dispensa. Provisório até revisão profissional; sem L3 nova.",
-      "2026-12-19: GOV-JOG-19-09..12 — check-feira aprovado L2, pendência exata 14m mensagem/contrato; IoU 0,80 provisório; protótipo referência fora da trilha, conceito intacto; 14o ajustes focais toque/contraste/união, 14 PENDING_HUMAN até evidência e reaceite. Canais no 14j. Nenhum novo PASS, aceite ou deploy.",
-      "2026-12-19: GOV-JOG-19-13 — 14c opção 1 aprovada L2: sombras figura↔silhueta como secundária válida da mesma habilidade; manter 10 pares, semelhança/marcos, Fácil/referências e integridade; não reativar Pares de sombras; testes/UX e viabilidade no 14c, sem novo ticket/aceite/PASS.",
-      "2026-12-19: GOV-JOG-19-14 — Presidente (L3): os 14 jogos arquivados saem do código, catálogo, carga e interface e não serão reativados; histórico já gravado não interfere porque o banco será resetado pelo humano, se necessário, antes da publicação oficial (agente não apaga/migra banco). Pareceres arquitetura/guardião: 14p (catálogo/carga/régua, 404 para jogo inativo) bloqueia 14c; 14q (motores/telas órfãos) depois do 14p.",
-      "2026-12-20: GOV-JOG-20-01 — Presidente autorizou barreira móvel/passagem só aberta e texto coerente; Conselho favorável com condições. 25 casos 14k + varredura integral no 14m, Fácil F1–2/F3–5 preservadas; RAP-05/M03, provas 14j/19. 14k permanece COMPLETED técnico, sem novo PASS/aceite. Demais pendências intactas.",
-      "2026-12-21: GOV-JOG-21-01..04 — Conselho QP4 favorável com ajustes; textos/refinamentos L2 14c–m resolvidos, 14r ratificado; 14s correções focais (Cristais seis vitórias numa troca, ORQ-03, tempo/curva variantes, E2E e check visual); reaceites materiais/amostras 14j/19, 14 PENDING_HUMAN. 14p/q dependências 19. Sem novo PASS/aceite/deploy.",
-      "2026-12-21: GOV-JOG-21-05 — Presidente delegou conceitos/curadoria de jogos dentro dos objetivos aprovados; Conselho favorável com condições (Jogos, Auditor, fluxo técnico e divisão). JQ1–JQ4, laboratório 14t, pilotos 14u/v e curadoria 14w. Sem novo PASS/aceite de jogo ou deploy; 14 pendente e 19 único fechamento.",
-      "2026-12-22: 14t COMPLETED técnico a pedido do humano para liberar a esteira; QG-1 PASS sha256:f4b84c49… reconfirmado após 2b6b30e; verificador PASS em sessão independente com shell. Subagente Cursor Ask/readonly permanece BLOCKED de ambiente. 14 PENDING_HUMAN intacto.",
-      "2026-12-28: GOV-JOG-28-01 — Presidente aprovou a ficha da Trilha com ajustes (passagem por estrela, só no piloto, revê GOV-JOG-20-01; F1 única aberta; par na F4–F5; ordem ao acaso ganha 3 estrelas em ≤ 20%, hipótese). Fonte: ficha jogos/trilha-estrelas.md.",
-      "2026-12-28: GOV-JOG-28-02 — Presidente adiou a curadoria (14w), o 14 e dependentes para depois da V3 do produto; prioridade: EST-V3 e validação dos 15 agentes; passagens da Trilha a rever, sem ir ao catálogo; limite de 3 estrelas sem mudança. Fonte: ESTEIRA-JOGOS.md.",
-      "2026-12-28: GOV-JOG-28-03 — Presidente: idade dos jogos digitais pelo nível (Fácil e Médio 7–9, Difícil 10–12, Expert 13–15). Fonte: PERFIL-MINIMO.md §3.",
-      "2026-12-28: PV3-01/03/04/05/06/07 A, PV3-02 B — piloto adiado pós-V3; fechamento V2 em revisão; EST-V3 não pronta, realinhamento V3-F0, Árvore da Vida, fases variáveis no planejamento futuro, validar governança e fatias incrementais. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md. Sem novo PASS ou alteração de demanda ativa.",
-      "2026-12-28: PV3-02 A condicionada (após B) — Presidente confirma validar e adotar formalmente EST-V3 antes de preparar demanda específica de fechamento V2, com transferência formal dos critérios do 19; em seguida realinhamento V3 pela nova esteira. Piloto adiado pós-V3. Sem sucessão, execução ou novo PASS agora. Fonte: docs/produto/v3/PLANO-ESTRATEGICO.md."
+      "2027-01-01: sucessão da PILOTO-01 e transferência dos critérios V2 do ticket 19, sem herdar PASS técnico. Um ticket por vez na EST-V3 até a revisão dos cinco."
     ],
-    "atualizadoEm": "2026-12-28T19:37:14.341Z",
-    "verificacao": {
-      "qg1": {
-        "status": "PASS",
-        "integral": false,
-        "entrega": false,
-        "em": "2026-12-28T16:33:42.639Z",
-        "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-        "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-        "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
-        "checagens": [
-          {
-            "nome": "lint",
-            "status": "PASS",
-            "comando": "npm run lint",
-            "exit": 0
-          },
-          {
-            "nome": "typecheck",
-            "status": "PASS",
-            "comando": "npm run typecheck",
-            "exit": 0
-          },
-          {
-            "nome": "testes-afetados",
-            "status": "PASS",
-            "comando": "npm run test:afetados",
-            "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
-            "nome": "check-e4",
-            "status": "PASS",
-            "comando": "npm run check:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "check-e5",
-            "status": "PASS",
-            "comando": "npm run check:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg1-2026-12-28T16-33-42-639Z.json"
-      },
-      "avulsas": {
-        "smoke-e5-jogos": {
-          "status": "PASS",
-          "em": "2026-12-20T00:06:23.934Z",
-          "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
-          "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
-          "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
-          "checagens": [
-            {
-              "nome": "smoke-e5-jogos",
-              "status": "PASS",
-              "comando": "npm run smoke:e5 -w @pef/api",
-              "exit": 0,
-              "servidores": [
-                "api-local: iniciada"
-              ]
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-smoke-e5-jogos-2026-12-20T00-06-23-934Z.json"
-        },
-        "e2e-partida-2d": {
-          "status": "FAIL",
-          "em": "2026-12-19T15:37:33.177Z",
-          "base": "bb78db17456be8085be6ab7790752ffa6882007c",
-          "head": "bb78db17456be8085be6ab7790752ffa6882007c",
-          "fingerprint": "sha256:c1b7fcf28f29954d4a47157068569c1c8c441507442734fe839df4995fdf496f",
-          "checagens": [
-            {
-              "nome": "e2e-partida-2d",
-              "status": "FAIL",
-              "comando": "npm run e2e:partida-2d -w @pef/web",
-              "exit": 1,
-              "recarga": "recarga falhou em: npm run -s prisma:migrate:deploy -w @pef/api",
-              "servidores": [
-                "api-local: iniciada",
-                "web-local: iniciada"
-              ]
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-e2e-partida-2d-2026-12-19T15-37-33-177Z.json"
-        },
-        "authz": {
-          "status": "PASS",
-          "em": "2026-12-28T16:21:56.541Z",
-          "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-          "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-          "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
-          "checagens": [
-            {
-              "nome": "authz",
-              "status": "PASS",
-              "comando": "npm run smoke:authz -w @pef/api",
-              "exit": 0,
-              "servidores": [
-                "api-local: iniciada"
-              ]
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-authz-2026-12-28T16-21-56-541Z.json"
-        },
-        "testes-afetados": {
-          "status": "PASS",
-          "em": "2026-12-28T16:24:24.988Z",
-          "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-          "head": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-          "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
-          "checagens": [
-            {
-              "nome": "testes-afetados",
-              "status": "PASS",
-              "comando": "npm run test:afetados",
-              "exit": 0
-            }
-          ],
-          "evidencia": "docs/esteira/evidencias/PILOTO-01/checagem-testes-afetados-2026-12-28T16-24-24-988Z.json"
-        }
-      },
-      "qg2": {
-        "status": "PASS",
-        "integral": false,
-        "entrega": false,
-        "em": "2026-12-20T00:18:11.109Z",
-        "base": "f6750e9f24881f8e79f95e90e678613598b5075f",
-        "head": "f6750e9f24881f8e79f95e90e678613598b5075f",
-        "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d",
-        "checagens": [
-          {
-            "nome": "build",
-            "status": "PASS",
-            "comando": "npm run build",
-            "exit": 0
-          },
-          {
-            "nome": "testes",
-            "status": "PASS",
-            "comando": "npm run test",
-            "exit": 0
-          },
-          {
-            "nome": "authz",
-            "status": "PASS",
-            "comando": "npm run smoke:authz -w @pef/api",
-            "exit": 0,
-            "servidores": [
-              "api-local: iniciada"
-            ]
-          },
-          {
-            "nome": "regua-niveis",
-            "status": "PASS",
-            "comando": "npm run test:regua-niveis -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "carga-trilhas",
-            "status": "PASS",
-            "comando": "npm run qg:cat-trilhas -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-lan-sug",
-            "status": "PASS",
-            "comando": "npm run smoke:lan-sug -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-historico-resumo",
-            "status": "PASS",
-            "comando": "npm run smoke:est-03-docs -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e4-atividades",
-            "status": "PASS",
-            "comando": "npm run smoke:e4 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "smoke-e5-jogos",
-            "status": "PASS",
-            "comando": "npm run smoke:e5 -w @pef/api",
-            "exit": 0
-          },
-          {
-            "nome": "verificar-tela",
-            "status": "PASS",
-            "comando": "npm run -s esteira:tela",
-            "exit": 0
-          }
-        ],
-        "evidencia": "docs/esteira/evidencias/PILOTO-01/qg2-2026-12-20T00-18-11-109Z.json"
-      }
-    },
-    "fingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
-    "ticketAtivo": {
-      "ticket": "14v-piloto-trilha",
-      "estado": "COMPLETED",
-      "base": "68a32b8dfdbb0a90e56f37d61fa3484624746ae7",
-      "arquivos": [
-        "docs/esteira/tickets/piloto-01/jogos/trilha-estrelas.md",
-        "docs/esteira/tickets/piloto-01/14v-piloto-trilha.md",
-        "apps/api/src/desenvolvimento/jogos/motores-jogos.ts",
-        "apps/api/scripts/lab-jogos-trilha-14v.mjs",
-        "apps/api/scripts/lab-jogos-trilha-14v.test.mjs",
-        "apps/api/scripts/lab-jogos-trilha-14v-medidas.mjs",
-        "apps/api/scripts/lab-jogos-montar.mjs",
-        "apps/api/package.json",
-        "apps/web/package.json",
-        "apps/web/scripts/estrelas-passagens.test.mjs",
-        "apps/web/scripts/lab-jogos-isolamento.test.mjs",
-        "apps/web/src/laboratorio-jogos/laboratorio-app.tsx",
-        "apps/web/src/componentes/desenvolvimento/jogos/estrelas/",
-        "docs/esteira/FILA.md",
-        "docs/esteira/estado/atual.json"
-      ],
-      "conceito": "ACEITO com ressalvas pelo Diretor (L2); Auditor PASS COM RESSALVAS na 2ª tentativa",
-      "verificador": "PASS",
-      "verificadorFingerprint": "sha256:3ecdd93f499b92f0ab5aadc937773d9543e5cc1ce8998866635d76f428c5f27c",
-      "mensagemCommit": "feat(jogos): Trilha das Estrelas testa passagens que mudam a cada estrela\n\nPiloto só no laboratório: a ordem das estrelas passa a mudar o caminho, com 13 amostras. Catálogo e fluxo público não mudam.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
-    }
+    "atualizadoEm": "2027-01-01T15:20:00.000Z",
+    "ticketAtivo": null
   },
   "demandasConcluidas": [
     {
@@ -545,5 +95,214 @@
       "nota": "Marco de V1 aprovada, homologada funcionalmente e disponível na VPS HTTPS para testes restritos; histórico completo preservado em Git no commit f58d029658499bdfc3807c0488662c0bc4557dae."
     }
   ],
-  "historicoEstado": "Estado integral anterior à compactação de 22/12/2026: git show fc346f98d033b2dd51fb442fdb70ee916c53a685:docs/esteira/estado/atual.json (bases, mensagens de commit, decisões até 17/12 e notas das demandas)."
+  "historicoEstado": "Estado integral anterior à compactação de 22/12/2026: git show fc346f98d033b2dd51fb442fdb70ee916c53a685:docs/esteira/estado/atual.json (bases, mensagens de commit, decisões até 17/12 e notas das demandas).",
+  "demandasSuspensas": [
+    {
+      "id": "PILOTO-01",
+      "estadoAnterior": "IN_PROGRESS",
+      "motivo": "PV3-01: adiado para depois da V3. Não concluído nem cancelado; conserva as linhas P e V2+P do ticket 19.",
+      "tickets": "docs/esteira/tickets/piloto-01/",
+      "referenciaBase": "7994106a2f766290490eadce4a229ce6e1003305",
+      "ticketsEncerrados": [
+        {
+          "ticket": "14y-cobrinha-regua-acima",
+          "estado": "COMPLETED",
+          "fingerprint": "sha256:58b2d0b8df753bfd381570dd90cd09b44271a7011c3e56c240b4990c3de08ca3",
+          "conceito": "ACEITO COM AJUSTES (Diretor L2) e APROVADO pelo humano em 22/12 após teste no laboratório (3c77b17); 120 variantes não liberadas",
+          "commit": "3c77b17"
+        },
+        {
+          "ticket": "14x-cobrinha-mais-cobras",
+          "estado": "COMPLETED",
+          "fingerprint": "sha256:25ed29a6d301b071635cb6fc64b3d178297bb388b99078788c427626d0f94714",
+          "conceito": "REPROVADO pelo humano em 22/12 (teste no laboratório); sucessor 14y",
+          "commit": "7f25e84"
+        },
+        {
+          "ticket": "14u-piloto-cobrinha",
+          "estado": "COMPLETED",
+          "fingerprint": "sha256:d8cb53cf355091197e343f96c0e3a0ffb0d71ce34fdb69659fd43a8efc62c4f9",
+          "conceito": "ACEITO; cauda/seta antes do JQ3"
+        },
+        {
+          "ticket": "14t-laboratorio-jogos",
+          "estado": "COMPLETED",
+          "commit": "2b6b30e",
+          "fingerprint": "sha256:f4b84c49b98ce40a04a9fd6ce721be7c45bca0f0d07c68fe6eb1c32793624852"
+        },
+        {
+          "ticket": "14k-trilha-inicio",
+          "estado": "COMPLETED",
+          "commit": "00416d4",
+          "fingerprint": "sha256:cc4e01724e622e00ca699f611b6206ab8fb09538c25a06ed84a5907ef61b810f"
+        },
+        {
+          "ticket": "14i-orquestra-niveis",
+          "estado": "COMPLETED",
+          "commit": "1c61fb3",
+          "fingerprint": "sha256:e8c48c85389adfc4f2516a1e354b005fe330760d3c3dbadf5535d237bcc8c6a2"
+        },
+        {
+          "ticket": "14h-cristais-niveis",
+          "estado": "COMPLETED",
+          "commit": "7c1121c",
+          "fingerprint": "sha256:19fd020e7fb78a3a27a9f8c0768350f02fd4db88ba04ee52646a09fff3817781"
+        },
+        {
+          "ticket": "14g-letra-inicial-niveis",
+          "estado": "COMPLETED",
+          "commit": "7d56e07",
+          "fingerprint": "sha256:7dbf8a0b482b9c319db5f80e55504ff1d2e758fb5b56ccbb29323432d2fa3fc7"
+        },
+        {
+          "ticket": "14f-sudoku-niveis",
+          "estado": "COMPLETED",
+          "commit": "31f54e9",
+          "fingerprint": "sha256:ddbc7b9862cf49dc59dd3f5191355ba0e30bbeac9e5307738f03a1fe48fe3826",
+          "aceiteHumano": "Técnico; ratificar título e objetivo; calibrar o tempo dos níveis de cima."
+        },
+        {
+          "ticket": "14e-ordenacao-niveis",
+          "estado": "COMPLETED",
+          "commit": "37462b2",
+          "fingerprint": "sha256:b354a2de28b8adee71f1a862997605dadd0251eebd39507ea8e2740a797259c9",
+          "aceiteHumano": "Técnico; ratificar textos, limite com sobras e palavras; telas no QG-2 de entrega."
+        },
+        {
+          "ticket": "14d-labirintos-niveis",
+          "estado": "COMPLETED",
+          "commit": "3597e92",
+          "fingerprint": "sha256:0d4eaa5b1d4d0dcc0aabcc7e6ee0c19ee114f7ed9623247fa454b6acee71e35f",
+          "aceiteHumano": "Técnico; ratificar dois textos do Labirinto; tela e aparelho no QG-2 de entrega."
+        },
+        {
+          "ticket": "14q-remover-codigo-jogos-arquivados",
+          "estado": "COMPLETED",
+          "commit": "5d745a3",
+          "fingerprint": "sha256:bc6e9030a1945e15a2530a607b77e83fb265b7bc2235f55af7e396d08b85aa52"
+        },
+        {
+          "ticket": "14c-memoria-niveis",
+          "estado": "COMPLETED",
+          "commit": "f8cf03f",
+          "fingerprint": "sha256:58cfb1da282ed712c2aaa53101e4c21d5827d76ab5edf44b3664858ec0946a67",
+          "aceiteHumano": "Técnico; ratificar títulos/objetivos neutros da Memória; verificar-tela das sombras no QG-2 de entrega."
+        },
+        {
+          "ticket": "14p-remover-jogos-arquivados",
+          "estado": "COMPLETED",
+          "commit": "b2024f0",
+          "fingerprint": "sha256:5f606219ffdc018283d02f3b4b02149797a46f690d0afbdb915aa7216ae79c3d"
+        },
+        {
+          "ticket": "14o-quebra-cabeca-acessibilidade",
+          "estado": "COMPLETED",
+          "commit": "07fad90",
+          "fingerprint": "sha256:d1a7b74b18e99112ae50b1c354c223cd11ef115b2045d5eb13e958b618b7187e",
+          "aceiteHumano": "Técnico; reaceite do 14 com 14o no celular pendente."
+        },
+        {
+          "ticket": "14-quebra-cabeca-clareira",
+          "estado": "PENDING_HUMAN",
+          "commit": "8ff39e0",
+          "fingerprint": "sha256:bac14fa5baec225eb4c7fddc46235a0492b9a4b4222262cb093e65a9dc8db59b",
+          "aceiteHumano": "Pendente: reaceite individual no celular e J2D-VIS-ACE-01..03, após 14o (GOV-JOG-19-12)."
+        },
+        {
+          "ticket": "14n-integridade-regua-pontos",
+          "estado": "COMPLETED",
+          "commit": "bb78db1",
+          "fingerprint": "sha256:0c486a9445c1324491609f00a1735bf4fff3e8928b165b8b6d419d7159be4312",
+          "aceiteHumano": "Técnico; calibração provisória até revisão profissional (GOV-JOG-19-08)."
+        },
+        {
+          "ticket": "14b-regua-desafio-por-mecanica",
+          "estado": "COMPLETED",
+          "commit": "970474e",
+          "fingerprint": "sha256:81c4df23552c0507048cf337494411dedd001ebab8cf50aa2ffbba10873e54bf",
+          "aceiteHumano": "Técnico; reauditado em GOV-JOG-19-04..08 (cc813d3)."
+        },
+        {
+          "ticket": "14a-recalibracao-jogos",
+          "estado": "COMPLETED",
+          "commit": "3dd36f9",
+          "fingerprint": "sha256:79213297ae89bf0adb0321b150d873fe8b57dfb4cde41eb3c919840756c20467",
+          "aceiteHumano": "Técnico; GOV-JOG-19-01..03 aprovou o fatiamento (bfaecd5)."
+        },
+        {
+          "ticket": "13-canais-jardim",
+          "estado": "COMPLETED",
+          "commit": "09f9ec7",
+          "fingerprint": "sha256:76d81107b21810d1782604b2056258bb1d4e1e9339f22002f424cfb34dacb01a",
+          "aceiteHumano": "Aprovado pelo Presidente em 18/12/2026 (\"ticket 13 canal do jardim aprovado\"), sobre 7829686: J2D-VIS-ACE-01..03 e PIL-P04-04."
+        },
+        {
+          "ticket": "12-revisar-canais-jardim",
+          "estado": "COMPLETED",
+          "commit": "4cad23c",
+          "fingerprint": "sha256:a4222e5f6e406584ad2e5eb9097ceafad1709717ae5f678405d42567c8ac350f",
+          "aceiteHumano": "Aprovado em 18/12/2026 (revisão v1 sha256 060e40901ac5…)"
+        },
+        {
+          "ticket": "11e-saude-limpa-ao-trocar-pessoa",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "164e953",
+          "fingerprint": "sha256:b34ccc7843d8fc983c9d88f1dc072dfb5e786533afa8f2950030f7feb371d388",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19: teste unitário + navegador no lugar do teste de componente"
+        },
+        {
+          "ticket": "11d-inicio-sem-vazio-ao-carregar",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "d5c1dfe",
+          "fingerprint": "sha256:e5b49794b8d48e3326d9a19b1f391091d3dff7614a5398b0c789d883dea3e377",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19"
+        },
+        {
+          "ticket": "11c-integracao-regressao-modernizacao",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "464d85b",
+          "fingerprint": "sha256:05f31c3d0d85d75f974668a8bc5e01846e9066c39e9c7a89a2fff0f991ae5248",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19: roteiro em regressao-11c/RELATORIO.md"
+        },
+        {
+          "ticket": "11b-aplicar-modernizacao-desenvolvimento-evolucao",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "067a71a",
+          "fingerprint": "sha256:85101524dc8d93e261f7ad1a835480a0f7d1a55d24defb7e8423be3b3420d257",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de título e botão de sugestões."
+        },
+        {
+          "ticket": "11a-aplicar-modernizacao-cuidados",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "4e1f57f",
+          "fingerprint": "sha256:920cbf120cc73e2a3cff3c224d261ed9b38e0e0a8a2d1aa7924bbaa4018c2e20",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; textos fora do protótipo e mudanças compartilhadas (selo, Fechar 44 px)."
+        },
+        {
+          "ticket": "11-aplicar-modernizacao-modulos",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "b1580d9",
+          "fingerprint": "sha256:94da79424eef5c83564d4c275d30cf78a216ed44fae627b54fa1dbc27af87eb7",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho; julgamentos de texto do Início."
+        },
+        {
+          "ticket": "10-base-visual",
+          "estado": "ENCERRADO_TECNICO",
+          "commit": "554f679",
+          "fingerprint": "sha256:52c81f1b5fb90685726d2f05f22496c2527392abb297898ff6d6afdeb7abf04b",
+          "aceiteHumano": "PENDING_HUMAN no ticket 19 / 11c: leitor de tela, texto 200%, aparelho, JS/CSS vs V2."
+        }
+      ],
+      "criteriosAceite": [
+        "PIL-P01-01..06",
+        "PIL-P02-01..04",
+        "PIL-P03-01..08",
+        "PIL-P04-01..05",
+        "V2-EXPERIENCIA 07 (pendências transferidas)",
+        "PIL-P03-09..11"
+      ],
+      "suspensaEm": "2027-01-01T15:20:00.000Z",
+      "estadoIntegral": "git show 205dbd18c876d4b5c1ac027aa453c6e152bda68c:docs/esteira/estado/atual.json"
+    }
+  ]
 }

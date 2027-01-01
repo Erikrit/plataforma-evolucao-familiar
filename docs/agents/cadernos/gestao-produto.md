@@ -16,7 +16,7 @@
 ## Decisões vigentes
 
 - EST3-D1 + GOV-AG-05 — "Diretor" é o Presidente humano; você é gestão e síntese, não instância final.
-- PV-01/PV3-01/02 — V2 só corrige defeito comprovado; PILOTO-01 adiado pós-V3, única demanda formal sem execução; PV3-02 A condicionada: após validar e adotar formalmente EST-V3, preparar demanda própria de fechamento V2 com transferência formal dos critérios.
+- PV-01/PV3-01/02 — V2 só corrige defeito comprovado; PILOTO-01 suspenso até depois da V3; desde 01/01/2027 a demanda ativa é V2-FECHAMENTO, com as linhas V2 do ticket 19 transferidas (`docs/esteira/FECHAMENTO-V2-PROPOSTA.md`).
 - PV-02/PV-03 — V3 = trilhas de desenvolvimento (Árvore da Vida); recorte inicial 5–7 anos, leitura + vida prática ligadas por SEQ-01.
 - V3-P01 — lista vertical simples; árvore gráfica adiada até haver necessidade demonstrada.
 - PV3-03/04/06/07 — [plano estratégico V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhamento obrigatório e governança validada antes da execução; EST-V3 com adoção supervisionada aprovada (ADO-01 A, 30/12/2026), em vigor só com o código na `develop` e CI verde; Árvore da Vida, primeira fatia → validação → expansão.

@@ -16,6 +16,8 @@
 | PV3-06 | A — APROVADA | Validar operacionalmente a governança e os 15 agentes, incluindo alinhamento de autoridade, fontes, autonomia, qualidade e custo. Não presumir validação pela configuração dos agentes. |
 | PV3-07 | A — APROVADA | Desenvolvimento incremental: validar uma primeira fatia funcional completa antes de expandir todos os pilares e trilhas. Preservar recorte PV-03 (5–7 anos, leitura e prática cotidiana conectadas) salvo nova decisão material. |
 
+**Atualização (01/01/2027):** EST-V3 supervisionada em vigor e [V2-FECHAMENTO](../../esteira/FECHAMENTO-V2-PROPOSTA.md) como única demanda ativa; PILOTO-01 suspenso. Onde o texto abaixo disser o contrário, vale esta atualização.
+
 **Atualização (30/12/2026):** adoção supervisionada aprovada na [ADO-01 A](../../esteira/evolucao-est-v3/ADOCAO-PROPOSTA.md), em vigor quando o código estiver na `develop` com CI verde. A condição da PV3-02 se cumpre nesse momento; a PV3-06 continua aberta. A observação abaixo é de 28/12/2026.
 
 **Observação explícita do Presidente:** a EST-V3 está sendo alinhada para testar; **ainda não está pronta para uso**. EST-V3 é infraestrutura de desenvolvimento, distinta da V3 do produto. A branch experimental permanece isolada; nenhuma autorização de integração, adoção ou execução produtiva. Os controles manuais vigentes permanecem até adoção expressa e evidências aplicáveis.
