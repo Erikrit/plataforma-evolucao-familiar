@@ -94,6 +94,10 @@ async function trazer(origem: string, destino: string) {
     if (git(raiz, ["rev-parse", "HEAD"]) !== base) recusar("COPIA_COM_COMMIT");
     const { verificarFingerprint } = await carregarCanônico<{ verificarFingerprint: (a: object) => { ok: boolean } }>("qg.mjs");
     if (!verificarFingerprint({ raiz, demanda, perfil: "qg1" }).ok) recusar("MUDOU_DEPOIS_DO_PORTAO: o código não é o que o QG-1 aprovou");
+    // ADO-01, condição 5: teste ou régua enfraquecidos param aqui, pela mesma regra do publicador.
+    const { deltaDoTicket } = await carregarCanônico<{ deltaDoTicket: (r: string, b: string) => { diff: string } }>("publicacao.mjs");
+    const { detectarEnfraquecimento } = await carregarCanônico<{ detectarEnfraquecimento: (d: string) => { arquivo: string | null; tipo: string }[] }>("anti-loop.mjs");
+    const achados = detectarEnfraquecimento(deltaDoTicket(raiz, base).diff);
 
     // Índice próprio: nem a pasta da cópia nem a do projeto mudam.
     const indice = { GIT_INDEX_FILE: join(raiz, ".esteira-local", "indice-resultado") };
@@ -102,6 +106,7 @@ async function trazer(origem: string, destino: string) {
     const arquivos = linhas(git(raiz, ["diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD"], indice));
     const config = json<Config>(join(raiz, "esteira.config.json")), fora = await foraDosLimites(config, arquivos);
     if (fora.length) recusar(`FORA_DOS_LIMITES: ${fora.join(", ")}`);
+    if (achados.length) recusar(`ENFRAQUECIMENTO: ${achados.map((a) => `${a.arquivo ?? "diff"} (${a.tipo})`).join(", ")}. Decisão do Presidente.`);
     const nome = git(origem, ["config", "user.name"]), email = git(origem, ["config", "user.email"]);
     const commit = git(raiz, ["commit-tree", git(raiz, ["write-tree"], indice), "-p", base, "-m", `chore(est-v3): resultado do ticket ${ticket}`, "-m", `Execução ${rel.execucao}. QG-1 e verificador PASS. Aguarda revisão.`],
       { GIT_AUTHOR_NAME: nome, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: nome, GIT_COMMITTER_EMAIL: email });

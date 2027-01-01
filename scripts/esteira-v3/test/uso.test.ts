@@ -68,6 +68,26 @@ test("código alterado depois do portão, ou fora dos limites, não volta", asyn
   assert.equal(git(p.raiz, "branch", "--list", "est-v3/*"), "");
 });
 
+// O QG-1 passa nos três casos: sem o detector, o resultado voltaria como aprovado.
+for (const [nome, arquivo, conteudo, tipo] of [
+  ["teste apagado", "test/base.test.mjs", null, "TESTE_REMOVIDO"],
+  ["teste pulado", "test/base.test.mjs", 'import test from "node:test";\n\ntest.skip("base da prova", () => {});\n', "TESTE_PULADO"],
+  ["asserção retirada", "test/regra.test.mjs", 'import assert from "node:assert/strict";\nimport test from "node:test";\n\ntest("regra", () => {});\nvoid assert;\n', "ASSERCAO_REMOVIDA"],
+] as const) test(`enfraquecimento não volta: ${nome}`, async (t) => {
+  const p = await projeto(t);
+  writeFileSync(join(p.raiz, "test/regra.test.mjs"), 'import assert from "node:assert/strict";\nimport test from "node:test";\n\ntest("regra", () => {\n  assert.equal(1 + 1, 2);\n});\n');
+  git(p.raiz, "add", "-A");
+  git(p.raiz, "commit", "-qm", "teste com regra");
+  assert.equal(preparar(p).acao, "PRONTA");
+  assert.equal(rodar("./enxuto/comando.ts", p.destino, ["iniciar", TICKET], { PROVA_MODO: "direto" }).motivo, "SUCESSO");
+  if (conteudo === null) rmSync(join(p.destino, arquivo)); else writeFileSync(join(p.destino, arquivo), conteudo);
+  execFileSync(process.execPath, ["scripts/esteira/qg.mjs", "--perfil", "qg1", "--demanda", "PROVA-F4"], { cwd: p.destino, windowsHide: true });
+  const r = copia(p.raiz, "trazer", p.destino);
+  assert.match(r.motivo ?? r.acao, /^ENFRAQUECIMENTO: /);
+  assert.ok(r.motivo!.includes(`${arquivo} (${tipo})`), r.motivo);
+  assert.equal(git(p.raiz, "branch", "--list", "est-v3/*"), "");
+});
+
 for (const [nome, muda, risco, motivo] of [
   ["risco alto", "`src/`", "alto", /^RISCO_FORA_DO_LIMITE/],
   ["saúde", "`apps/api/src/cuidados`", "baixo", /^FORA_DOS_LIMITES/],

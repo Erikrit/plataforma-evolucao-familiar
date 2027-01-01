@@ -38,7 +38,7 @@
 1. Presidente: commit na branch de teste, PR para a `develop` e junção com CI verde.
 2. ~~Registrar a decisão nas regras do projeto.~~ Feito em 30/12/2026, com a vigência condicionada ao passo 1.
 3. Preparar a demanda de fechamento da V2 e pedir a autorização de sucessão (PV3-02).
-4. Ligar o detector de enfraquecimento ao `trazer` (item 5), em mudança própria e revisada.
+4. Ligar o detector de enfraquecimento ao `trazer` (item 5), em mudança própria e revisada. Código e testes prontos em 01/01/2027; vale quando a revisão e a junção na `develop` acontecerem.
 5. Escolher o primeiro ticket de risco baixo e aplicar a trava do item 4.
 
 **Auditoria deste pacote (30/12/2026):** AJUSTE. O Auditor apontou as exigências dos itens 3, 5, 6 e 7, que faltavam ou estavam descritas como trava sem ser. Conferidas no código e incorporadas; esta versão não voltou a ele.
@@ -81,7 +81,7 @@ A partir da pasta do projeto, com Node 24.24.0:
 
 **A preparação recusa** ticket fora da demanda ativa aprovada, bloqueado ou de fechamento; risco alto; mudança em saúde, permissão, banco, publicação ou controles da esteira; e pacote acima do teto. O ticket precisa da linha `**Muda:**`, com arquivos ou pastas entre crases, além do que o pacote já exige.
 
-**Trazer recusa** execução sem sucesso, código alterado depois do QG-1 e arquivo fora dos limites, mesmo que o ticket não o tenha declarado.
+**Trazer recusa** execução sem sucesso, código alterado depois do QG-1, arquivo fora dos limites, mesmo que o ticket não o tenha declarado, e enfraquecimento: teste apagado ou pulado, asserção retirada, régua reduzida. Nesse último caso não há atalho: a decisão é do Presidente.
 
 **Limites conhecidos:**
 - O filtro de assuntos olha o caminho do arquivo. Quem escreve o ticket continua responsável por declarar o risco certo.
