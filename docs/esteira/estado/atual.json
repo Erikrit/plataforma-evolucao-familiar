@@ -29,7 +29,75 @@
       "2027-01-01: sucessão da PILOTO-01 e transferência dos critérios V2 do ticket 19, sem herdar PASS técnico. Um ticket por vez na EST-V3 até a revisão dos cinco."
     ],
     "atualizadoEm": "2027-01-01T15:20:00.000Z",
-    "ticketAtivo": null
+    "ticketAtivo": {
+      "ticket": "01-check-entrada-familia",
+      "estado": "COMPLETED",
+      "base": "a733c365459b16c391457b5dabb9b1d769930987",
+      "arquivos": [
+        "apps/api/scripts/check-e1-01.mjs"
+      ],
+      "verificador": "PASS",
+      "verificadorFingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484",
+      "qg2": "PENDENTE_ENTREGA",
+      "mensagemCommit": "fix(api): checagem da entrada da família volta a proteger / e /f\n\nA conferência procurava uma frase retirada na modernização. Agora verifica, nas telas atuais, que a entrada sem sessão não pede login, não aponta para família fixa e oferece criar e acessar, com prova em memória de que percebe cada quebra.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+    },
+    "verificacao": {
+      "avulsas": {
+        "check-e1-01": {
+          "status": "PASS",
+          "em": "2027-01-01T16:31:25.154Z",
+          "base": "a733c365459b16c391457b5dabb9b1d769930987",
+          "head": "a733c365459b16c391457b5dabb9b1d769930987",
+          "fingerprint": "sha256:c8eec818f8ec678bfecbfe5caf7fd6d76be5cc0c636dd8255d490a18993ec304",
+          "checagens": [
+            {
+              "nome": "check-e1-01",
+              "status": "PASS",
+              "comando": "npm run check:e1-01 -w @pef/api",
+              "exit": 0
+            }
+          ],
+          "evidencia": "docs/esteira/evidencias/V2-FECHAMENTO/checagem-check-e1-01-2027-01-01T16-31-25-154Z.json"
+        }
+      },
+      "qg1": {
+        "status": "PASS",
+        "integral": false,
+        "entrega": false,
+        "em": "2027-01-01T16:38:20.917Z",
+        "base": "a733c365459b16c391457b5dabb9b1d769930987",
+        "head": "a733c365459b16c391457b5dabb9b1d769930987",
+        "fingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484",
+        "checagens": [
+          {
+            "nome": "lint",
+            "status": "PASS",
+            "comando": "npm run lint",
+            "exit": 0
+          },
+          {
+            "nome": "typecheck",
+            "status": "PASS",
+            "comando": "npm run typecheck",
+            "exit": 0
+          },
+          {
+            "nome": "testes-afetados",
+            "status": "PASS",
+            "comando": "npm run test:afetados",
+            "exit": 0
+          },
+          {
+            "nome": "check-e1-01",
+            "status": "PASS",
+            "comando": "npm run check:e1-01 -w @pef/api",
+            "exit": 0
+          }
+        ],
+        "evidencia": "docs/esteira/evidencias/V2-FECHAMENTO/qg1-2027-01-01T16-38-20-917Z.json"
+      }
+    },
+    "fingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484"
   },
   "demandasConcluidas": [
     {
