@@ -18,9 +18,7 @@ const sessao = (ticket, falhas, extra = {}) => ({tipo: 'SESSAO', ticket, papel: 
 const c = falha('build', 'tsc TS2322 em src/a.ts:10');
 const d = (n) => falha('testes', 'caso ' + n);
 const justificativa = 'conferido o checkout: sessão não chegou a alterar arquivos';
-// No Linux, o encerrado que o pai ainda não recolheu (zumbi) responde ao sinal 0, mas não executa.
-const zumbi = (pid) => { try { return /\) Z /.test(readFileSync(`/proc/${pid}/stat`, 'utf8')); } catch { return false; } };
-const vivo = (pid) => { try { process.kill(pid, 0); return !zumbi(pid); } catch (e) { return e.code === 'EPERM'; } };
+const vivo = (pid) => { try { process.kill(pid, 0); } catch (e) { return e.code === 'EPERM'; } if (process.platform === 'win32') return true; try { const st = readFileSync(`/proc/${pid}/stat`, 'utf8'); const estado = st.slice(st.lastIndexOf(')') + 2).split(' ')[0]; return !estado.includes('Z'); } catch { return true; } };
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const matar = (pid) => { try { process.kill(pid, 'SIGKILL'); } catch { /* já morto */ } };
 
@@ -56,10 +54,18 @@ function executorFalso(roteiro, relogio = {t: 0}) {
       return new Promise((r) => ctx.sinal.addEventListener('abort', () => r({status: 'FAIL', evidencia: {falhas: [d('x')]}}), {once: true}));
     }
     if (passo.tipo === 'FILHO') {
-      const filho = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore'});
+      const filho = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore', detached: process.platform !== 'win32'});
       ctx.registrarFilho(filho.pid);
       fn.filhos.push(filho);
       return new Promise(() => {}); // ignora o cancelamento
+    }
+    if (passo.tipo === 'NETO_SUCESSO') {
+      const filho = spawn(process.execPath, ['-e', NETO], {stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, detached: process.platform !== 'win32'});
+      fn.filhos.push(filho);
+      const neto = await new Promise((r) => filho.stdout.once('data', (b) => r(Number(String(b).trim()))));
+      fn.netos.push(neto);
+      ctx.registrarFilho(filho.pid);
+      return {status: 'SUCESSO', evidencia: {falhas: []}};
     }
     return {status: passo.status, evidencia: {falhas: passo.falhas ?? []}};
   };
@@ -528,6 +534,15 @@ test('árvore — consulta de processos indisponível: nada confirmado, parada s
   assert.equal(r.motivo, 'ARVORE_NAO_CONFIRMADA');
   assert.equal(r.recuperacao, true);
   assert.equal(ex.chamadas.length, 1);
+});
+
+test('árvore — sessão com resultado e neto ainda vivo não conclui', async (t) => {
+  const dir = pasta(t);
+  const ex = executorFalso([{tipo: 'NETO_SUCESSO'}]);
+  t.after(() => { ex.netos.forEach(matar); ex.filhos.forEach((f) => f.kill()); });
+  const r = await rodar(dir, ex, {arvore: arvoreRapida});
+  assert.equal(r.motivo, 'FILHO_SOBREVIVENTE');
+  assert.equal(r.recuperacao, true);
 });
 
 test('árvore — Ctrl+C durante a sessão também encerra a árvore', async (t) => {

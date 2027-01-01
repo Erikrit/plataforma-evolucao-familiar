@@ -24,6 +24,8 @@ Para concepção, melhoria de produto, curadoria ou evolução de padrões, usar
 
 PILOTO-01 segue no fluxo manual (`/implementar <ticket>` sem `--orquestrado`); a EST-V3 é construída isolada em `experimento/est-v3-langgraph`. Decisão de 16/12/2026 e autorização complementar ao ChatGPT: `docs/agents/projeto.md` § Transição da EST-V3.
 
+**ADO-01 A (30/12/2026):** adoção supervisionada aprovada, em vigor só quando o código estiver na `develop` com CI verde. Alcance, condições e proibições: `docs/agents/projeto.md` § Adoção supervisionada da EST-V3.
+
 ## Esteira v2
 
 Fonte única em `.claude/`; espelhos em `.agents/skills`, `.codex/agents` e `.cursor/agents` são **gerados** por `npm run esteira:sincronizar`. O Cursor lê `.claude/skills` diretamente. Guia: `docs/esteira/COMO-USAR.md`.
