@@ -32,7 +32,7 @@ import {
   PeriodoEmDestaque,
 } from "@/componentes/familia-viva";
 import { areaDoEvento } from "@/lib/areas-pessoa";
-import { ROTULOS_CATEGORIA_DESENVOLVIMENTO } from "@/lib/rotulos-experiencia";
+import { ROTULOS_CATEGORIA_DESENVOLVIMENTO, tituloDaPessoa } from "@/lib/rotulos-experiencia";
 import { coresPef } from "@/tema/mantine";
 
 const rotulosTipo: Record<string, string> = {
@@ -289,11 +289,11 @@ export default function PaginaHistorico() {
       <Stack gap="lg">
         <CabecalhoArea
           area="historico"
-          titulo={`Histórico${nomePessoa ? ` · ${nomePessoa}` : ""}`}
+          titulo={tituloDaPessoa("Histórico", nomePessoa)}
           subtitulo="Acontecimentos do período, dos mais recentes aos mais antigos."
         />
 
-        {carregando ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
+        {carregando && !autenticado ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
         <MensagemFeedback erro={erro} />
 
         {!autenticado && !carregando ? (
@@ -357,6 +357,9 @@ export default function PaginaHistorico() {
                 ) : null}
               </Stack>
             </CartaoSecao>
+
+            {/* 11c: o carregamento fica abaixo do período, onde entram os dados; acima, o cartão pulava (CLS 0,14 a 0,16). */}
+            {carregando ? <EstadoCarregando rotulo="Carregando histórico…" /> : null}
 
             {podeVer && grupos.length === 0 ? (
               <EstadoVazio

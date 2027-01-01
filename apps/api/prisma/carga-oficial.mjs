@@ -6,7 +6,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { pathToFileURL } from "node:url";
 import {
-  ativos,
   CATALOGO_BIBLIOTECA_E4,
   CATALOGO_JOGOS_E5,
   estaAtivo,
@@ -49,7 +48,9 @@ export function dadosDesafioCatalogo(item) {
 
 /**
  * Ticket 14: jogo que saiu do catálogo composto fica inativo no banco.
- * Não apaga linhas; só `ativo: false` nos ids ausentes que ainda estejam ativos.
+ * Não apaga linhas; só `ativo: false` nos ids ausentes que ainda estejam ativos. É assim que os
+ * 14 jogos removidos no ticket 14p (GOV-JOG-19-14) somem da Biblioteca sem apagar histórico; o reset
+ * do banco antes da publicação oficial é ação humana.
  */
 export async function desativarJogosAusentesDoCatalogo(tx, catalogo = CATALOGO_JOGOS_E5) {
   const ids = catalogo.map((jogo) => jogo.id);
@@ -86,7 +87,12 @@ export async function carregarCatalogosOficiais(prisma) {
     }
   }
 
-  // Ticket 12: jogos ativos do Marco 1; os arquivados seguem na carga com ativo: false.
+  // GOV-JOG-19-14 (PILOTO-01, ticket 14p): o catálogo só traz jogos ativos; arquivado não volta à carga.
+  const arquivados = CATALOGO_JOGOS_E5.filter((jogo) => !estaAtivo(jogo)).map((jogo) => jogo.id);
+  if (arquivados.length > 0) {
+    throw new Error(`E5 oficial com jogo arquivado no catálogo: ${arquivados.join(", ")}`);
+  }
+  // Ticket 12: jogos ativos do Marco 1.
   const idsEsperados = [
     "memoria",
     "labirinto",
@@ -100,15 +106,13 @@ export async function carregarCatalogosOficiais(prisma) {
     // DEV-CAT-M1-CONTEUDO, ticket 09.
     "ligue-pontos",
   ];
-  // V2-PALCO 05A (CAT-01 A): Adivinha pela pista e os títulos dos tickets 05–08 seguem na carga, arquivados.
-  // V2-PALCO 05B: Robô com setas também segue na carga, arquivado.
   for (const id of idsEsperados) {
-    if (!ativos(CATALOGO_JOGOS_E5).some((jogo) => jogo.id === id)) {
+    if (!CATALOGO_JOGOS_E5.some((jogo) => jogo.id === id)) {
       throw new Error(`E5 oficial sem jogo obrigatório: ${id}`);
     }
   }
 
-  // Catálogo ampliado (Marco 1): 60 atividades + ~20 jogos × 15 fases — timeout padrão de 5s não basta.
+  // Catálogo ampliado: 64 atividades + 16 jogos × 15 fases (4 níveis) — timeout padrão de 5s não basta.
   await prisma.$transaction(async (tx) => {
     for (const item of CATALOGO_BIBLIOTECA_E4) {
       const dados = dadosDesafioCatalogo(item);

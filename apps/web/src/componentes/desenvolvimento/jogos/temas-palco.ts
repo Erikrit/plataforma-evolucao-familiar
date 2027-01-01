@@ -167,6 +167,8 @@ const POR_JOGO: Record<string, TemaPalco> = {
   "cobrinha-no-saida": CRISTAIS,
   "orquestra-bosque": CRISTAIS,
   "feira-quintal": CRISTAIS,
+  "canais-jardim": CRISTAIS,
+  "quebra-cabeca-clareira": CRISTAIS,
   "ligue-pontos": TRACADO,
   memoria: MEMORIA,
   "letra-inicial": LETRA,

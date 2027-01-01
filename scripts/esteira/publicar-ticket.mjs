@@ -15,7 +15,11 @@ const nomeValido = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 const normalizar = p => p.replaceAll('\\', '/');
 const calcularMetadados = (raiz,arquivos,cfg) => calcularFingerprint(raiz,arquivos,cfg.fingerprint?.ignorar ?? []).porArquivo;
 
-export function publicarTicket({ raiz = raizPadrao, demanda, ticket, verificarApenas = false }) {
+/** Marca do ambiente das sessões do orquestrador: nelas quem publica é o controlador, nunca a sessão. */
+export const MARCA_SESSAO = 'ESTEIRA_SESSAO_ORQUESTRADA';
+
+export function publicarTicket({ raiz = raizPadrao, demanda, ticket, verificarApenas = false, escopo }) {
+  if (process.env[MARCA_SESSAO]) falhar('Sessão orquestrada não publica: a publicação é do controlador.');
   if (!nomeValido.test(demanda ?? '') || !nomeValido.test(ticket ?? '')) falhar('Identificador de demanda/ticket inválido.');
   raiz = resolve(raiz);
   const git = (...args) => {
@@ -61,6 +65,12 @@ export function publicarTicket({ raiz = raizPadrao, demanda, ticket, verificarAp
   const proibido = p => /(?:^|\/)(?:\.env(?:\.|$)|backups(?:\/|$)|\.git(?:\/|$))/i.test(p) || /\.(?:pem|key|p12|pfx|sql|dump|bak)$/i.test(p);
   const fora = arquivosAlterados(raiz,t.base).filter(p=>!permitido.has(p)||proibido(p));
   if (fora.length) falhar(`Alterações fora do escopo do ticket: ${fora.join(', ')}`);
+  if (escopo !== undefined) {
+    // Escopo explícito do controlador: o delta publicado é exatamente o que ele conferiu.
+    if (!Array.isArray(escopo) || !escopo.every(caminhoValido)) falhar('Escopo explícito inválido.');
+    const alterados = arquivosAlterados(raiz,t.base);
+    if (alterados.length!==new Set(escopo).size || alterados.some(p=>!escopo.includes(p))) falhar('Delta difere do escopo conferido pelo controlador; não publicar.');
+  }
   const head = git('rev-parse','HEAD').trim();
   const sujo = arquivosAlterados(raiz,head);
   const msgAceite = `docs(esteira): registrar aceite ${demanda} ${ticket}`;

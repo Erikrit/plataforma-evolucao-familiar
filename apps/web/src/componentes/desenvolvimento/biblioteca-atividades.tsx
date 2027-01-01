@@ -27,7 +27,7 @@ import {
   MensagemFeedback,
   mensagemErroAmigavel,
 } from "@/componentes/feedback";
-import { CartaoSecao } from "@/componentes/familia-viva";
+import { BotaoSobDemanda, CartaoSecao, Seta } from "@/componentes/familia-viva";
 import {
   IconeCategoriaDesenvolvimento,
   IconeConcluiu,
@@ -584,9 +584,9 @@ export function BibliotecaAtividades({
                 background: "var(--mantine-color-body)",
               }}
             >
-              <Group gap="sm" wrap="nowrap" align="flex-start">
+              <Group gap="sm" wrap="nowrap" align="center">
                 <IconeCategoriaDesenvolvimento categoria={desafio.categoria} />
-                <Stack gap={4} style={{ minWidth: 0 }}>
+                <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
                   <Text fw={700} style={{ overflowWrap: "anywhere" }}>{desafio.nome}</Text>
                   <Text size="sm" c="dimmed">
                     {ROTULOS_DIFICULDADE[desafio.dificuldade] ?? desafio.dificuldade}
@@ -607,18 +607,21 @@ export function BibliotecaAtividades({
                     </Group>
                   ) : null}
                 </Stack>
+                <Seta />
               </Group>
             </Card>
           ))
         )}
         {filtro === "explorar" && podeOrganizar && !sugestoesAbertas ? (
-          <Button
-            loading={renovando}
-            disabled={Boolean(escolhendoId)}
+          // Protótipo 09 v1: sugestões continuam sob demanda, no botão tracejado.
+          <BotaoSobDemanda
+            cor={coresPef.desenvolvimentoTexto}
+            disabled={renovando || Boolean(escolhendoId)}
             onClick={() => void pedirSugestoes(false)}
+            icone={<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" />}
           >
             Sugerir brincadeiras
-          </Button>
+          </BotaoSobDemanda>
         ) : null}
       </Stack>
 
@@ -685,8 +688,9 @@ export function BibliotecaAtividades({
               <CartaoSecao key={item.id}>
                 <Stack gap="sm">
                   <UnstyledButton onClick={() => abrirSugestao(item)}>
-                    <Group gap="sm" wrap="nowrap" align="flex-start">
-                      <IconeCategoriaDesenvolvimento categoria={item.categoria} />
+                    <Group gap="md" wrap="nowrap" align="flex-start">
+                      {/* MOD-05: miniatura como pista do tipo de brincadeira. */}
+                      <IconeCategoriaDesenvolvimento categoria={item.categoria} tamanho={56} />
                       <Stack gap={4} style={{ minWidth: 0 }}>
                         <Text fw={700} style={{ overflowWrap: "anywhere" }}>{item.nome}</Text>
                         <Text size="sm" c="dimmed">

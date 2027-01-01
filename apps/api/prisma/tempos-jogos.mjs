@@ -45,9 +45,27 @@ const FORMULAS = {
   // Três rodadas de memória. Calibração humana no DIF-10.
   "orquestra-bosque": (config, numero) =>
     30 + 4 * maior(config.cenarios.map((sequencias) => sequencias.join("").length)) + numero,
-  // Três pedidos de cesta. Calibração humana no DIF-10.
-  "feira-quintal": (config, numero) =>
-    25 + 3 * maior(config.cenarios.map((pedidos) => pedidos.reduce((s, p) => s + p.reduce((a, b) => a + b, 0), 0))) + numero,
+  // Três pedidos de cesta. Um tempo por fase, pelo nível mais exigente (Presidente, PILOTO-01 05, 17/12/2026):
+  // o Expert não fica mais difícil só pelo limite. Calibração humana no DIF-10.
+  "feira-quintal": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    const itens = configs.flatMap((nivel) => nivel.cenarios.map((pedidos) => pedidos.flat().reduce((a, b) => a + b, 0)));
+    return 30 + 3 * maior(itens) + numero;
+  },
+  // Canais do Jardim (PILOTO-01 13): 30 s + 4 s por gota do maior reservatório da fase entre os quatro níveis
+  // (o reservatório acompanha os trechos que a água percorre na solução) + número da fase. Um tempo por fase,
+  // pelo nível mais exigente, como na Feira. Calibração humana no DIF-10.
+  "canais-jardim": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    return 30 + 4 * maior(configs.flatMap((nivel) => nivel.cenarios.map((c) => c.reservatorio))) + numero;
+  },
+  // Quebra-cabeça da Clareira (PILOTO-01 14): 30 s + 5 s por peça da fase com mais peças entre os quatro
+  // níveis + número da fase. Um tempo por fase, pelo nível mais exigente, como na Feira e em Canais.
+  // Calibração humana no DIF-10.
+  "quebra-cabeca-clareira": (config, numero) => {
+    const configs = [config, ...Object.values(config.niveis ?? {})];
+    return 30 + 5 * maior(configs.flatMap((nivel) => nivel.cenarios.map((c) => 2 * c.figuras.length))) + numero;
+  },
 };
 
 /** Segundos do tempo-base da fase, ou `null` para jogo ainda sem tempo. */

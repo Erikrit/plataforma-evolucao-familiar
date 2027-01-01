@@ -1,0 +1,3 @@
+# Fim de linha LF em todo texto, independente do core.autocrlf de cada máquina.
+# Os geradores da esteira (sincronizar, fila) gravam LF; sem isto o Windows acusa falsa modificação.
+* text=auto eol=lf

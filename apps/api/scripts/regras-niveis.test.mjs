@@ -12,44 +12,54 @@ const {
   criarSorteioSemRepetir,
   configDoNivel,
   niveisComConteudo,
-  proximoNivelLiberavel,
+  niveisComConteudoNasFases,
+  proximoNivelAposTrilha,
+  nivelParaContinuar,
   ehNivelJogo,
 } = fonteApi("desenvolvimento/jogos/regras-niveis");
 
-test("REJ-02: Fácil liberado; próximo só após 15 (ou N) fases do anterior", () => {
-  assert.deepEqual(
-    niveisLiberados({ totalFases: 15, concluidasPorNivel: {}, comConteudo: ["facil", "medio"] }),
-    ["facil"],
-  );
-  assert.deepEqual(
-    niveisLiberados({
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2] },
-      comConteudo: ["facil", "medio"],
-    }),
-    ["facil"],
-  );
-  assert.deepEqual(
-    niveisLiberados({
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3] },
-      comConteudo: ["facil", "medio", "dificil"],
-    }),
-    ["facil", "medio"],
-  );
+test("PIL-P03-09: os quatro níveis com trilha completa ficam disponíveis desde o início", () => {
+  assert.deepEqual(niveisLiberados(["facil", "medio", "dificil", "expert"]), ["facil", "medio", "dificil", "expert"]);
+  assert.deepEqual(niveisLiberados(["expert", "facil"]), ["facil", "expert"], "ordem canônica, sem depender do anterior");
+  assert.deepEqual(niveisLiberados([]), []);
 });
 
-test("REJ-02: não libera nível sem conteúdo", () => {
-  assert.deepEqual(
-    niveisLiberados({
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3] },
-      comConteudo: ["facil"],
+test("PIL-P03-09: nível só tem conteúdo com a trilha completa (sem trilha fantasma)", () => {
+  const completa = [{ configuracao: { niveis: { facil: { a: 1 }, medio: { a: 2 } } } }, { configuracao: { niveis: { facil: { a: 3 }, medio: { a: 4 } } } }];
+  assert.deepEqual(niveisComConteudoNasFases(completa), ["facil", "medio"]);
+  const furada = [{ configuracao: { niveis: { facil: { a: 1 }, expert: { a: 2 } } } }, { configuracao: { niveis: { facil: { a: 3 } } } }];
+  assert.deepEqual(niveisComConteudoNasFases(furada), ["facil"], "Expert sem a fase 2 não aparece");
+  assert.deepEqual(niveisComConteudoNasFases([]), []);
+});
+
+test("PIL-P03-09: CTA do próximo nível só ao concluir a trilha do nível atual", () => {
+  const comConteudo = ["facil", "medio", "dificil", "expert"];
+  assert.equal(proximoNivelAposTrilha({ nivel: "facil", totalFases: 3, concluidasNoNivel: [1, 2], comConteudo }), null);
+  assert.equal(proximoNivelAposTrilha({ nivel: "facil", totalFases: 3, concluidasNoNivel: [1, 2, 3], comConteudo }), "medio");
+  assert.equal(proximoNivelAposTrilha({ nivel: "expert", totalFases: 3, concluidasNoNivel: [1, 2, 3], comConteudo }), null);
+  assert.equal(proximoNivelAposTrilha({ nivel: "facil", totalFases: 3, concluidasNoNivel: [1, 2, 3], comConteudo: ["facil"] }), null);
+  assert.equal(proximoNivelAposTrilha({ nivel: "facil", totalFases: 0, concluidasNoNivel: [], comConteudo }), null);
+});
+
+test("PIL-P03-09: continuar no nível aberto por último; sem abertura, o primeiro disponível", () => {
+  const comConteudo = ["facil", "medio", "dificil", "expert"];
+  assert.equal(nivelParaContinuar({ comConteudo, aberturas: [] }), "facil");
+  assert.equal(
+    nivelParaContinuar({
+      comConteudo,
+      aberturas: [
+        { nivel: "facil", ultimaAberturaEm: new Date("2026-12-01") },
+        { nivel: "expert", ultimaAberturaEm: new Date("2026-12-03") },
+        { nivel: "medio", ultimaAberturaEm: null },
+      ],
     }),
-    ["facil"],
+    "expert",
   );
-  assert.equal(proximoNivelLiberavel("facil", ["facil", "medio"], ["facil", "medio"]), "medio");
-  assert.equal(proximoNivelLiberavel("facil", ["facil"], ["facil", "medio"]), null);
+  assert.equal(
+    nivelParaContinuar({ comConteudo: ["facil"], aberturas: [{ nivel: "expert", ultimaAberturaEm: new Date() }] }),
+    "facil",
+    "nível sem conteúdo não é retomado",
+  );
 });
 
 test("REJ-01: uma variante sempre índice 0", () => {

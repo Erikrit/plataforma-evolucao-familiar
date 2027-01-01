@@ -19,8 +19,7 @@ const {
   pontosDoCaminho,
   NIVEIS_MAPA,
   rotuloNivel,
-  niveisLiberados,
-  nivelParaContinuar,
+  ...demais
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 
 const fase = (numero, estado = "nao_explorada", liberada = false, melhorEstrelas = null) => ({
@@ -84,53 +83,10 @@ test("REJ-02: última fase do nível oferecee Jogar no próximo com Ver trilha",
   );
 });
 
-test("REJ-02: inicia em Fácil e libera o próximo ao concluir todas as fases", () => {
-  assert.deepEqual(niveisLiberados({ totalFases: 3, concluidasPorNivel: {}, comConteudo: ["facil", "medio"] }), [
-    "facil",
-  ]);
-  assert.deepEqual(
-    niveisLiberados({
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3] },
-      comConteudo: ["facil", "medio", "dificil"],
-    }),
-    ["facil", "medio"],
-  );
-  assert.deepEqual(
-    niveisLiberados({
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3], medio: [1, 2, 3] },
-      comConteudo: ["facil", "medio", "dificil"],
-    }),
-    ["facil", "medio", "dificil"],
-  );
-});
-
-test("REJ-02: continuar no nível liberado com pendência, senão o mais alto liberado", () => {
-  assert.equal(
-    nivelParaContinuar({
-      liberados: ["facil", "medio"],
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3], medio: [1] },
-    }),
-    "medio",
-  );
-  assert.equal(
-    nivelParaContinuar({
-      liberados: ["facil"],
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1] },
-    }),
-    "facil",
-  );
-  assert.equal(
-    nivelParaContinuar({
-      liberados: ["facil", "medio"],
-      totalFases: 3,
-      concluidasPorNivel: { facil: [1, 2, 3], medio: [1, 2, 3] },
-    }),
-    "medio",
-  );
+test("PIL-P03-09: liberação entre níveis vem só do servidor, sem regra REJ-02 duplicada na web", () => {
+  assert.equal(demais.niveisLiberados, undefined);
+  assert.equal(demais.nivelParaContinuar, undefined);
+  assert.doesNotMatch(fonte, /REJ-02 A/);
 });
 
 test("caminho do mapa cobre as 15 fases do protótipo", () => {

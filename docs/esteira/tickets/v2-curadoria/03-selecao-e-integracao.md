@@ -4,6 +4,8 @@
 
 A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recorte para os **seis** conceitos/protótipos já aprovados em 08/12/2026; preserva a aprovação histórica e substitui a seleção de três vagas restantes. A integração ocorre gradualmente, no Piloto 01, após a transferência do fechamento da V2 e a correção da régua e controles comuns (Piloto 01, tickets 01–06). Não reativar títulos retirados, nem Oficina das Pontes (reprovado) ou Barquinho no Rio.
 
+**Alinhamento visual de 18/12/2026 (Presidente e Conselho, L2):** os seis protótipos mantêm seus aceites de conceito; a integração adota [J2D-VIS-01 e a regra de área responsiva](../../../modulos/03-desenvolvimento-laurinha/JOGOS-2D-V2.md#perfil-visual-e-de-animação-2d), conforme orientações específicas dos tickets 13–18. Os HTML históricos não precisam ser redesenhados nem reaprovados. A ampliação é permitida somente na apresentação de baixo impacto; ambientes e arte próprios por título, sem alterar a mecânica. Aceites individuais permanecem.
+
 ## Requisitos vigentes da curadoria
 
 - **PIL-P04-01:** integrar os seis candidatos do [acervo aprovado](referencias-aprovadas/README.md) na ordem abaixo, sem exigir repetição do aceite de conceito dos cinco protótipos já aprovados. Canais exige revisão de mecânica e novo aceite da revisão jogável antes de integrar.
@@ -22,3 +24,7 @@ A decisão original CAT-02 A reservava quatro reposições. P04 A amplia o recor
 | 6 | Semente ao Vento | [18](../piloto-01/18-semente-vento.md) |
 
 A ordem é decisão operacional L2 do conselho, baseada na sequência de aprovação e dependências, revisável se houver benefício demonstrado e sem ultrapassar o portão de qualidade. Os critérios funcionais comuns estão no [M03](../../../modulos/03-desenvolvimento-laurinha/ESPECIFICACAO.md) e nos padrões de jogos; os tickets apenas concretizam a execução.
+
+## Atualização de P04 — 18/12/2026
+
+PIL-P04-02/04/05 subordinados também a PIL-P03-09..11: níveis independentes e livres, desafio real por nível, sem migração/backfill especial de dados fictícios. Após 13, executar [14a](../piloto-01/14a-recalibracao-jogos.md), corrigir e reaceitar 14 reprovado, seguir 15–18 e fechamento 19; novos títulos devem atender à régua desde a integração.

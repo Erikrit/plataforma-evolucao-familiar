@@ -1,21 +1,22 @@
 "use client";
 
-import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import {
-  Badge,
   Box,
   Card,
   Checkbox,
+  Container,
   Group,
   Stack,
   Text,
   ThemeIcon,
   Title,
+  UnstyledButton,
   type CardProps,
 } from "@mantine/core";
 import Link from "next/link";
-import type { TomSelo } from "@/lib/relato-dose";
-import { coresPef } from "@/tema/mantine";
+import type { IconeSituacaoDose, TomSelo, seloSituacaoDose } from "@/lib/relato-dose";
+import { TIPOGRAFIA, TONS_SELO, coresPef, varsLeituraCuidados } from "@/tema/tokens";
 
 /**
  * Vocabulário visual Família Viva em todas as telas (V2, ticket 12):
@@ -72,7 +73,7 @@ export const VISUAL_AREA: Record<
   },
 };
 
-function SvgIcone({ tamanho, children }: { tamanho: number; children: ReactNode }) {
+export function SvgIcone({ tamanho, children }: { tamanho: number; children: ReactNode }) {
   return (
     <svg
       width={tamanho}
@@ -175,25 +176,140 @@ export function CartaoSecao({
   );
 }
 
-const TOM_SELO: Record<TomSelo, { fundo: string; texto: string }> = {
-  sucesso: { fundo: coresPef.cuidadosFundo, texto: coresPef.cuidadosIcone },
-  atencao: { fundo: coresPef.atencaoFundo, texto: coresPef.atencaoTexto },
-  neutro: { fundo: coresPef.primariaSuave, texto: coresPef.textoSecundario },
+/**
+ * Status em selo com texto; o tom só reforça (contraste ≥ 4,5:1, `TONS_SELO`).
+ * `icone` (traços SVG 24×24, como em `VISUAL_AREA`) acompanha o texto, nunca o substitui.
+ */
+export function SeloStatus({
+  tom,
+  icone,
+  children,
+}: {
+  tom: TomSelo;
+  icone?: ReactNode;
+  children: ReactNode;
+}) {
+  const cores = TONS_SELO[tom];
+  return (
+    // Não é Badge: o Badge corta com reticências, e o status precisa aparecer inteiro
+    // a 320 px e com texto ampliado (PILOTO-01 11a). Quebra a linha em vez de cortar.
+    <Box
+      component="span"
+      fw={700}
+      fz="sm"
+      lh={1.3}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        maxWidth: "100%",
+        padding: icone ? "4px 12px 4px 8px" : "4px 12px",
+        borderRadius: "var(--mantine-radius-xl)",
+        background: cores.fundo,
+        color: cores.texto,
+      }}
+    >
+      {icone ? <SvgIcone tamanho={16}>{icone}</SvgIcone> : null}
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{children}</span>
+    </Box>
+  );
+}
+
+/** Ícone de cada situação da dose (protótipo 09 v1): acompanha o texto do selo. */
+export const ICONES_SITUACAO_DOSE: Record<IconeSituacaoDose, ReactNode> = {
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  traco: <path d="M6 12h12" />,
+  vazio: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
+  relogio: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
 };
 
-/** Status em selo com texto; o tom só reforça (contraste ≥ 4,5:1). */
-export function SeloStatus({ tom, children }: { tom: TomSelo; children: ReactNode }) {
-  const cores = TOM_SELO[tom];
+/** Selo da situação da dose: texto, tom e ícone de `seloSituacaoDose`. */
+export function SeloDose({ selo }: { selo: ReturnType<typeof seloSituacaoDose> }) {
   return (
-    <Badge
-      size="md"
-      radius="xl"
-      tt="none"
+    <SeloStatus tom={selo.tom} icone={ICONES_SITUACAO_DOSE[selo.icone]}>
+      {selo.rotulo}
+    </SeloStatus>
+  );
+}
+
+/** Seta de "abre outra tela" no fim de linhas tocáveis. Decorativa. */
+export function Seta({ cor = coresPef.textoSecundario }: { cor?: string }) {
+  return (
+    <Box c={cor} style={{ marginLeft: "auto", flexShrink: 0, display: "flex" }}>
+      <SvgIcone tamanho={22}>
+        <path d="m9 6 6 6-6 6" />
+      </SvgIcone>
+    </Box>
+  );
+}
+
+/**
+ * Ação sob demanda (Guia §5.1, protótipo 09 v1): botão tracejado de 56 px que abre
+ * um campo ou uma seção opcional. Observação do dia (Cuidados) e sugestões (Biblioteca).
+ */
+export const BotaoSobDemanda = forwardRef<
+  HTMLButtonElement,
+  { icone: ReactNode; cor?: string; disabled?: boolean; onClick: () => void; children: ReactNode }
+>(function BotaoSobDemanda({ icone, cor = "azul", disabled, onClick, children }, ref) {
+  return (
+    <UnstyledButton
+      ref={ref}
+      onClick={onClick}
+      disabled={disabled}
+      mih={56}
+      px="md"
+      py="xs"
       fw={700}
-      style={{ background: cores.fundo, color: cores.texto, height: "auto", paddingBlock: 4 }}
+      c={cor}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        border: `2px dashed ${coresPef.borda}`,
+        borderRadius: "var(--mantine-radius-lg)",
+        opacity: disabled ? 0.6 : undefined,
+      }}
+    >
+      <SvgIcone tamanho={22}>{icone}</SvgIcone>
+      {children}
+    </UnstyledButton>
+  );
+});
+
+/**
+ * Pontos de quebra da grade de contêiner em duas colunas (protótipo: `.duas`, a partir de
+ * 700 px de conteúdo). Em rem (11c): com texto a 200% o ponto dobra e a tela fica em uma
+ * coluna; em px, a coluna lateral espremia os botões.
+ */
+export const QUEBRAS_DUAS_COLUNAS = {
+  xs: "43.75rem",
+  sm: "50rem",
+  md: "56.25rem",
+  lg: "62.5rem",
+  xl: "68.75rem",
+};
+
+/**
+ * Tela de Cuidados (MOD-01): corpo e campos `md` a 18 px, para leitura por pessoas
+ * idosas. `larga` libera as duas colunas da Rotina acima de 700 px de conteúdo.
+ */
+export function TelaCuidados({ larga = false, children }: { larga?: boolean; children: ReactNode }) {
+  return (
+    <Container
+      component="main"
+      size={larga ? 1040 : "sm"}
+      px={0}
+      w="100%"
+      className={larga ? undefined : "cuidados-mobile"}
+      style={{ ...varsLeituraCuidados, fontSize: "var(--mantine-font-size-md)" }}
     >
       {children}
-    </Badge>
+    </Container>
   );
 }
 
@@ -211,38 +327,6 @@ export function propsCartaoBotao(onAbrir: () => void) {
     },
     style: { cursor: "pointer" },
   };
-}
-
-/** Horário em destaque na cor da área (doses do dia em Cuidados). */
-export function BlocoHorario({
-  area,
-  horario,
-  destaque = false,
-}: {
-  area: AreaVisual;
-  horario: string;
-  destaque?: boolean;
-}) {
-  const visual = VISUAL_AREA[area];
-  return (
-    <Stack
-      gap={0}
-      align="center"
-      justify="center"
-      miw={destaque ? 84 : 72}
-      py="xs"
-      px="sm"
-      style={{
-        borderRadius: "var(--mantine-radius-lg)",
-        background: visual.fundo,
-        color: visual.corIcone,
-      }}
-    >
-      <Text ff="heading" fw={800} fz={destaque ? 28 : 22} lh={1.1} c="inherit">
-        {horario}
-      </Text>
-    </Stack>
-  );
 }
 
 /**
@@ -301,18 +385,24 @@ export function LinhaItem({
   );
 }
 
-/** Estado vazio: ícone grande, uma frase convidativa e a ação principal. */
+/**
+ * Estado vazio: ícone grande (ou ilustração), uma frase convidativa e a ação principal.
+ * `ilustracao`: SVG local e decorativo (PIL-P02-01: ilustração só em vazios,
+ * boas-vindas e conquistas); substitui o ícone.
+ */
 export function EstadoVazio({
   titulo,
   descricao,
   area,
   icone,
+  ilustracao,
   acao,
 }: {
   titulo: string;
   descricao?: string;
   area?: AreaVisual;
   icone?: ReactNode;
+  ilustracao?: ReactNode;
   acao?: ReactNode;
 }) {
   const cores = area
@@ -321,22 +411,28 @@ export function EstadoVazio({
   return (
     <CartaoSecao padding="lg">
       <Stack align="center" gap="sm" ta="center">
-        <ThemeIcon
-          size={72}
-          radius="xl"
-          style={{ background: cores.fundo, color: cores.icone }}
-        >
-          <SvgIcone tamanho={36}>
-            {icone ?? (
-              <>
-                <path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
-                <path d="M4 7l2-3h12l2 3" />
-                <path d="M9 12h6" />
-              </>
-            )}
-          </SvgIcone>
-        </ThemeIcon>
-        <Text fw={700} ff="heading" fz="xl" lh={1.25}>
+        {ilustracao ? (
+          <Box aria-hidden w={148} maw="100%">
+            {ilustracao}
+          </Box>
+        ) : (
+          <ThemeIcon
+            size={72}
+            radius="xl"
+            style={{ background: cores.fundo, color: cores.icone }}
+          >
+            <SvgIcone tamanho={36}>
+              {icone ?? (
+                <>
+                  <path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
+                  <path d="M4 7l2-3h12l2 3" />
+                  <path d="M9 12h6" />
+                </>
+              )}
+            </SvgIcone>
+          </ThemeIcon>
+        )}
+        <Text fw={700} ff="heading" fz={TIPOGRAFIA.vazio} lh={1.2}>
           {titulo}
         </Text>
         {descricao ? <Text c="dimmed">{descricao}</Text> : null}

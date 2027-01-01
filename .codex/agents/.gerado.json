@@ -1,16 +1,20 @@
 [
+  "acessibilidade-inclusao.toml",
   "arquitetura-produto.toml",
   "auditor-produto.toml",
   "desenvolvimento-infantil.toml",
-  "diretor-produto.toml",
   "especialista-jogos.toml",
   "experiencia-familiar.toml",
+  "gestao-produto.toml",
   "guardiao-produto.toml",
-  "inclusao-seguranca.toml",
+  "operacao-infra.toml",
   "pedagogia.toml",
   "pesquisa-cientifica.toml",
+  "qa-testes.toml",
   "revisor-especificacao.toml",
   "revisor-padroes.toml",
+  "saude-cuidados.toml",
+  "seguranca-privacidade.toml",
   "ux-ui.toml",
   "verificador.toml"
 ]

@@ -21,11 +21,11 @@ O script gera o status; você executa e interpreta.
 ## Passos
 
 1. Escolher o perfil por impacto e risco. As checagens, os padrões **críticos** e os requisitos vêm de `esteira.config.json`.
-2. Executar:
+2. Executar, da raiz, um comando por vez (sem cd nem encadear com && ou ;):
 
    ```bash
-   node scripts/esteira/qg.mjs --perfil <qg1|qg2|qg3> --demanda <id> [--entrega]
-   node scripts/esteira/qg.mjs --checagem <nome> --demanda <id> --base <base do ticket>
+   npm run esteira:qg -- --perfil <qg1|qg2|qg3> --demanda <id> [--entrega]
+   npm run esteira:qg -- --checagem <nome> --demanda <id> --base <base do ticket>
    ```
 
    Ticket sem QG-2 próprio: registrar `qg2: PENDENTE_ENTREGA`, não `PASS`; uma checagem avulsa em `PASS` não muda isso.
@@ -49,7 +49,7 @@ Concluído quando toda checagem do resumo aparece no relatório com status, coma
 - Áreas intocadas com fingerprint válido mantêm sua evidência.
 - O estado versionado recebe resumo que se sustenta sozinho; a saída bruta fica local.
 
-Ticket `COMPLETED` exige QG-1 com obrigatórias em `PASS`, QG-2 em `PASS` ou `PENDENTE_ENTREGA`, `verificador` em `PASS` e nenhum item humano dado como feito sem evidência. Roteiro de homologação e corpo de PR exigem `node scripts/esteira/qg.mjs --verificar-entrega --demanda <id>` com exit 0: QG-2 de entrega em `PASS` e fingerprint conferido. Homologação sem código usa o `verificador` para validar o relatório de achados.
+Ticket `COMPLETED` exige QG-1 com obrigatórias em `PASS`, QG-2 em `PASS` ou `PENDENTE_ENTREGA`, `verificador` em `PASS` e nenhum item humano dado como feito sem evidência. Roteiro de homologação e corpo de PR exigem `npm run esteira:qg -- --verificar-entrega --demanda <id>` com exit 0: QG-2 de entrega em `PASS` e fingerprint conferido. Homologação sem código usa o `verificador` para validar o relatório de achados.
 
 ## Saída
 

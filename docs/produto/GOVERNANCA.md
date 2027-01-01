@@ -2,7 +2,8 @@
 
 **Versão:** 1.1
 **Aprovação:** 2026-11-16 — estrutura mínima, autonomia e implantação incremental aprovadas pelo responsável pelo produto.  
-**Aprovação complementar:** 2026-12-13 — Conselho de Desenvolvimento e Qualidade do Produto; GOV-01 B (com ressalva), GOV-02 A, GOV-03 A, GOV-04 A, GOV-05 A.
+**Aprovação complementar:** 2026-12-13 — Conselho de Desenvolvimento e Qualidade do Produto; GOV-01 B (com ressalva), GOV-02 A, GOV-03 A, GOV-04 A, GOV-05 A.  
+**Aprovação complementar:** 2026-12-28 — Conselho especializado; GOV-AG-01 a GOV-AG-05.
 **Escopo:** decisões, transferência de contexto, rastreabilidade e reconciliação. Este documento não altera requisitos funcionais, decisões arquiteturais ou a esteira de desenvolvimento.
 
 ## 1. Princípio operacional
@@ -15,7 +16,8 @@ Governança deve reduzir retrabalho: **nenhum registro por formalidade, nenhuma 
 
 | Assunto | Fonte canônica | Não confundir com |
 |---|---|---|
-| Visão, princípios e limites do MVP | `docs/produto/DOCUMENTO-MESTRE.md` | Status de implementação |
+| Visão e princípios estratégicos (RE-01..03) | `docs/produto/REALINHAMENTO-ESTRATEGICO.md` | Proposta funcional, estado ou autorização de execução |
+| Baseline de visão, princípios e requisitos do MVP | `docs/produto/DOCUMENTO-MESTRE.md` | Status de implementação |
 | Regras e critérios de aceite | `docs/modulos/<módulo>/ESPECIFICACAO.md` | Uma proposta em conversa |
 | Padrões de UX | `docs/ux-ui/GUIA-DE-EXPERIENCIA.md` e revisões de UX | Alteração de regra funcional |
 | Soluções e decisões técnicas | `docs/arquitetura/ARQUITETURA.md` e `DECISOES.md` | Endpoint candidato sem contrato validado |
@@ -40,11 +42,21 @@ A implementação **é o código da branch e commit inspecionados**. Uma especif
 
 - **Presidente do Produto (humano):** visão, princípios, pilares, prioridades e decisões L3. Diretor de Produto coordena o planejamento, não substitui a autoridade humana. Conselho permanente com Diretor, Guardião, Pedagogia, Desenvolvimento Infantil, Pesquisa Científica, Experiência Familiar, Inclusão e Segurança, UX/UI, Jogos, Arquitetura de Produto e Auditor de Produto. Convocar especialistas complementares, como cuidados e envelhecimento, sob demanda.
 - **GOV-01 B com ressalva:** Guardião e Auditor emitem parecer, não vetam unilateralmente. Encaminham ao Diretor conflitos materiais com princípios e pilares aprovados; divergências de padrão são tratadas diretamente pelo dono e especialidades afetadas. Padrões são evolutivos: podem ser aprimorados em L1/L2 com benefício, justificativa, impacto, evidência e atualização da fonte canônica. Não apagar histórico nem alterar princípio sob pretexto de padrão. Limites de autoridade, segurança, privacidade e exigência de revisão profissional continuam obrigatórios, inclusive quando houver divergência de parecer.
-- **GOV-02 A:** Presidente aprova metodologia e padrões, novos conceitos de jogos e mudanças estratégicas. Agentes avaliam e aprovam conteúdos individuais e variações dentro da metodologia vigente, documentando critérios e limitações. Não dispensar homologação técnica/humana já exigida para tickets existentes, nem confundir parecer com evidência de teste ou validação profissional.
+- **GOV-02 A:** Presidente aprova metodologia e padrões, novos conceitos de jogos (com exceção delegada e delimitada em GOV-JOG-21-05) e mudanças estratégicas. Agentes avaliam e aprovam conteúdos individuais e variações dentro da metodologia vigente, documentando critérios e limitações. Não dispensar homologação técnica/humana já exigida para tickets existentes, nem confundir parecer com evidência de teste ou validação profissional.
 - **GOV-03 A:** revisar conteúdos existentes progressivamente, por risco, inconsistência e área em evolução, sem auditoria integral obrigatória nem reabrir entregas aprovadas sem causa concreta.
 - **GOV-04 A:** especialistas adicionais sob demanda, com mandato e limites claros; não aumentar equipe permanente por padrão.
 - **GOV-05 A:** até três tentativas por mesma causa raiz, correções incrementais; depois registrar diagnóstico, pendência e decisão necessária, interrompendo aquele ciclo sem bloquear trabalho independente. Não repetir revisão quando a evidência permanece válida.
 - **Separação de poderes:** auditoria examina revisão identificada e não é autora da proposta. O Diretor consolida pareceres, registra divergências e decide o encaminhamento dentro de L1/L2; se a proposta violar princípio/pilar sem solução compatível ou exigir L3, consulta o Presidente. Nenhum consenso de agentes dispensa aprovação humana exigida, segurança ou revisão profissional qualificada.
+
+### Conselho especializado — GOV-AG, aprovado em 28/12/2026
+
+Decisões do Presidente em 28/12/2026, para levar o desenvolvimento até a V4/V5 com os agentes, antes da validação por profissionais humanos e da publicação ampla. Prevalecem sobre os itens acima onde houver conflito.
+
+- **GOV-AG-01 — Quinze especialistas com caderno.** Conselho permanente: gestao-produto, guardiao-produto, pedagogia, desenvolvimento-infantil, pesquisa-cientifica, experiencia-familiar, acessibilidade-inclusao, seguranca-privacidade, ux-ui, especialista-jogos, arquitetura-produto, auditor-produto, saude-cuidados, qa-testes e operacao-infra. Afins ficam fundidos: psicologia educacional e funções executivas em desenvolvimento-infantil; aprendizagem por competências em pedagogia; autonomia e vida prática em experiencia-familiar; modelagem de domínio em arquitetura-produto. Cada um tem um caderno curto em `docs/agents/cadernos/`, só com o vigente, atualizado pela sessão principal no mesmo commit da fonte dona. Modelo de custo-benefício (sonnet) para todos, inclusive o Auditor, que roda a cada mudança.
+- **GOV-AG-02 — Faixa padrão por especialidade.** O que cada papel decide sozinho, consulta ou leva ao Presidente fica no caderno. A faixa delegada do ticket parte dos cadernos e registra só as exceções.
+- **GOV-AG-03 — O que para no Presidente.** Mudança de visão, princípio ou pilar; módulo novo ou metodologia nova; qualquer custo financeiro; aceite de fechamento de versão (V3, V4, V5). Aceites intermediários (protótipo, ficha de jogo, jogabilidade, ticket) fecham com auditor-produto + qa-testes, com evidência, nas demandas abertas a partir desta data. PILOTO-01 mantém os aceites já registrados nos tickets.
+- **GOV-AG-04 — Segurança e privacidade delegadas durante os testes.** Enquanto os dados forem fictícios e o uso restrito à equipe, o agente seguranca-privacidade decide também temas de segurança, privacidade, saúde, criança e permissão com impacto material, registrando decisão e risco aceito. Continuam com o Presidente: uso de dados reais, publicação aberta, operação destrutiva no banco da VPS e custo. A revisão profissional humana antes do uso real permanece. A esteira automática (`scripts/esteira/roteamento.mjs`) ainda encaminha segurança ao Presidente; adaptar essa rota exige ticket próprio com testes, por EST-V3 §5.
+- **GOV-AG-05 — Nomes.** "Diretor" é só o Presidente humano (EST3-D1). O agente diretor-produto passa a gestao-produto e inclusao-seguranca se divide em acessibilidade-inclusao e seguranca-privacidade. Em textos anteriores, "Diretor de Produto" = gestao-produto e "Inclusão/Segurança" = os dois novos papéis; documentos históricos não são reescritos.
 
 Quem registra uma proposta não adquire autoridade sobre o domínio de destino. A revisão por outra área deve ser solicitada **apenas quando o impacto for material**.
 
@@ -54,7 +66,7 @@ Quem registra uma proposta não adquire autoridade sobre o domínio de destino. 
 - **L2 — Transversal:** especialista proprietário decide dentro de sua competência, consulta apenas áreas efetivamente afetadas e referencia a decisão aprovada. Ex.: experiência de confirmação que toca UX e registro, mas preserva os estados funcionais.
 - **L3 — Estrutural ou mudança de produto:** exige aprovação **explícita** do responsável pelo produto antes de mudar a fonte canônica. Ex.: novo módulo, alteração de acesso sensível ou regra de estrelas.
 
-**Regra de proteção:** não tratar mudança envolvendo saúde, criança, permissão, segurança ou perda de dados como L1 se houver impacto material. Resolver ambiguidades consultando a fonte aprovada antes de iniciar novas aprovações.
+**Regra de proteção:** não tratar mudança envolvendo saúde, criança, permissão, segurança ou perda de dados como L1 se houver impacto material. Durante os testes com dados fictícios, quem decide esses casos materiais é o agente seguranca-privacidade, nos limites de GOV-AG-04. Resolver ambiguidades consultando a fonte aprovada antes de iniciar novas aprovações.
 
 ## 5. Estados e rastreabilidade
 
@@ -130,3 +142,7 @@ A esteira (`.cursor/`, `scripts/esteira/`, `docs/esteira/`, `AGENTS.md`) evolui 
 Revisar apenas se houver confusão recorrente de autoridade, decisões contraditórias que escaparam ao fluxo ou excesso comprovado de manutenção. Não exigir cerimônias, reuniões, relatórios ou atualizações periódicas sem necessidade demonstrável.
 
 **Critério de sucesso:** uma conversa entende a regra vigente, toma decisões dentro da própria autonomia e encaminha exceções com contexto mínimo, sem exigir que a família — ou o responsável pelo produto — mantenha um sistema adicional.
+
+## GOV-JOG-21-05 — delegação especializada de jogos (21/12/2026)
+
+Fontes canônicas: [GOV-JOG-21-05](../esteira/ESTEIRA-JOGOS.md) e [GOV-JOG-22-01](../esteira/ESTEIRA-JOGOS.md#gov-jog-22-01).

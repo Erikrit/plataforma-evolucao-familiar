@@ -19,6 +19,7 @@ Uma seção por vez, com resposta recomendada. Pular a que a exploração já re
 1. **Rastreador:** markdown local (recomendado) ou outro, descrito pelo humano.
 2. **Glossário e ADRs:** caminhos e quem aprova.
 3. **Comandos de QG:** por perfil, só os que existem no manifesto; futuros com `seExistir`.
+   **Permissões da sessão orquestrada:** `permissoesSessao` com a lista mínima do modelo (`Read`, `Grep`, `Glob`, `Bash(npm run esteira:qg:*)`, os scripts npm do QG-1 e git só de leitura), e o script `"esteira:qg": "node scripts/esteira/qg.mjs"` no `package.json`. O controlador a passa por `--allowedTools`; sem ela, nenhuma sessão abre.
 4. **Caminhos críticos:** autenticação, autorização, dados sensíveis, persistência; checagem e requisitos.
 5. **Governança:** fontes oficiais, níveis de aprovação, estados, limite de tentativas, proibições.
 6. **Estado e evidências:** caminhos; detalhe fora do Git.

@@ -1,6 +1,6 @@
 # Rastreador de tickets
 
-Markdown local e versionado: `docs/esteira/tickets/<slug-da-demanda>/`, com `spec.md` e um `<NN>-<slug>.md` por ticket.
+Markdown local e versionado: `docs/esteira/tickets/<slug-da-demanda>/spec.md` e um `docs/esteira/tickets/<slug-da-demanda>/<NN>-<slug>.md` por ticket.
 
 ## Formato
 

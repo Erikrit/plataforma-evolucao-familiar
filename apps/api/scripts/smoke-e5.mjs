@@ -8,6 +8,13 @@ const base = process.env.API_URL ?? "http://localhost:3001";
 const referencia = Date.now();
 const novaChave = () => randomBytes(16).toString("hex");
 let checagens = 0;
+/**
+ * PILOTO-01, ticket 14p (GOV-JOG-19-14): jogos removidos do catálogo. A lista é a prova da remoção:
+ * nenhum volta à Biblioteca, e abrir, expirar e concluir respondem 404, exista ou não a linha antiga no banco.
+ */
+const REMOVIDOS_14P = ["ache-escondido", "ache-intruso", "adivinha-pista", "animais-habitat", "barquinho-rio",
+  "caminho-cores", "conte-toque", "encontre-diferencas", "palavra-figura", "pares-sombras", "qual-tem-mais",
+  "robo-setas", "separar-lixo", "sequencia"];
 
 function conferir(nome, condicao) {
   assert.ok(condicao, nome);
@@ -100,7 +107,7 @@ try {
   const memoria = antes.dados.jogos?.find((jogo) => jogo.id === "memoria");
   conferir("Catálogo privado e quinze fases abertas sem nascimento", antes.status === 200 && antes.cache === "private, no-store"
     && memoria?.fases.length === 15 && memoria.fases.every((item) => item.estado === "nao_explorada"));
-  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 14
+  conferir("Catálogo completo e destaques distintos na primeira visita", antes.dados.jogos.length === 16
     && new Set(antes.dados.destaques).size === 3 && antes.dados.destaques[0] === "memoria");
   conferir("Conclusão exige início persistido", (await concluir(novaChave(), memoria.versao)).status === 409);
   conferir("Acesso direto a fase inexistente falha", (await iniciar(familia.token, `${catalogo}/memoria/fases/16`)).status === 404);
@@ -152,9 +159,6 @@ try {
   conferir("Conclusão do Sudoku usa progresso separado da Memória",
     fimSudoku.status === 201 && fimSudoku.dados.primeiraDescoberta
     && await prisma.progressoFaseJogo.count({ where: { pessoaId, concluidaEm: { not: null } } }) === 2);
-  conferir("Jogo arquivado sai do catálogo e não abre",
-    !antes.dados.jogos.some((jogo) => ["sequencia", "pares-sombras", "ache-intruso", "palavra-figura"].includes(jogo.id))
-    && (await iniciar(familia.token, `${catalogo}/sequencia/fases/1`)).status === 404);
   const labirinto = antes.dados.jogos.find((jogo) => jogo.id === "labirinto");
   // DEV-CAT-P03: 15 fases em três trilhas; a última abre já na primeira visita.
   const trilhas = labirinto?.fases.map((fase) => fase.trilha).join(",");
@@ -178,7 +182,7 @@ try {
   const depois = await lerCatalogo();
   const recente = depois.dados.destaques[0];
   conferir("Último jogo aberto ganha destaque estável com acesso a todos",
-    recente === "labirinto" && depois.dados.jogos.length === 14
+    recente === "labirinto" && depois.dados.jogos.length === 16
     && JSON.stringify(depois.dados.destaques) === JSON.stringify((await lerCatalogo()).dados.destaques));
 
   const forme = antes.dados.jogos.find((jogo) => jogo.id === "forme-palavra");
@@ -235,37 +239,37 @@ try {
       && letra.inicio.status === 201 && letra.conteudo.tipo === "escolha" && letra.conteudo.ocultarNomes === true
       && typeof letra.conteudo.dica === "string" && /^\p{Lu}{1,3}$/u.test(letra.conteudo.inicio ?? "")
       && letra.conteudo.opcoes.some((opcao) => opcao.id === letra.conteudo.resposta));
-  // V2-PALCO 05A (CAT-01 A) e 05B (Robô com setas): títulos arquivados saem do catálogo e não abrem novas partidas.
-  const arquivados = ["adivinha-pista", "caminho-cores", "conte-toque", "qual-tem-mais", "separar-lixo",
-    "animais-habitat", "encontre-diferencas", "ache-escondido", "robo-setas"];
-  const iniciosArquivados = await Promise.all(arquivados.map((id) => iniciar(familia.token, `${catalogo}/${id}/fases/1`)));
-  conferir("Títulos arquivados ficam fora do catálogo e recusam nova partida por acesso direto",
-    arquivados.every((id) => !antes.dados.jogos.some((item) => item.id === id))
-    && iniciosArquivados.every((inicio) => inicio.status === 404));
-  // Conclusões anteriores à retirada (fixture): o registro continua; a retomada não oferece o título.
-  const editoriaisArquivados = await prisma.jogoDigital.findMany({
-    where: { id: { in: arquivados } }, select: { id: true, nome: true, categoria: true, versao: true },
-  });
-  const quandoArquivado = new Date();
-  for (const jogo of editoriaisArquivados) {
+  // PILOTO-01, ticket 14p (GOV-JOG-19-14): removidos fora do catálogo; abrir, expirar e concluir dão 404.
+  const naoEncontrado = (resposta) => resposta.status === 404 && resposta.dados.message === "Jogo não encontrado.";
+  const pedidosRemovidos = await Promise.all(REMOVIDOS_14P.flatMap((id) => {
+    const caminho = `${catalogo}/${id}/fases/1`;
+    return [
+      iniciar(familia.token, caminho),
+      chamar(`${caminho}/expirar`, { metodo: "POST", token: familia.token, corpo: { chave: novaChave() } }),
+      concluir(novaChave(), 1, familia.token, caminho),
+    ];
+  }));
+  conferir("Jogos removidos no 14p ficam fora do catálogo; abrir, expirar e concluir respondem 404",
+    REMOVIDOS_14P.every((id) => !antes.dados.jogos.some((item) => item.id === id))
+    && pedidosRemovidos.every(naoEncontrado));
+  // Aberturas anteriores à remoção (fixture, sem depender da linha do jogo): a retomada não oferece o título.
+  // Só aberturas, sem conclusão: o Histórico das conquistas antigas é conferido no E5-ACE-12, abaixo.
+  const quandoRemovido = new Date();
+  // Pares de sombras fica de fora: o E5-ACE-12 grava a conquista dele na mesma fase.
+  for (const id of REMOVIDOS_14P.filter((removido) => removido !== "pares-sombras")) {
     await prisma.progressoFaseJogo.create({
       data: {
-        familiaId: familia.familiaId, pessoaId, jogoId: jogo.id, fase: 1,
-        primeiraExploracaoEm: quandoArquivado, versaoPrimeiraExploracao: jogo.versao,
-        ultimaAberturaEm: quandoArquivado, versaoUltimaAbertura: jogo.versao,
-        concluidaEm: quandoArquivado, versaoConclusao: jogo.versao, chaveConclusao: `05a-${jogo.id}`.padEnd(32, "0"),
-        nomeNaConclusao: jogo.nome, categoriaNaConclusao: jogo.categoria, melhorEstrelas: 2,
+        familiaId: familia.familiaId, pessoaId, jogoId: id, fase: 1,
+        primeiraExploracaoEm: quandoRemovido, versaoPrimeiraExploracao: 1,
+        ultimaAberturaEm: quandoRemovido, versaoUltimaAbertura: 1,
       },
     });
   }
-  const aposArquivados = await lerCatalogo();
-  conferir("Retomada e destaques ignoram título arquivado aberto por último",
-    editoriaisArquivados.length === arquivados.length && aposArquivados.dados.jogos.length === 14
-    && !aposArquivados.dados.destaques.some((id) => arquivados.includes(id))
-    && (await iniciar(familia.token, `${catalogo}/adivinha-pista/fases/2`)).status === 404);
-  // DEV-CAT-M1-CONTEUDO, ticket 11: o Barquinho no rio está desativado e não aparece no catálogo.
-  conferir("Barquinho no rio desativado fica fora do catálogo da família",
-    !antes.dados.jogos.some((item) => item.id === "barquinho-rio"));
+  const aposRemovidos = await lerCatalogo();
+  conferir("Retomada e destaques ignoram jogo removido aberto por último",
+    aposRemovidos.dados.jogos.length === 16
+    && !aposRemovidos.dados.destaques.some((id) => REMOVIDOS_14P.includes(id))
+    && naoEncontrado(await iniciar(familia.token, `${catalogo}/adivinha-pista/fases/2`)));
   // V2-JOGOS-2D ticket 07: lote 2D ativo na Biblioteca da família.
   const idsLote2d = ["trilha-estrelas", "jardim-cristais", "cobrinha-no-saida", "orquestra-bosque", "feira-quintal"];
   conferir("Lote 2D ativo aparece no catálogo da família",
@@ -300,22 +304,21 @@ try {
   const eventosResposta = await historico();
   const eventos = eventosResposta.dados.eventos.filter((item) => item.tipo === "conclusao_fase_jogo");
   conferir("Histórico deriva uma descoberta por fase com versão da origem", eventosResposta.status === 200
-    && eventos.length === 18 && eventos.some((item) => item.origemId === "labirinto/1")
+    && eventos.length === 9 && eventos.some((item) => item.origemId === "labirinto/1")
     && eventos.some((item) => item.origemId === "memoria/1"
       && item.resumo.includes("Memória de uma edição anterior") && item.detalhe.includes(String(versaoHistorica))));
   const resumoAtual = await resumo();
   conferir("Histórico e Resumo proíbem cache de dados privados",
     eventosResposta.cache === "private, no-store" && resumoAtual.cache === "private, no-store");
-  const jogosResumo = resumoAtual.dados.jogos;
+  // 14p: as aberturas da fixture dos removidos entram no Resumo como exploradas, sem conclusão.
+  const resumoRemovidos = resumoAtual.dados.jogos.filter((jogo) => REMOVIDOS_14P.includes(jogo.id));
+  const jogosResumo = resumoAtual.dados.jogos.filter((jogo) => !REMOVIDOS_14P.includes(jogo.id));
   conferir("Resumo deriva jogos e contagens sem misturar participações", resumoAtual.status === 200
-    && jogosResumo.length === 18
+    && resumoRemovidos.every((jogo) => jogo.concluidasAte === 0 && jogo.concluidasNoPeriodo === 0)
+    && jogosResumo.length === 9
     && jogosResumo.every((jogo) => jogo.totalFases === 15
       && jogo.concluidasAte === 1 && jogo.concluidasNoPeriodo === 1)
     && resumoAtual.dados.experiencias.length === 0);
-  // V2-PALCO 05A: histórico e resumo dos títulos arquivados seguem acessíveis, com o nome da conclusão.
-  conferir("Títulos arquivados conservam histórico e resumo",
-    arquivados.every((id) => eventos.some((item) => item.origemId === `${id}/1`)
-      && jogosResumo.some((jogo) => jogo.id === id && jogo.totalFases === 15)));
   const passado = "de=2000-01-01&ate=2000-01-02";
   conferir("Período anterior exclui descobertas futuras",
     (await historico(familia.token, "&" + passado)).dados.eventos.length === 0
@@ -453,10 +456,9 @@ try {
     ligueAvaliada.status === 201 && ligueAvaliada.dados.estrelas === 3 && !ligueAvaliada.dados.primeiraDescoberta
     && new Date(ligueAvaliada.dados.concluidaEm).getTime() === antigo.getTime());
 
-  // PALCO 05B: Robô com setas, o último jogo sem tempo, foi arquivado; todo jogo ativo tem tempo-base.
-  conferir("Todo jogo ativo tem tempo-base em todas as fases e o arquivado sem tempo não abre partida",
-    await prisma.faseJogoDigital.count({ where: { jogo: { ativo: true }, tempoBaseSegundos: null } }) === 0
-    && (await iniciar(familia.token, `${jogosTempo}/robo-setas/fases/1`)).status === 404);
+  // PALCO 05B: todo jogo ativo tem tempo-base (Robô com setas, o último sem tempo, saiu no 14p).
+  conferir("Todo jogo ativo tem tempo-base em todas as fases",
+    await prisma.faseJogoDigital.count({ where: { jogo: { ativo: true }, tempoBaseSegundos: null } }) === 0);
   // Lote Labirinto (PALCO 05): 20 s + 1 s por casa livre do maior mapa, nos dois títulos.
   const temposLabirinto = await prisma.faseJogoDigital.findMany({
     where: { jogoId: { in: ["labirinto", "entrega-jardim"] } }, orderBy: [{ jogoId: "asc" }, { numero: "asc" }],
@@ -532,16 +534,15 @@ try {
     data: { concluidaEm: momento },
   });
   const menorCompleto = (await lerCatalogo()).dados.jogos.find((jogo) => jogo.id === "menor-maior");
-  conferir("Com a trilha do Fácil concluída, qualquer fase desse nível abre e o Médio passa a ser o continuar",
+  conferir("Com a trilha do Fácil concluída, qualquer fase desse nível abre e os quatro níveis seguem livres",
     menorCompleto.fasesPorNivel?.facil?.every((f) => f.liberada === true)
-    && menorCompleto.nivelContinuar === "medio"
-    && menorCompleto.niveisLiberados?.includes("medio")
+    && menorCompleto.niveisLiberados?.join(",") === "facil,medio,dificil,expert"
     && (await iniciar(familia.token, `${catalogo}/menor-maior/fases/9`)).status === 201
     && (await chamar(`${catalogo}/menor-maior/fases/1/iniciar?nivel=medio`, {
       metodo: "POST", token: familia.token,
     })).status === 201);
 
-  // V2-PALCO 08B · REJ-02/03: quatro níveis nos ativos; Cobrinha libera em cadeia.
+  // PIL-P03-09 (14a): quatro níveis livres desde o início; fases em ordem dentro de cada nível.
   const pessoaNivel = (await chamar(`/familias/${familia.familiaId}/pessoas`, {
     metodo: "POST", token: familia.token, corpo: { nome: "Pessoa fictícia níveis" },
   })).dados.id;
@@ -554,20 +555,24 @@ try {
   };
   const jogosAntes = await catalogoNivel();
   const cobrinhaAntes = jogosAntes.find((jogo) => jogo.id === "cobrinha-no-saida");
-  const memoriaAntes = jogosAntes.find((jogo) => jogo.id === "memoria");
   conferir("Ativos expõem os quatro níveis no catálogo",
     jogosAntes.length >= 14
     && jogosAntes.every((jogo) =>
       Array.isArray(jogo.niveisComConteudo)
       && jogo.niveisComConteudo.join(",") === "facil,medio,dificil,expert"));
-  conferir("Cobrinha e Memória começam só com Fácil liberado",
-    cobrinhaAntes?.niveisLiberados?.length === 1 && cobrinhaAntes.niveisLiberados[0] === "facil"
-    && cobrinhaAntes.nivelContinuar === "facil"
-    && memoriaAntes?.niveisLiberados?.[0] === "facil");
-  const iniciarNivel = (fase, nivel) =>
-    chamar(`${cobrinha}/fases/${fase}/iniciar?nivel=${nivel}`, { metodo: "POST", token: familia.token });
-  conferir("Médio bloqueado antes de concluir o Fácil",
-    (await iniciarNivel(1, "medio")).status === 409);
+  conferir("Usuário novo: os quatro níveis liberados em todos os ativos, continuar no Fácil",
+    jogosAntes.every((jogo) => jogo.niveisLiberados?.join(",") === "facil,medio,dificil,expert")
+    && cobrinhaAntes?.nivelContinuar === "facil");
+  const iniciarNivel = (fase, nivel, token = familia.token) =>
+    chamar(`${cobrinha}/fases/${fase}/iniciar?nivel=${nivel}`, { metodo: "POST", token });
+  const inicios = {};
+  for (const nivel of ["facil", "medio", "dificil", "expert"]) inicios[nivel] = await iniciarNivel(1, nivel);
+  conferir("Usuário novo inicia a fase 1 dos quatro níveis, cada um com conteúdo próprio",
+    Object.entries(inicios).every(([nivel, r]) => r.status === 201 && r.dados.nivel === nivel && r.dados.conteudo?.tipo === "cobrinha"));
+  conferir("Fase 2 de qualquer nível segue bloqueada pela própria trilha, também pela API",
+    (await iniciarNivel(2, "medio")).status === 409 && (await iniciarNivel(2, "expert")).status === 409);
+  conferir("Nível inválido é rejeitado", (await iniciarNivel(1, "lenda")).status === 400);
+  conferir("Outra família não abre nível desta pessoa", (await iniciarNivel(1, "expert", outra.token)).status === 404);
   const agoraNivel = new Date();
   const gravarNivel = async (nivel, prefixo) => {
     await prisma.progressoFaseJogo.createMany({
@@ -587,26 +592,37 @@ try {
     });
   };
   await gravarNivel("facil", "n");
-  const cobrinhaAposFacil = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
-  conferir("Concluir as 15 do Fácil libera Médio sem exigir estrelas",
-    cobrinhaAposFacil?.niveisLiberados?.includes("medio") && cobrinhaAposFacil.nivelContinuar === "medio");
-  const inicioMedio = await iniciarNivel(1, "medio");
-  conferir("Médio abre partida com conteúdo próprio após o desbloqueio",
-    inicioMedio.status === 201 && inicioMedio.dados.nivel === "medio"
-    && inicioMedio.dados.conteudo?.tipo === "cobrinha");
-  await gravarNivel("medio", "m");
-  const cobrinhaAposMedio = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
-  conferir("Concluir Médio libera Difícil",
-    cobrinhaAposMedio?.niveisLiberados?.includes("dificil") && cobrinhaAposMedio.nivelContinuar === "dificil");
-  await gravarNivel("dificil", "d");
-  const cobrinhaAposDificil = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
-  conferir("Concluir Difícil libera Expert",
-    cobrinhaAposDificil?.niveisLiberados?.includes("expert") && cobrinhaAposDificil.nivelContinuar === "expert");
-  const inicioExpert = await iniciarNivel(1, "expert");
-  conferir("Expert abre partida após a cadeia completa",
-    inicioExpert.status === 201 && inicioExpert.dados.nivel === "expert"
-    && inicioExpert.dados.conteudo?.tipo === "cobrinha");
-  conferir("Progresso do Fácil permanece sem duplicar ao abrir níveis seguintes",
+  conferir("Concluir o Fácil inteiro não libera a fase 2 do Expert",
+    (await iniciarNivel(2, "expert")).status === 409);
+  const versaoCobrinha = cobrinhaAntes.versao;
+  const aberturaExpert = await iniciarNivel(1, "expert");
+  const chaveExpert = novaChave();
+  const tentativaExpert = { tempoAtivoMs: 1_000, usouDica: false, nivel: "expert" };
+  const fimExpert = await concluir(chaveExpert, versaoCobrinha, familia.token, `${cobrinha}/fases/1`, tentativaExpert);
+  conferir("Concluir a fase 1 do Expert: sem convite de próximo nível e níveis seguem livres",
+    aberturaExpert.status === 201 && fimExpert.status === 201
+    && fimExpert.dados.proximoNivel === null
+    && fimExpert.dados.niveisLiberados?.join(",") === "facil,medio,dificil,expert");
+  const reenvioExpert = await concluir(chaveExpert, versaoCobrinha, familia.token, `${cobrinha}/fases/1`, tentativaExpert);
+  conferir("Reenvio da mesma conclusão é idempotente",
+    reenvioExpert.status === 201 && reenvioExpert.dados.primeiraDescoberta === true
+    && await prisma.progressoFaseJogo.count({
+      where: { familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida", nivel: "expert", concluidaEm: { not: null } },
+    }) === 1);
+  conferir("Fase 2 do Expert liberada após a fase 1 do próprio nível",
+    (await iniciarNivel(2, "expert")).status === 201);
+  const aposExpert = (await catalogoNivel()).find((jogo) => jogo.id === "cobrinha-no-saida");
+  conferir("Continuar retoma o nível aberto por último, com progresso independente por nível",
+    aposExpert?.nivelContinuar === "expert"
+    && aposExpert.fasesPorNivel?.facil?.every((f) => f.estado === "concluida")
+    && aposExpert.fasesPorNivel?.expert?.[0]?.estado === "concluida"
+    && aposExpert.fasesPorNivel?.expert?.[2]?.liberada === false
+    && aposExpert.fasesPorNivel?.medio?.[1]?.liberada === false);
+  const replayFacil = await iniciarNivel(15, "facil");
+  const fimReplay = await concluir(novaChave(), versaoCobrinha, familia.token, `${cobrinha}/fases/15`, { tempoAtivoMs: 1_000, usouDica: false, nivel: "facil" });
+  conferir("Replay da fase 15 com a trilha do Fácil completa convida ao Médio",
+    replayFacil.status === 201 && fimReplay.status === 201 && fimReplay.dados.proximoNivel === "medio");
+  conferir("Progresso do Fácil permanece sem duplicar ao abrir outros níveis",
     await prisma.progressoFaseJogo.count({
       where: {
         familiaId: familia.familiaId, pessoaId: pessoaNivel, jogoId: "cobrinha-no-saida",
@@ -614,7 +630,8 @@ try {
       },
     }) === 15);
 
-  // E5-ACE-12 (ticket 12): conquista de jogo arquivado continua no Histórico e no Resumo.
+  // E5-ACE-12 (ticket 12): conquista de jogo arquivado continua no Histórico e no Resumo. Desde o 14p o jogo
+  // nem está no catálogo; o registro antigo segue legível até o reset humano do banco (GOV-JOG-19-14).
   const quando = new Date();
   await prisma.progressoFaseJogo.create({
     data: {

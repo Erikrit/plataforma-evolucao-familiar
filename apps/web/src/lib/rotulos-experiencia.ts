@@ -88,3 +88,12 @@ export function podeOrganizarDesenvolvimento(
       (a.pessoaAlvoId === pessoaId || a.pessoaAlvoId == null),
   );
 }
+
+/**
+ * Título das telas da pessoa (protótipo 09 v1; MOD-02): "<Tela> de <nome>", só com
+ * o nome, sem parentesco; "de" não infere gênero. Sem nome (carregando), só a tela.
+ */
+export function tituloDaPessoa(tela: string, nome: string | null | undefined): string {
+  const limpo = nome?.trim();
+  return limpo ? `${tela} de ${limpo}` : tela;
+}

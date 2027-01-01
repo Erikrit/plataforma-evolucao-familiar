@@ -1,0 +1,27 @@
+{
+  "versao": 1,
+  "execucaoId": "exec-ficticio-001",
+  "sessaoId": "sess-ficticio-001",
+  "solicitacaoId": "sol-ficticio-001",
+  "correlacaoId": "corr-ficticio-001",
+  "sequencia": 1,
+  "demanda": "EXP-F1",
+  "ticket": "01-esqueleto",
+  "branch": "experimento-est-v3-langgraph",
+  "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "baseDemanda": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "baseTicket": "cccccccccccccccccccccccccccccccccccccccc",
+  "fingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "origem": "DEV",
+  "destino": "DEV",
+  "classe": "TECNICA",
+  "referencias": [
+    {
+      "caminho": "docs/esteira/evolucao-est-v3/CONTRATO.md",
+      "requisitoId": "EST3-02"
+    }
+  ],
+  "evidencias": [],
+  "objetivo": "dry-run ficticio do esqueleto F1",
+  "limites": "somente mock; sem efeitos reais"
+}

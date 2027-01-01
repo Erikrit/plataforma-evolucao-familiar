@@ -7,23 +7,10 @@ type FiguraMemoria = Readonly<{
   simbolo: string;
   face?: "objeto" | "sombra";
 }>;
-type FormaSequencia = "circulo" | "quadrado" | "triangulo" | "losango";
-type CorSequencia = "azul" | "dourado" | "verde" | "roxo";
-type FiguraSequencia = Readonly<{
-  id: string;
-  forma: FormaSequencia;
-  cor: CorSequencia;
-  nome: string;
-}>;
 type FiguraEscolha = Readonly<{ id: string; nome: string; simbolo: string }>;
 type PosicaoMapa = Readonly<{ linha: number; coluna: number }>;
 
 export type ConfigMemoria = Readonly<{ conjuntos: readonly (readonly FiguraMemoria[])[] }>;
-export type ConfigSequencia = Readonly<{
-  comprimento: number;
-  lacuna: number;
-  padroes: readonly (readonly FiguraSequencia[])[];
-}>;
 export type ConfigLabirinto = Readonly<{ mapas: readonly (readonly string[])[] }>;
 export type ConfigEscolha = Readonly<{
   conjuntos: readonly Readonly<{
@@ -50,36 +37,13 @@ export type ConfigOrdenacao = Readonly<{
   }>[];
 }>;
 
-import { analisarCobras } from "./tabuleiro-cobrinha";
+import { analisarCobras, LADO_PADRAO, ladoValido } from "./tabuleiro-cobrinha";
 
 export type MotorJogo<TConfig = unknown> = Readonly<{
   id: string;
   validarConfiguracao(config: unknown): TConfig;
   montarConteudo(config: TConfig, sortear?: (limite: number) => number): unknown;
 }>;
-
-const PECAS_SEQUENCIA: readonly FiguraSequencia[] = [
-  peca("circulo", "azul"),
-  peca("circulo", "dourado"),
-  peca("circulo", "roxo"),
-  peca("circulo", "verde"),
-  peca("quadrado", "azul"),
-  peca("quadrado", "verde"),
-  peca("triangulo", "azul"),
-  peca("triangulo", "verde"),
-  peca("losango", "verde"),
-  peca("losango", "roxo"),
-];
-
-function peca(forma: FormaSequencia, cor: CorSequencia): FiguraSequencia {
-  const nomeForma = {
-    circulo: "Círculo",
-    quadrado: "Quadrado",
-    triangulo: "Triângulo",
-    losango: "Losango",
-  }[forma];
-  return { id: `${forma}-${cor}`, forma, cor, nome: `${nomeForma} ${cor}` };
-}
 
 function embaralhar<T>(itens: readonly T[], sortear: (limite: number) => number): T[] {
   const resultado = [...itens];
@@ -155,31 +119,6 @@ function validarFiguraMemoria(valor: unknown): FiguraMemoria[] {
   return [{ id, nome: figura.nome, simbolo: figura.simbolo }];
 }
 
-function validarFiguraSequencia(valor: unknown): FiguraSequencia {
-  if (!valor || typeof valor !== "object") {
-    throw new BadRequestException("Peça de sequência inválida.");
-  }
-  const pecaValor = valor as Record<string, unknown>;
-  const formas = new Set(["circulo", "quadrado", "triangulo", "losango"]);
-  const cores = new Set(["azul", "dourado", "verde", "roxo"]);
-  if (
-    typeof pecaValor.id !== "string"
-    || typeof pecaValor.nome !== "string"
-    || typeof pecaValor.forma !== "string"
-    || typeof pecaValor.cor !== "string"
-    || !formas.has(pecaValor.forma)
-    || !cores.has(pecaValor.cor)
-  ) {
-    throw new BadRequestException("Peça de sequência inválida.");
-  }
-  return {
-    id: pecaValor.id,
-    nome: pecaValor.nome,
-    forma: pecaValor.forma as FormaSequencia,
-    cor: pecaValor.cor as CorSequencia,
-  };
-}
-
 function validarFiguraEscolha(valor: unknown): FiguraEscolha {
   if (!valor || typeof valor !== "object") {
     throw new BadRequestException("Opção de escolha inválida.");
@@ -222,67 +161,6 @@ const motorMemoria: MotorJogo<ConfigMemoria> = {
   montarConteudo(config, sortear = randomInt) {
     const cartas = config.conjuntos[sortear(config.conjuntos.length)];
     return { tipo: "memoria", cartas: embaralhar([...cartas], sortear) };
-  },
-};
-
-const motorSequencia: MotorJogo<ConfigSequencia> = {
-  id: "sequencia",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "sequencia");
-    if (
-      typeof bruto.comprimento !== "number"
-      || !Number.isInteger(bruto.comprimento)
-      || bruto.comprimento < 2
-      || typeof bruto.lacuna !== "number"
-      || !Number.isInteger(bruto.lacuna)
-      || bruto.lacuna < 0
-      || bruto.lacuna >= bruto.comprimento
-      || !Array.isArray(bruto.padroes)
-      || bruto.padroes.length === 0
-    ) {
-      throw new BadRequestException("Configuração de sequência inválida.");
-    }
-    const padroes = bruto.padroes.map((padrao) => {
-      if (!Array.isArray(padrao) || padrao.length === 0) {
-        throw new BadRequestException("Padrão de sequência inválido.");
-      }
-      return padrao.map(validarFiguraSequencia);
-    });
-    return {
-      comprimento: bruto.comprimento,
-      lacuna: bruto.lacuna,
-      padroes,
-    };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    const padrao = config.padroes[sortear(config.padroes.length)];
-    const correta = padrao[config.lacuna % padrao.length];
-    const sequencia = Array.from({ length: config.comprimento }, (_, indice) =>
-      indice === config.lacuna ? null : padrao[indice % padrao.length],
-    );
-    const outrasPecas = PECAS_SEQUENCIA.filter((item) => item.id !== correta.id);
-    const mesmaForma = embaralhar(
-      outrasPecas.filter((item) => item.forma === correta.forma),
-      sortear,
-    );
-    const mesmaCor = embaralhar(
-      outrasPecas.filter((item) => item.cor === correta.cor),
-      sortear,
-    );
-    const soMudaCor = padrao.every((item) => item.forma === correta.forma);
-    const soMudaForma = padrao.every((item) => item.cor === correta.cor);
-    const distratoras = soMudaCor
-      ? mesmaForma.slice(0, 2)
-      : soMudaForma
-        ? mesmaCor.slice(0, 2)
-        : [mesmaForma[0], mesmaCor[0]];
-    const alternativas = embaralhar([correta, ...distratoras], sortear);
-    return {
-      tipo: "sequencia",
-      sequencia,
-      alternativas,
-      resposta: correta.id,
-    };
   },
 };
 
@@ -524,427 +402,11 @@ const motorSudoku: MotorJogo<ConfigSudoku> = {
   },
 };
 
-// ---------- Robô com setas (DEV-CAT-M1, ticket 12): mapa do labirinto, sem pontos ----------
-
-const motorRobo: MotorJogo<ConfigLabirinto> = {
-  id: "robo",
-  validarConfiguracao(config) {
-    const validado = motorLabirinto.validarConfiguracao(config);
-    if (validado.mapas.some((mapa) => localizarTodos(mapa, "P").length > 0)) {
-      throw new BadRequestException("O robô não usa pontos de entrega.");
-    }
-    return validado;
-  },
-  montarConteudo(config, sortear = randomInt) {
-    const mapa = config.mapas[sortear(config.mapas.length)];
-    return { tipo: "robo", mapa, inicio: localizar(mapa, "I"), chegada: localizar(mapa, "F") };
-  },
-};
-
-// ---------- Caminho de cores (DEV-CAT-M1-CONTEUDO, ticket 05): grade do labirinto com cor ----------
-
-/**
- * Só se pisa na cor indicada (a azul, v verde, m amarelo, r vermelho). Letra maiúscula é
- * casa de troca: sempre pode ser pisada e muda a cor indicada. I partida, F chegada, # parede.
- */
-export type ConfigCores = Readonly<{ mapas: readonly Readonly<{ cor: string; linhas: readonly string[] }>[] }>;
-
-const CORES_CAMINHO = ["a", "v", "m", "r"] as const;
-/** Parede, partida, chegada, as cores e as casas de troca (cor em maiúscula). */
-const CASAS_CORES = new Set(["#", "I", "F", ...CORES_CAMINHO, ...CORES_CAMINHO.map((cor) => cor.toUpperCase())]);
-const casasValidas = (linha: string) => linha.length > 0 && [...linha].every((casa) => CASAS_CORES.has(casa));
-
-function lerMapaCores(item: unknown): { cor: string; linhas: string[] } {
-  const mapa = exigirObjeto(item, "cores");
-  const bruto = mapa.linhas;
-  if (!Array.isArray(bruto) || bruto.length === 0 || bruto.some((linha) => typeof linha !== "string")) {
-    throw new BadRequestException("Mapa do caminho de cores inválido.");
-  }
-  const linhas = bruto as string[];
-  if (linhas.some((linha) => linha.length !== linhas[0].length || !casasValidas(linha))) {
-    throw new BadRequestException("Mapa do caminho de cores inválido.");
-  }
-  if (localizarTodos(linhas, "I").length !== 1 || localizarTodos(linhas, "F").length !== 1) {
-    throw new BadRequestException("Mapa do caminho de cores precisa de uma partida e uma chegada.");
-  }
-  if (typeof mapa.cor !== "string" || !(CORES_CAMINHO as readonly string[]).includes(mapa.cor)) {
-    throw new BadRequestException("Cor inicial do caminho de cores inválida.");
-  }
-  return { cor: mapa.cor, linhas };
-}
-
-const motorCores: MotorJogo<ConfigCores> = {
-  id: "cores",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "cores");
-    if (!Array.isArray(bruto.mapas) || bruto.mapas.length === 0) {
-      throw new BadRequestException("Configuração do caminho de cores sem mapas.");
-    }
-    return { mapas: bruto.mapas.map(lerMapaCores) };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    const { cor, linhas } = config.mapas[sortear(config.mapas.length)];
-    return { tipo: "cores", mapa: linhas, cor, inicio: localizar(linhas, "I"), chegada: localizar(linhas, "F") };
-  },
-};
-
-// ---------- Contagem (DEV-CAT-M1-CONTEUDO, ticket 06): Conte e toque / Qual tem mais? ----------
-
-type FiguraContagem = Readonly<{ id: string; nome: string; simbolo: string; conta?: boolean }>;
-type GrupoContagem = Readonly<{ id: string; nome: string; simbolo: string; quantidade: number }>;
-type ConjuntoTocar = Readonly<{
-  modo: "tocar";
-  enunciado: string;
-  alvo: number;
-  figuras: readonly FiguraContagem[];
-  dica?: string;
-}>;
-type ConjuntoComparar = Readonly<{
-  modo: "comparar";
-  criterio: "mais" | "menos";
-  enunciado: string;
-  grupos: readonly GrupoContagem[];
-  resposta: string;
-  dica?: string;
-}>;
-export type ConfigContagem = Readonly<{ conjuntos: readonly (ConjuntoTocar | ConjuntoComparar)[] }>;
-
-function validarFiguraContagem(valor: unknown, comConta = false): FiguraContagem {
-  if (!valor || typeof valor !== "object") {
-    throw new BadRequestException("Figura de contagem inválida.");
-  }
-  const figura = valor as Record<string, unknown>;
-  if (typeof figura.id !== "string" || typeof figura.nome !== "string" || typeof figura.simbolo !== "string") {
-    throw new BadRequestException("Figura de contagem inválida.");
-  }
-  if (comConta && figura.conta !== true && figura.conta !== false) {
-    throw new BadRequestException("Figura de contagem precisa dizer se conta.");
-  }
-  return {
-    id: figura.id,
-    nome: figura.nome,
-    simbolo: figura.simbolo,
-    ...(comConta ? { conta: figura.conta as boolean } : {}),
-  };
-}
-
-function lerConjuntoContagem(valor: unknown): ConjuntoTocar | ConjuntoComparar {
-  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
-    throw new BadRequestException("Conjunto de contagem inválido.");
-  }
-  const item = valor as Record<string, unknown>;
-  if (item.modo === "tocar") {
-    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
-      throw new BadRequestException("Enunciado de contagem inválido.");
-    }
-    if (!Number.isInteger(item.alvo) || (item.alvo as number) < 1) {
-      throw new BadRequestException("Alvo de contagem inválido.");
-    }
-    if (!Array.isArray(item.figuras) || item.figuras.length < (item.alvo as number)) {
-      throw new BadRequestException("Figuras de contagem insuficientes para o alvo.");
-    }
-    const figuras = item.figuras.map((f) => validarFiguraContagem(f, true));
-    const queContam = figuras.filter((f) => f.conta === true).length;
-    // Homologação de 2026-11-27: o tipo pedido pode ter mais figuras que o alvo (é preciso contar e parar).
-    if (queContam < (item.alvo as number)) {
-      throw new BadRequestException("Alvo maior que a quantidade de figuras que contam.");
-    }
-    if (!figuras.some((f) => f.conta === false)) {
-      throw new BadRequestException("Contagem ao toque precisa de distrator.");
-    }
-    if (new Set(figuras.map((f) => f.id)).size !== figuras.length) {
-      throw new BadRequestException("Figuras de contagem com ids duplicados.");
-    }
-    if (item.dica != null && typeof item.dica !== "string") {
-      throw new BadRequestException("Dica de contagem inválida.");
-    }
-    return {
-      modo: "tocar",
-      enunciado: item.enunciado,
-      alvo: item.alvo as number,
-      figuras,
-      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
-    };
-  }
-  if (item.modo === "comparar") {
-    if (item.criterio !== "mais" && item.criterio !== "menos") {
-      throw new BadRequestException("Critério de contagem inválido.");
-    }
-    if (typeof item.enunciado !== "string" || item.enunciado.length === 0) {
-      throw new BadRequestException("Enunciado de contagem inválido.");
-    }
-    if (!Array.isArray(item.grupos) || item.grupos.length < 2) {
-      throw new BadRequestException("Comparar precisa de ao menos dois grupos.");
-    }
-    const grupos = item.grupos.map((grupo) => {
-      const base = validarFiguraContagem(grupo);
-      const bruto = grupo as Record<string, unknown>;
-      if (!Number.isInteger(bruto.quantidade) || (bruto.quantidade as number) < 1) {
-        throw new BadRequestException("Quantidade de grupo inválida.");
-      }
-      return { ...base, quantidade: bruto.quantidade as number };
-    });
-    if (new Set(grupos.map((g) => g.id)).size !== grupos.length) {
-      throw new BadRequestException("Grupos de contagem com ids duplicados.");
-    }
-    if (typeof item.resposta !== "string" || !grupos.some((g) => g.id === item.resposta)) {
-      throw new BadRequestException("Resposta de contagem inválida.");
-    }
-    if (item.dica != null && typeof item.dica !== "string") {
-      throw new BadRequestException("Dica de contagem inválida.");
-    }
-    return {
-      modo: "comparar",
-      criterio: item.criterio,
-      enunciado: item.enunciado,
-      grupos,
-      resposta: item.resposta,
-      ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
-    };
-  }
-  throw new BadRequestException("Modo de contagem inválido.");
-}
-
-const motorContagem: MotorJogo<ConfigContagem> = {
-  id: "contagem",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "contagem");
-    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
-      throw new BadRequestException("Configuração de contagem sem conjuntos.");
-    }
-    return { conjuntos: bruto.conjuntos.map(lerConjuntoContagem) };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
-    if (conjunto.modo === "tocar") {
-      return {
-        tipo: "contagem",
-        modo: "tocar",
-        enunciado: conjunto.enunciado,
-        alvo: conjunto.alvo,
-        // A partida não revela quais contam: a criança descobre tocando.
-        figuras: embaralhar(
-          conjunto.figuras.map(({ id, nome, simbolo }) => ({ id, nome, simbolo })),
-          sortear,
-        ),
-        // Todas as figuras do tipo pedido; acerta quem marca exatamente `alvo` delas.
-        corretas: conjunto.figuras.filter((f) => f.conta).map((f) => f.id),
-        ...(conjunto.dica ? { dica: conjunto.dica } : {}),
-      };
-    }
-    return {
-      tipo: "contagem",
-      modo: "comparar",
-      criterio: conjunto.criterio,
-      enunciado: conjunto.enunciado,
-      grupos: embaralhar([...conjunto.grupos], sortear),
-      resposta: conjunto.resposta,
-      ...(conjunto.dica ? { dica: conjunto.dica } : {}),
-    };
-  },
-};
-
-// ---------- Classificar em caixas (DEV-CAT-M1-CONTEUDO, ticket 07): Separar o lixo / Animais por habitat ----------
-
-type CaixaClassificar = Readonly<{ id: string; nome: string; cor?: string; simbolo?: string }>;
-type ItemClassificar = Readonly<{ id: string; nome: string; simbolo: string; caixa: string }>;
-type ConjuntoClassificar = Readonly<{
-  tema: string;
-  enunciado: string;
-  caixas: readonly CaixaClassificar[];
-  itens: readonly ItemClassificar[];
-  dica?: string;
-}>;
-export type ConfigClassificar = Readonly<{ conjuntos: readonly ConjuntoClassificar[] }>;
-
-const texto = (valor: unknown): valor is string => typeof valor === "string" && valor.length > 0;
-
-function lerConjuntoClassificar(valor: unknown): ConjuntoClassificar {
-  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
-    throw new BadRequestException("Conjunto de classificar inválido.");
-  }
-  const item = valor as Record<string, unknown>;
-  if (!texto(item.tema) || !texto(item.enunciado)) {
-    throw new BadRequestException("Tema ou enunciado de classificar inválido.");
-  }
-  if (!Array.isArray(item.caixas) || item.caixas.length < 2) {
-    throw new BadRequestException("Classificar precisa de ao menos duas caixas.");
-  }
-  const caixas = item.caixas.map((bruta) => {
-    const caixa = (bruta ?? {}) as Record<string, unknown>;
-    if (!texto(caixa.id) || !texto(caixa.nome)) throw new BadRequestException("Caixa de classificar inválida.");
-    if (caixa.cor != null && !texto(caixa.cor)) throw new BadRequestException("Cor de caixa inválida.");
-    if (caixa.simbolo != null && !texto(caixa.simbolo)) throw new BadRequestException("Símbolo de caixa inválido.");
-    // Além do nome, a caixa se reconhece pela cor (lixeiras) ou pelo símbolo (habitats).
-    if (!texto(caixa.cor) && !texto(caixa.simbolo)) throw new BadRequestException("Caixa sem cor nem símbolo.");
-    return {
-      id: caixa.id,
-      nome: caixa.nome,
-      ...(texto(caixa.cor) ? { cor: caixa.cor } : {}),
-      ...(texto(caixa.simbolo) ? { simbolo: caixa.simbolo } : {}),
-    };
-  });
-  const idsCaixas = new Set(caixas.map((c) => c.id));
-  if (idsCaixas.size !== caixas.length) throw new BadRequestException("Caixas de classificar com ids duplicados.");
-  if (!Array.isArray(item.itens) || item.itens.length === 0) {
-    throw new BadRequestException("Classificar precisa de itens.");
-  }
-  const itens = item.itens.map((bruto) => {
-    const figura = (bruto ?? {}) as Record<string, unknown>;
-    if (!texto(figura.id) || !texto(figura.nome) || !texto(figura.simbolo) || !texto(figura.caixa)) {
-      throw new BadRequestException("Item de classificar inválido.");
-    }
-    if (!idsCaixas.has(figura.caixa)) {
-      throw new BadRequestException("Item aponta para caixa que não está na fase.");
-    }
-    return { id: figura.id, nome: figura.nome, simbolo: figura.simbolo, caixa: figura.caixa };
-  });
-  if (new Set(itens.map((i) => i.id)).size !== itens.length) {
-    throw new BadRequestException("Itens de classificar com ids duplicados.");
-  }
-  if (item.dica != null && typeof item.dica !== "string") {
-    throw new BadRequestException("Dica de classificar inválida.");
-  }
-  return {
-    tema: item.tema,
-    enunciado: item.enunciado,
-    caixas,
-    itens,
-    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
-  };
-}
-
-const motorClassificar: MotorJogo<ConfigClassificar> = {
-  id: "classificar",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "classificar");
-    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
-      throw new BadRequestException("Configuração de classificar sem conjuntos.");
-    }
-    return { conjuntos: bruto.conjuntos.map(lerConjuntoClassificar) };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    const conjunto = config.conjuntos[sortear(config.conjuntos.length)];
-    return {
-      tipo: "classificar",
-      tema: conjunto.tema,
-      enunciado: conjunto.enunciado,
-      caixas: conjunto.caixas,
-      // Como nos demais motores, a partida confere no aparelho: cada item leva a caixa certa.
-      itens: embaralhar([...conjunto.itens], sortear),
-      ...(conjunto.dica ? { dica: conjunto.dica } : {}),
-    };
-  },
-};
-
-// ---------- Diferenças (DEV-CAT-M1-CONTEUDO, ticket 08): Encontre as diferenças / Ache o objeto escondido ----------
-
-/** Casa da cena: figura Twemoji ou vazia (null). */
-type CenaDiferencas = readonly (string | null)[];
-type ConjuntoDiferencas =
-  | Readonly<{
-      modo: "diferencas";
-      enunciado: string;
-      colunas: number;
-      cenaA: CenaDiferencas;
-      cenaB: CenaDiferencas;
-      /** Casas que mudam de uma cena para a outra, conferidas contra o número declarado. */
-      diferencas: readonly number[];
-      nomes: Readonly<Record<string, string>>;
-      dica?: string;
-    }>
-  | Readonly<{
-      modo: "escondido";
-      enunciado: string;
-      colunas: number;
-      cena: CenaDiferencas;
-      alvo: string;
-      resposta: number;
-      nomes: Readonly<Record<string, string>>;
-      dica?: string;
-    }>;
-export type ConfigDiferencas = Readonly<{ conjuntos: readonly ConjuntoDiferencas[] }>;
-
-function lerCena(valor: unknown, colunas: number): CenaDiferencas {
-  if (!Array.isArray(valor) || valor.length === 0 || valor.length % colunas !== 0) {
-    throw new BadRequestException(`A cena não fecha a grade de ${colunas} colunas.`);
-  }
-  return valor.map((casa) => {
-    if (casa === null) return null;
-    if (!texto(casa)) throw new BadRequestException("Casa de cena inválida.");
-    return casa;
-  });
-}
-
-function lerNomes(valor: unknown, cenas: readonly CenaDiferencas[]): Readonly<Record<string, string>> {
-  const brutos = (valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {}) as Record<string, unknown>;
-  const nomes: Record<string, string> = {};
-  for (const simbolo of new Set(cenas.flat().filter((s): s is string => s !== null))) {
-    const nome = brutos[simbolo];
-    if (!texto(nome)) throw new BadRequestException(`Figura ${simbolo} sem nome na cena.`);
-    nomes[simbolo] = nome;
-  }
-  return nomes;
-}
-
-function lerConjuntoDiferencas(valor: unknown): ConjuntoDiferencas {
-  if (!valor || typeof valor !== "object" || Array.isArray(valor)) {
-    throw new BadRequestException("Conjunto de diferenças inválido.");
-  }
-  const item = valor as Record<string, unknown>;
-  if (!texto(item.enunciado)) throw new BadRequestException("Enunciado de diferenças inválido.");
-  const colunas = item.colunas;
-  if (!Number.isInteger(colunas) || (colunas as number) < 2 || (colunas as number) > 5) {
-    throw new BadRequestException("Colunas da cena inválidas (2 a 5).");
-  }
-  if (item.dica != null && typeof item.dica !== "string") throw new BadRequestException("Dica de diferenças inválida.");
-  const comum = {
-    enunciado: item.enunciado,
-    colunas: colunas as number,
-    ...(typeof item.dica === "string" ? { dica: item.dica } : {}),
-  };
-  if (item.modo === "diferencas") {
-    const cenaA = lerCena(item.cenaA, comum.colunas);
-    const cenaB = lerCena(item.cenaB, comum.colunas);
-    if (cenaA.length !== cenaB.length) throw new BadRequestException("As duas cenas precisam ter o mesmo tamanho.");
-    const diferencas = cenaA.map((_, i) => i).filter((i) => cenaA[i] !== cenaB[i]);
-    if (item.diferencas !== diferencas.length) {
-      throw new BadRequestException(`A fase declara ${String(item.diferencas)} diferenças, mas as cenas têm ${diferencas.length}.`);
-    }
-    if (diferencas.length === 0) throw new BadRequestException("As cenas precisam ter ao menos uma diferença.");
-    return { modo: "diferencas", ...comum, cenaA, cenaB, diferencas, nomes: lerNomes(item.nomes, [cenaA, cenaB]) };
-  }
-  if (item.modo === "escondido") {
-    const cena = lerCena(item.cena, comum.colunas);
-    if (!texto(item.alvo)) throw new BadRequestException("Objeto escondido inválido.");
-    const alvo = item.alvo;
-    const vezes = cena.filter((casa) => casa === alvo).length;
-    if (vezes !== 1) throw new BadRequestException("O objeto escondido precisa aparecer uma só vez.");
-    return { modo: "escondido", ...comum, cena, alvo, resposta: cena.indexOf(alvo), nomes: lerNomes(item.nomes, [cena]) };
-  }
-  throw new BadRequestException("Modo de diferenças inválido.");
-}
-
-const motorDiferencas: MotorJogo<ConfigDiferencas> = {
-  id: "diferencas",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "diferencas");
-    if (!Array.isArray(bruto.conjuntos) || bruto.conjuntos.length === 0) {
-      throw new BadRequestException("Configuração de diferenças sem conjuntos.");
-    }
-    return { conjuntos: bruto.conjuntos.map(lerConjuntoDiferencas) };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    // As cenas já vêm sorteadas de forma determinística no catálogo; a partida só escolhe a variante.
-    // Como nos demais motores, a partida confere no aparelho (diferenças e resposta vão no conteúdo).
-    return { tipo: "diferencas", ...config.conjuntos[sortear(config.conjuntos.length)] };
-  },
-};
-
 // ---------- Traçado (DEV-CAT-M1-CONTEUDO, ticket 09): Ligue os pontos ----------
 
 /** Quadro de 100 × 100 (y para baixo). O último ponto fecha a figura no primeiro. */
 const QUADRO_TRACADO = 100;
+const texto = (valor: unknown): valor is string => typeof valor === "string" && valor.length > 0;
 type ConjuntoTracado = Readonly<{
   enunciado: string;
   /** Figura revelada ao fechar o contorno. */
@@ -1012,68 +474,30 @@ const motorTracado: MotorJogo<ConfigTracado> = {
   },
 };
 
-// ---------- Barquinho no rio (DEV-CAT-M1-CONTEUDO, ticket 11): jogo 2D, ADR-018 ----------
-
-/** Rio de cima (B, partida) para baixo (margem final): # margem, . água, o pedra, f folha. */
-export type ConfigBarquinho = Readonly<{ correnteza: number; rios: readonly (readonly string[])[] }>;
-
-const CORRENTEZA_BARQUINHO = { minima: 0.5, maxima: 2 } as const;
-
-function lerRioBarquinho(valor: unknown): string[] {
-  if (!Array.isArray(valor) || valor.length < 2 || valor.some((linha) => typeof linha !== "string")) {
-    throw new BadRequestException("Rio do barquinho inválido.");
-  }
-  const rio = valor as string[];
-  const colunas = rio[0].length;
-  if (colunas < 3 || rio.some((linha) => linha.length !== colunas || !/^[#.ofB]+$/.test(linha))) {
-    throw new BadRequestException("Rio do barquinho inválido.");
-  }
-  const barcos = [...rio.join("")].filter((casa) => casa === "B").length;
-  if (barcos !== 1 || !rio[0].includes("B")) {
-    throw new BadRequestException("O rio precisa de um barco na primeira linha.");
-  }
-  return rio;
-}
-
-const motorBarquinho: MotorJogo<ConfigBarquinho> = {
-  id: "barquinho",
-  validarConfiguracao(config) {
-    const bruto = exigirObjeto(config, "barquinho");
-    const correnteza = bruto.correnteza;
-    if (
-      typeof correnteza !== "number" ||
-      correnteza < CORRENTEZA_BARQUINHO.minima ||
-      correnteza > CORRENTEZA_BARQUINHO.maxima
-    ) {
-      throw new BadRequestException("Correnteza do barquinho inválida.");
-    }
-    if (!Array.isArray(bruto.rios) || bruto.rios.length === 0) {
-      throw new BadRequestException("Configuração do barquinho sem rios.");
-    }
-    return { correnteza, rios: bruto.rios.map(lerRioBarquinho) };
-  },
-  montarConteudo(config, sortear = randomInt) {
-    return { tipo: "barquinho", correnteza: config.correnteza, rio: config.rios[sortear(config.rios.length)] };
-  },
-};
-
 // ---------- Trilha das Estrelas (V2-JOGOS-2D, ticket 02): jogo 2D, ADR-018 ----------
 
 /** Coordenadas normalizadas na área jogável (origem no alto à esquerda); pedras em (x, y, raio). */
 type PontoEstrelas = readonly [number, number];
 type PedraEstrelas = readonly [number, number, number];
 type PedraMovelEstrelas = Readonly<{ centro: number; y: number; alcance: number; raio: number; velocidade: number }>;
+/** Cerca (PILOTO-01 14v, só no laboratório): com `abertaEm`, é passagem e abre pela paridade das estrelas recolhidas. */
+type CercaEstrelas = Readonly<{ trecho: readonly [number, number, number, number]; abertaEm?: 0 | 1 }>;
 export type CenarioEstrelas = Readonly<{
   raposa: PontoEstrelas;
   estrelas: readonly PontoEstrelas[];
   pedras: readonly PedraEstrelas[];
   pedraMovel?: PedraMovelEstrelas;
+  cercas?: readonly CercaEstrelas[];
 }>;
 export type ConfigEstrelas = Readonly<{ cenarios: readonly CenarioEstrelas[] }>;
 
 const TOTAL_ESTRELAS = 5;
 const RAIO_PEDRA_ESTRELAS = { minimo: 0.02, maximo: 0.12 } as const;
 const VELOCIDADE_PEDRA_MOVEL = { minima: 0.1, maxima: 3 } as const;
+
+const MAX_CERCAS_ESTRELAS = 40;
+/** Medidas da simulação da web, em alturas da área 4:3 (o teste do 14v confere). */
+const MEDIDAS_CERCA = { aspecto: 4 / 3, raposa: 0.04, coleta: 0.075, cerca: 0.02, estrela: 0.03 } as const;
 
 function invalidoEstrelas(): never {
   throw new BadRequestException("Cenário da Trilha das Estrelas inválido.");
@@ -1115,6 +539,38 @@ function lerPedraMovel(valor: unknown): PedraMovelEstrelas {
   return { centro, y: lerCoordenada(bruto.y), alcance, raio: lerRaioPedra(bruto.raio), velocidade };
 }
 
+function distanciaAoTrecho([px, py]: PontoEstrelas, [x1, y1, x2, y2]: CercaEstrelas["trecho"]) {
+  const { aspecto } = MEDIDAS_CERCA;
+  const [dx, dy] = [(x2 - x1) * aspecto, y2 - y1];
+  const t = Math.min(1, Math.max(0, ((px - x1) * aspecto * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot((px - x1) * aspecto - dx * t, py - y1 - dy * t);
+}
+
+/**
+ * Cercas do cenário. As passagens existem nas duas fases (uma abre quando a outra fecha) e ficam longe das
+ * estrelas: a troca acontece na coleta, com a raposa a até um raio de coleta, e não pode fechar sobre ela.
+ */
+function lerCercas(valor: unknown, raposa: PontoEstrelas, estrelas: readonly PontoEstrelas[]): CercaEstrelas[] {
+  if (!Array.isArray(valor) || valor.length === 0 || valor.length > MAX_CERCAS_ESTRELAS) invalidoEstrelas();
+  const cercas = valor.map((item: unknown): CercaEstrelas => {
+    const { trecho, abertaEm } = exigirObjeto(item, "estrelas");
+    if (!Array.isArray(trecho) || trecho.length !== 4) invalidoEstrelas();
+    if (abertaEm !== undefined && abertaEm !== 0 && abertaEm !== 1) invalidoEstrelas();
+    const [x1, y1, x2, y2] = trecho.map(lerCoordenada);
+    if (x1 === x2 && y1 === y2) invalidoEstrelas();
+    return { trecho: [x1, y1, x2, y2], ...(abertaEm === undefined ? {} : { abertaEm }) };
+  });
+  const { raposa: raio, coleta, cerca, estrela } = MEDIDAS_CERCA;
+  const abertas = [0, 1].map((fase) => cercas.some(({ abertaEm }) => abertaEm === fase));
+  if (abertas[0] !== abertas[1]) invalidoEstrelas();
+  for (const { trecho, abertaEm } of cercas) {
+    if (distanciaAoTrecho(raposa, trecho) < raio + cerca) invalidoEstrelas();
+    const minimo = abertaEm === undefined ? cerca + estrela : coleta + raio + cerca;
+    if (estrelas.some((ponto) => distanciaAoTrecho(ponto, trecho) < minimo - 1e-9)) invalidoEstrelas();
+  }
+  return cercas;
+}
+
 function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
   const bruto = exigirObjeto(valor, "estrelas");
   if (!Array.isArray(bruto.estrelas) || bruto.estrelas.length !== TOTAL_ESTRELAS) {
@@ -1125,11 +581,14 @@ function lerCenarioEstrelas(valor: unknown): CenarioEstrelas {
     if (!Array.isArray(pedra) || pedra.length !== 3) invalidoEstrelas();
     return [lerCoordenada(pedra[0]), lerCoordenada(pedra[1]), lerRaioPedra(pedra[2])];
   });
+  const raposa = lerPontoEstrelas(bruto.raposa);
+  const estrelas = bruto.estrelas.map(lerPontoEstrelas);
   return {
-    raposa: lerPontoEstrelas(bruto.raposa),
-    estrelas: bruto.estrelas.map(lerPontoEstrelas),
+    raposa,
+    estrelas,
     pedras,
     ...(bruto.pedraMovel == null ? {} : { pedraMovel: lerPedraMovel(bruto.pedraMovel) }),
+    ...(bruto.cercas == null ? {} : { cercas: lerCercas(bruto.cercas, raposa, estrelas) }),
   };
 }
 
@@ -1219,19 +678,24 @@ const motorCristais: MotorJogo<ConfigCristais> = {
   },
 };
 
-const motorCobrinha: MotorJogo<number[][][]> = {
+/** 14y: `lado` opcional na fase (8 a 10, padrão 8); o conteúdo sempre leva o lado para a web desenhar a grade. */
+const motorCobrinha: MotorJogo<{ cenarios: number[][][]; lado: number }> = {
   id: "cobrinha",
   validarConfiguracao(config) {
-    const { cenarios } = exigirObjeto(config, "cobrinha");
+    const { cenarios, lado = LADO_PADRAO } = exigirObjeto(config, "cobrinha");
+    if (!ladoValido(lado)) throw new BadRequestException("Lado da grade de cobras inválido.");
     if (!Array.isArray(cenarios) || !cenarios.length) throw new BadRequestException("Fase sem cobras.");
-    return cenarios.map(cenario => {
-      const resultado = analisarCobras(cenario);
-      if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
-      return resultado.cobras;
-    });
+    return {
+      lado,
+      cenarios: cenarios.map(cenario => {
+        const resultado = analisarCobras(cenario, lado);
+        if (!resultado) throw new BadRequestException("Tabuleiro de cobras inválido ou sem solução.");
+        return resultado.cobras;
+      }),
+    };
   },
-  montarConteudo(cenarios, sortear = randomInt) {
-    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)] };
+  montarConteudo({ cenarios, lado }, sortear = randomInt) {
+    return { tipo: "cobrinha", cobras: cenarios[sortear(cenarios.length)], lado };
   },
 };
 
@@ -1312,24 +776,160 @@ const motorFeira: MotorJogo<number[][][]> = {
   },
 };
 
+/** Canais do Jardim (PILOTO-01, ticket 13): grade 6 × 5, máscara N=1, E=2, S=4, W=8. */
+const GRADE_CANAIS = { largura: 6, altura: 5 } as const;
+const TIPOS_PECA_CANAIS = new Set(["cano", "fixo", "comporta"]);
+type PecaCanais = { tipo: "cano" | "fixo" | "comporta"; x: number; y: number; m: number; giro?: number; aberta?: boolean };
+export type CenarioCanais = Readonly<{
+  fonte: readonly [number, number, number];
+  reservatorio: number;
+  canteiros: readonly (readonly [number, number, number])[];
+  pecas: readonly PecaCanais[];
+}>;
+
+function invalidoCanais(): never {
+  throw new BadRequestException("Cenário de Canais do Jardim inválido.");
+}
+
+const inteiroEntre = (v: unknown, min: number, max: number): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+const bitsDe = (m: number) => [1, 2, 4, 8].filter((b) => m & b).length;
+
+/**
+ * Forma do cenário: casas dentro da grade e sem sobreposição, máscaras com saída, comporta reta.
+ * Resolubilidade, "não começa resolvido" e progressão ficam na régua e no check-canais, com o
+ * mesmo motor do tabuleiro (canais/motor.ts).
+ */
+function lerCenarioCanais(bruto: unknown): CenarioCanais {
+  const c = exigirObjeto(bruto, "canais");
+  const ocupadas = new Set<string>();
+  const casa = (x: unknown, y: unknown) => {
+    if (!inteiroEntre(x, 0, GRADE_CANAIS.largura - 1) || !inteiroEntre(y, 0, GRADE_CANAIS.altura - 1)) invalidoCanais();
+    const chave = `${x},${y}`;
+    if (ocupadas.has(chave)) invalidoCanais();
+    ocupadas.add(chave);
+  };
+  const ponto = (v: unknown): [number, number, number] => {
+    if (!Array.isArray(v) || v.length !== 3 || !inteiroEntre(v[2], 1, 15)) invalidoCanais();
+    casa(v[0], v[1]);
+    return [v[0], v[1], v[2]];
+  };
+  if (!inteiroEntre(c.reservatorio, 1, 60)) invalidoCanais();
+  const fonte = ponto(c.fonte);
+  if (!Array.isArray(c.canteiros) || c.canteiros.length < 1 || c.canteiros.length > 4) invalidoCanais();
+  const canteiros = c.canteiros.map(ponto);
+  if (!Array.isArray(c.pecas) || c.pecas.length < 1 || c.pecas.length > 28) invalidoCanais();
+  const pecas = c.pecas.map((item: unknown): PecaCanais => {
+    const p = exigirObjeto(item, "canais");
+    if (typeof p.tipo !== "string" || !TIPOS_PECA_CANAIS.has(p.tipo)) invalidoCanais();
+    if (!inteiroEntre(p.m, 1, 15) || bitsDe(p.m) < 2) invalidoCanais();
+    if (p.tipo === "comporta" && p.m !== 5 && p.m !== 10) invalidoCanais();
+    if (p.giro !== undefined && !inteiroEntre(p.giro, 0, 3)) invalidoCanais();
+    if (p.aberta !== undefined && typeof p.aberta !== "boolean") invalidoCanais();
+    casa(p.x, p.y);
+    return {
+      tipo: p.tipo as PecaCanais["tipo"],
+      x: p.x as number,
+      y: p.y as number,
+      m: p.m,
+      ...(p.giro !== undefined ? { giro: p.giro as number } : {}),
+      ...(p.aberta !== undefined ? { aberta: p.aberta as boolean } : {}),
+    };
+  });
+  return { fonte, reservatorio: c.reservatorio, canteiros, pecas };
+}
+
+const motorCanais: MotorJogo<CenarioCanais[]> = {
+  id: "canais",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "canais");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Canais do Jardim sem cenários.");
+    }
+    return cenarios.map(lerCenarioCanais);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "canais", fase: cenarios[sortear(cenarios.length)] };
+  },
+};
+
+/**
+ * Quebra-cabeça da Clareira (PILOTO-01, ticket 14): figuras com silhueta no SVG 500 × 520 e corte
+ * vertical ou horizontal, opcionalmente deslocado do meio (`desvio`, inteiro até 14) e com o encaixe virado
+ * (`encaixe` 1 ou -1); `ordem` lista cada peça (2 × figura + lado) uma vez, na ordem da bandeja.
+ * Figuras conhecidas, área e separação das silhuetas ficam no check-quebra-cabeca e na régua, com o
+ * mesmo motor do tabuleiro (quebra-cabeca/motor.ts).
+ */
+type FiguraQuebraCabeca = { figura: string; alvo: [number, number]; corte: "v" | "h"; desvio?: number; encaixe?: 1 | -1 };
+export type CenarioQuebraCabeca = Readonly<{ figuras: readonly FiguraQuebraCabeca[]; ordem: readonly number[] }>;
+
+/** Mesmo limite de `DESVIO_MAX` do motor web (quebra-cabeca/motor.ts); o check-quebra-cabeca confere que coincidem. */
+export const DESVIO_MAX_QUEBRA_CABECA = 14;
+
+function invalidoQuebraCabeca(): never {
+  throw new BadRequestException("Cenário de Quebra-cabeça da Clareira inválido.");
+}
+
+function lerCenarioQuebraCabeca(bruto: unknown): CenarioQuebraCabeca {
+  const c = exigirObjeto(bruto, "quebra-cabeca");
+  if (!Array.isArray(c.figuras) || c.figuras.length < 2 || c.figuras.length > 6) invalidoQuebraCabeca();
+  const nomes = new Set<string>();
+  const figuras = c.figuras.map((item: unknown): FiguraQuebraCabeca => {
+    const f = exigirObjeto(item, "quebra-cabeca");
+    if (typeof f.figura !== "string" || !/^[a-z]{2,20}$/.test(f.figura) || nomes.has(f.figura)) invalidoQuebraCabeca();
+    nomes.add(f.figura);
+    if (f.corte !== "v" && f.corte !== "h") invalidoQuebraCabeca();
+    if (!Array.isArray(f.alvo) || f.alvo.length !== 2 || !inteiroEntre(f.alvo[0], 0, 500) || !inteiroEntre(f.alvo[1], 0, 520)) {
+      invalidoQuebraCabeca();
+    }
+    if (f.desvio !== undefined && !inteiroEntre(f.desvio, -DESVIO_MAX_QUEBRA_CABECA, DESVIO_MAX_QUEBRA_CABECA)) invalidoQuebraCabeca();
+    if (f.encaixe !== undefined && f.encaixe !== 1 && f.encaixe !== -1) invalidoQuebraCabeca();
+    return {
+      figura: f.figura,
+      alvo: [f.alvo[0], f.alvo[1]],
+      corte: f.corte,
+      ...(f.desvio !== undefined ? { desvio: f.desvio as number } : {}),
+      ...(f.encaixe !== undefined ? { encaixe: f.encaixe as 1 | -1 } : {}),
+    };
+  });
+  const total = figuras.length * 2;
+  const ordem = c.ordem;
+  if (!Array.isArray(ordem) || ordem.length !== total) invalidoQuebraCabeca();
+  const vistas = new Set<number>();
+  for (const peca of ordem) {
+    if (!inteiroEntre(peca, 0, total - 1) || vistas.has(peca)) invalidoQuebraCabeca();
+    vistas.add(peca);
+  }
+  return { figuras, ordem: [...(ordem as number[])] };
+}
+
+const motorQuebraCabeca: MotorJogo<CenarioQuebraCabeca[]> = {
+  id: "quebra-cabeca",
+  validarConfiguracao(config) {
+    const { cenarios } = exigirObjeto(config, "quebra-cabeca");
+    if (!Array.isArray(cenarios) || !cenarios.length) {
+      throw new BadRequestException("Quebra-cabeça da Clareira sem cenários.");
+    }
+    return cenarios.map(lerCenarioQuebraCabeca);
+  },
+  montarConteudo(cenarios, sortear = randomInt) {
+    return { tipo: "quebra-cabeca", fase: cenarios[sortear(cenarios.length)] };
+  },
+};
+
 const MOTORES: Record<string, MotorJogo> = {
+  canais: motorCanais as MotorJogo,
+  "quebra-cabeca": motorQuebraCabeca as MotorJogo,
   cobrinha: motorCobrinha as MotorJogo,
   orquestra: motorOrquestra as MotorJogo,
   feira: motorFeira as MotorJogo,
   memoria: motorMemoria as MotorJogo,
-  sequencia: motorSequencia as MotorJogo,
   labirinto: motorLabirinto as MotorJogo,
   escolha: motorEscolha as MotorJogo,
   ordenacao: motorOrdenacao as MotorJogo,
   sudoku: motorSudoku as MotorJogo,
-  robo: motorRobo as MotorJogo,
-  barquinho: motorBarquinho as MotorJogo,
   estrelas: motorEstrelas as MotorJogo,
   cristais: motorCristais as MotorJogo,
-  cores: motorCores as MotorJogo,
-  contagem: motorContagem as MotorJogo,
-  classificar: motorClassificar as MotorJogo,
-  diferencas: motorDiferencas as MotorJogo,
   tracado: motorTracado as MotorJogo,
 };
 

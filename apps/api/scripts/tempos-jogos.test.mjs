@@ -15,6 +15,8 @@ const COM_TEMPO = [
   "cobrinha-no-saida",
   "orquestra-bosque",
   "feira-quintal",
+  "canais-jardim",
+  "quebra-cabeca-clareira",
   "letra-inicial",
   "labirinto",
   "entrega-jardim",
@@ -38,7 +40,7 @@ test("Ligue os pontos: 20 s + 4 s por ponto, 5 s por ponto quando conta de 2 em 
 });
 
 test("Trilha das Estrelas: 40 s + 3 s por número da fase + 5 s por pedra", () => {
-  assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 49, 52, 55, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
+  assert.deepEqual(tabela("trilha-estrelas"), [43, 46, 54, 57, 60, 63, 71, 79, 82, 85, 88, 91, 94, 97, 100]);
 });
 
 test("Jardim dos Cristais: 30 s + 4 s por cristal da meta", () => {
@@ -53,8 +55,19 @@ test("Orquestra: tempo cresce com os toques das três rodadas e a fase", () => {
   assert.deepEqual(tabela("orquestra-bosque"), [59,64,69,74,79,80,85,86,87,92,97,102,103,112,117]);
 });
 
-test("Feira: tempo cresce com os itens dos três pedidos e a fase", () => {
-  assert.deepEqual(tabela("feira-quintal"), [41,45,61,65,66,76,80,84,91,95,99,106,110,114,127]);
+// PILOTO-01 05, Presidente 17/12/2026: um tempo por fase, pelo nível mais exigente (30 s + 3 s por item + fase).
+test("Feira: tempo pelo nível mais exigente da fase, 30 s + 3 s por item da maior variante + fase", () => {
+  assert.deepEqual(tabela("feira-quintal"), [61,65,75,79,83,90,94,98,105,109,119,126,133,137,144]);
+});
+
+// PILOTO-01 13: um tempo por fase, pelo nível mais exigente (30 s + 4 s por gota do maior reservatório + fase).
+test("Canais do Jardim: 30 s + 4 s por gota do maior reservatório da fase nos quatro níveis + fase", () => {
+  assert.deepEqual(tabela("canais-jardim"), [79,84,85,94,95,100,101,106,111,112,117,122,123,124,129]);
+});
+
+// PILOTO-01 14: um tempo por fase, pelo nível mais exigente (30 s + 5 s por peça + fase).
+test("Quebra-cabeça da Clareira: 30 s + 5 s por peça da fase com mais peças nos quatro níveis + fase", () => {
+  assert.deepEqual(tabela("quebra-cabeca-clareira"), [71,72,83,84,85,86,97,98,99,100,101,102,103,104,105]);
 });
 
 test("Letra inicial: 25 s + 5 s por figura", () => {
@@ -87,8 +100,10 @@ test("tempo-base cresce ou se mantém de uma fase para a seguinte nos títulos c
   }
 });
 
-test("os demais jogos ficam sem tempo até o lote deles", () => {
-  const outros = CATALOGO_JOGOS_E5.filter((jogo) => !COM_TEMPO.includes(jogo.id));
-  assert.ok(outros.length > 0);
-  for (const jogo of outros) for (const fase of jogo.fases) assert.equal(tempoBaseDaFase(jogo, fase), null, jogo.id);
+// PILOTO-01, ticket 14p (GOV-JOG-19-14): os jogos sem tempo eram arquivados e saíram do catálogo; todo jogo
+// do catálogo tem tempo-base em todas as fases.
+test("todo jogo do catálogo tem tempo-base em todas as fases", () => {
+  for (const jogo of CATALOGO_JOGOS_E5) {
+    for (const fase of jogo.fases) assert.ok(Number.isInteger(tempoBaseDaFase(jogo, fase)), `${jogo.id} fase ${fase.numero}`);
+  }
 });

@@ -4,7 +4,7 @@
  * Nenhum comando dos casos é executado.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -255,6 +255,35 @@ try {
   registrar("um-ticket: sem session_id passa", 0, executar(hook, { prompt: "/implementar" }, env).status);
 } finally {
   rmSync(dirEstado, { recursive: true, force: true });
+}
+
+// --- Limite de leitura (PreToolUse Read), arquivos em diretório temporário ---
+const dirLeitura = mkdtempSync(join(tmpdir(), "esteira-leitura-"));
+try {
+  const hook = ".claude/hooks/limitar-leitura.mjs";
+  const limite = JSON.parse(readFileSync(join(raiz, "esteira.config.json"), "utf8")).leituraMaxBytes;
+  registrar("limitar-leitura: leituraMaxBytes configurado", true, Number.isInteger(limite) && limite > 0);
+  const grande = "x".repeat((limite ?? 40000) + 1);
+  const arquivo = (nome, conteudo) => {
+    const c = join(dirLeitura, nome);
+    writeFileSync(c, conteudo);
+    return c;
+  };
+  const texto = arquivo("grande.md", grande);
+  const ler = (tool_input) => executar(hook, { tool_name: "Read", tool_input });
+  const bloqueado = ler({ file_path: texto });
+  registrar("limitar-leitura: texto grande sem faixa bloqueia", 2, bloqueado.status);
+  registrar("limitar-leitura: mensagem sugere grep -n e faixa", true, /grep -n/.test(bloqueado.stderr) && /offset/.test(bloqueado.stderr));
+  registrar("limitar-leitura: texto grande com offset e limit passa", 0, ler({ file_path: texto, offset: 1, limit: 50 }).status);
+  registrar("limitar-leitura: texto grande só com limit passa", 0, ler({ file_path: texto, limit: 50 }).status);
+  registrar("limitar-leitura: imagem grande passa", 0, ler({ file_path: arquivo("grande.PNG", grande) }).status);
+  registrar("limitar-leitura: PDF grande passa", 0, ler({ file_path: arquivo("grande.pdf", grande) }).status);
+  registrar("limitar-leitura: texto no limite passa", 0, ler({ file_path: arquivo("pequeno.md", grande.slice(1)) }).status);
+  registrar("limitar-leitura: caminho inexistente passa", 0, ler({ file_path: join(dirLeitura, "nao-existe.md") }).status);
+  registrar("limitar-leitura: diretório passa", 0, ler({ file_path: dirLeitura }).status);
+  registrar("limitar-leitura: JSON ilegível passa", 0, executar(hook, "{inválido").status);
+} finally {
+  rmSync(dirLeitura, { recursive: true, force: true });
 }
 
 const falhas = resultados.filter((r) => !r.passou);

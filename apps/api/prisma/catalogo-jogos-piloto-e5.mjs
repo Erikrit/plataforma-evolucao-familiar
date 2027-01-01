@@ -1,18 +1,36 @@
 /**
- * Piloto E5 — Memória de figuras, Complete a sequência e Caminhos e labirintos (IDs estáveis).
+ * Piloto E5 — Memória de figuras e Caminhos e labirintos (IDs estáveis).
  * DEV-CAT-M1, ticket 09: 15 fases em três trilhas (pequenos 1–5, médios 6–10, grandes 11–15),
  * duas variantes por fase, aprovadas pela régua (npm run regua:jogos -w @pef/api -- --estrito).
  * Conteúdo gerado e congelado; revisão humana na homologação.
  */
-/* Ticket 12 (2026-11-26): sequencia, pares-sombras, ache-intruso e palavra-figura ficam arquivados
- * (ativo: false): saem da Biblioteca e as conquistas continuam no Histórico. */
+/* PILOTO-01, ticket 14p (GOV-JOG-19-14): Complete a sequência, arquivada desde o ticket 12, saiu do catálogo. */
+import { MAPAS_LABIRINTOS_NIVEIS } from "./catalogo-jogos-labirintos-niveis-dados.mjs";
+import { CONJUNTOS_MEMORIA_NIVEIS } from "./catalogo-jogos-memoria-niveis-dados.mjs";
+import { comNiveisProprios } from "./niveis-catalogo.mjs";
+
+/**
+ * PILOTO-01, ticket 14c (PIL-P03-09..11; GOV-JOG-19-13, opção 1): Médio, Difícil e Expert da Memória com conjuntos
+ * próprios, sem deslocamento de fase; a sombra (figura ↔ silhueta do mesmo objeto) é a dimensão de desafio além dos
+ * pares parecidos. Matriz e gerador em `scripts/gerar-memoria-niveis.mjs`; saída congelada em
+ * `catalogo-jogos-memoria-niveis-dados.mjs`. O Fácil aceito fica na raiz, intacto.
+ *
+ * Ticket 14d (PIL-P03-09..11): Caminhos e labirintos também com mapas próprios, em que as decisões do percurso sobem
+ * uma por fase; matriz e gerador em `scripts/gerar-labirintos-niveis.mjs`.
+ * Régua: npm run regua:niveis -w @pef/api -- --jogo <id>
+ */
+const NIVEIS_PROPRIOS = {
+  memoria: ["conjuntos", CONJUNTOS_MEMORIA_NIVEIS],
+  labirinto: ["mapas", MAPAS_LABIRINTOS_NIVEIS.labirinto],
+};
+
 export const CATALOGO_JOGOS_PILOTO_E5 = [
   {
     id: "memoria",
     nome: "Memória de figuras",
-    descricao: "Vire as cartas e encontre as figuras que formam pares.",
+    descricao: "Vire as cartas e encontre os pares de figuras.",
     categoria: "memoria_atencao",
-    instrucoes: "Vire duas cartas de cada vez. Se as figuras forem diferentes, escolha outra carta para começar um novo par.",
+    instrucoes: "Vire duas cartas de cada vez. O par é a mesma figura duas vezes ou, em algumas fases, a figura e a sombra dela. Se as cartas não formarem par, escolha outra carta para começar um novo par.",
     tipoMecanica: "memoria",
     versao: 2,
     faixaEtariaMin: 5,
@@ -22,8 +40,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 1,
         trilha: "pequenos",
-        titulo: "2 pares",
-        objetivo: "Encontre os 2 pares de figuras.",
+        titulo: "Primeiros pares",
+        objetivo: "Encontre todos os pares.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -57,8 +75,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "3 pares",
-        objetivo: "Encontre os 3 pares de figuras.",
+        titulo: "Mesa maior",
+        objetivo: "Encontre todos os pares.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -102,8 +120,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 3,
         trilha: "pequenos",
-        titulo: "3 pares",
-        objetivo: "Encontre os 3 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Figuras parecidas",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -147,8 +165,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 4,
         trilha: "pequenos",
-        titulo: "4 pares",
-        objetivo: "Encontre os 4 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Olhar com calma",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -202,8 +220,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 5,
         trilha: "pequenos",
-        titulo: "4 pares",
-        objetivo: "Encontre os 4 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Grupos na mesa",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -257,8 +275,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 6,
         trilha: "medios",
-        titulo: "5 pares",
-        objetivo: "Encontre os 5 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mais pares",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -322,8 +340,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 7,
         trilha: "medios",
-        titulo: "5 pares",
-        objetivo: "Encontre os 5 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Primos de figura",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -387,8 +405,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 8,
         trilha: "medios",
-        titulo: "6 pares",
-        objetivo: "Encontre os 6 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mesa cheia",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -462,8 +480,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 9,
         trilha: "medios",
-        titulo: "6 pares",
-        objetivo: "Encontre os 6 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Lembrar o lugar",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -537,8 +555,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 10,
         trilha: "medios",
-        titulo: "7 pares",
-        objetivo: "Encontre os 7 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Muitas cartas",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -622,8 +640,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 11,
         trilha: "grandes",
-        titulo: "7 pares",
-        objetivo: "Encontre os 7 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Figuras da mesma família",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -707,8 +725,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 12,
         trilha: "grandes",
-        titulo: "8 pares",
-        objetivo: "Encontre os 8 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Memória atenta",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "simples",
         configuracao: {
           conjuntos: [
@@ -802,8 +820,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 13,
         trilha: "grandes",
-        titulo: "8 pares",
-        objetivo: "Encontre os 8 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Quase iguais",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -897,8 +915,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 14,
         trilha: "grandes",
-        titulo: "9 pares",
-        objetivo: "Encontre os 9 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Mesa grande",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "media",
         configuracao: {
           conjuntos: [
@@ -1002,8 +1020,8 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 15,
         trilha: "grandes",
-        titulo: "10 pares",
-        objetivo: "Encontre os 10 pares de figuras. Algumas figuras se parecem.",
+        titulo: "Grande memória",
+        objetivo: "Encontre todos os pares. Algumas figuras se parecem.",
         dificuldade: "avancada",
         configuracao: {
           conjuntos: [
@@ -1117,996 +1135,6 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
     ]
   },
   {
-    id: "sequencia",
-    nome: "Complete a sequência",
-    descricao: "Descubra o padrão e escolha a peça que falta.",
-    categoria: "raciocinio",
-    instrucoes: "Leia as peças na ordem em que aparecem. Observe o trecho que se repete e escolha a peça que completa o espaço vazio.",
-    tipoMecanica: "sequencia",
-    versao: 2,
-    faixaEtariaMin: 5,
-    faixaEtariaMax: 8,
-    ordemEditorial: 2,
-    fases: [
-      {
-        numero: 1,
-        trilha: "pequenos",
-        titulo: "Padrão de 2",
-        objetivo: "Descubra a próxima peça do padrão de 2.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 5,
-          lacuna: 4,
-          padroes: [
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              }
-            ],
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 2,
-        trilha: "pequenos",
-        titulo: "Padrão de 2",
-        objetivo: "Descubra a próxima peça do padrão de 2.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 6,
-          lacuna: 5,
-          padroes: [
-            [
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              }
-            ],
-            [
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 3,
-        trilha: "pequenos",
-        titulo: "Padrão de 2",
-        objetivo: "Descubra a peça que falta no meio do padrão de 2.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 6,
-          lacuna: 3,
-          padroes: [
-            [
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              }
-            ],
-            [
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 4,
-        trilha: "pequenos",
-        titulo: "Padrão de 3",
-        objetivo: "Descubra a próxima peça do padrão de 3.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 7,
-          lacuna: 6,
-          padroes: [
-            [
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              }
-            ],
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 5,
-        trilha: "pequenos",
-        titulo: "Padrão de 3",
-        objetivo: "Descubra a peça que falta no meio do padrão de 3.",
-        dificuldade: "avancada",
-        configuracao: {
-          comprimento: 8,
-          lacuna: 4,
-          padroes: [
-            [
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              }
-            ],
-            [
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 6,
-        trilha: "medios",
-        titulo: "Padrão de 3",
-        objetivo: "Descubra a peça que falta no meio do padrão de 3.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 9,
-          lacuna: 5,
-          padroes: [
-            [
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              }
-            ],
-            [
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 7,
-        trilha: "medios",
-        titulo: "Padrão de 4",
-        objetivo: "Descubra a próxima peça do padrão de 4.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 9,
-          lacuna: 8,
-          padroes: [
-            [
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              }
-            ],
-            [
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 8,
-        trilha: "medios",
-        titulo: "Padrão de 4",
-        objetivo: "Descubra a peça que falta no meio do padrão de 4.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 10,
-          lacuna: 5,
-          padroes: [
-            [
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              }
-            ],
-            [
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 9,
-        trilha: "medios",
-        titulo: "Padrão de 4",
-        objetivo: "Descubra a peça que falta no meio do padrão de 4.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 11,
-          lacuna: 6,
-          padroes: [
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              }
-            ],
-            [
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 10,
-        trilha: "medios",
-        titulo: "Padrão de 5",
-        objetivo: "Descubra a peça que falta no meio do padrão de 5.",
-        dificuldade: "avancada",
-        configuracao: {
-          comprimento: 11,
-          lacuna: 5,
-          padroes: [
-            [
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              }
-            ],
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 11,
-        trilha: "grandes",
-        titulo: "Padrão de 5",
-        objetivo: "Descubra a peça que falta no meio do padrão de 5.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 12,
-          lacuna: 6,
-          padroes: [
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              }
-            ],
-            [
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 12,
-        trilha: "grandes",
-        titulo: "Padrão de 5",
-        objetivo: "Descubra a peça que falta no meio do padrão de 5.",
-        dificuldade: "simples",
-        configuracao: {
-          comprimento: 13,
-          lacuna: 7,
-          padroes: [
-            [
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              }
-            ],
-            [
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 13,
-        trilha: "grandes",
-        titulo: "Padrão de 6",
-        objetivo: "Descubra a peça que falta no meio do padrão de 6.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 13,
-          lacuna: 6,
-          padroes: [
-            [
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              }
-            ],
-            [
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 14,
-        trilha: "grandes",
-        titulo: "Padrão de 6",
-        objetivo: "Descubra a peça que falta no meio do padrão de 6.",
-        dificuldade: "media",
-        configuracao: {
-          comprimento: 14,
-          lacuna: 7,
-          padroes: [
-            [
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              },
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              }
-            ],
-            [
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              }
-            ]
-          ]
-        }
-      },
-      {
-        numero: 15,
-        trilha: "grandes",
-        titulo: "Padrão de 6",
-        objetivo: "Descubra a peça que falta no meio do padrão de 6.",
-        dificuldade: "avancada",
-        configuracao: {
-          comprimento: 15,
-          lacuna: 8,
-          padroes: [
-            [
-              {
-                id: "circulo-dourado",
-                forma: "circulo",
-                cor: "dourado",
-                nome: "Círculo dourado"
-              },
-              {
-                id: "circulo-roxo",
-                forma: "circulo",
-                cor: "roxo",
-                nome: "Círculo roxo"
-              },
-              {
-                id: "quadrado-verde",
-                forma: "quadrado",
-                cor: "verde",
-                nome: "Quadrado verde"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "circulo-azul",
-                forma: "circulo",
-                cor: "azul",
-                nome: "Círculo azul"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              }
-            ],
-            [
-              {
-                id: "triangulo-azul",
-                forma: "triangulo",
-                cor: "azul",
-                nome: "Triângulo azul"
-              },
-              {
-                id: "triangulo-verde",
-                forma: "triangulo",
-                cor: "verde",
-                nome: "Triângulo verde"
-              },
-              {
-                id: "circulo-verde",
-                forma: "circulo",
-                cor: "verde",
-                nome: "Círculo verde"
-              },
-              {
-                id: "losango-verde",
-                forma: "losango",
-                cor: "verde",
-                nome: "Losango verde"
-              },
-              {
-                id: "losango-roxo",
-                forma: "losango",
-                cor: "roxo",
-                nome: "Losango roxo"
-              },
-              {
-                id: "quadrado-azul",
-                forma: "quadrado",
-                cor: "azul",
-                nome: "Quadrado azul"
-              }
-            ]
-          ]
-        }
-      }
-    ],
-    ativo: false
-  },
-  {
     id: "labirinto",
     nome: "Caminhos e labirintos",
     descricao: "Pense no percurso e leve a peça até a chegada.",
@@ -2122,7 +1150,7 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
         numero: 1,
         trilha: "pequenos",
         titulo: "Primeiro caminho",
-        objetivo: "Leve a peça até a chegada seguindo o corredor.",
+        objetivo: "Leve a peça até a chegada.",
         dificuldade: "simples",
         configuracao: {
           mapas: [
@@ -2146,7 +1174,7 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       {
         numero: 2,
         trilha: "pequenos",
-        titulo: "Uma bifurcação",
+        titulo: "Para que lado?",
         objetivo: "Escolha o caminho que leva à chegada.",
         dificuldade: "simples",
         configuracao: {
@@ -2755,4 +1783,4 @@ export const CATALOGO_JOGOS_PILOTO_E5 = [
       }
     ]
   }
-];
+].map((jogo) => comNiveisProprios(jogo, ...NIVEIS_PROPRIOS[jogo.id]));

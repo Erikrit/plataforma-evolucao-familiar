@@ -3,7 +3,7 @@
  * (V2-PALCO, ticket 01; PAL-ACE-01 e PAL-ACE-02).
  * 1. Carga sob demanda: se o pedaço do tabuleiro não chega, a partida mostra uma mensagem curta,
  *    oferece "Tentar novamente" e mantém a saída. Liberada a rede, a nova tentativa abre o jogo.
- *    Vale para o Barquinho e para a Trilha das Estrelas.
+ *    Vale para a Trilha das Estrelas e o Jardim de Cristais.
  * 2. Trilha das Estrelas no fluxo comum: toque, pausa, dica em dois níveis, teclado, uma única
  *    conclusão e a comemoração depois da confirmação; com e sem movimento reduzido; saída no meio.
  * 3. Palco: em seis telas (retrato, tablet, computador e paisagem baixa) a partida ocupa a altura
@@ -34,7 +34,6 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { CATALOGO_JOGO_BARQUINHO_E5 } from "../../api/prisma/catalogo-jogos-barquinho-e5.mjs";
 import { CATALOGO_JOGO_ESTRELAS_V2 } from "../../api/prisma/catalogo-jogos-estrelas-v2.mjs";
 import {
   CATALOGO_JOGO_COBRINHA_V2,
@@ -42,6 +41,11 @@ import {
 } from "../../api/prisma/catalogo-jogos-cobrinha-v2.mjs";
 import { CATALOGO_JOGO_ORQUESTRA_V2 } from "../../api/prisma/catalogo-jogos-orquestra-v2.mjs";
 import { CATALOGO_JOGO_FEIRA_V2 } from "../../api/prisma/catalogo-jogos-feira-v2.mjs";
+import { CATALOGO_JOGO_CANAIS_V2 } from "../../api/prisma/catalogo-jogos-canais-v2.mjs";
+import { CATALOGO_JOGO_QUEBRA_CABECA_V2 } from "../../api/prisma/catalogo-jogos-quebra-cabeca-v2.mjs";
+import { PROTOTIPO_QUEBRA_CABECA } from "../../api/prisma/catalogo-jogos-quebra-cabeca-referencia.mjs";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
 import { CATALOGO_JOGO_CRISTAIS_V2 } from "../../api/prisma/catalogo-jogos-cristais-v2.mjs";
 import { CATALOGO_JOGOS_TRACADO_E5 } from "../../api/prisma/catalogo-jogos-tracado-e5.mjs";
 import { ORCAMENTO_PALCO, foraDoOrcamento } from "./orcamento-palco.mjs";
@@ -50,7 +54,6 @@ const WEB = process.env.PEF_WEB_URL ?? "http://localhost:3000";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const FAMILIA = "oliveira";
 const PESSOA = "pessoa_laurinha_seed";
-const [BARQUINHO] = CATALOGO_JOGO_BARQUINHO_E5;
 const [ESTRELAS] = CATALOGO_JOGO_ESTRELAS_V2;
 const [CRISTAIS] = CATALOGO_JOGO_CRISTAIS_V2;
 // Ligue os pontos já está ativo no catálogo oficial: só o início e a conclusão são respondidos aqui.
@@ -1010,6 +1013,25 @@ function analiseCobrinha(cobras) {
   for (const casa of solucao) {
     assert.ok(cobras.some((corpo) => corpo.includes(casa)), `solução: casa ${casa} no cenário`);
   }
+  // PIL-P03-08: A e B livres com rotas que não se cruzam; com as duas saindo, `espera` só tem A no caminho
+  // (aceita, espera A sair) e, com ela também saindo, `bloqueada` ainda tem cobra parada no caminho.
+  const trajeto = (id) => {
+    const [dx, dy] = direcao(cobras[id]);
+    const [coluna, linha] = ponto(cobras[id][0]);
+    const casas = [];
+    for (let x = coluna + dx, y = linha + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) casas.push(y * 8 + x);
+    return casas;
+  };
+  const cruza = (id, outra) => [...cobras[outra], ...trajeto(outra)].some((casa) => trajeto(id).includes(casa));
+  const livres = presentes.filter((id) => obstaculo(presentes, id) === null);
+  const simultanea = livres.flatMap((a) => livres.filter((b) => b !== a && !cruza(b, a)).map((b) => {
+    const paradas = presentes.filter((id) => id !== a && id !== b);
+    const espera = paradas.find((id) => obstaculo(paradas, id) === null && obstaculo(presentes, id) === a);
+    // A que espera já está saindo quando a bloqueada é tocada: o bloqueio real vem das que ficaram paradas.
+    const restantes = paradas.filter((id) => id !== espera);
+    return { a, b, espera, bloqueada: restantes.find((id) => obstaculo(restantes, id) !== null) };
+  })).find(({ bloqueada: x, espera: y }) => x !== undefined && y !== undefined && x !== y);
+  assert.ok(simultanea, "cenário precisa de duas saídas independentes, um bloqueio real e uma espera");
   return {
     casaBloqueada: cobras[bloqueada][cobras[bloqueada].length - 1],
     casaBloqueador: cobras[bloqueador][1] ?? cobras[bloqueador][0],
@@ -1017,6 +1039,18 @@ function analiseCobrinha(cobras) {
     cabecaTeclado: cobras[livre][0],
     vizinhaTeclado: cobras[livre][1],
     solucao,
+    simultanea: Object.fromEntries(Object.entries(simultanea).map(([nome, id]) => [nome, cobras[id][0]])),
+    ordem(restantes) {
+      // Ordem que resolve o que sobrou: sempre uma cobra sem obstáculo entre as restantes.
+      const ids = cobras.map((_, id) => id).filter((id) => restantes.includes(cobras[id][0]));
+      const casas = [];
+      while (ids.length) {
+        const proxima = ids.find((id) => obstaculo(ids, id) === null);
+        casas.push(cobras[proxima][0]);
+        ids.splice(ids.indexOf(proxima), 1);
+      }
+      return casas;
+    },
   };
 }
 
@@ -1037,9 +1071,10 @@ async function jogarCobrinha(navegador, reduzido) {
     await pagina.locator(`[data-casa="${alvos.casaBloqueada}"]:enabled`).waitFor({ timeout: 45_000 });
     await casa(alvos.casaBloqueada).tap();
     await pagina.locator(`[data-casa="${alvos.casaBloqueada}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
-    await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).waitFor({ timeout: 5_000 });
     await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 5_000 });
-    assert.match(await pagina.locator('[data-bloqueio="1"]').innerText(), /caminho/i);
+    // 14y (decisão do humano, 22/12): o aviso diz só que a cobra tocada está bloqueada; quem bloqueia não é revelado.
+    assert.equal(await pagina.locator(`[data-casa="${alvos.casaBloqueador}"][data-realce="1"]`).count(), 0, "bloqueador sem contorno");
+    assert.match(await pagina.locator('[data-bloqueio="1"]').innerText(), /está bloqueada/i);
     assert.ok(await casa(alvos.casaBloqueada).isEnabled());
     assert.ok(await pagina.getByText(`0 / ${cobras.length} cobras saíram`).isVisible());
     await capturar(pagina, "cobrinha-bloqueio");
@@ -1063,14 +1098,60 @@ async function jogarCobrinha(navegador, reduzido) {
     assert.equal(conclusoes.length, 0);
     await pagina.goto(url);
     await pagina.locator(`[data-casa="${alvos.solucao[0]}"]:enabled`).waitFor({ timeout: 45_000 });
-    for (const n of alvos.solucao) {
-      await casa(n).tap();
-      await casa(n).waitFor({ state: "detached" });
+    if (reduzido) {
+      for (const n of alvos.solucao) {
+        await casa(n).tap();
+        await casa(n).waitFor({ state: "detached" });
+      }
+    } else {
+      // PIL-P03-08: B sai sem esperar a animação de A; toque repetido em A não conta duas vezes; a cobra
+      // com cobra parada no caminho recebe o aviso; a que só tem A no caminho é aceita e espera A sair, com
+      // aviso de espera que some quando ela começa a andar (Presidente, 16/12/2026).
+      const { a, b, bloqueada, espera } = alvos.simultanea;
+      // O aviso de espera dura só o resto da saída de A (menos de 1 s): um observador guarda cada texto exibido.
+      // Também registra se A e B chegaram a sair juntas (B aceita sem esperar a animação de A).
+      await pagina.evaluate(([casaA, casaB]) => {
+        window.__avisosEspera = [];
+        window.__abJuntas = false;
+        new MutationObserver(() => {
+          const aviso = document.querySelector('[data-espera="1"]');
+          if (aviso && window.__avisosEspera.at(-1) !== aviso.textContent) window.__avisosEspera.push(aviso.textContent);
+          const saindo = (n) => document.querySelector(`[data-casa="${n}"][data-saindo="1"]`);
+          if (saindo(casaA) && saindo(casaB)) window.__abJuntas = true;
+        }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-saindo"] });
+      }, [a, b]);
+      // A saída de A dura menos de 1 s e cada locator.tap() leva ~0,5 s de espera de ação: os quatro toques
+      // vão direto à tela, no centro de cada casa medida antes, para caberem na saída de A.
+      const centro = async (n) => {
+        const caixa = await casa(n).boundingBox();
+        return [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2];
+      };
+      const [pA, pEspera, pB] = [await centro(a), await centro(espera), await centro(b)];
+      const inicio = Date.now();
+      for (const [x, y] of [pA, pEspera, pA, pB]) await pagina.touchscreen.tap(x, y);
+      const tocouEm = Date.now() - inicio;
+      await pagina.locator(`[data-casa="${b}"][data-saindo="1"]`).waitFor({ timeout: 2_000 });
+      await pagina.locator(`[data-casa="${espera}"][data-saindo="1"]`).waitFor({ timeout: 2_000 });
+      await pagina.locator('[data-espera="1"]').waitFor({ state: "detached", timeout: 10_000 });
+      assert.ok(await pagina.evaluate(() => window.__abJuntas), `A ainda sai enquanto B já foi aceita (4 toques em ${tocouEm} ms)`);
+      const avisos = await pagina.evaluate(() => window.__avisosEspera);
+      assert.equal(avisos.length, 1, `um aviso de espera (4 toques em ${tocouEm} ms): ${JSON.stringify(avisos)}`);
+      assert.match(avisos[0], /espera a .+ sair/i);
+      await casa(bloqueada).tap();
+      await pagina.locator('[data-bloqueio="1"]').waitFor({ timeout: 2_000 });
+      assert.equal(await pagina.locator(`[data-casa="${bloqueada}"][data-saindo="1"]`).count(), 0, "bloqueio real não sai");
+      for (const n of [a, b, espera]) await casa(n).waitFor({ state: "detached", timeout: 10_000 });
+      await pagina.getByText(`3 / ${cobras.length} cobras saíram`).waitFor();
+      const restantes = await pagina.locator("[data-casa]").evaluateAll((botoes) => botoes.map((botao) => Number(botao.dataset.casa)));
+      for (const n of alvos.ordem(restantes)) {
+        await casa(n).tap();
+        await casa(n).waitFor({ state: "detached" });
+      }
     }
     await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
     assert.equal(conclusoes.length, 1);
     semErrosInesperados(erros, "cobrinha");
-    console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, saída e conclusão (reduzido=${reduzido})`);
+    console.log(`ok — cobrinha: referência, toque, teclado, dica, reinício, ${reduzido ? "saída" : "saídas simultâneas, espera, bloqueio"} e conclusão (reduzido=${reduzido})`);
   } finally {
     await fecharContexto(contexto);
   }
@@ -1213,6 +1294,390 @@ async function jogarFeira(navegador, reduzido) {
   }
 }
 
+/** Motor de Canais (o mesmo do tabuleiro), para calcular os toques que resolvem a fase. */
+async function motorCanais() {
+  const fonte = readFileSync(new URL("../src/componentes/desenvolvimento/jogos/canais/motor.ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(fonte, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+}
+
+/**
+ * J2D-VIS-01 (correção do 13): em cada tamanho, o jardim ao luar cobre o palco; peças e nascente com
+ * 44 px ou mais; reservatório, Soltar água e resultado na tela sem rolagem; em paisagem baixa os
+ * controles ficam ao lado do jardim. Antes da correção o jardim tinha 300 px em qualquer tela (coluna
+ * da grade do tamanho do conteúdo); a largura mínima por tamanho prova a ampliação proporcional.
+ * Paisagem a partir de 667 × 375 (menor celular comum deitado); em 640 × 320 as casas ficam com 42 px.
+ * Termina de volta em 320 × 640.
+ */
+async function verificarCenaCanais(pagina, reduzido) {
+  const TAMANHOS = [
+    { nome: "320", width: 320, height: 640, larguraMin: 304 },
+    { nome: "390", width: 390, height: 844, larguraMin: 370 },
+    { nome: "768", width: 768, height: 1024, larguraMin: 640 },
+    { nome: "1280", width: 1280, height: 900, larguraMin: 640 },
+    { nome: "paisagem-667", width: 667, height: 375, larguraMin: 0, lateral: true },
+    { nome: "paisagem-844", width: 844, height: 390, larguraMin: 0, lateral: true },
+  ];
+  for (const t of TAMANHOS) {
+    await pagina.setViewportSize({ width: t.width, height: t.height });
+    await capturar(pagina, `canais-${t.nome}-${reduzido ? "reduzido" : "animado"}`);
+    const m = await pagina.evaluate(() => {
+      const svg = document.querySelector('svg[aria-label^="Jardim com a nascente"]');
+      const caixa = svg.getBoundingClientRect();
+      const raiz = svg.closest('[class*="raiz"]');
+      const dentro = (el) => {
+        const c = el.getBoundingClientRect();
+        return c.top >= 0 && c.left >= 0 && c.bottom <= window.innerHeight + 0.5 && c.right <= window.innerWidth + 0.5;
+      };
+      const soltar = [...raiz.querySelectorAll("button")].find((b) => b.textContent?.includes("Soltar água"));
+      return {
+        largura: caixa.width,
+        direitaJardim: caixa.right,
+        fundo: getComputedStyle(raiz).backgroundImage,
+        palcoInteiro: raiz.getBoundingClientRect().height >= window.innerHeight - 1,
+        rolagem: raiz.scrollHeight - raiz.clientHeight,
+        alvos: [...document.querySelectorAll("[data-peca], [data-nascente]")].map((g) => g.getBoundingClientRect()).map((c) => Math.min(c.width, c.height)),
+        controles: [raiz.querySelector('[aria-label^="Reservatório"]'), soltar, raiz.querySelector('[role="status"]')].map(dentro),
+        esquerdaSoltar: soltar.getBoundingClientRect().left,
+      };
+    });
+    const r = `canais ${t.nome}:`;
+    assert.match(m.fundo, /jardim-lunar/, `${r} palco sem o cenário do jardim ao luar`);
+    assert.ok(m.palcoInteiro, `${r} cenário não preenche o palco`);
+    assert.ok(m.largura >= t.larguraMin, `${r} jardim com ${Math.round(m.largura)} px (mínimo ${t.larguraMin})`);
+    assert.ok(m.alvos.every((a) => a >= 44), `${r} alvo menor que 44 px (${m.alvos.map(Math.round)})`);
+    assert.ok(m.rolagem <= 1, `${r} palco rola ${m.rolagem} px`);
+    assert.deepEqual(m.controles, [true, true, true], `${r} reservatório, Soltar água e resultado fora da tela`);
+    if (t.lateral) assert.ok(m.esquerdaSoltar >= m.direitaJardim, `${r} controles não estão ao lado do jardim`);
+  }
+  await pagina.setViewportSize({ width: 320, height: 640 });
+}
+
+/**
+ * PILOTO-01, ticket 13 (PIL-P04-03): Canais do Jardim no fluxo comum. Toque na nascente e nas peças,
+ * resultado anunciado, mexer seca a água, dica em dois níveis com uma peça destacada, Como jogar e
+ * Recomeçar na pausa, teclado (setas e Enter), alvos de 44 px e sem rolagem lateral em 320 px, saída
+ * sem conclusão e uma única conclusão; com e sem movimento reduzido.
+ */
+async function jogarCanais(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_CANAIS_V2;
+  const fase = jogo.fases[0].configuracao.cenarios[0];
+  const M = await motorCanais();
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "canais", fase } }], {
+    reducedMotion: reduzido ? "reduce" : "no-preference",
+    hasTouch: true,
+    viewport: { width: 320, height: 640 },
+  });
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const url = urlPartida(jogo);
+    const nascente = () => pagina.getByRole("button", { name: /^Nascente: soltar a água/ });
+    const status = () => pagina.getByRole("status").filter({ hasText: /canteiro|correndo/ });
+    const peca = (i) => pagina.locator(`[data-peca="${i}"]`);
+    const gotas = () => pagina.getByRole("img", { name: /^Reservatório: / });
+    await pagina.goto(url);
+    await nascente().waitFor();
+    await pagina.getByText("Regue o canteiro.").first().waitFor();
+    await capturar(pagina, `canais-pronta-${reduzido ? "reduzido" : "animado"}`);
+
+    // 320 px: casas e Soltar água com pelo menos 44 px; nada rola para o lado.
+    const medidas = await pagina.evaluate(() => ({
+      alvos: [...document.querySelectorAll("[data-peca], [data-nascente]")].map((g) => g.getBoundingClientRect()).map((c) => Math.min(c.width, c.height)),
+      lateral: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.ok(medidas.alvos.every((m) => m >= 44), `canais: alvo menor que 44 px (${medidas.alvos.map(Math.round)})`);
+    assert.ok(medidas.lateral <= 0, "canais: rolagem lateral em 320 px");
+    const soltarBotao = await pagina.getByRole("button", { name: "Soltar água" }).boundingBox();
+    assert.ok(soltarBotao.height >= 44 && soltarBotao.width >= 44, "canais: Soltar água menor que 44 px");
+
+    await verificarCenaCanais(pagina, reduzido);
+
+    // Teste sem vitória: a água vaza; o resultado aparece e é anunciado.
+    await nascente().tap();
+    await status().filter({ hasText: /0 de 1 canteiro regado\. A água vazou\./ }).waitFor();
+    assert.match(await gotas().getAttribute("aria-label"), new RegExp(`Reservatório: \\d+ de ${fase.reservatorio} gotas`));
+    assert.notEqual(await gotas().getAttribute("aria-label"), `Reservatório: ${fase.reservatorio} de ${fase.reservatorio} gotas`);
+    // Mexer numa peça seca a água e devolve as gotas.
+    await peca(0).tap();
+    assert.equal(await gotas().getAttribute("aria-label"), `Reservatório: ${fase.reservatorio} de ${fase.reservatorio} gotas`);
+
+    // Dica: 1º pedido orienta sem destacar; 2º destaca uma peça.
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    const primeira = await pagina.getByRole("dialog").innerText();
+    assert.doesNotMatch(primeira, /destacad/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 0);
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /destacad/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 1);
+
+    // Pausa: Como jogar e Recomeçar.
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Como jogar" }).click();
+    await pagina.getByText("Toque num cano para girar.").waitFor();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+
+    // Teclado: Enter gira a peça em foco; seta leva o foco à peça vizinha.
+    await peca(1).focus();
+    const antes = await peca(1).getAttribute("aria-label");
+    await pagina.keyboard.press("Enter");
+    const girada = await peca(1).getAttribute("aria-label");
+    assert.notEqual(girada, antes, "Enter não girou o cano");
+    // Girar o aparelho não perde a montagem (o Chromium só redimensiona fora da tela cheia).
+    await pagina.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));
+    await pagina.setViewportSize({ width: 640, height: 320 });
+    assert.equal(await peca(1).getAttribute("aria-label"), girada, "canais: rotação perdeu o giro");
+    await pagina.setViewportSize({ width: 320, height: 640 });
+    await peca(1).focus();
+    await pagina.keyboard.press("ArrowRight");
+    assert.equal(await pagina.evaluate(() => document.activeElement?.getAttribute("data-peca")), "2");
+
+    // Sair no meio não conclui.
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+
+    // Resolver só por toques, a partir do início, e soltar a água: uma conclusão.
+    await pagina.goto(url);
+    await nascente().waitFor();
+    for (const i of M.toquesParaResolver(fase, M.estadoInicial(fase))) await peca(i).tap();
+    await nascente().tap();
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
+    await capturar(pagina, `canais-concluida-${reduzido ? "reduzido" : "animado"}`);
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "canais");
+    console.log(`ok — canais: alvos 320 px, teste, secar, dica 2 níveis, pausa, teclado, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await fecharContexto(contexto);
+  }
+}
+
+/**
+ * J2D-VIS-01 (ticket 14): em cada tamanho, a clareira da Trilha cobre o palco; peças da bandeja e
+ * silhuetas com 44 px ou mais; contagem e aviso na tela sem rolagem; em paisagem baixa, ao lado do quadro.
+ * Ampliação proporcional: o quadro passa do protótipo (640 px no máximo) só até onde a contagem cabe.
+ * Paisagem baixa (14o): quadro pela altura da tela e áreas de toque das vagas com 44 px ou mais também em
+ * 667 × 375 e 844 × 390, sem sobreposição entre peças. Termina de volta em 320 × 640.
+ */
+async function verificarCenaQuebraCabeca(pagina, reduzido, rotulo) {
+  const TAMANHOS = [
+    { nome: "320", width: 320, height: 640, larguraMin: 300 },
+    { nome: "390", width: 390, height: 844, larguraMin: 370 },
+    { nome: "768", width: 768, height: 1024, larguraMin: 640 },
+    { nome: "1280", width: 1280, height: 900, larguraMin: 640 },
+    { nome: "paisagem-667", width: 667, height: 375, larguraMin: 0, lateral: true },
+    { nome: "paisagem-844", width: 844, height: 390, larguraMin: 0, lateral: true },
+  ];
+  const medidas = {};
+  for (const t of TAMANHOS) {
+    await pagina.setViewportSize({ width: t.width, height: t.height });
+    await capturar(pagina, `quebra-cabeca-${rotulo}-${t.nome}-${reduzido ? "reduzido" : "animado"}`);
+    const m = await pagina.evaluate(() => {
+      const svg = document.querySelector('svg[aria-label^="Clareira com"]');
+      const caixa = svg.getBoundingClientRect();
+      const raiz = svg.closest('[class*="raiz"]');
+      const dentro = (el) => {
+        const c = el.getBoundingClientRect();
+        return c.top >= 0 && c.left >= 0 && c.bottom <= window.innerHeight + 0.5 && c.right <= window.innerWidth + 0.5;
+      };
+      const contagem = [...raiz.querySelectorAll("strong")].find((el) => /de \d+ peças/.test(el.textContent ?? ""));
+      const caixas = (sel) => [...document.querySelectorAll(sel)].map((g) => g.querySelector("rect").getBoundingClientRect());
+      const lado = (sel) => caixas(sel).map((c) => Math.min(c.width, c.height));
+      const areas = caixas("[data-peca]").map((c) => ({ x: c.x, y: c.y, width: c.width, height: c.height }));
+      return {
+        largura: caixa.width,
+        direitaQuadro: caixa.right,
+        fundo: getComputedStyle(raiz).backgroundImage,
+        palcoInteiro: raiz.getBoundingClientRect().height >= window.innerHeight - 1,
+        rolagem: raiz.scrollHeight - raiz.clientHeight,
+        pecas: lado("[data-peca]"),
+        areas,
+        silhuetas: lado("[data-silhueta]"),
+        controles: [contagem, raiz.querySelector('[role="status"]')].map(dentro),
+        esquerdaContagem: contagem.getBoundingClientRect().left,
+      };
+    });
+    const r = `quebra-cabeça ${rotulo} ${t.nome}:`;
+    assert.match(m.fundo, /trilha\/clareira|clareira/, `${r} palco sem o cenário da clareira`);
+    assert.ok(m.palcoInteiro, `${r} cenário não preenche o palco`);
+    assert.ok(m.largura >= t.larguraMin, `${r} quadro com ${Math.round(m.largura)} px (mínimo ${t.larguraMin})`);
+    assert.ok([...m.pecas, ...m.silhuetas].every((a) => a >= 44), `${r} alvo menor que 44 px (${[...m.pecas, ...m.silhuetas].map((a) => a.toFixed(1))})`);
+    m.areas.forEach((a, i) => m.areas.slice(i + 1).forEach((b) => assert.ok(!cruzam(a, b), `${r} áreas de toque de peças sobrepostas`)));
+    assert.ok(m.rolagem <= 1, `${r} palco rola ${m.rolagem} px`);
+    assert.deepEqual(m.controles, [true, true], `${r} contagem e aviso fora da tela`);
+    if (t.lateral) assert.ok(m.esquerdaContagem >= m.direitaQuadro, `${r} contagem não está ao lado do quadro`);
+    medidas[t.nome] = { quadro: Math.round(m.largura), menorPeca: +Math.min(...m.pecas).toFixed(1), menorSilhueta: Math.round(Math.min(...m.silhuetas)) };
+  }
+  await pagina.setViewportSize({ width: 320, height: 640 });
+  console.log(`  quebra-cabeça ${rotulo} (${reduzido ? "reduzido" : "animado"}): ${JSON.stringify(medidas)}`);
+}
+
+/** Ponto do SVG (unidades 500 × 520) na tela. */
+async function pontoNaTela(pagina, [x, y]) {
+  return pagina.evaluate(([px, py]) => {
+    const svg = document.querySelector('svg[aria-label^="Clareira com"]');
+    const p = new DOMPoint(px, py).matrixTransform(svg.getScreenCTM());
+    return { x: p.x, y: p.y };
+  }, [x, y]);
+}
+
+/** Centro da área de toque da peça, na tela, depois que ela para de voltar à bandeja (transição de .2 s). */
+async function centroDaPeca(pagina, peca) {
+  const rect = pagina.locator(`[data-peca="${peca}"] rect`).first();
+  let antes = await rect.boundingBox();
+  for (let i = 0; i < 20; i += 1) {
+    await pagina.waitForTimeout(60);
+    const agora = await rect.boundingBox();
+    if (Math.abs(agora.x - antes.x) < 0.5 && Math.abs(agora.y - antes.y) < 0.5) break;
+    antes = agora;
+  }
+  return { x: antes.x + antes.width / 2, y: antes.y + antes.height / 2 };
+}
+
+async function arrastar(pagina, de, para) {
+  await pagina.mouse.move(de.x, de.y);
+  await pagina.mouse.down();
+  for (let i = 1; i <= 8; i += 1) await pagina.mouse.move(de.x + ((para.x - de.x) * i) / 8, de.y + ((para.y - de.y) * i) / 8);
+  await pagina.mouse.up();
+}
+
+/**
+ * PILOTO-01, ticket 14 (PIL-P04-03): Quebra-cabeça da Clareira no fluxo comum, com o protótipo aprovado
+ * (referência da mecânica, fora da trilha desde a reexecução). Toque na peça e na silhueta (errada e certa), arraste até o encaixe e para fora, dica em dois
+ * níveis com peça e silhueta destacadas, Como jogar e Recomeçar na pausa, teclado (Enter), rotação sem
+ * perder o progresso, saída sem conclusão e uma única conclusão; tamanhos e arraste com corte assimétrico na
+ * fase de 12 peças (Expert f15); com e sem movimento reduzido.
+ */
+async function jogarQuebraCabeca(navegador, reduzido) {
+  const [jogo] = CATALOGO_JOGO_QUEBRA_CABECA_V2;
+  const fase = PROTOTIPO_QUEBRA_CABECA;
+  const maior = jogo.fases[14].configuracao.niveis.expert.cenarios[0];
+  const opcoes = { reducedMotion: reduzido ? "reduce" : "no-preference", hasTouch: true, viewport: { width: 320, height: 640 } };
+  const url = urlPartida(jogo);
+
+  // Fase de 12 peças: tamanhos, alvos e paisagem.
+  {
+    const { contexto } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "quebra-cabeca", fase: maior } }], opcoes);
+    try {
+      const { pagina, erros } = await novaPagina(contexto);
+      await pagina.goto(url);
+      await pagina.locator("[data-peca]").first().waitFor();
+      assert.equal(await pagina.locator("[data-peca]").count(), 12);
+      await verificarCenaQuebraCabeca(pagina, reduzido, "12-pecas");
+      // Arraste com corte fora do meio: a âncora da parte segue o desvio (-17/+19 + desvio/2, dedo 12 abaixo).
+      const pecaArrastada = maior.ordem[0];
+      const f = maior.figuras[Math.floor(pecaArrastada / 2)];
+      const ancora = (pecaArrastada % 2 === 0 ? -17 : 19) + (f.desvio ?? 0) / 2;
+      const [dx, dy] = f.corte === "v" ? [ancora, 0] : [0, ancora];
+      await arrastar(pagina, await centroDaPeca(pagina, pecaArrastada), await pontoNaTela(pagina, [f.alvo[0] + dx, f.alvo[1] + dy + 12]));
+      await pagina.getByText("1 de 12 peças").waitFor();
+      assert.equal(await pagina.locator(`[data-encaixada="${pecaArrastada}"]`).count(), 1, "peça com corte assimétrico encaixada pelo arraste");
+      semErrosInesperados(erros, "quebra-cabeça 12 peças");
+    } finally {
+      await fecharContexto(contexto);
+    }
+  }
+
+  const { contexto, conclusoes } = await abrirContexto(navegador, [{ jogo, conteudo: { tipo: "quebra-cabeca", fase } }], opcoes);
+  try {
+    const { pagina, erros } = await novaPagina(contexto);
+    const peca = (i) => pagina.locator(`[data-peca="${i}"]`);
+    const silhueta = (i) => pagina.locator(`[data-silhueta="${i}"]`);
+    const contagem = (n) => pagina.getByText(`${n} de 8 peças`);
+    const aviso = (texto) => pagina.getByRole("status").filter({ hasText: texto });
+    await pagina.goto(url);
+    await peca(0).waitFor();
+    await pagina.getByText("Junte as 4 figuras.").first().waitFor();
+    await contagem(0).waitFor();
+    await capturar(pagina, `quebra-cabeca-pronta-${reduzido ? "reduzido" : "animado"}`);
+    const lateral = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(lateral <= 0, "quebra-cabeça: rolagem lateral em 320 px");
+    await verificarCenaQuebraCabeca(pagina, reduzido, "prototipo");
+
+    // Toque: escolher a peça, silhueta errada (volta e segue escolhida), silhueta certa.
+    await peca(3).tap();
+    await aviso(/Pássaro, metade direita: procure a silhueta/).waitFor();
+    assert.equal(await peca(3).getAttribute("aria-pressed"), "true");
+    await silhueta(0).tap();
+    await aviso("Esse contorno é diferente").waitFor();
+    await contagem(0).waitFor();
+    await silhueta(1).tap();
+    await aviso("Peça encaixada: Pássaro, metade direita.").waitFor();
+    await contagem(1).waitFor();
+    assert.equal(await peca(3).count(), 0, "peça encaixada deixa de ser botão");
+
+    // Arraste para fora de toda silhueta: volta à bandeja com orientação.
+    await arrastar(pagina, await centroDaPeca(pagina, 2), await pontoNaTela(pagina, [250, 40]));
+    await aviso("Solte a peça em cima da silhueta").waitFor();
+    await contagem(1).waitFor();
+    // Arraste até a metade esquerda do pássaro (o dedo fica 12 unidades abaixo da peça): figura completa.
+    const [ax, ay] = fase.figuras[1].alvo;
+    await arrastar(pagina, await centroDaPeca(pagina, 2), await pontoNaTela(pagina, [ax - 17, ay + 12]));
+    await aviso("Figura completa: Pássaro!").waitFor();
+    await contagem(2).waitFor();
+
+    // Dica: 1º pedido orienta sem destacar; 2º destaca uma peça e a silhueta dela.
+    const dica = pagina.getByRole("button", { name: "Dica" }).first();
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /Compare o contorno/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[class*=destaque]").count(), 0);
+    await dica.click();
+    assert.match(await pagina.getByRole("dialog").innerText(), /brilha/);
+    await pagina.keyboard.press("Escape");
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await pagina.locator("[data-peca][class*=destaque]").count(), 1);
+    assert.equal(await pagina.locator("[data-silhueta][class*=destaque]").count(), 1);
+
+    // Pausa: Como jogar e Recomeçar.
+    await pagina.getByRole("button", { name: "Pausar" }).first().click();
+    await pagina.getByRole("button", { name: "Como jogar" }).click();
+    await pagina.getByText("Cada figura foi cortada em duas peças.").waitFor();
+    await pagina.getByRole("button", { name: "Recomeçar" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "hidden" });
+    await contagem(0).waitFor();
+
+    // Teclado: Enter escolhe a peça em foco e encaixa na silhueta em foco.
+    await peca(0).focus();
+    await pagina.keyboard.press("Enter");
+    assert.equal(await peca(0).getAttribute("aria-pressed"), "true");
+    await silhueta(0).focus();
+    await pagina.keyboard.press(" ");
+    await contagem(1).waitFor();
+    // Girar o aparelho não perde o que foi encaixado (o Chromium só redimensiona fora da tela cheia).
+    await pagina.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : null));
+    await pagina.setViewportSize({ width: 640, height: 320 });
+    await contagem(1).waitFor();
+    await pagina.setViewportSize({ width: 320, height: 640 });
+
+    // Sair no meio não conclui.
+    await pagina.getByRole("link", { name: "Sair do jogo" }).first().click();
+    await pagina.waitForURL((u) => u.pathname.endsWith("/biblioteca/jogos"));
+    assert.equal(conclusoes.length, 0);
+
+    // Resolver só por toques, do início: uma conclusão.
+    await pagina.goto(url);
+    await peca(0).waitFor();
+    for (const p of fase.ordem) {
+      await peca(p).tap();
+      await silhueta(Math.floor(p / 2)).tap();
+    }
+    await pagina.getByText(/Muito bem|Parabéns|De novo|Próxima/i).first().waitFor();
+    await capturar(pagina, `quebra-cabeca-concluida-${reduzido ? "reduzido" : "animado"}`);
+    assert.equal(conclusoes.length, 1);
+    semErrosInesperados(erros, "quebra-cabeça");
+    console.log(`ok — quebra-cabeça: toque, arraste, dica 2 níveis, pausa, teclado, rotação, saída e conclusão (reduzido=${reduzido})`);
+  } finally {
+    await fecharContexto(contexto);
+  }
+}
+
 const navegador = await chromium.launch();
 try {
   if (process.argv.includes("--cobrinha")) {
@@ -1223,6 +1688,14 @@ try {
     await jogarOrquestra(navegador, false);
     await jogarOrquestra(navegador, true);
     console.log("e2e-partida-2d: Orquestra 2/2");
+  } else if (process.argv.includes("--canais")) {
+    await jogarCanais(navegador, false);
+    await jogarCanais(navegador, true);
+    console.log("e2e-partida-2d: Canais 2/2");
+  } else if (process.argv.includes("--quebra-cabeca")) {
+    await jogarQuebraCabeca(navegador, false);
+    await jogarQuebraCabeca(navegador, true);
+    console.log("e2e-partida-2d: Quebra-cabeça 2/2");
   } else if (process.argv.includes("--feira")) {
     await jogarFeira(navegador, false);
     await jogarFeira(navegador, true);
@@ -1230,14 +1703,6 @@ try {
   } else {
   await jogarCobrinha(navegador, false);
   await jogarCobrinha(navegador, true);
-  const [fase1Barquinho] = BARQUINHO.fases;
-  await provarFalhaDeCarga(navegador, {
-    jogo: BARQUINHO,
-    conteudo: { tipo: "barquinho", correnteza: fase1Barquinho.configuracao.correnteza, rio: fase1Barquinho.configuracao.rios[0] },
-    marcaTabuleiro: "Leve o barquinho até a margem",
-    // No JS minificado o acento vem escapado: o pedaço é reconhecido pelo trecho sem acento.
-    marcaPedaco: "Leve o barquinho",
-  });
   await provarFalhaDeCarga(navegador, {
     jogo: ESTRELAS,
     conteudo: { tipo: "estrelas", ...ESTRELAS.fases[0].configuracao.cenarios[0] },
@@ -1254,6 +1719,10 @@ try {
   await jogarOrquestra(navegador, true);
   await jogarFeira(navegador, false);
   await jogarFeira(navegador, true);
+  await jogarCanais(navegador, false);
+  await jogarCanais(navegador, true);
+  await jogarQuebraCabeca(navegador, false);
+  await jogarQuebraCabeca(navegador, true);
   await jogarEstrelas(navegador, { movimentoReduzido: false });
   await jogarEstrelas(navegador, { movimentoReduzido: true });
   await jogarCristais(navegador, { movimentoReduzido: false });
@@ -1271,7 +1740,7 @@ try {
   await provarTrilhaViva(navegador, { movimentoReduzido: true });
   await medirAbertura(navegador);
   // +3: falha de carga cristais + duas jogadas (completo / reduzido).
-  const total = 5 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
+  const total = 4 + 5 + TELAS.length + TELAS_EM_PE.length + 3 + TELAS_IMERSAO_DOM.length + 1 + 3;
   console.log(`e2e-partida-2d: ${total}/${total}`);
   }
 } finally {

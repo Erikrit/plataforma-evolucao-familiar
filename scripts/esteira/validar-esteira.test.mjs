@@ -28,7 +28,7 @@ function kit(t, { adaptador = true } = {}) {
     tpl("estado.template.json", "docs/esteira/estado/atual.json");
     for (const n of ["projeto", "rastreador", "dominio"]) tpl(`${n}.template.md`, `docs/agents/${n}.md`);
     writeFileSync(join(raiz, "GLOSSARIO.md"), "# Glossário\n");
-    writeFileSync(join(raiz, "package.json"), JSON.stringify({ scripts: { lint: "x", build: "x" } }));
+    writeFileSync(join(raiz, "package.json"), JSON.stringify({ scripts: { lint: "x", build: "x", "esteira:qg": "node scripts/esteira/qg.mjs" } }));
     sincronizar(raiz, JSON.parse(readFileSync(join(raiz, "esteira.config.json"), "utf8")));
   }
   const acusa = (trecho) => {
@@ -70,6 +70,42 @@ test("acusa defeitos de skill", (t) => {
   acusa("caracteres");
   editar(s("entrega"), (x) => `${x}\nVer \`/inexistente\`.\n`);
   acusa("/inexistente");
+});
+
+test("permissoesSessao: lista ausente, inválida ou com script inexistente é acusada", (t) => {
+  for (const [valor, trecho] of [
+    [undefined, "permissoesSessao ausente ou inválida"],
+    [[], "permissoesSessao ausente ou inválida"],
+    [["Bash"], "permissoesSessao ausente ou inválida"],
+    [["Read", "Bash(npm run inexistente:*)"], "script inexistente no package.json: npm run inexistente"],
+  ]) {
+    const { editarJson, acusa } = kit(t);
+    editarJson("esteira.config.json", (c) => {
+      if (valor === undefined) delete c.permissoesSessao;
+      else c.permissoesSessao = valor;
+    });
+    acusa(trecho);
+  }
+});
+
+test("comandos de checagem das skills e agentes orquestrados: únicos, da raiz e dentro de permissoesSessao", (t) => {
+  const casos = [
+    [".claude/skills/implementar/SKILL.md", "Rodar `cd /repo && npm run esteira:qg -- --perfil qg1`.", "cd /repo && npm run esteira:qg"],
+    [".claude/agents/verificador.md", "Executar `npm run esteira:qg -- --perfil qg1; echo fim`.", "npm run esteira:qg -- --perfil qg1; echo fim"],
+    [".claude/skills/portao-qualidade/SKILL.md", "```bash\nnode scripts/esteira/qg.mjs --perfil qg1 --demanda X\n```", "node scripts/esteira/qg.mjs"],
+    [".claude/skills/revisao-codigo/SKILL.md", "Usar `git -C ../outro diff`.", "git -C ../outro diff"],
+    [".claude/skills/implementar/retomada.md", "Rodar `git show HEAD`.", "git show HEAD"],
+    [".claude/skills/tdd/SKILL.md", "Rodar `node --test scripts/regua-niveis.test.mjs`.", "node --test scripts/regua-niveis.test.mjs"],
+  ];
+  for (const [arquivo, linha, trecho] of casos) {
+    const { editar, acusa } = kit(t);
+    editar(arquivo, (x) => `${x}\n${linha}\n`);
+    acusa(`${arquivo}: comando fora de permissoesSessao ou composto (cd, &&, ;): ${trecho}`);
+  }
+  // Marcadores de documentação não contam como redirecionamento ou pipe.
+  const { raiz, editar } = kit(t);
+  editar(".claude/skills/implementar/SKILL.md", (x) => `${x}\nRodar \`npm run esteira:qg -- --perfil <qg1|qg2> --demanda <id> [--entrega]\`.\n`);
+  assert.deepEqual(validar(raiz).erros.filter((e) => e.includes("comando fora")), []);
 });
 
 test("acusa termo do projeto no núcleo", (t) => {
@@ -173,6 +209,29 @@ test("acusa ticket aberto com QG-2 por ticket e pasta sem Fecha entrega", (t) =>
   acusa('tk/d1: tickets abertos sem nenhum "**Fecha entrega:** sim"');
 });
 
+test("acusa Faixa delegada fora do formato; ticket sem a seção é isento", (t) => {
+  const { raiz, editarJson, acusa } = kit(t);
+  editarJson("esteira.config.json", (c) => {
+    c.tickets = "tk";
+  });
+  const padrao = "`/implementar` (tdd, QG-1, revisao-codigo, verificador; QG-2 só se casar com qg2NoTicket).";
+  const ticket = (rel, status, faixa = "") => {
+    mkdirSync(join(raiz, "tk", rel, ".."), { recursive: true });
+    writeFileSync(join(raiz, "tk", rel), `# T\n\n**Status:** ${status}\n\n**Fecha entrega:** sim\n${faixa}\n## Execução no Claude Code\n\n${padrao}\n`);
+  };
+  const erros = () => validar(raiz).erros.filter((e) => e.startsWith("tk/"));
+  ticket("d1/01-antigo.md", "COMPLETED");
+  ticket("d1/02-sem-faixa.md", "READY");
+  assert.deepEqual(erros(), []);
+  const valida = "\n**Faixa delegada:**\n- Desenvolvimento decide: nomes internos\n- Especialistas: dificuldade → especialista-jogos\n- Presidente: aceite\n";
+  ticket("d1/02-sem-faixa.md", "READY", valida);
+  assert.deepEqual(erros(), []);
+  ticket("d1/02-sem-faixa.md", "READY", "\n**Faixa delegada:**\n- Desenvolvimento decide: nomes internos\n- Especialistas: dificuldade\n");
+  acusa("tk/d1/02-sem-faixa.md: Faixa delegada inválida");
+  acusa("lista ausente ou vazia: Presidente");
+  acusa('especialista fora do formato "tema → agente"');
+});
+
 test("acusa recargaLocal com requisito sem URL, sem comandos ou exceto inexistente", (t) => {
   const { editarJson, acusa } = kit(t);
   editarJson("esteira.config.json", (c) => {
@@ -212,4 +271,47 @@ test("acusa hook sem PowerShell, CLAUDE.md longo e estado inválido", (t) => {
     e.demanda = { id: "X", estado: "PRONTO" };
   });
   acusa("estado inválido");
+});
+
+test("acusa link quebrado, import ausente e nome solto em AGENTS.md, CLAUDE.md e docs/agents", (t) => {
+  const { raiz, editar, acusa } = kit(t);
+  editar("AGENTS.md", (x) => `${x}\n[fila](docs/esteira/FALTA.md)\n`);
+  acusa("AGENTS.md: link quebrado docs/esteira/FALTA.md");
+  editar("CLAUDE.md", (x) => `${x}\n@FALTA.md\n`);
+  acusa("CLAUDE.md: import quebrado @FALTA.md");
+  editar("docs/agents/dominio.md", (x) => `${x}\nVer \`DECISOES.md\` e \`GLOSSARIO.md\`.\n`);
+  acusa("docs/agents/dominio.md: nome solto DECISOES.md");
+  editar("docs/agents/projeto.md", (x) => `${x}\nFonte: \`node docs/nao/existe.mjs --x\`; ver \`docs/agents/rastreador.md\`.\n`);
+  acusa("docs/agents/projeto.md: caminho inexistente a partir da raiz docs/nao/existe.mjs");
+  writeFileSync(join(raiz, "docs/agents/extra.md"), "[conselho.md](conselho.md)\n");
+  acusa("docs/agents/extra.md: link quebrado conselho.md");
+  acusa("docs/agents/extra.md: nome solto conselho.md");
+  const erros = validar(raiz).erros.join("\n");
+  assert.ok(!/GLOSSARIO\.md|rastreador\.md/.test(erros), erros);
+});
+
+test("acusa leituraMaxBytes inválido ou sem hook de Read", (t) => {
+  const { editarJson, acusa } = kit(t);
+  editarJson(".claude/settings.json", (s) => {
+    s.hooks.PreToolUse = s.hooks.PreToolUse.filter((g) => g.matcher !== "Read");
+  });
+  acusa("leituraMaxBytes sem hook PreToolUse em Read");
+  editarJson("esteira.config.json", (c) => {
+    c.leituraMaxBytes = "40000";
+  });
+  acusa("leituraMaxBytes deve ser inteiro positivo");
+});
+
+test("acusa FILA.md desatualizado e reserva fora do formato; fila gerada passa", async (t) => {
+  const { raiz, editarJson, acusa } = kit(t);
+  const { gerarFila } = await import("./fila.mjs");
+  mkdirSync(join(raiz, "docs/esteira"), { recursive: true });
+  writeFileSync(join(raiz, "docs/esteira/FILA.md"), "# Fila editada à mão\n");
+  acusa("docs/esteira/FILA.md: desatualizado");
+  writeFileSync(join(raiz, "docs/esteira/FILA.md"), gerarFila(raiz).texto);
+  assert.deepEqual(validar(raiz).erros, []);
+  editarJson("esteira.config.json", (c) => {
+    c.fila = { reservas: [{ demanda: "X", tickets: ["03"] }] };
+  });
+  acusa("fila.reservas fora do formato");
 });

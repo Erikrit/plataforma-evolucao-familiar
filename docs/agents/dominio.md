@@ -12,5 +12,5 @@ Se o glossário divergir da especificação, a especificação vence e a diverg�
 ## Escrita
 
 - Termo novo entra no glossário com definição de uma linha, fonte e status `PROPOSTA`. O Produto muda o status.
-- Decisão nova é redigida como ADR `PROPOSTA` e só entra em `DECISOES.md` depois de aprovado o registro.
+- Decisão nova é redigida como ADR `PROPOSTA` e só entra em `docs/arquitetura/DECISOES.md` depois de aprovado o registro.
 - Contradição com ADR vigente é declarada: "Contradiz ADR-NNN porque…". A ADR vale até decisão humana.

@@ -7,7 +7,7 @@
  * 2. Com uma referência (build da base sem o 2D), cada rota que existe nas duas
  *    sobe no máximo 2 kB comprimido: o mapa de pedaços sob demanda do webpack e o
  *    rearranjo dos pedaços compartilhados (decisões do responsável de 2026-11-27: 1,5 kB no
- *    ticket 10, 2 kB no ticket 11, com o tabuleiro do Barquinho também sob demanda).
+ *    ticket 10, 2 kB no ticket 11, com o tabuleiro 2D também sob demanda).
  * 3. A partida (página `.../jogar`) não entra na folga de 2 kB das telas comuns: segue o orçamento
  *    de primeira abertura de um jogo do PAL-10 (meta 500 kB, teto 800 kB comprimidos, com o pedaço
  *    do PixiJS), por decisão do responsável em 2026-12-06 no V2-PALCO 01B.

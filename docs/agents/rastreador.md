@@ -2,8 +2,8 @@
 
 Markdown local e versionado: `docs/esteira/tickets/<slug-da-demanda>/`.
 
-- `spec.md`: spec curta da demanda. Referencia as especificações por ID; a regra funcional continua só na fonte oficial.
-- `<NN>-<slug>.md`: um ticket por arquivo, numerado de `01` em ordem de dependência.
+- `docs/esteira/tickets/<slug-da-demanda>/spec.md`: spec curta da demanda. Referencia as especificações por ID; a regra funcional continua só na fonte oficial.
+- `docs/esteira/tickets/<slug-da-demanda>/<NN>-<slug>.md`: um ticket por arquivo, numerado de `01` em ordem de dependência.
 
 ## Formato
 
@@ -34,4 +34,4 @@ Markdown local e versionado: `docs/esteira/tickets/<slug-da-demanda>/`.
 - **Concluir:** marcar os critérios e gravar `COMPLETED`, o fingerprint e a `mensagemCommit`.
 - **Encerrar a demanda:** com o aceite, propor a remoção da pasta; o histórico fica no Git.
 
-Os status são os estados de [projeto.md](projeto.md). Este rastreador não publica nada em serviços externos.
+Os status são os estados de [docs/agents/projeto.md](projeto.md). Este rastreador não publica nada em serviços externos.
