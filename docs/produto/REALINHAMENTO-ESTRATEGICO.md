@@ -121,7 +121,7 @@ Não pedir agora aprovação de módulo de alimentação, frequência de medidas
 | B5 | [Curadoria de atividades e jogos](realinhamento/B5-CURADORIA-ATIVIDADES-JOGOS.md): inventário de 60 atividades reais ativas, 16 jogos ativos, destinos candidatos e legado. | Validar conceitos/adequação e priorizar fatias em B7; sem executar 14w. |
 | B6 | [Arquitetura e experiência](realinhamento/B6-ARQUITETURA-EXPERIENCIA.md): contratos, jornadas e critérios candidatos. | Prototipar e verificar antes de execução; revisão de segurança e permissões quando aplicável. |
 | B7 | [Carteira e priorização](realinhamento/B7-CARTEIRA-PRIORIZACAO.md): sequência candidata, reconciliação de obrigações V2/Piloto 01. | Formalizar transferência e revisão candidata somente depois das condições PV3-02. |
-| B8 | [Piloto candidato](realinhamento/B8-PILOTO-CANDIDATO.md): RE-04 A aprovada, pacote de concepção preparado. | Prontidão e autorização específica do ensaio, artefato e validação independente; adoção formal separada. |
+| B8 | [Piloto candidato](realinhamento/B8-PILOTO-CANDIDATO.md): RE-04 A aprovada; ensaio SEQ-01 concluído em 30/12/2026. | ADO-01 A aprovada em 30/12/2026; falta entrar em vigor (código na `develop` com CI verde). |
 
 Pareceres nesta rodada: Auditoria (B1), Jogos/articulação pedagógica (B2), Arquitetura/Fluxo/Experiência (B3). A síntese respeita escopos; não é revisão clínica nem QP4 independente da versão final. Sem impasse L3 imediato: as escolhas específicas de dados novos, módulo/metodologia ou execução terão proposta concreta em B4/B7/B8. Não reabrir RE. Propostas V3-AL são insumos, não aprovações funcionais. Nenhum novo ticket, PASS, estado, merge/deploy ou adoção.
  

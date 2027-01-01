@@ -1,7 +1,7 @@
 # EST-V3 — Orquestração autônoma de planejamento e desenvolvimento
 
 **Direção aprovada pelo Presidente do Produto:** 13/12/2026 (horário do Produto): conectar as duas esteiras, abrir sessão independente por ticket, progredir até decisão/validação humana ou fechamento do bloco; segurança e qualidade têm prioridade e não podem ser violadas para avançar.
-**Estado:** PLANEJAMENTO DOCUMENTADO; implementação, piloto real e ativação ainda pendentes. Não substitui a esteira vigente. Não altera o estado, a base, as dependências ou os aceites da demanda ativa. A implantação incremental respeita a [Governança](../../produto/GOVERNANCA.md), o [Conselho](../../agents/conselho-produto.md) e os [portões vigentes](../COMO-USAR.md).
+**Estado:** adoção supervisionada do fluxo enxuto aprovada em 30/12/2026 ([ADO-01](ADOCAO-PROPOSTA.md)), em vigor quando o código estiver na `develop` com CI verde; modo autônomo não autorizado. Não substitui a esteira vigente. Não altera o estado, a base, as dependências ou os aceites da demanda ativa. A implantação incremental respeita a [Governança](../../produto/GOVERNANCA.md), o [Conselho](../../agents/conselho-produto.md) e os [portões vigentes](../COMO-USAR.md).
 
 ## Decisão de transição — 16/12/2026
 
@@ -111,6 +111,8 @@ Os limites podem ser reduzidos pelo operador; aumentos, alteração de política
 8. Privacidade: logs e CT sem dados reais de criança/saúde, tokens, env, URLs privadas ou informações pessoais. Redação, tamanho, acesso e retenção local; não enviar dossiê privado automaticamente a modelo/serviço. Dados de ensaio fictícios; nunca usar banco de produção/VPS automaticamente.
 
 ## 7. Aceite e ativação (EST3-06)
+
+**Exceção ADO-01 (30/12/2026):** no fluxo enxuto supervisionado, que não publica, os testes próprios e os ensaios substituem a matriz de T01, T02, T04 e T05, e os cinco primeiros tickets são o piloto. Condições em [ADOCAO-PROPOSTA.md](ADOCAO-PROPOSTA.md). O restante desta seção vale para publicação automática e modo autônomo.
 
 **Atualização EST3-D3:** os dois modos têm pré-requisitos distintos. **Supervisionado:** EST3-T01, T02, T04 e T05 concluídos com a matriz aplicável, opt-in do operador por bloco e Presidente disponível durante a execução. **Autônomo:** além disso, EST3-T03 comprovado no ambiente alvo e piloto supervisionado aceito. Onde o texto abaixo exigir isolamento antes de piloto, vale só para o modo autônomo.
 

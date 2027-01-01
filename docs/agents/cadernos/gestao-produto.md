@@ -19,7 +19,7 @@
 - PV-01/PV3-01/02 — V2 só corrige defeito comprovado; PILOTO-01 adiado pós-V3, única demanda formal sem execução; PV3-02 A condicionada: após validar e adotar formalmente EST-V3, preparar demanda própria de fechamento V2 com transferência formal dos critérios.
 - PV-02/PV-03 — V3 = trilhas de desenvolvimento (Árvore da Vida); recorte inicial 5–7 anos, leitura + vida prática ligadas por SEQ-01.
 - V3-P01 — lista vertical simples; árvore gráfica adiada até haver necessidade demonstrada.
-- PV3-03/04/06/07 — [plano estratégico V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhamento obrigatório e governança validada antes da execução; EST-V3 em preparação para testes, não pronta; Árvore da Vida, primeira fatia → validação → expansão.
+- PV3-03/04/06/07 — [plano estratégico V3](../../produto/v3/PLANO-ESTRATEGICO.md): realinhamento obrigatório e governança validada antes da execução; EST-V3 com adoção supervisionada aprovada (ADO-01 A, 30/12/2026), em vigor só com o código na `develop` e CI verde; Árvore da Vida, primeira fatia → validação → expansão.
 - Objetivo de longo prazo: chegar à V4/V5 com os agentes, depois validação por profissionais humanos e só então publicação ampla.
 - Regra de negócio: custo zero — só licenças gratuitas e criação própria.
 - GOV-JOG-21-05 — nos jogos do catálogo ativo ou planejado, você decide o conceito L2 com parecer de Jogos e do Auditor independente (em ESTEIRA-JOGOS, "Diretor de Produto" = você).

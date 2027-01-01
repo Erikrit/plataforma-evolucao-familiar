@@ -56,13 +56,23 @@ Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependência
 
 **Autorização complementar do Presidente:** nesta transição, ChatGPT pode registrar e publicar alterações documentais e de configuração estritamente necessárias ao fluxo manual na develop e criar/publicar a branch experimental, com escopo explícito, registro e verificações pertinentes, inclusive por GitHub MCP. Esta autorização específica prevalece sobre a proibição anterior de escrita remota para esse escopo; não autoriza alterações de produto, relaxamento de controles, force-push, merge, PR, deploy ou publicação automática de tickets por outro meio. Implementação da nova infraestrutura somente Cursor/Claude.
 
+### Adoção supervisionada da EST-V3 — ADO-01, 30/12/2026
+
+**Decisão do Presidente: opção A.** Adotar o fluxo enxuto no modo supervisionado, com as sete condições da [proposta](../esteira/evolucao-est-v3/ADOCAO-PROPOSTA.md), que é a fonte da decisão.
+
+- **Vigência:** só quando o código da EST-V3 estiver na `develop` com CI verde. Até lá, vale o fluxo atual.
+- **Alcance:** um ticket por vez, risco baixo ou médio, com o Presidente disponível. Saúde, permissão, banco, publicação, fechamento de versão, QG-2 e QG-3 ficam no fluxo atual.
+- **Antes do primeiro ticket real:** ligar o detector de enfraquecimento ao `trazer`, com teste. O primeiro ticket é de risco baixo e sem banco; se os comandos de uso falharem, a adoção para e volta ao Presidente.
+- **Revisão:** depois de cinco tickets. A PV3-06 (validar os 15 agentes) continua aberta.
+- **Não autoriza:** modo sem acompanhamento, controlador anterior, sucessão de demanda, transferência dos critérios do 19, publicação pela EST-V3, deploy ou dado real. PILOTO-01 segue adiado (PV3-01), no fluxo manual.
+
 ## Estados da demanda
 
 `PENDING → READY → IN_PROGRESS → IN_VALIDATION → COMPLETED | BLOCKED | NEEDS_DECISION`
 
 Até **3 tentativas por causa raiz**; na terceira falha, `BLOCKED` com o diagnóstico.
 
-Na EST-V3 ([docs/esteira/evolucao-est-v3/ESPECIFICACAO.md](../esteira/evolucao-est-v3/ESPECIFICACAO.md)) (EST3-D4), ainda não ativada, este limite e o do Conselho viram um **orçamento único** por causa raiz para as duas esteiras, sem somá-los, e o envelope entre elas **referencia** estado, ticket e evidência em vez de copiá-los. Até a ativação, vale a regra acima.
+Na EST-V3 ([docs/esteira/evolucao-est-v3/ESPECIFICACAO.md](../esteira/evolucao-est-v3/ESPECIFICACAO.md)) (EST3-D4), este limite e o do Conselho viram um **orçamento único** por causa raiz para as duas esteiras, sem somá-los, e o envelope entre elas **referencia** estado, ticket e evidência em vez de copiá-los. Vale para os tickets da EST-V3 a partir da vigência da ADO-01, como instrução: o fluxo enxuto não conta tentativas por causa. Nos demais, vale a regra acima.
 
 ## Estado e evidências
 

@@ -4,7 +4,9 @@ Comece por `/esteira` com a demanda em uma frase. Ela lê o estado, classifica e
 
 Antes de executar, conferir estado ativo e a fila em [docs/esteira/FILA.md](FILA.md); não reabrir tickets cancelados, absorvidos, concluídos ou transferidos. V2 reprovada em 13/12/2026: fechamento e critérios pendentes transferidos ao único ticket 19 do [Piloto 01](tickets/piloto-01/spec.md). Não homologar a versão reprovada para iniciar correções.
 
-## Evolução planejada — EST-V3
+## EST-V3 — adoção supervisionada
+
+**ADO-01 A, 30/12/2026:** aprovada; entra em vigor quando o código estiver na `develop` com CI verde. Regras em [projeto.md](../agents/projeto.md) § Adoção supervisionada da EST-V3; comandos em [Uso de um ticket](evolucao-est-v3/ADOCAO-PROPOSTA.md#uso-de-um-ticket). O controlador anterior, descrito abaixo, continua suspenso.
 
 **Decisão do Presidente — 16/12/2026 (EST-F0-D01 A, EST-F0-D02 A):** manter PILOTO-01 no fluxo manual vigente, usando `/esteira` e `/implementar <ticket>` sem `--orquestrado`. Suspender a ativação do controlador anterior e liberar as reservas 03/04/05; não reabrir 03 COMPLETED. A nova infraestrutura LangGraph será construída em `experimento/est-v3-langgraph`, isolada, sem segunda demanda ativa, com Claude Code primeiro e Cursor depois; Codex não integra o desenvolvimento. Preservar critérios, QG, verificador, estado, evidências, bases e aceite final. Nenhuma autorização para merge, deploy ou ativação automática. Se houver lock/journal aberto, recuperar pelo procedimento vigente antes de retomar manualmente. 
 

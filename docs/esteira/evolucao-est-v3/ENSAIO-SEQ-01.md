@@ -4,7 +4,7 @@
 
 Origem: [B8](../../produto/realinhamento/B8-PILOTO-CANDIDATO.md) (RE-04 A). Branch `teste/est-v3-integracao`, base `f0afdec5`.
 
-**Revisão do pacote.** Os arquivos ainda não estão em commit. Impressão digital de `scripts/esteira-v3/test/seq01/`, incluindo `referencia/`: `84b2fac4599081aba9dce37bf8f38813e300d46a`. Conferir antes da sessão real, no Git Bash:
+**Revisão do pacote.** Commit `bffcb73`, feito pelo Presidente depois do ensaio. Impressão digital de `scripts/esteira-v3/test/seq01/`, incluindo `referencia/`: `84b2fac4599081aba9dce37bf8f38813e300d46a`. Conferir antes da sessão real, no Git Bash:
 
 ```
 git ls-files -co --exclude-standard scripts/esteira-v3/test/seq01 | LC_ALL=C sort | xargs git hash-object | git hash-object --stdin

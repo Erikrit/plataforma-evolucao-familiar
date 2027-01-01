@@ -17,6 +17,7 @@
 ## Decisões vigentes
 
 - PV3-01/02/05/06 — [plano V3](../../produto/v3/PLANO-ESTRATEGICO.md): preservar critérios do 19 até transferência formal para demanda própria de fechamento V2, só após validação e adoção formal da EST-V3 (PV3-02 A condicionada); validar atuação dos agentes e revisar régua F15/120 antes de implementação futura, sem reduzir cobertura.
+- ADO-01 A (30/12/2026) — [EST-V3 supervisionada](../../esteira/evolucao-est-v3/ADOCAO-PROPOSTA.md): detector de enfraquecimento ligado ao `trazer`, com teste, antes do primeiro ticket real; QG-2 e QG-3 seguem no fluxo atual; revisão depois de cinco tickets.
 
 - QG-1 por ticket; QG-2 uma vez no fechamento da entrega sobre o diff desde `demanda.referenciaBase`; QG-3 se fechar módulo; críticos continuam no QG-1.
 - O verificador técnico da esteira dá o PASS do ticket; você planeja a verificação e confere evidência.
