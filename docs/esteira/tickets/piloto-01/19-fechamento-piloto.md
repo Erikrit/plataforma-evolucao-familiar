@@ -4,6 +4,8 @@
 
 **Decisão do Presidente:** RESPONDIDA em 28/12/2026 — PV3-02 A condicionada (após B): concluir testes, validar e adotar formalmente a EST-V3; depois preparar demanda específica de fechamento V2 com matriz integral de transferência dos critérios, submetida à aprovação antes de executar. Em seguida realinhamento V3; PILOTO-01 permanece adiado pós-V3 (PV3-01 A). Fonte: [Plano estratégico V3](../../../produto/v3/PLANO-ESTRATEGICO.md).
 
+**Transferência (01/01/2027, L3):** as linhas `V2` da [matriz B7, §2](../../../produto/realinhamento/B7-CARTEIRA-PRIORIZACAO.md) passaram para [V2-FECHAMENTO 90](../v2-fechamento/90-fechamento.md). Este ticket conserva as linhas `P` e, no seu escopo, as `V2+P`, e fica suspenso com o piloto. O texto abaixo é a fonte integral dos critérios das duas demandas.
+
 **Limite vigente:** PV3-01 adia o piloto; este ticket permanece PENDING e dono formal provisório dos critérios herdados. A pergunta anterior (fechar o piloto sem os jogos adiados) não foi aprovada; a direção de fechamento em demanda própria da V2 foi aprovada sob condição, sem sucessão imediata. Não retirar dependências, descartar critérios, mudar base nem declarar conclusão; QG-2/QG-3 integrais e aceite final permanecem.
 
 **Bloqueado por:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 11a, 11b, 11c, 11d, 11e, 12, 13, 14a, 14b, 14c, 14d, 14e, 14f, 14g, 14h, 14i, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14r, 14s, 14, 15, 16, 17, 18, 14t, 14u, 14v, 14w
