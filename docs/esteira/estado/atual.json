@@ -1,7 +1,7 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Antes do 04, incluir e2e-tempo-jogos em esteira.config.json pelo fluxo atual. Depois do 04, avaliar a esteira.",
+  "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Depois do 04, avaliar a esteira.",
   "atualizadoEm": "2027-01-02T11:31:51.975Z",
   "demanda": {
     "id": "V2-FECHAMENTO",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/v2-fechamento",
     "risco": "alto",
     "referenciaBase": "205dbd18c876d4b5c1ac027aa453c6e152bda68c",
-    "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Antes do 04, incluir e2e-tempo-jogos em esteira.config.json pelo fluxo atual. Depois do 04, avaliar a esteira.",
+    "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Depois do 04, avaliar a esteira.",
     "ticketsEncerrados": [],
     "bloqueios": [],
     "decisoes": [
