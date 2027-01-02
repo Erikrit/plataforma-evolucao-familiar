@@ -4,7 +4,9 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** READY
+**Status:** COMPLETED
+
+**QG-2:** PENDENTE_ENTREGA
 
 **Risco:** baixo
 
@@ -31,11 +33,35 @@
 
 ## Critérios
 
-- [ ] Com itens, cada um fica num item de lista; vazia, a cesta não é anunciada como lista sem itens
-- [ ] "Cesta" e "Cesta vazia" têm pelo menos 4,5:1 contra as duas cores do fundo, contando a opacidade
-- [ ] Acrescentar e retirar itens por toque e teclado continuam iguais, e o foco segue para o próximo item, o anterior ou a banca
-- [ ] Os botões da cesta mantêm pelo menos 44 × 44 px
-- [ ] O teste novo falha no código anterior e passa no corrigido
+- [x] Com itens, cada um fica num item de lista; vazia, a cesta não é anunciada como lista sem itens
+- [x] "Cesta" e "Cesta vazia" têm pelo menos 4,5:1 contra as duas cores do fundo, contando a opacidade
+- [x] Acrescentar e retirar itens por toque e teclado continuam iguais, e o foco segue para o próximo item, o anterior ou a banca
+- [x] Os botões da cesta mantêm pelo menos 44 × 44 px
+- [x] O teste novo falha no código anterior e passa no corrigido
+
+## Decisões de implementação
+
+- [elementos da lista] Com itens, a cesta é `ul` com um `li` por botão; `role="list"` fica explícito porque o VoiceOver ignora lista sem marcador.
+- [como anunciar a cesta vazia] Vazia, a cesta é um parágrafo "Cesta vazia", sem lista.
+- [tom do fundo ou do texto dentro da paleta do jogo] Fundo listrado escurecido para `#7d4a22`/`#87562b`; título com o creme `#fff7d7` já usado na cesta; "Cesta vazia" sem opacidade.
+
+## Evidências
+
+- Antes: 3 testes novos falharam (cesta vazia como lista; foco perdido ao retirar o último item; "Cesta" a 3,34:1). O de 44 px já passava e fica como guarda.
+- Depois: QG-1 PASS (lint, typecheck, testes afetados, check-e4, check-e5), fingerprint `sha256:a6eef34f1b9d3bce0351034bc50d0ee78ce00f84fab850e7393da7f0282b2126`.
+- Contraste calculado: cerca de 6,8:1 e 5,8:1 nas duas cores do fundo.
+- Revisão em dois eixos sem correção pedida; verificador PASS.
+- Não verificado: axe, aparência e foco no navegador. O teste usa uma árvore mínima, sem DOM, e não prova a ordem real entre o React e o foco.
+
+**mensagemCommit:**
+
+```
+fix(web): cesta da Feira do Quintal anunciada como lista e legível
+
+A cesta se declarava lista sem ter itens de lista, e os textos ficavam abaixo de 4,5:1 sobre o fundo. Agora cada item é anunciado na lista, a cesta vazia é só texto, o fundo escureceu e o foco volta à banca ao retirar o último item.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+```
 
 ## Conferência depois do `trazer`
 

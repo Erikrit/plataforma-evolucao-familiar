@@ -34,13 +34,20 @@
 
 .pedido,
 .banca,
-.cesta {
+.cesta,
+.vazia {
   display: flex;
   gap: .4rem;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   min-height: 44px;
+}
+
+.cesta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .pedido {
@@ -80,7 +87,7 @@
 }
 
 .cestaShell {
-  background: repeating-linear-gradient(45deg, #a66b37 0 5px, #ad7944 5px 10px);
+  background: repeating-linear-gradient(45deg, #7d4a22 0 5px, #87562b 5px 10px);
   color: #fff7d7;
   text-shadow: 0 1px #382410;
   border: 1px solid #d7ad6e;
@@ -96,6 +103,7 @@
 .cestaShell h2 {
   margin: 0 0 .35rem;
   font: 700 .95rem Georgia, serif;
+  color: #fff7d7;
 }
 
 .cesta button {
@@ -118,7 +126,7 @@
 }
 
 .vazia {
-  opacity: .85;
+  margin: 0;
   font-size: .9rem;
 }
 
