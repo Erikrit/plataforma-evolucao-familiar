@@ -63,7 +63,7 @@ Pacote QP6 aprovado com fontes/IDs, critérios, costuras, tickets e dependência
 - **Vigência:** em vigor desde 01/01/2027, com o código na `develop` (`205dbd18`) e CI verde.
 - **Alcance:** um ticket por vez, risco baixo ou médio, com o Presidente disponível. Saúde, permissão, banco, publicação, fechamento de versão, QG-2 e QG-3 ficam no fluxo atual.
 - **Antes do primeiro ticket real:** detector de enfraquecimento ligado ao `trazer`, com teste (feito em 01/01/2027). O primeiro ticket é de risco baixo e sem banco; se os comandos de uso falharem, a adoção para e volta ao Presidente.
-- **Revisão:** depois de cinco tickets. A PV3-06 (validar os 15 agentes) continua aberta.
+- **Revisão:** depois do ticket 04 da V2-FECHAMENTO, o quarto (Presidente, 02/01/2027; antes eram cinco). A PV3-06 (validar os 15 agentes) continua aberta.
 - **Não autoriza:** modo sem acompanhamento, controlador anterior, sucessão de demanda, transferência dos critérios do 19, publicação pela EST-V3, deploy ou dado real. PILOTO-01 segue adiado (PV3-01), no fluxo manual.
 - **Demanda ativa desde 01/01/2027:** V2-FECHAMENTO, por decisão própria ([fonte](../esteira/FECHAMENTO-V2-PROPOSTA.md)). PILOTO-01 suspenso.
 

@@ -12,7 +12,7 @@ Base da demanda: o commit da `develop` na ativação. QG-2, QG-3 integrais e ace
 
 ## Entrada gradual
 
-Um ticket por vez até a revisão dos cinco. O que cresce é a dificuldade, não a quantidade simultânea.
+Um ticket por vez até a revisão da esteira, depois do ticket 04 (Presidente, 02/01/2027; antes eram cinco). O que cresce é a dificuldade, não a quantidade simultânea.
 
 | Ticket | Tipo | O que prova de novo |
 |---|---|---|
