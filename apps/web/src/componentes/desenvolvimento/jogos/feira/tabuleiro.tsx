@@ -45,7 +45,7 @@ export function TabuleiroFeira({
   const [sobreCesta, setSobreCesta] = useState(false);
   const arraste = useRef<number | null>(null);
   const ignorarClique = useRef(false);
-  const cestaRef = useRef<HTMLDivElement>(null);
+  const cestaRef = useRef<HTMLUListElement>(null);
   const bancaRef = useRef<HTMLDivElement>(null);
   const saida = useSaidaDoPalco();
   const [comoJogar, setComoJogar] = useState(false);
@@ -80,8 +80,8 @@ export function TabuleiroFeira({
     informar(msg);
     sincronizar();
     queueMicrotask(() => {
-      const naCesta = cestaRef.current?.children[indice] as HTMLElement | undefined
-        ?? cestaRef.current?.children[indice - 1] as HTMLElement | undefined;
+      const botoes = cestaRef.current?.querySelectorAll("button");
+      const naCesta = botoes?.[indice] ?? botoes?.[indice - 1];
       const naBanca = bancaRef.current?.querySelector<HTMLElement>(`[data-produto="${tipo}"]`);
       (naCesta ?? naBanca)?.focus();
     });
@@ -209,23 +209,25 @@ export function TabuleiroFeira({
           }}
         >
           <h2>Cesta</h2>
-          <div className={estilos.cesta} ref={cestaRef} role="list" aria-label="Itens na cesta">
-            {cesta.length === 0 ? (
-              <span className={estilos.vazia}>Cesta vazia</span>
-            ) : (
-              cesta.map((tipo, indice) => (
-                <button
-                  key={`${indice}-${tipo}`}
-                  type="button"
-                  disabled={!editando}
-                  aria-label={`Retirar ${NOMES[tipo as CodigoProduto][0]}`}
-                  onClick={() => remover(indice, tipo as CodigoProduto)}
-                >
-                  {NOMES[tipo as CodigoProduto][2]}
-                </button>
-              ))
-            )}
-          </div>
+          {cesta.length === 0 ? (
+            <p className={estilos.vazia}>Cesta vazia</p>
+          ) : (
+            // role explícito: o VoiceOver deixa de anunciar lista com list-style: none.
+            <ul className={estilos.cesta} ref={cestaRef} role="list" aria-label="Itens na cesta">
+              {cesta.map((tipo, indice) => (
+                <li key={`${indice}-${tipo}`}>
+                  <button
+                    type="button"
+                    disabled={!editando}
+                    aria-label={`Retirar ${NOMES[tipo as CodigoProduto][0]}`}
+                    onClick={() => remover(indice, tipo as CodigoProduto)}
+                  >
+                    {NOMES[tipo as CodigoProduto][2]}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <button

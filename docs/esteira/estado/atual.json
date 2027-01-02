@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Depois do 04, avaliar a esteira.",
-  "atualizadoEm": "2027-01-02T11:31:51.975Z",
+  "proximaAcao": "Ticket 03-e2e-partidas-estavel pela EST-V3 supervisionada, com banco de teste e build preparados antes; depois o 04. Depois do 04, avaliar a esteira.",
+  "atualizadoEm": "2027-01-02T12:04:16.242Z",
   "demanda": {
     "id": "V2-FECHAMENTO",
     "tipo": "transversal",
@@ -22,25 +22,33 @@
     "tickets": "docs/esteira/tickets/v2-fechamento",
     "risco": "alto",
     "referenciaBase": "205dbd18c876d4b5c1ac027aa453c6e152bda68c",
-    "proximaAcao": "Ticket 02-feira-cesta-acessivel pela EST-V3 supervisionada; depois 03 e 04, um por vez. Depois do 04, avaliar a esteira.",
-    "ticketsEncerrados": [],
+    "proximaAcao": "Ticket 03-e2e-partidas-estavel pela EST-V3 supervisionada, com banco de teste e build preparados antes; depois o 04. Depois do 04, avaliar a esteira.",
+    "ticketsEncerrados": [
+      {
+        "ticket": "01-check-entrada-familia",
+        "estado": "COMPLETED",
+        "fingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484"
+      }
+    ],
     "bloqueios": [],
     "decisoes": [
       "2027-01-01: sucessão da PILOTO-01 e transferência dos critérios V2 do ticket 19, sem herdar PASS técnico. Um ticket por vez na EST-V3 até a revisão dos cinco.",
       "2027-01-02: Presidente aprovou o ticket 01 (PR #20) e os tickets 02, 03 e 04, saídos do diagnóstico de 01/01/2027. Revisão da EST-V3 depois do 04, com quatro tickets em vez de cinco."
     ],
-    "atualizadoEm": "2027-01-02T11:31:51.975Z",
+    "atualizadoEm": "2027-01-02T12:04:16.242Z",
     "ticketAtivo": {
-      "ticket": "01-check-entrada-familia",
+      "ticket": "02-feira-cesta-acessivel",
       "estado": "COMPLETED",
-      "base": "a733c365459b16c391457b5dabb9b1d769930987",
+      "base": "9180d10e398a251daa7c9cc2ae2460a36e9630f9",
       "arquivos": [
-        "apps/api/scripts/check-e1-01.mjs"
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.tsx",
+        "apps/web/src/componentes/desenvolvimento/jogos/feira/tabuleiro.module.css",
+        "apps/web/scripts/base-visual.test.mjs"
       ],
       "verificador": "PASS",
-      "verificadorFingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484",
+      "verificadorFingerprint": "sha256:a6eef34f1b9d3bce0351034bc50d0ee78ce00f84fab850e7393da7f0282b2126",
       "qg2": "PENDENTE_ENTREGA",
-      "mensagemCommit": "fix(api): checagem da entrada da família volta a proteger / e /f\n\nA conferência procurava uma frase retirada na modernização. Agora verifica, nas telas atuais, que a entrada sem sessão não pede login, não aponta para família fixa e oferece criar e acessar, com prova em memória de que percebe cada quebra.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+      "mensagemCommit": "fix(web): cesta da Feira do Quintal anunciada como lista e legível\n\nA cesta se declarava lista sem ter itens de lista, e os textos ficavam abaixo de 4,5:1 sobre o fundo. Agora cada item é anunciado na lista, a cesta vazia é só texto, o fundo escureceu e o foco volta à banca ao retirar o último item.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
     },
     "verificacao": {
       "avulsas": {
@@ -65,10 +73,10 @@
         "status": "PASS",
         "integral": false,
         "entrega": false,
-        "em": "2027-01-01T16:38:20.917Z",
-        "base": "a733c365459b16c391457b5dabb9b1d769930987",
-        "head": "a733c365459b16c391457b5dabb9b1d769930987",
-        "fingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484",
+        "em": "2027-01-02T11:53:26.069Z",
+        "base": "9180d10e398a251daa7c9cc2ae2460a36e9630f9",
+        "head": "9180d10e398a251daa7c9cc2ae2460a36e9630f9",
+        "fingerprint": "sha256:a6eef34f1b9d3bce0351034bc50d0ee78ce00f84fab850e7393da7f0282b2126",
         "checagens": [
           {
             "nome": "lint",
@@ -89,16 +97,22 @@
             "exit": 0
           },
           {
-            "nome": "check-e1-01",
+            "nome": "check-e4",
             "status": "PASS",
-            "comando": "npm run check:e1-01 -w @pef/api",
+            "comando": "npm run check:e4 -w @pef/api",
+            "exit": 0
+          },
+          {
+            "nome": "check-e5",
+            "status": "PASS",
+            "comando": "npm run check:e5 -w @pef/api",
             "exit": 0
           }
         ],
-        "evidencia": "docs/esteira/evidencias/V2-FECHAMENTO/qg1-2027-01-01T16-38-20-917Z.json"
+        "evidencia": "docs/esteira/evidencias/V2-FECHAMENTO/qg1-2027-01-02T11-53-26-069Z.json"
       }
     },
-    "fingerprint": "sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484"
+    "fingerprint": "sha256:a6eef34f1b9d3bce0351034bc50d0ee78ce00f84fab850e7393da7f0282b2126"
   },
   "demandasConcluidas": [
     {
