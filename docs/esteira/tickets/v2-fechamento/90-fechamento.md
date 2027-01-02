@@ -2,7 +2,7 @@
 
 **O que entregar:** a V2 com QG-2 e QG-3 integrais e o aceite final do Presidente, na revisão candidata.
 
-**Bloqueado por:** 01
+**Bloqueado por:** 01, 02, 03, 04
 
 **Status:** PENDING
 

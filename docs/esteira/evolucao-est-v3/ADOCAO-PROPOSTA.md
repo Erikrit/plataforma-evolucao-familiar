@@ -66,7 +66,7 @@ Na branch de integração, o fluxo enxuto passa em 36 de 36 testes. A suíte com
 - Um ticket por vez, em cópia local sem remoto. Nada é publicado pela esteira.
 - Modo sem acompanhamento continua bloqueado.
 - Tema de especialista é uma pergunta fechada; pergunta conhecida se responde antes de iniciar.
-- Revisão depois de cinco tickets: interrupções L1/L2, retrabalho, tempo e defeitos encontrados depois.
+- Revisão depois de cinco tickets (em 02/01/2027, o Presidente a antecipou para depois do quarto, por não haver outro defeito comprovado): interrupções L1/L2, retrabalho, tempo e defeitos encontrados depois.
 
 ## Uso de um ticket
 
