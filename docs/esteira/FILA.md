@@ -14,7 +14,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/v2-fechamento/01-check-entrada-familia.md` | READY | nenhum |
+| `docs/esteira/tickets/v2-fechamento/90-fechamento.md` | PENDING | 01 |
 
 ## Não reabrir
 

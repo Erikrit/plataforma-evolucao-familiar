@@ -4,7 +4,9 @@
 
 **Bloqueado por:** nenhum
 
-**Status:** READY
+**Status:** COMPLETED
+
+**QG-2:** PENDENTE_ENTREGA
 
 **Risco:** baixo
 
@@ -26,9 +28,31 @@
 
 ## Critérios
 
-- [ ] A checagem passa nas telas atuais
-- [ ] Ela confere que `/` e `/f` não pedem login, não apontam para família fixa e oferecem criar e acessar
-- [ ] As outras cinco conferências são mantidas
-- [ ] Ela falha quando uma dessas regras é quebrada: demonstrado em memória com pelo menos três casos
+- [x] A checagem passa nas telas atuais
+- [x] Ela confere que `/` e `/f` não pedem login, não apontam para família fixa e oferecem criar e acessar
+- [x] As outras cinco conferências são mantidas
+- [x] Ela falha quando uma dessas regras é quebrada: demonstrado em memória com pelo menos três casos
 
 ## Decisões de implementação
+
+- [troca por conferência equivalente] `home-sem-login-global` deixa de procurar a frase removida e confere cinco regras da entrada sem sessão: sem login, sem família fixa, mesma entrada em `/` e `/f`, oferece criar, oferece acessar. `painel-fundacao.tsx` continua coberto nas duas primeiras, como antes.
+- [forma de ler a tela] As telas são lidas como texto, sem comentários, como em `check-catalogo-visual.mjs`.
+- [nomes internos] A prova em memória é o resultado `prova-entrada-quebrada` e roda junto da checagem.
+
+## Evidências
+
+- Fingerprint: `sha256:369f0b5e3b2b144b2f70854aac1c3d7e8314e08974b0b43e725d25069b34d484`.
+- Antes: `check-e1-01` FAIL só em `home-sem-login-global`. Depois: PASS, com 10 quebras em memória percebidas.
+- QG-1 PASS: lint, typecheck, testes afetados e `check-e1-01`. Verificador PASS.
+- Revisão feita (mais de 60 linhas alteradas): Padrões sem violação; quatro furos da Especificação corrigidos, com QG-1 repetido.
+- Limite: a checagem lê o texto das telas; refatoração legítima delas pode exigir ajuste. Navegador não testado neste ticket.
+
+## mensagemCommit
+
+```
+fix(api): checagem da entrada da família volta a proteger / e /f
+
+A conferência procurava uma frase retirada na modernização. Agora verifica, nas telas atuais, que a entrada sem sessão não pede login, não aponta para família fixa e oferece criar e acessar, com prova em memória de que percebe cada quebra.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+```
