@@ -1,8 +1,8 @@
 {
   "schemaVersao": 2,
   "estado": "IN_PROGRESS",
-  "proximaAcao": "Conferir o ticket 02 no navegador (axe e foco em 320, 390 e 1280 px) antes da junção; depois 03 e 04, um por vez. Antes do 04, incluir e2e-tempo-jogos em esteira.config.json pelo fluxo atual. Depois do 04, avaliar a esteira.",
-  "atualizadoEm": "2027-01-02T11:31:51.975Z",
+  "proximaAcao": "Ticket 03-e2e-partidas-estavel pela EST-V3 supervisionada, com banco de teste e build preparados antes; depois o 04. Depois do 04, avaliar a esteira.",
+  "atualizadoEm": "2027-01-02T12:04:16.242Z",
   "demanda": {
     "id": "V2-FECHAMENTO",
     "tipo": "transversal",
@@ -22,7 +22,7 @@
     "tickets": "docs/esteira/tickets/v2-fechamento",
     "risco": "alto",
     "referenciaBase": "205dbd18c876d4b5c1ac027aa453c6e152bda68c",
-    "proximaAcao": "Conferir o ticket 02 no navegador (axe e foco em 320, 390 e 1280 px) antes da junção; depois 03 e 04, um por vez. Antes do 04, incluir e2e-tempo-jogos em esteira.config.json pelo fluxo atual. Depois do 04, avaliar a esteira.",
+    "proximaAcao": "Ticket 03-e2e-partidas-estavel pela EST-V3 supervisionada, com banco de teste e build preparados antes; depois o 04. Depois do 04, avaliar a esteira.",
     "ticketsEncerrados": [
       {
         "ticket": "01-check-entrada-familia",
@@ -35,7 +35,7 @@
       "2027-01-01: sucessão da PILOTO-01 e transferência dos critérios V2 do ticket 19, sem herdar PASS técnico. Um ticket por vez na EST-V3 até a revisão dos cinco.",
       "2027-01-02: Presidente aprovou o ticket 01 (PR #20) e os tickets 02, 03 e 04, saídos do diagnóstico de 01/01/2027. Revisão da EST-V3 depois do 04, com quatro tickets em vez de cinco."
     ],
-    "atualizadoEm": "2027-01-02T11:31:51.975Z",
+    "atualizadoEm": "2027-01-02T12:04:16.242Z",
     "ticketAtivo": {
       "ticket": "02-feira-cesta-acessivel",
       "estado": "COMPLETED",

@@ -33,9 +33,11 @@
 ## Preparação (fora da sessão)
 
 Este ticket usa banco e servidor, e a cópia não recebe `.env`. Antes de `iniciar`, quem opera:
-1. Liga o Docker e prepara um banco só de teste, nunca o de desenvolvimento nem o da VPS.
-2. Na cópia, roda `npm run build`; a sessão não tem permissão para isso.
-3. Define `DATABASE_URL` e `COMPOSE_PROJECT_NAME` no terminal de onde a EST-V3 é iniciada.
+1. Fecha a web e a API locais (portas 3000 e 3001). O portão usa o servidor que achar na porta se ele for mais novo que o build da cópia, e assim testaria outra pasta; se for mais antigo, encerra esse servidor.
+2. Liga o Docker e prepara um banco só de teste, nunca o de desenvolvimento nem o da VPS.
+3. Na cópia, roda `npm run build`; a sessão não tem permissão para isso.
+4. Define `DATABASE_URL` e `COMPOSE_PROJECT_NAME` no terminal de onde a EST-V3 é iniciada.
+5. Confere quanto a suíte leva. Três rodadas mais o desenvolvimento precisam caber nos 75 min da sessão.
 
 É a primeira vez que isso roda numa sessão da EST-V3. Se a checagem der `BLOCKED` por ambiente, parar e relatar; não trocar o critério.
 

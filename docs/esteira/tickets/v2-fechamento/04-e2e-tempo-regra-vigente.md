@@ -4,9 +4,9 @@
 
 **Bloqueado por:** 03
 
-**Status:** BLOCKED
+**Status:** PENDING
 
-**Motivo do bloqueio:** a suíte não está em nenhum portão, e a sessão da EST-V3 só a roda por ele. Incluir `e2e-tempo-jogos` em `esteira.config.json`, pelo fluxo atual; depois, mudar este ticket para READY.
+**Portão:** `e2e-tempo-jogos` entrou no QG-2 e no QG-3 em 02/01/2027, por `esteira.config.json`. Ela reprova até este ticket terminar.
 
 **Risco:** baixo
 

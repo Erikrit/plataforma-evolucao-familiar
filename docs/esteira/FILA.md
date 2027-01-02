@@ -16,12 +16,6 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 |---|---|---|
 | `docs/esteira/tickets/v2-fechamento/03-e2e-partidas-estavel.md` | PENDING | 02 |
 
-## Em andamento
-
-Não reimplementar; seguir pelo estado.
-
-- `docs/esteira/tickets/v2-fechamento/04-e2e-tempo-regra-vigente.md` — BLOCKED
-
 ## Não reabrir
 
 Tickets `COMPLETED`, cancelados, absorvidos ou transferidos não voltam à fila.
