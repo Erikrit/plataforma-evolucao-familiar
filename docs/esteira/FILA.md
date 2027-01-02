@@ -14,7 +14,7 @@ Tickets `PENDING` ou `READY` com todas as dependências `COMPLETED`, pela mesma 
 
 | Ticket | Status | Bloqueado por |
 |---|---|---|
-| `docs/esteira/tickets/v2-fechamento/02-feira-cesta-acessivel.md` | READY | nenhum |
+| `docs/esteira/tickets/v2-fechamento/03-e2e-partidas-estavel.md` | PENDING | 02 |
 
 ## Em andamento
 
